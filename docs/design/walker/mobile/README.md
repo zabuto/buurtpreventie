@@ -41,8 +41,8 @@ without the status after the "·".
 | `login-code.png` | Code invullen | approved 2026-11-28 | 844 |
 | `login-code-error.png` | Code invullen — fout | approved 2026-11-28 | 844 |
 | `welcome.png` | Welkom (uitnodiging) | approved 2026-11-28 | 844 |
-| `set-password.png` | Wachtwoord instellen (mag) | approved 2026-11-28 | 900 (scrolls) |
-| `set-password-error.png` | Wachtwoord instellen — fout | approved 2026-11-28 | 940 (scrolls) |
+| `set-password.png` | Wachtwoord instellen (mag) | draft | |
+| `set-password-error.png` | Wachtwoord instellen — fout | draft | |
 | `browser-unsupported.png` | Browser te oud | approved 2026-11-28 | 844 |
 
 ### Rounds
@@ -52,6 +52,7 @@ without the status after the "·".
 | `start.png` | Start | draft | |
 | `start-empty.png` | Start — geen loopmaatje nodig | draft | |
 | `start-offline.png` | Start — offline | draft | |
+| `start-during-round.png` | Start — tijdens een ronde | draft | |
 | `calendar.png` | Kalender | draft | |
 | `calendar-list.png` | Kalender — lijst | draft | |
 | `calendar-past.png` | Kalender — vorige week | draft | |
