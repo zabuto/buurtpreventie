@@ -732,6 +732,8 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
   verandert (in elk geval `set-password` en, als de regel er staat, `set-password-error`), gaat in
   `docs/design/walker/mobile/README.md` naar "draft", zonder hoogte, en het nieuwe scherm `start-during-round` krijgt
   een rij onder Rounds.
+- Jij geeft prompt N in de chat van het canvas: Lopers weg, de tabbalk op de schermen onder Mijn account en Mijn
+  account in de flow bij het rondje (beslissingen 43 en 44).
 - `docs/design/walker/mobile/README.md`: de afspraken (2x, een maat uit de afbeelding gedeeld door twee is de maat in
   CSS-pixels) en de lijst van schermen met per scherm de status en, na goedkeuring, de hoogte in CSS-pixels.
 - Jij keurt de schermen goed (beslissing 3).
@@ -1039,6 +1041,21 @@ Werk in dit canvas op de pagina Mobile (390 × 844), verander niets anders dan h
 7. Zet een scherm met "· goedgekeurd <datum>" dat hierdoor verandert terug op "· concept".
 8. Noem elk scherm dat je hebt aangepast, elk scherm dat terug is op "· concept", elke tekst die nog Account als
    plek noemt, en elke link die naar een niet-bestaand scherm gaat.
+```
+
+**Prompt N** (eenmalig; wat prompt M openliet, beslissingen 43 en 44):
+
+```text
+Werk in dit canvas op de pagina Mobile (390 × 844), verander niets anders dan hieronder staat.
+1. Haal het scherm walkers.dc.html (Lopers) van de pagina Mobile, met elke link ernaartoe; de loper heeft geen
+   scherm Lopers.
+2. Geef de schermen onder Mijn account de tabbalk onderaan (Start, Kalender, Mijn rondes), zonder gemarkeerd
+   tabblad: my-details, download-data, my-activity, integrations, integration-created, notifications, help,
+   privacy en handbook. confirm-identity blijft zoals het is.
+3. In de flow: haal Mijn account uit de band "Tabbalk" en zet het bij het rondje rechtsboven.
+4. Zet een scherm met "· goedgekeurd <datum>" dat hierdoor verandert terug op "· concept".
+5. Noem elk scherm dat je hebt aangepast, elk scherm dat terug is op "· concept", en elke link die naar een
+   niet-bestaand scherm gaat.
 ```
 
 ### T3. Lit vendoren (test eerst)
