@@ -103,11 +103,14 @@ without the status after the "·".
 | `help.png` | Hulp en spoed | draft | |
 | `handbook.png` | Handleiding voor lopers | later | |
 
-"Privacyverklaring" and "Handleiding voor lopers" are designs for later; in the app, the links to them open
-"In aanbouw".
+"Privacyverklaring" and "Handleiding voor lopers" are designs for later. In the app, "Privacyverklaring" opens the
+association's own page when the settings give its address; otherwise, and for "Handleiding voor lopers", the link opens
+"In aanbouw". A screen without signing in shows no link to "In aanbouw", as that screen links to "Hulp en spoed",
+which needs a signed-in member.
 
 "Geen verbinding" and "Nieuwe versie beschikbaar" appear as a notice that slides down below the top bar; with reduced
-motion on, it appears without sliding.
+motion on, it appears without sliding. A notice with a button ("Ongedaan maken", "Vernieuwen") stays until the walker
+does something else, opens another screen or closes it; only a notice without a button disappears by itself.
 
 ## Adding an approved screen
 
