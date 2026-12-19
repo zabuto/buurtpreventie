@@ -140,7 +140,7 @@ README; `flow` is een overzicht, geen scherm.
     | Mijn activiteit | `GET /me/activity` | niets |
     | Koppelingen | `GET`/`POST`/`DELETE /me/tokens` | niets |
     | Meldingen | `GET`/`PATCH /me` (`notifyOpenRounds`) | niets |
-    | Hulp en spoed | `GET /config` (spoedtekst, contact, groep, BuitenBeter) | **BuitenBeter aan of uit** (beslissing 47) |
+    | Hulp en spoed | `GET /config` (spoedtekst, contact, groep, meldadres) | **het meldadres van de gemeente** (beslissing 47) |
     | Privacyverklaring | `GET /config` (`privacyUrl`, de link naar buiten; zonder dat het scherm in aanbouw, beslissing 34) | de tekst in de app, later |
     | Toegankelijkheidsverklaring | `GET /config` (`accessibilityUrl`, de link naar buiten; zonder dat het scherm in aanbouw, beslissing 34) | niets |
     | Handleiding voor lopers | geen in deze fase (beslissing 34) | de tekst: geen endpoint, `docs/user-guide/` heeft alleen `mcp.md` |
@@ -709,26 +709,33 @@ Elke wijziging gaat test eerst, met OpenAPI, Hurl en de pariteitstest van de MCP
       geen noodknop. Een duur per ronde is preciezer, maar vraagt een schemawijziging, een extra veld in Ronde
       plannen, API en MCP, en de rondes uit v3 hebben geen duur.
 
-### BuitenBeter
+### Melden bij de gemeente
 
-47. **Hulp en spoed linkt naar BuitenBeter als de vereniging dat aanzet** (besloten op 19 december 2026; de
-    instelling staat in `docs/plans/plan.md`, Branding en configuratie, besloten op 26 november 2026).
-    - **Instelling**: een nieuwe case in `SettingName`, `community.buitenbeter_link` (aan of uit, standaard uit),
-      zonder migratie. `GET` en `PATCH /admin/settings` krijgen `buitenBeterLink`, met de auditregel van
-      `ChangeSettings`; `GET /config` geeft `buitenBeterLink` alleen aan een ingelogd lid, naast `contact` en
-      `group`, en anders `null`. De voorbeelddata `demo` zet hem aan. Het beheerscherm volgt in fase 5b.
-    - **Scherm**: op Hulp en spoed, onder de spoedtekst, de link "Iets kapot of vies op straat? Meld het met
-      BuitenBeter." ("Something broken or dirty in the street? Report it with BuitenBeter."), met een icoon voor een
-      link naar buiten, in een nieuw tabblad met `rel="noopener"`. Het adres staat vast in de code, niet in een
-      instelling: het is voor elke vereniging hetzelfde, en een instelbaar adres maakt van de link een open
-      doorverwijzing. T11 stelt het adres vast op de site van BuitenBeter.
-    - **Privacy**: de link draagt geen gegevens (geen plek, ronde of tekst) en de app stuurt niets naar BuitenBeter;
-      `Referrer-Policy: no-referrer` (beslissing 31) houdt ook het adres van de app buiten het verzoek.
+47. **Hulp en spoed linkt naar de plek waar de gemeente meldingen over de openbare ruimte aanneemt, als de vereniging
+    een adres instelt** (besloten op 19 december 2026; in de plaats van de link naar BuitenBeter uit
+    `docs/plans/plan.md`, Branding en configuratie, besloten op 26 november 2026).
+    - **Waarom geen vaste dienst**: elke gemeente kiest haar eigen manier van melden: BuitenBeter, Fixi, een eigen
+      app of een formulier op haar site. Een vaste link naar één dienst klopt alleen waar de gemeente daarop is
+      aangesloten, en noemt een dienst in de code, waar het plan alles wat per vereniging verschilt in de
+      instellingen zet.
+    - **Instelling**: een nieuwe case in `SettingName`, `community.public_space_report_url`: een adres met `https`,
+      door `ChangeSettings` gecontroleerd zoals `privacyUrl`; leeg betekent geen link, en leeg is de standaard. Zonder
+      migratie. `GET` en `PATCH /admin/settings` krijgen `publicSpaceReportUrl`, met de auditregel van
+      `ChangeSettings`; `GET /config` geeft `publicSpaceReportUrl` alleen aan een ingelogd lid, naast `contact` en
+      `group`, en anders `null`. De voorbeelddata `demo` vullen een verzonnen adres op `example.org`. Het
+      beheerscherm volgt in fase 5b.
+    - **Scherm**: op Hulp en spoed, onder de spoedtekst, de link "Iets kapot of vies op straat? Meld het bij de
+      gemeente." ("Something broken or dirty in the street? Report it to the municipality."), met een icoon voor een
+      link naar buiten, in een nieuw tabblad met `rel="noopener"`. De tekst noemt geen dienst: die kiest de
+      vereniging met het adres.
+    - **Privacy**: de link draagt geen gegevens (geen plek, ronde of tekst) en de app stuurt zelf niets naar de
+      gemeente; `Referrer-Policy: no-referrer` (beslissing 31) houdt ook het adres van de app buiten het verzoek.
     - **Waarom in deze fase**: Hulp en spoed is concept, dus de link gaat mee in dezelfde goedkeuring.
-    - **Tests**: `GET /config` geeft het veld alleen aan een ingelogd lid (functioneel, met OpenAPI en Hurl); een
-      browsertest toont de link alleen als de instelling aan staat.
-    - **Alternatief**: alles in fase 5b, met het beheerscherm; dan gaat Hulp en spoed twee keer door de
-      goedkeuring.
+    - **Tests**: `GET /config` geeft het veld alleen aan een ingelogd lid (functioneel, met OpenAPI en Hurl);
+      `ChangeSettings` weigert een adres zonder `https`; een browsertest toont de link alleen met een adres.
+    - **Alternatieven**: een vaste link naar BuitenBeter (zie boven), of geen link en alleen de spoedtekst, die al
+      zegt "bel 14 en het netnummer van je gemeente, of gebruik de app van je gemeente"; die tekst kan de app van
+      de gemeente noemen, maar wordt geen link (beslissing 45).
 
 ## Nieuwe afhankelijkheden (goedgekeurd op 18 november 2026)
 
@@ -788,8 +795,8 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
 - Jij geeft prompt N in de chat van het canvas: Lopers weg, de tabbalk op de schermen onder Mijn account en Mijn
   account in de flow bij het rondje (beslissingen 43 en 44).
 - Jij geeft prompt O in de chat van het canvas: de modale schermen Ronde ging niet door en Bevestig dat jij het bent,
-  Toegankelijkheidsverklaring in Mijn account, BuitenBeter op Hulp en spoed, de hulptekst en de fout van Wachtwoord
-  instellen, en notities bij Inloggen en Start (beslissingen 34, 37, 44 en 47).
+  Toegankelijkheidsverklaring in Mijn account, melden bij de gemeente op Hulp en spoed, de hulptekst en de fout van
+  Wachtwoord instellen, en notities bij Inloggen en Start (beslissingen 34, 37, 44 en 47).
 - `docs/design/walker/mobile/README.md`: de afspraken (2x, een maat uit de afbeelding gedeeld door twee is de maat in
   CSS-pixels) en de lijst van schermen met per scherm de status en, na goedkeuring, de hoogte in CSS-pixels.
 - Jij keurt de schermen goed (beslissing 3).
@@ -1118,8 +1125,8 @@ Werk in dit canvas op de pagina Mobile (390 × 844), verander niets anders dan h
    niet-bestaand scherm gaat.
 ```
 
-**Prompt O** (eenmalig; modale schermen, verklaringen, BuitenBeter, wachtwoord en meldingen, beslissingen 34, 37, 44
-en 47):
+**Prompt O** (eenmalig; modale schermen, verklaringen, melden bij de gemeente, wachtwoord en meldingen, beslissingen
+34, 37, 44 en 47):
 
 ```text
 Werk in dit canvas op de pagina Mobile (390 × 844), verander niets anders dan hieronder staat.
@@ -1128,9 +1135,9 @@ Werk in dit canvas op de pagina Mobile (390 × 844), verander niets anders dan h
    dan niets.
 2. Mijn account (more): zet "Toegankelijkheidsverklaring" in de lijst, direct na Privacyverklaring, in dezelfde stijl,
    met een link naar under-construction.dc.html.
-3. Hulp en spoed (help): zet onder het blok met de spoedtekst de link "Iets kapot of vies op straat? Meld het met
-   BuitenBeter.", met een icoon voor een link naar buiten. Zet erbij een notitie: "Alleen als de vereniging
-   BuitenBeter aanzet. Opent in een nieuw tabblad."
+3. Hulp en spoed (help): zet onder het blok met de spoedtekst de link "Iets kapot of vies op straat? Meld het bij de
+   gemeente.", met een icoon voor een link naar buiten. Zet erbij een notitie: "Alleen als de vereniging een adres
+   instelt waar de gemeente meldingen aanneemt. Opent in een nieuw tabblad."
 4. Wachtwoord instellen (set-password): zet de hulptekst onder "Nieuw wachtwoord" precies op:
    Minstens 15 tekens. Kies een paar woorden die niet bij elkaar horen, bijvoorbeeld “fiets lamp regen”. Geen bekende zin, niet je naam en niet je e-mailadres.
 5. Wachtwoord instellen — fout (set-password-error): dezelfde hulptekst als in punt 4, en als fout onder het veld:
@@ -1190,8 +1197,9 @@ Werk in dit canvas op de pagina Mobile (390 × 844), verander niets anders dan h
 - `channel` op terugmelding en opmerking (beslissing 38): domeintest dat de handler het kanaal uit `ExecutionContext`
   opslaat, migratie op MariaDB 10.11 en MySQL 8.4, OpenAPI en Hurl voor `GET /rounds/{id}`, en de voorbeelddata
   `demo` met één terugmelding via `mcp`. `get_round` via MCP geeft het veld ook, zoals elk veld van de handler.
-- `buitenBeterLink` (beslissing 47): de case in `SettingName`, `ChangeSettings`, `GetSettings` en `GetPublicConfig`,
-  met OpenAPI, Hurl, de test dat een anoniem verzoek `null` krijgt, en `demo` met de link aan.
+- `publicSpaceReportUrl` (beslissing 47): de case in `SettingName`, `ChangeSettings` (alleen `https`), `GetSettings`
+  en `GetPublicConfig`, met OpenAPI, Hurl, de test dat een anoniem verzoek `null` krijgt, en `demo` met een
+  verzonnen adres op `example.org`.
 
 ### T9. Ronde, afmelden, opmerking en terugmelden (test eerst)
 
@@ -1216,7 +1224,7 @@ Werk in dit canvas op de pagina Mobile (390 × 844), verander niets anders dan h
   (`docs/plans/phase-2-guessable-passwords.md`) op `set-password-error`.
 - Account (beslissing 41), Mijn gegevens, Bevestig dat jij het bent (modaal, beslissing 44), Mijn activiteit,
   Koppelingen (het geheim één keer getoond), Meldingen, Hulp en spoed met belknoppen in de spoedtekst (beslissing 45)
-  en de link naar BuitenBeter (beslissing 47), uitloggen; geen Lopers (beslissing 43).
+  en de link om te melden bij de gemeente (beslissing 47), uitloggen; geen Lopers (beslissing 43).
 - Koppelingen met een vervaldatum die standaard 90 dagen vooruit staat (beslissing 39), met een browsertest op de
   standaard bij een vaste klok en op een 422 bij een datum na 365 dagen; Koppeling gemaakt met de zin over de mail
   (beslissing 40).
@@ -1286,8 +1294,8 @@ Werk in dit canvas op de pagina Mobile (390 × 844), verander niets anders dan h
 Gemeld, niet in deze fase opgelost:
 
 - **Fase 5b** bouwt het beheerscherm voor de instellingen met de contrastmelding in gewone taal (open punt van fase 3)
-  en de schakelaars voor API-tokens en MCP (open punt van fase 4) en BuitenBeter (beslissing 47), en de schermen voor
-  coördinator en analist. Uit
+  en de schakelaars voor API-tokens en MCP (open punt van fase 4) en het meldadres van de gemeente (beslissing 47), en
+  de schermen voor coördinator en analist. Uit
   `docs/plans/phase-4-misuse-guards.md` (open punten) komen daar bij: bij de MCP-schakelaar de rollen die MCP gebruiken
   (`mcpRoles`, ook een lege lijst); in het ledenbeheer MCP per lid (`mcpAllowed`) en de knop die alle gekozen leden in
   één keer terugzet (`POST /admin/members/mcp-allowed/reset`); en het overzicht van alle actieve tokens

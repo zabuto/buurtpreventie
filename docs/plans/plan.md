@@ -684,7 +684,7 @@ De repo bevat geen enkele verwijzing naar een specifieke vereniging: technische 
 | Kleuren (primair en accent, voor licht en donker) | `Setting` → CSS custom properties | contrast gecontroleerd bij opslaan, tegen wit en `#121212` |
 | Afzendernaam van de e-mail | `Setting`; het afzenderadres blijft `MAILER_FROM` | de naam van de vereniging |
 | Contact coördinator (naam, e-mail, telefoon) en de groepslink (WhatsApp of Signal) | `Setting`, alleen voor ingelogde leden in `/config` | leeg |
-| Link naar BuitenBeter voor meldingen over de openbare ruimte, aan of uit (besloten op 26 november 2026; op Hulp en spoed in fase 5, `docs/plans/phase-5.md` beslissing 47) | `Setting`, alleen voor ingelogde leden in `/config` | uit |
+| Adres waar de gemeente meldingen over de openbare ruimte aanneemt, zoals BuitenBeter, Fixi of een eigen formulier (besloten op 19 december 2026, in de plaats van een vaste link naar BuitenBeter; op Hulp en spoed in fase 5, `docs/plans/phase-5.md` beslissing 47) | `Setting` (URL), alleen voor ingelogde leden in `/config` | leeg (geen link) |
 | Teksten: welkom, "wat te doen bij spoed" | `Setting` (platte tekst, per taal) | neutrale standaardtekst in `nl` en `en` |
 | Privacyverklaring en toegankelijkheidsverklaring | `Setting` (URL naar een pagina van de vereniging) | leeg |
 | Minimum- en maximumaantal lopers, herinnering N dagen vooraf | `Setting` | 2, 7 en 1 |
@@ -696,8 +696,9 @@ Afwijkingen in fase 3 (`docs/plans/phase-3.md`, beslissingen 2, 3, 5, 6, 8 en 17
 privacy- en toegankelijkheidsverklaring zijn een URL; vertalingen overschrijven per vereniging valt af; twee uploads
 (logo en icoon) in plaats van drie; het afzenderadres is geen instelling, alleen de afzendernaam.
 
-BuitenBeter is alleen een link: de app stuurt zelf niets naar BuitenBeter, en de link draagt geen gegevens (geen plek,
-ronde of tekst). Daarom staat BuitenBeter niet in de tabel "Privacy per externe dienst".
+Het meldadres van de gemeente is alleen een link: de app stuurt zelf niets naar de gemeente of haar dienst, en de link
+draagt geen gegevens (geen plek, ronde of tekst). Daarom staat die dienst niet in de tabel "Privacy per externe
+dienst".
 
 Hoe het doorwerkt:
 
@@ -882,7 +883,7 @@ Op dezelfde basis als fase 5, eerst op een telefoon, met een eigen ontwerp- en g
 
 - [ ] Coördinator: namens een loper aan- en afmelden, elke ronde wijzigen, annuleren en verwijderen, geschiedenis van een ronde, een nieuwe uitnodiging laten sturen.
 - [ ] Analist: terugmeldingen met filter en de samenvatting (het statistiekscherm volgt in U5).
-- [ ] Beheerder: instellingen met logo, icoon en kleuren (contrastmelding in gewone taal), de schakelaars voor API-tokens, MCP en BuitenBeter, leden met rollen, (de)activeren, wissen en uitnodigen, startpunten en uitkomsten met archiveren, het auditlog.
+- [ ] Beheerder: instellingen met logo, icoon en kleuren (contrastmelding in gewone taal), de schakelaars voor API-tokens en MCP, het meldadres van de gemeente, leden met rollen, (de)activeren, wissen en uitnodigen, startpunten en uitkomsten met archiveren, het auditlog.
 
 **Klaar als:** elk overig scherm van de oude app een tegenhanger heeft en elke schrijfactie van deze rollen via de app kan.
 
