@@ -134,7 +134,7 @@ and on its own error pages. `.htaccess` cannot change either: set `ServerTokens 
 
 ## Security headers
 
-Every response under `/api/` carries (`ApiSecurityHeaders`):
+Every response under `/api/` and `/mcp` carries (`ApiSecurityHeaders`):
 
 | Header | Value | Why |
 | --- | --- | --- |

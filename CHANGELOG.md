@@ -265,6 +265,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   phishing, and people are written about without gender.
 - `docs/configuration.md` describes `SYMFONY_TRUSTED_PROXIES` for an installation behind a proxy or CDN, and why a
   broader value lets anyone pick their own IP address.
+- `RequestPath`: every listener reads the request path through it, and the Opengrep rule `request-path-outside-helper`
+  enforces that.
 
 ### Security
 

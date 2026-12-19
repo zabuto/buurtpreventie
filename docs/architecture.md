@@ -551,9 +551,11 @@ missing.
 6. Per tool call the scope and, for a tool that writes, the write limit of the token, then the voter in the
    handler.
 
-`McpSwitch`, the authenticator, `TokenScopeGuard` and `TokenRateLimit` tell `/mcp` by `McpSwitch::isMcp()`, which
-decodes the path first, as the firewall and the router do: otherwise `/%6Dcp` would reach the server past the switch
-and with every role. `ProblemResponder` and `ApiSecurityHeaders` treat `/mcp` as part of the API.
+`McpSwitch`, the authenticator, `TokenScopeGuard` and `TokenRateLimit` tell `/mcp` by `McpSwitch::isMcp()`. Like every
+check on the path, it reads the path through `Shared\Infrastructure\Http\RequestPath`, decoded once as the firewall and
+the router match it, so a check and the route it guards judge the same path; the Opengrep rule
+`request-path-outside-helper` enforces this. `ProblemResponder` and `ApiSecurityHeaders` treat `/mcp` and every path
+below it as part of the API.
 
 **Protocol eras.** A client of revision `2026-07-28` needs no session. A client of the handshake era (`2025-11-25`
 and older) gets a session that keeps only the negotiated revision, in files under `var/cache/<env>/mcp-sessions/`;

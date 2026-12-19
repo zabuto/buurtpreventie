@@ -361,6 +361,7 @@ matches from the start of the text, so a pattern that may match further on start
 | `client-file-metadata` | `getClientOriginalName()`, `getClientOriginalExtension()`, `getClientMimeType()` and `guessClientExtension()`: the client picks name and type of an upload, so the format comes from the content |
 | `twig-autoescape-disabled` | `{% autoescape false %}` in a template and `autoescape: false` in the configuration; its tests are a `.twig` and a `.test.yaml` file |
 | `mailer-outside-notifier` | `send()` on a property or variable whose name holds `mailer`, outside `src/Shared/Infrastructure/Notification/`, so no mail goes around the queue that waits for the commit |
+| `request-path-outside-helper` | `getPathInfo()` and `getRequestUri()` outside `RequestPath`, so every check reads the path the router and the firewall match |
 
 ## No deprecations
 
