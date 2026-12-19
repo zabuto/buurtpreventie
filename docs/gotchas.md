@@ -107,6 +107,9 @@ Things that are not obvious and cost time when you do not know them.
   container in `var/cache/<env>/`, however much the code changed since. An outdated container in
   `var/cache/test/` refused every voter attribute, so every handler threw `AccessDenied`. Clear it with
   `symfony console cache:clear --env=test` after pulling changes to services or voters.
+- **From Symfony 8.2, `CachePoolPass` restores every pool of `framework.cache.pools` as configured.** It runs
+  before optimization at priority 32, so a compiler pass that replaces a configured pool runs below that priority, or
+  its replacement is lost without an error.
 - **`bin/console debug:container --deprecations` always exits with code 0.** `composer deprecations`
   therefore checks the text of its output.
 - **`zircote/swagger-php` stays below 7.** NelmioApiDocBundle extends `OpenApi\Generator`, which swagger-php 7

@@ -1,3 +1,5 @@
+# @upgrade-8.4 Import security.route_loader, which loads the routes of every firewall; Symfony 8.2 deprecates this
+# logout-only loader.
 _security_logout:
     resource: security.route_loader.logout
     type: service

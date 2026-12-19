@@ -50,5 +50,6 @@ final class InMemoryKernel extends Kernel
         parent::build($container);
 
         $container->addCompilerPass(new InMemoryServices(), PassConfig::TYPE_BEFORE_OPTIMIZATION, priority: 1000);
+        $container->addCompilerPass(new InMemoryCachePools(), PassConfig::TYPE_BEFORE_OPTIMIZATION, priority: 0);
     }
 }
