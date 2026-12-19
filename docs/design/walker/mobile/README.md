@@ -110,7 +110,7 @@ which needs a signed-in member.
 
 "Geen verbinding" and "Nieuwe versie beschikbaar" appear as a notice that slides down below the top bar; with reduced
 motion on, it appears without sliding. A notice with a button ("Ongedaan maken", "Vernieuwen") stays until the walker
-does something else, opens another screen or closes it; only a notice without a button disappears by itself.
+does something else or opens another screen; only a notice without a button disappears by itself.
 
 ## Adding an approved screen
 
