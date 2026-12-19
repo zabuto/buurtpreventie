@@ -82,7 +82,7 @@ final class ApiTokenAuthenticator extends AbstractAuthenticator
 
         \assert(null !== $identity, 'An unknown member is inactive, which refused the token above.');
 
-        $channel = McpSwitch::isMcp($request->getPathInfo()) ? Channel::Mcp : Channel::Api;
+        $channel = McpSwitch::isMcp($request) ? Channel::Mcp : Channel::Api;
         $roles = Channel::Mcp === $channel && !$identity->mcpAllowed ? $this->rolesOnMcp($identity->roles) : $identity->roles;
 
         $this->transaction->run(static fn(): bool => $token->markUsed($now));

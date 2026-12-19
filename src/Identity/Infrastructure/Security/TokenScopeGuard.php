@@ -47,7 +47,7 @@ final readonly class TokenScopeGuard
     {
         return match (true) {
             \str_starts_with($request->getPathInfo(), self::ADMIN_PREFIX) => TokenScope::Admin,
-            $request->isMethodSafe() || McpSwitch::isMcp($request->getPathInfo()) => TokenScope::Read,
+            $request->isMethodSafe() || McpSwitch::isMcp($request) => TokenScope::Read,
             default => TokenScope::Write,
         };
     }
