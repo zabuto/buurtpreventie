@@ -106,7 +106,9 @@ Klaar als:
      dit apparaat" zichtbaar en staat het standaard uit: wie een gedeelde computer gebruikt, kiest zelf.
    - De backend verandert niet: `rememberMe` blijft een optioneel veld, standaard `false`, en een onthouden apparaat
      blijft 90 dagen ingelogd.
-   - Uitloggen staat altijd onder Meer, zodat iemand op een gedeelde telefoon zelf kan uitloggen.
+   - Uitloggen staat altijd onder Mijn account, zodat iemand op een gedeelde telefoon zelf kan uitloggen.
+   - Fase 5 bouwt alleen de telefoon, zonder vinkje; het vinkje vanaf 768 px komt in fase 5c
+     (`docs/plans/phase-5.md`, T6).
    - Grens: de breedte zegt niet zeker of een apparaat persoonlijk is. Een telefoon die liggend 768 px of breder is,
      toont het vinkje (standaard uit); een tablet ook.
 10. **Inloggen per mail met een cijfercode, niet met een link.** Een code van 6 cijfers die het lid overneemt in
@@ -186,7 +188,8 @@ Klaar als:
     Lijst, naam en e-mailadres worden vergeleken zonder hoofdletters en spaties. Elke weigering geeft 422 met één
     code, `password_too_weak` ("Dit wachtwoord is te makkelijk te raden. Kies andere woorden."): welke regel het was,
     blijft buiten het antwoord. De hulptekst bij het veld is "Minstens 15 tekens. Kies een paar woorden die niet bij
-    elkaar horen, bijvoorbeeld “fiets lamp regen”. Geen bekende zin, en niet je naam." Een controle op uitgelekte
+    elkaar horen, bijvoorbeeld “fiets lamp regen”. Geen bekende zin, niet je naam en niet je e-mailadres." (het
+    e-mailadres erbij op 19 december 2026, `docs/plans/phase-5.md`, prompt O). Een controle op uitgelekte
     wachtwoorden (`NotCompromisedPassword` met Have I Been Pwned, of een andere dienst na onderzoek) komt er later,
     alleen als instelling per vereniging, standaard uit (`plan.md`, Privacy per externe dienst).
 

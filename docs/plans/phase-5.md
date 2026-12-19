@@ -454,7 +454,8 @@ Elke wijziging gaat test eerst, met OpenAPI, Hurl en de pariteitstest van de MCP
       om goed te keuren voor een link die verdwijnt zodra de tekst er is.
     - **Tests**: met `privacyUrl` en `accessibilityUrl` wijzen de links daarheen, zonder naar `#/privacy` en
       `#/accessibility`; zonder inloggen en zonder `privacyUrl` staat er geen link Privacyverklaring, en zonder
-      inloggen nergens een link naar `#/handbook`.
+      inloggen nergens een link naar `#/handbook`. Wie zonder inloggen `#/privacy`, `#/accessibility` of
+      `#/handbook` opent, komt op Inloggen en daarna op die route (beslissing 44); ook daarvoor een browsertest.
 
 ### Zoekmachines
 
@@ -480,7 +481,7 @@ Elke wijziging gaat test eerst, met OpenAPI, Hurl en de pariteitstest van de MCP
     scherm staan met de melding en de tijd van de laatste keer ophalen (beslissing 32). Een browsertest wijzigt een
     ronde via de API, zet de klok een minuut vooruit, stuurt `visibilitychange` en eist het nieuwe scherm; een tweede
     test eist dat een half ingevuld formulier blijft staan.
-37. **Een timer bepaalt nooit wat een scherm toont, en beweging volgt `prefers-reduced-motion`** (besloten op 21
+37. **Geen vaste wachttijd bepaalt wat een scherm toont, en beweging volgt `prefers-reduced-motion`** (besloten op 21
     november 2026). De toestand van een scherm volgt uit het antwoord van de API of uit een handeling van de loper,
     nooit uit `setTimeout`: op een trage telefoon lopen een vaste wachttijd en de echte toestand uit elkaar. Een timer
     mag twee dingen (besloten op 19 december 2026):
@@ -489,9 +490,9 @@ Elke wijziging gaat test eerst, met OpenAPI, Hurl en de pariteitstest van de MCP
     - een venster opnieuw uitrekenen dat aan de klok hangt (beslissing 46). De toestand volgt dan uit de gegevens van
       de API en de klok, niet uit een wachttijd na een handeling.
     Een melding met een knop ("Afgemeld. Ongedaan maken", "Nieuwe versie beschikbaar, vernieuwen") verdwijnt nooit
-    vanzelf: hij blijft staan tot de loper iets anders doet, naar een ander scherm gaat of hem sluit. Verdwijnt hij na
-    een paar seconden, dan is dat een tijdslimiet op een handeling, en WCAG 2.2.1 (niveau A) eist dan een manier om
-    die uit te zetten of te verlengen; zonder limiet is dat niet nodig. Een browsertest met een vaste klok eist dat een
+    vanzelf: hij blijft staan tot de loper iets anders doet of naar een ander scherm gaat. Verdwijnt hij na een paar
+    seconden, dan is dat in onze lezing een tijdslimiet op een handeling, waarvoor WCAG 2.2.1 (niveau A) een manier
+    vraagt om die uit te zetten of te verlengen; zonder limiet speelt die vraag niet. Een browsertest met een vaste klok eist dat een
     melding met een knop na een minuut nog staat.
     Overgangen en animaties staan in `app.css` binnen `@media (prefers-reduced-motion: no-preference)`, zodat ze bij
     `reduce` niet bestaan. WCAG vraagt dit pas op AAA (2.3.3), axe-core controleert het niet, en het kost één
@@ -697,9 +698,9 @@ Elke wijziging gaat test eerst, met OpenAPI, Hurl en de pariteitstest van de MCP
       link naar die ronde; bij twee rondes in het venster de vroegste. Start zelf krijgt geen knop Hulp en spoed.
     - **Gegevens**: geen nieuw veld. Het scherm Ronde rekent het venster uit met `startsAt`, `status`, `walkers` en
       `report` uit `GET /rounds/{id}` en de eigen `id` uit `GET /me`; Start met `startsAt`, `status` en `reported`
-      uit `GET /me/rounds` (`view=all`; een ronde die over 15 minuten begint staat nog in `upcoming`, een begonnen
-      ronde in `to_report`). Het venster volgt de klok van de telefoon en wordt opnieuw berekend als de app weer
-      zichtbaar wordt (`visibilitychange`) en elke minuut zolang het scherm open is.
+      uit `GET /me/rounds` (`view=all` met `from` 4 uur vóór en `to` 15 minuten na nu; een ronde die over 15 minuten
+      begint staat nog in `upcoming`, een begonnen ronde in `to_report`). Het venster volgt de klok van de telefoon
+      en wordt opnieuw berekend als de app weer zichtbaar wordt (`visibilitychange`) en elke minuut zolang het scherm open is.
     - **Tests**: browsertests met een vaste klok: 16 minuten vóór de start geen knop en geen kaart, 15 minuten
       ervoor wel, 4 uur na de start niet meer; niet na een terugmelding, niet bij een afgelaste ronde en niet voor
       een loper die niet op de ronde staat; onder 360 px alleen het icoon met de naam voor schermlezers.
@@ -1125,7 +1126,8 @@ Werk in dit canvas op de pagina Mobile (390 × 844), verander niets anders dan h
 1. Ronde ging niet door (round-not-walked) en Bevestig dat jij het bent (confirm-identity) zijn modale schermen: geen
    tabbalk, één "Annuleren" bovenaan op de plek van "Terug", onderaan alleen de hoofdknop. Staat dat er al, verander
    dan niets.
-2. Mijn account (more): zet "Toegankelijkheidsverklaring" in de lijst, direct na Privacyverklaring, in dezelfde stijl.
+2. Mijn account (more): zet "Toegankelijkheidsverklaring" in de lijst, direct na Privacyverklaring, in dezelfde stijl,
+   met een link naar under-construction.dc.html.
 3. Hulp en spoed (help): zet onder het blok met de spoedtekst de link "Iets kapot of vies op straat? Meld het met
    BuitenBeter.", met een icoon voor een link naar buiten. Zet erbij een notitie: "Alleen als de vereniging
    BuitenBeter aanzet. Opent in een nieuw tabblad."
@@ -1137,7 +1139,7 @@ Werk in dit canvas op de pagina Mobile (390 × 844), verander niets anders dan h
    privacyverklaring heeft ingesteld. Zonder inloggen staat er geen link naar een scherm in aanbouw." Verander het
    scherm zelf niet.
 7. Start: zet een notitie: "Een melding met een knop (Ongedaan maken, Vernieuwen) blijft staan tot de loper iets
-   anders doet, naar een ander scherm gaat of hem sluit. Alleen een melding zonder knop verdwijnt vanzelf."
+   anders doet of naar een ander scherm gaat. Alleen een melding zonder knop verdwijnt vanzelf."
 8. Zet een scherm met "· goedgekeurd <datum>" dat hierdoor verandert terug op "· concept"; een notitie erbij
    verandert het scherm niet.
 9. Noem elk scherm dat je hebt aangepast, elk scherm dat terug is op "· concept", elk scherm zonder inloggen met een
