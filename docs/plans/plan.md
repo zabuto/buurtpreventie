@@ -100,7 +100,7 @@ De app draait op gewone shared hosting. Die biedt moderne PHP, maar SSH en cron 
 
 Gevolgen voor het ontwerp:
 
-1. **Minimum PHP 8.4.27.** Gangbare shared hosting biedt 8.4, het krijgt security-updates tot eind 2028, en het houdt de latere stap naar Symfony 8.4 LTS klein. De oude app zit er al op. Eerdere 8.4-versies hebben PHP2Shell (CVE-2026-109618 en CVE-2026-109619), daarom 8.4.27 als ondergrens.
+1. **Minimum PHP 8.4.29.** Gangbare shared hosting biedt 8.4, het krijgt security-updates tot eind 2028, en het houdt de latere stap naar Symfony 8.4 LTS klein. De oude app zit er al op. Elke eerdere 8.4-versie heeft een bekende kritieke kwetsbaarheid, waaronder PHP2Shell (CVE-2026-109618 en CVE-2026-109619), daarom 8.4.29 als ondergrens.
 2. **Geen workers, geen long-running processen.** Messenger blijft `sync`; geen Mercure, geen websockets, geen SSE-streams die minuten openstaan.
 3. **Cron is optioneel.** Herinneringen draaien via `bin/console app:scheduler:run` als er cron is, en anders via een beveiligde URL (`POST /api/v1/system/tick` met geheime sleutel) die een externe dienst als cron-job.org aanroept. Een vertraging van uren is acceptabel voor een herinnering "morgen loop je".
 4. **Installeren zonder SSH.** Een GitHub Release levert een kant-en-klare zip (met `vendor/`, gebouwde frontend, `.htaccess`). Migraties en de eerste beheerder kunnen via een eenmalige, met een token beveiligde web-installer; met SSH gewoon via `bin/console`.
