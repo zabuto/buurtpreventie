@@ -263,6 +263,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   answer, empty or not, and on a note or comment with text.
 - `docs/writing.md`: texts for end users name no setting or endpoint the reader cannot reach, mails never look like
   phishing, and people are written about without gender.
+- `docs/configuration.md` describes `SYMFONY_TRUSTED_PROXIES` for an installation behind a proxy or CDN, and why a
+  broader value lets anyone pick their own IP address.
 
 ### Security
 
