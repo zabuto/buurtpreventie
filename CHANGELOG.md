@@ -270,3 +270,5 @@ versions follow [Semantic Versioning](https://semver.org/).
   `symfony/psr-http-message-bridge`.
 - No version that `composer.json` allows carries a known critical vulnerability: PHP 8.4.29 or later, and a floor in
   `conflict` for `symfony/psr-http-message-bridge` (7.4.27) and `twig/twig` (3.26).
+- The security scan runs Opengrep 2.x. Its releases are all signed from `main`, so a binary runs only when its
+  certificate also names the commit of the version's tag.

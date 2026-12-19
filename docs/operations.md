@@ -157,17 +157,22 @@ breaks on Symfony 8.
 
 ## Opengrep
 
-The security scan downloads Opengrep from the releases of `opengrep/opengrep` and runs it only after
-`cosign verify-blob` accepts the signature of the release workflow for that exact version.
+The security scan downloads `opengrep_linux_x86` from the releases of `opengrep/opengrep` and runs it only after
+`cosign verify-blob` accepts its signature. The signature must come from `rolling-release.yml` on `main` of
+`opengrep/opengrep`, and the certificate must name the commit that the tag `v<version>` points to. The workflow signs
+every release from `main`, so without the commit any build from `main` would pass.
 `tools/opengrep-release.php select` picks the newest release within the major in
 `tools/opengrep-major` that is at least 7 days old.
 
-A new major (for example 2.x) never arrives by itself. Once it is 14 days old, the weekly job opens
+A new major (for example 3.x) never arrives by itself. Once it is 14 days old, the weekly job opens
 an issue and `composer update` prints a warning. To move to it:
 
-1. Read its release notes for changes in rule syntax and results.
-2. On a branch, change `tools/opengrep-major` and let the security scan run.
-3. Fix rules or findings, and merge through a pull request.
+1. Read its release notes for changes in rule syntax, file selection and results.
+2. Compare the assets and the signing certificate of a release with those in the security scan job of `ci.yml`: the
+   asset name, the workflow and branch in the identity, and the commit.
+3. On a branch, change `tools/opengrep-major` and let the security scan run.
+4. Fix rules or findings, and merge through a pull request once the scan has run with the version that `select`
+   picks on the day of the merge.
 
 ## Common passwords
 

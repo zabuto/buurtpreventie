@@ -206,24 +206,29 @@ jobs:
 
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
 
-      # Only a binary signed by the release workflow of opengrep/opengrep for exactly this version runs; the identity
-      # names the release branch of the version, so a binary signed by any other workflow or branch fails.
+      # Only a binary signed by the release workflow of opengrep/opengrep for exactly this version runs. That workflow
+      # signs every release from main, so the identity alone accepts any build from main: the certificate must also
+      # name the commit of the version's tag, and a binary built from any other commit fails.
       - name: Download and verify Opengrep
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.opengrep.outputs.version }}
         run: |
           dir="$RUNNER_TEMP/opengrep"
+          commit="$(gh api "repos/opengrep/opengrep/commits/refs/tags/v$VERSION" --jq .sha)"
           gh release download "v$VERSION" --repo opengrep/opengrep --dir "$dir" \
-            --pattern opengrep_manylinux_x86 --pattern opengrep_manylinux_x86.sig --pattern opengrep_manylinux_x86.cert
+            --pattern opengrep_linux_x86 --pattern opengrep_linux_x86.sig --pattern opengrep_linux_x86.cert
           cosign verify-blob \
-            --cert "$dir/opengrep_manylinux_x86.cert" \
-            --signature "$dir/opengrep_manylinux_x86.sig" \
-            --certificate-identity "https://github.com/opengrep/opengrep/.github/workflows/rolling-release.yml@refs/heads/release-v$VERSION" \
+            --cert "$dir/opengrep_linux_x86.cert" \
+            --signature "$dir/opengrep_linux_x86.sig" \
+            --certificate-identity https://github.com/opengrep/opengrep/.github/workflows/rolling-release.yml@refs/heads/main \
             --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-            "$dir/opengrep_manylinux_x86"
-          echo "Opengrep $VERSION, SHA-256 $(sha256sum "$dir/opengrep_manylinux_x86" | cut -d ' ' -f 1)"
-          install -m 0755 "$dir/opengrep_manylinux_x86" "$dir/opengrep"
+            --certificate-github-workflow-repository opengrep/opengrep \
+            --certificate-github-workflow-trigger workflow_dispatch \
+            --certificate-github-workflow-sha "$commit" \
+            "$dir/opengrep_linux_x86"
+          echo "Opengrep $VERSION at $commit, SHA-256 $(sha256sum "$dir/opengrep_linux_x86" | cut -d ' ' -f 1)"
+          install -m 0755 "$dir/opengrep_linux_x86" "$dir/opengrep"
           echo "$dir" >> "$GITHUB_PATH"
 
       - name: Run the rule tests
