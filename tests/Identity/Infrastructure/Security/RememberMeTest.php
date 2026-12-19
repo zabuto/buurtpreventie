@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace App\Tests\Identity\Infrastructure\Security;
 
 use App\Identity\Domain\PasswordHasher;
+use App\Tests\Support\InMemoryKernel;
+use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\BrowserKit\Cookie;
 use Symfony\Component\Clock\MockClock;
+use Symfony\Component\HttpKernel\Kernel;
 
 /**
  * "Stay logged in": a signed cookie that starts a new session for 90 days, until the member sets a new password.
@@ -33,7 +36,9 @@ final class RememberMeTest extends PasswordLoginTestCase
             \strtolower((string) $cookie->getSameSite()),
             $cookie->getPath(),
         ]);
-        $days = ((int) $cookie->getExpiresTime() - \time()) / 86_400;
+        // @upgrade-8.4 Measure from NOW alone: Symfony 8.2 dates the cookie from the clock of the app, 7.4 from time().
+        $issuedAt = Kernel::VERSION_ID >= 80_200 ? new DateTimeImmutable(InMemoryKernel::NOW)->getTimestamp() : \time();
+        $days = ((int) $cookie->getExpiresTime() - $issuedAt) / 86_400;
         self::assertTrue($days > 89.9 && $days <= 90, \sprintf('The cookie lasts %.2f days', $days));
     }
 
