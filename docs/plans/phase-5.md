@@ -133,15 +133,16 @@ README; `flow` is een overzicht, geen scherm.
     | Resultaat melden | `GET /outcomes`, `POST /rounds/{id}/reports`, `DELETE /reports/{id}` (ongedaan maken) | de hint |
     | Ronde ging niet door | `POST /rounds/{id}/cancellation` | niets |
     | Mijn rondes | `GET /me/rounds?view=upcoming\|to_report\|all` | de uitkomst (beslissing 21) |
-    | Mijn account | `GET /config` (privacy-URL, versie), `POST /auth/logout` | **de versie** (beslissing 42) |
+    | Mijn account | `GET /config` (privacy-URL, toegankelijkheids-URL, versie), `POST /auth/logout` | **de versie** (beslissing 42) |
     | Mijn gegevens | `GET`/`PATCH /me`, `GET /me/export` | niets |
     | Mijn gegevens downloaden | `GET /me/export` | niets |
     | Bevestig dat jij het bent | `POST /auth/confirm`, of `POST /auth/login-code` en `/verify` | niets |
     | Mijn activiteit | `GET /me/activity` | niets |
     | Koppelingen | `GET`/`POST`/`DELETE /me/tokens` | niets |
     | Meldingen | `GET`/`PATCH /me` (`notifyOpenRounds`) | niets |
-    | Hulp en spoed | `GET /config` (spoedtekst, contact, groep) | niets |
+    | Hulp en spoed | `GET /config` (spoedtekst, contact, groep, BuitenBeter) | **BuitenBeter aan of uit** (beslissing 47) |
     | Privacyverklaring | `GET /config` (`privacyUrl`, de link naar buiten; zonder dat het scherm in aanbouw, beslissing 34) | de tekst in de app, later |
+    | Toegankelijkheidsverklaring | `GET /config` (`accessibilityUrl`, de link naar buiten; zonder dat het scherm in aanbouw, beslissing 34) | niets |
     | Handleiding voor lopers | geen in deze fase (beslissing 34) | de tekst: geen endpoint, `docs/user-guide/` heeft alleen `mcp.md` |
 
 ## Voorgestelde beslissingen
@@ -408,6 +409,11 @@ Elke wijziging gaat test eerst, met OpenAPI, Hurl en de pariteitstest van de MCP
       zelf.
     - **Nooit in de cache**: `/rounds/{id}` (telefoon), `/members`, `/me`, `/config`, `/me/tokens`, `/admin/`,
       `/auth/`.
+    - **De initialen** voor het rondje rechtsboven (beslissing 41) bewaart de app na het inloggen in `localStorage`:
+      alleen de twee letters, gewist met de cache bij uitloggen en bij elke 401 (besloten op 19 december 2026). Zo
+      staat het rondje er ook zonder bereik, op `start-offline` en op `error-offline`, ook op iOS 15 zonder service
+      worker. `/me` zelf, met e-mailadres, telefoon en toestemming, blijft buiten de cache. Alternatief: geen rondje
+      zonder bereik; dan verandert de bovenbalk van een scherm met het bereik, en is de weg naar Mijn account weg.
 
 ### Overige tests
 
@@ -425,20 +431,30 @@ Elke wijziging gaat test eerst, met OpenAPI, Hurl en de pariteitstest van de MCP
 
 ### Schermen in aanbouw
 
-34. **Privacyverklaring en Handleiding voor lopers zijn in deze fase een scherm "in aanbouw"** (besloten op 18 november
-    2026), want hun tekst heeft nog geen bron. Het ontwerp in het canvas (`privacy`, `handbook`) is de maat voor de
-    fase die de tekst levert. De routes `#/privacy` en `#/handbook` bestaan en tonen allebei het goedgekeurde scherm
-    `under-construction`: de titel van het scherm, een korte uitleg in B1 uit de vertalingen (nl en en) en een weg
-    terug, zodat elke link in de flow (Inloggen, Mijn account, Hulp) op een werkend scherm uitkomt. Geen kapotte link: de
-    browsertests volgen elke link naar `#/…` op elk scherm en falen als een link op Pagina niet gevonden uitkomt
-    (beslissing 44).
-
-    De link "Privacyverklaring" opent `privacyUrl` uit `/config` als de beheerder die instelde (alleen `https`, door
-    `ChangeSettings` gecontroleerd), in een nieuw tabblad met `rel="noopener"`, zodat de app open blijft; alleen
-    zonder `privacyUrl` gaat hij naar `#/privacy`. Wie bij inloggen of in Mijn gegevens persoonsgegevens invult, moet
-    de privacyverklaring kunnen lezen (AVG, artikel 13); een scherm in aanbouw volstaat daarvoor alleen zolang er geen
-    verklaring is ingesteld. De browsertests dekken beide gevallen: met `privacyUrl` wijst de link daarheen, zonder
-    naar `#/privacy`.
+34. **Privacyverklaring, Toegankelijkheidsverklaring en Handleiding voor lopers zijn in deze fase een scherm "in
+    aanbouw"** (besloten op 18 november 2026; de toegankelijkheidsverklaring en de schermen zonder inloggen op 19
+    december 2026), want hun tekst heeft nog geen bron. Het ontwerp in het canvas (`privacy`, `handbook`) is de maat
+    voor de fase die de tekst levert. De routes `#/privacy`, `#/accessibility` en `#/handbook` bestaan en tonen het
+    goedgekeurde scherm `under-construction`: de titel van het scherm, een korte uitleg in B1 uit de vertalingen (nl
+    en en) en een weg terug, zodat elke link op een werkend scherm uitkomt. Geen kapotte link: de browsertests volgen
+    elke link naar `#/…` op elk scherm en falen als een link op Pagina niet gevonden uitkomt (beslissing 44).
+    - **Waar de links staan**: Privacyverklaring op Inloggen (alleen met `privacyUrl`, zie hieronder) en in Mijn
+      account, Toegankelijkheidsverklaring in Mijn account (beslissing 41), de Handleiding op Hulp en spoed.
+    - **Naar de verklaring van de vereniging**: "Privacyverklaring" opent `privacyUrl` en "Toegankelijkheidsverklaring"
+      `accessibilityUrl` uit `/config` als de beheerder die instelde (alleen `https`, door `ChangeSettings`
+      gecontroleerd), in een nieuw tabblad met `rel="noopener"`, zodat de app open blijft; alleen zonder die URL gaat
+      de link naar `#/privacy` of `#/accessibility`. Wie in Mijn gegevens persoonsgegevens invult, moet de
+      privacyverklaring kunnen lezen (AVG, artikel 13); een scherm in aanbouw volstaat daarvoor alleen zolang er geen
+      verklaring is ingesteld.
+    - **Zonder inloggen geen link naar een scherm in aanbouw**: In aanbouw heeft een link naar Hulp en spoed, en die
+      werkt pas na inloggen (beslissing 44). Op de schermen zonder inloggen staat "Privacyverklaring" er dus alleen
+      als `privacyUrl` is ingesteld, en de Handleiding in deze fase niet. Staat zo'n link in een goedgekeurd scherm
+      zonder inloggen, dan laat de app hem weg; het canvas zegt dat in een notitie (prompt O). Alternatief: een eigen
+      versie van In aanbouw zonder inloggen, met de twee regels onderaan uit beslissing 44; dat is een scherm meer
+      om goed te keuren voor een link die verdwijnt zodra de tekst er is.
+    - **Tests**: met `privacyUrl` en `accessibilityUrl` wijzen de links daarheen, zonder naar `#/privacy` en
+      `#/accessibility`; zonder inloggen en zonder `privacyUrl` staat er geen link Privacyverklaring, en zonder
+      inloggen nergens een link naar `#/handbook`.
 
 ### Zoekmachines
 
@@ -467,11 +483,20 @@ Elke wijziging gaat test eerst, met OpenAPI, Hurl en de pariteitstest van de MCP
 37. **Een timer bepaalt nooit wat een scherm toont, en beweging volgt `prefers-reduced-motion`** (besloten op 21
     november 2026). De toestand van een scherm volgt uit het antwoord van de API of uit een handeling van de loper,
     nooit uit `setTimeout`: op een trage telefoon lopen een vaste wachttijd en de echte toestand uit elkaar. Een timer
-    mag alleen een melding laten verdwijnen. Overgangen en animaties staan in `app.css` binnen
-    `@media (prefers-reduced-motion: no-preference)`, zodat ze bij `reduce` niet bestaan. WCAG vraagt dit pas op
-    AAA (2.3.3), axe-core controleert het niet, en het kost één mediaquery. Een browsertest met
-    `emulateMedia({ reducedMotion: 'reduce' })` eist op elk scherm een `transition-duration` en
-    `animation-duration` van 0 op elk element.
+    mag twee dingen (besloten op 19 december 2026):
+    - een melding zonder knop laten verdwijnen ("Aangemeld voor ronde 21:00"). Wat die zegt, staat ook op het scherm
+      zelf ("Je loopt mee"), en `role="status"` leest hem voor (WCAG 4.1.3);
+    - een venster opnieuw uitrekenen dat aan de klok hangt (beslissing 46). De toestand volgt dan uit de gegevens van
+      de API en de klok, niet uit een wachttijd na een handeling.
+    Een melding met een knop ("Afgemeld. Ongedaan maken", "Nieuwe versie beschikbaar, vernieuwen") verdwijnt nooit
+    vanzelf: hij blijft staan tot de loper iets anders doet, naar een ander scherm gaat of hem sluit. Verdwijnt hij na
+    een paar seconden, dan is dat een tijdslimiet op een handeling, en WCAG 2.2.1 (niveau A) eist dan een manier om
+    die uit te zetten of te verlengen; zonder limiet is dat niet nodig. Een browsertest met een vaste klok eist dat een
+    melding met een knop na een minuut nog staat.
+    Overgangen en animaties staan in `app.css` binnen `@media (prefers-reduced-motion: no-preference)`, zodat ze bij
+    `reduce` niet bestaan. WCAG vraagt dit pas op AAA (2.3.3), axe-core controleert het niet, en het kost één
+    mediaquery. Een browsertest met `emulateMedia({ reducedMotion: 'reduce' })` eist op elk scherm een
+    `transition-duration` en `animation-duration` van 0 op elk element.
 
 ### Gemaakt via een AI-app
 
@@ -508,8 +533,9 @@ Elke wijziging gaat test eerst, met OpenAPI, Hurl en de pariteitstest van de MCP
     november 2026, rechtsboven op 28 november 2026). Rechtsboven in de bovenbalk van elk scherm waar de loper is
     ingelogd staat een rondje met de initialen van de loper, als link naar `#/account`, met "Mijn account" als naam
     voor schermlezers en een tikvlak van minstens 44 × 44 px. Het scherm heet "Mijn account": een lijst met
-    Mijn gegevens, Meldingen, Koppelingen, Mijn activiteit, Hulp en spoed, Privacyverklaring en Uitloggen (geen
-    Lopers, beslissing 43), met onderaan de versie van de app (beslissing 42). De navigatie onderaan heeft geen
+    Mijn gegevens, Meldingen, Koppelingen, Mijn activiteit, Hulp en spoed, Privacyverklaring,
+    Toegankelijkheidsverklaring (beslissing 34) en Uitloggen (geen Lopers, beslissing 43), met onderaan de versie van
+    de app (beslissing 42). De navigatie onderaan heeft geen
     tabblad voor Mijn account (beslissing 44). De onderdelen staan onder `#/account/…`: `#/account/details`,
     `#/account/notifications`, `#/account/integrations`, `#/account/activity`. Zo opent de link `app/#/account` in een
     mail die al verstuurd is het scherm dat de mail noemt, zonder doorverwijzing. De mails en schermen wijzen het pad
@@ -538,10 +564,10 @@ Elke wijziging gaat test eerst, met OpenAPI, Hurl en de pariteitstest van de MCP
       naast `contact` en `group`. Een openbaar versienummer zegt een aanvaller precies welke bekende kwetsbaarheid
       een installatie die nog niet bijwerkte heeft.
 43. **De loper heeft geen scherm Lopers** (besloten op 26 november 2026). Mijn account toont Mijn gegevens, Meldingen,
-    Koppelingen, Mijn activiteit, Hulp en spoed, Privacyverklaring en Uitloggen, met de versie onderaan (beslissing
-    42). Wie met je meeloopt staat met naam en telefoon (bij toestemming) bij de ronde (vastgesteld 8), en de
-    coördinator staat bij Hulp en spoed; voor die twee momenten heeft een loper de lijst niet nodig. Zo ziet een loper
-    alleen de telefoonnummers van wie met hem loopt, niet die van de hele groep. De oude app had wel een ledenlijst
+    Koppelingen, Mijn activiteit, Hulp en spoed, Privacyverklaring, Toegankelijkheidsverklaring en Uitloggen, met
+    de versie onderaan (beslissing 42). Wie met je meeloopt staat met naam en telefoon (bij toestemming) bij de
+    ronde (vastgesteld 8), en de coördinator staat bij Hulp en spoed; voor die twee momenten heeft een loper de lijst
+    niet nodig. Zo ziet een loper alleen de telefoonnummers van wie met hem loopt, niet die van de hele groep. De oude app had wel een ledenlijst
     voor lopers (`member/list`); dat vervalt.
     - **`GET /members` blijft** zoals fase 2 hem bouwde: de API verandert niet, en de coördinator kan hem in fase 5b
       gebruiken. De frontend roept hem in deze fase niet aan.
@@ -562,11 +588,12 @@ Elke wijziging gaat test eerst, met OpenAPI, Hurl en de pariteitstest van de MCP
       en alles daaronder (In aanbouw vanuit Mijn account ook) hebben geen tabblad; daar is geen tabblad actief. Is de
       herkomst onbekend (een link uit een mail, de app net geopend), dan is geen tabblad actief en draagt geen
       tabblad `aria-current`; een gok zou de loper een plek tonen waar die niet was.
-    - **Geen tabbalk** op een modaal scherm: Ronde plannen, Ronde wijzigen, Resultaat melden, Afmelden bevestigen en
-      Opmerking toevoegen. Die sluiten met één "Annuleren", bovenaan op de plek van "Terug"; onderaan staat alleen
-      de hoofdknop. Ook geen tabbalk zolang de loper niet is
-      ingelogd: Inloggen, Code invullen, Welkom, Wachtwoord instellen, Browser te oud, en Privacyverklaring vanaf het
-      inlogscherm.
+    - **Geen tabbalk** op een modaal scherm: Ronde plannen, Ronde wijzigen, Resultaat melden, Afmelden bevestigen,
+      Ronde ging niet door, Opmerking toevoegen en Bevestig dat jij het bent. Die sluiten met één "Annuleren",
+      bovenaan op de plek van "Terug"; onderaan staat alleen de hoofdknop. Ronde ging niet door is net als Afmelden
+      bevestigen een bevestiging (beslissing 27), en Bevestig dat jij het bent is een stap vóór een gevoelige actie,
+      waarna de loper terugkomt waar die was (besloten op 19 december 2026). Ook geen tabbalk zolang de loper niet is
+      ingelogd: Inloggen, Code invullen, Welkom, Wachtwoord instellen en Browser te oud.
     - **Bovenbalk**: rechtsboven het rondje met initialen naar Mijn account (beslissing 41), op elk scherm waar de
       loper is ingelogd. Hulp en spoed staat in de bovenbalk alleen tijdens een ronde (beslissing 46), en verder in
       de lijst van Mijn account en op de doodlopende schermen.
@@ -627,8 +654,9 @@ Elke wijziging gaat test eerst, met OpenAPI, Hurl en de pariteitstest van de MCP
     - **Canvas**: tabbalk zonder actief tabblad op Pagina niet gevonden, Ronde niet gevonden, Geen toegang en Er ging
       iets mis, en tabbalk op de schermen van een ronde; "Annuleren" op de modale schermen; de hoofdknoppen uit de
       tabel (prompt I); de schermen zonder inloggen en de vaste balk van een ronde (prompt J); de bovenbalk, de
-      tabbalk met drie tabbladen en Hulp en spoed tijdens een ronde (prompt M). Een scherm dat daardoor verandert, gaat in het canvas naar "· concept" en in
-      `docs/design/walker/mobile/README.md` naar "draft".
+      tabbalk met drie tabbladen en Hulp en spoed tijdens een ronde (prompt M); de modale schermen Ronde ging niet door
+      en Bevestig dat jij het bent (prompt O). Een scherm dat daardoor verandert, gaat in het canvas naar
+      "· concept" en in `docs/design/walker/mobile/README.md` naar "draft".
     - **Alternatieven**: geen tabbalk op een scherm met "Terug", en "Terug" als hoofdknop op elk foutscherm. Zonder
       tabbalk ziet de loper niet in welk deel van de app die is, en een ronde uit een mail heeft geen vorige pagina in
       de app, zodat "Terug" de app verlaat. Geen bereik zonder cache als eigen scherm `no-connection` geeft één naam
@@ -679,6 +707,27 @@ Elke wijziging gaat test eerst, met OpenAPI, Hurl en de pariteitstest van de MCP
       Een knop of tabblad op elk scherm staat er ook als hij niet nodig is, en een tabblad is een deel van de app,
       geen noodknop. Een duur per ronde is preciezer, maar vraagt een schemawijziging, een extra veld in Ronde
       plannen, API en MCP, en de rondes uit v3 hebben geen duur.
+
+### BuitenBeter
+
+47. **Hulp en spoed linkt naar BuitenBeter als de vereniging dat aanzet** (besloten op 19 december 2026; de
+    instelling staat in `docs/plans/plan.md`, Branding en configuratie, besloten op 26 november 2026).
+    - **Instelling**: een nieuwe case in `SettingName`, `community.buitenbeter_link` (aan of uit, standaard uit),
+      zonder migratie. `GET` en `PATCH /admin/settings` krijgen `buitenBeterLink`, met de auditregel van
+      `ChangeSettings`; `GET /config` geeft `buitenBeterLink` alleen aan een ingelogd lid, naast `contact` en
+      `group`, en anders `null`. De voorbeelddata `demo` zet hem aan. Het beheerscherm volgt in fase 5b.
+    - **Scherm**: op Hulp en spoed, onder de spoedtekst, de link "Iets kapot of vies op straat? Meld het met
+      BuitenBeter." ("Something broken or dirty in the street? Report it with BuitenBeter."), met een icoon voor een
+      link naar buiten, in een nieuw tabblad met `rel="noopener"`. Het adres staat vast in de code, niet in een
+      instelling: het is voor elke vereniging hetzelfde, en een instelbaar adres maakt van de link een open
+      doorverwijzing. T11 stelt het adres vast op de site van BuitenBeter.
+    - **Privacy**: de link draagt geen gegevens (geen plek, ronde of tekst) en de app stuurt niets naar BuitenBeter;
+      `Referrer-Policy: no-referrer` (beslissing 31) houdt ook het adres van de app buiten het verzoek.
+    - **Waarom in deze fase**: Hulp en spoed is concept, dus de link gaat mee in dezelfde goedkeuring.
+    - **Tests**: `GET /config` geeft het veld alleen aan een ingelogd lid (functioneel, met OpenAPI en Hurl); een
+      browsertest toont de link alleen als de instelling aan staat.
+    - **Alternatief**: alles in fase 5b, met het beheerscherm; dan gaat Hulp en spoed twee keer door de
+      goedkeuring.
 
 ## Nieuwe afhankelijkheden (goedgekeurd op 18 november 2026)
 
@@ -737,6 +786,9 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
   een rij onder Rounds.
 - Jij geeft prompt N in de chat van het canvas: Lopers weg, de tabbalk op de schermen onder Mijn account en Mijn
   account in de flow bij het rondje (beslissingen 43 en 44).
+- Jij geeft prompt O in de chat van het canvas: de modale schermen Ronde ging niet door en Bevestig dat jij het bent,
+  Toegankelijkheidsverklaring in Mijn account, BuitenBeter op Hulp en spoed, de hulptekst en de fout van Wachtwoord
+  instellen, en notities bij Inloggen en Start (beslissingen 34, 37, 44 en 47).
 - `docs/design/walker/mobile/README.md`: de afspraken (2x, een maat uit de afbeelding gedeeld door twee is de maat in
   CSS-pixels) en de lijst van schermen met per scherm de status en, na goedkeuring, de hoogte in CSS-pixels.
 - Jij keurt de schermen goed (beslissing 3).
@@ -746,7 +798,7 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
 
 Een latere prompt gaat voor een eerdere. Wat H, I en J zeggen over het tabblad Account en over Hulp en spoed
 rechtsboven op elk scherm, en de regel "Later instellen kan via Account → Mijn gegevens." uit G, vervangen M en N
-(beslissingen 41, 44 en 46). Prompts A en C tot en met N zijn eenmalig; alleen B en D horen bij elke goedkeuring.
+(beslissingen 41, 44 en 46). Prompts A en C tot en met O zijn eenmalig; alleen B en D horen bij elke goedkeuring.
 
 **Prompt A** (eenmalig):
 
@@ -1065,6 +1117,33 @@ Werk in dit canvas op de pagina Mobile (390 × 844), verander niets anders dan h
    niet-bestaand scherm gaat.
 ```
 
+**Prompt O** (eenmalig; modale schermen, verklaringen, BuitenBeter, wachtwoord en meldingen, beslissingen 34, 37, 44
+en 47):
+
+```text
+Werk in dit canvas op de pagina Mobile (390 × 844), verander niets anders dan hieronder staat.
+1. Ronde ging niet door (round-not-walked) en Bevestig dat jij het bent (confirm-identity) zijn modale schermen: geen
+   tabbalk, één "Annuleren" bovenaan op de plek van "Terug", onderaan alleen de hoofdknop. Staat dat er al, verander
+   dan niets.
+2. Mijn account (more): zet "Toegankelijkheidsverklaring" in de lijst, direct na Privacyverklaring, in dezelfde stijl.
+3. Hulp en spoed (help): zet onder het blok met de spoedtekst de link "Iets kapot of vies op straat? Meld het met
+   BuitenBeter.", met een icoon voor een link naar buiten. Zet erbij een notitie: "Alleen als de vereniging
+   BuitenBeter aanzet. Opent in een nieuw tabblad."
+4. Wachtwoord instellen (set-password): zet de hulptekst onder "Nieuw wachtwoord" precies op:
+   Minstens 15 tekens. Kies een paar woorden die niet bij elkaar horen, bijvoorbeeld “fiets lamp regen”. Geen bekende zin, niet je naam en niet je e-mailadres.
+5. Wachtwoord instellen — fout (set-password-error): dezelfde hulptekst als in punt 4, en als fout onder het veld:
+   "Dit wachtwoord is te makkelijk te raden. Kies andere woorden."
+6. Inloggen (login): zet een notitie: "De link Privacyverklaring staat er alleen als de vereniging een
+   privacyverklaring heeft ingesteld. Zonder inloggen staat er geen link naar een scherm in aanbouw." Verander het
+   scherm zelf niet.
+7. Start: zet een notitie: "Een melding met een knop (Ongedaan maken, Vernieuwen) blijft staan tot de loper iets
+   anders doet, naar een ander scherm gaat of hem sluit. Alleen een melding zonder knop verdwijnt vanzelf."
+8. Zet een scherm met "· goedgekeurd <datum>" dat hierdoor verandert terug op "· concept"; een notitie erbij
+   verandert het scherm niet.
+9. Noem elk scherm dat je hebt aangepast, elk scherm dat terug is op "· concept", elk scherm zonder inloggen met een
+   link naar handbook.dc.html of privacy.dc.html, en elke link die naar een niet-bestaand scherm gaat.
+```
+
 ### T3. Lit vendoren (test eerst)
 
 - `VendoredLibraryTest`, dan `tools/vendor-lit.php` en `php tools/vendor-lit.php 3.3.3`.
@@ -1088,8 +1167,9 @@ Werk in dit canvas op de pagina Mobile (390 × 844), verander niets anders dan h
 ### T6. Lit-proef (test eerst)
 
 - Browsertests eerst: inloggen met wachtwoord, met een code, een verkeerde code, uitloggen; ingelogd blijven (fase 2,
-  beslissing 9): onder 768 px geen vinkje en altijd `rememberMe: true`, vanaf 768 px het vinkje, standaard uit;
-  aanmelden vanaf Start in één tik met ongedaan maken; de iOS-15-variant zonder `Origin`; axe en toetsenbord op elke
+  beslissing 9): op 320, 360 en 390 px geen vinkje en altijd `rememberMe: true` (het vinkje vanaf 768 px volgt in fase
+  5c); aanmelden vanaf Start in één tik met ongedaan maken, waarbij de melding met Ongedaan maken blijft staan en een
+  melding zonder knop verdwijnt (beslissing 37); de iOS-15-variant zonder `Origin`; axe en toetsenbord op elke
   toestand; Start opnieuw ophalen na terugkomen (beslissing 36); geen beweging bij `prefers-reduced-motion: reduce`
   (beslissing 37).
 - App-shell, router, API-client, vertalingen, Inloggen, Code invullen en Start (beslissing 10), alleen als die drie
@@ -1108,15 +1188,18 @@ Werk in dit canvas op de pagina Mobile (390 × 844), verander niets anders dan h
 - `channel` op terugmelding en opmerking (beslissing 38): domeintest dat de handler het kanaal uit `ExecutionContext`
   opslaat, migratie op MariaDB 10.11 en MySQL 8.4, OpenAPI en Hurl voor `GET /rounds/{id}`, en de voorbeelddata
   `demo` met één terugmelding via `mcp`. `get_round` via MCP geeft het veld ook, zoals elk veld van de handler.
+- `buitenBeterLink` (beslissing 47): de case in `SettingName`, `ChangeSettings`, `GetSettings` en `GetPublicConfig`,
+  met OpenAPI, Hurl, de test dat een anoniem verzoek `null` krijgt, en `demo` met de link aan.
 
 ### T9. Ronde, afmelden, opmerking en terugmelden (test eerst)
 
 - De zes toestanden van Ronde (`round-buddy-needed`, `round-open-spots`, `round-just-full`, `round-with-others`,
-  `round-alone`, `round-full`), Afgelopen ronde (`round-past`), Afmelden bevestigen (met de waarschuwing als de ronde daardoor een loopmaatje zoekt,
-  en zonder ongedaan maken als de laatste loper zich afmeldt), Opmerking toevoegen met de hint (beslissing 23).
+  `round-alone`, `round-full`), Afgelopen ronde (`round-past`), Afmelden bevestigen (met de waarschuwing als de
+  ronde daardoor een loopmaatje zoekt, en zonder ongedaan maken als de laatste loper zich afmeldt), Opmerking
+  toevoegen met de hint (beslissing 23).
 - Het label "via een AI-app" bij terugmelding en opmerking in Ronde (beslissing 38), met een browsertest op de
   terugmelding via `mcp` uit `demo`, en het label in het ontwerp-canvas bij het scherm Ronde.
-- Resultaat melden met ongedaan maken, Ronde ging niet door, Mijn rondes.
+- Resultaat melden met ongedaan maken, Ronde ging niet door (modaal, beslissing 44), Mijn rondes.
 - Hulp en spoed in de bovenbalk van een ronde en de kaart "Je loopt nu een ronde" op Start, tijdens een ronde
   (beslissing 46), met de tests daaruit.
 
@@ -1129,9 +1212,9 @@ Werk in dit canvas op de pagina Mobile (390 × 844), verander niets anders dan h
 
 - Welkom en Wachtwoord instellen via de uitnodigingslink, met de melding bij 422 `password_too_weak`
   (`docs/plans/phase-2-guessable-passwords.md`) op `set-password-error`.
-- Account (beslissing 41), Mijn gegevens, Bevestig dat jij het bent, Mijn activiteit, Koppelingen (het geheim één
-  keer getoond), Meldingen, Hulp en spoed met belknoppen in de spoedtekst (beslissing 45), uitloggen; geen Lopers
-  (beslissing 43).
+- Account (beslissing 41), Mijn gegevens, Bevestig dat jij het bent (modaal, beslissing 44), Mijn activiteit,
+  Koppelingen (het geheim één keer getoond), Meldingen, Hulp en spoed met belknoppen in de spoedtekst (beslissing 45)
+  en de link naar BuitenBeter (beslissing 47), uitloggen; geen Lopers (beslissing 43).
 - Koppelingen met een vervaldatum die standaard 90 dagen vooruit staat (beslissing 39), met een browsertest op de
   standaard bij een vaste klok en op een 422 bij een datum na 365 dagen; Koppeling gemaakt met de zin over de mail
   (beslissing 40).
@@ -1142,18 +1225,22 @@ Werk in dit canvas op de pagina Mobile (390 × 844), verander niets anders dan h
 - De versie onderaan Mijn account (beslissing 42): `tools/write-version.php` met een test op de drie vormen (tag,
   tag met hash, geen tag), de Composer-hook, `VERSION` in `.gitignore`, `AppVersion` en `version` in `GET /config`
   alleen voor een ingelogd lid, met OpenAPI, Hurl en een test dat een anoniem verzoek het veld niet krijgt.
-- Privacyverklaring (naar `privacyUrl`, anders in aanbouw) en Handleiding voor lopers (in aanbouw), beslissing 34.
+- Privacyverklaring en Toegankelijkheidsverklaring (naar `privacyUrl` en `accessibilityUrl`, anders in aanbouw) en
+  Handleiding voor lopers (in aanbouw); zonder inloggen geen link naar een scherm in aanbouw (beslissing 34).
 
 ### T12. PWA (test eerst)
 
 - Manifest-link, service worker en Start, offline (beslissing 32), met tests voor wat wel en niet in de cache komt en
   het wissen bij uitloggen; "Nieuwe versie beschikbaar"; zonder `HTMLScriptElement.supports` (iOS 15) geen service
   worker en zonder bereik `error-offline`.
+- De initialen in `localStorage` (beslissing 32): het rondje staat er zonder bereik, en na uitloggen en na een 401
+  staan ze er niet meer.
 
 ### T13. Geen kapotte links en foutschermen
 
 - De browsertests uit beslissing 34: elke link naar `#/…` op elk scherm komt uit op een route van de router, en
-  "Privacyverklaring" gaat naar `privacyUrl` als die is ingesteld en anders naar `#/privacy`.
+  "Privacyverklaring" en "Toegankelijkheidsverklaring" gaan naar hun URL als die is ingesteld en anders naar
+  `#/privacy` en `#/accessibility`; zonder inloggen staat er geen link naar een scherm in aanbouw.
 - Tabbalk, doodlopende schermen en de router bij een fout (beslissing 44), met de tests daaruit; alleen de schermen
   die goedgekeurd zijn.
 
@@ -1197,17 +1284,20 @@ Werk in dit canvas op de pagina Mobile (390 × 844), verander niets anders dan h
 Gemeld, niet in deze fase opgelost:
 
 - **Fase 5b** bouwt het beheerscherm voor de instellingen met de contrastmelding in gewone taal (open punt van fase 3)
-  en de schakelaars voor API-tokens en MCP (open punt van fase 4), en de schermen voor coördinator en analist. Uit
+  en de schakelaars voor API-tokens en MCP (open punt van fase 4) en BuitenBeter (beslissing 47), en de schermen voor
+  coördinator en analist. Uit
   `docs/plans/phase-4-misuse-guards.md` (open punten) komen daar bij: bij de MCP-schakelaar de rollen die MCP gebruiken
   (`mcpRoles`, ook een lege lijst); in het ledenbeheer MCP per lid (`mcpAllowed`) en de knop die alle gekozen leden in
   één keer terugzet (`POST /admin/members/mcp-allowed/reset`); en het overzicht van alle actieve tokens
   (`GET /admin/api-tokens`) met intrekken van alle tokens van één lid
   (`POST /admin/members/{id}/api-tokens/revoke`).
-- **Fase 5c** maakt de schermen responsive voor tablet en desktop, met het maandraster (`KalenderDesktop`).
+- **Fase 5c** maakt de schermen responsive voor tablet en desktop, met het maandraster (`KalenderDesktop`) en het
+  vinkje "Ingelogd blijven" vanaf 768 px (fase 2, beslissing 9).
 - **Opengrep scant geen JavaScript** (vastgesteld 12). Regels voor `frontend/` (bijvoorbeeld `innerHTML`,
   `unsafeHTML`, `eval`) kunnen erbij als de frontend groeit.
 - **Privacyverklaring en Handleiding voor lopers** (beslissing 34): de tekst en zijn bron, het A4 voor lopers in
-  `docs/user-guide/` met schermafbeeldingen uit de browsertests, en de schermen volgens het canvas.
+  `docs/user-guide/` met schermafbeeldingen uit de browsertests, de schermen volgens het canvas, en met de tekst de
+  link naar de Handleiding op de schermen zonder inloggen.
 - **Het statistiekscherm** op `/stats` blijft U5; offline terugmelden U6; pushmeldingen U4.
 - **De release kopieert `frontend/` naar `public/app/`** en de installer controleert de headers op een echte host:
   fase 6b.

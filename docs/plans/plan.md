@@ -422,7 +422,7 @@ Testen met echte lopers en toestellen doet de vereniging, en zij is verantwoorde
 
 - Automatisch: axe-core op elk scherm in CI (Playwright in Chromium, WebKit en Firefox, alleen in CI, niet nodig op de server), met de tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` en `wcag22aa`. De contrastregel blijft aan, omdat beheerders de kleuren zelf instellen.
 - Handmatig, als de ontwikkelaar dat wil: één ronde met alleen toetsenbord, met VoiceOver op een iPhone en met NVDA op Windows; checklist in `docs/testing.md`. Geen voorwaarde voor een release.
-- Een korte toegankelijkheidsverklaring staat in de app (standaardtekst, aan te passen in de instellingen).
+- De toegankelijkheidsverklaring is een pagina van de vereniging (`accessibilityUrl`, zie Branding en configuratie); Mijn account linkt ernaar, en zonder URL toont de app een scherm in aanbouw (`docs/plans/phase-5.md`, beslissing 34).
 
 ## Domeinmodel en API-ontwerp
 
@@ -684,7 +684,7 @@ De repo bevat geen enkele verwijzing naar een specifieke vereniging: technische 
 | Kleuren (primair en accent, voor licht en donker) | `Setting` → CSS custom properties | contrast gecontroleerd bij opslaan, tegen wit en `#121212` |
 | Afzendernaam van de e-mail | `Setting`; het afzenderadres blijft `MAILER_FROM` | de naam van de vereniging |
 | Contact coördinator (naam, e-mail, telefoon) en de groepslink (WhatsApp of Signal) | `Setting`, alleen voor ingelogde leden in `/config` | leeg |
-| Link naar BuitenBeter voor meldingen over de openbare ruimte, aan of uit (besloten op 26 november 2026) | `Setting`, alleen voor ingelogde leden in `/config` | uit |
+| Link naar BuitenBeter voor meldingen over de openbare ruimte, aan of uit (besloten op 26 november 2026; op Hulp en spoed in fase 5, `docs/plans/phase-5.md` beslissing 47) | `Setting`, alleen voor ingelogde leden in `/config` | uit |
 | Teksten: welkom, "wat te doen bij spoed" | `Setting` (platte tekst, per taal) | neutrale standaardtekst in `nl` en `en` |
 | Privacyverklaring en toegankelijkheidsverklaring | `Setting` (URL naar een pagina van de vereniging) | leeg |
 | Minimum- en maximumaantal lopers, herinnering N dagen vooraf | `Setting` | 2, 7 en 1 |
@@ -882,13 +882,14 @@ Op dezelfde basis als fase 5, eerst op een telefoon, met een eigen ontwerp- en g
 
 - [ ] Coördinator: namens een loper aan- en afmelden, elke ronde wijzigen, annuleren en verwijderen, geschiedenis van een ronde, een nieuwe uitnodiging laten sturen.
 - [ ] Analist: terugmeldingen met filter en de samenvatting (het statistiekscherm volgt in U5).
-- [ ] Beheerder: instellingen met logo, icoon en kleuren (contrastmelding in gewone taal), de schakelaars voor API-tokens en MCP, leden met rollen, (de)activeren, wissen en uitnodigen, startpunten en uitkomsten met archiveren, het auditlog.
+- [ ] Beheerder: instellingen met logo, icoon en kleuren (contrastmelding in gewone taal), de schakelaars voor API-tokens, MCP en BuitenBeter, leden met rollen, (de)activeren, wissen en uitnodigen, startpunten en uitkomsten met archiveren, het auditlog.
 
 **Klaar als:** elk overig scherm van de oude app een tegenhanger heeft en elke schrijfactie van deze rollen via de app kan.
 
 ### Fase 5c — Frontend op tablet en desktop
 
 - [ ] Responsive vanaf de mobiele schermen: maandraster met dagdelen in de kalender, met pijltjestoetsen; lijsten en formulieren die de breedte benutten; de navigatie voor een breed scherm.
+- [ ] Het vinkje "Ingelogd blijven" vanaf 768 px, standaard uit (fase 2, beslissing 9); op een telefoon blijft de loper altijd ingelogd, zonder vinkje (fase 5).
 - [ ] Browsertests op tablet- en desktopbreedte naast die van fase 5.
 
 **Klaar als:** elk scherm van fase 5 en 5b op 768 en 1280 px breed bruikbaar is, met axe-core schoon en alleen met het toetsenbord te bedienen.
