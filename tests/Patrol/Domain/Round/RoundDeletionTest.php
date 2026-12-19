@@ -6,6 +6,7 @@ namespace App\Tests\Patrol\Domain\Round;
 
 use App\Patrol\Domain\Round\RoundHasStarted;
 use DateTimeImmutable;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
@@ -25,13 +26,12 @@ final class RoundDeletionTest extends TestCase
         $round->ensureDeletable(new DateTimeImmutable(RoundFixture::AT_START));
     }
 
+    #[DoesNotPerformAssertions]
     #[Test]
     public function it_allows_deletion_until_the_start(): void
     {
         $round = RoundFixture::withWalkers(Uuid::v7(), 2);
 
         $round->ensureDeletable(new DateTimeImmutable(RoundFixture::BEFORE_START));
-
-        $this->expectNotToPerformAssertions();
     }
 }

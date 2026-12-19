@@ -1,4 +1,4 @@
-# ADR 0002: Symfony 7.4 LTS on PHP 8.4.27 or later
+# ADR 0002: Symfony 7.4 LTS on PHP 8.4.29 or later
 
 - Status: accepted
 - Date: 2026-11-15
@@ -11,13 +11,15 @@ reaches each installation as a release the administrator has to install.
 
 Symfony 7.4 is a long-term support release: bug fixes until November 2028, security fixes until
 November 2029. A Symfony 8 release outside LTS is maintained for a few months only. Shared hosting
-offers PHP 8.4, which receives security fixes until the end of 2028. PHP 8.4.0 up to and including
-8.4.26 carry PHP2Shell (CVE-2026-109618 and CVE-2026-109619), unauthenticated remote code execution.
+offers PHP 8.4, which receives security fixes until the end of 2028. Every 8.4 release before 8.4.29
+carries a known critical vulnerability: up to 8.4.26 PHP2Shell (CVE-2026-109618 and CVE-2026-109619),
+unauthenticated remote code execution; 8.4.27 remote code execution through sessions; 8.4.28 SQL
+injection through MySQL string escaping and command injection through shell escaping.
 
 ## Decision
 
 - **Symfony 7.4 LTS** (`extra.symfony.require: 7.4.*`). Dependabot skips major Symfony updates.
-- **PHP 8.4.27 as the minimum**, in `require` and in `config.platform.php`. Composer's platform check
+- **PHP 8.4.29 as the minimum**, in `require` and in `config.platform.php`. Composer's platform check
   stops the app on a vulnerable 8.4, and PHPStan analyses for PHP 8.4 (`phpVersion: 80400`), so
   syntax that exists only in 8.5 fails.
 - **No deprecations:** PHPUnit fails on a deprecation, PHPStan runs the deprecation rules and

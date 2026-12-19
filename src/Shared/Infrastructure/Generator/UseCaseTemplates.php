@@ -20,113 +20,138 @@ final readonly class UseCaseTemplates
         $toolName = \implode('_', $this->words($name));
 
         return [
-            $name . '.php' => <<<PHP
-                <?php
-
-                declare(strict_types=1);
-
-                namespace {$namespace};
-
-                final readonly class {$name}
-                {
-                }
-
-                PHP,
-            $name . 'Handler.php' => <<<PHP
-                <?php
-
-                declare(strict_types=1);
-
-                namespace {$namespace};
-
-                final readonly class {$name}Handler
-                {
-                    public function __invoke({$name} \$input): {$name}Output
-                    {
-                        return new {$name}Output();
-                    }
-                }
-
-                PHP,
-            $name . 'Output.php' => <<<PHP
-                <?php
-
-                declare(strict_types=1);
-
-                namespace {$namespace};
-
-                final readonly class {$name}Output
-                {
-                }
-
-                PHP,
-            $name . 'Controller.php' => <<<PHP
-                <?php
-
-                declare(strict_types=1);
-
-                namespace {$namespace};
-
-                use Nelmio\\ApiDocBundle\\Attribute\\Model;
-                use OpenApi\\Attributes as OA;
-                use Symfony\\Component\\HttpFoundation\\JsonResponse;
-                use Symfony\\Component\\HttpKernel\\Attribute\\AsController;
-                use Symfony\\Component\\HttpKernel\\Attribute\\MapRequestPayload;
-                use Symfony\\Component\\Routing\\Attribute\\Route;
-
-                #[AsController]
-                final readonly class {$name}Controller
-                {
-                    public function __construct(
-                        private {$name}Handler \$handler,
-                    ) {
-                    }
-
-                    #[Route('{$path}', name: '{$routeName}', methods: ['POST'])]
-                    #[OA\\Response(
-                        response: 200,
-                        description: 'The output of {$name}.',
-                        content: new OA\\JsonContent(ref: new Model(type: {$name}Output::class)),
-                    )]
-                    public function __invoke(#[MapRequestPayload] {$name} \$input): JsonResponse
-                    {
-                        return new JsonResponse((\$this->handler)(\$input));
-                    }
-                }
-
-                PHP,
-            $name . 'Tool.php' => <<<PHP
-                <?php
-
-                declare(strict_types=1);
-
-                namespace {$namespace};
-
-                use App\\Shared\\Infrastructure\\Mcp\\ToolInput;
-                use Mcp\\Capability\\Attribute\\McpTool;
-                use Mcp\\Schema\\ToolAnnotations;
-
-                #[McpTool(
-                    name: '{$toolName}',
-                    description: 'What the tool does, for the model that picks it.',
-                    annotations: new ToolAnnotations(readOnlyHint: true, openWorldHint: false),
-                )]
-                final readonly class {$name}Tool
-                {
-                    public function __construct(
-                        private {$name}Handler \$handler,
-                        private ToolInput \$input,
-                    ) {
-                    }
-
-                    public function __invoke(): {$name}Output
-                    {
-                        return (\$this->handler)(\$this->input->validated(new {$name}()));
-                    }
-                }
-
-                PHP,
+            $name . '.php' => $this->input($namespace, $name),
+            $name . 'Handler.php' => $this->handler($namespace, $name),
+            $name . 'Output.php' => $this->output($namespace, $name),
+            $name . 'Controller.php' => $this->controller($namespace, $name, $path, $routeName),
+            $name . 'Tool.php' => $this->tool($namespace, $name, $toolName),
         ];
+    }
+
+    private function input(string $namespace, string $name): string
+    {
+        return <<<PHP
+            <?php
+
+            declare(strict_types=1);
+
+            namespace {$namespace};
+
+            final readonly class {$name}
+            {
+            }
+
+            PHP;
+    }
+
+    private function handler(string $namespace, string $name): string
+    {
+        return <<<PHP
+            <?php
+
+            declare(strict_types=1);
+
+            namespace {$namespace};
+
+            final readonly class {$name}Handler
+            {
+                public function __invoke({$name} \$input): {$name}Output
+                {
+                    return new {$name}Output();
+                }
+            }
+
+            PHP;
+    }
+
+    private function output(string $namespace, string $name): string
+    {
+        return <<<PHP
+            <?php
+
+            declare(strict_types=1);
+
+            namespace {$namespace};
+
+            final readonly class {$name}Output
+            {
+            }
+
+            PHP;
+    }
+
+    private function controller(string $namespace, string $name, string $path, string $routeName): string
+    {
+        return <<<PHP
+            <?php
+
+            declare(strict_types=1);
+
+            namespace {$namespace};
+
+            use Nelmio\\ApiDocBundle\\Attribute\\Model;
+            use OpenApi\\Attributes as OA;
+            use Symfony\\Component\\HttpFoundation\\JsonResponse;
+            use Symfony\\Component\\HttpKernel\\Attribute\\AsController;
+            use Symfony\\Component\\HttpKernel\\Attribute\\MapRequestPayload;
+            use Symfony\\Component\\Routing\\Attribute\\Route;
+
+            #[AsController]
+            final readonly class {$name}Controller
+            {
+                public function __construct(
+                    private {$name}Handler \$handler,
+                ) {
+                }
+
+                #[Route('{$path}', name: '{$routeName}', methods: ['POST'])]
+                #[OA\\Response(
+                    response: 200,
+                    description: 'The output of {$name}.',
+                    content: new OA\\JsonContent(ref: new Model(type: {$name}Output::class)),
+                )]
+                public function __invoke(#[MapRequestPayload] {$name} \$input): JsonResponse
+                {
+                    return new JsonResponse((\$this->handler)(\$input));
+                }
+            }
+
+            PHP;
+    }
+
+    private function tool(string $namespace, string $name, string $toolName): string
+    {
+        return <<<PHP
+            <?php
+
+            declare(strict_types=1);
+
+            namespace {$namespace};
+
+            use App\\Shared\\Infrastructure\\Mcp\\ToolInput;
+            use Mcp\\Capability\\Attribute\\McpTool;
+            use Mcp\\Schema\\ToolAnnotations;
+
+            #[McpTool(
+                name: '{$toolName}',
+                description: 'What the tool does, for the model that picks it.',
+                annotations: new ToolAnnotations(readOnlyHint: true, openWorldHint: false),
+            )]
+            final readonly class {$name}Tool
+            {
+                public function __construct(
+                    private {$name}Handler \$handler,
+                    private ToolInput \$input,
+                ) {
+                }
+
+                public function __invoke(): {$name}Output
+                {
+                    return (\$this->handler)(\$this->input->validated(new {$name}()));
+                }
+            }
+
+            PHP;
     }
 
     /**
