@@ -9,7 +9,8 @@ Bron: `docs/plans/plan.md` (Architectuur, Frontend: PWA, responsive en toegankel
 en AVG, Domeinmodel en API-ontwerp, Fase 5, Risico's en review-focus), de Open punten van `docs/plans/phase-3.md` en
 `docs/plans/phase-4.md`, `docs/architecture.md`, ADR 0004 en 0006, `AGENTS.md`, de templates en routes van
 `../buurtpreventie-legacy`, de code op `develop` (`589778d`), het ontwerp-canvas "Buurtpreventie v4 — schermen"
-(versie `1795010071-b82c`), de npm-registry en de repository `lit/dist` op 18 november 2026.
+(versie `1795010071-b82c`), de npm-registry en de repository `lit/dist` op 18 november 2026. Gecontroleerd tegen
+`develop` (`abf7a83`) en de npm-registry op 19 december 2026.
 
 ## Doel en klaar-criterium
 
@@ -99,7 +100,7 @@ README; `flow` is een overzicht, geen scherm.
 
 ### Lit 3.3.3
 
-16. **De nieuwste release is 3.3.3** (npm `lit`, 14 mei 2026, 188 dagen oud); er is geen Lit 4. Releases kwamen de
+16. **De nieuwste release is 3.3.3** (npm `lit`, 14 mei 2026; ook op 19 december 2026); er is geen Lit 4. Releases kwamen de
     afgelopen anderhalf jaar ongeveer twee keer per jaar (3.3.1 juli 2025, 3.3.2 december 2025, 3.3.3 mei 2026).
 17. **De gebundelde versie staat niet op npm** maar in de repository `lit/dist`: tag `v3.3.3`, commit `bd7a6bc`
     ("Bundles for lit@3.3.3", 14 mei 2026), bestanden `core/lit-core.min.js` en `all/lit-all.min.js`. De commits zijn
@@ -121,18 +122,18 @@ README; `flow` is een overzicht, geen scherm.
     | Inloggen, Code invullen | `GET /config`, `POST /auth/login`, `POST /auth/login-code`, `POST /auth/login-code/verify`, `GET /me` (ingelogd of niet) | niets |
     | Welkom, Wachtwoord instellen | `POST /auth/invitation`, `PUT /me/password` | niets |
     | Browser te oud | geen | niets |
-    | Start, Start offline | `GET /me` (naam), `GET /me/rounds?view=upcoming&limit=1`, `GET /staffing-gaps?days=7`, `PUT` en `DELETE /rounds/{id}/walkers/me` | **wie al loopt** (beslissing 20) |
+    | Start, Start offline | `GET /me` (naam), `GET /me/rounds?view=upcoming&limit=1`, `GET /me/rounds?view=all&from=&to=` (een ronde die nu loopt, beslissing 46), `GET /staffing-gaps?days=7`, `PUT` en `DELETE /rounds/{id}/walkers/me` | **wie al loopt** (beslissing 20) |
     | Kalender (Week en Lijst) | `GET /rounds?from=&to=` | **wie al loopt (Lijst) en de uitkomst van een afgelopen ronde** (beslissing 21) |
     | Ronde plannen | `POST /rounds`, `GET /meeting-points`, `GET /config` | niets |
-    | Afgelopen ronde | `GET /rounds/{id}` (`report.outcomeKind`, vastgesteld 7) | de uitkomst (beslissing 21) |
-    | Ronde (open, genoeg lopers, met anderen, alleen, vol) | `GET /rounds/{id}`, `PUT`/`DELETE /rounds/{id}/walkers/me` | **wat het lid hier mag** (beslissing 22) |
+    | Afgelopen ronde | `GET /rounds/{id}` (`report.outcomeKind`, vastgesteld 7) | het kanaal (beslissing 38) |
+    | Ronde (loopmaatje nodig, genoeg lopers, net vol, met anderen, alleen, vol) | `GET /rounds/{id}`, `PUT`/`DELETE /rounds/{id}/walkers/me` | **wat het lid hier mag** (beslissing 22), het kanaal bij terugmelding en opmerking (beslissing 38) |
     | Ronde wijzigen | `PATCH`/`DELETE /rounds/{id}`, `GET /meeting-points` | idem |
     | Opmerking toevoegen | `POST /rounds/{id}/comments`, `DELETE /comments/{id}` | **de hint** (beslissing 23) |
     | Afmelden bevestigen | `DELETE /rounds/{id}/walkers/me` | niets |
     | Resultaat melden | `GET /outcomes`, `POST /rounds/{id}/reports`, `DELETE /reports/{id}` (ongedaan maken) | de hint |
     | Ronde ging niet door | `POST /rounds/{id}/cancellation` | niets |
     | Mijn rondes | `GET /me/rounds?view=upcoming\|to_report\|all` | de uitkomst (beslissing 21) |
-    | Mijn account | `GET /config` (privacy-URL), `POST /auth/logout` | niets |
+    | Mijn account | `GET /config` (privacy-URL, versie), `POST /auth/logout` | **de versie** (beslissing 42) |
     | Mijn gegevens | `GET`/`PATCH /me`, `GET /me/export` | niets |
     | Mijn gegevens downloaden | `GET /me/export` | niets |
     | Bevestig dat jij het bent | `POST /auth/confirm`, of `POST /auth/login-code` en `/verify` | niets |
@@ -181,7 +182,7 @@ README; `flow` is een overzicht, geen scherm.
 
 ### Lit-proef
 
-6. **Lit 3.3.3, de bundel `lit-core.min.js`** (vastgesteld 16 en 17). De nieuwste release, 188 dagen oud, dus ruim
+6. **Lit 3.3.3, de bundel `lit-core.min.js`** (vastgesteld 16 en 17). De nieuwste release (14 mei 2026), dus ruim
    buiten de cooldown van ADR 0004 (7 dagen voor patch en minor, 14 voor een major); geen nieuwere versie om op te
    wachten. `lit-core` en niet `lit-all`: de directives in `lit-all` (onder meer `repeat`, `live`, `classMap`) kosten
    4 KB gecomprimeerd extra, en de proef laat zien of er een nodig is. Blijkt dat zo, dan wisselen we in de evaluatie,
@@ -300,7 +301,7 @@ Elke wijziging gaat test eerst, met OpenAPI, Hurl en de pariteitstest van de MCP
     | `security/account`, `password-change`, `permitted-change` | Mijn gegevens, Wachtwoord instellen, Bevestig dat jij het bent |
     | `page/home` | Start |
     | `walk/calendar`, `calendar-day`, `calender-new-round` | Kalender, Ronde plannen |
-    | `walk/detail`, `round/detail` | Ronde (vier toestanden), Ronde wijzigen |
+    | `walk/detail`, `round/detail` | Ronde (zes toestanden), Afgelopen ronde, Ronde wijzigen |
     | `walk/walked`, `walk/result-form`, `result/modal*`, `result/inline` | Mijn rondes, Resultaat melden, Opmerking |
     | nieuw | Meldingen, Koppelingen, Mijn activiteit, Hulp en spoed, Ronde ging niet door |
 
@@ -683,7 +684,9 @@ Elke wijziging gaat test eerst, met OpenAPI, Hurl en de pariteitstest van de MCP
 
 Alleen voor tests in CI, in `tests/browser/package.json` met `package-lock.json`, geïnstalleerd met
 `npm ci --ignore-scripts`; niets daarvan gaat mee in de release. Versies en datums van npm op 18 november 2026;
-cooldown 7 dagen voor patch en minor.
+cooldown 7 dagen voor patch en minor. T5 kiest opnieuw: de nieuwste versie die op die dag buiten de cooldown is. Op 19
+december 2026 waren dat `@playwright/test` 1.66.0 (10 december; 1.66.1 van 17 december nog niet),
+`@axe-core/playwright` en `axe-core` 4.14.1 en `acorn` 8.19.2.
 
 | Pakket | Waarvoor | Licentie | Versie (datum, leeftijd) | Buiten de cooldown |
 | --- | --- | --- | --- | --- |
@@ -740,6 +743,10 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
 - Per goedgekeurd scherm: prompt B in de chat van het canvas (titels en een tabel), dan export via het menu van het
   canvas, dan prompt D in Claude Code met die tabel: de PNG's en de status in `docs/design/walker/mobile/`
   (beslissingen 1 en 2).
+
+Een latere prompt gaat voor een eerdere. Wat H, I en J zeggen over het tabblad Account en over Hulp en spoed
+rechtsboven op elk scherm, en de regel "Later instellen kan via Account → Mijn gegevens." uit G, vervangen M en N
+(beslissingen 41, 44 en 46). Prompts A en C tot en met N zijn eenmalig; alleen B en D horen bij elke goedkeuring.
 
 **Prompt A** (eenmalig):
 
@@ -1104,7 +1111,8 @@ Werk in dit canvas op de pagina Mobile (390 × 844), verander niets anders dan h
 
 ### T9. Ronde, afmelden, opmerking en terugmelden (test eerst)
 
-- De vier toestanden van Ronde, Afmelden bevestigen (met de waarschuwing als de ronde daardoor een loopmaatje zoekt,
+- De zes toestanden van Ronde (`round-buddy-needed`, `round-open-spots`, `round-just-full`, `round-with-others`,
+  `round-alone`, `round-full`), Afgelopen ronde (`round-past`), Afmelden bevestigen (met de waarschuwing als de ronde daardoor een loopmaatje zoekt,
   en zonder ongedaan maken als de laatste loper zich afmeldt), Opmerking toevoegen met de hint (beslissing 23).
 - Het label "via een AI-app" bij terugmelding en opmerking in Ronde (beslissing 38), met een browsertest op de
   terugmelding via `mcp` uit `demo`, en het label in het ontwerp-canvas bij het scherm Ronde.
@@ -1119,7 +1127,8 @@ Werk in dit canvas op de pagina Mobile (390 × 844), verander niets anders dan h
 
 ### T11. Welkom en Account (test eerst)
 
-- Welkom en Wachtwoord instellen via de uitnodigingslink.
+- Welkom en Wachtwoord instellen via de uitnodigingslink, met de melding bij 422 `password_too_weak`
+  (`docs/plans/phase-2-guessable-passwords.md`) op `set-password-error`.
 - Account (beslissing 41), Mijn gegevens, Bevestig dat jij het bent, Mijn activiteit, Koppelingen (het geheim één
   keer getoond), Meldingen, Hulp en spoed met belknoppen in de spoedtekst (beslissing 45), uitloggen; geen Lopers
   (beslissing 43).

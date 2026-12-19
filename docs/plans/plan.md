@@ -16,7 +16,7 @@ Buurtpreventie v4 wordt een Symfony 7.4 LTS-backend met een echte REST-API (`/ap
 - Licentie PolyForm Noncommercial 1.0.0; README in het Engels met een korte Nederlandse samenvatting; docs in het Engels, behalve de woordenlijst en de plannen; code, API, AGENTS.md, CLAUDE.md en alle map- en bestandsnamen in het Engels.
 - Weinig afhankelijkheden, geen deprecations, tests vóór code, en overdraagbaar aan een andere ontwikkelaar (zie Overdraagbaarheid). Een beter domeinmodel gaat voor compatibiliteit met v3; data gaat over via conversie.
 
-**Fasen en stand van de MVP** (bijgewerkt op 17 november 2026; details in Implementatieplan):
+**Fasen en stand van de MVP** (bijgewerkt op 19 december 2026; details in Implementatieplan):
 
 | Fase | Inhoud | Stand |
 | --- | --- | --- |
@@ -25,7 +25,7 @@ Buurtpreventie v4 wordt een Symfony 7.4 LTS-backend met een echte REST-API (`/ap
 | 2 | REST-API v1 met inloggen en API-tokens | klaar, in `develop` |
 | 3 | Branding en configuratie | klaar, in `develop` |
 | 4 | MCP-server | klaar, in `develop` |
-| 5 | Frontend voor de loper, mobiel (Lit, PWA, WCAG 2.2 AA) | open |
+| 5 | Frontend voor de loper, mobiel (Lit, PWA, WCAG 2.2 AA) | bezig op `feature/phase-5`: schermen goedkeuren (T2); stand per scherm in `docs/design/walker/mobile/README.md` |
 | 5b | Frontend voor coördinator, analist en beheerder | open |
 | 5c | Frontend op tablet en desktop | open |
 | 6a | Conversie v3 → v4 | open |
@@ -108,7 +108,7 @@ Gevolgen voor het ontwerp:
 1. **Minimum PHP 8.4.29.** Gangbare shared hosting biedt 8.4, het krijgt security-updates tot eind 2028, en het houdt de latere stap naar Symfony 8.4 LTS klein. De oude app zit er al op. Elke eerdere 8.4-versie heeft een bekende kritieke kwetsbaarheid, waaronder PHP2Shell (CVE-2026-109618 en CVE-2026-109619), daarom 8.4.29 als ondergrens.
 2. **Geen workers, geen long-running processen.** Messenger blijft `sync`; geen Mercure, geen websockets, geen SSE-streams die minuten openstaan.
 3. **Cron is optioneel.** Herinneringen draaien via `bin/console app:scheduler:run` als er cron is, en anders via een beveiligde URL (`POST /api/v1/system/tick` met geheime sleutel) die een externe dienst als cron-job.org aanroept. Een vertraging van uren is acceptabel voor een herinnering "morgen loop je".
-4. **Installeren zonder SSH.** Een GitHub Release levert een kant-en-klare zip (met `vendor/`, gebouwde frontend, `.htaccess`). Migraties en de eerste beheerder kunnen via een eenmalige, met een token beveiligde web-installer; met SSH gewoon via `bin/console`.
+4. **Installeren zonder SSH.** Een GitHub Release levert een kant-en-klare zip (met `vendor/`, de frontend en `.htaccess`). Migraties en de eerste beheerder kunnen via een eenmalige, met een token beveiligde web-installer; met SSH gewoon via `bin/console`.
 5. **Pad of subdomein.** De bestaande root-`.htaccess` die naar `public/` herschrijft, blijft; de updater laat hem naar de actieve map `releases/<versie>/public/` wijzen. Op een eigen subdomein (de voorkeur en de standaard in de handleiding) wijst de documentroot naar de app-map, en stuurt dezelfde root-`.htaccess` door naar de actieve release; cookies staan dan los van andere sites op het domein. De installer waarschuwt als de map binnen de map van een andere applicatie staat (bijvoorbeeld een WordPress-installatie), omdat diens `.htaccess`-regels dan kunnen doorwerken. In een pad werkt `example.nl/buurtpreventie/` zonder `/public` in de URL.
 6. **`Authorization`-header.** Apache/LiteSpeed met FastCGI stript die header vaak; `.htaccess` moet hem doorgeven (`CGIPassAuth On` of een `RewriteRule` met `E=HTTP_AUTHORIZATION`). Zonder dit werken API-tokens en MCP niet.
 
@@ -341,18 +341,18 @@ De frontend ís de PWA: dezelfde app krijgt een manifest en een service worker, 
 
 **Wat de PWA hier oplevert.**
 
-| Onderdeel | Wat de loper merkt | Fase |
+| Onderdeel | Wat de loper merkt | Fase of uitbreiding |
 | --- | --- | --- |
-| Installeerbaar | Eigen naam, icoon en kleur van de vereniging op het beginscherm, opent zonder browserbalk | 4 |
-| App-shell in cache | Opent direct, ook bij slecht bereik | 4 |
-| Offline lezen | Laatst opgehaalde rondes en eigen aanmeldingen zichtbaar, met duidelijke melding "offline" | 4 |
-| Offline terugmelden | Terugmelding gaat in een wachtrij en wordt verstuurd zodra er bereik is | 11 |
-| Pushmelding als herinnering | Naast de e-mail, alleen als het lid dat aanzet | 10 |
+| Installeerbaar | Eigen naam, icoon en kleur van de vereniging op het beginscherm, opent zonder browserbalk | 5 |
+| App-shell in cache | Opent direct, ook bij slecht bereik | 5 |
+| Offline lezen | Laatst opgehaalde rondes en eigen aanmeldingen zichtbaar, met duidelijke melding "offline" | 5 |
+| Offline terugmelden | Terugmelding gaat in een wachtrij en wordt verstuurd zodra er bereik is | U6 |
+| Pushmelding als herinnering | Naast de e-mail, alleen als het lid dat aanzet | U4 |
 
 **Regels voor de service worker.**
 
 - Cachet de app-shell en alleen de eigen rondegegevens; nooit ledenlijsten, contactgegevens, beheer of auth-verzoeken. Bij uitloggen wordt de cache gewist.
-- Staat op het basispad van de app (bv. `/buurtpreventie/sw.js`) zodat zijn scope de hele app dekt; `start_url` en `scope` in het manifest komen uit de configuratie. Zo werkt het ook in een submap.
+- Staat in de map van de app (`app/sw.js`, bv. `/buurtpreventie/app/sw.js`) zodat zijn scope de hele app dekt; `start_url` en `scope` in het manifest komen uit de configuratie. Zo werkt het ook in een submap.
 - Een nieuwe versie meldt zich met "Nieuwe versie beschikbaar, vernieuwen"; nooit stil halverwege een formulier.
 - Draait niet op iOS 15: offline is daar zonder toestel niet te testen, en een kapotte service worker kan een oude versie vasthouden. De app werkt daar als gewone website.
 
@@ -394,7 +394,7 @@ Eenvoud in gebruik:
 - **Startscherm met drie dingen:** Zoekt een loopmaatje, Mijn rondes, Terugmelden.
 - **Grote basistekst (18 px)** die meeschaalt met de lettergrootte van de telefoon.
 - **Bevestiging in woorden na elke actie**, met ongedaan maken waar het kan ("Afgemeld. Ongedaan maken").
-- **Inloggen zonder gedoe:** "ingelogd blijven" voor 90 dagen, op een telefoon altijd aan en zonder vinkje (een telefoon is persoonlijk), op een breed scherm vanaf 768 px met een vinkje dat standaard uit staat; uitloggen staat altijd onder Account. Inloggen kan ook met een code van zes cijfers per mail; "wachtwoord vergeten" is inloggen met een code. Een wachtwoord kan, maar is nooit verplicht. Een nieuw lid krijgt een uitnodiging: een link die één keer werkt. E-mails hebben een directe knop naar de ronde.
+- **Inloggen zonder gedoe:** "ingelogd blijven" voor 90 dagen, op een telefoon altijd aan en zonder vinkje (een telefoon is persoonlijk), op een breed scherm vanaf 768 px met een vinkje dat standaard uit staat; uitloggen staat altijd onder Mijn account. Inloggen kan ook met een code van zes cijfers per mail; "wachtwoord vergeten" is inloggen met een code. Een wachtwoord kan, maar is nooit verplicht. Een nieuw lid krijgt een uitnodiging: een link die één keer werkt. E-mails hebben een directe knop naar de ronde.
 - **Hulp van de coördinator:** een nieuwe uitnodiging laten sturen, zonder de link zelf te zien, en een loper die het zelf niet lukt namens die loper aan- of afmelden; dat staat als "namens" in het auditlog.
 - **Handleiding voor lopers:** één A4 met schermafbeeldingen in `docs/user-guide/`, en dezelfde uitleg in de app onder "Hoe werkt het?".
 
@@ -412,7 +412,7 @@ Testen met echte lopers en toestellen doet de vereniging, en zij is verantwoorde
 | Statusmeldingen | "Aangemeld voor ronde 21:00" via een `aria-live`-regio, zodat schermlezers het voorlezen |
 | Formulieren | Zichtbare labels, foutmelding in tekst bij het veld, gekoppeld met `aria-describedby`; ingevulde gegevens niet opnieuw vragen |
 | Inloggen | Wachtwoordmanager en plakken toegestaan, geen puzzels of captcha |
-| Vaste hulp | Contact coördinator en "wat te doen bij spoed" op elke pagina op dezelfde plek |
+| Vaste hulp | Hulp en spoed (contact coördinator en wat te doen bij spoed) staat telkens op dezelfde plek: in Mijn account, op elk foutscherm en tijdens een ronde in de bovenbalk (`docs/plans/phase-5.md`, beslissingen 44 en 46) |
 | Contrast | Tekst 4,5 : 1, knoppen en randen 3 : 1; brandingkleuren worden bij opslaan gecontroleerd, ook in donkere modus |
 | Taal | `lang="nl"` of `"en"` op de pagina, afhankelijk van de instelling |
 
@@ -722,7 +722,7 @@ Alleen als CI rood blijft, moet de ontwikkelaar zelf iets doen; de beheerder mer
 | Server, PHP-patches, MySQL | Hoster | Automatisch, buiten de app |
 | PHP-versie kiezen (bv. 8.4 → 8.5) | Webbeheerder | Eén keuzemenu in het hostingpaneel; de app waarschuwt een half jaar voor het einde van security-support (PHP 8.4: eind 2028) |
 | Symfony, Doctrine, MCP SDK, overige Composer-pakketten | Ontwikkelaar, grotendeels automatisch | Dependabot + `composer audit`; patchrelease automatisch gebouwd |
-| Frontend-bibliotheek (Lit) | Ontwikkelaar | Versie in `frontend/vendor.json`, gecontroleerd in CI |
+| Frontend-bibliotheek (Lit) | Ontwikkelaar | Versie in `frontend/vendor/vendor.json`, gecontroleerd in CI |
 | Eigen code | Ontwikkelaar | `SECURITY.md`, privé melden via GitHub, GitHub Security Advisory (met CVE-aanvraag) |
 | De app op de server bijwerken | Webbeheerder | Knop "Bijwerken" in het beheerscherm |
 
