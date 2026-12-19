@@ -32,6 +32,20 @@ final class HandlerGuardTest extends TestCase
     }
 
     /**
+     * @return iterable<string, array{class-string}>
+     */
+    public static function writeHandlers(): iterable
+    {
+        foreach (self::classesIn('UseCase/*/*Handler.php') as $class) {
+            if (null === self::writeAction($class)) {
+                continue;
+            }
+
+            yield $class => [$class];
+        }
+    }
+
+    /**
      * @param class-string $handler
      */
     #[DataProvider('handlers')]
@@ -48,19 +62,12 @@ final class HandlerGuardTest extends TestCase
     /**
      * @param class-string $handler
      */
-    #[DataProvider('handlers')]
+    #[DataProvider('writeHandlers')]
     #[Test]
     public function every_write_action_has_rows_in_the_authorization_matrix(string $handler): void
     {
-        $writeAction = self::writeAction($handler);
-        if (null === $writeAction) {
-            $this->expectNotToPerformAssertions();
-
-            return;
-        }
-
         $this->assertContains(
-            $writeAction->authorization,
+            self::writeAction($handler)?->authorization,
             AuthorizationMatrixTest::coveredAttributes(),
             $handler . ' asks an attribute the matrix does not cover.',
         );
@@ -69,16 +76,10 @@ final class HandlerGuardTest extends TestCase
     /**
      * @param class-string $handler
      */
-    #[DataProvider('handlers')]
+    #[DataProvider('writeHandlers')]
     #[Test]
     public function every_write_handler_test_proves_the_audit_entry(string $handler): void
     {
-        if (null === self::writeAction($handler)) {
-            $this->expectNotToPerformAssertions();
-
-            return;
-        }
-
         $test = \preg_replace('/^App\\\\/', 'App\\Tests\\', $handler) . 'Test';
         $this->assertTrue(\class_exists($test), $handler . ' has no test ' . $test . '.');
 
