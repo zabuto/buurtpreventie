@@ -19,6 +19,7 @@ final class ApiSecurityHeadersTest extends WebTestCase
     {
         yield 'a successful response' => ['/api/v1/health', 200];
         yield 'an error response' => ['/api/v1/does-not-exist', 404];
+        yield 'a response by an encoded path' => ['/%61pi/v1/health', 200];
     }
 
     /**

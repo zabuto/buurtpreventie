@@ -6,6 +6,7 @@ namespace App\Tests\Shared\Infrastructure\Http;
 
 use App\Tests\Support\ApiTestCase;
 use App\Tests\Support\Probe\ProblemProbeController;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -120,12 +121,23 @@ final class ProblemResponderTest extends ApiTestCase
         self::assertSame('urn:buurtpreventie:problem:bad_request', self::json($client)['type'] ?? null);
     }
 
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function unknownAddresses(): iterable
+    {
+        yield 'plain' => ['/api/v1/nothing-here'];
+        yield 'encoded' => ['/%61pi/v1/nothing-here'];
+        yield 'below the MCP server' => ['/mcp/nothing-here'];
+    }
+
+    #[DataProvider('unknownAddresses')]
     #[Test]
-    public function it_answers_an_unknown_address_with_404(): void
+    public function it_answers_an_unknown_address_with_404(string $path): void
     {
         $client = self::createClient();
 
-        $client->request('GET', '/api/v1/nothing-here');
+        $client->request('GET', $path);
 
         self::assertResponseStatusCodeSame(404);
         self::assertResponseHeaderSame('Content-Type', 'application/problem+json');

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Identity\Infrastructure\Security;
 
+use App\Shared\Infrastructure\Http\RequestPath;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
@@ -25,8 +26,7 @@ final readonly class TokenManagementGuard
 
     public function __invoke(RequestEvent $event): void
     {
-        $path = $event->getRequest()->getPathInfo();
-        if (self::PATH !== $path && !\str_starts_with($path, self::PATH . '/')) {
+        if (!RequestPath::isUnder($event->getRequest(), self::PATH)) {
             return;
         }
 

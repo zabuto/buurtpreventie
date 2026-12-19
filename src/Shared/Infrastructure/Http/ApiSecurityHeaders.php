@@ -16,7 +16,7 @@ use Symfony\Component\HttpKernel\KernelEvents;
 #[AsEventListener(event: KernelEvents::RESPONSE)]
 final readonly class ApiSecurityHeaders
 {
-    private const string API_PREFIX = '/api/';
+    private const string API_PREFIX = '/api';
     private const string MCP_PATH = '/mcp';
 
     /**
@@ -33,8 +33,7 @@ final readonly class ApiSecurityHeaders
     public function __invoke(ResponseEvent $event): void
     {
         $request = $event->getRequest();
-        $path = $request->getPathInfo();
-        if (!\str_starts_with($path, self::API_PREFIX) && self::MCP_PATH !== $path) {
+        if (!RequestPath::isUnder($request, self::API_PREFIX) && !RequestPath::isUnder($request, self::MCP_PATH)) {
             return;
         }
 
