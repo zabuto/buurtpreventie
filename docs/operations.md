@@ -73,6 +73,11 @@ component the app does not require itself, such as `symfony/http-kernel`, is in 
 every version outside 7.4; otherwise an update of a bundle that allows Symfony 8 pulls those components to 8.
 `SymfonyReleaseLineTest` fails when a component in `composer.lock` is neither required on 7.4 nor in that list.
 
+No version that `composer.json` allows carries a known critical vulnerability, as with the PHP minimum. A direct
+dependency gets its floor in `require`, an indirect one in `conflict`: `symfony/psr-http-message-bridge` conflicts
+with `<7.4.27 || >=7.5`, `twig/twig` with `<3.26`. `composer audit` checks only the locked versions, so a new critical
+advisory takes a look at whether `composer.json` still allows an affected version.
+
 Dependabot skips major updates of Symfony packages (`symfony/*`). The app stays on 7.4 LTS until the
 planned move to 8.4 LTS; a single Symfony 8 release such as 8.1 is maintained for only a few months,
 and one package on 8 next to the rest on 7.4 is a mix Symfony does not support. The look-ahead job

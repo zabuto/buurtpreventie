@@ -7,7 +7,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- Symfony 7.4 LTS base on PHP 8.4.27 or later, with the modules `Patrol`, `Membership`, `Identity`,
+- Symfony 7.4 LTS base on PHP 8.4.29 or later, with the modules `Patrol`, `Membership`, `Identity`,
   `Audit`, `Settings` and `Maintenance`.
 - Health check `GET /api/v1/health`.
 - Generator `symfony console app:make:use-case <Module> <Name>`.
@@ -262,3 +262,10 @@ versions follow [Semantic Versioning](https://semver.org/).
   answer, empty or not, and on a note or comment with text.
 - `docs/writing.md`: texts for end users name no setting or endpoint the reader cannot reach, mails never look like
   phishing, and people are written about without gender.
+
+### Security
+
+- Symfony components on 7.4.27, which fixes the advisories of December 2026, among them a critical UriSigner bypass in
+  `symfony/psr-http-message-bridge`.
+- No version that `composer.json` allows carries a known critical vulnerability: PHP 8.4.29 or later, and a floor in
+  `conflict` for `symfony/psr-http-message-bridge` (7.4.27) and `twig/twig` (3.26).

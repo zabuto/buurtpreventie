@@ -106,7 +106,15 @@ final class InMemoryRoundRepository implements RoundRepository
      */
     private function sortedWhere(callable $matches): array
     {
-        $found = \array_values(\array_filter($this->rounds, $matches));
+        $found = [];
+        foreach ($this->rounds as $round) {
+            if (!$matches($round)) {
+                continue;
+            }
+
+            $found[] = $round;
+        }
+
         \usort($found, static fn(Round $a, Round $b): int => $a->startsAt() <=> $b->startsAt());
 
         return $found;
