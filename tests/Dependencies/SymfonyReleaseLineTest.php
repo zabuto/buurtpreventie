@@ -93,13 +93,13 @@ final class SymfonyReleaseLineTest extends TestCase
     }
 
     /**
-     * The Composer constraint for every version outside a release line such as 7.4.*.
+     * The Composer constraint for every version outside a release line, of one minor (7.4.*) or a whole major (8.*).
      */
     private static function outside(string $line): string
     {
-        [$major, $minor] = \array_map(\intval(...), \explode('.', $line));
+        [$from, $until] = self::bounds($line);
 
-        return \sprintf('<%d.%d || >=%d.%d', $major, $minor, $major, $minor + 1);
+        return \sprintf('<%s || >=%s', $from, $until);
     }
 
     /**
@@ -107,9 +107,24 @@ final class SymfonyReleaseLineTest extends TestCase
      */
     private static function outsidePattern(string $line): string
     {
-        [$major, $minor] = \array_map(\intval(...), \explode('.', $line));
+        [$from, $until] = self::bounds($line);
 
-        return \sprintf('/^<%1$d\.%2$d(?:\.\d+)? \|\| >=%1$d\.%3$d$/', $major, $minor, $minor + 1);
+        return \sprintf('/^<%s(?:\.\d+)? \|\| >=%s$/', \preg_quote($from, '/'), \preg_quote($until, '/'));
+    }
+
+    /**
+     * The first version on the release line and the first one after it: 7.4 and 7.5 for 7.4.*, 8.0 and 9.0 for 8.*.
+     *
+     * @return array{string, string}
+     */
+    private static function bounds(string $line): array
+    {
+        [$major, $minor] = \explode('.', $line);
+        if ('*' === $minor) {
+            return [\sprintf('%d.0', $major), \sprintf('%d.0', (int) $major + 1)];
+        }
+
+        return [\sprintf('%d.%d', $major, $minor), \sprintf('%d.%d', $major, (int) $minor + 1)];
     }
 
     private function isComponent(string $package): bool

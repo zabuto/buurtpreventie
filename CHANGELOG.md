@@ -14,9 +14,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Architecture rules (PHPat) and a folder layout test, explained in `docs/architecture.md`.
 - Checks through `composer check`: PHPStan level max, Mago (format, lint, analyze), Rector, PHPUnit, `composer audit`
   and deprecations.
-- GitHub Actions for CI, a weekly audit and a weekly look-ahead on Symfony 8 and PHP 8.5;
-  Dependabot with automatic merging of patch and minor updates once CI is green (minor updates of
-  packages below 1.0 excepted). Dependabot skips major Symfony updates, so the app stays on 7.4 LTS.
+- GitHub Actions for CI, a weekly audit and a weekly look-ahead on Symfony 8 and PHP 8.5 (in its own checkout it
+  moves the conflicts of the indirect components to the 8 line and imports the logout routes through
+  `security.route_loader`); Dependabot with automatic merging of patch and minor updates once CI is green (minor
+  updates of packages below 1.0 excepted). Dependabot skips major Symfony updates, so the app stays on 7.4 LTS.
 - A pull request title is a Conventional Commit (`type(scope): summary`), checked by `pull-request-title.yml`,
   because the squash merge makes it the commit message; Dependabot titles start with `chore(deps)`.
 - Every Symfony component the app gets through another package conflicts with versions outside 7.4, so an update
