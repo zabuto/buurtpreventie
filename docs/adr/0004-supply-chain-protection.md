@@ -26,7 +26,7 @@ Noncommercial code base (see [ADR 0003](0003-polyform-noncommercial-licence.md))
 - **CI picks the Opengrep version** within the major in `tools/opengrep-major`, with the same 7-day
   cooldown. Opengrep has no Composer package or container image, so Dependabot cannot update it.
 - **Only a verified binary runs:** `cosign verify-blob` checks the signature against the exact identity
-  of the Opengrep release workflow for that version. Never `install.sh` or PyPI.
+  of the Opengrep release workflow and the commit of the version's tag. Never `install.sh` or PyPI.
 - **A new Opengrep major never arrives automatically.** Once it is 14 days old, the weekly workflow
   opens an issue and `composer update` prints a warning; moving to it takes a pull request.
 
