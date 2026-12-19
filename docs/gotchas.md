@@ -8,9 +8,9 @@ Things that are not obvious and cost time when you do not know them.
   a known critical vulnerability, and rises with each new one. `vendor/composer/platform_check.php`
   stops the app on an older version with "Your Composer dependencies require a PHP version >= …".
   The fix is upgrading PHP, never lowering the requirement.
-- **PHP 8.5 locally, PHP 8.4 as the target.** `config.platform.php` is the minimum 8.4, so Composer picks
-  packages that run on 8.4 even when you have 8.5 locally. PHPStan checks with `phpVersion: 80400`
-  that the code uses no syntax that only exists in 8.5. CI runs on 8.4.
+- **PHP 8.4 as the target, whatever PHP runs the tools.** `config.platform.php` is the minimum 8.4, so
+  Composer picks packages that run on 8.4 even under a newer PHP. PHPStan checks with
+  `phpVersion: 80400` that the code uses no syntax newer than 8.4. CI runs on 8.4.
 
 ## PHPUnit
 
