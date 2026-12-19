@@ -36,7 +36,7 @@ These are not stored in files and must be set again on a fork or a recreated rep
 | `ci.yml`, security scan job | Same | Opengrep with the rules in `.opengrep/rules/`; see [testing.md](testing.md#security-scan) |
 | `pull-request-title.yml` | A pull request opened, edited, reopened or pushed to | The title is a Conventional Commit (`type(scope): summary`), because the squash merge makes it the commit message on `develop` |
 | `weekly.yml`, audit job | Monday 05:00 UTC and by hand | `composer audit` on `develop`; opens an issue on an advisory |
-| `weekly.yml`, look-ahead job | Same | Newest Symfony 8 on PHP 8.5, all checks; opens an issue on failure. Blocks nothing |
+| `weekly.yml`, look-ahead job | Same | Newest Symfony 8 on PHP 8.5, all checks; opens an issue on failure. Blocks nothing. Its checkout moves the release-line conflicts to `<8.0 \|\| >=9.0` and imports the logout routes through `security.route_loader`, which 7.4 lacks |
 | `weekly.yml`, Opengrep major job | Same | Opens an issue once a new Opengrep major is 14 days old, or when the check fails |
 | `dependabot-automerge.yml` | Dependabot pull requests | Merges patch and minor updates once CI is green, except minor updates of packages below 1.0 |
 

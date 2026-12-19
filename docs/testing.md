@@ -52,6 +52,8 @@ cookie. The identity probe also answers whether the proof is recent. Mail goes t
 (`config/packages/mailer.yaml`), where Symfony's mailer assertions see it; the kernel gives `MailNotifier` a fixed
 sender and `AppUrl` a base under a path, so every mail test proves a link keeps it. The kernel counts login attempts in a plain `ArrayAdapter` of its own: a cache pool is
 emptied between two requests of one client, and a pool in files would carry attempts from one test to the next.
+`InMemoryCachePools` sets that adapter in a pass of its own, after Symfony's `CachePoolPass` (see
+[gotchas.md](gotchas.md#symfony)).
 
 A few endpoint tests take the whole path through Doctrine, in the groups `database` and `functional`: they extend
 `ApiTestCase` with `App\Kernel` as kernel class, store their member through the repository and flush, and stop the app
