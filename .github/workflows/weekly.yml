@@ -64,11 +64,13 @@ jobs:
           extensions: intl, mbstring, gd, fileinfo
           tools: composer:v2
 
-      # Only this job's checkout changes; the 7.4 constraints in the repository stay as they are. Bumping is off here:
-      # it would turn "8.*" into "^8.x.y", which SymfonyReleaseLineTest refuses as a constraint outside the release line.
+      # Only this job's checkout moves to the 8 line: the release-line constraints and conflicts, and the logout route
+      # import, which 7.4 lacks. Bumping stays off, as it would turn "8.*" into "^8.x.y", a constraint outside the line.
       - name: Require the newest Symfony 8 and drop the PHP 8.4 platform pin
         run: |
           sed -i 's/"7\.4\.\*"/"8.*"/g' composer.json
+          sed -i -E 's/"<7\.4(\.[0-9]+)? \|\| >=7\.5"/"<8.0 || >=9.0"/g' composer.json
+          sed -i 's/^\(    resource: security\.route_loader\)\.logout$/\1/' config/routes/security.yaml
           composer config --unset platform.php
           composer config bump-after-update false
 
