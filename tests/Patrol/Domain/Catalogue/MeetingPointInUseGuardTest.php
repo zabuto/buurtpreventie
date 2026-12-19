@@ -13,6 +13,7 @@ use App\Patrol\Domain\Round\StaffingRule;
 use App\Tests\Patrol\Fake\InMemoryRoundRepository;
 use DateTimeImmutable;
 use Override;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
@@ -50,14 +51,13 @@ final class MeetingPointInUseGuardTest extends TestCase
         $this->assertEquals(MeetingPointInUse::byUpcomingRounds($this->speeltuin->id(), 2), $refusal);
     }
 
+    #[DoesNotPerformAssertions]
     #[Test]
     public function it_lets_go_of_a_meeting_point_where_only_rounds_that_started_began(): void
     {
         $this->roundAt(self::NOW);
 
         new MeetingPointInUseGuard($this->rounds)->refuseWhileInUse($this->speeltuin, new DateTimeImmutable(self::NOW));
-
-        $this->expectNotToPerformAssertions();
     }
 
     private function roundAt(string $startsAt): void

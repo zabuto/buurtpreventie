@@ -13,6 +13,7 @@ use App\Patrol\Domain\Catalogue\UniqueCatalogueName;
 use App\Tests\Patrol\Fake\InMemoryMeetingPointRepository;
 use App\Tests\Patrol\Fake\InMemoryOutcomeRepository;
 use Override;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -48,6 +49,7 @@ final class UniqueCatalogueNameTest extends TestCase
         $this->assertSame([$cafe->id(), true], [$refusal->existingId, $refusal->existingIsArchived]);
     }
 
+    #[DoesNotPerformAssertions]
     #[Test]
     public function it_lets_a_meeting_point_take_another_spelling_of_its_own_name(): void
     {
@@ -55,8 +57,6 @@ final class UniqueCatalogueNameTest extends TestCase
         $this->meetingPoints->add($cafe);
 
         $this->uniqueName->ensureMeetingPointNameAvailable('CAFÉ', $cafe->id());
-
-        $this->expectNotToPerformAssertions();
     }
 
     #[Test]
@@ -76,6 +76,7 @@ final class UniqueCatalogueNameTest extends TestCase
         $this->assertSame([$incident->id(), false], [$refusal->existingId, $refusal->existingIsArchived]);
     }
 
+    #[DoesNotPerformAssertions]
     #[Test]
     public function it_lets_an_outcome_take_another_spelling_of_its_own_name(): void
     {
@@ -83,17 +84,14 @@ final class UniqueCatalogueNameTest extends TestCase
         $this->outcomes->add($incident);
 
         $this->uniqueName->ensureOutcomeNameAvailable('INCIDENT', $incident->id());
-
-        $this->expectNotToPerformAssertions();
     }
 
+    #[DoesNotPerformAssertions]
     #[Test]
     public function it_lets_a_meeting_point_and_an_outcome_share_a_name(): void
     {
         $this->outcomes->add(Outcome::create('Speeltuin', OutcomeKind::Remarks));
 
         $this->uniqueName->ensureMeetingPointNameAvailable('Speeltuin');
-
-        $this->expectNotToPerformAssertions();
     }
 }

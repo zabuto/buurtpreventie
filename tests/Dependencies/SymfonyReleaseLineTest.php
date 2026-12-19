@@ -62,7 +62,8 @@ final class SymfonyReleaseLineTest extends TestCase
 
     /**
      * Symfony Flex holds an indirect component on the release line, but Dependabot runs Composer without Flex: there
-     * only a conflict in composer.json keeps a bundle on 7.4 from pulling in a component on 8.
+     * only a conflict in composer.json keeps a bundle on 7.4 from pulling in a component on 8. The lower bound may sit
+     * inside the line (<7.4.27) to keep out releases with a critical advisory.
      */
     #[Test]
     public function every_indirect_symfony_component_conflicts_with_other_release_lines(): void
@@ -71,6 +72,7 @@ final class SymfonyReleaseLineTest extends TestCase
         $line = $composer->symfonyReleaseLine();
         $this->assertNotNull($line, 'composer.json lacks extra.symfony.require.');
         $outsideLine = self::outside($line);
+        $pattern = self::outsidePattern($line);
         $required = $composer->requirements();
         $conflicts = $composer->conflicts();
 
@@ -82,9 +84,9 @@ final class SymfonyReleaseLineTest extends TestCase
 
         $this->assertNotEmpty($indirect, 'composer.lock lists no indirect Symfony components.');
         foreach (\array_keys($indirect) as $package) {
-            $this->assertSame(
-                $outsideLine,
-                $conflicts[$package] ?? null,
+            $this->assertMatchesRegularExpression(
+                $pattern,
+                $conflicts[$package] ?? '',
                 \sprintf('Add "%s": "%s" to conflict in composer.json, so an update without Symfony Flex keeps it on "%s".', $package, $outsideLine, $line),
             );
         }
@@ -98,6 +100,16 @@ final class SymfonyReleaseLineTest extends TestCase
         [$major, $minor] = \array_map(\intval(...), \explode('.', $line));
 
         return \sprintf('<%d.%d || >=%d.%d', $major, $minor, $major, $minor + 1);
+    }
+
+    /**
+     * Matches the constraint of outside(), also with a patch release as the lower bound (<7.4.27 || >=7.5).
+     */
+    private static function outsidePattern(string $line): string
+    {
+        [$major, $minor] = \array_map(\intval(...), \explode('.', $line));
+
+        return \sprintf('/^<%1$d\.%2$d(?:\.\d+)? \|\| >=%1$d\.%3$d$/', $major, $minor, $minor + 1);
     }
 
     private function isComponent(string $package): bool
