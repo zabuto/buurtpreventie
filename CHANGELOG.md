@@ -289,6 +289,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Replacing or removing the logo or icon succeeds when an old version cannot be removed: its files stay and the
   failure is logged.
 - An API token name that is blank once trimmed is refused.
+- The CSV file of the audit log keeps at most one batch of 500 entries in memory, and an output it cannot open is
+  logged as an error instead of passing unnoticed.
+- Cancelling a round and reporting its result lock the round, so the two at once leave it either cancelled or
+  reported, never both.
 
 ### Security
 

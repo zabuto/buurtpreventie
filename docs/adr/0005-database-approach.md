@@ -80,10 +80,12 @@ The modules meet only through use cases or interfaces in `Shared\Domain`
   error the check gives (`EmailAddressTaken`, `DisplayNameTaken`, `MeetingPointNameTaken`,
   `OutcomeNameTaken`). A failed flush closes the entity manager, so the catalogue repositories read
   the item holding the name through the connection, with a locking read that sees the latest commit.
-- **Signing up and withdrawing lock the round first.** `RoundRepository::getForUpdate()` reads the
-  round with its walkers in one `SELECT ... FOR UPDATE` as the first query of the transaction. The
-  second sign-up for the last spot waits for the first, counts it and gets "round is full"; a sign-up
-  that waited for a withdrawal that deleted the round gets "not found".
+- **Signing up, withdrawing, cancelling and reporting lock the round first.**
+  `RoundRepository::getForUpdate()` reads the round with its walkers in one `SELECT ... FOR UPDATE` as
+  the first query of the transaction. The second sign-up for the last spot waits for the first, counts
+  it and gets "round is full"; a sign-up that waited for a withdrawal that deleted the round gets "not
+  found"; a report that waited for a cancellation finds the round not walked, and the reverse finds it
+  reported.
 - **The count is a locking read too.** InnoDB in `REPEATABLE READ` fixes the snapshot at the first
   plain `SELECT` of a transaction. A plain count after an earlier read misses the walker another
   transaction committed in the meantime; a locking read always sees the latest commit. The query
@@ -110,7 +112,7 @@ The modules meet only through use cases or interfaces in `Shared\Domain`
   seen in `information_schema.PROCESSLIST`: a `FOR UPDATE` query of another session that stays there
   waits for a lock. The process list shows the sessions of the own user without the `PROCESS`
   privilege the InnoDB lock tables need, which a host or CI user may lack. Without the lock or with a
-  plain count, the second sign-up joins in this order and the test fails.
+  plain count, the second action succeeds next to the first in this order and the test fails.
 
 ## Consequences
 
