@@ -36,7 +36,7 @@ final readonly class GetWebManifestHandler
         $icons = [];
         foreach (self::ICON_SIZES as $size) {
             $icons[] = [
-                'src' => $this->appUrl->pathTo('api/v1/media/brand/' . BrandImageFile::of(BrandImageKind::Icon, $size, $version)->name()),
+                'src' => $this->appUrl->pathTo(BrandImageFile::of(BrandImageKind::Icon, $size, $version)->path()),
                 'sizes' => $size . 'x' . $size,
                 'type' => 'image/png',
             ];

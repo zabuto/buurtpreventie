@@ -38,6 +38,9 @@ final readonly class GetSettingsHandler
             ?? (\in_array($name, self::TEXTS, strict: true) ? $this->standardTexts->of($name) : null)
         );
 
+        $number = $settings->number(...);
+        $isOn = $settings->isOn(...);
+
         return new GetSettingsOutput(
             associationName: (string) $value(SettingName::AssociationName),
             associationShortName: (string) $value(SettingName::AssociationShortName),
@@ -56,12 +59,12 @@ final readonly class GetSettingsHandler
             emergencyTextEn: $value(SettingName::EmergencyTextEn),
             privacyUrl: $value(SettingName::PrivacyUrl),
             accessibilityUrl: $value(SettingName::AccessibilityUrl),
-            minimumWalkers: (int) $value(SettingName::MinimumWalkers),
-            maximumWalkers: (int) $value(SettingName::MaximumWalkers),
-            reminderDaysAhead: (int) $value(SettingName::ReminderDaysAhead),
+            minimumWalkers: $number(SettingName::MinimumWalkers),
+            maximumWalkers: $number(SettingName::MaximumWalkers),
+            reminderDaysAhead: $number(SettingName::ReminderDaysAhead),
             language: (string) $value(SettingName::Language),
-            apiAccess: '1' === $value(SettingName::ApiAccess),
-            mcpAccess: '1' === $value(SettingName::McpAccess),
+            apiAccess: $isOn(SettingName::ApiAccess),
+            mcpAccess: $isOn(SettingName::McpAccess),
             mcpRoles: RoleList::of((string) $value(SettingName::McpRoles)),
             defaults: self::defaults($settings),
         );

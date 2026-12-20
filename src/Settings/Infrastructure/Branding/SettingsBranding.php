@@ -14,7 +14,8 @@ use App\Shared\Domain\Branding;
 use Override;
 
 /**
- * Reads the settings afresh on every call, so a mail always carries the branding of the moment it leaves.
+ * Reads the settings afresh on every call, so a mail always carries the branding of the moment it leaves; a mail takes
+ * one snapshot through now().
  */
 final readonly class SettingsBranding implements Branding
 {
@@ -24,6 +25,23 @@ final readonly class SettingsBranding implements Branding
         private SettingRepository $settings,
         private BrandImages $images,
     ) {
+    }
+
+    #[Override]
+    public function now(): Branding
+    {
+        $settings = $this->settings();
+        $associationName = (string) $settings->value(SettingName::AssociationName);
+
+        return new BrandingSnapshot(
+            associationName: $associationName,
+            senderName: $settings->value(SettingName::MailSenderName) ?? $associationName,
+            primaryColor: (string) $settings->value(SettingName::PrimaryColor),
+            primaryDarkColor: (string) $settings->value(SettingName::PrimaryDarkColor),
+            language: (string) $settings->value(SettingName::Language),
+            mailLogo: $this->logo($settings),
+            contactEmail: $settings->value(SettingName::ContactEmail),
+        );
     }
 
     #[Override]
@@ -59,9 +77,7 @@ final readonly class SettingsBranding implements Branding
     #[Override]
     public function mailLogo(): ?string
     {
-        $version = $this->settings()->value(SettingName::Logo);
-
-        return null === $version ? null : $this->images->content(BrandImageFile::of(BrandImageKind::Logo, self::MAIL_LOGO_SIZE, $version));
+        return $this->logo($this->settings());
     }
 
     #[Override]
@@ -73,5 +89,12 @@ final readonly class SettingsBranding implements Branding
     private function settings(): Settings
     {
         return Settings::of($this->settings->all());
+    }
+
+    private function logo(Settings $settings): ?string
+    {
+        $version = $settings->value(SettingName::Logo);
+
+        return null === $version ? null : $this->images->content(BrandImageFile::of(BrandImageKind::Logo, self::MAIL_LOGO_SIZE, $version));
     }
 }

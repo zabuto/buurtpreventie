@@ -53,8 +53,8 @@ final readonly class GetPublicConfigHandler
             emergencyText: $this->text($settings, 'en' === $language ? SettingName::EmergencyTextEn : SettingName::EmergencyTextNl),
             privacyUrl: $settings->value(SettingName::PrivacyUrl),
             accessibilityUrl: $settings->value(SettingName::AccessibilityUrl),
-            minimumWalkers: (int) $settings->value(SettingName::MinimumWalkers),
-            maximumWalkers: (int) $settings->value(SettingName::MaximumWalkers),
+            minimumWalkers: $settings->number(SettingName::MinimumWalkers),
+            maximumWalkers: $settings->number(SettingName::MaximumWalkers),
             contact: [
                 'name' => $member ? $settings->value(SettingName::ContactName) : null,
                 'email' => $member ? $settings->value(SettingName::ContactEmail) : null,
@@ -97,6 +97,6 @@ final readonly class GetPublicConfigHandler
 
     private function url(BrandImageFile $file): string
     {
-        return $this->appUrl->pathTo('api/v1/media/brand/' . $file->name());
+        return $this->appUrl->pathTo($file->path());
     }
 }

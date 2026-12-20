@@ -17,7 +17,7 @@ enum BrandImageKind: string
     case Logo = 'logo';
     case Icon = 'icon';
 
-    private const int MOST_BYTES = 2 * 1024 * 1024;
+    public const int MOST_BYTES = 2 * 1024 * 1024;
     private const int MOST_PIXELS = 2048;
     private const int LEAST_ICON_PIXELS = 512;
 

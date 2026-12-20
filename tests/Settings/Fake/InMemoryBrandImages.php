@@ -18,6 +18,9 @@ final class InMemoryBrandImages implements BrandImages
     /** @var array<string, string> file name => PNG */
     public array $files = [];
 
+    /** How often content() ran, for a test of how often an image is read. */
+    public int $contentReads = 0;
+
     #[Override]
     public function store(BrandImageKind $kind, string $content): string
     {
@@ -32,6 +35,8 @@ final class InMemoryBrandImages implements BrandImages
     #[Override]
     public function content(BrandImageFile $file): ?string
     {
+        ++$this->contentReads;
+
         return $this->files[$file->name()] ?? null;
     }
 
