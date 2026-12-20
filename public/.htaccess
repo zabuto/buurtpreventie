@@ -11,9 +11,11 @@ RewriteRule ^ - [E=HTTP_AUTHORIZATION:%0]
 # Only GET and HEAD move to HTTPS: any other request has sent its content by the time a redirect arrives, so the app
 # refuses it instead. The path comes from the request line, as through the project root REQUEST_URI holds the
 # rewritten path with public/ in it; the query string stays out of it, because Apache 2.4.60 and later refuse a "?"
-# that comes from a variable, and Apache appends it itself. Behind a proxy that ends TLS, HTTPS is off here and this
-# rule loops: remove it there.
+# that comes from a variable, and Apache appends it itself. Behind a proxy that ends TLS, HTTPS is off here, so the
+# rule stands down when X-Forwarded-Proto says https; otherwise it would loop. A client that sends that header itself
+# gains nothing: HttpsGuard trusts it only from the proxies in SYMFONY_TRUSTED_PROXIES and refuses the request.
 RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https
 RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
 RewriteCond %{THE_REQUEST} ^[A-Z]+\s(/[^?\s]*)
 RewriteRule ^ https://%{HTTP_HOST}%1 [R=301,L,NE]
