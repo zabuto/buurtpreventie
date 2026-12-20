@@ -8,7 +8,6 @@ use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\InvalidValue;
 use App\Shared\Domain\NotFound;
 use App\Shared\Domain\ReauthenticationRequired;
-use App\Shared\Domain\RuleViolation;
 use App\Shared\Domain\RuleViolationDetails;
 use App\Shared\Domain\StateConflict;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
@@ -69,7 +68,6 @@ final readonly class Problem
         return match (true) {
             $throwable instanceof StateConflict => [409, ProblemCode::of($throwable), []],
             $throwable instanceof InvalidValue => [422, ProblemCode::of($throwable), []],
-            $throwable instanceof RuleViolation => [422, ProblemCode::of($throwable), []],
             $throwable instanceof NotFound => [404, 'not_found', []],
             $throwable instanceof AccessDenied => [403, 'access_denied', []],
             $throwable instanceof ReauthenticationRequired => [403, 'reauthentication_required', []],

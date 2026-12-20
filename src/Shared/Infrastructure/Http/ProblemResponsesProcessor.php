@@ -20,9 +20,10 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 final readonly class ProblemResponsesProcessor
 {
     /**
-     * The paths security.yaml leaves open (access_control).
+     * The paths security.yaml leaves open (access_control), anchored as there; OpenApiCoverageTest holds the two
+     * together.
      */
-    private const string PUBLIC_PATH = '#^/api/v1/(health|config|manifest\.webmanifest|media/brand/|auth/)#';
+    private const string PUBLIC_PATH = '#^/api/v1/((health|docs\.json|config|manifest\.webmanifest)$|auth/|media/brand/)#';
 
     private const array DESCRIPTIONS = [
         401 => 'Not logged in, or the API token is refused.',

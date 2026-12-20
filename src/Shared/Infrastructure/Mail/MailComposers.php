@@ -17,6 +17,8 @@ final readonly class MailComposers
 
     /**
      * @param iterable<MailComposer> $composers
+     *
+     * @throws LogicException for two mails of one type, which would leave the choice to the order of the services
      */
     public function __construct(
         #[AutowireIterator(MailComposer::class)]
@@ -24,7 +26,12 @@ final readonly class MailComposers
     ) {
         $byType = [];
         foreach ($composers as $composer) {
-            $byType[$composer->type()] = $composer;
+            $type = $composer->type();
+            if (\array_key_exists($type, $byType)) {
+                throw new LogicException(\sprintf('Two mails for messages of type "%s".', $type));
+            }
+
+            $byType[$type] = $composer;
         }
 
         $this->byType = $byType;

@@ -23,8 +23,12 @@ final readonly class PhoneNumber
     {
         $number = \trim((string) \preg_replace('/\s+/', ' ', $number));
 
-        if (1 !== \preg_match('/^\+?[0-9 ()\-]+$/', $number) || \preg_match_all('/[0-9]/', $number) < 6) {
-            throw new InvalidPhoneNumber('A phone number holds digits, spaces, brackets and hyphens only.');
+        if (1 !== \preg_match('/^\+?[0-9 ()\-]+$/', $number)) {
+            throw new InvalidPhoneNumber('A phone number holds digits, spaces, brackets and hyphens only, after an optional plus.');
+        }
+
+        if (\preg_match_all('/[0-9]/', $number) < 6) {
+            throw new InvalidPhoneNumber('A phone number holds at least six digits.');
         }
 
         return new self($number);
