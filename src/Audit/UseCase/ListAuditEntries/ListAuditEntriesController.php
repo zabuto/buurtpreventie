@@ -69,7 +69,7 @@ final readonly class ListAuditEntriesController
             return new JsonResponse(($this->handler)($input));
         }
 
-        $output = ($this->handler)(new ListAuditEntries($input->member, $input->action, $input->from, $input->to, allEntries: true));
+        $output = ($this->handler)($input->withAllEntries());
 
         return new StreamedResponse(
             static function () use ($output): void {
