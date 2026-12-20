@@ -890,6 +890,7 @@ Na fase 2 tot en met 5 staat het model dat uitgebracht wordt; de conversie volgt
 - [ ] HSTS (`Strict-Transport-Security: max-age=31536000`) zodra de installer HTTPS heeft gecontroleerd, zonder `includeSubDomains`: de app staat vaak op een subdomein van een domein met andere sites, die anders ook HTTPS moeten hebben.
 - [ ] Proefinstallatie op shared hosting, op een subdomein én in een pad, zonder SSH, met cron en testmail.
 - [ ] `docs/admin-guide/`: SPF, DKIM en DMARC per host, DMARC aanbevolen.
+- [ ] `docs/threat-model.md` nalopen: de release-workflow, de installer en de tick krijgen een eigen oppervlak, en wat de repository dan laat zien verliest `(assumed)`, zoals de zip die uit `git archive` wordt gebouwd.
 
 **Klaar als:** installatie volgens `docs/getting-started.md` lukt op shared hosting zonder SSH, op een subdomein en in een pad; herinneringen gaan via cron of tick; de testmail komt aan.
 
