@@ -9,10 +9,11 @@ Three entry points call the same use cases: REST under `/api/v1`, an MCP server 
 STDIO, and console commands. One installation serves one association, tens of members and one or two admins, on shared
 hosting, HTTPS only, on its own subdomain or in a path next to other software such as a WordPress site. The app is
 built for a server without a proxy or CDN in front: per-IP limits use the connecting address, the repository trusts no
-proxy, and behind one the operator sets `SYMFONY_TRUSTED_PROXIES` to that proxy's addresses only. Only `public/` is
-served, and the hosting account may hold other software, such as the association's website (assumed). The operator
-sets up SPF, DKIM and DMARC for the app's mail address and fixed targets for redirects from an earlier address
-(assumed); HSTS is sent only when `HSTS_MAX_AGE` is above 0.
+proxy, and behind one the operator sets `SYMFONY_TRUSTED_PROXIES` to that proxy's addresses only. The operator points
+the document root at `public/` where the host allows it; elsewhere the project sits in the web root (assumed). The
+hosting account may hold other software, such as the association's website (assumed). The operator sets up SPF, DKIM
+and DMARC for the app's mail address and fixed targets for redirects from an earlier address (assumed); HSTS is sent
+only when `HSTS_MAX_AGE` is above 0.
 `tests/`, `hurl/`, `tools/` and `docs/` do not ship (assumed); `src/SampleData/` runs only in `dev` and `test`.
 `plugins/buurtpreventie/` ships to members' AI clients. The browser frontend, a one-time installer behind a token,
 the external tick (`POST /api/v1/system/tick`) behind a secret key and the legacy import are planned and not in this
@@ -24,8 +25,8 @@ repository; each gets a surface when it lands.
   `/api/v1/media/brand/**`) and to `/mcp`. Trusted for: nothing.
 - P2 Other site in a member's browser: a cross-site page, or software on the same registrable domain, such as the
   association's website on a sibling subdomain (same-site for `SameSite=Lax` cookies) or, in a path installation, on
-  the same origin. Controls: requests the browser sends with the member's `bp_session` and `bp_remember` cookies,
-  and, from the same registrable domain, cookies it sets for the parent domain. Trusted for: nothing.
+  the same origin. Controls: requests the browser sends with the member's cookies, and cookies it sets for the parent
+  domain. Trusted for: nothing.
 - P3 Holder of an API token: a script, an AI client, or whoever holds a leaked secret. Controls: method, path, body and
   MCP tool arguments within the token's scopes (`read`, `write`, `admin`). Trusted for: what the token's member may
   do, narrowed by scope and, on MCP, by the setting `mcpRoles` unless the member has `mcpAllowed`.
@@ -40,12 +41,12 @@ repository; each gets a surface when it lands.
   the administration of one association; not for reading secrets (token secrets, password hashes, `AUDIT_SECRET`)
   or for rewriting the audit log unseen.
 - P8 Database-only attacker: a copy of the database or write access to it, without the files. Trusted for: nothing.
-- P9 Operator: files, `shared/.env.local`, console commands. Trusted for: everything.
+- P9 Operator: files, the secrets in `shared/`, console commands. Trusted for: everything.
 - P10 Upstream maintainer of a Composer package or GitHub action: controls the code of a release that Dependabot
   proposes and, for a patch or minor update, `dependabot-automerge.yml` merges once CI is green. Trusted for: nothing
   beyond that release.
 - P11 Other software in the same hosting account, such as the association's website. Controls: every file the
-  account can read or write, `shared/.env.local` and `var/` included. Trusted for: nothing. (assumed)
+  account can read or write, `shared/` and `var/` included. Trusted for: nothing. (assumed)
 
 ## Assets
 - A1 Personal data of members: names, e-mail addresses, phone numbers and addresses; other members see a phone number
@@ -73,7 +74,7 @@ repository; each gets a surface when it lands.
   Where: S6. Why: the log is how an association answers who did what.
 - W6 An enumeration of member e-mail addresses through login, login code or invitation answers or timing.
   Where: S1. Why: a member list tells whoever a team watches for who is on it. (assumed)
-- W7 A file outside `public/` is served, or other software in the hosting account (P11) reads `shared/.env.local`.
+- W7 A file outside `public/` is served, or other software in the hosting account (P11) reads the secrets in `shared/`.
   Where: S11. Why: its secrets sign remember-me cookies and open the database.
 
 ## Not wanted
@@ -114,7 +115,7 @@ No report has been closed as not actionable; the entries below come from documen
   - I6 Setting a password, creating a token, changing roles and erasing a member need a login from the last 15 minutes.
     Enforced: `TokenRecentAuthentication::isRecent`, called in `SetPasswordHandler`, `CreateApiTokenHandler`,
     `ChangeMemberRolesHandler`, `EraseMemberHandler`.
-- sinks: session creation, `bp_remember` cookie, password hash update, login code mail
+- sinks: session creation, remember-me cookie, password hash update, login code mail
 
 ### S2 API tokens
 - paths: `src/Identity/Infrastructure/Security/ApiTokenAuthenticator.php`, `src/Identity/Infrastructure/Security/BearerRequestMatcher.php`, `src/Identity/Infrastructure/Security/TokenScopeGuard.php`, `src/Identity/Infrastructure/Security/TokenManagementGuard.php`, `src/Identity/Infrastructure/Security/TokenRateLimit.php`, `src/Identity/Infrastructure/Security/TokenLimits.php`, `src/Identity/Infrastructure/Security/TokenLimitTrace.php`, `src/Identity/UseCase/*ApiToken*/**`, `src/Identity/Domain/ApiToken.php`, `config/packages/rate_limiter.yaml`
@@ -226,15 +227,17 @@ No report has been closed as not actionable; the entries below come from documen
 - sinks: the shipped `vendor/`, CI secrets
 
 ### S11 Hosting and files
-- paths: `public/**`, `config/packages/framework.yaml`, `config/packages/security.yaml`
+- paths: `.htaccess`, `public/**`, `config/packages/framework.yaml`, `config/packages/security.yaml`
 - reached by: P1, P2, P11
 - input: requests for any path under the document root, cookies for the parent domain, the files of the account
 - invariants:
-  - I33 Sessions are files under `var/sessions/`, outside `public/`. Enforced: `config/packages/framework.yaml`
-    `session.save_path`.
+  - I33 Sessions are files in `var/sessions/`, outside `public/`. Enforced: `framework.yaml` `session.save_path`.
   - I34 A remember-me cookie is signed with `APP_SECRET` and the member's `credentialsVersion`, so a new password
     ends it on every device. Enforced: `config/packages/security.yaml` `remember_me.signature_properties`.
-- sinks: `shared/.env.local`, `var/sessions/`, `var/log/`
+  - I35 On Apache and LiteSpeed every request outside `public/` is refused. Enforced: `.htaccess`, `public/.htaccess`.
+  - I36 The session and remember-me cookies carry the `__Host-` prefix, so no other host can set them. Enforced:
+    `session.name` in `config/packages/framework.yaml`, `remember_me.name` in `config/packages/security.yaml`.
+- sinks: the secrets in `shared/`, `var/sessions/`, `var/log/`
 
 ## Global invariants
 - G1 Every module reaches another module's data only through its use cases or a `Shared\Domain` interface, and every
