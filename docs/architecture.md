@@ -277,8 +277,9 @@ once, and a changed role counts from the next request without a new login (`Memb
 the member is).
 
 `HttpsGuard` runs right after `AcceptLanguageLocale`, before the router, every other guard and the firewalls: in
-`prod` it refuses every request over plain HTTP with the 403 problem `https_required`, so a password, login code or token sent that way
-gets no answer to go on with. Behind a proxy, `isSecure()` trusts only the proxies in `SYMFONY_TRUSTED_PROXIES`.
+`prod` it refuses every request over plain HTTP with the 403 problem `https_required`, so a password, login code or
+token sent that way gets no answer to go on with. The secret has crossed the network unencrypted all the same: revoke
+the token or change the password. Behind a proxy, `isSecure()` trusts only the proxies in `SYMFONY_TRUSTED_PROXIES`.
 
 `SameOriginGuard` runs before both firewalls and refuses a changing request for the browser firewall, the login
 included, unless it comes from the same origin: by `Sec-Fetch-Site`, else by `Origin` or `Referer`, else by a
