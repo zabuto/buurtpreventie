@@ -40,12 +40,18 @@ final readonly class EdgeSet implements FixtureSet
     }
 
     #[Override]
+    public function name(): string
+    {
+        return 'edge';
+    }
+
+    #[Override]
     public function load(DateTimeImmutable $now): array
     {
         $clockChange = self::lastClockChange($now);
         $start = $clockChange->modify('-30 days');
 
-        $admin = $this->members->firstAdmin($start, new SampleProfile('beheer@example.org', 'Greet Hofman', 'Greet', '06 0000 0101'));
+        $admin = $this->members->firstAdmin($start, new SampleProfile(SampleProfile::FIRST_ADMIN_EMAIL, 'Greet Hofman', 'Greet', '06 0000 0101'));
         $this->settings->change($admin, $start, new ChangeSettings(associationName: self::LONG_NAME, associationShortName: 'BP'));
         $meetingPoint = $this->patrol->meetingPoint($admin, $start, 'Buurthuis');
         $outcomes = $this->patrol->standardOutcomes($admin, $start);

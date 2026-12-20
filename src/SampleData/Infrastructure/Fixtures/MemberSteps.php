@@ -26,9 +26,7 @@ use App\Membership\UseCase\DeactivateMember\DeactivateMemberHandler;
 use App\Membership\UseCase\EraseMember\EraseMember;
 use App\Membership\UseCase\EraseMember\EraseMemberHandler;
 use App\Shared\Domain\Actor;
-use App\Shared\Domain\Channel;
 use App\Shared\Domain\Role;
-use App\Shared\Infrastructure\Security\RunAs;
 use DateTimeImmutable;
 use Symfony\Component\DependencyInjection\Attribute\When;
 use Symfony\Component\Uid\Uuid;
@@ -42,8 +40,7 @@ use Symfony\Component\Uid\Uuid;
 final readonly class MemberSteps
 {
     public function __construct(
-        private Timeline $timeline,
-        private RunAs $runAs,
+        private StepRunner $steps,
         private AddFirstAdminHandler $addFirstAdmin,
         private AddMemberHandler $addMember,
         private ChangeContactConsentHandler $changeContactConsent,
@@ -51,7 +48,7 @@ final readonly class MemberSteps
         private ChangeOpenRoundNotificationsHandler $changeOpenRoundNotifications,
         private DeactivateMemberHandler $deactivateMember,
         private EraseMemberHandler $eraseMember,
-        private CreateApiTokenHandler $giveApiAccess,
+        private CreateApiTokenHandler $issueApiAccess,
         private SetPasswordHandler $giveLogin,
     ) {
     }
@@ -59,9 +56,7 @@ final readonly class MemberSteps
     public function firstAdmin(DateTimeImmutable $at, SampleProfile $profile): SampleMember
     {
         $input = new AddFirstAdmin($profile->email, $profile->name, $profile->displayName, $profile->phone);
-        $output = $this->timeline->at($at, fn(): mixed => $this->runAs->system(Channel::Console, fn(): AddFirstAdminOutput => ($this->addFirstAdmin)(
-            $input,
-        )));
+        $output = $this->steps->asSystem($at, fn(): AddFirstAdminOutput => ($this->addFirstAdmin)($input));
 
         $admin = new SampleMember($output->id, new Actor(Uuid::fromString($output->id), [Role::Admin]));
         $this->giveSamplePassword($admin, $at);
@@ -78,34 +73,34 @@ final readonly class MemberSteps
             phone: $profile->phone,
             roles: \array_map(static fn(Role $role): string => $role->value, $profile->roles),
         );
-        $output = $this->as($admin, $at, fn(): AddMemberOutput => ($this->addMember)($input));
+        $output = $this->steps->asMember($admin, $at, fn(): AddMemberOutput => ($this->addMember)($input));
 
         return new SampleMember($output->id, new Actor(Uuid::fromString($output->id), $profile->roles));
     }
 
     public function consentToContactShare(SampleMember $member, DateTimeImmutable $at): void
     {
-        $this->as($member, $at, fn() => ($this->changeContactConsent)(new ChangeContactConsent($member->id, consent: true)));
+        $this->steps->asMember($member, $at, fn() => ($this->changeContactConsent)(new ChangeContactConsent($member->id, consent: true)));
     }
 
     public function notifyAboutOpenRounds(SampleMember $member, DateTimeImmutable $at): void
     {
-        $this->as($member, $at, fn() => ($this->changeOpenRoundNotifications)(new ChangeOpenRoundNotifications($member->id, notify: true)));
+        $this->steps->asMember($member, $at, fn() => ($this->changeOpenRoundNotifications)(new ChangeOpenRoundNotifications($member->id, notify: true)));
     }
 
     public function allowMcp(SampleMember $admin, SampleMember $member, DateTimeImmutable $at): void
     {
-        $this->as($admin, $at, fn() => ($this->changeMember)(new ChangeMember($member->id, mcpAllowed: true)));
+        $this->steps->asMember($admin, $at, fn() => ($this->changeMember)(new ChangeMember($member->id, mcpAllowed: true)));
     }
 
     public function deactivate(SampleMember $admin, SampleMember $member, DateTimeImmutable $at): void
     {
-        $this->as($admin, $at, fn() => ($this->deactivateMember)(new DeactivateMember($member->id)));
+        $this->steps->asMember($admin, $at, fn() => ($this->deactivateMember)(new DeactivateMember($member->id)));
     }
 
     public function erase(SampleMember $admin, SampleMember $member, DateTimeImmutable $at): void
     {
-        $this->as($admin, $at, fn() => ($this->eraseMember)(new EraseMember($member->id)));
+        $this->steps->asMember($admin, $at, fn() => ($this->eraseMember)(new EraseMember($member->id)));
     }
 
     /**
@@ -115,7 +110,7 @@ final readonly class MemberSteps
      */
     public function giveApiAccess(SampleMember $member, DateTimeImmutable $at, string $name, array $scopes, DateTimeImmutable $expiresAt): string
     {
-        return $this->as($member, $at, fn(): CreateApiTokenOutput => ($this->giveApiAccess)(
+        return $this->steps->asMember($member, $at, fn(): CreateApiTokenOutput => ($this->issueApiAccess)(
             new CreateApiToken($name, $scopes, $expiresAt->format(\DATE_ATOM), $member->id),
         ))->token;
     }
@@ -126,18 +121,6 @@ final readonly class MemberSteps
      */
     public function giveSamplePassword(SampleMember $member, DateTimeImmutable $at): void
     {
-        $this->as($member, $at, fn() => ($this->giveLogin)(new SetPassword(SamplePassword::VALUE)));
-    }
-
-    /**
-     * @template T
-     *
-     * @param callable(): T $step
-     *
-     * @return T
-     */
-    private function as(SampleMember $member, DateTimeImmutable $at, callable $step): mixed
-    {
-        return $this->timeline->at($at, fn(): mixed => $this->runAs->member($member->actor, Channel::Console, $step));
+        $this->steps->asMember($member, $at, fn() => ($this->giveLogin)(new SetPassword(SamplePassword::VALUE)));
     }
 }
