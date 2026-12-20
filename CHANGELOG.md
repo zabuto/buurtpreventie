@@ -280,6 +280,16 @@ versions follow [Semantic Versioning](https://semver.org/).
 - `.gitattributes` leaves tests, tools, documentation, sample data and development configuration out of `git archive`,
   the base of the release zip.
 
+### Fixed
+
+- An empty `member`, `action`, `from` or `to` filter of `GET /api/v1/admin/audit` filters nothing, as a form sends a
+  field it leaves empty.
+- `GET /api/v1/media/brand/{file}` answers an error for a stored image it cannot read, not an empty image that
+  browsers keep for a year.
+- Replacing or removing the logo or icon succeeds when an old version cannot be removed: its files stay and the
+  failure is logged.
+- An API token name that is blank once trimmed is refused.
+
 ### Security
 
 - In `prod` the app refuses every request over plain HTTP with the 403 problem `https_required`, an unknown address or
