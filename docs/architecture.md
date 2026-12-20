@@ -157,7 +157,7 @@ A handler reaches storage, rights, the audit log and messages only through inter
 
 | `Shared\Domain` | What it does | Implementation |
 | --- | --- | --- |
-| `Transaction` | Runs an operation as one unit: a change and its audit entry are stored together or not at all. `afterCommit()` holds a callback until the outermost run has committed and drops it when that run fails; `beforeCommit()` runs one as the last step inside the outermost run, for a lock that must come last | `Shared\Infrastructure\Doctrine\DoctrineTransaction` |
+| `Transaction` | Runs an operation as one unit: a change and its audit entry are stored together or not at all. `afterCommit()` holds a callback until the outermost run has committed and drops it when that run fails, and the callback handles its own failure, as the change is stored by then; `beforeCommit()` runs one as the last step inside the outermost run, for a lock that must come last | `Shared\Infrastructure\Doctrine\DoctrineTransaction` |
 | `ExecutionContext`, `Channel` | The member performing the action with their roles (an `Actor`), or none for the system, and the channel (`web`, `api`, `mcp`, `cron`, `console`) | `Shared\Infrastructure\Security\TokenExecutionContext`, which reads Symfony's token storage; `RunAs` fills it for console commands, fixtures and the scheduler, an authenticator for HTTP and MCP. A member run through `RunAs` counts as a recent login: whoever runs a console command proved who they are by reaching the server |
 | `AuditTrail`, `AuditedAction` | Records an action; time, actor and channel come from the clock and the execution context | `Audit\Infrastructure\ChainedAuditTrail`, which links the entry to the hash chain as the last step of the transaction |
 | `MemberNames` | The display name of a member, or none for an erased one, so another module can record or show who acted | `Membership\Infrastructure\RepositoryMemberNames` |
@@ -425,7 +425,8 @@ can restore that item instead of adding a look-alike. A domain error adds such m
 
 **Audit log.** `GET /admin/audit` (`ListAuditEntries`, voter attribute `audit.view`, for the admin) gives the whole
 log newest first, 50 entries a page with `nextPage`, narrowed by `member` (what the member did and what was done to
-the member), `action`, `from` and `to` (`AuditFilter`, through `AuditEntryRepository::matching()`). Each entry names
+the member), `action`, `from` and `to` (`AuditFilter`, through `AuditEntryRepository::matching()`); an empty value
+filters nothing, as a form sends a field it leaves empty. Each entry names
 its actor as `member`, `removed_member` or `system`. The Accept header picks the format: `application/json`, `*/*`
 or none gives the page as JSON, `text/csv` every matching entry at once as a file, and anything else the 406 problem
 `not_acceptable`; the query string cannot ask for a format (`allEntries` is `#[Ignore]`d). The file is streamed, read
@@ -471,7 +472,8 @@ MCP server.
 the images, `PUT` and `DELETE /admin/settings/images/{logo|icon}` (`ChangeBrandImage`, `RemoveBrandImage`) the
 images, all for the admin (`settings.view`, `settings.change`). `BrandImages` stores every size of an upload before
 the setting names its version, and removes the previous files through `Transaction::afterCommit()`, so a reader
-always finds the files the setting names. `GET /media/brand/{file}` (`GetBrandImage`) is public: `BrandImageFile`
+always finds the files the setting names; a file it cannot remove then is logged and left, as the change is stored. A
+stored file it cannot read is an error, never an empty image under a name that browsers keep for a year. `GET /media/brand/{file}` (`GetBrandImage`) is public: `BrandImageFile`
 reads kind, size and version from the name, and anything outside that pattern, or a version no setting names, is
 not found before a path is made; while no icon is uploaded, the version `BrandImageKind::defaultVersion()` names the
 neutral icon `DefaultBrandIcon` draws. The answer keeps `Cache-Control: public` for a logged-in member too, through

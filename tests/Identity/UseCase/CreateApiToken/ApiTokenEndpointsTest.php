@@ -126,6 +126,33 @@ final class ApiTokenEndpointsTest extends PasswordLoginTestCase
         self::assertSame('urn:buurtpreventie:problem:invalid_token_expiry', self::json($client)['type'] ?? null);
     }
 
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function blankNames(): iterable
+    {
+        yield 'spaces' => ['   '];
+        yield 'tab and newline' => ["\t\n"];
+    }
+
+    /**
+     * The name is trimmed when it is stored, so a blank one would leave a token without a name in the list, the
+     * audit log and the mail about it.
+     */
+    #[DataProvider('blankNames')]
+    #[Test]
+    public function it_refuses_a_name_that_is_blank_once_trimmed(string $name): void
+    {
+        $client = self::loggedIn();
+
+        $client->jsonRequest('POST', '/api/v1/me/tokens', [...self::NEW_TOKEN, 'name' => $name]);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame('urn:buurtpreventie:problem:invalid_input', self::json($client)['type'] ?? null);
+        $client->request('GET', '/api/v1/me/tokens');
+        self::assertSame([], self::listedNames($client));
+    }
+
     #[Test]
     public function it_refuses_a_token_without_an_expiry(): void
     {

@@ -10,10 +10,12 @@ use App\Settings\Domain\UnsupportedImage;
 use App\Settings\Infrastructure\Image\FileBrandImages;
 use App\Settings\Infrastructure\Image\GdBrandImageConverter;
 use App\Tests\Settings\Fake\TestImages;
+use App\Tests\Support\RecordingLogger;
 use Override;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Filesystem\Exception\IOException;
 use Symfony\Component\Filesystem\Filesystem;
 
 #[Group('integration')]
@@ -66,6 +68,24 @@ final class FileBrandImagesTest extends TestCase
         $this->assertNull($this->images()->content(BrandImageFile::of(BrandImageKind::Logo, 512, '0123456789abcdef')));
     }
 
+    /**
+     * An empty answer would be served as the image and kept by browsers for a year under a name that never changes.
+     */
+    #[Test]
+    public function it_refuses_to_give_a_file_it_cannot_read(): void
+    {
+        $file = BrandImageFile::of(BrandImageKind::Logo, 128, $this->images()->store(BrandImageKind::Logo, TestImages::png(1000, 250)));
+        $path = $this->directory . '/brand/' . $file->name();
+        \chmod($path, 0o000);
+        if (\is_readable($path)) {
+            $this->markTestSkipped('Needs a user that file permissions apply to, not root.');
+        }
+
+        $this->expectException(IOException::class);
+
+        $this->images()->content($file);
+    }
+
     #[Test]
     public function it_stores_nothing_of_a_refused_upload(): void
     {
@@ -91,9 +111,49 @@ final class FileBrandImagesTest extends TestCase
         $this->assertSame(['logo-128-' . $new . '.png', 'logo-512-' . $new . '.png'], $this->files());
     }
 
-    private function images(): FileBrandImages
+    /**
+     * Removal runs once the new image is stored: a throw would answer the admin with an error for a change that was
+     * made, and stop the callbacks after it.
+     */
+    #[Test]
+    public function it_logs_and_leaves_a_version_it_cannot_remove(): void
     {
-        return new FileBrandImages(new GdBrandImageConverter(), $this->directory);
+        $old = $this->images()->store(BrandImageKind::Logo, TestImages::png(300, 100));
+        \chmod($this->directory . '/brand', 0o555);
+        if (\is_writable($this->directory . '/brand')) {
+            $this->markTestSkipped('Needs a user that file permissions apply to, not root.');
+        }
+        $logger = new RecordingLogger();
+
+        try {
+            $this->images($logger)->remove(BrandImageKind::Logo, $old);
+        } finally {
+            \chmod($this->directory . '/brand', 0o755);
+        }
+
+        $this->assertSame(
+            [
+                ['logo-128-' . $old . '.png', 'logo-512-' . $old . '.png'],
+                [['error', 'Brand image {kind} version {version} not removed', 'logo', $old]],
+            ],
+            [
+                $this->files(),
+                \array_map(
+                    static fn(array $record): array => [
+                        $record['level'],
+                        $record['message'],
+                        $record['context']['kind'] ?? null,
+                        $record['context']['version'] ?? null,
+                    ],
+                    $logger->records,
+                ),
+            ],
+        );
+    }
+
+    private function images(?RecordingLogger $logger = null): FileBrandImages
+    {
+        return new FileBrandImages(new GdBrandImageConverter(), $this->directory, $logger ?? new RecordingLogger());
     }
 
     /**

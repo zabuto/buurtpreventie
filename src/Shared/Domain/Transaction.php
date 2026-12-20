@@ -29,7 +29,8 @@ interface Transaction
     /**
      * Runs the callback once the outermost run has committed, in the order of the calls; when that run fails, the
      * callback never runs. Outside a run it runs at once. For what must not happen for a change that is undone, such
-     * as a mail about it.
+     * as a mail about it. The change is stored by then, so the callback handles its own failure: a throw reaches the
+     * caller as an error for a change that was made, and the callbacks after it never run.
      *
      * @param callable(): void $callback
      */
