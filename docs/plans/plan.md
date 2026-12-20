@@ -628,7 +628,7 @@ De vereniging is verwerkingsverantwoordelijke: zij stelt de privacyverklaring, b
 
 **Statistiek na de bewaartermijn.** Oude rondes worden geanonimiseerd, niet verwijderd: de koppeling met leden verdwijnt en de tekst van terugmeldingen ook, maar datum, tijd, dagdeel, startpunt, aantal lopers, status en uitkomst blijven. Daarmee blijven alle statistieken over elke periode exact te berekenen, ook voor indelingen die later bedacht worden. Een aparte tabel met totalen is dus niet nodig. Wat er overblijft zijn geen persoonsgegevens meer.
 
-**Gegevens over anderen in terugmeldingen.** Een notitie over een incident kan over een persoon gaan. Gegevens over mogelijke strafbare feiten horen niet bij een vereniging. Daarom:
+**Gegevens over anderen in terugmeldingen.** Een notitie over een incident kan indirect over een persoon gaan. Gegevens over mogelijke strafbare feiten horen niet bij een vereniging. Daarom:
 
 - Het formulier zegt erbij: geen namen, kentekens of signalementen; die gaan direct naar de politie (instelbare tekst, standaard 112 of 0900-8844).
 - Notities zijn alleen zichtbaar voor de lopers van die ronde, de coördinator en de analist, ook via MCP.
