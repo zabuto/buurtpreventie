@@ -303,7 +303,7 @@ Welke codestructuur het ook wordt: het project moet over te dragen zijn aan een 
 
 ## Voorbeelddata (fixtures)
 
-Het project krijgt verzonnen voorbeelddata die altijd actueel ogen: alle datums worden bij het laden berekend vanaf vandaag, zodat de kalender nooit leeg of verouderd is. Ze dienen voor lokale ontwikkeling, tests, schermafbeeldingen in de handleidingen, de gebruikerstest en proefinstallaties van andere verenigingen.
+Het project krijgt verzonnen voorbeelddata die altijd actueel ogen: alle datums worden bij het laden berekend vanaf vandaag, zodat de kalender nooit leeg of verouderd is. Ze dienen voor lokale ontwikkeling, tests, schermafbeeldingen in de handleidingen en de gebruikerstest.
 
 **Wat erin zit (set `demo`).**
 
@@ -316,7 +316,7 @@ Het project krijgt verzonnen voorbeelddata die altijd actueel ogen: alle datums 
 
 | Set | Voor | Inhoud |
 | --- | --- | --- |
-| `demo` | Ontwikkelen, schermafbeeldingen, proefinstallatie | Zie hierboven |
+| `demo` | Ontwikkelen, schermafbeeldingen, gebruikerstest | Zie hierboven |
 | `test` | Automatische tests | Minimaal; elke test bouwt zelf wat hij nodig heeft |
 | `edge` | Lastige gevallen | Ronde rond de zomer-/wintertijdwissel, laatste loper die zich afmeldt, verwijderd lid in de historie, lid zonder toestemming, ronde net onder het minimum, ronde op het maximum, twee leden met dezelfde naam en een eigen weergavenaam |
 | `v3` | Test van de conversie | Een kleine, verzonnen v3-database, nooit echte data |
@@ -327,7 +327,7 @@ Het project krijgt verzonnen voorbeelddata die altijd actueel ogen: alle datums 
 - **Vaste startwaarde voor het toeval** (seed), dus elke keer dezelfde mensen en hetzelfde patroon; alleen de datums schuiven mee met vandaag. Tests zetten de klok vast met Symfony Clock.
 - **CI laadt elke set** en doet een korte rooktest; zo merkt niemand pas bij een demo dat de voorbeelddata stuk zijn.
 - **Eén commando:** `symfony console app:fixtures:load demo`, ook onderdeel van het startcommando uit `docs/getting-started.md`.
-- **Nooit in productie:** fixtures zitten niet in de release-zip. Alleen een proefinstallatie kan in de web-installer kiezen voor "voorbeelddata laden", met een knop "voorbeelddata wissen" in Onderhoud.
+- **Nooit in productie:** `src/SampleData/` staat met `export-ignore` in `.gitattributes`, dus niet in `git archive` en niet in de release-zip; `tests/Release/ReleaseArchiveTest.php` bewaakt dat. Ook een proefinstallatie begint leeg: zonder SSH kan voorbeelddata alleen via de web-installer, en dan zou een knop die de database leegmaakt in elke release zitten. De schermafbeeldingen in de handleiding laten zien hoe een volle kalender eruitziet.
 - **Gebruik `doctrine/data-fixtures`** (de bibliotheek onder de bundle uit v3) met een eigen commando en kleine factories per module, alleen als dev-afhankelijkheid; de bundle voegt alleen toe wat dit project niet gebruikt.
 
 ## Frontend: PWA, responsive en toegankelijk
@@ -883,7 +883,8 @@ Na fase 2 tot en met 5 staat het model dat uitgebracht wordt; de conversie volgt
 ### Fase 6a — Installeren en releasen
 
 - [ ] Release-workflow: zip met `vendor/`, frontend en `.htaccess` (pad of subdomein, `Authorization`-header) bij elke GitHub Release, met SHA-256 en libsodium-handtekening; patchversies automatisch na een samengevoegde fix.
-- [ ] Web-installer (eenmalig token): controle op HTTPS, PHP-versie, schrijfrechten en een map binnen een andere applicatie; daarna migraties, eerste beheerder en optioneel voorbeelddata.
+- [ ] De zip wordt gebouwd uit `git archive` met daarna `composer install --no-dev`, zodat de `export-ignore`-regels in `.gitattributes` bepalen wat er op een server komt: geen tests, tools, documentatie, voorbeelddata of ontwikkelconfiguratie (al gebouwd, bewaakt door `tests/Release/ReleaseArchiveTest.php`). Een rooktest pakt de zip uit en controleert dat `src/SampleData/` en `tests/` ontbreken en dat `/api/v1/health` antwoordt.
+- [ ] Web-installer (eenmalig token): controle op HTTPS, PHP-versie, schrijfrechten en een map binnen een andere applicatie; daarna migraties en eerste beheerder; geen voorbeelddata.
 - [ ] Mapindeling `releases/` + `shared/`; `bin/scheduler.php` voor cron en `POST /api/v1/system/tick`, voor herinneringen, mails over open rondes en opruimen volgens bewaartermijnen.
 - [ ] HSTS (`Strict-Transport-Security: max-age=31536000`) zodra de installer HTTPS heeft gecontroleerd, zonder `includeSubDomains`: de app staat vaak op een subdomein van een domein met andere sites, die anders ook HTTPS moeten hebben.
 - [ ] Proefinstallatie op shared hosting, op een subdomein én in een pad, zonder SSH, met cron en testmail.
