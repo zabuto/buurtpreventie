@@ -9,7 +9,9 @@ use App\Settings\Domain\BrandImageKind;
 use App\Settings\Domain\BrandImages;
 use App\Settings\Domain\Rendition;
 use Override;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Filesystem\Exception\IOException;
 use Symfony\Component\Filesystem\Filesystem;
 
 /**
@@ -22,6 +24,7 @@ final readonly class FileBrandImages implements BrandImages
         private GdBrandImageConverter $converter,
         #[Autowire(env: 'UPLOAD_DIR')]
         private string $directory,
+        private LoggerInterface $logger,
     ) {
     }
 
@@ -44,16 +47,24 @@ final readonly class FileBrandImages implements BrandImages
     {
         $path = $this->path($file);
 
-        return \is_file($path) ? (string) \file_get_contents($path) : null;
+        return \is_file($path) ? new Filesystem()->readFile($path) : null;
     }
 
     #[Override]
     public function remove(BrandImageKind $kind, string $version): void
     {
-        new Filesystem()->remove(\array_map(
-            fn(Rendition $rendition): string => $this->path(BrandImageFile::of($kind, $rendition->size, $version)),
-            $kind->renditions(),
-        ));
+        try {
+            new Filesystem()->remove(\array_map(
+                fn(Rendition $rendition): string => $this->path(BrandImageFile::of($kind, $rendition->size, $version)),
+                $kind->renditions(),
+            ));
+        } catch (IOException $exception) {
+            $this->logger->error('Brand image {kind} version {version} not removed', [
+                'kind' => $kind->value,
+                'version' => $version,
+                'exception' => $exception,
+            ]);
+        }
     }
 
     private function path(BrandImageFile $file): string
