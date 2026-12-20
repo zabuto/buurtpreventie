@@ -6,12 +6,10 @@ namespace App\Identity\UseCase\ListApiTokens;
 
 use App\Identity\Domain\ApiToken;
 use App\Identity\Domain\ApiTokenRepository;
-use App\Identity\Domain\TokenScope;
 use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\ExecutionContext;
 use App\Shared\Domain\LocalTime;
 use App\Shared\Domain\ReadAction;
-use DateTimeImmutable;
 use SensitiveParameter;
 
 /**
@@ -51,18 +49,10 @@ final readonly class ListApiTokensHandler
         return [
             'id' => $token->id()->toRfc4122(),
             'name' => $token->name(),
-            'scopes' => \array_map(static fn(TokenScope $scope): string => $scope->value, $token->scopes()),
-            'createdAt' => self::local($token->createdAt()),
-            'expiresAt' => LocalTime::of($token->expiresAt())->format(\DATE_ATOM),
-            'lastUsedAt' => self::local($token->lastUsedAt()),
+            'scopes' => $token->scopeValues(),
+            'createdAt' => LocalTime::iso($token->createdAt()),
+            'expiresAt' => LocalTime::iso($token->expiresAt()),
+            'lastUsedAt' => LocalTime::iso($token->lastUsedAt()),
         ];
-    }
-
-    /**
-     * @return ($instant is null ? null : string)
-     */
-    private static function local(?DateTimeImmutable $instant): ?string
-    {
-        return null === $instant ? null : LocalTime::of($instant)->format(\DATE_ATOM);
     }
 }
