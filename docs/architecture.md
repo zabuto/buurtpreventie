@@ -659,13 +659,16 @@ domain of its own; everything sits in `Infrastructure`.
 
 The command empties the database with Doctrine's `ORMPurger` and builds the set through the handlers,
 each step run by whoever would take it: the system adds the first admin (`RunAs::system()`, channel
-`console`), the admin adds members, members sign up and report (`RunAs::member()`). `Timeline` sets
-the clock for each step, so a round in the past is created, joined and reported as it would have been
+`console`), the admin adds members, members sign up and report (`RunAs::member()`). `StepRunner` runs
+each step that way at its moment on the `Timeline`, which sets the clock, so a round in the past is created, joined and reported as it would have been
 then, and its audit entries carry that moment; a step after the start of the load is refused. A
 change to a rule or the model therefore breaks the sample data at once, instead of leaving rows that
 no use case could have written.
 
-The first admin of every set is `beheer@example.org` with the password in `SamplePassword`, so one login fits any
+Each set implements `FixtureSet` with the name the command takes; the command finds the sets through
+`#[AutowireIterator]`, so a new set needs no change to it.
+
+The first admin of every set is `beheer@example.org` (`SampleProfile::FIRST_ADMIN_EMAIL`) with the password in `SamplePassword`, so one login fits any
 set; in `demo` one member per role and three walkers in different situations have it too. Each sets it through
 `SetPassword`, as a member would. The others have none: every hash costs the real hasher half a second.
 
