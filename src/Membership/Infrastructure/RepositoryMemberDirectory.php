@@ -25,11 +25,7 @@ final readonly class RepositoryMemberDirectory implements MemberDirectory
     #[Override]
     public function isActive(Uuid $memberId): bool
     {
-        try {
-            return $this->members->get($memberId)->isActive();
-        } catch (NotFound) {
-            return false;
-        }
+        return $this->find($memberId)?->isActive() ?? false;
     }
 
     #[Override]
@@ -63,13 +59,9 @@ final readonly class RepositoryMemberDirectory implements MemberDirectory
     #[Override]
     public function identity(Uuid $memberId): ?MemberIdentity
     {
-        try {
-            $member = $this->members->get($memberId);
-        } catch (NotFound) {
-            return null;
-        }
+        $member = $this->find($memberId);
 
-        return self::identityOf($member);
+        return null === $member ? null : self::identityOf($member);
     }
 
     #[Override]
@@ -83,13 +75,18 @@ final readonly class RepositoryMemberDirectory implements MemberDirectory
     #[Override]
     public function emailOf(Uuid $memberId): ?EmailAddress
     {
+        $member = $this->find($memberId);
+
+        return null !== $member && $member->isActive() ? $member->email() : null;
+    }
+
+    private function find(Uuid $memberId): ?Member
+    {
         try {
-            $member = $this->members->get($memberId);
+            return $this->members->get($memberId);
         } catch (NotFound) {
             return null;
         }
-
-        return $member->isActive() ? $member->email() : null;
     }
 
     private static function identityOf(Member $member): MemberIdentity
