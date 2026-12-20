@@ -1,0 +1,247 @@
+# Threat model: Buurtpreventie
+<!-- threat-model-format: 1 -->
+
+A statement marked `(assumed)` is not shown by the repository.
+
+## System
+A Symfony 7.4 app for one neighbourhood watch association: members plan rounds on foot, find a buddy and report back.
+Entry points, all calling the same use cases: REST under `/api/v1`, MCP at `/mcp` (Streamable HTTP) and over STDIO, and
+console commands. One installation per association, with one or a few admins, on shared hosting, on its own subdomain
+or in a path, in an account that may hold other software. HTTPS only (I37); on Apache and LiteSpeed `public/.htaccess`
+redirects `GET` and `HEAD` to it; the host has a certificate (assumed). HSTS goes out on API and MCP answers only once
+`HSTS_MAX_AGE` is above 0 (default 0). Built for a server without a proxy or CDN in front: per-IP limits use the
+connecting address; behind one, the operator sets `SYMFONY_TRUSTED_PROXIES` to its addresses only. The document root
+is `public/`, or the project sits in the web root of an Apache or LiteSpeed host that reads `.htaccess` (assumed). The
+operator publishes SPF and DMARC where the DNS allows, DKIM where the host signs mail, and redirects the legacy app's
+addresses to fixed targets (assumed). `.gitattributes` keeps `tests/`, `hurl/`, `tools/`, `docs/`, `plugins/` and
+`src/SampleData/` out of `git archive` (`tests/Release/`); the release zip is built from it (assumed), the plugin
+ships through the marketplace (S9). Planned, each with a surface once it lands: the browser frontend, an installer
+behind a one-time token, the tick (`POST /api/v1/system/tick`) behind a secret key, and the legacy import.
+
+## Principals
+- P1 Anonymous client on the internet. Controls: every path, header and body sent to `/mcp` and the public paths under
+  `/api/v1/`: `health`, `docs.json`, `config`, `manifest.webmanifest`, `auth/`, `media/brand/`. Trusted for: nothing.
+- P2 Other site in a member's browser: a cross-site page, a sibling subdomain (same-site for `SameSite=Lax`) or, in a
+  path installation, software on the same origin. Controls: requests the browser sends with the member's cookies, and
+  cookies it sets for the parent domain. Trusted for: nothing.
+- P3 Database-only attacker. Controls: the database rows (a copy or write access), not the files. Trusted for: nothing.
+- P4 Other software in the same hosting account, such as the association's website, running as the same system user
+  (assumed). Controls: every file the account can read or write, `shared/` and `var/` included. Trusted for: nothing.
+- P5 Upstream maintainer of a Composer package or GitHub Action. Controls: the code of a release Dependabot proposes;
+  `dependabot-automerge.yml` merges a patch, or a minor update from 1.0 on, once CI is green. Trusted for: that release.
+- P6 Holder of an API token, leaked ones included. Controls: method, path, body and MCP tool arguments. Trusted for:
+  what its member may do, narrowed by its scopes and, on MCP, by `mcpRoles` unless the member has `mcpAllowed`.
+- P7 AI client of a member: reads text other members typed (names, meeting points, outcomes, `startNote`,
+  `cancelReason`) and may follow instructions in it. Controls: tool calls with the member's token. Trusted for: as P6.
+- P8 Walker: a logged-in member with the role `walker`. Controls: their own sign-ups, reports and comments on rounds
+  they walk, own contact details and consent, own tokens. Trusted for: acting for themselves only.
+- P9 Analyst or coordinator. Controls: as P8. Trusted for: reading reports with notes and statistics; a coordinator also
+  for reading round history and acting for a member in a round.
+- P10 Admin. Controls: members, roles, settings, brand images, catalogues and every token; reads the audit log. Trusted
+  for: the administration of one association; not for reading secrets (token secrets, password hashes, `AUDIT_SECRET`)
+  or for rewriting the audit log unseen.
+- P11 Operator. Controls: the files, the secrets in `shared/`, console commands. Trusted for: everything.
+
+## Assets
+- A1 Personal data of members: names, e-mail addresses, phone numbers and addresses; other members see a phone number
+  or address only with consent, and an e-mail address never.
+- A2 Notes of reports and comments: free text by residents, not officers, about places and addresses, possibly
+  indirectly about a person. Readable only by the walkers of the round, analysts and coordinators.
+- A3 Accounts and credentials: sessions, remember-me cookies, login codes, invitations, password hashes, API tokens.
+- A4 Roles: whoever gains `admin` or `coordinator` controls the association's data and its members.
+- A5 Integrity of the audit log and its hash chain: the record of who changed what.
+- A6 Availability of the app for walkers on shared hosting.
+- A7 The round schedule: when and where rounds walk and which lack a buddy, so when a neighbourhood goes unwatched.
+  Members read it, their tokens too while `apiAccess` is on (the default); MCP also needs `mcpAccess`, off by default.
+
+## Wanted
+- W1 A member, a token holder, an anonymous client or another site (P2) acts as another member or with a role or scope
+  they lack, or a cookie set elsewhere puts a member in another session. Where: S1, S2, S3, S4, S5, S6, S11. Why: roles
+  and scopes are the only boundary inside one association, whose website can share its domain.
+- W2 Notes, comments, contact details or the round schedule (A1, A2, A7) reach someone the rules exclude, over REST,
+  MCP, mail or export, or login, login code or invitation answers or timing show whether an address is a member's.
+  Where: S1, S3, S4, S6, S7. Why: addresses identify people; membership and unwatched hours stay private.
+- W3 A file outside `public/` is served, or a secret or credential is written outside `shared/`, such as to a log.
+  Where: S1, S2, S11. Why: these secrets sign remember-me cookies, open the database or act as a member.
+- W4 A session, login code, invitation or token stays usable after it ended, expired or was revoked, or after its
+  member was deactivated or erased. Where: S1, S2, S11. Why: revocation is the answer to a leak.
+- W5 A change without its audit entry, or an audit log changed by P3 or P10 without `app:audit:verify` showing it,
+  beyond N1. Where: S3, S6. Why: the log is how an association answers who did what.
+- W6 A denial of service as V4 defines it, such as through image decoding, CSV export or mail.
+  Where: S2, S3, S5, S6, S7. Why: shared hosting has little headroom.
+- W7 An update reaches `main` unreviewed: `dependabot-automerge.yml` merges more than a patch or a minor update from
+  1.0 on, or the cooldown of I31 stops holding. Where: S10. Why: what merges ships in `vendor/` to every installation.
+
+## Not wanted
+- N1 By whoever can write to the database (P3): removing the newest audit entries and setting the chain head back,
+  emptying the changed fields of an entry so it looks erased, or changing an entry from before the chain. Reason:
+  accepted risk; the operator notes the last position elsewhere, and an emptied entry keeps its time, actor, action
+  and subject checked. Source: `docs/adr/0007-audit-hash-chain.md`.
+- N2 Rebuilding a fitting audit chain by whoever can read `AUDIT_SECRET` from the files.
+  Reason: the chain guards against a database-only attacker, not a server-wide one. Source: ADR 0007.
+- N3 What software on the same origin can do in a path installation: receive the `__Host-` cookies and pass
+  `SameOriginGuard`. Reason: operator choice. Source: owner decision; `docs/admin-guide/installation.md` warns.
+- N4 A revoked or expired token that keeps working in a running `mcp:server` until it restarts. Reason: trusted
+  principal, as running it takes the files and `DATABASE_URL` (P11). Source: `docs/adr/0008-mcp-server.md`.
+- N5 Other software in the hosting account (P4) reading the app's files, `shared/` included. Reason: only the hosting
+  can prevent it (an account of its own, or `open_basedir`). Source: `docs/admin-guide/installation.md`.
+- N6 No HSTS while `HSTS_MAX_AGE` is 0, the default. Reason: operator choice, as a browser that has HSTS locks
+  visitors out once the certificate is lost. Source: `docs/configuration.md`.
+
+## Validation
+- V1 A finding names the principal, the request, tool call or command it sends, and the path from the entry point to
+  the operation: on HTTP through the firewall and the request listeners, then the controller or tool, the handler and
+  its `denyUnlessGranted` call to the voter, or for a read of own data the actor it is scoped to.
+- V2 An authorization finding names the check it gets past (a voter attribute, a token scope, `mcpRoles` or a policy
+  such as `ReportReadingPolicy`) and the row of `tests/Shared/{Authorization,Http,Mcp}MatrixTest.php` that misses it.
+- V3 Check with `composer test` (in-memory kernel, database tests skip); the owner runs database tests and `hurl/`.
+- V4 A denial of service counts only when one request, or a few within `config/packages/rate_limiter.yaml`, from an
+  anonymous client, a session or a single token makes the server do work far out of proportion: memory, CPU, disk or
+  mail. A flood of cheap requests does not count.
+
+## Surfaces
+### S1 Browser login and session
+- paths: `config/packages/security.yaml`, `config/routes/security.yaml`, `src/Identity/Infrastructure/Security/**`, `src/Identity/Infrastructure/*.php`, `src/Identity/Infrastructure/Password/**`, `src/Identity/Infrastructure/Persistence/**`, `src/Identity/UseCase/RequestLoginCode/**`, `src/Identity/UseCase/IssueInvitation/**`, `src/Identity/UseCase/SetPassword/**`, `src/Shared/Infrastructure/Security/TokenRecentAuthentication.php`
+- reached by: P1, P2, P8, P9, P10
+- input: e-mail address, password, login code with challenge id, invitation secret, `rememberMe`, cookies, `Origin`,
+  `Referer`, `Sec-Fetch-Site` and `csrf-token` headers
+- invariants:
+  - I1 A login refuses an unknown address, an inactive member, a member without a password and a wrong password alike:
+    one password hash, then `login_failed`. Enforced: `PasswordCheck::activeMember`, `PasswordCheck::password`.
+  - I2 A login code is accepted only for a known, unused, unexpired challenge within its attempts, of an active
+    member, and the attempt is stored before the answer. Enforced: `LoginCodeCheck::member`.
+  - I3 An invitation of an active member is accepted once, until it expires or is replaced. Enforced: `InvitationCheck`.
+  - I4 A session of a deactivated or erased member ends on its next request. Enforced: `MemberUserProvider`.
+  - I5 A changing request under `/api/` without an `Authorization` header is same-origin. Enforced: `SameOriginGuard`.
+  - I6 Setting a password, creating a token, changing roles and erasing a member need a login from the last 15
+    minutes, never a remember-me cookie or an API token. Enforced: `TokenRecentAuthentication::isRecent`, called in
+    `SetPasswordHandler`, `CreateApiTokenHandler`, `ChangeMemberRolesHandler`, `EraseMemberHandler`.
+- sinks: session creation, remember-me cookie, password hash update, login code mail
+
+### S2 API tokens
+- paths: `src/Identity/Infrastructure/Security/ApiToken*.php`, `src/Identity/Infrastructure/Security/Token*.php`, `src/Identity/Infrastructure/Security/BearerRequestMatcher.php`, `src/Identity/UseCase/*ApiToken*/**`, `src/Identity/Domain/ApiToken.php`, `config/packages/rate_limiter.yaml`
+- reached by: P1, P6, P7, P8, P10
+- input: the `Authorization` header, method and path of every token request
+- invariants:
+  - I7 A token is refused while `apiAccess` is off, and when it is malformed, unknown, revoked, expired or of an
+    inactive member, on every request. Enforced: `ApiTokenAuthenticator::authenticate`, `ApiToken::refusalAt`.
+  - I8 A token request needs `admin` under `/api/v1/admin/`, `write` for an unsafe method outside `/mcp`, `read`
+    otherwise. Enforced: `TokenScopeGuard::requiredScope`.
+  - I9 A token never lists, creates or revokes tokens under `/api/v1/me/tokens`. Enforced: `TokenManagementGuard`.
+  - I10 Every token request that passes the scope checks counts towards its token's limits. Enforced: `TokenRateLimit`.
+- sinks: `ApiToken::markUsed`, every handler a token reaches
+
+### S3 REST API for members and admins
+- paths: `config/routes.yaml`, `config/routes/**`, `config/packages/**`, `config/bundles.php`, `src/Kernel.php`, `translations/problems.*.yaml`, `src/*/UseCase/**`, `src/*/Domain/**`, `src/*/Infrastructure/Persistence/**`, `src/Membership/Infrastructure/*.php`, `src/Shared/Infrastructure/Doctrine/**`, `src/*/Infrastructure/Security/*Voter.php`, `src/*/Domain/**/*Policy.php`, `src/Membership/Domain/*Guard.php`, `src/Shared/Infrastructure/Security/**`, `src/Shared/Infrastructure/Http/**`
+- reached by: P1 (public paths), P2, P6, P8, P9, P10
+- input: JSON bodies (`#[MapRequestPayload]`), query strings, ids in the path, `Accept` and `Accept-Language`
+- invariants:
+  - I11 Every handler carries exactly one of `#[WriteAction]` and `#[ReadAction]`; every write handler's voter attribute
+    has matrix rows that prove its audit entry. Enforced: `tests/Shared/{HandlerGuard,AuthorizationMatrix}Test.php`.
+  - I12 A handler refuses through `denyUnlessGranted` what no voter grants; one without that call has no route or
+    tool, or reads only the actor's own data or public data. Enforced: `SymfonyAuthorization`, the voters, policies.
+  - I13 A note of a report and the comments of a round go only to its walkers, analysts, coordinators, the system and,
+    in the own-data export, their author. Enforced: `ReportReadingPolicy`, `ExportOwnPatrolDataHandler`.
+  - I14 The last admin cannot lose the `admin` role, be deactivated or be erased. Enforced: `LastAdminGuard`.
+  - I15 An error answer carries no exception message. Enforced: `ProblemResponder`.
+- sinks: Doctrine repositories under `src/*/Infrastructure/Persistence/`, member data in outputs, role changes
+
+### S4 MCP server
+- paths: `config/packages/mcp.yaml`, `config/routes/mcp.yaml`, `config/services.yaml`, `src/*/UseCase/*/*Tool.php`, `src/Identity/Infrastructure/Mcp/**`, `src/Shared/Infrastructure/Mcp/**`, `src/Patrol/Infrastructure/Mcp/**`
+- reached by: P1, P6, P7, P11 (STDIO)
+- input: JSON-RPC bodies, tool names and arguments, `Host`, `Origin`, the `MCP_TOKEN` environment variable on STDIO
+- invariants:
+  - I16 With `mcpAccess` off every request to `/mcp` is 404 before a token is looked up. Enforced: `McpSwitch`.
+  - I17 On `/mcp` a member without `mcpAllowed` keeps only the roles in `mcpRoles`, and is refused when none is left.
+    Enforced: `ApiTokenAuthenticator::rolesOnMcp`.
+  - I18 A tool call needs `read` for a tool with `readOnlyHint: true` and `write` for any other, and a write counts
+    towards the write limit. Enforced: `ScopedReferenceHandler::handle`.
+  - I19 No tool takes a member id, and no answer of a tool, resource or prompt holds a phone number, address, e-mail
+    address, report note or comment. Enforced: the `*Tool.php` classes; `tests/Shared/McpContactDetailsTest.php`.
+  - I20 STDIO runs as the member of the token in `MCP_TOKEN`, checked once at start. Enforced: `StdioAuthentication`.
+- sinks: the Patrol handlers the tools call; text members typed, passed to an AI client
+
+### S5 Settings and brand images
+- paths: `src/Settings/**`, `translations/settings.*.yaml`
+- reached by: P1 (public reads), P10
+- input: setting values, uploaded logo and icon bytes, the file name in `/api/v1/media/brand/{file}`
+- invariants:
+  - I21 A brand image name becomes a file only when it fits `<kind>-<size>-<version>.png` with a known size and the
+    version a setting names. Enforced: `BrandImageFile::fromName`, `GetBrandImageHandler`.
+  - I22 An upload is taken only as PNG or JPEG by its content, at most 2 MB and 2048 by 2048 pixels, and redrawn as PNG.
+    Enforced: `BrandImageKind`, `GdBrandImageConverter`.
+  - I23 `GET /api/v1/config` gives the contact and group link to members only. Enforced: `GetPublicConfigHandler`.
+- sinks: GD decoding, files under the brand image folder, settings that reach mail and the frontend
+
+### S6 Audit log
+- paths: `src/Audit/**`
+- reached by: P3, P8 (own activity), P9 (round history), P10, P11
+- input: filter values of `/api/v1/admin/audit`, the `Accept` header, the database rows themselves
+- invariants:
+  - I24 Every entry is linked into an HMAC-SHA-256 chain keyed with `AUDIT_SECRET` as the last step of its
+    transaction. Enforced: `ChainedAuditTrail::record`, `HmacChainHasher`.
+  - I25 `app:audit:verify` reports the first changed, missing, inserted or moved entry. Enforced: `ChainVerifier`.
+  - I26 A CSV cell that starts with `=`, `+`, `-`, `@`, a tab or a carriage return gets an apostrophe in front.
+    Enforced: `ListAuditEntriesOutput`.
+- sinks: CSV export, erasure of actor names (`EraseActorName`)
+
+### S7 Mail
+- paths: `src/*/Infrastructure/Mail/**`, `src/Shared/Infrastructure/Mail/**`, `src/Shared/Infrastructure/Notification/**`, `templates/mail/**`, `translations/mail+intl-icu.*.yaml`
+- reached by: P8, P9, P10 (their actions send mail to others, with names and settings they typed)
+- input: round facts, setting values (name, colours, contact), login codes and invitation secrets
+- invariants:
+  - I27 A round mail names no walker, phone number, address or note. Enforced: `RoundFacts`, `RoundCancelledMail`.
+  - I28 Member and setting text is HTML-escaped in mail: Twig's default escaping, with no `raw` filter under
+    `templates/`. Enforced: `MailRenderer`, the Opengrep rules `twig-raw-filter` and `twig-autoescape-disabled`.
+- sinks: outgoing SMTP to member addresses
+
+### S8 Console and sample data
+- paths: `src/*/Infrastructure/Console/**`, `src/SampleData/**`, `src/Shared/Infrastructure/Generator/**`, `bin/console`, `migrations/**`
+- reached by: P11
+- input: command arguments
+- invariants:
+  - I29 `app:fixtures:load` exists only in `dev` and `test`. Enforced: `#[When]` on `LoadFixturesCommand`.
+- sinks: emptying the database
+
+### S9 AI client plugin
+- paths: `plugins/buurtpreventie/**`, `.claude-plugin/**`
+- reached by: P7
+- input: the server URL and token a member configures
+- invariants:
+  - I30 `.mcp.json` takes the token only from the member's configuration, and the marketplace fetches the plugin from
+    `main`. Enforced: `tests/Shared/Infrastructure/Mcp/AgentPluginTest.php`.
+- sinks: the member's AI client
+
+### S10 Dependencies and CI
+- paths: `composer.json`, `composer.lock`, `.gitattributes`, `.github/**`, `.opengrep/**`, `tools/**`
+- reached by: P5
+- input: package and action versions, workflow files
+- invariants:
+  - I31 Composer installs no release under 24 hours old; Dependabot proposes none under 7 days, security fixes excepted.
+    Enforced: `tests/Dependencies/ComposerCooldownTest.php`, `tests/Dependencies/DependabotCooldownTest.php`.
+  - I32 Every Symfony component stays on release line 7.4. Enforced: `tests/Dependencies/SymfonyReleaseLineTest.php`.
+- sinks: the shipped `vendor/`, CI secrets
+
+### S11 Hosting and files
+- paths: `.htaccess`, `index.php`, `public/**`, `src/Shared/Infrastructure/Http/HttpsGuard.php`, `config/preload.php`, `config/packages/framework.yaml`, `config/packages/security.yaml`
+- reached by: P1, P2, P4
+- input: requests for any path under the document root, `X-Forwarded-Proto`, parent-domain cookies, the account's files
+- invariants:
+  - I33 Sessions are files in `var/sessions/`, outside `public/`. Enforced: `framework.yaml` `session.save_path`.
+  - I34 A remember-me cookie is signed with `APP_SECRET` and the member's `credentialsVersion`, so a new password
+    ends it on every device. Enforced: `security.yaml` `remember_me.signature_properties`.
+  - I35 Where the host reads `.htaccess`, every request maps into `public/`, so nothing outside it is served; without
+    `mod_rewrite` the host answers 500. Enforced: `.htaccess`, `public/.htaccess`.
+  - I36 The session and remember-me cookies carry the `__Host-` prefix, so no other host can set them. Enforced:
+    `framework.yaml` `session.name`, `security.yaml` `remember_me.name`.
+  - I37 In `prod` a request over plain HTTP gets `https_required` before the router, the firewall or a handler;
+    `X-Forwarded-Proto` counts only from `SYMFONY_TRUSTED_PROXIES`. Enforced: `HttpsGuard`, `HttpsInProductionTest`.
+- sinks: the secrets in `shared/`, `var/sessions/`, `var/log/`
+
+## Global invariants
+- G1 Every module reaches another module's data only through its use cases or a `Shared\Domain` interface, and every
+  query sits in a repository. Enforced: `tests/Architecture/ArchitectureRules.php`, Opengrep `sql-outside-repository`.
+- G2 A change and its audit entry commit together or not at all. Enforced: `DoctrineTransaction`.
+- G3 No secret is stored readable: API tokens and invitations as SHA-256, login codes as HMAC, passwords through
+  the `auto` hasher. Enforced: `ApiToken::hash`, `Invitation::hash`, `HmacLoginCodeHasher`, `SymfonyPasswordHasher`.
+- G4 Every check on the request path reads it through `RequestPath`. Enforced: Opengrep `request-path-outside-helper`.

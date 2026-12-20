@@ -6,6 +6,7 @@ namespace App\Tests\Shared\Infrastructure\Http;
 
 use App\Tests\Support\ApiTestCase;
 use App\Tests\Support\Probe\ProblemProbeController;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -120,15 +121,68 @@ final class ProblemResponderTest extends ApiTestCase
         self::assertSame('urn:buurtpreventie:problem:bad_request', self::json($client)['type'] ?? null);
     }
 
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function unknownAddresses(): iterable
+    {
+        yield 'plain' => ['/api/v1/nothing-here'];
+        yield 'encoded' => ['/%61pi/v1/nothing-here'];
+        yield 'below the MCP server' => ['/mcp/nothing-here'];
+    }
+
+    #[DataProvider('unknownAddresses')]
     #[Test]
-    public function it_answers_an_unknown_address_with_404(): void
+    public function it_answers_an_unknown_address_with_404(string $path): void
     {
         $client = self::createClient();
 
-        $client->request('GET', '/api/v1/nothing-here');
+        $client->request('GET', $path);
 
         self::assertResponseStatusCodeSame(404);
         self::assertResponseHeaderSame('Content-Type', 'application/problem+json');
+    }
+
+    /**
+     * @return iterable<string, array{string, string, array<string, string>, array{type: string, title: string, status: int}}>
+     */
+    public static function routerFailures(): iterable
+    {
+        yield 'an unknown address in English' => [
+            'GET',
+            '/api/v1/nothing-here',
+            [],
+            ['type' => 'urn:buurtpreventie:problem:not_found', 'title' => 'This does not exist (any more).', 'status' => 404],
+        ];
+        yield 'an unknown address in Dutch' => [
+            'GET',
+            '/api/v1/nothing-here',
+            self::DUTCH,
+            ['type' => 'urn:buurtpreventie:problem:not_found', 'title' => 'Dit bestaat niet (meer).', 'status' => 404],
+        ];
+        yield 'a wrong method in English' => [
+            'DELETE',
+            '/api/v1/health',
+            [],
+            ['type' => 'urn:buurtpreventie:problem:method_not_allowed', 'title' => 'This cannot be done at this address.', 'status' => 405],
+        ];
+    }
+
+    /**
+     * The router fails before Symfony's locale listener has read Accept-Language.
+     *
+     * @param array<string, string> $server
+     * @param array{type: string, title: string, status: int} $expected
+     */
+    #[DataProvider('routerFailures')]
+    #[Test]
+    public function it_titles_a_failure_of_the_router_in_the_client_s_language(string $method, string $path, array $server, array $expected): void
+    {
+        $client = self::createClient();
+
+        $client->request($method, $path, server: $server);
+
+        self::assertSame($expected, self::json($client));
     }
 
     #[Test]

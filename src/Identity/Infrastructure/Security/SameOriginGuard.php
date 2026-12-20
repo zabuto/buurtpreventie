@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Identity\Infrastructure\Security;
 
+use App\Shared\Infrastructure\Http\RequestPath;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
@@ -37,7 +38,7 @@ final readonly class SameOriginGuard
         if (
             !$event->isMainRequest()
             || $request->isMethodSafe()
-            || !\str_starts_with($request->getPathInfo(), '/api/')
+            || !RequestPath::isUnder($request, '/api')
             || $this->tokenRequests->matches($request)
         ) {
             return;

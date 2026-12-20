@@ -71,6 +71,8 @@ final class McpSwitchTest extends ApiTestCase
         $client->request('POST', '/%6Dcp', server: ['HTTP_HOST' => 'example.org']);
 
         self::assertResponseStatusCodeSame(404);
+        self::assertResponseHeaderSame('Content-Type', 'application/problem+json');
+        self::assertResponseHeaderSame('X-Content-Type-Options', 'nosniff');
     }
 
     #[Test]

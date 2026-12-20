@@ -12,6 +12,13 @@ If you can, include:
 - the steps to reproduce it;
 - what an attacker can do with it.
 
+## Scope
+
+The [threat model](https://github.com/zabuto/buurtpreventie/blob/develop/docs/threat-model.md) lists who the app trusts
+for what, the rules it must keep and the defects that are out of scope. A report that shows one of those rules broken
+is a vulnerability. A statement marked `(assumed)` is up to the operator of an installation, and an entry under
+**Not wanted** is a known, accepted risk: neither is a vulnerability of the app.
+
 ## What to expect
 
 Buurtpreventie is a volunteer project, provided as is, without warranty (see `LICENSE`). Reports are

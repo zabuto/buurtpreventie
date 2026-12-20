@@ -6,6 +6,7 @@ namespace App\Identity\Infrastructure\Security;
 
 use App\Identity\Domain\TokenScope;
 use App\Identity\Infrastructure\Mcp\McpSwitch;
+use App\Shared\Infrastructure\Http\RequestPath;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
@@ -21,7 +22,7 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
 #[AsEventListener(event: KernelEvents::REQUEST, priority: 7)]
 final readonly class TokenScopeGuard
 {
-    private const string ADMIN_PREFIX = '/api/v1/admin/';
+    private const string ADMIN_PREFIX = '/api/v1/admin';
 
     public function __construct(
         private TokenStorageInterface $tokenStorage,
@@ -46,8 +47,8 @@ final readonly class TokenScopeGuard
     public static function requiredScope(Request $request): TokenScope
     {
         return match (true) {
-            \str_starts_with($request->getPathInfo(), self::ADMIN_PREFIX) => TokenScope::Admin,
-            $request->isMethodSafe() || McpSwitch::isMcp($request->getPathInfo()) => TokenScope::Read,
+            RequestPath::isUnder($request, self::ADMIN_PREFIX) => TokenScope::Admin,
+            $request->isMethodSafe() || McpSwitch::isMcp($request) => TokenScope::Read,
             default => TokenScope::Write,
         };
     }

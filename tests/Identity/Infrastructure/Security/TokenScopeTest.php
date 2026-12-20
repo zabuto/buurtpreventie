@@ -39,6 +39,9 @@ final class TokenScopeTest extends ApiTestCase
         yield 'admin reaches admin reads' => [[TokenScope::Admin], 'GET', '/api/v1/admin/_probe-identity', 200];
         yield 'admin reaches admin writes' => [[TokenScope::Admin], 'POST', '/api/v1/admin/_probe-identity', 200];
         yield 'admin alone does not read elsewhere' => [[TokenScope::Admin], 'GET', '/api/v1/_probe-identity', 403];
+        yield 'read and write do not read admin by an encoded path' => [[TokenScope::Read, TokenScope::Write], 'GET', '/api/v1/%61dmin/_probe-identity', 403];
+        yield 'read and write do not write admin by an encoded path' => [[TokenScope::Read, TokenScope::Write], 'POST', '/api/v1/%61dmin/_probe-identity', 403];
+        yield 'admin reaches admin by an encoded path' => [[TokenScope::Admin], 'GET', '/api/v1/%61dmin/_probe-identity', 200];
     }
 
     /**

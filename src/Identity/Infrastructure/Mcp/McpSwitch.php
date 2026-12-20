@@ -7,7 +7,9 @@ namespace App\Identity\Infrastructure\Mcp;
 use App\Settings\UseCase\GetMcpAccess\GetMcpAccess;
 use App\Settings\UseCase\GetMcpAccess\GetMcpAccessHandler;
 use App\Shared\Infrastructure\Http\ProblemResponses;
+use App\Shared\Infrastructure\Http\RequestPath;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
@@ -29,7 +31,7 @@ final readonly class McpSwitch
 
     public function __invoke(RequestEvent $event): void
     {
-        if (!$event->isMainRequest() || !self::isMcp($event->getRequest()->getPathInfo())) {
+        if (!$event->isMainRequest() || !self::isMcp($event->getRequest())) {
             return;
         }
 
@@ -41,13 +43,11 @@ final readonly class McpSwitch
     }
 
     /**
-     * Takes the raw path of the request. The firewall and the router decode it before they match, so an encoded path
-     * such as `/%6Dcp` reaches the MCP server; deciding on the raw path would skip the switch and the roles on MCP.
+     * Whether the request goes to the MCP server, by its path as the router matches it, so the switch and the roles on
+     * MCP hold for every form of that path.
      */
-    public static function isMcp(string $path): bool
+    public static function isMcp(Request $request): bool
     {
-        $path = \rawurldecode($path);
-
-        return self::PATH === $path || \str_starts_with($path, self::PATH . '/');
+        return RequestPath::isUnder($request, self::PATH);
     }
 }

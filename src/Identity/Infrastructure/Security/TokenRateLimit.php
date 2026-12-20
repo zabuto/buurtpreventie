@@ -47,6 +47,6 @@ final readonly class TokenRateLimit
 
     private static function isRead(Request $request): bool
     {
-        return $request->isMethodSafe() || McpSwitch::isMcp($request->getPathInfo());
+        return $request->isMethodSafe() || McpSwitch::isMcp($request);
     }
 }

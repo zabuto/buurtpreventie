@@ -132,9 +132,17 @@ Apache names itself, its version and its modules (`PHP/8.x` with `mod_php`) in t
 and on its own error pages. `.htaccess` cannot change either: set `ServerTokens Prod` and
 `ServerSignature Off` in the server configuration where the host allows it, or ask the host to.
 
+## HTTPS
+
+A production installation answers every request over plain HTTP with the 403 problem `https_required`
+(`HttpsGuard`), so the app needs a certificate before it is installed. On Apache and LiteSpeed,
+`public/.htaccess` first redirects `GET` and `HEAD` to HTTPS, so a typed `http://` address still opens the app.
+Behind a proxy that ends TLS, Apache sees no HTTPS: the redirect then stands down when the proxy sends
+`X-Forwarded-Proto: https`, and `SYMFONY_TRUSTED_PROXIES` must name that proxy, or the app refuses every request.
+
 ## Security headers
 
-Every response under `/api/` carries (`ApiSecurityHeaders`):
+Every response under `/api/` and `/mcp` carries (`ApiSecurityHeaders`):
 
 | Header | Value | Why |
 | --- | --- | --- |

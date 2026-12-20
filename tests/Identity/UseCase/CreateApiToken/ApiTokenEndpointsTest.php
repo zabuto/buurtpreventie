@@ -173,6 +173,8 @@ final class ApiTokenEndpointsTest extends PasswordLoginTestCase
         yield 'listing' => ['GET', '/api/v1/me/tokens'];
         yield 'creating' => ['POST', '/api/v1/me/tokens'];
         yield 'revoking' => ['DELETE', '/api/v1/me/tokens/0193a3c0-0000-7000-8000-000000000001'];
+        yield 'listing by an encoded path' => ['GET', '/api/v1/me/%74okens'];
+        yield 'revoking by an encoded path' => ['DELETE', '/api/v1/me/%74okens/0193a3c0-0000-7000-8000-000000000001'];
     }
 
     /**

@@ -7,7 +7,7 @@ php-version = "8.4.0"
 # left out of formatting and linting only: the analyzer needs it to resolve the test kernel that extends it.
 [source]
 workspace = "."
-paths = ["src/", "tests/", "tools/", "config/", "public/"]
+paths = ["src/", "tests/", "tools/", "config/", "public/", "index.php"]
 includes = ["vendor"]
 excludes = [
     "tests/Architecture/Fixtures/",
