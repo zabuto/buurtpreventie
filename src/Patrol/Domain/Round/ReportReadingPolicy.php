@@ -8,7 +8,7 @@ use App\Shared\Domain\Actor;
 use App\Shared\Domain\Role;
 
 /**
- * Who reads what was written after a round. A note or comment may be about a suspect, so it goes no further than the
+ * Who reads what was written after a round. A note or comment may be about a person, so it goes no further than the
  * people who need it.
  */
 final readonly class ReportReadingPolicy

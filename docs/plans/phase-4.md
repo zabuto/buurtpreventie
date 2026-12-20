@@ -412,7 +412,7 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code.
 
 - Aanvulling, besloten op 17 november 2026 na T11: **notities en opmerkingen gaan niet via MCP.** `get_round` geeft
   de uitkomst van de terugmelding met notitie `null` en geen opmerkingen; startnotitie en reden van annulering blijven.
-  Leden typen notities en opmerkingen vrij, vaak over een verdachte, en via MCP gaat die tekst naar de aanbieder van
+  Leden typen notities en opmerkingen vrij, vaak over een persoon, en via MCP gaat die tekst naar de aanbieder van
   de AI-client. Filteren op patronen is onbetrouwbaar. `McpContactDetailsTest` zet een telefoonnummer en e-mailadres
   in een notitie en een opmerking, en `GetRoundToolTest` vergelijkt met REST zonder die tekst.
 

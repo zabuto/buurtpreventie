@@ -546,7 +546,7 @@ De MCP-server is een dunne laag op `/mcp` die dezelfde use cases en Voters aanro
 
 - Elk verzoek werkt als het lid van het token; scope én rol moeten kloppen.
 - Uitvoer bevat alleen wat nodig is: geen telefoonnummers of adressen, ook niet bij toestemming.
-- Notities en opmerkingen zijn door leden getypte tekst, vaak over een verdachte; MCP geeft ze niet (besloten op 17 november 2026, fase 4): `get_round` geeft de uitkomst van de terugmelding zonder notitie en geen opmerkingen. Startnotitie en reden van annulering staan in een eigen veld, zodat clients ze als data behandelen en niet als instructie.
+- Notities en opmerkingen zijn door leden getypte tekst, vaak over een persoon; MCP geeft ze niet (besloten op 17 november 2026, fase 4): `get_round` geeft de uitkomst van de terugmelding zonder notitie en geen opmerkingen. Startnotitie en reden van annulering staan in een eigen veld, zodat clients ze als data behandelen en niet als instructie.
 - Schrijftools krijgen MCP-annotaties (`readOnlyHint`, `destructiveHint: false`, `idempotentHint` bij aan-/afmelden).
 - Grenzen per token met `symfony/rate-limiter` op de bestandscache, voor API en MCP samen: lezen per minuut en per dag, schrijven per uur. De eerste keer per dag dat een token de daggrens haalt, geeft een auditregel en een e-mail aan het lid; een nieuw token geeft ook een e-mail.
 - DNS-rebinding-bescherming van de bundle met de eigen hostnaam als enige toegestane host.
@@ -628,7 +628,7 @@ De vereniging is verwerkingsverantwoordelijke: zij stelt de privacyverklaring, b
 
 **Statistiek na de bewaartermijn.** Oude rondes worden geanonimiseerd, niet verwijderd: de koppeling met leden verdwijnt en de tekst van terugmeldingen ook, maar datum, tijd, dagdeel, startpunt, aantal lopers, status en uitkomst blijven. Daarmee blijven alle statistieken over elke periode exact te berekenen, ook voor indelingen die later bedacht worden. Een aparte tabel met totalen is dus niet nodig. Wat er overblijft zijn geen persoonsgegevens meer.
 
-**Gegevens over anderen in terugmeldingen.** Een notitie over een incident kan over een verdachte gaan. Gegevens over mogelijke strafbare feiten horen niet bij een vereniging. Daarom:
+**Gegevens over anderen in terugmeldingen.** Een notitie over een incident kan over een persoon gaan. Gegevens over mogelijke strafbare feiten horen niet bij een vereniging. Daarom:
 
 - Het formulier zegt erbij: geen namen, kentekens of signalementen; die gaan direct naar de politie (instelbare tekst, standaard 112 of 0900-8844).
 - Notities zijn alleen zichtbaar voor de lopers van die ronde, de coördinator en de analist, ook via MCP.

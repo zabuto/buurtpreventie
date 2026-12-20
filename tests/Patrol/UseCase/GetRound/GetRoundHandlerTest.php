@@ -337,7 +337,7 @@ final class GetRoundHandlerTest extends TestCase
     }
 
     /**
-     * A note may be about a suspect: a member who neither walks the round, coordinates nor analyses sees the outcome
+     * A note may be about a person: a member who neither walks the round, coordinates nor analyses sees the outcome
      * only.
      */
     #[Test]

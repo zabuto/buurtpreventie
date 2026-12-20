@@ -361,7 +361,7 @@ often they are repeated, until the last walker leaves and the round goes, after 
 **After the round.** `POST /rounds/{id}/reports` (`ReportRoundResult`) takes the one report of a walked round, a
 second gets the 409 problem `round_already_reported`; `DELETE /reports/{id}` (`DeleteRoundReport`) removes it. `POST
 /rounds/{id}/comments` (`AddRoundComment`) and `DELETE /comments/{id}` (`DeleteRoundComment`) do the same for
-comments. The note of a report and the comments may be about a suspect, so `ReportReadingPolicy::maySeeNotes()` keeps
+comments. The note of a report and the comments may be about a person, so `ReportReadingPolicy::maySeeNotes()` keeps
 them for the walkers of the round, analysts, coordinators and the system: `GET /rounds/{id}` gives anyone else the
 outcome with a null note and no comments. `GET /reports?from=&to=&outcome=` (`ListRoundReports`, voter attribute
 `report.list`) lists the reports of the rounds that start in a period of at most 93 days (`ListingPeriod`, shared with
@@ -513,7 +513,7 @@ Gemini, reject.
 A tool acts only for the member of the token: none takes a member id, so acting on behalf of someone stays in the
 app. `get_round` gives each walker its id and display name only, never the full name or phone number, whatever the
 consent. It gives the outcome of the report with the note `null` and no comments: members type those freely, often
-about a suspect, and over MCP that text would leave the association for the provider of the AI client; they are read
+about a person, and over MCP that text would leave the association for the provider of the AI client; they are read
 in the app. `startNote` and `cancelReason` stay, short practical text a client needs to plan, in their own field.
 The instructions of the server (`config/packages/mcp.yaml`) name every field with text typed by members (display
 names, names of meeting points and outcomes, `startNote`, `cancelReason`) as data, not instructions, and ask for a

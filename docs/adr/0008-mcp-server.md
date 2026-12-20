@@ -42,7 +42,7 @@ hold anything, including text that reads as an instruction to the model.
 - **No contact details over MCP**, consent or not: a walker shows by id and display name only, and the resource leaves
   out the contact of the association.
 - **No notes or comments over MCP.** A round gives the outcome of its report, without the note, and no comments.
-  Members type them freely, often about a suspect; filtering them for phone numbers and names cannot be relied on.
+  Members type them freely, often about a person; filtering them for phone numbers and names cannot be relied on.
   Writing them through a tool stays possible: the client has seen that text already. The start note and the reason
   for a cancellation stay, as short practical text, in their own field, which the instructions of the server call
   data.
