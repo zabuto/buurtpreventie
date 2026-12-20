@@ -18,8 +18,8 @@ use App\Shared\Domain\Channel;
 use App\Shared\Domain\EmailAddress;
 use App\Shared\Domain\Role;
 use App\Tests\Database\TestDatabase;
-use App\Tests\Patrol\Infrastructure\Persistence\Concurrency\ParticipationHandlers;
-use App\Tests\Patrol\Infrastructure\Persistence\Concurrency\ParticipationKernel;
+use App\Tests\Patrol\Infrastructure\Persistence\Concurrency\RoundHandlers;
+use App\Tests\Patrol\Infrastructure\Persistence\Concurrency\RoundKernel;
 use DAMA\DoctrineTestBundle\PHPUnit\SkipDatabaseRollback;
 use DateTimeImmutable;
 use Doctrine\DBAL\ArrayParameterType;
@@ -51,7 +51,7 @@ final class ConcurrentAuditChainTest extends KernelTestCase
 
     private EntityManagerInterface $entityManager;
     private Connection $connection;
-    private ParticipationHandlers $handlers;
+    private RoundHandlers $handlers;
 
     /** Without a database setUp skips before it connects, and tearDown has nothing to remove. */
     private bool $connected = false;
@@ -72,7 +72,7 @@ final class ConcurrentAuditChainTest extends KernelTestCase
         $this->entityManager = $entityManager;
         $this->connection = $entityManager->getConnection();
         $this->connected = true;
-        $this->handlers = ParticipationKernel::handlers();
+        $this->handlers = RoundKernel::handlers();
         $this->emptyTheLog();
     }
 
@@ -112,7 +112,7 @@ final class ConcurrentAuditChainTest extends KernelTestCase
 
         $verified = $this->verify();
         $this->assertSame(
-            ['signed up', [1, 2], true, 2],
+            ['done', [1, 2], true, 2],
             [$outcome, $this->positions(), $verified->intact, $verified->intactThrough],
         );
     }
@@ -134,7 +134,7 @@ final class ConcurrentAuditChainTest extends KernelTestCase
         $outcome = $this->whileHoldingTheHead($round, $second);
 
         $verified = $this->verify();
-        $this->assertSame(['signed up', [1, 2], true], [$outcome, $this->positions(), $verified->intact]);
+        $this->assertSame(['done', [1, 2], true], [$outcome, $this->positions(), $verified->intact]);
     }
 
     private function signUp(Uuid $round, Uuid $walker): void
@@ -153,7 +153,13 @@ final class ConcurrentAuditChainTest extends KernelTestCase
     private function whileHoldingTheHead(Uuid $round, Uuid $walker): string
     {
         $process = \proc_open(
-            [\PHP_BINARY, __DIR__ . '/../../../../Patrol/Infrastructure/Persistence/Concurrency/sign-up.php', $round->toRfc4122(), $walker->toRfc4122()],
+            [
+                \PHP_BINARY,
+                __DIR__ . '/../../../../Patrol/Infrastructure/Persistence/Concurrency/round-action.php',
+                'sign-up',
+                $round->toRfc4122(),
+                $walker->toRfc4122(),
+            ],
             [1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
             $pipes,
             null,
@@ -181,7 +187,7 @@ final class ConcurrentAuditChainTest extends KernelTestCase
 
     /**
      * A locking read of another session that stays in the process list waits for a lock; see
-     * ConcurrentParticipationTest for why the process list rather than the InnoDB lock tables.
+     * ConcurrentRoundTest for why the process list rather than the InnoDB lock tables.
      */
     private function aTransactionWaitsForALock(): bool
     {

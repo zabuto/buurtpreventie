@@ -61,20 +61,28 @@ final readonly class DoctrineAuditEntryRepository implements AuditEntryRepositor
         ;
     }
 
+    /**
+     * Detached, so reading every batch of a CSV file does not keep every entry in memory.
+     */
     #[Override]
     public function matching(AuditFilter $filter, int $offset, int $limit): array
     {
-        $query = $this
+        /** @var list<AuditEntry> $entries */
+        $entries = $this
             ->filtered($filter)
             ->select('e')
             ->orderBy('e.occurredAt', 'DESC')
             ->addOrderBy('e.id', 'DESC')
             ->setFirstResult($offset)
             ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult()
         ;
+        foreach ($entries as $entry) {
+            $this->entityManager->detach($entry);
+        }
 
-        /** @var list<AuditEntry> */
-        return $query->getQuery()->getResult();
+        return $entries;
     }
 
     #[Override]
