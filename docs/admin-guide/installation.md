@@ -22,12 +22,18 @@ software up to date, or give the app a subdomain of its own: there it shares not
 
 **In the same hosting account.** Other software in the same hosting account, such as the association's website, can
 read every file of the app, the passwords in `shared/` included: the hosting runs both as the same user. A leak in that
-software then reaches the app too, also on a subdomain of its own. Give the app a hosting account of its own when you
-can. When that is not possible, set `open_basedir` for each site in the hosting panel, so the PHP of the other site
-opens no files outside its own folder. Ask the host to also turn off the PHP functions that run commands, such as
-`exec`, because those get around `open_basedir`.
+software then reaches the app too, also on a subdomain of its own. The app cannot prevent this; only the hosting can.
+Choose the first option your hosting allows:
+
+1. **A hosting account of its own for the app.** Some hosting panels give each site its own user, which is enough as
+   well. The other software then cannot read the files of the app.
+2. **`open_basedir` for each site.** Set it in the hosting panel, so the PHP of the other site opens no files outside
+   its own folder. Ask the host to also turn off the PHP functions that run commands, such as `exec`, because those
+   get around `open_basedir`.
+3. **Keep the other software up to date.** This is the least protection: a leak that nobody has fixed yet still
+   reaches the app.
 
 **Check it.** Open the address of the app folder followed by `/composer.json`, such as
 `https://buurtpreventie.example.org/composer.json` or `https://example.org/buurtpreventie/composer.json`. You must
 see an error page (403 or 404), never the content of the file. If you see the file, anyone can read the passwords in
-`shared/`: take the app offline and choose option 1.
+`shared/`: take the app offline and give it a subdomain with `public/` as its document root.
