@@ -14,6 +14,11 @@ Choose the first option your hosting allows:
    root. The file `.htaccess` in the app folder then refuses every request outside `public/`. This works on Apache
    and LiteSpeed only: nginx ignores `.htaccess`, so on nginx ask the host to set the document root.
 
+**Next to other software.** When the app sits in a folder of a domain that runs other software as well, such as
+`https://example.org/buurtpreventie` next to a WordPress site, the browser sends the app's login cookies to that
+software too, and a script that slips into it can act as a member who is logged in to the app. Keep the other
+software up to date, or give the app a subdomain of its own: there it shares nothing with the rest of the domain.
+
 **Check it.** Open the address of the app folder followed by `/composer.json`, such as
 `https://buurtpreventie.example.org/composer.json` or `https://example.org/buurtpreventie/composer.json`. You must
 see an error page (403 or 404), never the content of the file. If you see the file, anyone can read the passwords in

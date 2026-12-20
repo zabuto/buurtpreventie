@@ -91,7 +91,7 @@ Wat dat vraagt van de software:
 - **Route en startpunt vrij.** Die spreken lopers onderling af. De app biedt een optioneel startpunt en opmerkingen bij de ronde, maar legt in de basis geen routes vast. Route opnemen en een pin bij een incident kan later als uitbreiding U9, alleen met toestemming van de loper.
 - **Terugkoppeling na de ronde.** Uitkomst kiezen (geen bijzonderheden / bijzonderheden / incident) plus vrije notitie; dit is wat de coördinator doorgeeft aan politie en gemeente.
 - **Spoedmeldingen horen niet in de app.** Acuut: 112. Openbare ruimte: 14040 of BuitenBeter. Buurtsignalen: de WhatsApp-groep. De app moet dit tonen (instelbare teksten), niet vervangen.
-- **Altijd los van andere sites.** De app staat altijd in een eigen map of op een eigen subdomein, los van een eventuele website van de vereniging, zoals WordPress. Die mag op dezelfde hosting draaien, maar de twee delen geen map, database-tabellen of cookies. Voorkeur: een eigen subdomein (bijvoorbeeld `buurtpreventie.example.nl`); een pad zonder `/public` in de URL blijft ondersteund. Oude v3-URL's verwijzen door naar de nieuwe.
+- **Altijd los van andere sites.** De app staat altijd in een eigen map of op een eigen subdomein, los van een eventuele website van de vereniging, zoals WordPress. Die mag op dezelfde hosting draaien, maar de twee delen geen map of database-tabellen; in een pad krijgt de andere software wel de inlogcookies van de app mee (zelfde origin), en dat is een keuze van de beheerder (dreigingsmodel N3). Voorkeur: een eigen subdomein (bijvoorbeeld `buurtpreventie.example.nl`); een pad zonder `/public` in de URL blijft ondersteund. Oude v3-URL's verwijzen door naar de nieuwe.
 - **Privacy.** Contactgegevens van lopers alleen zichtbaar met toestemming (bestaat al) en een link naar het privacybeleid van de vereniging. Zie Privacy en AVG voor het volledige overzicht.
 
 ## Hosting: shared hosting
@@ -143,7 +143,7 @@ Taken meeliften op gewone verzoeken van lopers gebeurt bewust niet: dat zou de a
 
 Aanmelden, afmelden, terugmelden, kalender, auditlog, API en MCP hangen van geen van deze af.
 
-**E-mail.** De app verstuurt via de SMTP-server van de eigen hosting of een externe mailservice (instelling `MAILER_DSN`). Zonder SPF- en DKIM-records voor het afzenderdomein komen mails vaak in de spam; de handleiding beschrijft dat per host. Onderhoud heeft een knop "Testmail sturen" en toont de laatste verzonden mail en de laatste fout.
+**E-mail.** De app verstuurt via de SMTP-server van de eigen hosting of een externe mailservice (instelling `MAILER_DSN`). Zonder SPF- en DKIM-records voor het afzenderdomein komen mails vaak in de spam; de handleiding beschrijft dat per host. DMARC raden we aan: net als SPF is het een TXT-record in de DNS, dus waar SPF kan, kan DMARC ook (begin met `p=none`). Wat op budget hosting kan ontbreken is DKIM, want dat moet de mailserver van de host ondertekenen. Onderhoud heeft een knop "Testmail sturen" en toont de laatste verzonden mail en de laatste fout.
 
 **Voorbeeld.** De app verstuurt via de mailserver van de eigen hosting, met een apart mailadres voor de app (bijvoorbeeld `buurtpreventie@example.nl`). Server, poort en beveiliging staan in de handleiding van de hoster; meestal poort 587 met STARTTLS, en de gebruikersnaam is het volledige mailadres. In `shared/.env.local` wordt dat:
 
@@ -151,7 +151,7 @@ Aanmelden, afmelden, terugmelden, kalender, auditlog, API en MCP hangen van geen
 MAILER_DSN=smtp://buurtpreventie%40example.nl:WACHTWOORD@mail.example.nl:587
 ```
 
-Het `@` in de gebruikersnaam wordt `%40`; bij poort 465 begint de regel met `smtps://`. Na installatie: testmail sturen vanuit Onderhoud, en controleren of SPF en DKIM voor het domein goed staan.
+Het `@` in de gebruikersnaam wordt `%40`; bij poort 465 begint de regel met `smtps://`. Na installatie: testmail sturen vanuit Onderhoud, en controleren of SPF, DKIM en DMARC voor het domein goed staan.
 
 **Privacy per externe dienst.** Alles hieronder hoort in de privacyverklaring van de vereniging; de standaardtekst in de app noemt het.
 
@@ -888,6 +888,7 @@ Na fase 2 tot en met 5 staat het model dat uitgebracht wordt; de conversie volgt
 - [ ] Instellingen en geheimen als PHP-bestand: de installer schrijft `shared/.env.local.php`, een bestand dat een array teruggeeft. `Dotenv::bootEnv()` laadt `<dotenv_path>.local.php` als eerste en leest dan geen `.env`-bestand meer: dat scheelt werk bij elk verzoek, en een webserver die het bestand toch serveert, voert het uit en toont niets. Het bestand bevat dus elke waarde, ook de standaardwaarden uit `.env`; een wijziging gaat via de installer of Onderhoud, nooit door een `.env.local` ernaast, en `docs/admin-guide/` zegt dat. `composer dump-env` past niet: dat schrijft in de releasemap in plaats van `shared/`, zodat elke update het opnieuw vraagt, en het heeft Composer op de server nodig, wat hosting zonder SSH niet biedt.
 - [ ] HSTS (`Strict-Transport-Security: max-age=31536000`) zodra de installer HTTPS heeft gecontroleerd, zonder `includeSubDomains`: de app staat vaak op een subdomein van een domein met andere sites, die anders ook HTTPS moeten hebben.
 - [ ] Proefinstallatie op shared hosting, op een subdomein én in een pad, zonder SSH, met cron en testmail.
+- [ ] `docs/admin-guide/`: SPF, DKIM en DMARC per host, DMARC aanbevolen.
 
 **Klaar als:** installatie volgens `docs/getting-started.md` lukt op shared hosting zonder SSH, op een subdomein en in een pad; herinneringen gaan via cron of tick; de testmail komt aan.
 

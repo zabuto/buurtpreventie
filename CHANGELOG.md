@@ -267,12 +267,13 @@ versions follow [Semantic Versioning](https://semver.org/).
   broader value lets anyone pick their own IP address.
 - `RequestPath`: every listener reads the request path through it, and the Opengrep rule `request-path-outside-helper`
   enforces that.
-- `docs/threat-model.md`: a draft threat model with the principals, assets, entry points and invariants of the app,
+- `docs/threat-model.md`: a threat model with the principals, assets, entry points and invariants of the app,
   for reviewers.
 - The session and stay-logged-in cookies are `__Host-buurtpreventie_session` and `__Host-buurtpreventie_remember`: the
   browser accepts them only from the host of the app itself, and logout clears the session cookie with `Secure`.
 - A `.htaccess` in the project root serves only `public/` on Apache and LiteSpeed, and
-  `docs/admin-guide/installation.md` explains how to choose the document root.
+  `docs/admin-guide/installation.md` explains how to choose the document root and what a path next to other
+  software shares with it.
 
 ### Security
 
