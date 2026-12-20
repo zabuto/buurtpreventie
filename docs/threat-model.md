@@ -47,7 +47,9 @@ this repository; each gets a surface when it lands.
   proposes and, for a patch update or a minor update from 1.0 on, `dependabot-automerge.yml` merges once CI is green.
   Trusted for: nothing beyond that release.
 - P11 Other software in the same hosting account, such as the association's website. Controls: every file the
-  account can read or write, `shared/` and `var/` included. Trusted for: nothing. (assumed)
+  account can read or write, `shared/` and `var/` included. Trusted for: nothing. (assumed) The app cannot shut out
+  software that runs as the same system user; only the hosting can, with an account of its own for the app or
+  `open_basedir` for each site.
 
 ## Assets
 - A1 Personal data of members: names, e-mail addresses, phone numbers and addresses; other members see a phone number

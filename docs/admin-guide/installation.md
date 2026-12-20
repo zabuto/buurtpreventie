@@ -20,6 +20,13 @@ Choose the first option your hosting allows:
 software too, and a script that slips into it can act as a member who is logged in to the app. Keep the other
 software up to date, or give the app a subdomain of its own: there it shares nothing with the rest of the domain.
 
+**In the same hosting account.** Other software in the same hosting account, such as the association's website, can
+read every file of the app, the passwords in `shared/` included: the hosting runs both as the same user. A leak in that
+software then reaches the app too, also on a subdomain of its own. Give the app a hosting account of its own when you
+can. When that is not possible, set `open_basedir` for each site in the hosting panel, so the PHP of the other site
+opens no files outside its own folder. Ask the host to also turn off the PHP functions that run commands, such as
+`exec`, because those get around `open_basedir`.
+
 **Check it.** Open the address of the app folder followed by `/composer.json`, such as
 `https://buurtpreventie.example.org/composer.json` or `https://example.org/buurtpreventie/composer.json`. You must
 see an error page (403 or 404), never the content of the file. If you see the file, anyone can read the passwords in
