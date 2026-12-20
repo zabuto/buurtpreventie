@@ -9,10 +9,14 @@ Three entry points call the same use cases: REST under `/api/v1`, an MCP server 
 STDIO, and console commands. One installation serves one association, tens of members and one or two admins, on shared
 hosting, HTTPS only, on its own subdomain or in a path next to other software such as a WordPress site. The app is
 built for a server without a proxy or CDN in front: per-IP limits use the connecting address, the repository trusts no
-proxy, and behind one the operator sets `SYMFONY_TRUSTED_PROXIES` to that proxy's addresses only.
+proxy, and behind one the operator sets `SYMFONY_TRUSTED_PROXIES` to that proxy's addresses only. Only `public/` is
+served, and the hosting account may hold other software, such as the association's website (assumed). The operator
+sets up SPF, DKIM and DMARC for the app's mail address and fixed targets for redirects from an earlier address
+(assumed); HSTS is sent only when `HSTS_MAX_AGE` is above 0.
 `tests/`, `hurl/`, `tools/` and `docs/` do not ship (assumed); `src/SampleData/` runs only in `dev` and `test`.
-`plugins/buurtpreventie/` ships to members' AI clients. The browser frontend, the installer, the external tick
-(`POST /api/v1/system/tick`) and the legacy import are planned and not in this repository.
+`plugins/buurtpreventie/` ships to members' AI clients. The browser frontend, a one-time installer behind a token,
+the external tick (`POST /api/v1/system/tick`) behind a secret key and the legacy import are planned and not in this
+repository; each gets a surface when it lands.
 
 ## Principals
 - P1 Anonymous client on the internet: anyone who reaches the host. Controls: every path, header and body sent to the
@@ -20,8 +24,8 @@ proxy, and behind one the operator sets `SYMFONY_TRUSTED_PROXIES` to that proxy'
   `/api/v1/media/brand/**`) and to `/mcp`. Trusted for: nothing.
 - P2 Other site in a member's browser: a cross-site page, or software on the same registrable domain, such as the
   association's website on a sibling subdomain (same-site for `SameSite=Lax` cookies) or, in a path installation, on
-  the same origin. Controls: requests the browser sends with the member's `bp_session` and `bp_remember` cookies.
-  Trusted for: nothing.
+  the same origin. Controls: requests the browser sends with the member's `bp_session` and `bp_remember` cookies,
+  and, from the same registrable domain, cookies it sets for the parent domain. Trusted for: nothing.
 - P3 Holder of an API token: a script, an AI client, or whoever holds a leaked secret. Controls: method, path, body and
   MCP tool arguments within the token's scopes (`read`, `write`, `admin`). Trusted for: what the token's member may
   do, narrowed by scope and, on MCP, by the setting `mcpRoles` unless the member has `mcpAllowed`.
@@ -40,6 +44,8 @@ proxy, and behind one the operator sets `SYMFONY_TRUSTED_PROXIES` to that proxy'
 - P10 Upstream maintainer of a Composer package or GitHub action: controls the code of a release that Dependabot
   proposes and, for a patch or minor update, `dependabot-automerge.yml` merges once CI is green. Trusted for: nothing
   beyond that release.
+- P11 Other software in the same hosting account, such as the association's website. Controls: every file the
+  account can read or write, `shared/.env.local` and `var/` included. Trusted for: nothing. (assumed)
 
 ## Assets
 - A1 Personal data of members: names, e-mail addresses, phone numbers and addresses; other members see a phone number
@@ -50,20 +56,25 @@ proxy, and behind one the operator sets `SYMFONY_TRUSTED_PROXIES` to that proxy'
 - A4 Roles: whoever gains `admin` or `coordinator` controls the association's data and its members.
 - A5 Integrity of the audit log and its hash chain: the record of who changed what.
 - A6 Availability of the app for walkers on shared hosting.
+- A7 The round schedule: when and where rounds walk and which lack a buddy, so when a neighbourhood goes unwatched.
+  Members see it; an AI client gets it only once the association turns on MCP. (assumed)
 
 ## Wanted
 - W1 A member, a token holder or an anonymous client acts as another member, or with a role or scope they lack.
   Where: S1, S2, S3, S4. Why: roles and scopes are the only boundary inside one association.
-- W2 Notes, comments or contact details (A1, A2) reach someone the rules exclude, over REST, MCP, mail or export.
-  Where: S3, S4, S6, S7. Why: an address identifies a person, so it is personal data under the GDPR.
+- W2 Notes, comments, contact details or the round schedule (A1, A2, A7) reach someone the rules exclude, over REST,
+  MCP, mail or export. Where: S3, S4, S6, S7. Why: an address identifies a person, so it is personal data under the
+  GDPR, and the schedule shows when nobody walks.
 - W3 A session, login code, invitation or token stays usable after it ended, expired or was revoked, or after its
   member was deactivated or erased. Where: S1, S2. Why: revocation is the answer to a leak.
-- W4 Another site makes a member's browser change something (P2). Where: S1, S3. Why: the website of an association
-  can share its domain.
+- W4 Another site makes a member's browser change something, or sets a cookie that puts the member in another
+  session (P2). Where: S1, S3, S11. Why: the website of an association can share its domain.
 - W5 A change without its audit entry, or an audit log changed by P7 or P8 without `app:audit:verify` showing it.
   Where: S6. Why: the log is how an association answers who did what.
 - W6 An enumeration of member e-mail addresses through login, login code or invitation answers or timing.
   Where: S1. Why: a member list tells whoever a team watches for who is on it. (assumed)
+- W7 A file outside `public/` is served, or other software in the hosting account (P11) reads `shared/.env.local`.
+  Where: S11. Why: its secrets sign remember-me cookies and open the database.
 
 ## Not wanted
 No report has been closed as not actionable; the entries below come from documents.
@@ -213,6 +224,17 @@ No report has been closed as not actionable; the entries below come from documen
   - I32 Every Symfony component stays on 7.4, so no update moves one to another release line unseen.
     Enforced: `tests/Dependencies/SymfonyReleaseLineTest.php`.
 - sinks: the shipped `vendor/`, CI secrets
+
+### S11 Hosting and files
+- paths: `public/**`, `config/packages/framework.yaml`, `config/packages/security.yaml`
+- reached by: P1, P2, P11
+- input: requests for any path under the document root, cookies for the parent domain, the files of the account
+- invariants:
+  - I33 Sessions are files under `var/sessions/`, outside `public/`. Enforced: `config/packages/framework.yaml`
+    `session.save_path`.
+  - I34 A remember-me cookie is signed with `APP_SECRET` and the member's `credentialsVersion`, so a new password
+    ends it on every device. Enforced: `config/packages/security.yaml` `remember_me.signature_properties`.
+- sinks: `shared/.env.local`, `var/sessions/`, `var/log/`
 
 ## Global invariants
 - G1 Every module reaches another module's data only through its use cases or a `Shared\Domain` interface, and every
