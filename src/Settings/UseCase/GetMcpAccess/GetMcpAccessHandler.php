@@ -27,7 +27,7 @@ final readonly class GetMcpAccessHandler
         $settings = Settings::of($this->settings->all());
 
         return new GetMcpAccessOutput(
-            '1' === $settings->value(SettingName::McpAccess),
+            $settings->isOn(SettingName::McpAccess),
             RoleList::of((string) $settings->value(SettingName::McpRoles)),
         );
     }

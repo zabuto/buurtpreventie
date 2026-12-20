@@ -22,6 +22,6 @@ final readonly class GetReminderLeadTimeHandler
 
     public function __invoke(GetReminderLeadTime $input): GetReminderLeadTimeOutput
     {
-        return new GetReminderLeadTimeOutput((int) Settings::of($this->settings->all())->value(SettingName::ReminderDaysAhead));
+        return new GetReminderLeadTimeOutput(Settings::of($this->settings->all())->number(SettingName::ReminderDaysAhead));
     }
 }

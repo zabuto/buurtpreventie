@@ -16,7 +16,7 @@ use App\Shared\Domain\WriteAction;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Puts the default logo or icon back. The files go once that is committed, so a reader always finds the files the
+ * Makes the default logo or icon apply. The files go once that is committed, so a reader always finds the files the
  * setting names.
  */
 #[WriteAction(authorization: 'settings.change', audit: 'setting.image_changed')]

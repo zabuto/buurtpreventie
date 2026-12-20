@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Settings\UseCase\GetStaffingDefaults;
 
+use App\Settings\Domain\InvalidStaffingDefaults;
 use App\Settings\Domain\SettingRepository;
-use App\Settings\Domain\StaffingDefaults;
+use App\Settings\Domain\Settings;
 use App\Shared\Domain\ReadAction;
 
 /**
- * The staffing rule for a new round: the stored minimum and maximum, or two and seven when none is stored. Public,
- * like the rest of the configuration the frontend reads.
+ * The staffing rule a new round gets, as the settings hold it: the stored minimum and maximum, or their defaults.
+ * Patrol reads it when a round is created; the frontend reads the same pair in the public configuration.
  */
 #[ReadAction]
 final readonly class GetStaffingDefaultsHandler
@@ -20,20 +21,13 @@ final readonly class GetStaffingDefaultsHandler
     ) {
     }
 
+    /**
+     * @throws InvalidStaffingDefaults when the stored pair cannot both hold
+     */
     public function __invoke(GetStaffingDefaults $input): GetStaffingDefaultsOutput
     {
-        $defaults = new StaffingDefaults(
-            $this->number(StaffingDefaults::MINIMUM_SETTING, StaffingDefaults::MINIMUM),
-            $this->number(StaffingDefaults::MAXIMUM_SETTING, StaffingDefaults::MAXIMUM),
-        );
+        $defaults = Settings::of($this->settings->all())->staffing();
 
         return new GetStaffingDefaultsOutput($defaults->minimumWalkers, $defaults->maximumWalkers);
-    }
-
-    private function number(string $name, int $default): int
-    {
-        $value = $this->settings->find($name)?->value();
-
-        return null === $value ? $default : (int) $value;
     }
 }
