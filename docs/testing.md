@@ -15,6 +15,7 @@
 | `tests/Database/` | The PHPUnit extension that builds the test database before the database tests |
 | `tests/Dependencies/` | Every Symfony component in `composer.json` and `composer.lock` is on the release line in `extra.symfony.require` (7.4 LTS); the Dependabot and Composer cooldowns stay at their minimums without exemptions |
 | `tests/Tools/` | The development tools in `tools/`, such as the Opengrep version choice |
+| `tests/Hosting/` | The front controller in the project root, which `.htaccess` uses where the project sits in the web root |
 | `tests/Release/` | What `git archive` puts in the release: only the files the app runs on, without tests, tools or sample data |
 
 ## Kinds of tests
@@ -362,6 +363,7 @@ matches from the start of the text, so a pattern that may match further on start
 | `client-file-metadata` | `getClientOriginalName()`, `getClientOriginalExtension()`, `getClientMimeType()` and `guessClientExtension()`: the client picks name and type of an upload, so the format comes from the content |
 | `twig-autoescape-disabled` | `{% autoescape false %}` in a template and `autoescape: false` in the configuration; its tests are a `.twig` and a `.test.yaml` file |
 | `mailer-outside-notifier` | `send()` on a property or variable whose name holds `mailer`, outside `src/Shared/Infrastructure/Notification/`, so no mail goes around the queue that waits for the commit |
+| `request-path-outside-helper` | `getPathInfo()` and `getRequestUri()` outside `RequestPath`, so every check reads the path the router and the firewall match |
 
 ## No deprecations
 

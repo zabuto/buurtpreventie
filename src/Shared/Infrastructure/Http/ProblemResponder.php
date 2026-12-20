@@ -16,7 +16,7 @@ use Symfony\Component\HttpKernel\KernelEvents;
 #[AsEventListener(event: KernelEvents::EXCEPTION, priority: -32)]
 final readonly class ProblemResponder
 {
-    private const string API_PREFIX = '/api/';
+    private const string API_PREFIX = '/api';
     private const string MCP_PATH = '/mcp';
 
     public function __construct(
@@ -26,8 +26,8 @@ final readonly class ProblemResponder
 
     public function __invoke(ExceptionEvent $event): void
     {
-        $path = $event->getRequest()->getPathInfo();
-        if (!\str_starts_with($path, self::API_PREFIX) && self::MCP_PATH !== $path) {
+        $request = $event->getRequest();
+        if (!RequestPath::isUnder($request, self::API_PREFIX) && !RequestPath::isUnder($request, self::MCP_PATH)) {
             return;
         }
 

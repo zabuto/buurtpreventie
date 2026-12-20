@@ -1,0 +1,13 @@
+rules:
+  - id: request-path-outside-helper
+    languages: [php]
+    severity: ERROR
+    message: >-
+      A check that reads the path of a request itself can judge another path than the one the router and the firewall
+      match. Read it through RequestPath::of() or RequestPath::isUnder().
+    paths:
+      exclude:
+        - "src/Shared/Infrastructure/Http/RequestPath.php"
+    pattern-either:
+      - pattern: $REQUEST->getPathInfo()
+      - pattern: $REQUEST->getRequestUri()

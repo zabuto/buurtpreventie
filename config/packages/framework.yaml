@@ -2,9 +2,10 @@
 framework:
     secret: '%env(APP_SECRET)%'
 
-    # Started only when read or written: by a login, never by a request with an API token.
+    # Started only when read or written: by a login, never by a request with an API token. The __Host- prefix makes the
+    # browser refuse the cookie from any other host, a sibling subdomain included, and requires Secure and path /.
     session:
-        name: bp_session
+        name: __Host-buurtpreventie_session
         cookie_secure: true
         cookie_httponly: true
         cookie_samesite: lax

@@ -54,3 +54,4 @@ unsupported_media_type: The app cannot read this kind of data.
 too_many_requests: Too many attempts. Try again later.
 request_failed: This request did not succeed.
 internal_error: Something went wrong. Try again later.
+https_required: This app works over a secure connection only. Use the address that starts with https. Did you send a password or token? Then choose a new password, or revoke the token and create a new one.

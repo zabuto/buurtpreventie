@@ -67,7 +67,7 @@ final class TokenCurrentSessionTest extends TestCase
         $this->sessionOf(new MemberUser($this->jan->id(), $this->jan->roles()));
         $this->newPassword();
 
-        $this->session(new Request(cookies: ['bp_remember' => 'signed']))->keepAfterNewPassword($this->jan->id());
+        $this->session(new Request(cookies: ['__Host-buurtpreventie_remember' => 'signed']))->keepAfterNewPassword($this->jan->id());
 
         $this->assertEquals([new MemberUser($this->jan->id(), $this->jan->roles(), '1794823200.000000')], $this->rememberMe->cookiesFor);
     }
@@ -79,7 +79,7 @@ final class TokenCurrentSessionTest extends TestCase
         $token = $this->sessionOf($other);
         $this->newPassword();
 
-        $this->session(new Request(cookies: ['bp_remember' => 'signed']))->keepAfterNewPassword($this->jan->id());
+        $this->session(new Request(cookies: ['__Host-buurtpreventie_remember' => 'signed']))->keepAfterNewPassword($this->jan->id());
 
         $this->assertSame([$other, []], [$token->getUser(), $this->rememberMe->cookiesFor]);
     }

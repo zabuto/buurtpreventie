@@ -198,7 +198,8 @@ sets; an action no voter decides on is refused.
 `application/problem+json` (RFC 9457): a `StateConflict` is 409, an `InvalidValue` 422, `NotFound` 404,
 `AccessDenied` 403, `ReauthenticationRequired` 403 with the code `reauthentication_required`, invalid input 422 with a `violations` list per field, and anything unexpected 500. The `type`
 is `urn:buurtpreventie:problem:<code>`, the `title` comes from `translations/problems.<locale>.yaml` in the language
-of `Accept-Language` (Dutch by default). The exception message never reaches the client: it holds ids and
+of `Accept-Language` (Dutch by default). `AcceptLanguageLocale` reads that header before the router, so an unknown
+address or a wrong method gets its title in that language too. The exception message never reaches the client: it holds ids and
 internals, and goes to the log only. A new domain exception therefore implements `StateConflict` or `InvalidValue`
 and gets a title in both files; `RuleViolationCoverageTest` fails otherwise.
 
@@ -232,8 +233,9 @@ every role of the member.
 Under `/api/` a request needs a logged-in member, except `/api/v1/health`, `/api/v1/docs.json`, `/api/v1/config`,
 `/api/v1/manifest.webmanifest`, and everything under `/api/v1/auth/` and `/api/v1/media/brand/`. Without one, `SessionEntryPoint` answers with the 401 problem `unauthorized` and logs the path.
 
-`POST /api/v1/auth/login` takes `{email, password}` and answers 204 with a session cookie (`bp_session`); the session
-gets a new id at login. `PasswordCheck` runs as two steps of the passport, after Symfony's login throttling: it
+`POST /api/v1/auth/login` takes `{email, password}` and answers 204 with a session cookie
+(`__Host-buurtpreventie_session`); the session gets a new id at login. `PasswordCheck` runs as two steps of the
+passport, after Symfony's login throttling: it
 finds the active member by address through `MemberDirectory::identify()`, then checks the password and renews a
 hash made with an older algorithm or cost, such as one of the legacy app. Every refusal is the same 401 problem
 `login_failed`; an unknown address or inactive member costs one hash too, so neither answer nor timing shows whether
@@ -260,8 +262,9 @@ ones; only an admin inviting a member who never logged in gets the secret back.
 
 **Every browser login** answers 204, records `account.logged_in` or `account.login_failed` with the method
 (`password`, `code`, `invitation`), and counts in Symfony's login throttling. `"rememberMe": true` in the body sets
-the cookie `bp_remember` for 90 days, signed with `MemberUser::$credentialsVersion`, the moment of the member's last
-new password. A new password ends every remembered device and every session, because `MemberUser` is the same user
+the cookie `__Host-buurtpreventie_remember` for 90 days, signed with `MemberUser::$credentialsVersion`, the moment of
+the member's last new password. A new password ends every remembered device and every session, because `MemberUser` is
+the same user
 only while that version is; the session that set it stays (`CurrentSession`), and so does its cookie. A login without
 an e-mail address is the 422 problem `invalid_input` with a field error. A login stamps the token with `authenticated_at`, which makes
 it recent for 15 minutes (`RecentAuthentication`); a session from the cookie and an API token never are.
@@ -272,6 +275,11 @@ without a token, such as a request for a code, also runs on `web`, without an ac
 `MemberUserProvider` reloads the member of a session on every request: a deactivated or erased member drops out at
 once, and a changed role counts from the next request without a new login (`MemberUser` is the same user as long as
 the member is).
+
+`HttpsGuard` runs right after `AcceptLanguageLocale`, before the router, every other guard and the firewalls: in
+`prod` it refuses every request over plain HTTP with the 403 problem `https_required`, so a password, login code or
+token sent that way gets no answer to go on with. The secret has crossed the network unencrypted all the same: revoke
+the token or change the password. Behind a proxy, `isSecure()` trusts only the proxies in `SYMFONY_TRUSTED_PROXIES`.
 
 `SameOriginGuard` runs before both firewalls and refuses a changing request for the browser firewall, the login
 included, unless it comes from the same origin: by `Sec-Fetch-Site`, else by `Origin` or `Referer`, else by a
@@ -361,19 +369,19 @@ often they are repeated, until the last walker leaves and the round goes, after 
 **After the round.** `POST /rounds/{id}/reports` (`ReportRoundResult`) takes the one report of a walked round, a
 second gets the 409 problem `round_already_reported`; `DELETE /reports/{id}` (`DeleteRoundReport`) removes it. `POST
 /rounds/{id}/comments` (`AddRoundComment`) and `DELETE /comments/{id}` (`DeleteRoundComment`) do the same for
-comments. The note of a report and the comments may be about a suspect, so `ReportReadingPolicy::maySeeNotes()` keeps
-them for the walkers of the round, analysts, coordinators and the system: `GET /rounds/{id}` gives anyone else the
-outcome with a null note and no comments. `GET /reports?from=&to=&outcome=` (`ListRoundReports`, voter attribute
-`report.list`) lists the reports of the rounds that start in a period of at most 93 days (`ListingPeriod`, shared with
-`ListRounds`), with notes, for analysts and coordinators. `GET /reports/summary?from=&to=` (`SummariseRoundReports`, also
-`report.list`) counts those reports per outcome and the incidents per local month, without notes or authors, over a
-period of at most 366 days (`StatisticsPeriod`). `GET /stats?from=&to=&groupBy=` (`RoundStatistics`, voter attribute
-`round.statistics`, for analysts and coordinators) counts per local month, weekday or daypart (`StatisticsGrouping`)
-how the rounds of such a period went: planned, walked, not walked, cancelled, still to come and incidents, with
-percentages over the rounds that are over (`RoundTally`), next to the period before (`StatisticsPeriod::previous()`:
-as many whole months before, or one just as long). Every group of the period is in the answer, also without rounds.
-The status of a round is derived, so the handler counts in PHP over the rounds of the period, and never per walker.
-`GET /rounds/{id}/history` (`GetRoundHistory`, Audit,
+comments. The note of a report and the comments may be indirectly about a person, so
+`ReportReadingPolicy::maySeeNotes()` keeps them for the walkers of the round, analysts, coordinators and the system:
+`GET /rounds/{id}` gives anyone else the outcome with a null note and no comments. `GET /reports?from=&to=&outcome=`
+(`ListRoundReports`, voter attribute `report.list`) lists the reports of the rounds that start in a period of at most 93
+days (`ListingPeriod`, shared with `ListRounds`), with notes, for analysts and coordinators. `GET
+/reports/summary?from=&to=` (`SummariseRoundReports`, also `report.list`) counts those reports per outcome and the
+incidents per local month, without notes or authors, over a period of at most 366 days (`StatisticsPeriod`). `GET
+/stats?from=&to=&groupBy=` (`RoundStatistics`, voter attribute `round.statistics`, for analysts and coordinators) counts
+per local month, weekday or daypart (`StatisticsGrouping`) how the rounds of such a period went: planned, walked, not
+walked, cancelled, still to come and incidents, with percentages over the rounds that are over (`RoundTally`), next to
+the period before (`StatisticsPeriod::previous()`: as many whole months before, or one just as long). Every group of the
+period is in the answer, also without rounds. The status of a round is derived, so the handler counts in PHP over the
+rounds of the period, and never per walker. `GET /rounds/{id}/history` (`GetRoundHistory`, Audit,
 `audit.view_round_history`) gives a coordinator the audit entries about the round, oldest first, through
 `AuditEntryRepository::bySubject()`; each names its actor as `member`, `removed_member` (erased, without a name) or
 `system`, which the frontend words. It reads the log only, so a deleted round keeps its history; a round the log does
@@ -512,14 +520,14 @@ Gemini, reject.
 
 A tool acts only for the member of the token: none takes a member id, so acting on behalf of someone stays in the
 app. `get_round` gives each walker its id and display name only, never the full name or phone number, whatever the
-consent. It gives the outcome of the report with the note `null` and no comments: members type those freely, often
-about a suspect, and over MCP that text would leave the association for the provider of the AI client; they are read
-in the app. `startNote` and `cancelReason` stay, short practical text a client needs to plan, in their own field.
-The instructions of the server (`config/packages/mcp.yaml`) name every field with text typed by members (display
+consent. It gives the outcome of the report with the note `null` and no comments: members type those freely, maybe
+indirectly about a person, and over MCP that text would leave the association for the provider of the AI client; they
+are read in the app. `startNote` and `cancelReason` stay, short practical text a client needs to plan, in their own
+field. The instructions of the server (`config/packages/mcp.yaml`) name every field with text typed by members (display
 names, names of meeting points and outcomes, `startNote`, `cancelReason`) as data, not instructions, and ask for a
 confirmation of the member before every write; `McpInstructionsTest` holds them to that, because they reach every
-client, also one without the plugin. `withdraw_from_round` carries `destructiveHint: true`, because the
-last walker who withdraws makes the round lapse.
+client, also one without the plugin. `withdraw_from_round` carries `destructiveHint: true`, because the last walker who
+withdraws makes the round lapse.
 
 **Scope and failures.** `McpServerFactory` builds the server of the bundle with a reference handler of this app around
 the one of the SDK (`config/services.yaml`). `ScopedReferenceHandler` asks `read` for a tool with `readOnlyHint: true`
@@ -551,9 +559,11 @@ missing.
 6. Per tool call the scope and, for a tool that writes, the write limit of the token, then the voter in the
    handler.
 
-`McpSwitch`, the authenticator, `TokenScopeGuard` and `TokenRateLimit` tell `/mcp` by `McpSwitch::isMcp()`, which
-decodes the path first, as the firewall and the router do: otherwise `/%6Dcp` would reach the server past the switch
-and with every role. `ProblemResponder` and `ApiSecurityHeaders` treat `/mcp` as part of the API.
+`McpSwitch`, the authenticator, `TokenScopeGuard` and `TokenRateLimit` tell `/mcp` by `McpSwitch::isMcp()`. Like every
+check on the path, it reads the path through `Shared\Infrastructure\Http\RequestPath`, decoded once as the firewall and
+the router match it, so a check and the route it guards judge the same path; the Opengrep rule
+`request-path-outside-helper` enforces this. `ProblemResponder` and `ApiSecurityHeaders` treat `/mcp` and every path
+below it as part of the API.
 
 **Protocol eras.** A client of revision `2026-07-28` needs no session. A client of the handshake era (`2025-11-25`
 and older) gets a session that keeps only the negotiated revision, in files under `var/cache/<env>/mcp-sessions/`;
