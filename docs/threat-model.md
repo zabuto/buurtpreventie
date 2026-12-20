@@ -12,9 +12,10 @@ site. HTTPS only (assumed): the cookies carry `Secure`, and HSTS is sent only wh
 built for a server without a proxy or CDN in front: per-IP limits use the connecting address, the repository trusts no
 proxy, and behind one the operator sets `SYMFONY_TRUSTED_PROXIES` to that proxy's addresses only. The operator points
 the document root at `public/`, or, where the host does not allow that, puts the project in the web root of an Apache or
-LiteSpeed host that reads `.htaccess` (assumed). The operator sets up SPF, DKIM and DMARC for the app's mail address and
-fixed targets for redirects from an earlier address (assumed). `.gitattributes` leaves `tests/`, `hurl/`, `tools/`,
-`docs/` and `src/SampleData/` out of `git archive` (`tests/Release/`), and the release zip is built from that archive
+LiteSpeed host that reads `.htaccess` (assumed). The operator publishes SPF and DMARC records for the app's mail domain
+where its DNS can be edited, has the host sign outgoing mail with DKIM where it offers that, and sets fixed targets for
+redirects from an earlier address (assumed). `.gitattributes` leaves `tests/`, `hurl/`, `tools/`, `docs/` and
+`src/SampleData/` out of `git archive` (`tests/Release/`), and the release zip is built from that archive
 (assumed). `plugins/buurtpreventie/` ships to members' AI clients. The browser frontend, a one-time installer behind a
 token, the external tick (`POST /api/v1/system/tick`) behind a secret key and the legacy import are planned and not in
 this repository; each gets a surface when it lands.
