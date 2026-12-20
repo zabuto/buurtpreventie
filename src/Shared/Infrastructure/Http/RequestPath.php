@@ -12,6 +12,9 @@ use Symfony\Component\HttpFoundation\Request;
  */
 final readonly class RequestPath
 {
+    public const string API = '/api';
+    public const string MCP = '/mcp';
+
     public static function of(Request $request): string
     {
         return \rawurldecode($request->getPathInfo());
@@ -25,5 +28,13 @@ final readonly class RequestPath
         $path = self::of($request);
 
         return $prefix === $path || \str_starts_with($path, $prefix . '/');
+    }
+
+    /**
+     * Whether a machine reads the answer: the API or the MCP server, never a page of the app.
+     */
+    public static function isApiOrMcp(Request $request): bool
+    {
+        return self::isUnder($request, self::API) || self::isUnder($request, self::MCP);
     }
 }

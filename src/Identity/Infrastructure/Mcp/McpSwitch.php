@@ -21,7 +21,7 @@ use Symfony\Component\HttpKernel\KernelEvents;
 #[AsEventListener(event: KernelEvents::REQUEST, priority: 16)]
 final readonly class McpSwitch
 {
-    public const string PATH = '/mcp';
+    public const string PATH = RequestPath::MCP;
 
     public function __construct(
         private GetMcpAccessHandler $access,

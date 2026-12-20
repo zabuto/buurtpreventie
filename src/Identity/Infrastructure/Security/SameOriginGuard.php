@@ -38,7 +38,7 @@ final readonly class SameOriginGuard
         if (
             !$event->isMainRequest()
             || $request->isMethodSafe()
-            || !RequestPath::isUnder($request, '/api')
+            || !RequestPath::isUnder($request, RequestPath::API)
             || $this->tokenRequests->matches($request)
         ) {
             return;

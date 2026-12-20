@@ -21,7 +21,8 @@ final readonly class AppUrl
 
     /**
      * @throws InvalidArgumentException for anything but an http or https address with a host and at most a path,
-     *                                  since a query or fragment would land in the middle of every link
+     *                                  since a query or fragment would land in the middle of every link and a user
+     *                                  name or password in every mail
      */
     public static function fromString(string $url): self
     {
@@ -30,6 +31,7 @@ final readonly class AppUrl
             false === $parts
             || !\in_array($parts['scheme'] ?? null, ['http', 'https'], strict: true)
             || null === ($parts['host'] ?? null)
+            || null !== ($parts['user'] ?? null)
             || null !== ($parts['query'] ?? null)
             || null !== ($parts['fragment'] ?? null)
         ) {

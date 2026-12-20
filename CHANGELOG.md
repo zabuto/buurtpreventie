@@ -299,6 +299,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   the 422 problem `invalid_name`.
 - The MCP tool `withdraw_from_round` says that every walker who stays gets an e-mail when the round drops below its
   minimum, as the app sends it.
+- A `DEFAULT_URI` with a user name or password is an error, as the configuration describes, instead of a part of every
+  link the app sends.
 
 ### Security
 

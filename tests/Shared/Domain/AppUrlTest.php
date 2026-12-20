@@ -75,6 +75,8 @@ final class AppUrlTest extends TestCase
         yield 'no host' => ['https:///buurtpreventie'];
         yield 'a query' => ['https://buurt.example.org/?tenant=1'];
         yield 'a fragment' => ['https://buurt.example.org/#/app'];
+        yield 'a user' => ['https://admin@buurt.example.org'];
+        yield 'a user and password' => ['https://admin:secret@buurt.example.org'];
     }
 
     /**
