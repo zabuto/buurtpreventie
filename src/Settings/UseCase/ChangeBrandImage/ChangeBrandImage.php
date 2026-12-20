@@ -13,7 +13,7 @@ use App\Settings\Domain\InvalidSetting;
 final readonly class ChangeBrandImage
 {
     /** One byte over the limit, so a larger upload is refused without reading the rest of it. */
-    public const int READ_AT_MOST = (2 * 1024 * 1024) + 1;
+    public const int READ_AT_MOST = BrandImageKind::MOST_BYTES + 1;
 
     /**
      * @param string $kind    `logo` or `icon`

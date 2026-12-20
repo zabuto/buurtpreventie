@@ -55,21 +55,22 @@ final readonly class MailNotifier implements Notifier
             return;
         }
 
-        $mail = $composer->compose($notification, $this->branding);
+        $branding = $this->branding->now();
+        $mail = $composer->compose($notification, $branding);
         $message = new Email()
-            ->from(new Address($this->from, $this->branding->senderName()))
+            ->from(new Address($this->from, $branding->senderName()))
             ->to(new Address($email->value))
             ->subject($mail->subject)
             ->text($mail->text)
             ->html($mail->html)
         ;
 
-        $contact = $this->branding->contactEmail();
+        $contact = $branding->contactEmail();
         if (null !== $contact) {
             $message->replyTo(new Address($contact));
         }
 
-        $logo = $this->branding->mailLogo();
+        $logo = $branding->mailLogo();
         if (null !== $logo) {
             $message->embed($logo, self::LOGO, 'image/png');
         }

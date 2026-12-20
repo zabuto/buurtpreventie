@@ -9,6 +9,11 @@ namespace App\Shared\Domain;
  */
 interface Branding
 {
+    /**
+     * The branding as it stands at this moment, read once, for something that asks for several values, such as a mail.
+     */
+    public function now(): self;
+
     public function associationName(): string;
 
     /**
