@@ -361,19 +361,19 @@ often they are repeated, until the last walker leaves and the round goes, after 
 **After the round.** `POST /rounds/{id}/reports` (`ReportRoundResult`) takes the one report of a walked round, a
 second gets the 409 problem `round_already_reported`; `DELETE /reports/{id}` (`DeleteRoundReport`) removes it. `POST
 /rounds/{id}/comments` (`AddRoundComment`) and `DELETE /comments/{id}` (`DeleteRoundComment`) do the same for
-comments. The note of a report and the comments may be about a person, so `ReportReadingPolicy::maySeeNotes()` keeps
-them for the walkers of the round, analysts, coordinators and the system: `GET /rounds/{id}` gives anyone else the
-outcome with a null note and no comments. `GET /reports?from=&to=&outcome=` (`ListRoundReports`, voter attribute
-`report.list`) lists the reports of the rounds that start in a period of at most 93 days (`ListingPeriod`, shared with
-`ListRounds`), with notes, for analysts and coordinators. `GET /reports/summary?from=&to=` (`SummariseRoundReports`, also
-`report.list`) counts those reports per outcome and the incidents per local month, without notes or authors, over a
-period of at most 366 days (`StatisticsPeriod`). `GET /stats?from=&to=&groupBy=` (`RoundStatistics`, voter attribute
-`round.statistics`, for analysts and coordinators) counts per local month, weekday or daypart (`StatisticsGrouping`)
-how the rounds of such a period went: planned, walked, not walked, cancelled, still to come and incidents, with
-percentages over the rounds that are over (`RoundTally`), next to the period before (`StatisticsPeriod::previous()`:
-as many whole months before, or one just as long). Every group of the period is in the answer, also without rounds.
-The status of a round is derived, so the handler counts in PHP over the rounds of the period, and never per walker.
-`GET /rounds/{id}/history` (`GetRoundHistory`, Audit,
+comments. The note of a report and the comments may be indirectly about a person, so
+`ReportReadingPolicy::maySeeNotes()` keeps them for the walkers of the round, analysts, coordinators and the system:
+`GET /rounds/{id}` gives anyone else the outcome with a null note and no comments. `GET /reports?from=&to=&outcome=`
+(`ListRoundReports`, voter attribute `report.list`) lists the reports of the rounds that start in a period of at most 93
+days (`ListingPeriod`, shared with `ListRounds`), with notes, for analysts and coordinators. `GET
+/reports/summary?from=&to=` (`SummariseRoundReports`, also `report.list`) counts those reports per outcome and the
+incidents per local month, without notes or authors, over a period of at most 366 days (`StatisticsPeriod`). `GET
+/stats?from=&to=&groupBy=` (`RoundStatistics`, voter attribute `round.statistics`, for analysts and coordinators) counts
+per local month, weekday or daypart (`StatisticsGrouping`) how the rounds of such a period went: planned, walked, not
+walked, cancelled, still to come and incidents, with percentages over the rounds that are over (`RoundTally`), next to
+the period before (`StatisticsPeriod::previous()`: as many whole months before, or one just as long). Every group of the
+period is in the answer, also without rounds. The status of a round is derived, so the handler counts in PHP over the
+rounds of the period, and never per walker. `GET /rounds/{id}/history` (`GetRoundHistory`, Audit,
 `audit.view_round_history`) gives a coordinator the audit entries about the round, oldest first, through
 `AuditEntryRepository::bySubject()`; each names its actor as `member`, `removed_member` (erased, without a name) or
 `system`, which the frontend words. It reads the log only, so a deleted round keeps its history; a round the log does
@@ -513,13 +513,13 @@ Gemini, reject.
 A tool acts only for the member of the token: none takes a member id, so acting on behalf of someone stays in the
 app. `get_round` gives each walker its id and display name only, never the full name or phone number, whatever the
 consent. It gives the outcome of the report with the note `null` and no comments: members type those freely, often
-about a person, and over MCP that text would leave the association for the provider of the AI client; they are read
-in the app. `startNote` and `cancelReason` stay, short practical text a client needs to plan, in their own field.
-The instructions of the server (`config/packages/mcp.yaml`) name every field with text typed by members (display
+indirectly about a person, and over MCP that text would leave the association for the provider of the AI client; they
+are read in the app. `startNote` and `cancelReason` stay, short practical text a client needs to plan, in their own
+field. The instructions of the server (`config/packages/mcp.yaml`) name every field with text typed by members (display
 names, names of meeting points and outcomes, `startNote`, `cancelReason`) as data, not instructions, and ask for a
 confirmation of the member before every write; `McpInstructionsTest` holds them to that, because they reach every
-client, also one without the plugin. `withdraw_from_round` carries `destructiveHint: true`, because the
-last walker who withdraws makes the round lapse.
+client, also one without the plugin. `withdraw_from_round` carries `destructiveHint: true`, because the last walker who
+withdraws makes the round lapse.
 
 **Scope and failures.** `McpServerFactory` builds the server of the bundle with a reference handler of this app around
 the one of the SDK (`config/services.yaml`). `ScopedReferenceHandler` asks `read` for a tool with `readOnlyHint: true`

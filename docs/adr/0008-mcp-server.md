@@ -42,10 +42,9 @@ hold anything, including text that reads as an instruction to the model.
 - **No contact details over MCP**, consent or not: a walker shows by id and display name only, and the resource leaves
   out the contact of the association.
 - **No notes or comments over MCP.** A round gives the outcome of its report, without the note, and no comments.
-  Members type them freely, often about a person; filtering them for phone numbers and names cannot be relied on.
-  Writing them through a tool stays possible: the client has seen that text already. The start note and the reason
-  for a cancellation stay, as short practical text, in their own field, which the instructions of the server call
-  data.
+  Members type them freely, often indirectly about a person; filtering them for phone numbers and names cannot be relied
+  on. Writing them through a tool stays possible: the client has seen that text already. The start note and the reason
+  for a cancellation stay, as short practical text, in their own field, which the instructions of the server call data.
 - **No tool deletes**, and none manages members, settings or tokens: those stay in the app, where a person confirms.
 - **Limits per token, on REST and MCP together**: 60 reads a minute, 2000 reads a day and 20 writes an hour, counted
   in files and keyed by the id of the token. With a limit on `/mcp` alone, a token stopped there would carry on over

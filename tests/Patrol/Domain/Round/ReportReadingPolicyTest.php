@@ -28,7 +28,7 @@ final class ReportReadingPolicyTest extends TestCase
     }
 
     /**
-     * A note may be about a person, so it goes no further than the people who need it.
+     * A note may be indirectly about a person, so it goes no further than the people who need it.
      *
      * @param list<Role>|null $roles null for the system
      */

@@ -23,8 +23,8 @@ final readonly class GetRoundTool
 
     /**
      * The walkers lose their full name and phone number: an AI client gets no contact details, not even with consent.
-     * The note of the report and the comments stay out too: members type them freely, often about a person, and that
-     * text would leave the association for the provider of the AI client.
+     * The note of the report and the comments stay out too: members type them freely, often indirectly about a person,
+     * and that text would leave the association for the provider of the AI client.
      *
      * @param string $roundId the id of the round
      *

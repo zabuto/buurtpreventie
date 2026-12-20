@@ -337,8 +337,8 @@ final class GetRoundHandlerTest extends TestCase
     }
 
     /**
-     * A note may be about a person: a member who neither walks the round, coordinates nor analyses sees the outcome
-     * only.
+     * A note may be indirectly about a person: a member who neither walks the round, coordinates nor analyses sees the
+     * outcome only.
      */
     #[Test]
     public function it_hides_the_note_and_comments_from_a_member_who_does_not_walk_the_round(): void
