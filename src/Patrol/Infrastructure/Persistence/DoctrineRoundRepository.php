@@ -41,6 +41,7 @@ final readonly class DoctrineRoundRepository implements RoundRepository
     #[Override]
     public function getForUpdate(Uuid $id): Round
     {
+        /** @var Round|null $round */
         $round = $this->entityManager
             ->createQuery(\sprintf('SELECT r, p FROM %s r LEFT JOIN r.participations p WHERE r.id = :id', Round::class))
             ->setParameter('id', $id, 'uuid')
@@ -49,7 +50,7 @@ final readonly class DoctrineRoundRepository implements RoundRepository
             ->getOneOrNullResult()
         ;
 
-        return $round instanceof Round ? $round : throw NotFound::forId('round', $id);
+        return $round ?? throw NotFound::forId('round', $id);
     }
 
     #[Override]

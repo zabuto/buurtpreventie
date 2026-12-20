@@ -236,9 +236,11 @@ final class DoctrineRoundRepositoryTest extends KernelTestCase
 
         $names = [];
         foreach ($found as $listed) {
-            if ($listed->id()->equals($round->id())) {
-                $names[] = $listed->meetingPoint()?->name();
+            if (!$listed->id()->equals($round->id())) {
+                continue;
             }
+
+            $names[] = $listed->meetingPoint()?->name();
         }
         $this->assertSame([$name], $names);
     }
