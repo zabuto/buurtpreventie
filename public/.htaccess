@@ -1,3 +1,6 @@
+# The .htaccess in the project root refuses everything; this directory alone is served.
+Require all granted
+
 # PHP names itself and its exact version in X-Powered-By when expose_php is on; the app removes it as well, but this
 # also covers responses that never reach PHP's response handling, such as a fatal error. Apache keeps the header in
 # one of two tables depending on how PHP runs (mod_php: the default table; PHP-FPM through mod_proxy_fcgi: the "always"

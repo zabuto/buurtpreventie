@@ -1,0 +1,4 @@
+# Only public/ may be served. Where a host does not let the operator point the document root at public/, the whole
+# project sits in the web root, and without this file anyone could fetch the secrets in shared/, var/ or the code.
+# public/.htaccess grants access to public/ alone; on nginx neither file applies.
+Require all denied
