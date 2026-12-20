@@ -14,7 +14,7 @@ use Symfony\Component\Translation\LocaleSwitcher;
  * Takes the locale from Accept-Language before the router runs. Symfony's locale listener reads the header only after
  * routing, so an unknown address or a wrong method would get its problem title in the default language.
  */
-#[AsEventListener(event: KernelEvents::REQUEST, priority: 33)]
+#[AsEventListener(event: KernelEvents::REQUEST, priority: 34)]
 final readonly class AcceptLanguageLocale
 {
     /**

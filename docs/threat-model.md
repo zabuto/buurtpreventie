@@ -242,7 +242,7 @@ No report has been closed as not actionable; the entries below come from documen
     `mod_rewrite` the host answers 500. Enforced: `.htaccess`, `public/.htaccess`.
   - I36 The session and remember-me cookies carry the `__Host-` prefix, so no other host can set them. Enforced:
     `session.name` in `config/packages/framework.yaml`, `remember_me.name` in `config/packages/security.yaml`.
-  - I37 In `prod` no request over plain HTTP reaches the firewall or a handler. Enforced: `HttpsGuard`,
+  - I37 In `prod` no request over plain HTTP reaches the router, the firewall or a handler. Enforced: `HttpsGuard`,
     `tests/Shared/Infrastructure/Http/HttpsInProductionTest.php`.
 - sinks: the secrets in `shared/`, `var/sessions/`, `var/log/`
 

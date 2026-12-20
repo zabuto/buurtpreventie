@@ -276,8 +276,8 @@ without a token, such as a request for a code, also runs on `web`, without an ac
 once, and a changed role counts from the next request without a new login (`MemberUser` is the same user as long as
 the member is).
 
-`HttpsGuard` runs before every other guard and the firewalls, after Symfony's locale listener: in `prod` it refuses
-every request over plain HTTP with the 403 problem `https_required`, so a password, login code or token sent that way
+`HttpsGuard` runs right after `AcceptLanguageLocale`, before the router, every other guard and the firewalls: in
+`prod` it refuses every request over plain HTTP with the 403 problem `https_required`, so a password, login code or token sent that way
 gets no answer to go on with. Behind a proxy, `isSecure()` trusts only the proxies in `SYMFONY_TRUSTED_PROXIES`.
 
 `SameOriginGuard` runs before both firewalls and refuses a changing request for the browser firewall, the login

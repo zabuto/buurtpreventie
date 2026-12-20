@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Shared\Infrastructure\Http;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -18,10 +19,26 @@ use Symfony\Component\HttpFoundation\Response;
 #[Group('functional')]
 final class HttpsInProductionTest extends KernelTestCase
 {
-    #[Test]
-    public function a_production_installation_refuses_a_request_over_plain_http(): void
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function plainHttpRequests(): iterable
     {
-        $response = self::handle('http://buurtpreventie.example.org/api/v1/health');
+        yield 'an existing address' => ['GET', '/api/v1/health'];
+        yield 'an unknown address' => ['GET', '/api/v1/nothing-here'];
+        yield 'a wrong method' => ['DELETE', '/api/v1/health'];
+        yield 'the MCP server while it is off' => ['POST', '/mcp'];
+    }
+
+    /**
+     * The router and the MCP switch answer before the firewall; the guard answers before them, so a client over plain
+     * HTTP learns only that it must use HTTPS.
+     */
+    #[DataProvider('plainHttpRequests')]
+    #[Test]
+    public function a_production_installation_refuses_a_request_over_plain_http(string $method, string $path): void
+    {
+        $response = self::handle($method, 'http://buurtpreventie.example.org' . $path);
 
         self::assertSame(403, $response->getStatusCode());
         self::assertSame(
@@ -34,18 +51,30 @@ final class HttpsInProductionTest extends KernelTestCase
         );
     }
 
+    /**
+     * Outside the API Symfony renders the refusal through its error controller in a sub-request, which the guard must
+     * let through.
+     */
+    #[Test]
+    public function a_production_installation_refuses_a_request_outside_the_api_over_plain_http(): void
+    {
+        $response = self::handle('POST', 'http://buurtpreventie.example.org/nothing-here');
+
+        self::assertSame(403, $response->getStatusCode());
+    }
+
     #[Test]
     public function a_production_installation_answers_over_https(): void
     {
-        $response = self::handle('https://buurtpreventie.example.org/api/v1/health');
+        $response = self::handle('GET', 'https://buurtpreventie.example.org/api/v1/health');
 
         self::assertSame(200, $response->getStatusCode());
     }
 
-    private static function handle(string $uri): Response
+    private static function handle(string $method, string $uri): Response
     {
         $kernel = self::bootKernel(['environment' => 'prod', 'debug' => true]);
 
-        return $kernel->handle(Request::create($uri, server: ['HTTP_ACCEPT_LANGUAGE' => 'en-us']));
+        return $kernel->handle(Request::create($uri, $method, server: ['HTTP_ACCEPT_LANGUAGE' => 'en-us']));
     }
 }
