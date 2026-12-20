@@ -1,5 +1,10 @@
 # Installation
 
+## HTTPS
+
+The app works over HTTPS only and refuses every request over plain `http://`. Set up a certificate for the address
+of the app before you install it; most hosting panels offer a free one.
+
 ## Document root
 
 The document root is the folder the web server shows to visitors. Only the folder `public/` of the app belongs

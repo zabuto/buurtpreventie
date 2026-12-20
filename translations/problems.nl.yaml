@@ -54,3 +54,4 @@ unsupported_media_type: De app kan dit soort gegevens niet lezen.
 too_many_requests: Te veel pogingen. Probeer het later opnieuw.
 request_failed: Dit verzoek lukte niet.
 internal_error: Er ging iets mis. Probeer het later opnieuw.
+https_required: Deze app werkt alleen via een veilige verbinding. Gebruik het adres dat begint met https.

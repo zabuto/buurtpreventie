@@ -8,8 +8,9 @@ A Symfony 7.4 app for one neighbourhood watch association: members plan rounds o
 Three entry points call the same use cases: REST under `/api/v1`, an MCP server at `/mcp` (Streamable HTTP) and over
 STDIO, and console commands. One installation serves one association, a small group of members with one or a few admins,
 on shared hosting, on its own subdomain or in a path, in an account that may hold other software such as a WordPress
-site. HTTPS only (assumed): the cookies carry `Secure`, and HSTS is sent only when `HSTS_MAX_AGE` is above 0. The app is
-built for a server without a proxy or CDN in front: per-IP limits use the connecting address, the repository trusts no
+site. HTTPS only: in `prod` the app refuses every request over plain HTTP, and on Apache and LiteSpeed
+`public/.htaccess` redirects `GET` and `HEAD` to HTTPS; that the host has a certificate is assumed. The cookies carry
+`Secure`, and HSTS is sent only when `HSTS_MAX_AGE` is above 0. The app is built for a server without a proxy or CDN in front: per-IP limits use the connecting address, the repository trusts no
 proxy, and behind one the operator sets `SYMFONY_TRUSTED_PROXIES` to that proxy's addresses only. The operator points
 the document root at `public/`, or, where the host does not allow that, puts the project in the web root of an Apache or
 LiteSpeed host that reads `.htaccess` (assumed). The operator publishes SPF and DMARC records for the app's mail domain
@@ -230,7 +231,7 @@ No report has been closed as not actionable; the entries below come from documen
 - sinks: the shipped `vendor/`, CI secrets
 
 ### S11 Hosting and files
-- paths: `.htaccess`, `index.php`, `public/**`, `config/preload.php`, `config/packages/framework.yaml`, `config/packages/security.yaml`
+- paths: `.htaccess`, `index.php`, `public/**`, `src/Shared/Infrastructure/Http/HttpsGuard.php`, `config/preload.php`, `config/packages/framework.yaml`, `config/packages/security.yaml`
 - reached by: P1, P2, P11
 - input: requests for any path under the document root, cookies for the parent domain, the files of the account
 - invariants:
@@ -241,6 +242,8 @@ No report has been closed as not actionable; the entries below come from documen
     `mod_rewrite` the host answers 500. Enforced: `.htaccess`, `public/.htaccess`.
   - I36 The session and remember-me cookies carry the `__Host-` prefix, so no other host can set them. Enforced:
     `session.name` in `config/packages/framework.yaml`, `remember_me.name` in `config/packages/security.yaml`.
+  - I37 In `prod` no request over plain HTTP reaches the firewall or a handler. Enforced: `HttpsGuard`,
+    `tests/Shared/Infrastructure/Http/HttpsInProductionTest.php`.
 - sinks: the secrets in `shared/`, `var/sessions/`, `var/log/`
 
 ## Global invariants
