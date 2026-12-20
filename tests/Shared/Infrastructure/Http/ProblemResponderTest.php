@@ -143,6 +143,48 @@ final class ProblemResponderTest extends ApiTestCase
         self::assertResponseHeaderSame('Content-Type', 'application/problem+json');
     }
 
+    /**
+     * @return iterable<string, array{string, string, array<string, string>, array{type: string, title: string, status: int}}>
+     */
+    public static function routerFailures(): iterable
+    {
+        yield 'an unknown address in English' => [
+            'GET',
+            '/api/v1/nothing-here',
+            [],
+            ['type' => 'urn:buurtpreventie:problem:not_found', 'title' => 'This does not exist (any more).', 'status' => 404],
+        ];
+        yield 'an unknown address in Dutch' => [
+            'GET',
+            '/api/v1/nothing-here',
+            self::DUTCH,
+            ['type' => 'urn:buurtpreventie:problem:not_found', 'title' => 'Dit bestaat niet (meer).', 'status' => 404],
+        ];
+        yield 'a wrong method in English' => [
+            'DELETE',
+            '/api/v1/health',
+            [],
+            ['type' => 'urn:buurtpreventie:problem:method_not_allowed', 'title' => 'This cannot be done at this address.', 'status' => 405],
+        ];
+    }
+
+    /**
+     * The router fails before Symfony's locale listener has read Accept-Language.
+     *
+     * @param array<string, string> $server
+     * @param array{type: string, title: string, status: int} $expected
+     */
+    #[DataProvider('routerFailures')]
+    #[Test]
+    public function it_titles_a_failure_of_the_router_in_the_client_s_language(string $method, string $path, array $server, array $expected): void
+    {
+        $client = self::createClient();
+
+        $client->request($method, $path, server: $server);
+
+        self::assertSame($expected, self::json($client));
+    }
+
     #[Test]
     public function it_answers_a_wrong_method_with_405_and_keeps_the_allowed_methods(): void
     {

@@ -198,7 +198,8 @@ sets; an action no voter decides on is refused.
 `application/problem+json` (RFC 9457): a `StateConflict` is 409, an `InvalidValue` 422, `NotFound` 404,
 `AccessDenied` 403, `ReauthenticationRequired` 403 with the code `reauthentication_required`, invalid input 422 with a `violations` list per field, and anything unexpected 500. The `type`
 is `urn:buurtpreventie:problem:<code>`, the `title` comes from `translations/problems.<locale>.yaml` in the language
-of `Accept-Language` (Dutch by default). The exception message never reaches the client: it holds ids and
+of `Accept-Language` (Dutch by default). `AcceptLanguageLocale` reads that header before the router, so an unknown
+address or a wrong method gets its title in that language too. The exception message never reaches the client: it holds ids and
 internals, and goes to the log only. A new domain exception therefore implements `StateConflict` or `InvalidValue`
 and gets a title in both files; `RuleViolationCoverageTest` fails otherwise.
 
