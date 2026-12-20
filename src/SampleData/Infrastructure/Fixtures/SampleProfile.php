@@ -8,6 +8,9 @@ use App\Shared\Domain\Role;
 
 final readonly class SampleProfile
 {
+    /** The address of the first admin of every set, which the load command names. */
+    public const string FIRST_ADMIN_EMAIL = 'beheer@example.org';
+
     /**
      * @param list<Role> $roles
      */

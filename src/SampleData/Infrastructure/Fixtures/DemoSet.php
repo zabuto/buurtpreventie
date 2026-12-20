@@ -14,10 +14,10 @@ use Random\Randomizer;
 use Symfony\Component\DependencyInjection\Attribute\When;
 
 /**
- * A made-up neighbourhood watch that looks in use, with a name, colours, logo and contact of its own: twenty members, rounds from three months back to six weeks ahead,
- * mostly in the evening, more than a quarter without a buddy, a few full ones, reports with now and then an incident,
- * and a member erased after walking, so the history shows how an erased member looks.
- * A fixed seed gives the same people and pattern on every load; only the dates follow today.
+ * A made-up neighbourhood watch that looks in use, with a name, colours, logo and contact of its own: twenty members,
+ * rounds from three months back to six weeks ahead, mostly in the evening, more than a quarter without a buddy, a few
+ * full ones, reports with now and then an incident, and a member erased after walking, so the history shows how an
+ * erased member looks. A fixed seed gives the same people and pattern on every load; only the dates follow today.
  */
 #[When(env: 'dev')]
 #[When(env: 'test')]
@@ -91,12 +91,18 @@ final readonly class DemoSet implements FixtureSet
     }
 
     #[Override]
+    public function name(): string
+    {
+        return 'demo';
+    }
+
+    #[Override]
     public function load(DateTimeImmutable $now): array
     {
         $random = new Randomizer(new Mt19937(self::SEED));
         $start = SampleCalendar::day($now, DemoRounds::FIRST_DAY - 30, '09:00');
 
-        $admin = $this->members->firstAdmin($start, new SampleProfile('beheer@example.org', 'Ingrid de Boer', 'Ingrid', '06 0000 0001'));
+        $admin = $this->members->firstAdmin($start, new SampleProfile(SampleProfile::FIRST_ADMIN_EMAIL, 'Ingrid de Boer', 'Ingrid', '06 0000 0001'));
         $analyst = $this->members->add(
             $admin,
             $start,
@@ -118,12 +124,8 @@ final readonly class DemoSet implements FixtureSet
 
         $this->rounds->play($random, $now, $neighbourhood);
 
-        foreach ($people['stopped'] as $stopped) {
-            $this->members->deactivate($admin, $stopped, $now->modify('-5 minutes'));
-        }
-        foreach ($people['erased'] as $erased) {
-            $this->members->erase($admin, $erased, $now->modify('-4 minutes'));
-        }
+        $this->members->deactivate($admin, $people['stopped'], $now->modify('-5 minutes'));
+        $this->members->erase($admin, $people['erased'], $now->modify('-4 minutes'));
 
         $this->members->allowMcp($admin, $people['usesTheApi'], $start->modify('+1 day'));
         $secret = $this->members->giveApiAccess(
@@ -163,8 +165,8 @@ final readonly class DemoSet implements FixtureSet
      * @return array{
      *     coordinator: SampleMember,
      *     walkers: list<SampleMember>,
-     *     stopped: list<SampleMember>,
-     *     erased: list<SampleMember>,
+     *     stopped: SampleMember,
+     *     erased: SampleMember,
      *     usesTheApi: SampleMember,
      * }
      */
@@ -189,8 +191,8 @@ final readonly class DemoSet implements FixtureSet
 
         $this->members->giveSamplePassword($coordinator, $at);
         $walkers = [$coordinator];
-        $stopped = [];
-        $erased = [];
+        $stopped = null;
+        $erased = null;
         $usesTheApi = null;
         foreach (self::WALKERS as $index => [$name, $displayName, $address]) {
             $walker = $this->walker(
@@ -206,10 +208,10 @@ final readonly class DemoSet implements FixtureSet
                 $usesTheApi = $walker;
             }
             if (self::STOPPED === $address) {
-                $stopped[] = $walker;
+                $stopped = $walker;
             }
             if (self::ERASED === $address) {
-                $erased[] = $walker;
+                $erased = $walker;
             }
             $walkers[] = $walker;
         }
@@ -217,8 +219,8 @@ final readonly class DemoSet implements FixtureSet
         return [
             'coordinator' => $coordinator,
             'walkers' => $walkers,
-            'stopped' => $stopped,
-            'erased' => $erased,
+            'stopped' => $stopped ?? throw new LogicException('The walker who stopped is missing from the list.'),
+            'erased' => $erased ?? throw new LogicException('The walker to erase is missing from the list.'),
             'usesTheApi' => $usesTheApi ?? throw new LogicException('The walker who uses the API is missing from the list.'),
         ];
     }
