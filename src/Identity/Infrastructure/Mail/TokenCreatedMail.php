@@ -36,15 +36,15 @@ final readonly class TokenCreatedMail implements MailComposer
     public function compose(Notification $notification, Branding $branding): ComposedMail
     {
         $locale = $branding->language();
-        $expiresAt = new DateTimeImmutable((string) ($notification->parameters['expiresAt'] ?? 'now'));
+        $expiresAt = new DateTimeImmutable($notification->text('expiresAt'));
 
         return $this->renderer->render(
             $branding,
             $this->translator->trans('account.token_created.subject', [], 'mail', $locale),
             'account/token_created',
             [
-                'tokenName' => (string) ($notification->parameters['tokenName'] ?? ''),
-                'scopes' => $this->scopes((string) ($notification->parameters['scopes'] ?? ''), $locale),
+                'tokenName' => $notification->text('tokenName'),
+                'scopes' => $this->scopes($notification->text('scopes'), $locale),
                 'expiresOn' => LocalDateText::dateWithYear($expiresAt, $locale),
             ],
         );

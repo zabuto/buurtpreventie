@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shared\Domain;
 
+use LogicException;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -21,5 +22,26 @@ final readonly class Notification
         public string $type,
         public array $parameters = [],
     ) {
+    }
+
+    /**
+     * @throws LogicException when the sender left the parameter out, a mistake in the code rather than in the message
+     */
+    public function text(string $name): string
+    {
+        return (string) ($this->parameters[$name] ?? throw $this->missing($name));
+    }
+
+    /**
+     * @throws LogicException when the sender left the parameter out, a mistake in the code rather than in the message
+     */
+    public function number(string $name): int
+    {
+        return (int) ($this->parameters[$name] ?? throw $this->missing($name));
+    }
+
+    private function missing(string $name): LogicException
+    {
+        return new LogicException(\sprintf('Notification %s has no parameter "%s".', $this->type, $name));
     }
 }

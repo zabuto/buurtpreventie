@@ -78,6 +78,20 @@ final class ListMembersHandlerTest extends TestCase
         $this->assertSame(['Piet V.'], \array_column($output->members, 'displayName'));
     }
 
+    /**
+     * A search box sends what is typed so far, such as a hyphen before a double name.
+     */
+    #[Test]
+    public function it_lists_every_member_for_a_search_without_a_letter_or_digit(): void
+    {
+        MemberFixture::stored($this->members, 'jan@example.org', 'Jan Bakker', 'Jan B.');
+        MemberFixture::stored($this->members, 'piet@example.org', 'Piet de Vries', 'Piet V.');
+
+        $output = $this->handler()(new ListMembers(search: '.'));
+
+        $this->assertSame(['Jan B.', 'Piet V.'], \array_column($output->members, 'displayName'));
+    }
+
     #[Test]
     public function it_refuses_whoever_may_not_view_every_member(): void
     {
