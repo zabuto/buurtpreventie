@@ -7,6 +7,7 @@ namespace App\Patrol\Infrastructure\Persistence;
 use App\Patrol\Domain\Catalogue\MeetingPoint;
 use App\Patrol\Domain\Round\Participation;
 use App\Patrol\Domain\Round\Round;
+use App\Patrol\Domain\Round\RoundComment;
 use App\Patrol\Domain\Round\RoundReport;
 use App\Patrol\Domain\Round\RoundRepository;
 use App\Patrol\Domain\Round\WalkerRoundQuery;
@@ -40,6 +41,7 @@ final readonly class DoctrineRoundRepository implements RoundRepository
     #[Override]
     public function getForUpdate(Uuid $id): Round
     {
+        /** @var Round|null $round */
         $round = $this->entityManager
             ->createQuery(\sprintf('SELECT r, p FROM %s r LEFT JOIN r.participations p WHERE r.id = :id', Round::class))
             ->setParameter('id', $id, 'uuid')
@@ -48,7 +50,7 @@ final readonly class DoctrineRoundRepository implements RoundRepository
             ->getOneOrNullResult()
         ;
 
-        return $round instanceof Round ? $round : throw NotFound::forId('round', $id);
+        return $round ?? throw NotFound::forId('round', $id);
     }
 
     #[Override]
@@ -91,9 +93,14 @@ final readonly class DoctrineRoundRepository implements RoundRepository
         $this->entityManager->persist($round);
     }
 
+    /** The foreign key cascade alone would leave the comments managed, and the next flush would fail on them. */
     #[Override]
     public function remove(Round $round): void
     {
+        foreach ($this->entityManager->getRepository(RoundComment::class)->findBy(['round' => $round]) as $comment) {
+            $this->entityManager->remove($comment);
+        }
+
         $this->entityManager->remove($round);
     }
 
