@@ -232,8 +232,9 @@ every role of the member.
 Under `/api/` a request needs a logged-in member, except `/api/v1/health`, `/api/v1/docs.json`, `/api/v1/config`,
 `/api/v1/manifest.webmanifest`, and everything under `/api/v1/auth/` and `/api/v1/media/brand/`. Without one, `SessionEntryPoint` answers with the 401 problem `unauthorized` and logs the path.
 
-`POST /api/v1/auth/login` takes `{email, password}` and answers 204 with a session cookie (`bp_session`); the session
-gets a new id at login. `PasswordCheck` runs as two steps of the passport, after Symfony's login throttling: it
+`POST /api/v1/auth/login` takes `{email, password}` and answers 204 with a session cookie
+(`__Host-buurtpreventie_session`); the session gets a new id at login. `PasswordCheck` runs as two steps of the
+passport, after Symfony's login throttling: it
 finds the active member by address through `MemberDirectory::identify()`, then checks the password and renews a
 hash made with an older algorithm or cost, such as one of the legacy app. Every refusal is the same 401 problem
 `login_failed`; an unknown address or inactive member costs one hash too, so neither answer nor timing shows whether
@@ -260,8 +261,9 @@ ones; only an admin inviting a member who never logged in gets the secret back.
 
 **Every browser login** answers 204, records `account.logged_in` or `account.login_failed` with the method
 (`password`, `code`, `invitation`), and counts in Symfony's login throttling. `"rememberMe": true` in the body sets
-the cookie `bp_remember` for 90 days, signed with `MemberUser::$credentialsVersion`, the moment of the member's last
-new password. A new password ends every remembered device and every session, because `MemberUser` is the same user
+the cookie `__Host-buurtpreventie_remember` for 90 days, signed with `MemberUser::$credentialsVersion`, the moment of
+the member's last new password. A new password ends every remembered device and every session, because `MemberUser` is
+the same user
 only while that version is; the session that set it stays (`CurrentSession`), and so does its cookie. A login without
 an e-mail address is the 422 problem `invalid_input` with a field error. A login stamps the token with `authenticated_at`, which makes
 it recent for 15 minutes (`RecentAuthentication`); a session from the cookie and an API token never are.

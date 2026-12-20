@@ -40,7 +40,7 @@ final readonly class TokenCurrentSession implements CurrentSession
         $renewed = $this->users->loadUserByIdentifier($user->getUserIdentifier());
         $token->setUser($renewed);
 
-        if (true === $this->requests->getMainRequest()?->cookies->has('bp_remember')) {
+        if (true === $this->requests->getMainRequest()?->cookies->has('__Host-buurtpreventie_remember')) {
             $this->rememberMe->createRememberMeCookie($renewed);
         }
     }

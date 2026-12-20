@@ -39,10 +39,11 @@ security:
             login_throttling:
                 limiter: app.login_rate_limiter
             # "Stay logged in" for 90 days, asked with "rememberMe": true in the body of a login. The cookie is signed
-            # with the moment of the last new password, so a new password ends it on every device.
+            # with the moment of the last new password, so a new password ends it on every device. The __Host- prefix
+            # requires Secure and path /, so neither may change.
             remember_me:
                 secret: '%kernel.secret%'
-                name: bp_remember
+                name: __Host-buurtpreventie_remember
                 lifetime: 7776000
                 path: /
                 secure: true
@@ -52,8 +53,9 @@ security:
                 signature_properties: [credentialsVersion]
             logout:
                 path: auth_logout
+                # A browser ignores the clearing of a __Host- cookie without Secure.
                 delete_cookies:
-                    bp_session: { path: '/' }
+                    __Host-buurtpreventie_session: { path: '/', secure: true }
 
     # Only the first matching rule applies.
     access_control:

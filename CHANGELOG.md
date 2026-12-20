@@ -269,6 +269,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   enforces that.
 - `docs/threat-model.md`: a draft threat model with the principals, assets, entry points and invariants of the app,
   for reviewers.
+- The session and stay-logged-in cookies are `__Host-buurtpreventie_session` and `__Host-buurtpreventie_remember`: the
+  browser accepts them only from the host of the app itself, and logout clears the session cookie with `Secure`.
 
 ### Security
 
