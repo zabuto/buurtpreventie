@@ -25,6 +25,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Mime\Part\DataPart;
+use Throwable;
 
 /**
  * Every mail through the mailer of the app, in HTML and text with the branding of the association. The test
@@ -319,6 +320,29 @@ final class MailNotifierTest extends ApiTestCase
         $this->expectException(LogicException::class);
 
         self::service(MailNotifier::class)->send(new Notification(self::member()->id(), 'round.unknown', []));
+    }
+
+    /**
+     * A parameter the sender leaves out would otherwise become an empty value: a link without its secret, a code
+     * valid for 0 minutes, a date of today. The notifier that runs after the commit logs the refusal.
+     */
+    #[Test]
+    public function every_mail_refuses_a_message_without_its_parameters(): void
+    {
+        self::bootKernel();
+        $refused = [];
+
+        foreach (self::service(MailComposers::class)->types() as $type) {
+            try {
+                self::service(MailNotifier::class)->send(new Notification(self::member()->id(), $type, []));
+                $refused[$type] = 'sent';
+            } catch (Throwable $exception) {
+                $refused[$type] = $exception::class;
+            }
+        }
+
+        self::assertEmailCount(0);
+        self::assertSame(\array_fill_keys(\array_keys($refused), LogicException::class), $refused);
     }
 
     /**

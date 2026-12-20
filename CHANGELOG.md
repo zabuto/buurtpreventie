@@ -293,6 +293,10 @@ versions follow [Semantic Versioning](https://semver.org/).
   logged as an error instead of passing unnoticed.
 - Cancelling a round and reporting its result lock the round, so the two at once leave it either cancelled or
   reported, never both.
+- A mail whose message lacks a parameter it needs is not sent but logged, instead of going out with an empty value:
+  an invitation link without its secret, a login code valid for 0 minutes, a reminder without rounds.
+- A member search without a letter or digit, such as `-` while a double name is typed, lists every member instead of
+  the 422 problem `invalid_name`.
 
 ### Security
 

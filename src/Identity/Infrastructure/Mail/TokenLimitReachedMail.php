@@ -36,8 +36,8 @@ final readonly class TokenLimitReachedMail implements MailComposer
     public function compose(Notification $notification, Branding $branding): ComposedMail
     {
         $locale = $branding->language();
-        $tokenName = (string) ($notification->parameters['tokenName'] ?? '');
-        $reachedAt = new DateTimeImmutable((string) ($notification->parameters['reachedAt'] ?? 'now'));
+        $tokenName = $notification->text('tokenName');
+        $reachedAt = new DateTimeImmutable($notification->text('reachedAt'));
 
         return $this->renderer->render(
             $branding,

@@ -39,8 +39,8 @@ final readonly class InvitationMail implements MailComposer
             $this->translator->trans('account.invitation.subject', ['name' => $branding->associationName()], 'mail', $branding->language()),
             'account/invitation',
             [
-                'link' => $this->appUrl->to('app/#/welcome/' . ($notification->parameters['secret'] ?? '')),
-                'hours' => (int) ($notification->parameters['hours'] ?? 0),
+                'link' => $this->appUrl->to('app/#/welcome/' . $notification->text('secret')),
+                'hours' => $notification->number('hours'),
             ],
         );
     }
