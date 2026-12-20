@@ -267,6 +267,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   broader value lets anyone pick their own IP address.
 - `RequestPath`: every listener reads the request path through it, and the Opengrep rule `request-path-outside-helper`
   enforces that.
+- `docs/threat-model.md`: a draft threat model with the principals, assets, entry points and invariants of the app,
+  for reviewers.
 
 ### Security
 
