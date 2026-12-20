@@ -644,7 +644,7 @@ reference keeps pointing at an existing row. Within a module, relations and fore
 ## Sample data
 
 The module `SampleData` holds `app:fixtures:load <set>`, which exists only in `dev` and `test`
-(`#[When]`). It is a module and not part of `Shared`, because it calls the use cases of every module
+(`#[When]`), and stays out of the release (`export-ignore` in `.gitattributes`). It is a module and not part of `Shared`, because it calls the use cases of every module
 and `Shared` depends on no module ([rule 4](#rule-4-modules-and-shared)). It has no use cases and no
 domain of its own; everything sits in `Infrastructure`.
 

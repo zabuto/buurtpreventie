@@ -15,6 +15,7 @@
 | `tests/Database/` | The PHPUnit extension that builds the test database before the database tests |
 | `tests/Dependencies/` | Every Symfony component in `composer.json` and `composer.lock` is on the release line in `extra.symfony.require` (7.4 LTS); the Dependabot and Composer cooldowns stay at their minimums without exemptions |
 | `tests/Tools/` | The development tools in `tools/`, such as the Opengrep version choice |
+| `tests/Release/` | What `git archive` puts in the release: only the files the app runs on, without tests, tools or sample data |
 
 ## Kinds of tests
 

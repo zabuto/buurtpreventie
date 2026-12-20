@@ -274,6 +274,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 - A `.htaccess` in the project root serves only `public/` on Apache and LiteSpeed, and
   `docs/admin-guide/installation.md` explains how to choose the document root and what a path next to other
   software shares with it.
+- `.gitattributes` leaves tests, tools, documentation, sample data and development configuration out of `git archive`,
+  the base of the release zip.
 
 ### Security
 
