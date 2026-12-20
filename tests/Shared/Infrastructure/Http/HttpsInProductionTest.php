@@ -44,7 +44,9 @@ final class HttpsInProductionTest extends KernelTestCase
         self::assertSame(
             [
                 'type' => 'urn:buurtpreventie:problem:https_required',
-                'title' => 'This app works over a secure connection only. Use the address that starts with https.',
+                'title' =>
+                    'This app works over a secure connection only. Use the address that starts with https. Did '
+                        . 'you send a password or token? Then choose a new password, or revoke the token and create a new one.',
                 'status' => 403,
             ],
             \json_decode((string) $response->getContent(), true),

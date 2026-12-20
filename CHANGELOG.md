@@ -284,7 +284,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 - In `prod` the app refuses every request over plain HTTP with the 403 problem `https_required`, an unknown address or
   a wrong method included, and on Apache and LiteSpeed `public/.htaccess` redirects `GET` and `HEAD` to HTTPS, unless a
-  proxy in front reports HTTPS in `X-Forwarded-Proto`.
+  proxy in front reports HTTPS in `X-Forwarded-Proto`. The refusal tells the client to replace a password or token it
+  sent, as that crossed the network unencrypted.
 - Symfony components on 7.4.27, which fixes the advisories of December 2026, among them a critical UriSigner bypass in
   `symfony/psr-http-message-bridge`.
 - No version that `composer.json` allows carries a known critical vulnerability: PHP 8.4.29 or later, and a floor in
