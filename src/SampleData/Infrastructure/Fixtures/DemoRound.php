@@ -64,7 +64,7 @@ final readonly class DemoRound
         $reported = $random->getFloat(0, 1) >= 0.12;
         $reporter = $team[$random->getInt(0, $size - 1)] ?? $owner;
         [$outcome, $notes] = self::outcome($random->getFloat(0, 1));
-        $note = $notes[$random->getInt(0, 1)] ?? null;
+        $note = $notes[$random->getInt(0, \max(0, \count($notes) - 1))] ?? null;
 
         return new self(
             $owner,

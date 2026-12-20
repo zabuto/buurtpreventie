@@ -301,6 +301,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   minimum, as the app sends it.
 - A `DEFAULT_URI` with a user name or password is an error, as the configuration describes, instead of a part of every
   link the app sends.
+- The last walker of a round with comments can withdraw over MCP, through `symfony console mcp:server` or in a batch,
+  instead of getting `internal_error`.
 
 ### Security
 
