@@ -18,6 +18,6 @@ final readonly class BearerRequestMatcher implements RequestMatcherInterface
     #[Override]
     public function matches(Request $request): bool
     {
-        return RequestPath::isUnder($request, '/api') && $request->headers->has('Authorization');
+        return RequestPath::isUnder($request, RequestPath::API) && $request->headers->has('Authorization');
     }
 }

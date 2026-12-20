@@ -490,8 +490,8 @@ numbers of its members. `GET /manifest.webmanifest`
 **Mail.** Every type of message has a `MailComposer` in `<Module>\Infrastructure\Mail` of the module that sends it,
 as only that module can read what the ids in the message point at: `LoginCodeMail` and `InvitationMail` in Identity,
 `ReminderMail`, `BuddyNeededMail`, `WalkerWithdrawnMail` and `RoundCancelledMail` in Patrol. `MailComposers` finds it
-by type; a type without one is a `LogicException`, and `MailNotifierTest` holds every type in `src/` against the
-composers. `MailRenderer` renders `templates/mail/<name>.html.twig` and `.txt.twig` on one layout, with styles inline
+by type; a type without one, or with two, is a `LogicException`, and `MailNotifierTest` holds every type in `src/`
+against the composers. `MailRenderer` renders `templates/mail/<name>.html.twig` and `.txt.twig` on one layout, with styles inline
 and the texts of `translations/mail+intl-icu.<locale>.yaml` in the language of the association; `LocalDateText` writes
 a moment out on the local clock. `MailNotifier` sends from `MAILER_FROM` under the sender name, replies go to the
 contact address, and the logo travels inside the mail (`cid:logo`); without it the layout shows the name. The colours
@@ -778,4 +778,4 @@ processor rather than a describer, because Nelmio adds bodies and query paramete
 every describer. An answer a controller documents itself, such as the 404 of a repeated withdrawal, stays.
 
 **Why.** `OpenApiCoverageTest` holds the spec to the router and to the Hurl files in `hurl/`, so neither drifts from the
-API.
+API, and the public paths of the processor to the access control of `security.yaml`, as the firewall reads it.

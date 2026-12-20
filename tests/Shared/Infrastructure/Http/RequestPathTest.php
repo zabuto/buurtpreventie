@@ -57,4 +57,23 @@ final class RequestPathTest extends TestCase
     {
         $this->assertSame($under, RequestPath::isUnder(Request::create($uri), $prefix));
     }
+
+    /**
+     * @return iterable<string, array{string, bool}>
+     */
+    public static function machinePaths(): iterable
+    {
+        yield 'the API' => ['/api/v1/rounds', true];
+        yield 'the MCP server' => ['/mcp', true];
+        yield 'encoded MCP server' => ['/%6Dcp', true];
+        yield 'the app' => ['/app/rounds', false];
+        yield 'longer segment' => ['/apis', false];
+    }
+
+    #[DataProvider('machinePaths')]
+    #[Test]
+    public function it_tells_a_path_of_the_api_or_the_mcp_server_from_any_other(string $uri, bool $machine): void
+    {
+        $this->assertSame($machine, RequestPath::isApiOrMcp(Request::create($uri)));
+    }
 }
