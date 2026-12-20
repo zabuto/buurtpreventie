@@ -11,7 +11,8 @@ injection, a leaked database login, or a host's database tool. Without a check, 
 log is then worth no more than the database itself.
 
 Erasing a member removes the member's name from the log, and the display name the member was added with. Old entries
-are pruned after a retention period. Both are legitimate changes a check must accept.
+are to be pruned after a retention period, by the scheduled cleanup of phase 6a, which is not built. Both are
+legitimate changes a check must accept.
 
 The app runs on shared hosting, often without SSH, on MariaDB or MySQL, with a few hundred members and tens of
 writes a minute at most. Requests that sign up for the same round lock that round ([ADR 0005](0005-database-approach.md)).
