@@ -9,6 +9,9 @@ use DateTimeImmutable;
 /**
  * The same cooldown as Dependabot gives Composer packages: a hijacked release is usually withdrawn within days. A new
  * major never arrives automatically, because it may change rule syntax or results; it is only reported.
+ *
+ * Only an immutable release is picked: the cooldown measures its publication, and the files of any other release can be
+ * replaced later without changing that date, so CI would run a binary that never waited.
  */
 final readonly class ReleasePolicy
 {
@@ -27,11 +30,12 @@ final readonly class ReleasePolicy
             $releases,
             fn(Release $release): bool => (
                 $release->major === $major
+                && $release->immutable
                 && $this->hasWaited($release, 0 === $release->patch ? self::MINOR_DAYS : self::PATCH_DAYS, $now)
             ),
         );
 
-        return $this->newest($eligible) ?? throw new NoEligibleRelease(\sprintf('No Opengrep %d.x release has passed its cooldown.', $major));
+        return $this->newest($eligible) ?? throw new NoEligibleRelease(\sprintf('No immutable Opengrep %d.x release has passed its cooldown.', $major));
     }
 
     /**

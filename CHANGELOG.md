@@ -316,3 +316,5 @@ versions follow [Semantic Versioning](https://semver.org/).
   `conflict` for `symfony/psr-http-message-bridge` (7.4.27) and `twig/twig` (3.26).
 - The security scan runs Opengrep 2.x. Its releases are all signed from `main`, so a binary runs only when its
   certificate also names the commit of the version's tag.
+- The security scan picks only an immutable Opengrep release, so a binary replaced on a release older than 7 days
+  never runs without its cooldown.

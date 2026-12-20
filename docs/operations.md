@@ -170,14 +170,17 @@ The security scan downloads `opengrep_linux_x86` from the releases of `opengrep/
 `opengrep/opengrep`, and the certificate must name the commit that the tag `v<version>` points to. The workflow signs
 every release from `main`, so without the commit any build from `main` would pass.
 `tools/opengrep-release.php select` picks the newest release within the major in
-`tools/opengrep-major` that is at least 7 days old.
+`tools/opengrep-major` that is at least 7 days old and immutable. GitHub locks the files and the tag of an immutable
+release; the files of any other release can be replaced without changing its publication date, so the binary would
+skip the 7 days.
 
 A new major (for example 3.x) never arrives by itself. Once it is 14 days old, the weekly job opens
 an issue and `composer update` prints a warning. To move to it:
 
 1. Read its release notes for changes in rule syntax, file selection and results.
 2. Compare the assets and the signing certificate of a release with those in the security scan job of `ci.yml`: the
-   asset name, the workflow and branch in the identity, and the commit.
+   asset name, the workflow and branch in the identity, and the commit. Its releases must be immutable, or `select`
+   finds none.
 3. On a branch, change `tools/opengrep-major` and let the security scan run.
 4. Fix rules or findings, and merge through a pull request once the scan has run with the version that `select`
    picks on the day of the merge.

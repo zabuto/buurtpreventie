@@ -69,6 +69,19 @@ final class ReleasePolicyTest extends TestCase
     }
 
     #[Test]
+    public function it_never_picks_a_release_whose_files_can_still_change(): void
+    {
+        $releases = [
+            $this->release(1, 33, 0, '2026-10-27T10:00:00Z'),
+            $this->release(1, 33, 1, '2026-10-29T10:00:00Z', immutable: false),
+        ];
+
+        $picked = new ReleasePolicy()->pick($releases, 1, new DateTimeImmutable(self::NOW));
+
+        $this->assertSame('1.33.0', $picked->version());
+    }
+
+    #[Test]
     public function it_refuses_when_no_release_of_the_major_has_passed_its_cooldown(): void
     {
         $releases = [
@@ -76,7 +89,7 @@ final class ReleasePolicyTest extends TestCase
             $this->release(2, 0, 0, '2026-10-01T10:00:00Z'),
         ];
 
-        $this->expectExceptionObject(new NoEligibleRelease('No Opengrep 1.x release has passed its cooldown.'));
+        $this->expectExceptionObject(new NoEligibleRelease('No immutable Opengrep 1.x release has passed its cooldown.'));
 
         new ReleasePolicy()->pick($releases, 1, new DateTimeImmutable(self::NOW));
     }
@@ -109,8 +122,8 @@ final class ReleasePolicyTest extends TestCase
         $this->assertNull($reported);
     }
 
-    private function release(int $major, int $minor, int $patch, string $publishedAt): Release
+    private function release(int $major, int $minor, int $patch, string $publishedAt, bool $immutable = true): Release
     {
-        return new Release($major, $minor, $patch, new DateTimeImmutable($publishedAt));
+        return new Release($major, $minor, $patch, new DateTimeImmutable($publishedAt), $immutable);
     }
 }

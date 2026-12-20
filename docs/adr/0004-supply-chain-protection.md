@@ -24,7 +24,8 @@ Noncommercial code base (see [ADR 0003](0003-polyform-noncommercial-licence.md))
 - **Opengrep (LGPL-2.1) scans the code in CI** with a rule set of its own in `.opengrep/rules/`, each
   rule with a rule test. A finding fails the job.
 - **CI picks the Opengrep version** within the major in `tools/opengrep-major`, with the same 7-day
-  cooldown. Opengrep has no Composer package or container image, so Dependabot cannot update it.
+  cooldown, and only an immutable release, whose files cannot be replaced after the cooldown. Opengrep has no
+  Composer package or container image, so Dependabot cannot update it.
 - **Only a verified binary runs:** `cosign verify-blob` checks the signature against the exact identity
   of the Opengrep release workflow and the commit of the version's tag. Never `install.sh` or PyPI.
 - **A new Opengrep major never arrives automatically.** Once it is 14 days old, the weekly workflow
