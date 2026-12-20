@@ -26,6 +26,32 @@ final readonly class LookupKey
      */
     public static function fromName(string $name): self
     {
+        $key = self::key($name);
+        if ('' === $key) {
+            throw new InvalidName('A name needs at least one character besides whitespace and punctuation.');
+        }
+
+        return new self($key);
+    }
+
+    /**
+     * The key to search names with, or null for a term with nothing to key, which a search box sends while a name is
+     * typed and which searches nothing.
+     *
+     * @throws InvalidName for invalid UTF-8, on which Normalizer fails
+     */
+    public static function forSearch(string $term): ?self
+    {
+        $key = self::key($term);
+
+        return '' === $key ? null : new self($key);
+    }
+
+    /**
+     * @throws InvalidName for invalid UTF-8
+     */
+    private static function key(string $name): string
+    {
         if (!\mb_check_encoding($name, 'UTF-8')) {
             throw new InvalidName('A name must be valid UTF-8.');
         }
@@ -34,11 +60,7 @@ final readonly class LookupKey
         \assert(\is_string($decomposed), 'Normalizer only fails on invalid UTF-8, which is refused above.');
 
         $bare = (string) \preg_replace(['/\p{Mn}/u', '/[\p{P}\s]+/u'], ['', ' '], $decomposed);
-        $key = \mb_strtolower(\trim($bare));
-        if ('' === $key) {
-            throw new InvalidName('A name needs at least one character besides whitespace and punctuation.');
-        }
 
-        return new self($key);
+        return \mb_strtolower(\trim($bare));
     }
 }

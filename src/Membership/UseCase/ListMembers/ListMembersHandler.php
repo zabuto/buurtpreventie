@@ -28,11 +28,9 @@ final readonly class ListMembersHandler
     {
         $this->authorization->denyUnlessGranted('member.view');
 
-        $search = \trim($input->search ?? '');
-
         return new ListMembersOutput(\array_map(
             self::record(...),
-            $this->members->search('' === $search ? null : LookupKey::fromName($search)),
+            $this->members->search(LookupKey::forSearch($input->search ?? '')),
         ));
     }
 
