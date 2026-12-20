@@ -8,8 +8,8 @@ use App\Shared\Domain\InvalidValue;
 use InvalidArgumentException;
 
 /**
- * A list of rounds covers a period that ends after its start and stays within a quarter, so one request never
- * reads the whole history.
+ * A period of rounds ends after its start and stays within a maximum length, a quarter for a list and a year for
+ * statistics, so one request never reads the whole history.
  */
 final class InvalidPeriod extends InvalidArgumentException implements InvalidValue
 {

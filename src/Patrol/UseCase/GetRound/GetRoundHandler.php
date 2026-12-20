@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Patrol\UseCase\GetRound;
 
 use App\Patrol\Domain\Catalogue\MeetingPoint;
-use App\Patrol\Domain\Round\Participation;
 use App\Patrol\Domain\Round\ReportReadingPolicy;
 use App\Patrol\Domain\Round\Round;
 use App\Patrol\Domain\Round\RoundComment;
@@ -64,7 +63,7 @@ final readonly class GetRoundHandler
 
         return new GetRoundOutput(
             id: $round->id()->toRfc4122(),
-            startsAt: LocalTime::of($round->startsAt())->format(\DATE_ATOM),
+            startsAt: LocalTime::iso($round->startsAt()),
             daypart: $round->daypart()->value,
             status: $round->status($now)->value,
             walkerCount: $round->walkerCount(),
@@ -91,9 +90,10 @@ final readonly class GetRoundHandler
         $withFullNames = $this->policy->maySeeFullNames($actor);
         $withPhones = null !== $actor && $this->policy->maySeeWalkerPhones($actor, $round);
 
-        $profiles = $this->memberDirectory->profilesOf($round->walkerIds());
+        $walkerIds = $round->walkerIds();
+        $profiles = $this->memberDirectory->profilesOf($walkerIds);
         $walkers = [];
-        foreach (self::byJoining($round) as $walkerId) {
+        foreach ($walkerIds as $walkerId) {
             $profile = $profiles[$walkerId->toRfc4122()] ?? null;
             if (null === $profile || !$profile->active) {
                 continue;
@@ -103,20 +103,6 @@ final readonly class GetRoundHandler
         }
 
         return $walkers;
-    }
-
-    /**
-     * @return list<Uuid> earliest joined first
-     */
-    private static function byJoining(Round $round): array
-    {
-        $participations = \array_values(\array_filter(\array_map(
-            $round->participationOf(...),
-            $round->walkerIds(),
-        )));
-        \usort($participations, static fn(Participation $a, Participation $b): int => $a->joinedBefore($b) ? -1 : 1);
-
-        return \array_map(static fn(Participation $participation): Uuid => $participation->memberId(), $participations);
     }
 
     /**
@@ -174,7 +160,7 @@ final readonly class GetRoundHandler
             'note' => $withNote ? $report->note() : null,
             'authorId' => $report->authorId()->toRfc4122(),
             'authorDisplayName' => $authors[$report->authorId()->toRfc4122()]->displayName ?? null,
-            'reportedAt' => LocalTime::of($report->reportedAt())->format(\DATE_ATOM),
+            'reportedAt' => LocalTime::iso($report->reportedAt()),
         ];
     }
 
@@ -190,7 +176,7 @@ final readonly class GetRoundHandler
             'authorId' => $comment->authorId()->toRfc4122(),
             'authorDisplayName' => $authors[$comment->authorId()->toRfc4122()]->displayName ?? null,
             'text' => $comment->text(),
-            'postedAt' => LocalTime::of($comment->postedAt())->format(\DATE_ATOM),
+            'postedAt' => LocalTime::iso($comment->postedAt()),
         ];
     }
 }

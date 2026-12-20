@@ -50,18 +50,18 @@ final readonly class RoundStatisticsHandler
         $previous = $period->previous();
 
         return new RoundStatisticsOutput(
-            from: LocalTime::of($period->from)->format(\DATE_ATOM),
-            to: LocalTime::of($period->to)->format(\DATE_ATOM),
+            from: LocalTime::iso($period->from),
+            to: LocalTime::iso($period->to),
             groupBy: $grouping->value,
             groups: \array_map(
-                static fn(string $group, array $members): array => ['group' => $group, ...RoundTally::of($now, ...$members)->toArray()],
+                static fn(string $group, array $groupRounds): array => ['group' => $group, ...RoundTally::of($now, ...$groupRounds)->toArray()],
                 \array_keys($grouped),
                 $grouped,
             ),
             total: RoundTally::of($now, ...$rounds)->toArray(),
             previous: [
-                'from' => LocalTime::of($previous->from)->format(\DATE_ATOM),
-                'to' => LocalTime::of($previous->to)->format(\DATE_ATOM),
+                'from' => LocalTime::iso($previous->from),
+                'to' => LocalTime::iso($previous->to),
                 ...RoundTally::of($now, ...$this->rounds->between($previous->from, $previous->to))->toArray(),
             ],
         );

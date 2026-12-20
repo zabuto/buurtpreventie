@@ -37,7 +37,7 @@ final readonly class Coordinates
         }
 
         if (null === $latitude || null === $longitude) {
-            throw new InvalidCoordinates('A meeting point takes both a latitude and a longitude, or neither.');
+            throw InvalidCoordinates::halfAPosition();
         }
 
         return new self($latitude, $longitude);

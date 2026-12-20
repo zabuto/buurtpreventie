@@ -87,6 +87,14 @@ final class Participation
     }
 
     /**
+     * For usort: earliest joined first.
+     */
+    public static function byJoining(self $a, self $b): int
+    {
+        return $a->joinedBefore($b) ? -1 : 1;
+    }
+
+    /**
      * Joining earlier wins; for the same instant, the older id, as UUIDv7 ids sort by creation.
      */
     public function joinedBefore(self $other): bool
