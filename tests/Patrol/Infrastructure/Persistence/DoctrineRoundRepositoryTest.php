@@ -6,6 +6,7 @@ namespace App\Tests\Patrol\Infrastructure\Persistence;
 
 use App\Patrol\Domain\Catalogue\MeetingPoint;
 use App\Patrol\Domain\Round\Round;
+use App\Patrol\Domain\Round\RoundComment;
 use App\Patrol\Domain\Round\RoundStart;
 use App\Patrol\Domain\Round\StaffingRule;
 use App\Patrol\Infrastructure\Persistence\DoctrineRoundRepository;
@@ -297,6 +298,21 @@ final class DoctrineRoundRepositoryTest extends KernelTestCase
         $this->expectExceptionObject(NotFound::forId('round', $id));
 
         $this->entityManager->wrapInTransaction(fn(): Round => $this->repository->getForUpdate($id));
+    }
+
+    #[Test]
+    public function it_lets_the_entity_manager_forget_the_comments_of_a_removed_round(): void
+    {
+        $round = $this->round(new DateTimeImmutable('2026-11-20T21:00:00+00:00'));
+        $this->repository->add($round);
+        $comment = RoundComment::post($round, Uuid::v7(), 'Wie loopt er mee?', new DateTimeImmutable('2026-01-01T12:00:00+00:00'));
+        $this->entityManager->persist($comment);
+        $this->entityManager->flush();
+
+        $this->repository->remove($round);
+        $this->entityManager->flush();
+
+        $this->assertFalse($this->entityManager->contains($comment));
     }
 
     private function storeAndReadBack(Round $round): Round
