@@ -1,5 +1,15 @@
-# The .htaccess in the project root refuses everything; this directory alone is served.
-Require all granted
+# Requests arrive here directly when public/ is the document root, or through the .htaccess in the project root.
+# A file in this folder is served as it is; any other request goes to a front controller.
+RewriteEngine On
+
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^ - [L]
+
+# Through the project root: its index.php keeps the app's base path, which public/index.php would lose.
+RewriteCond %{ENV:REDIRECT_APP_BASE} !^$
+RewriteRule ^ %{ENV:REDIRECT_APP_BASE}index.php [L]
+
+RewriteRule ^ index.php [L]
 
 # PHP names itself and its exact version in X-Powered-By when expose_php is on; the app removes it as well, but this
 # also covers responses that never reach PHP's response handling, such as a fatal error. Apache keeps the header in

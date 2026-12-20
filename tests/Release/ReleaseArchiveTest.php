@@ -49,6 +49,7 @@ final class ReleaseArchiveTest extends TestCase
                 'composer.json',
                 'composer.lock',
                 'config',
+                'index.php',
                 'migrations',
                 'public',
                 'src',
@@ -75,7 +76,7 @@ final class ReleaseArchiveTest extends TestCase
     {
         $paths = self::archivedPaths();
 
-        foreach (['bin/console', 'public/index.php', 'public/.htaccess', 'src/Kernel.php', 'config/bundles.php'] as $entryPoint) {
+        foreach (['bin/console', 'index.php', '.htaccess', 'public/index.php', 'public/.htaccess', 'src/Kernel.php', 'config/bundles.php'] as $entryPoint) {
             self::assertContains($entryPoint, $paths, \sprintf('The release lacks %s.', $entryPoint));
         }
     }

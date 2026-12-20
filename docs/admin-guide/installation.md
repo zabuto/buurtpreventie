@@ -11,7 +11,8 @@ Choose the first option your hosting allows:
    and set its document root to the folder `public/` inside the app folder. Most hosting panels ask for the document
    root when you create a subdomain, or let you change it later. This works on every web server.
 2. **The app folder inside the web folder.** Use this only when the hosting does not let you choose the document
-   root. The file `.htaccess` in the app folder then refuses every request outside `public/`. This works on Apache
+   root. The file `.htaccess` in the app folder then sends every request into `public/`, so nothing else is shown and
+   the app answers at the address of its folder, such as `https://example.org/buurtpreventie/`. This works on Apache
    and LiteSpeed only: nginx ignores `.htaccess`, so on nginx ask the host to set the document root.
 
 **Next to other software.** When the app sits in a folder of a domain that runs other software as well, such as

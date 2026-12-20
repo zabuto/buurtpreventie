@@ -271,9 +271,10 @@ versions follow [Semantic Versioning](https://semver.org/).
   for reviewers.
 - The session and stay-logged-in cookies are `__Host-buurtpreventie_session` and `__Host-buurtpreventie_remember`: the
   browser accepts them only from the host of the app itself, and logout clears the session cookie with `Secure`.
-- A `.htaccess` in the project root serves only `public/` on Apache and LiteSpeed, and
-  `docs/admin-guide/installation.md` explains how to choose the document root and what a path next to other
-  software shares with it.
+- A `.htaccess` in the project root maps every request into `public/` on Apache and LiteSpeed, so only `public/` is
+  served and an installation in a path answers without `/public` in its address; `public/.htaccess` sends what is no
+  file to the front controller. `docs/admin-guide/installation.md` explains how to choose the document root and what
+  a path next to other software shares with it.
 - `.gitattributes` leaves tests, tools, documentation, sample data and development configuration out of `git archive`,
   the base of the release zip.
 

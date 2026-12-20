@@ -228,14 +228,15 @@ No report has been closed as not actionable; the entries below come from documen
 - sinks: the shipped `vendor/`, CI secrets
 
 ### S11 Hosting and files
-- paths: `.htaccess`, `public/**`, `config/preload.php`, `config/packages/framework.yaml`, `config/packages/security.yaml`
+- paths: `.htaccess`, `index.php`, `public/**`, `config/preload.php`, `config/packages/framework.yaml`, `config/packages/security.yaml`
 - reached by: P1, P2, P11
 - input: requests for any path under the document root, cookies for the parent domain, the files of the account
 - invariants:
   - I33 Sessions are files in `var/sessions/`, outside `public/`. Enforced: `framework.yaml` `session.save_path`.
   - I34 A remember-me cookie is signed with `APP_SECRET` and the member's `credentialsVersion`, so a new password
     ends it on every device. Enforced: `config/packages/security.yaml` `remember_me.signature_properties`.
-  - I35 Where the host reads `.htaccess`, only `public/` is served. Enforced: `.htaccess`, `public/.htaccess`.
+  - I35 Where the host reads `.htaccess`, every request maps into `public/`, so nothing outside it is served; without
+    `mod_rewrite` the host answers 500. Enforced: `.htaccess`, `public/.htaccess`.
   - I36 The session and remember-me cookies carry the `__Host-` prefix, so no other host can set them. Enforced:
     `session.name` in `config/packages/framework.yaml`, `remember_me.name` in `config/packages/security.yaml`.
 - sinks: the secrets in `shared/`, `var/sessions/`, `var/log/`
