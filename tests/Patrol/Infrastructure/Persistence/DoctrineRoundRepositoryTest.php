@@ -5,15 +5,20 @@ declare(strict_types=1);
 namespace App\Tests\Patrol\Infrastructure\Persistence;
 
 use App\Patrol\Domain\Catalogue\MeetingPoint;
+use App\Patrol\Domain\Catalogue\Outcome;
+use App\Patrol\Domain\Catalogue\OutcomeKind;
 use App\Patrol\Domain\Round\Round;
 use App\Patrol\Domain\Round\RoundComment;
 use App\Patrol\Domain\Round\RoundStart;
 use App\Patrol\Domain\Round\StaffingRule;
+use App\Patrol\Domain\Round\WalkerRoundQuery;
+use App\Patrol\Domain\Round\WalkerRoundView;
 use App\Patrol\Infrastructure\Persistence\DoctrineRoundRepository;
 use App\Shared\Domain\NotFound;
 use App\Tests\Database\TestDatabase;
 use DateTimeImmutable;
 use DateTimeZone;
+use Doctrine\Bundle\DoctrineBundle\Middleware\BacktraceDebugDataHolder;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -213,36 +218,34 @@ final class DoctrineRoundRepositoryTest extends KernelTestCase
     }
 
     /**
-     * The meeting point of a round found in a list loads only when read, and Doctrine then sets its id again; a
-     * readonly id refuses that, and every list with such a round fails.
+     * The meeting point of a round found by forWalker() loads only when read, and Doctrine then sets its id again; a
+     * readonly id refuses that, and every list of a walker's rounds with such a round fails.
      */
     #[Test]
     public function it_loads_the_meeting_point_of_a_round_found_in_a_list_when_it_is_read(): void
     {
-        $name = 'Speeltuin ' . Uuid::v7()->toRfc4122();
-        $meetingPoint = MeetingPoint::create($name);
+        $walker = Uuid::v7();
+        $meetingPoint = MeetingPoint::create('Speeltuin');
         $this->entityManager->persist($meetingPoint);
-        $round = Round::plan(
+        $this->repository->add(Round::plan(
             new RoundStart(new DateTimeImmutable('2026-11-19T20:00:00+00:00'), $meetingPoint),
-            Uuid::v7(),
+            $walker,
             new StaffingRule(minimumWalkers: 2, maximumWalkers: 7),
             new DateTimeImmutable('2026-01-01T12:00:00+00:00'),
-        );
-        $this->repository->add($round);
+        ));
         $this->entityManager->flush();
         $this->entityManager->clear();
 
-        $found = $this->repository->between(new DateTimeImmutable('2026-11-19T19:00:00+00:00'), new DateTimeImmutable('2026-11-19T21:00:00+00:00'));
+        $found = $this->repository->forWalker(new WalkerRoundQuery(
+            memberId: $walker,
+            view: WalkerRoundView::All,
+            now: new DateTimeImmutable('2026-01-01T12:00:00+00:00'),
+            period: null,
+            newestFirst: false,
+            limit: 10,
+        ));
 
-        $names = [];
-        foreach ($found as $listed) {
-            if (!$listed->id()->equals($round->id())) {
-                continue;
-            }
-
-            $names[] = $listed->meetingPoint()?->name();
-        }
-        $this->assertSame([$name], $names);
+        $this->assertSame(['Speeltuin'], \array_map(static fn(Round $round): ?string => $round->meetingPoint()?->name(), $found));
     }
 
     #[Test]
@@ -317,6 +320,54 @@ final class DoctrineRoundRepositoryTest extends KernelTestCase
         $this->assertFalse($this->entityManager->contains($comment));
     }
 
+    /**
+     * @return iterable<string, array{string, list<array{int, string, string}>}>
+     */
+    public static function listsByNumberOfRounds(): iterable
+    {
+        $one = [[2, 'Rustig 1', 'Speeltuin 1']];
+        $three = [...$one, [2, 'Rustig 2', 'Speeltuin 2'], [2, 'Rustig 3', 'Speeltuin 3']];
+        foreach (['between', 'upcoming', 'withWalker'] as $list) {
+            yield $list . ' with one round' => [$list, $one];
+            yield $list . ' with three rounds' => [$list, $three];
+        }
+    }
+
+    /**
+     * Every round has its own meeting point and outcome, so any relation that loads only when read adds a query per
+     * round; the statistics of a year would then take hundreds of queries.
+     *
+     * @param list<array{int, string, string}> $expected walker count, outcome and meeting point per round
+     */
+    #[DataProvider('listsByNumberOfRounds')]
+    #[Test]
+    public function it_reads_the_walkers_report_and_meeting_point_of_every_round_it_finds_in_one_query(string $list, array $expected): void
+    {
+        $member = Uuid::v7();
+        foreach (\array_keys($expected) as $i) {
+            $this->repository->add($this->reportedRound($i + 1, $member));
+        }
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+        $queries = self::getContainer()->get('doctrine.debug_data_holder');
+        // @phpstan-ignore method.alreadyNarrowedType (PHPStan reads the type from the container, Mago does not)
+        $this->assertInstanceOf(BacktraceDebugDataHolder::class, $queries);
+        $queries->reset();
+
+        $found = match ($list) {
+            'between' => $this->repository->between(new DateTimeImmutable('2041-03-01T00:00:00+00:00'), new DateTimeImmutable('2041-03-04T00:00:00+00:00')),
+            'upcoming' => $this->repository->upcoming(new DateTimeImmutable('2041-03-01T00:00:00+00:00')),
+            default => $this->repository->withWalker($member),
+        };
+        $read = \array_map(static fn(Round $round): array => [
+            $round->walkerCount(),
+            $round->report()?->outcome()->name(),
+            $round->meetingPoint()?->name(),
+        ], $found);
+
+        $this->assertSame([$expected, 1], [$read, \count($queries->getData()['default'] ?? [])]);
+    }
+
     private function storeAndReadBack(Round $round): Round
     {
         $this->repository->add($round);
@@ -334,6 +385,29 @@ final class DoctrineRoundRepositoryTest extends KernelTestCase
             new StaffingRule(minimumWalkers: 2, maximumWalkers: 7),
             new DateTimeImmutable('2026-01-01T12:00:00+00:00'),
         );
+    }
+
+    /**
+     * Starts on the given day of March 2041, at a meeting point of its own, walked by two and reported with an
+     * outcome of its own.
+     */
+    private function reportedRound(int $day, Uuid $firstWalker): Round
+    {
+        $startsAt = new DateTimeImmutable(\sprintf('2041-03-%02dT21:00:00+00:00', $day));
+        $meetingPoint = MeetingPoint::create('Speeltuin ' . $day);
+        $outcome = Outcome::create('Rustig ' . $day, OutcomeKind::NothingToReport);
+        $this->entityManager->persist($meetingPoint);
+        $this->entityManager->persist($outcome);
+        $round = Round::plan(
+            new RoundStart($startsAt, $meetingPoint),
+            $firstWalker,
+            new StaffingRule(minimumWalkers: 2, maximumWalkers: 7),
+            new DateTimeImmutable('2026-01-01T12:00:00+00:00'),
+        );
+        $round->signUp(Uuid::v7(), new DateTimeImmutable('2026-01-01T12:00:00+00:00'));
+        $round->submitReport($firstWalker, $outcome, null, $startsAt->modify('+2 hours'));
+
+        return $round;
     }
 
     private function stored(string $startsAt): Uuid
