@@ -13,10 +13,11 @@ built for a server without a proxy or CDN in front: per-IP limits use the connec
 proxy, and behind one the operator sets `SYMFONY_TRUSTED_PROXIES` to that proxy's addresses only. The operator points
 the document root at `public/`, or, where the host does not allow that, puts the project in the web root of an Apache or
 LiteSpeed host that reads `.htaccess` (assumed). The operator sets up SPF, DKIM and DMARC for the app's mail address and
-fixed targets for redirects from an earlier address (assumed). `tests/`, `hurl/`, `tools/` and `docs/` do not ship
-(assumed); `src/SampleData/` runs only in `dev` and `test`. `plugins/buurtpreventie/` ships to members' AI clients. The
-browser frontend, a one-time installer behind a token, the external tick (`POST /api/v1/system/tick`) behind a secret
-key and the legacy import are planned and not in this repository; each gets a surface when it lands.
+fixed targets for redirects from an earlier address (assumed). `.gitattributes` leaves `tests/`, `hurl/`, `tools/`,
+`docs/` and `src/SampleData/` out of `git archive` (`tests/Release/`), and the release zip is built from that archive
+(assumed). `plugins/buurtpreventie/` ships to members' AI clients. The browser frontend, a one-time installer behind a
+token, the external tick (`POST /api/v1/system/tick`) behind a secret key and the legacy import are planned and not in
+this repository; each gets a surface when it lands.
 
 ## Principals
 - P1 Anonymous client on the internet: anyone who reaches the host. Controls: every path, header and body sent to the
@@ -215,7 +216,7 @@ No report has been closed as not actionable; the entries below come from documen
 - sinks: the member's AI client
 
 ### S10 Dependencies and CI
-- paths: `composer.json`, `composer.lock`, `.github/**`, `.opengrep/**`, `tools/**`
+- paths: `composer.json`, `composer.lock`, `.gitattributes`, `.github/**`, `.opengrep/**`, `tools/**`
 - reached by: P10
 - input: package and action versions, workflow files
 - invariants:
