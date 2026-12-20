@@ -10,6 +10,9 @@ use Override;
 
 final class InMemorySettingRepository implements SettingRepository
 {
+    /** How often all() ran, for a test of how often the settings are read. */
+    public int $allReads = 0;
+
     /** @var array<string, Setting> */
     private array $settings = [];
 
@@ -22,6 +25,8 @@ final class InMemorySettingRepository implements SettingRepository
     #[Override]
     public function all(): array
     {
+        ++$this->allReads;
+
         return \array_values($this->settings);
     }
 

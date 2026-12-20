@@ -53,11 +53,8 @@ final readonly class CreateRoundHandler
 
     public function __invoke(CreateRound $input): CreateRoundOutput
     {
-        $actorId = $this->executionContext->actor()?->memberId;
+        $actorId = ($this->executionContext->actor() ?? throw AccessDenied::forAction('round.create'))->memberId;
         $firstWalker = null === $input->firstWalkerId ? $actorId : Uuid::fromString($input->firstWalkerId);
-        if (null === $firstWalker) {
-            throw AccessDenied::forAction('round.create');
-        }
 
         $this->authorization->denyUnlessGranted('round.create', $firstWalker);
 
@@ -67,7 +64,7 @@ final readonly class CreateRoundHandler
 
             $comment = \trim($input->comment ?? '');
             if ('' !== $comment) {
-                $this->comment($round, $actorId ?? $firstWalker, $comment, $now);
+                $this->comment($round, $actorId, $comment, $now);
             }
 
             $recipients = $this->buddyCaller->callIfDue($round, $now);
@@ -81,7 +78,7 @@ final readonly class CreateRoundHandler
         });
     }
 
-    private function plan(CreateRound $input, Uuid $firstWalker, ?Uuid $actorId, DateTimeImmutable $now): Round
+    private function plan(CreateRound $input, Uuid $firstWalker, Uuid $actorId, DateTimeImmutable $now): Round
     {
         if (!$this->members->isActive($firstWalker)) {
             throw MemberInactive::forMember($firstWalker);
@@ -93,7 +90,7 @@ final readonly class CreateRoundHandler
             $firstWalker,
             new StaffingRule($defaults->minimumWalkers, $defaults->maximumWalkers),
             $now,
-            null !== $actorId && !$actorId->equals($firstWalker) ? $actorId : null,
+            $actorId->equals($firstWalker) ? null : $actorId,
         );
         $this->rounds->add($round);
         $this->auditTrail->record(new AuditedAction('round.created', 'round', $round->id(), [

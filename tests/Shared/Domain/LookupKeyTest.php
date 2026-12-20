@@ -104,4 +104,25 @@ final class LookupKeyTest extends TestCase
 
         LookupKey::fromName($name);
     }
+
+    #[DataProvider('blankNames')]
+    #[Test]
+    public function it_searches_nothing_for_a_term_without_anything_to_key(string $term): void
+    {
+        $this->assertNull(LookupKey::forSearch($term));
+    }
+
+    #[Test]
+    public function it_searches_the_key_of_a_term(): void
+    {
+        $this->assertSame('jan h', LookupKey::forSearch(' Jan H. ')?->value);
+    }
+
+    #[Test]
+    public function it_refuses_a_search_in_invalid_utf8(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        LookupKey::forSearch("Jos\xC3\x28");
+    }
 }

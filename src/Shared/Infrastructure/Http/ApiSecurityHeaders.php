@@ -16,9 +16,6 @@ use Symfony\Component\HttpKernel\KernelEvents;
 #[AsEventListener(event: KernelEvents::RESPONSE)]
 final readonly class ApiSecurityHeaders
 {
-    private const string API_PREFIX = '/api/';
-    private const string MCP_PATH = '/mcp';
-
     /**
      * @param int $hstsMaxAge seconds a browser keeps to HTTPS for this host; 0 sends no HSTS. Opt-in per installation:
      *                        a browser that has it locks visitors out for that long if the certificate is lost. No
@@ -33,8 +30,7 @@ final readonly class ApiSecurityHeaders
     public function __invoke(ResponseEvent $event): void
     {
         $request = $event->getRequest();
-        $path = $request->getPathInfo();
-        if (!\str_starts_with($path, self::API_PREFIX) && self::MCP_PATH !== $path) {
+        if (!RequestPath::isApiOrMcp($request)) {
             return;
         }
 

@@ -37,7 +37,7 @@ final readonly class RoundCancelledMail implements MailComposer
     public function compose(Notification $notification, Branding $branding): ComposedMail
     {
         $locale = $branding->language();
-        $startsAt = new DateTimeImmutable((string) ($notification->parameters['startsAt'] ?? ''));
+        $startsAt = new DateTimeImmutable($notification->text('startsAt'));
         $date = LocalDateText::date($startsAt, $locale);
 
         return $this->renderer->render(

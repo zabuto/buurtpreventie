@@ -187,11 +187,14 @@ final class Round
     }
 
     /**
-     * @return list<Uuid>
+     * @return list<Uuid> earliest joined first
      */
     public function walkerIds(): array
     {
-        return \array_values($this->participations->map(static fn(Participation $participation): Uuid => $participation->memberId())->toArray());
+        $participations = $this->participations->toArray();
+        \usort($participations, Participation::byJoining(...));
+
+        return \array_map(static fn(Participation $participation): Uuid => $participation->memberId(), $participations);
     }
 
     public function isSignedUp(Uuid $memberId): bool

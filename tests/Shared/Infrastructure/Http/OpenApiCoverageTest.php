@@ -10,7 +10,9 @@ use App\Tests\Support\OpenApiSuccessAnswers;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\RouterInterface;
+use Symfony\Component\Security\Http\AccessMapInterface;
 
 /**
  * The description on /api/v1/docs.json keeps pace with the API: every route is in it with its method, nothing else
@@ -21,7 +23,6 @@ use Symfony\Component\Routing\RouterInterface;
 final class OpenApiCoverageTest extends WebTestCase
 {
     private const string HURL_FILES = __DIR__ . '/../../../../hurl';
-    private const string PUBLIC_PATH = '#^/api/v1/(health|config|manifest\.webmanifest|media/brand/|auth/)#';
 
     #[Test]
     public function it_describes_every_route_of_the_api_and_nothing_else(): void
@@ -36,7 +37,7 @@ final class OpenApiCoverageTest extends WebTestCase
     {
         $missing = [];
         foreach (self::operations()->operations as $operation => $described) {
-            $protected = 1 !== \preg_match(self::PUBLIC_PATH, $described['path']);
+            $protected = !self::isPublic($described['path']);
             $expected = \array_keys(\array_filter([
                 401 => $protected,
                 403 => $protected,
@@ -102,6 +103,19 @@ final class OpenApiCoverageTest extends WebTestCase
         self::assertResponseIsSuccessful();
 
         return OpenApiOperations::fromJson((string) $client->getResponse()->getContent());
+    }
+
+    /**
+     * Asks the access control of security.yaml, as the firewall does, with a value in place of every path parameter.
+     */
+    private static function isPublic(string $path): bool
+    {
+        $accessMap = self::getContainer()->get('security.access_map');
+        // @phpstan-ignore staticMethod.alreadyNarrowedType (PHPStan reads the type from the container, Mago does not)
+        self::assertInstanceOf(AccessMapInterface::class, $accessMap);
+        [$roles] = $accessMap->getPatterns(Request::create((string) \preg_replace('/\{[^}]+\}/', 'x', $path)));
+
+        return ['PUBLIC_ACCESS'] === $roles;
     }
 
     /**

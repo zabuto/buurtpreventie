@@ -13,7 +13,7 @@ final readonly class CreateApiToken
      * @param list<string> $scopes
      */
     public function __construct(
-        #[Assert\NotBlank]
+        #[Assert\NotBlank(normalizer: 'trim')]
         #[Assert\Length(max: 100)]
         public string $name,
         #[Assert\Count(min: 1)]

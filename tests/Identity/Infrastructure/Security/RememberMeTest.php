@@ -42,6 +42,31 @@ final class RememberMeTest extends PasswordLoginTestCase
         self::assertTrue($days > 89.9 && $days <= 90, \sprintf('The cookie lasts %.2f days', $days));
     }
 
+    /**
+     * Only a cookie the host itself set over HTTPS, with `Path=/` and without a domain, may carry the `__Host-` prefix:
+     * software on a sibling subdomain cannot plant its own remembered login for the member.
+     */
+    #[Test]
+    public function it_names_the_cookie_so_that_only_this_host_can_set_it(): void
+    {
+        $client = self::client(['HTTPS' => 'on']);
+        self::memberWithPassword();
+
+        self::logIn($client, 'jan@example.org', self::PASSWORD, rememberMe: true);
+
+        $set = \array_values(\array_filter(
+            $client->getResponse()->headers->all('set-cookie'),
+            static fn(?string $cookie): bool => \str_starts_with((string) $cookie, '__Host-buurtpreventie_remember='),
+        ));
+        self::assertCount(1, $set);
+        $set = (string) $set[0];
+        self::assertSame([true, true, false], [
+            \str_contains($set, '; path=/;'),
+            \str_contains($set, '; secure'),
+            \str_contains($set, '; domain='),
+        ]);
+    }
+
     #[Test]
     public function it_sets_no_cookie_without_the_wish(): void
     {
@@ -106,6 +131,6 @@ final class RememberMeTest extends PasswordLoginTestCase
 
     private static function rememberMeCookie(KernelBrowser $client): ?Cookie
     {
-        return $client->getCookieJar()->get('bp_remember', '/', 'localhost');
+        return $client->getCookieJar()->get('__Host-buurtpreventie_remember', '/', 'localhost');
     }
 }

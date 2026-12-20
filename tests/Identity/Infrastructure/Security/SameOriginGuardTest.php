@@ -86,12 +86,34 @@ final class SameOriginGuardTest extends ApiTestCase
     }
 
     #[Test]
-    public function it_refuses_a_login_from_another_site_before_checking_the_password(): void
+    public function it_refuses_a_change_from_elsewhere_by_an_encoded_path(): void
+    {
+        $client = self::createClient(server: ['HTTP_SEC_FETCH_SITE' => 'same-site']);
+        self::actingAs($client);
+
+        $client->jsonRequest('POST', '/%61pi/v1/_probe', ['name' => 'Sam']);
+
+        self::assertResponseStatusCodeSame(403);
+        self::assertSame('urn:buurtpreventie:problem:csrf_check_failed', self::json($client)['type'] ?? null);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function loginPaths(): iterable
+    {
+        yield 'plain' => ['/api/v1/auth/login'];
+        yield 'encoded' => ['/%61pi/v1/auth/login'];
+    }
+
+    #[DataProvider('loginPaths')]
+    #[Test]
+    public function it_refuses_a_login_from_another_site_before_checking_the_password(string $path): void
     {
         $client = self::createClient(server: ['HTTP_SEC_FETCH_SITE' => 'cross-site']);
 
         // @mago-expect lint:no-literal-password - a made-up password the login never checks
-        $client->jsonRequest('POST', '/api/v1/auth/login', ['email' => 'jan@example.org', 'password' => 'lantaarn-paal-42']);
+        $client->jsonRequest('POST', $path, ['email' => 'jan@example.org', 'password' => 'lantaarn-paal-42']);
 
         self::assertResponseStatusCodeSame(403);
         self::assertSame('urn:buurtpreventie:problem:csrf_check_failed', self::json($client)['type'] ?? null);
@@ -121,6 +143,26 @@ final class SameOriginGuardTest extends ApiTestCase
         ));
 
         $client->request('POST', '/api/v1/_probe-identity', server: ['HTTP_AUTHORIZATION' => 'Bearer ' . $secret]);
+
+        self::assertSame('api', self::json($client)['channel'] ?? null);
+    }
+
+    /**
+     * A browser session is open as well; the request goes to the token firewall and acts on the token.
+     */
+    #[Test]
+    public function it_leaves_a_request_with_an_api_token_by_an_encoded_path_to_the_token_firewall(): void
+    {
+        $client = self::createClient();
+        $secret = 'bpt_' . \str_repeat('a', 64);
+        self::service(InMemoryApiTokenRepository::class)->add(ApiToken::issue(
+            self::actingAs($client)->id(),
+            new TokenTerms('Script', [TokenScope::Read], new DateTimeImmutable('2027-11-01T00:00:00+00:00')),
+            $secret,
+            new DateTimeImmutable('2026-11-01T10:00:00+00:00'),
+        ));
+
+        $client->request('GET', '/%61pi/v1/_probe-identity', server: ['HTTP_AUTHORIZATION' => 'Bearer ' . $secret]);
 
         self::assertSame('api', self::json($client)['channel'] ?? null);
     }

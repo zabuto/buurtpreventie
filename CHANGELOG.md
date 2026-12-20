@@ -156,8 +156,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   functions and broken hashes, and byte-wise case changes.
 - ADR 0005 on the database approach; fixed limits in `docs/configuration.md`.
 - OpenAPI description of the API at `GET /api/v1/docs.json` (NelmioApiDocBundle), public, in JSON only and as OpenAPI 3.1.
-- API errors as `application/problem+json` with a title in Dutch or English (`Accept-Language`), field errors for
-  invalid input, and no internal detail.
+- API errors as `application/problem+json` with a title in Dutch or English (`Accept-Language`), also for an unknown
+  address or a wrong method, field errors for invalid input, and no internal detail.
 - Personal API tokens in `Authorization: Bearer`: looked up by hash on every request, refused at once when revoked,
   expired or when the member is deactivated or erased, held to their scopes (`read`, `write`, `admin`), and the
   last use recorded at most once a minute.
@@ -263,9 +263,53 @@ versions follow [Semantic Versioning](https://semver.org/).
   answer, empty or not, and on a note or comment with text.
 - `docs/writing.md`: texts for end users name no setting or endpoint the reader cannot reach, mails never look like
   phishing, and people are written about without gender.
+- `docs/configuration.md` describes `SYMFONY_TRUSTED_PROXIES` for an installation behind a proxy or CDN, and why a
+  broader value lets anyone pick their own IP address.
+- `RequestPath`: every listener reads the request path through it, and the Opengrep rule `request-path-outside-helper`
+  enforces that.
+- `docs/threat-model.md`: a threat model with the principals, assets, entry points and invariants of the app,
+  for reviewers; `SECURITY.md` points reporters to it for what counts as a vulnerability.
+- The session and stay-logged-in cookies are `__Host-buurtpreventie_session` and `__Host-buurtpreventie_remember`: the
+  browser accepts them only from the host of the app itself, and logout clears the session cookie with `Secure`.
+- A `.htaccess` in the project root maps every request into `public/` on Apache and LiteSpeed, so only `public/` is
+  served and an installation in a path answers without `/public` in its address; `public/.htaccess` sends what is no
+  file to the front controller and hands the `Authorization` header to PHP over FastCGI, so API tokens and MCP work
+  there. `docs/admin-guide/installation.md` explains how to choose the document root, what
+  a path next to other software shares with it, and how to keep other software in the same hosting account away from
+  the app's files.
+- `.gitattributes` leaves tests, tools, documentation, sample data and development configuration out of `git archive`,
+  the base of the release zip.
+
+### Fixed
+
+- An empty `member`, `action`, `from` or `to` filter of `GET /api/v1/admin/audit` filters nothing, as a form sends a
+  field it leaves empty.
+- `GET /api/v1/media/brand/{file}` answers an error for a stored image it cannot read, not an empty image that
+  browsers keep for a year.
+- Replacing or removing the logo or icon succeeds when an old version cannot be removed: its files stay and the
+  failure is logged.
+- An API token name that is blank once trimmed is refused.
+- The CSV file of the audit log keeps at most one batch of 500 entries in memory, and an output it cannot open is
+  logged as an error instead of passing unnoticed.
+- Cancelling a round and reporting its result lock the round, so the two at once leave it either cancelled or
+  reported, never both.
+- A mail whose message lacks a parameter it needs is not sent but logged, instead of going out with an empty value:
+  an invitation link without its secret, a login code valid for 0 minutes, a reminder without rounds.
+- A member search without a letter or digit, such as `-` while a double name is typed, lists every member instead of
+  the 422 problem `invalid_name`.
+- The MCP tool `withdraw_from_round` says that every walker who stays gets an e-mail when the round drops below its
+  minimum, as the app sends it.
+- A `DEFAULT_URI` with a user name or password is an error, as the configuration describes, instead of a part of every
+  link the app sends.
+- The last walker of a round with comments can withdraw over MCP, through `symfony console mcp:server` or in a batch,
+  instead of getting `internal_error`.
 
 ### Security
 
+- In `prod` the app refuses every request over plain HTTP with the 403 problem `https_required`, an unknown address or
+  a wrong method included, and on Apache and LiteSpeed `public/.htaccess` redirects `GET` and `HEAD` to HTTPS, unless a
+  proxy in front reports HTTPS in `X-Forwarded-Proto`. The refusal tells the client to replace a password or token it
+  sent, as that crossed the network unencrypted.
 - Symfony components on 7.4.27, which fixes the advisories of December 2026, among them a critical UriSigner bypass in
   `symfony/psr-http-message-bridge`.
 - No version that `composer.json` allows carries a known critical vulnerability: PHP 8.4.29 or later, and a floor in

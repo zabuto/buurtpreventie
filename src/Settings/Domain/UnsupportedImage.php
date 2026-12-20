@@ -24,7 +24,7 @@ final class UnsupportedImage extends InvalidArgumentException implements Invalid
 
     public static function fileSize(): self
     {
-        return new self('file_size', 'An image takes at most 2 MB.');
+        return new self('file_size', \sprintf('An image takes at most %d MB.', \intdiv(BrandImageKind::MOST_BYTES, 1024 * 1024)));
     }
 
     public static function format(): self

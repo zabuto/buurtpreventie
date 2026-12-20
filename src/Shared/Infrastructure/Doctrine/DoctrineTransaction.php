@@ -12,15 +12,13 @@ use Override;
 use Throwable;
 
 /**
- * Runs the operation in a database transaction and flushes the entity manager before the commit, so repositories
- * only persist and the transaction decides when it is written.
+ * Runs the operation in a database transaction and flushes before the commit, so repositories only persist and the
+ * transaction decides when it is written. Callbacks before the commit run before that flush, so what they persist is
+ * written with the rest.
  *
- * When the operation throws, Doctrine rolls back and closes the entity manager, as its unit of work differs from the
- * database. The outermost run resets it, so the next use case in the same process (the next fixture or scheduled
- * job) gets a working one; a nested run leaves the reset to the outermost run, which must roll back its own part.
- * A failed nested run therefore always fails the outermost run too, so callbacks wait for the outermost run only.
- * Callbacks before the commit run inside the transaction, before Doctrine flushes, so what they persist is written
- * with the rest.
+ * A throwing operation makes Doctrine roll back and close the entity manager. The outermost run resets it for the next
+ * use case in the same process (a fixture or scheduled job), and a failed nested run always fails the outermost one,
+ * so after-commit callbacks wait for the outermost run only.
  */
 final class DoctrineTransaction implements Transaction
 {

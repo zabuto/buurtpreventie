@@ -91,7 +91,7 @@ final class SetPasswordControllerTest extends PasswordLoginTestCase
         $client = self::client(['HTTPS' => 'on']);
         $jan = self::memberWithPassword();
         self::logIn($client, 'jan@example.org', self::PASSWORD, rememberMe: true);
-        $otherDevice = self::cookie($client, 'bp_remember');
+        $otherDevice = self::cookie($client, '__Host-buurtpreventie_remember');
         $client->getCookieJar()->clear();
         self::logInWithCode($client, $jan);
 

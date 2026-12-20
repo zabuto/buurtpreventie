@@ -83,6 +83,18 @@ final class RoundTest extends TestCase
         $this->assertEquals($next, $round->ownerId());
     }
 
+    #[Test]
+    public function it_lists_its_walkers_earliest_joined_first(): void
+    {
+        $round = RoundFixture::withWalkers($this->firstWalker, 1);
+        $later = Uuid::v7();
+        $earlier = Uuid::v7();
+        $round->signUp($later, new DateTimeImmutable('2026-11-13T09:00:00+00:00'));
+        $round->signUp($earlier, new DateTimeImmutable('2026-11-12T09:00:00+00:00'));
+
+        $this->assertEquals([$this->firstWalker, $earlier, $later], $round->walkerIds());
+    }
+
     /**
      * @return iterable<string, array{int, RoundStatus}>
      */

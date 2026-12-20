@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Identity\Infrastructure\Security;
 
+use App\Shared\Infrastructure\Http\RequestPath;
 use Override;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestMatcherInterface;
@@ -17,6 +18,6 @@ final readonly class BearerRequestMatcher implements RequestMatcherInterface
     #[Override]
     public function matches(Request $request): bool
     {
-        return \str_starts_with($request->getPathInfo(), '/api/') && $request->headers->has('Authorization');
+        return RequestPath::isUnder($request, RequestPath::API) && $request->headers->has('Authorization');
     }
 }

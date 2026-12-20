@@ -37,7 +37,7 @@ final readonly class WalkerWithdrawnMail implements MailComposer
     {
         $locale = $branding->language();
         $round = $this->facts->of(
-            $this->rounds->get(Uuid::fromString((string) ($notification->parameters['roundId'] ?? ''))),
+            $this->rounds->get(Uuid::fromString($notification->text('roundId'))),
             $notification->recipientId,
             $locale,
         );

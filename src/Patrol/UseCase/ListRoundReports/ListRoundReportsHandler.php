@@ -79,7 +79,7 @@ final readonly class ListRoundReportsHandler
         return [
             'id' => $report->id()->toRfc4122(),
             'roundId' => $round->id()->toRfc4122(),
-            'roundStartsAt' => LocalTime::of($round->startsAt())->format(\DATE_ATOM),
+            'roundStartsAt' => LocalTime::iso($round->startsAt()),
             'daypart' => $round->daypart()->value,
             'meetingPoint' => $round->meetingPoint()?->name(),
             'walkerCount' => $round->walkerCount(),
@@ -88,7 +88,7 @@ final readonly class ListRoundReportsHandler
             'outcomeKind' => $report->outcome()->kind()->value,
             'note' => $report->note(),
             'authorDisplayName' => $authors[$report->authorId()->toRfc4122()]->displayName ?? null,
-            'reportedAt' => LocalTime::of($report->reportedAt())->format(\DATE_ATOM),
+            'reportedAt' => LocalTime::iso($report->reportedAt()),
         ];
     }
 }

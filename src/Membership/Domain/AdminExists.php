@@ -8,7 +8,7 @@ use App\Shared\Domain\StateConflict;
 use DomainException;
 
 /**
- * Once an active admin exists, admins appoint each other; the system no longer adds one.
+ * Once an active admin exists, admins appoint each other and the system adds none.
  */
 final class AdminExists extends DomainException implements StateConflict
 {

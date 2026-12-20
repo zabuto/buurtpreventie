@@ -207,6 +207,22 @@ final class SettingsTest extends TestCase
     }
 
     #[Test]
+    public function it_reads_a_stored_toggle_as_on_or_off(): void
+    {
+        $settings = Settings::fromStored(['integrations.api_access' => '0', 'integrations.mcp' => '1']);
+
+        $this->assertSame([false, true], [$settings->isOn(SettingName::ApiAccess), $settings->isOn(SettingName::McpAccess)]);
+    }
+
+    #[Test]
+    public function it_reads_a_stored_number_and_a_default_one_as_numbers(): void
+    {
+        $settings = Settings::fromStored(['patrol.reminder_days_ahead' => '3']);
+
+        $this->assertSame([3, 7], [$settings->number(SettingName::ReminderDaysAhead), $settings->number(SettingName::MaximumWalkers)]);
+    }
+
+    #[Test]
     public function it_names_the_settings_whose_value_differs_from_another_set(): void
     {
         $before = Settings::fromStored(['association.name' => 'Buurtpreventie Oost', 'patrol.minimum_walkers' => '3']);

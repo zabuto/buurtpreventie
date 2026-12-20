@@ -15,6 +15,8 @@
 | `tests/Database/` | The PHPUnit extension that builds the test database before the database tests |
 | `tests/Dependencies/` | Every Symfony component in `composer.json` and `composer.lock` is on the release line in `extra.symfony.require` (7.4 LTS); the Dependabot and Composer cooldowns stay at their minimums without exemptions |
 | `tests/Tools/` | The development tools in `tools/`, such as the Opengrep version choice |
+| `tests/Hosting/` | The front controller in the project root, which `.htaccess` uses where the project sits in the web root |
+| `tests/Release/` | What `git archive` puts in the release: only the files the app runs on, without tests, tools or sample data |
 
 ## Kinds of tests
 
@@ -113,18 +115,20 @@ database tests with `symfony php vendor/bin/phpunit --group database`.
 
 ### Concurrency
 
-`ConcurrentParticipationTest` covers two sign-ups for the last spot, the same member signing up
-twice at once, and a sign-up while the last walker leaves. It switches the test bundle off for itself
+`ConcurrentRoundTest` covers two sign-ups for the last spot, the same member signing up twice at
+once, a sign-up while the last walker leaves, and a cancellation and a report of one round at once,
+in both orders. It switches the test bundle off for itself
 (`#[SkipDatabaseRollback]`), commits for real and removes its rows in `tearDown()`.
 
 One PHP process cannot wait on two connections. The test therefore runs the first action through the
 real handler in a transaction it keeps open, starts the second with `proc_open()` in a process of its
-own (`sign-up.php`), waits until that process waits for the lock on the round, commits, and reads the
+own (`round-action.php`), waits until that process waits for the lock on the round, commits, and reads the
 outcome the process prints. It sees the wait in `information_schema.PROCESSLIST`: a `FOR UPDATE`
 query of another session that stays there waits for a lock. The process list needs no `PROCESS`
 privilege for the sessions of the own user, unlike the InnoDB lock tables. When the second process
-never waits within ten seconds, the test fails: without the lock on the round, or with a count that
-does not lock, the second sign-up joins next to the first.
+never waits within ten seconds, or succeeds next to the first action, the test fails: without the
+lock on the round, or with a count that does not lock, a second sign-up joins next to the first and a
+round ends both cancelled and reported.
 
 `ConcurrentAuditChainTest` uses the same order for the audit chain: two sign-ups for different rounds take
 consecutive positions in an intact chain, as the second waits for the lock on the head; and a sign-up that waits for
@@ -361,6 +365,7 @@ matches from the start of the text, so a pattern that may match further on start
 | `client-file-metadata` | `getClientOriginalName()`, `getClientOriginalExtension()`, `getClientMimeType()` and `guessClientExtension()`: the client picks name and type of an upload, so the format comes from the content |
 | `twig-autoescape-disabled` | `{% autoescape false %}` in a template and `autoescape: false` in the configuration; its tests are a `.twig` and a `.test.yaml` file |
 | `mailer-outside-notifier` | `send()` on a property or variable whose name holds `mailer`, outside `src/Shared/Infrastructure/Notification/`, so no mail goes around the queue that waits for the commit |
+| `request-path-outside-helper` | `getPathInfo()` and `getRequestUri()` outside `RequestPath`, so every check reads the path the router and the firewall match |
 
 ## No deprecations
 

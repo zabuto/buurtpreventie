@@ -63,7 +63,8 @@ the token storage, with the member and the channel.
 - **CSRF with `SameOriginCsrfTokenManager`** on every changing request of the browser firewall, the login included:
   `Sec-Fetch-Site` and `Origin`, and for a browser that sends neither (Safari on iOS 15) a cookie and a header the
   frontend sets. A check on `Origin` alone would either lock those devices out or leave them unprotected.
-- **Session cookie `bp_session`**: `Secure`, `HttpOnly`, `SameSite=Lax`, a new id at login.
+- **Session cookie `__Host-buurtpreventie_session`**: `Secure`, `HttpOnly`, `SameSite=Lax`, a new id at login. The
+  `__Host-` prefix makes the browser refuse the cookie from any other host, a sibling subdomain included.
 - **Stay logged in for 90 days** with Symfony's `remember_me`, signed over the member and the moment the password
   last changed: a new password ends every remembered device and every other session.
 - **Rate limits** with `symfony/rate-limiter`: 5 failed logins per address and IP address in 15 minutes, 30 per IP

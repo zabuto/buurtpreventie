@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace App\SampleData\Infrastructure\Console;
 
-use App\SampleData\Infrastructure\Fixtures\DemoSet;
-use App\SampleData\Infrastructure\Fixtures\EdgeSet;
 use App\SampleData\Infrastructure\Fixtures\FixtureSet;
 use App\SampleData\Infrastructure\Fixtures\SamplePassword;
-use App\SampleData\Infrastructure\Fixtures\TestSet;
+use App\SampleData\Infrastructure\Fixtures\SampleProfile;
 use App\SampleData\Infrastructure\Fixtures\Timeline;
 use Doctrine\Common\DataFixtures\Purger\ORMPurger;
 use Doctrine\ORM\EntityManagerInterface;
@@ -20,6 +18,7 @@ use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
+use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\DependencyInjection\Attribute\When;
 
 /**
@@ -33,16 +32,22 @@ final class LoadFixturesCommand extends Command
     /** @var array<string, FixtureSet> */
     private readonly array $sets;
 
+    /**
+     * @param iterable<FixtureSet> $sets
+     */
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly Timeline $timeline,
         private readonly ClockInterface $clock,
-        DemoSet $demo,
-        TestSet $test,
-        EdgeSet $edge,
+        #[AutowireIterator(FixtureSet::class)]
+        iterable $sets,
     ) {
+        $byName = [];
+        foreach ($sets as $set) {
+            $byName[$set->name()] = $set;
+        }
         // Before the parent constructor, which calls configure() and lists the sets.
-        $this->sets = ['demo' => $demo, 'test' => $test, 'edge' => $edge];
+        $this->sets = $byName;
         parent::__construct();
     }
 
@@ -75,7 +80,7 @@ final class LoadFixturesCommand extends Command
         $notes = $this->sets[$name]->load($now);
 
         $io->success([
-            \sprintf('Loaded the %s set. The admin beheer@example.org logs in with the password %s.', $name, SamplePassword::VALUE),
+            \sprintf('Loaded the %s set. The admin %s logs in with the password %s.', $name, SampleProfile::FIRST_ADMIN_EMAIL, SamplePassword::VALUE),
             ...$notes,
         ]);
 
