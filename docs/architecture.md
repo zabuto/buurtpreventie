@@ -512,7 +512,7 @@ Gemini, reject.
 
 A tool acts only for the member of the token: none takes a member id, so acting on behalf of someone stays in the
 app. `get_round` gives each walker its id and display name only, never the full name or phone number, whatever the
-consent. It gives the outcome of the report with the note `null` and no comments: members type those freely, often
+consent. It gives the outcome of the report with the note `null` and no comments: members type those freely, maybe
 indirectly about a person, and over MCP that text would leave the association for the provider of the AI client; they
 are read in the app. `startNote` and `cancelReason` stay, short practical text a client needs to plan, in their own
 field. The instructions of the server (`config/packages/mcp.yaml`) name every field with text typed by members (display
