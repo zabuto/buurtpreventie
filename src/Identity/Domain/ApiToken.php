@@ -119,6 +119,14 @@ final class ApiToken
         return \array_map(TokenScope::from(...), $this->scopes);
     }
 
+    /**
+     * @return list<string> the values of the scopes, as the API and MCP give them
+     */
+    public function scopeValues(): array
+    {
+        return $this->scopes;
+    }
+
     public function expiresAt(): DateTimeImmutable
     {
         return $this->expiresAt;

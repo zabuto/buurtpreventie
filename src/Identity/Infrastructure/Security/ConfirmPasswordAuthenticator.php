@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Identity\Infrastructure\Security;
 
+use App\Identity\Domain\PasswordHasher;
 use App\Shared\Infrastructure\Security\MemberUser;
 use Override;
 use SensitiveParameter;
@@ -27,9 +28,6 @@ use Symfony\Component\Security\Http\Authenticator\Passport\Passport;
 final class ConfirmPasswordAuthenticator extends AbstractAuthenticator
 {
     public const string ROUTE = 'auth_confirm';
-
-    /** Symfony's hashers refuse longer passwords. */
-    private const int MAX_PASSWORD_LENGTH = 4096;
 
     public function __construct(
         private readonly PasswordCheck $check,
@@ -57,7 +55,7 @@ final class ConfirmPasswordAuthenticator extends AbstractAuthenticator
         }
 
         $password = LoginPayload::of($request)->text('password');
-        if (\strlen($password) > self::MAX_PASSWORD_LENGTH) {
+        if (\strlen($password) > PasswordHasher::MAX_PASSWORD_BYTES) {
             throw new LoginRefused('password_too_long', $member->memberId);
         }
 
