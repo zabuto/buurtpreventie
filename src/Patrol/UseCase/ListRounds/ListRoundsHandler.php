@@ -74,7 +74,7 @@ final readonly class ListRoundsHandler
     {
         return [
             'id' => $round->id()->toRfc4122(),
-            'startsAt' => LocalTime::of($round->startsAt())->format(\DATE_ATOM),
+            'startsAt' => LocalTime::iso($round->startsAt()),
             'daypart' => $round->daypart()->value,
             'status' => $round->status($now)->value,
             'walkerCount' => $round->walkerCount(),

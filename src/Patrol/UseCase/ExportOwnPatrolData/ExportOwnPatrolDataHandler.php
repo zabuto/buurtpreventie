@@ -47,12 +47,8 @@ final readonly class ExportOwnPatrolDataHandler
         $rounds = $this->rounds->withWalker($memberId);
         $buddyIds = [];
         foreach ($rounds as $round) {
-            foreach ($round->walkerIds() as $walkerId) {
-                if ($walkerId->equals($memberId)) {
-                    continue;
-                }
-
-                $buddyIds[$walkerId->toRfc4122()] = $walkerId;
+            foreach (self::buddiesOf($round, $memberId) as $buddyId) {
+                $buddyIds[$buddyId->toRfc4122()] = $buddyId;
             }
         }
         $profiles = $this->memberDirectory->profilesOf(\array_values($buddyIds));
@@ -73,23 +69,19 @@ final readonly class ExportOwnPatrolDataHandler
     private static function round(Round $round, Uuid $memberId, array $profiles, DateTimeImmutable $now): array
     {
         $participation = $round->participationOf($memberId);
-        $buddies = [];
-        foreach ($round->walkerIds() as $walkerId) {
-            if ($walkerId->equals($memberId)) {
-                continue;
-            }
-
-            $buddies[] = $profiles[$walkerId->toRfc4122()]->displayName ?? null;
-        }
+        $buddies = \array_map(
+            static fn(Uuid $buddyId): ?string => $profiles[$buddyId->toRfc4122()]->displayName ?? null,
+            self::buddiesOf($round, $memberId),
+        );
 
         return [
             'roundId' => $round->id()->toRfc4122(),
-            'startsAt' => self::local($round->startsAt()),
+            'startsAt' => LocalTime::iso($round->startsAt()),
             'daypart' => $round->daypart()->value,
             'status' => $round->status($now)->value,
             'meetingPoint' => $round->meetingPoint()?->name(),
             'startNote' => $round->startNote(),
-            'joinedAt' => null === $participation ? null : self::local($participation->joinedAt()),
+            'joinedAt' => LocalTime::iso($participation?->joinedAt()),
             'signedUpByCoordinator' => null !== $participation?->onBehalfOf(),
             'buddies' => $buddies,
         ];
@@ -102,10 +94,10 @@ final readonly class ExportOwnPatrolDataHandler
     {
         return [
             'roundId' => $report->round()->id()->toRfc4122(),
-            'roundStartsAt' => self::local($report->round()->startsAt()),
+            'roundStartsAt' => LocalTime::iso($report->round()->startsAt()),
             'outcome' => $report->outcome()->name(),
             'note' => $report->note(),
-            'reportedAt' => self::local($report->reportedAt()),
+            'reportedAt' => LocalTime::iso($report->reportedAt()),
         ];
     }
 
@@ -117,12 +109,15 @@ final readonly class ExportOwnPatrolDataHandler
         return [
             'roundId' => $comment->round()->id()->toRfc4122(),
             'text' => $comment->text(),
-            'postedAt' => self::local($comment->postedAt()),
+            'postedAt' => LocalTime::iso($comment->postedAt()),
         ];
     }
 
-    private static function local(DateTimeImmutable $instant): string
+    /**
+     * @return list<Uuid> every walker of the round but the member
+     */
+    private static function buddiesOf(Round $round, Uuid $memberId): array
     {
-        return LocalTime::of($instant)->format(\DATE_ATOM);
+        return \array_values(\array_filter($round->walkerIds(), static fn(Uuid $walkerId): bool => !$walkerId->equals($memberId)));
     }
 }
