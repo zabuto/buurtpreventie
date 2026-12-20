@@ -109,6 +109,22 @@ final class DoctrineAuditEntryMatchingTest extends KernelTestCase
         $this->assertSame(self::ids($middle), self::ids(...$found));
     }
 
+    /**
+     * The CSV file reads up to 10,000 entries in batches of this query: an entry the entity manager keeps stays in
+     * memory until the request ends.
+     */
+    #[Test]
+    public function it_leaves_the_entries_it_finds_out_of_the_entity_manager(): void
+    {
+        $this->stored('round', Uuid::v7(), Uuid::v7(), '2026-11-14T12:00:00+00:00');
+        $this->stored('round', Uuid::v7(), Uuid::v7(), '2026-11-13T12:00:00+00:00');
+        $this->flushAndForget();
+
+        $found = $this->repository->matching(new AuditFilter(action: $this->action), 0, 10);
+
+        $this->assertSame([false, false], \array_map($this->entityManager->contains(...), $found));
+    }
+
     private function stored(string $subjectType, Uuid $subjectId, Uuid $actorId, string $at): AuditEntry
     {
         $entry = AuditEntry::of(new AuditedAction($this->action, $subjectType, $subjectId), $actorId, 'Jan B.', Channel::Web, new DateTimeImmutable($at));

@@ -6,6 +6,7 @@ namespace App\Audit\UseCase\ListAuditEntries;
 
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\AcceptHeader;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -74,7 +75,7 @@ final readonly class ListAuditEntriesController
             static function () use ($output): void {
                 $file = \fopen('php://output', 'w');
                 if (false === $file) {
-                    return;
+                    throw new RuntimeException('The audit file has no output to write to.');
                 }
 
                 $output->writeCsv($file);
