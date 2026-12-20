@@ -57,8 +57,8 @@ final readonly class SummariseRoundReportsHandler
         \usort($outcomes, static fn(array $a, array $b): int => [$b['count'], $a['outcome']] <=> [$a['count'], $b['outcome']]);
 
         return new SummariseRoundReportsOutput(
-            from: LocalTime::of($period->from)->format(\DATE_ATOM),
-            to: LocalTime::of($period->to)->format(\DATE_ATOM),
+            from: LocalTime::iso($period->from),
+            to: LocalTime::iso($period->to),
             reports: \count($reports),
             incidents: \array_sum($incidents),
             outcomes: $outcomes,

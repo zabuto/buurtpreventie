@@ -12,4 +12,8 @@ use InvalidArgumentException;
  */
 final class InvalidCoordinates extends InvalidArgumentException implements InvalidValue
 {
+    public static function halfAPosition(): self
+    {
+        return new self('A meeting point takes both a latitude and a longitude, or neither.');
+    }
 }

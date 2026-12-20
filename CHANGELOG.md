@@ -297,6 +297,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   an invitation link without its secret, a login code valid for 0 minutes, a reminder without rounds.
 - A member search without a letter or digit, such as `-` while a double name is typed, lists every member instead of
   the 422 problem `invalid_name`.
+- The MCP tool `withdraw_from_round` says that every walker who stays gets an e-mail when the round drops below its
+  minimum, as the app sends it.
 
 ### Security
 

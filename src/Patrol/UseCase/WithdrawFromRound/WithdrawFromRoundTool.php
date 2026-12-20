@@ -10,7 +10,7 @@ use Mcp\Schema\ToolAnnotations;
 
 #[McpTool(
     name: 'withdraw_from_round',
-    description: 'Withdraws the member who owns the token from a round that has not started. When the last walker withdraws, the round lapses and is gone. When the round drops below its minimum, the walker who stays gets an e-mail. Withdrawing again changes nothing.',
+    description: 'Withdraws the member who owns the token from a round that has not started. When the last walker withdraws, the round lapses and is gone. When the round drops below its minimum, every walker who stays gets an e-mail. Withdrawing again changes nothing.',
     annotations: new ToolAnnotations(
         title: 'Withdraw from a round',
         readOnlyHint: false,
