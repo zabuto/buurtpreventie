@@ -2,6 +2,12 @@
 # A file in this folder is served as it is; any other request goes to a front controller.
 RewriteEngine On
 
+# Apache hands the Authorization header to PHP over FastCGI only when told to, and without it API tokens and MCP fail.
+# CGIPassAuth would do the same, but a host that does not allow AuthConfig overrides answers 500 to it. Through the
+# project root, PHP receives it as REDIRECT_HTTP_AUTHORIZATION, which Symfony reads as well.
+RewriteCond %{HTTP:Authorization} .+
+RewriteRule ^ - [E=HTTP_AUTHORIZATION:%0]
+
 # Only GET and HEAD move to HTTPS: any other request has sent its content by the time a redirect arrives, so the app
 # refuses it instead. The path comes from the request line, as through the project root REQUEST_URI holds the
 # rewritten path with public/ in it; the query string stays out of it, because Apache 2.4.60 and later refuse a "?"

@@ -273,7 +273,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   browser accepts them only from the host of the app itself, and logout clears the session cookie with `Secure`.
 - A `.htaccess` in the project root maps every request into `public/` on Apache and LiteSpeed, so only `public/` is
   served and an installation in a path answers without `/public` in its address; `public/.htaccess` sends what is no
-  file to the front controller. `docs/admin-guide/installation.md` explains how to choose the document root, what
+  file to the front controller and hands the `Authorization` header to PHP over FastCGI, so API tokens and MCP work
+  there. `docs/admin-guide/installation.md` explains how to choose the document root, what
   a path next to other software shares with it, and how to keep other software in the same hosting account away from
   the app's files.
 - `.gitattributes` leaves tests, tools, documentation, sample data and development configuration out of `git archive`,
