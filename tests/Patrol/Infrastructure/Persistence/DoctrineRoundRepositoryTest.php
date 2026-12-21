@@ -335,7 +335,7 @@ final class DoctrineRoundRepositoryTest extends KernelTestCase
 
     /**
      * Every round has its own meeting point and outcome, so any relation that loads only when read adds a query per
-     * round; the statistics of a year would then take hundreds of queries.
+     * round.
      *
      * @param list<array{int, string, string}> $expected walker count, outcome and meeting point per round
      */

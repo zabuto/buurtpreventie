@@ -24,8 +24,8 @@ use Symfony\Component\Uid\Uuid;
 final readonly class DoctrineRoundRepository implements RoundRepository
 {
     /**
-     * A list of rounds reads their walkers, report and meeting point, so one query fetches them all; loaded only
-     * when read, they cost a query per round. A round has one report at most, so the join adds no rows.
+     * The callers of a list read each round's walkers, report and meeting point; loaded only when read, the walkers
+     * and the report cost two queries per round. A round has one report at most, so the join adds no rows.
      */
     private const string WITH_WHAT_A_LIST_READS = 'SELECT r, p, m, rr, o FROM %s r LEFT JOIN r.participations p LEFT JOIN r.meetingPoint m LEFT JOIN r.reports rr LEFT JOIN rr.outcome o';
 
