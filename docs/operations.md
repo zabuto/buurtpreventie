@@ -109,6 +109,28 @@ not hold with the reason, and exits with 1 then, so a cron job can mail a failur
   does not have the leaked key; replacing it needs a key id per entry or a new anchor.
 - Loading sample data empties the log and starts the chain afresh; that happens only in `dev` and `test`.
 
+## Mail
+
+Every mail leaves one line in the error log of PHP, with the type of the mail and the id of the member, never the
+address or the text:
+
+| Line | Level | Meaning |
+| --- | --- | --- |
+| `Mail … accepted by the mail server` | notice | The server of `MAILER_DSN` took the mail |
+| `Notification … not delivered` | error | The server refused the mail or did not answer, or the mail could not be written; the exception is on the same line |
+| `No address for notification …` | notice | The member is deactivated or erased, so nothing was sent |
+
+What this does not tell, by design:
+
+- **Accepted is not delivered.** The mail server can bounce, delay or filter a mail after it took it. The app reads no
+  bounces; they go to the mailbox of `MAILER_FROM`, so that has to be one someone reads.
+- **A mail that fails is not sent a second time.** There is no queue, as a worker for Symfony Messenger does not run on
+  every shared host. A member asks for a new login code, and an admin or coordinator sends a new invitation.
+- **No line means the mail never left**, such as when the host stopped the PHP process after the response. The audit
+  log shows that a reminder, a call for a buddy, an invitation or a login code was due.
+- `null://null`, the default of `MAILER_DSN`, accepts every mail and sends none.
+- The lines live as long as the host keeps the error log; the app shows them nowhere.
+
 ## PHP version
 
 The minimum PHP version is the oldest release without a known critical vulnerability, as set in
