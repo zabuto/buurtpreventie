@@ -11,7 +11,7 @@ en AVG, Domeinmodel en API-ontwerp, Fase 5, Risico's en review-focus), de Open p
 `../buurtpreventie-legacy`, de code op `develop` (`d3f4b8c`), het ontwerp-canvas "Buurtpreventie v4 — schermen"
 (versie `1795010071-b82c`), de npm-registry en de repository `lit/dist` op 18 november 2026. Gecontroleerd tegen
 `develop` (`778f15a`) en de npm-registry op 19 december 2026. Bijgewerkt met de beslissingen en de code van `develop`
-(`2258031`) op 25 december 2026, en die dag vergeleken met het canvas (versie `1798219453-2d21`): vastgesteld 20 tot
+(`2258031`) op 25 december 2026, en die dag vergeleken met het canvas (versie `1798219929-f0cb`): vastgesteld 20 tot
 en met 29 en de beslissingen 51 tot en met 65.
 
 ## Doel en klaar-criterium
@@ -987,8 +987,8 @@ A. Welke schermen er zijn. Verwacht, op bestandsnaam:
    round-past, plan-round, form-error, round-buddy-needed, round-open-spots, round-just-full, round-with-others,
    round-in-progress, round-alone, change-round, round-full, add-comment, confirm-withdrawal, confirm-withdrawal-last,
    report-result, round-not-walked, my-rounds, my-rounds-empty.
-   Mijn account: more, my-details, download-data, confirm-identity, my-activity, integrations, new-integration,
-   integration-created, notifications.
+   Mijn account: more, my-details, download-data, confirm-identity, my-activity, notifications.
+   Koppelingen: integrations, new-integration, integration-created.
    Algemeen: no-connection, update-available, error, error-offline, page-not-found, not-found, no-access,
    under-construction, help. Met "· later" in de titel: privacy, handbook; die controleer
    je alleen op hun titel. flow heeft geen status. Elk ander scherm heeft "· concept", tenzij ik het na deze controle

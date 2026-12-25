@@ -85,10 +85,15 @@ without the status after the "·".
 | `download-data.png` | Mijn gegevens downloaden | draft | |
 | `confirm-identity.png` | Bevestig dat jij het bent | draft | |
 | `my-activity.png` | Mijn activiteit | draft | |
+| `notifications.png` | Meldingen | draft | |
+
+### Integrations
+
+| Image | Canvas title | Status | Height (CSS px) |
+| --- | --- | --- | --- |
 | `integrations.png` | Koppelingen | draft | |
 | `new-integration.png` | Nieuwe koppeling | draft | |
 | `integration-created.png` | Koppeling gemaakt | draft | |
-| `notifications.png` | Meldingen | draft | |
 
 ### General
 
