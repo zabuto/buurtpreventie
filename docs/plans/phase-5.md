@@ -1084,8 +1084,9 @@ B. Navigatie
       bovenaan. Onderaan de hoofdknop; alleen change-round (Ronde verwijderen), report-result (De ronde ging niet door)
       en de twee schermen confirm-identity (Stuur een nieuwe code) hebben daaronder een tweede actie.
       De kop van confirm-identity is "Wachtwoord instellen", gelijk aan de knop op my-details, met de velden Code uit de
-      e-mail en Nieuw wachtwoord en de knop "Wachtwoord opslaan". Die van confirm-identity-integration is "Nieuwe
-      koppeling", met alleen de code en de knop "Bevestigen". Geen van beide vraagt het huidige wachtwoord.
+      e-mail en Nieuw wachtwoord en de knop "Wachtwoord opslaan". Die van confirm-identity-integration en
+      new-integration is "Nieuwe koppeling maken", gelijk aan de knop op integrations; de eerste heeft alleen de code en
+      de knop "Bevestigen". Geen van de drie vraagt het huidige wachtwoord.
    5. "Hulp en spoed" staat in de bovenbalk alleen op een ronde van de loper zelf, van 15 minuten vóór de start tot 4 uur
       erna.
    6. De knoppen van een ronde staan in een vaste balk direct boven de tabbalk.

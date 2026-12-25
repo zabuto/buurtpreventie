@@ -607,13 +607,13 @@ Elke wijziging door een lid wordt vastgelegd als regel in een alleen-toevoegen-l
 
 **Bewaren en privacy (AVG).**
 
-- Bewaartermijn instelbaar: standaard 24 maanden voor acties, 90 dagen voor inlogregels; de scheduler ruimt ouder op.
+- Vaste bewaartermijn, geen instelling: 24 maanden voor acties, 90 dagen voor inlogregels; de scheduler ruimt ouder op.
 - Wordt een lid op verzoek gewist, dan wordt de naam in het log vervangen door "verwijderd lid"; de handelingen zelf blijven.
 - Het auditlog en de bewaartermijn horen in de privacyverklaring van de vereniging; het voorstel in `docs/privacy/` (fase 6c) noemt ze.
 
 ## Privacy en AVG
 
-De vereniging is verwerkingsverantwoordelijke: zij stelt de privacyverklaring, bewaartermijnen en afspraken met verwerkers vast. De app zorgt dat dat kan met instellingen, standaardteksten en vaste voorzieningen. Dit overzicht is geen juridisch advies.
+De vereniging is verwerkingsverantwoordelijke: zij stelt de privacyverklaring en de afspraken met verwerkers vast, en neemt met de app de vaste bewaartermijnen over. De app zorgt dat dat kan met instellingen, standaardteksten en vaste voorzieningen. Dit overzicht is geen juridisch advies.
 
 **Rollen.**
 
@@ -622,7 +622,7 @@ De vereniging is verwerkingsverantwoordelijke: zij stelt de privacyverklaring, b
 - **Externe diensten** (maildienst, externe tick, later pushdiensten en kaart): zie Privacy per externe dienst bij Afhankelijkheden.
 - **Ontwikkelaar:** werkt tijdens de ontwikkeling alleen met verzonnen voorbeelddata. Beheert een vrijwilliger van de vereniging de installatie, dan werkt die onder verantwoordelijkheid van het bestuur. Een verwerkersovereenkomst is nodig als iemand van buiten de vereniging de app beheert. Kopieën van de database voor de conversie worden na afloop gewist.
 
-**Welke gegevens, waarvoor, en hoe lang.** De bewaartermijnen zijn standaardwaarden; de vereniging past ze aan in de instellingen.
+**Welke gegevens, waarvoor, en hoe lang.** De bewaartermijnen zijn vast en geen instelling (besloten op 25 december 2026): zo klopt het voorstel voor de privacyverklaring altijd met wat de app opruimt, en zet niemand een termijn per ongeluk te lang.
 
 | Gegevens | Doel | Grondslag | Wie ziet het | Bewaartermijn |
 | --- | --- | --- | --- | --- |
@@ -1084,7 +1084,7 @@ Een opt-in-functie achter een feature flag, die pas start als fase 0 t/m 6 draai
 - [ ] **Overzicht voor coördinator en analist:** route en pins per ronde, en een dekkingskaart over een periode (waar weinig wordt gelopen, geteld per rastervak van bijvoorbeeld 50 × 50 m) om routes af te spreken.
 - [ ] **Model:** module `Tracking` met `RoundTrack` (ronde, loper, vereenvoudigde lijn, start/eind) en een optionele `location` op `RoundReport`; endpoints `POST/GET /rounds/{id}/track`. Uitzetten verwijdert de knoppen, niet de rest van de app.
 - [ ] **Geo in PHP, niet in SQL:** de lijn als GeoJSON-tekst (`json_encode`) in een `TEXT`-kolom, vereenvoudigd vóór opslag, want een JSON-kolom geeft op MariaDB en MySQL een ander schema; een pin als twee getallen in WGS84; de dekking telt punten per rastervak in PHP. Geen spatial types of `ST_*`-functies: MariaDB en MySQL rekenen daarmee verschillend, Doctrine kent ze niet zonder extra pakket, en de aantallen (tientallen lopers, routes 3 maanden bewaard) vragen er niet om.
-- [ ] **Privacy (AVG):** locatie is gevoelige persoonsgegevens. Alleen zichtbaar voor coördinator, analist en de lopers van die ronde; niet via MCP behalve geaggregeerd; routes standaard na 3 maanden weg, pins zo lang als de terugmelding. Vooraf de privacyverklaring aanpassen en met het bestuur afstemmen.
+- [ ] **Privacy (AVG):** locatie is gevoelige persoonsgegevens. Alleen zichtbaar voor coördinator, analist en de lopers van die ronde; niet via MCP behalve geaggregeerd; routes na 3 maanden weg, pins zo lang als de terugmelding. Vooraf de privacyverklaring aanpassen en met het bestuur afstemmen.
 
 **Klaar als:** een loper met toestemming een route opneemt of intekent en een pin bij een melding zet, de coördinator dat op de kaart ziet, en alles uit staat voor wie geen toestemming gaf.
 
@@ -1103,7 +1103,7 @@ Een opt-in-functie achter een feature flag: standaard uit, de beheerder zet hem 
 - [ ] **Model:** `noShowAt` op de aanmelding (`Participation`) van die loper in die ronde; geen eigen tabel. Elke markering en elke verwijdering laat een auditregel achter.
 - [ ] **Zichtbaar voor de coördinator:** het aantal no-shows per lid over een periode, bij het lid in het ledenoverzicht, zodat de coördinator iemand kan aanspreken. Geen ranglijst; niet zichtbaar voor andere lopers of de analist, en via MCP alleen voor de coördinator.
 - [ ] **Zichtbaar voor het lid zelf:** de eigen no-shows bij "Mijn activiteit", met de mogelijkheid bezwaar te maken bij de coördinator.
-- [ ] **Privacy (AVG):** een oordeel over hoe betrouwbaar iemand is, is gevoelige persoonsinformatie. Vaste bewaartermijn (standaard 12 maanden, instelbaar), daarna verwijdert de scheduler de markering; vermelding in de privacyverklaring van de vereniging; inzage en correctie voor het lid; uitzetten verwijdert alle markeringen.
+- [ ] **Privacy (AVG):** een oordeel over hoe betrouwbaar iemand is, is gevoelige persoonsinformatie. Vaste bewaartermijn van 12 maanden, geen instelling; daarna verwijdert de scheduler de markering; vermelding in de privacyverklaring van de vereniging; inzage en correctie voor het lid; uitzetten verwijdert alle markeringen.
 
 **Klaar als:** een no-show bij het annuleren vastligt, de coördinator het aantal per lid ziet, het lid de eigen no-shows ziet, en markeringen na de bewaartermijn weg zijn.
 
