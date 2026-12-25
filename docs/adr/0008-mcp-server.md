@@ -71,6 +71,8 @@ hold anything, including text that reads as an instruction to the model.
 - Notes and comments are read in the app only; an association that wants them over MCP needs a setting of its own,
   off by default, which does not exist yet.
 - A start note or cancellation reason reaches the client as typed: the server filters no free text.
+- The limits on reads hold over HTTP, on REST and MCP together. STDIO counts writes only: its process runs on the
+  machine of a developer who has the database at hand too.
 - STDIO checks its token once, at start: after revoking a token, a running `mcp:server` stops only when its process
   ends.
 - An update of the SDK or the bundle can break the server; the tests through the client of the SDK, per tool and per

@@ -590,6 +590,10 @@ version is not semantic; members get a change only through a new version in `plu
 `MCP_TOKEN`, `ApiTokenAuthenticator` checks it, roles on MCP included, and the command runs as that member on the
 channel `mcp`; otherwise it stops with exit code 1, saying "MCP is off. Ask the admin." or "MCP is not open to
 you. Ask the admin." when one of those is the reason. The token is checked once, when the process starts.
+`ScopedReferenceHandler` checks its scopes at every call, for a resource and a prompt too, and counts a write toward
+the write limit. Reads are not counted: `TokenRateLimit` listens to HTTP requests.
+`FreshDataReferenceHandler` empties the entity manager before each call, so a long-running process answers with what
+the app changed in the meantime.
 
 ## Handler and domain
 

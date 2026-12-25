@@ -17,10 +17,11 @@ use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 
 /**
- * Holds a tool call to the scopes of the token: read for a tool that only reads, write for every other. Every request
- * to the MCP server is a POST, so the scope check per HTTP method (TokenScopeGuard) only asks read there, and the
- * limits per token (TokenRateLimit) count it as a read; a tool that writes counts toward the write limit here. The
- * voters decide on the roles after this.
+ * Holds a call to the scopes of the token: write for a tool that changes something, read for every other tool, a
+ * resource and a prompt. Every request to the MCP server is a POST, so the scope check per HTTP method
+ * (TokenScopeGuard) only asks read there, and the limits per token (TokenRateLimit) count it as a read; a tool that
+ * writes counts toward the write limit here. Over STDIO this is the only check of the scopes. The voters decide on
+ * the roles after this.
  */
 final readonly class ScopedReferenceHandler implements ReferenceHandlerInterface
 {
@@ -41,12 +42,10 @@ final readonly class ScopedReferenceHandler implements ReferenceHandlerInterface
     #[Override]
     public function handle(ElementReference $reference, array $arguments): mixed
     {
-        if ($reference instanceof ToolReference) {
-            $required = self::requiredScope($reference);
-            $this->denyUnlessScoped($required);
-            if (TokenScope::Write === $required) {
-                $this->countWrite();
-            }
+        $required = $reference instanceof ToolReference ? self::requiredScope($reference) : TokenScope::Read;
+        $this->denyUnlessScoped($required);
+        if (TokenScope::Write === $required) {
+            $this->countWrite();
         }
 
         return $this->inner->handle($reference, $arguments);

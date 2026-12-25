@@ -53,8 +53,8 @@ services:
             $localFactory: '@limiter.login_per_address'
             $secret: '%kernel.secret%'
 
-    # The MCP server of the bundle, with a reference handler of this app around the SDK's own: the outer one reports a
-    # failed tool call as a problem, the inner one checks the scope of the token first.
+    # The MCP server of the bundle, with reference handlers of this app around the SDK's own: the outer one reports a
+    # failed tool call as a problem, the next one checks the scope of the token, the inner one reads fresh data.
     mcp.server.buurtpreventie:
         class: Mcp\Server
         factory: ['App\Shared\Infrastructure\Mcp\McpServerFactory', 'build']
@@ -63,6 +63,11 @@ services:
     app.mcp.references:
         class: Mcp\Capability\Registry\ReferenceHandler
         arguments: ['@App\Shared\Infrastructure\Mcp\McpElements']
+
+    App\Shared\Infrastructure\Mcp\FreshDataReferenceHandler:
+        decorates: app.mcp.references
+        decoration_priority: 20
+        arguments: { $inner: '@.inner' }
 
     App\Identity\Infrastructure\Mcp\ScopedReferenceHandler:
         decorates: app.mcp.references
@@ -73,6 +78,14 @@ services:
         decorates: app.mcp.references
         decoration_priority: 0
         arguments: { $inner: '@.inner' }
+
+when@prod:
+    services:
+        # Refused logins and tokens are logged as a notice; the default of Symfony's logger starts at error. Without an
+        # output the lines go to the error log of PHP.
+        logger:
+            class: Symfony\Component\HttpKernel\Log\Logger
+            arguments: ['notice', null, null, '@request_stack']
 
 when@test:
     services:

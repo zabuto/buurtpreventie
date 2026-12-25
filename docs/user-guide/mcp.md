@@ -169,4 +169,5 @@ A developer with the code on their computer can start the server over STDIO inst
 claude mcp add buurtpreventie --env MCP_TOKEN=bpt_… -- symfony console mcp:server
 ```
 
-The command checks the token when it starts. After you revoke the token, restart the server.
+The command checks the token when it starts. After you revoke the token, restart the server. The limits on reading do
+not count here; those on writing do.
