@@ -164,12 +164,12 @@ README; `flow` is een overzicht, geen scherm.
 25. **Start heet in het canvas `Main.dc.html`**: het canvas noemt het eerste scherm altijd zo. De afbeelding blijft
     `start.png`.
 26. **Het canvas heeft alle besluiten tot en met 63, en 65 en 68**; 64, 66 en 67 laten het canvas zoals het is. In
-    versie `1798229837-c497` voldoet elk scherm aan de regels van prompt Q, op 390 en 320 px breed, zijn de 21
-    goedgekeurde schermen op 390 px gelijk aan de afbeeldingen in de repo, en kloppen titel, status en hoogte van elk
-    scherm met `docs/design/walker/mobile/README.md`. De controle vond twee afwijkingen, die in deze versie opgelost
-    zijn: op Mijn account gingen de twee verklaringen naar In aanbouw in plaats van naar het adres van de vereniging
-    (beslissing 34), en in `flow` hingen Mijn activiteit, Koppelingen en In aanbouw aan het verkeerde scherm
-    (beslissingen 34 en 41). Koppelingen (beslissing 68) en Pagina niet gevonden (de tekst in
+    versie `1798229837-c497` voldoet elk scherm aan de regels van prompt Q, op 390 en 320 px breed, op één na: op 320
+    px valt bij `new-integration` het eind van het voorbeeld in het veld Naam weg ("Bijvoorbeeld: Claude op laptop",
+    regel 22). De 21 goedgekeurde schermen zijn op 390 px gelijk aan de afbeeldingen in de repo, en titel, status en
+    hoogte van elk scherm kloppen met `docs/design/walker/mobile/README.md`. Op Mijn account openen de twee
+    verklaringen het adres van de vereniging (beslissing 34), en `flow` volgt de lijst van Mijn account (beslissing
+    41). Koppelingen (beslissing 68) en Pagina niet gevonden (de tekst in
     twee alinea's) veranderden na hun goedkeuring en zijn weer concept.
 27. **Op Welkom kent de app de naam van het nieuwe lid niet.** Het geheim uit de link gaat pas met de knop Inloggen naar
     `POST /auth/invitation` (fase 2, beslissing 12), en tot dan is er geen lid bekend. `GET /config`
@@ -979,7 +979,7 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
 - De besluiten tot en met 63 in het canvas, met de nieuwe schermen `round-in-progress` en `new-integration`: gedaan op
   25 december 2026.
 - De controle van elk scherm tegen dit plan met prompt Q: gedaan op 25 december 2026, ook na beslissing 68;
-  de afwijkingen zijn opgelost (vastgesteld 26). Na een grotere wijziging geef je Q opnieuw; een afwijking los je op
+  de uitkomst staat bij vastgesteld 26. Na een grotere wijziging geef je Q opnieuw; een afwijking los je op
   vóór de goedkeuring.
 - `docs/design/walker/mobile/README.md`: de afspraken (2x, een maat uit de afbeelding gedeeld door twee is de maat in
   CSS-pixels) en de lijst van schermen met per scherm de status en de hoogte in CSS-pixels.

@@ -177,6 +177,8 @@ Klaar als:
 16. **Wachtwoord wijzigen vraagt het huidige wachtwoord, of een recente sessie.** In een recente sessie
     (beslissing 15, ook na inloggen met een code) zet het lid een nieuw wachtwoord zonder het oude: zo werkt
     "wachtwoord vergeten" (beslissing 10). Daarbuiten vraagt het het huidige wachtwoord.
+    Afwijking, goedgekeurd op 16 november 2026: het vraagt nooit het huidige wachtwoord, maar altijd een recente
+    sessie. In de app bevestigt een lid met een code per mail (`docs/plans/phase-5.md`, beslissing 68).
 34. **Een te makkelijk wachtwoord wordt geweigerd** (besloten op 26 november 2026, uitgewerkt in
     `docs/plans/phase-2-guessable-passwords.md`). Bij wachtwoord instellen, ook bij wijzigen:
     - minimaal 15 tekens (T6);
