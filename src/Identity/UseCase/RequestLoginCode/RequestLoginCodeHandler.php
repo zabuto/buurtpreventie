@@ -19,6 +19,7 @@ use App\Shared\Domain\Notifier;
 use App\Shared\Domain\Transaction;
 use App\Shared\Domain\WriteAction;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\Uid\Uuid;
 
 /**
  * Mails an active member a login code and disarms the member's earlier requests. An unknown address or inactive member
@@ -44,22 +45,22 @@ final readonly class RequestLoginCodeHandler
     {
         $this->authorization->denyUnlessGranted('account.request_login_code');
 
-        $identity = $this->members->identify(EmailAddress::fromString($input->email));
-        $memberId = true === $identity?->active ? $identity->memberId : null;
+        $email = EmailAddress::fromString($input->email);
+        $owner = $this->members->identify($email)?->memberId;
         $challengeId = $this->codeGenerator->newChallengeId();
         $code = $this->codeGenerator->newCode();
+        $codeHash = $this->codeHasher->hash($challengeId, $code);
         $now = $this->clock->now();
-        $challenge = LoginChallenge::open($challengeId, $memberId, $this->codeHasher->hash($challengeId, $code), $now);
 
-        $this->transaction->run(function () use ($challenge, $code, $now): void {
-            $memberId = $challenge->memberId();
+        $this->transaction->run(function () use ($email, $owner, $challengeId, $code, $codeHash, $now): void {
+            $memberId = null !== $owner && $this->keepsAddressUntilCommit($owner, $email) ? $owner : null;
             if (null !== $memberId) {
                 foreach ($this->challenges->openOfMember($memberId, $now) as $earlier) {
                     $earlier->disarm();
                 }
             }
 
-            $this->challenges->add($challenge);
+            $this->challenges->add(LoginChallenge::open($challengeId, $memberId, $codeHash, $now));
             if (null === $memberId) {
                 return;
             }
@@ -72,5 +73,17 @@ final readonly class RequestLoginCodeHandler
         });
 
         return new RequestLoginCodeOutput($challengeId);
+    }
+
+    /**
+     * Locks the member before the address is read, so a change of address that runs at the same time ends this code or
+     * is seen here.
+     */
+    private function keepsAddressUntilCommit(Uuid $memberId, EmailAddress $email): bool
+    {
+        return (
+            $this->members->isActiveUntilCommit($memberId)
+                && true === $this->members->identify($email)?->memberId->equals($memberId)
+        );
     }
 }

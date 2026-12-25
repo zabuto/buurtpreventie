@@ -55,14 +55,18 @@ final readonly class IssueInvitationHandler
         $memberId = Uuid::fromString($input->memberId);
         $this->authorization->denyUnlessGranted('account.issue_invitation', $memberId);
 
-        $identity = $this->members->identity($memberId) ?? throw NotFound::forId('member', $memberId);
-        if (!$identity->active) {
-            throw InviteeInactive::forMember($memberId);
+        if (null === $this->members->identity($memberId)) {
+            throw NotFound::forId('member', $memberId);
         }
 
         $secret = $this->secretGenerator->newInvitationSecret();
         $now = $this->clock->now();
         $this->transaction->run(function () use ($memberId, $secret, $now): void {
+            // The lock also reads the member afresh, so the mail goes to the address a change at the same time leaves.
+            if (!$this->members->isActiveUntilCommit($memberId)) {
+                throw InviteeInactive::forMember($memberId);
+            }
+
             foreach ($this->invitations->openOfMember($memberId, $now) as $earlier) {
                 $earlier->end($now);
             }

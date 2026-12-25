@@ -86,6 +86,8 @@ abstract class RoundRaceTestCase extends KernelTestCase
         $members = \array_map(static fn(Uuid $id): string => $id->toBinary(), $this->memberIds);
         $this->connection->executeStatement('DELETE FROM audit_entry WHERE subject_id IN (?)', [[...$rounds, ...$members]], [ArrayParameterType::BINARY]);
         $this->connection->executeStatement('DELETE FROM round WHERE id IN (?)', [$rounds], [ArrayParameterType::BINARY]);
+        $this->connection->executeStatement('DELETE FROM login_challenge WHERE member_id IN (?)', [$members], [ArrayParameterType::BINARY]);
+        $this->connection->executeStatement('DELETE FROM invitation WHERE member_id IN (?)', [$members], [ArrayParameterType::BINARY]);
         $this->connection->executeStatement('DELETE FROM member WHERE id IN (?)', [$members], [ArrayParameterType::BINARY]);
         $outcomes = \array_map(static fn(Uuid $id): string => $id->toBinary(), $this->outcomeIds);
         $this->connection->executeStatement('DELETE FROM outcome WHERE id IN (?)', [$outcomes], [ArrayParameterType::BINARY]);
@@ -122,7 +124,7 @@ abstract class RoundRaceTestCase extends KernelTestCase
      * Starts the racing action, commits the open transaction once that action waits for a lock, and returns what the
      * racing process reports.
      */
-    final protected function whileHoldingTheLock(string $action, Uuid $subject, Uuid $actor, ?Uuid $outcome = null): string
+    final protected function whileHoldingTheLock(string $action, Uuid $subject, Uuid $actor, ?Uuid $outcome = null, ?callable $beforeCommit = null): string
     {
         $process = \proc_open(
             [\PHP_BINARY, __DIR__ . '/round-action.php', $action, $subject->toRfc4122(), $actor->toRfc4122(), $outcome?->toRfc4122() ?? ''],
@@ -134,6 +136,9 @@ abstract class RoundRaceTestCase extends KernelTestCase
         $this->assertIsResource($process);
 
         $waited = $this->aTransactionWaitsForALock();
+        if (null !== $beforeCommit) {
+            $beforeCommit();
+        }
         $this->connection->commit();
 
         [1 => $stdout, 2 => $stderr] = $pipes;
@@ -153,14 +158,14 @@ abstract class RoundRaceTestCase extends KernelTestCase
 
     /**
      * The process list shows a user's own sessions without the PROCESS privilege that the InnoDB lock tables
-     * need. A locking read that stays in it waits for the lock; without a lock it ends long before the next look.
+     * need. A statement that locks and stays in it waits for the lock; without a lock it ends long before the next look.
      */
     private function aTransactionWaitsForALock(): bool
     {
         $deadline = \microtime(true) + self::LOCK_WAIT_TIMEOUT_SECONDS;
         while (\microtime(true) < $deadline) {
             $waiting = $this->numberOf(
-                "SELECT COUNT(*) FROM information_schema.PROCESSLIST WHERE ID <> CONNECTION_ID() AND INFO LIKE '%FOR UPDATE%'",
+                "SELECT COUNT(*) FROM information_schema.PROCESSLIST WHERE ID <> CONNECTION_ID() AND (INFO LIKE '%FOR UPDATE%' OR INFO LIKE '%ON DUPLICATE KEY UPDATE%')",
             );
             if (0 < $waiting) {
                 return true;

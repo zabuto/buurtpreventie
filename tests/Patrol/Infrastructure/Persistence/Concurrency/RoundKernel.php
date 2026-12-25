@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tests\Patrol\Infrastructure\Persistence\Concurrency;
 
+use App\Identity\UseCase\IssueInvitation\IssueInvitationHandler;
+use App\Identity\UseCase\RequestLoginCode\RequestLoginCodeHandler;
+use App\Membership\UseCase\ChangeMember\ChangeMemberHandler;
 use App\Membership\UseCase\ChangeMemberRoles\ChangeMemberRolesHandler;
 use App\Membership\UseCase\ChangeOwnContactDetails\ChangeOwnContactDetailsHandler;
 use App\Membership\UseCase\DeactivateMember\DeactivateMemberHandler;
@@ -15,9 +18,12 @@ use App\Patrol\UseCase\DeleteRound\DeleteRoundHandler;
 use App\Patrol\UseCase\ReportRoundResult\ReportRoundResultHandler;
 use App\Patrol\UseCase\SignUpForRound\SignUpForRoundHandler;
 use App\Patrol\UseCase\WithdrawFromRound\WithdrawFromRoundHandler;
+use App\Settings\Domain\SettingRepository;
 use App\Settings\UseCase\ChangeSettings\ChangeSettingsHandler;
+use App\Shared\Domain\MemberDirectory;
 use App\Shared\Infrastructure\Security\RunAs;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Mime\Email;
 
 /**
  * The test kernel and its private services, for the test and for the process it races, which runs outside PHPUnit.
@@ -40,8 +46,20 @@ abstract class RoundKernel extends KernelTestCase
             self::service(ChangeOwnContactDetailsHandler::class),
             self::service(ChangeSettingsHandler::class),
             self::service(ResetMcpAllowedHandler::class),
+            self::service(ChangeMemberHandler::class),
+            self::service(RequestLoginCodeHandler::class),
+            self::service(IssueInvitationHandler::class),
+            self::service(MemberDirectory::class),
+            self::service(SettingRepository::class),
             self::service(RunAs::class),
         );
+    }
+
+    public static function firstMailedAddress(): ?string
+    {
+        $mail = self::getMailerMessages()[0] ?? null;
+
+        return $mail instanceof Email ? $mail->getTo()[0]->getAddress() : null;
     }
 
     /**

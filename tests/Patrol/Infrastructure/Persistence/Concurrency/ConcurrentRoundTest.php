@@ -25,6 +25,8 @@ use Symfony\Component\Uid\Uuid;
 #[SkipDatabaseRollback]
 final class ConcurrentRoundTest extends RoundRaceTestCase
 {
+    private const int ENOUGH_ROUNDS_TO_USE_AN_INDEX = 100;
+
     #[Test]
     public function two_walkers_on_the_last_spot_leave_one_signed_up_and_the_other_refused(): void
     {
@@ -189,5 +191,35 @@ final class ConcurrentRoundTest extends RoundRaceTestCase
         $outcome = $this->whileHoldingTheLock('sign-up', $round, $leaver);
 
         $this->assertSame(['MemberInactive', 1], [$outcome, $this->walkerCount($round)]);
+    }
+
+    /**
+     * A sign-up locks the round first and its walkers after that. A deactivation that takes them the other way around
+     * makes the two wait for each other, and the database then ends one with an error.
+     */
+    #[Test]
+    public function a_member_deactivated_while_a_round_of_theirs_is_locked_waits_without_holding_its_walkers(): void
+    {
+        $walker = $this->walker();
+        $owner = $this->walker();
+        // On a table of a few rows the database reads the rounds first, whatever the query leaves open.
+        for ($i = 0; $i < self::ENOUGH_ROUNDS_TO_USE_AN_INDEX; ++$i) {
+            $this->round($owner, maximumWalkers: 3);
+        }
+        $round = $this->round($owner, maximumWalkers: 3);
+        $this->signUp($round, $walker);
+        $this->startAfresh();
+        $this->connection->fetchAllAssociative('ANALYZE TABLE round, participation');
+
+        $this->connection->beginTransaction();
+        $this->numberOf('SELECT COUNT(*) FROM round WHERE id = ? FOR UPDATE', $round);
+        $outcome = $this->whileHoldingTheLock(
+            'deactivate',
+            $walker,
+            Uuid::v7(),
+            beforeCommit: fn(): int => $this->numberOf('SELECT COUNT(*) FROM participation WHERE round_id = ? FOR UPDATE', $round),
+        );
+
+        $this->assertSame(['done', 1], [$outcome, $this->walkerCount($round)]);
     }
 }

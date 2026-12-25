@@ -37,4 +37,29 @@ final class ConcurrentSettingsTest extends RoundRaceTestCase
             [$outcome, $this->numberOf("SELECT COUNT(*) FROM setting WHERE name = 'patrol.maximum_walkers' AND value = '7'")],
         );
     }
+
+    /**
+     * A locking read of a table without rows makes nobody wait, and two changes that both read it end in a deadlock.
+     */
+    #[Test]
+    public function a_first_change_waits_for_another_that_has_only_read_the_settings(): void
+    {
+        $admin = $this->member(Role::Admin);
+        $other = $this->member(Role::Admin);
+        $this->connection->executeStatement('DELETE FROM setting');
+
+        $this->connection->beginTransaction();
+        $this->handlers->settings->allForUpdate();
+        $outcome = $this->whileHoldingTheLock(
+            'limit-walkers',
+            $other,
+            $other,
+            beforeCommit: fn() => $this->asAdmin($admin, fn() => ($this->handlers->changeSettings)(new ChangeSettings(minimumWalkers: 6))),
+        );
+
+        $this->assertSame(
+            ['InvalidStaffingDefaults', 0],
+            [$outcome, $this->numberOf("SELECT COUNT(*) FROM setting WHERE name = 'patrol.maximum_walkers'")],
+        );
+    }
 }

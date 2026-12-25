@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tests\Patrol\Infrastructure\Persistence\Concurrency;
 
+use App\Identity\UseCase\IssueInvitation\IssueInvitationHandler;
+use App\Identity\UseCase\RequestLoginCode\RequestLoginCodeHandler;
+use App\Membership\UseCase\ChangeMember\ChangeMemberHandler;
 use App\Membership\UseCase\ChangeMemberRoles\ChangeMemberRolesHandler;
 use App\Membership\UseCase\ChangeOwnContactDetails\ChangeOwnContactDetailsHandler;
 use App\Membership\UseCase\DeactivateMember\DeactivateMemberHandler;
@@ -15,7 +18,9 @@ use App\Patrol\UseCase\DeleteRound\DeleteRoundHandler;
 use App\Patrol\UseCase\ReportRoundResult\ReportRoundResultHandler;
 use App\Patrol\UseCase\SignUpForRound\SignUpForRoundHandler;
 use App\Patrol\UseCase\WithdrawFromRound\WithdrawFromRoundHandler;
+use App\Settings\Domain\SettingRepository;
 use App\Settings\UseCase\ChangeSettings\ChangeSettingsHandler;
+use App\Shared\Domain\MemberDirectory;
 use App\Shared\Infrastructure\Security\RunAs;
 
 /**
@@ -37,6 +42,11 @@ final readonly class RoundHandlers
         public ChangeOwnContactDetailsHandler $changeContactDetails,
         public ChangeSettingsHandler $changeSettings,
         public ResetMcpAllowedHandler $resetMcpAllowed,
+        public ChangeMemberHandler $changeMember,
+        public RequestLoginCodeHandler $requestLoginCode,
+        public IssueInvitationHandler $invite,
+        public MemberDirectory $members,
+        public SettingRepository $settings,
         public RunAs $runAs,
     ) {
     }

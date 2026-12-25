@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 /**
  * Runs one action in a process of its own, as a walker or for the actions on a member as an admin, and prints the
- * outcome: "done" or the short name of the exception.
+ * outcome: "done", for an invitation the address it was mailed to, or the short name of the exception.
  * Usage: php round-action.php sign-up|cancel|report|change|delete <round id> <walker id> [<outcome id>]
  *        php round-action.php deactivate|demote <member id> <admin id>
  *        php round-action.php limit-walkers|reset-mcp <any id> <admin id>
- *        php round-action.php change-phone <member id> <member id>
+ *        php round-action.php invite <member id> <admin id>
+ *        php round-action.php change-phone|request-code <member id> <member id>
  */
 
+use App\Identity\UseCase\IssueInvitation\IssueInvitation;
+use App\Identity\UseCase\RequestLoginCode\RequestLoginCode;
 use App\Membership\UseCase\ChangeMemberRoles\ChangeMemberRoles;
 use App\Membership\UseCase\ChangeOwnContactDetails\ChangeOwnContactDetails;
 use App\Membership\UseCase\DeactivateMember\DeactivateMember;
@@ -38,7 +41,7 @@ if (!\is_string($action) || !\is_string($subjectId) || !\is_string($actorId) || 
 }
 
 $handlers = RoundKernel::handlers();
-$role = \in_array($action, ['deactivate', 'demote', 'limit-walkers', 'reset-mcp'], strict: true) ? Role::Admin : Role::Walker;
+$role = \in_array($action, ['deactivate', 'demote', 'limit-walkers', 'reset-mcp', 'invite'], strict: true) ? Role::Admin : Role::Walker;
 
 try {
     $handlers->runAs->member(
@@ -55,10 +58,14 @@ try {
             'limit-walkers' => ($handlers->changeSettings)(new ChangeSettings(maximumWalkers: 5)),
             'reset-mcp' => ($handlers->resetMcpAllowed)(new ResetMcpAllowed()),
             'change-phone' => ($handlers->changeContactDetails)(new ChangeOwnContactDetails(phone: '06 12345678')),
+            'request-code' => ($handlers->requestLoginCode)(
+                new RequestLoginCode($handlers->members->emailOf(Uuid::fromString($subjectId))->value ?? ''),
+            ),
+            'invite' => ($handlers->invite)(new IssueInvitation($subjectId)),
             default => throw new InvalidArgumentException(\sprintf('Unknown action "%s".', $action)),
         },
     );
-    echo 'done';
+    echo 'invite' === $action ? 'mailed ' . RoundKernel::firstMailedAddress() : 'done';
 } catch (Throwable $exception) {
     echo new ReflectionClass($exception)->getShortName();
 }

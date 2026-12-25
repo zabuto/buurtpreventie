@@ -87,15 +87,17 @@ The modules meet only through use cases or interfaces in `Shared\Domain`
   found"; a report that waited for a cancellation finds the round not walked, and the reverse finds it
   reported. An owner who changes or deletes a round while a buddy signs up is refused, as only a
   coordinator changes a round of two.
-- **A member who stops walking leaves every round under the same lock.** `upcomingWithWalker()` reads the
-  rounds with all their walkers in one locking query, so a buddy who signs up meanwhile keeps the
-  round and a round whose other walker leaves goes.
+- **A member who stops walking leaves every round under the same lock.** `upcomingWithWalker()` picks the
+  rounds with a plain read and then reads them with all their walkers in one locking query, so a buddy who signs up
+  meanwhile keeps the round and a round whose other walker leaves goes. That query takes a round before its walkers,
+  the order of `getForUpdate()`, so the two cannot deadlock.
 - **A write to a member locks the member first** (`MemberRepository::getForUpdate()`), so nothing lands
   on a member another request erased. Planning a round and signing up lock the member before the round
   (`MemberDirectory::isActiveUntilCommit()`), the order of a deactivation, so nobody signs up while being
   deactivated and the two cannot deadlock.
 - **A change of the settings locks them all** (`SettingRepository::allForUpdate()`), as their values are checked
-  against each other: two changes at once could each pass and together leave a minimum above the maximum.
+  against each other: two changes at once could each pass and together leave a minimum above the maximum. The lock
+  is on a row of its own in the table, as a locking read of a table without rows makes nobody wait.
 - **The count is a locking read too.** InnoDB in `REPEATABLE READ` fixes the snapshot at the first
   plain `SELECT` of a transaction. A plain count after an earlier read misses the walker another
   transaction committed in the meantime; a locking read always sees the latest commit. The query

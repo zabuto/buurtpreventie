@@ -112,26 +112,36 @@ final readonly class DoctrineRoundRepository implements RoundRepository
     }
 
     /**
-     * The member is matched in a join of its own: filtering the walkers fetched with the round would load each round
-     * with only this member as walker, and a subquery reads an older snapshot than the lock does. The walkers come
-     * from the locking read and overwrite those loaded earlier, as in getForUpdate().
+     * A plain read picks the rounds, and the locking read takes each round before its walkers, the order of
+     * getForUpdate(). One query that finds the member's own participation first would lock the two the other way around.
      */
     #[Override]
     public function upcomingWithWalker(Uuid $memberId, DateTimeImmutable $now): array
     {
-        /** @var list<Round> */
-        return $this->entityManager
-            ->createQuery(\sprintf(
-                'SELECT r, p FROM %s r JOIN %s own WITH own.round = r AND own.memberId = :member LEFT JOIN r.participations p WHERE r.startsAt > :now ORDER BY r.startsAt, r.id',
-                Round::class,
-                Participation::class,
-            ))
-            ->setParameter('now', $now, 'utc_datetime_immutable')
+        /** @var list<string> $ids in binary, as the database holds them */
+        $ids = $this->entityManager
+            ->createQuery(\sprintf('SELECT r.id FROM %s p JOIN p.round r WHERE p.memberId = :member AND r.startsAt > :now', Participation::class))
             ->setParameter('member', $memberId, 'uuid')
+            ->setParameter('now', $now, 'utc_datetime_immutable')
+            ->getSingleColumnResult()
+        ;
+        if ([] === $ids) {
+            return [];
+        }
+
+        /** @var list<Round> $rounds */
+        $rounds = $this->entityManager
+            ->createQuery(\sprintf('SELECT r, p FROM %s r LEFT JOIN r.participations p WHERE r.id IN (:rounds) ORDER BY r.startsAt, r.id', Round::class))
+            ->setParameter('rounds', $ids, ArrayParameterType::BINARY)
             ->setLockMode(LockMode::PESSIMISTIC_WRITE)
             ->setHint(Query::HINT_REFRESH, true)
             ->getResult()
         ;
+
+        return \array_values(\array_filter(
+            $rounds,
+            static fn(Round $round): bool => !$round->hasStarted($now) && $round->isSignedUp($memberId),
+        ));
     }
 
     /**
