@@ -88,8 +88,9 @@ the token storage, with the member and the channel.
 - **Scopes are checked per request, not in the voters.** `read` for `GET` and `HEAD`, `write` for every other method,
   `admin` for `/api/v1/admin/`; a missing scope is the 403 problem `insufficient_scope`. The voters decide on roles as
   for any request, so scope and role must both allow an action, and one test covers every scope.
-- **Tokens are managed in the browser only.** Every token request under `/api/v1/me/tokens` gets 403
-  `browser_only`, so a leaked token can neither make another nor revoke the one its owner needs. The export of own data
+- **Tokens are managed in the browser only.** Every token request to a path that manages tokens, a member's own or
+  those of every member, gets 403 `browser_only`, so a leaked token can neither make another nor revoke the one its owner
+  needs. The export of own data
   does list the names, scopes and dates of the tokens, without a secret.
 - **Every token expires**, at most 365 days after it was made.
 

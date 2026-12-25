@@ -294,8 +294,9 @@ A request with an API token carries no cookie and is not checked.
 `HEAD` and for every request to `/mcp`, `write` for every other method, `admin` for everything under
 `/api/v1/admin/`. A missing scope is a 403
 problem `insufficient_scope`. The voters then decide on the roles as for any request, so scope and role must both
-allow an action. `TokenManagementGuard` refuses every token request under `/api/v1/me/tokens` with the 403 problem
-`browser_only`, whatever its scopes: a leaked token can neither create nor revoke tokens there. The export of a member's
+allow an action. `TokenManagementGuard` refuses every token request to a path that manages tokens
+(`/api/v1/me/tokens`, `/api/v1/admin/api-tokens` and `/api/v1/admin/members/{id}/api-tokens`) with the 403 problem
+`browser_only`, whatever its scopes: a leaked token can neither create, list nor revoke tokens. The export of a member's
 own data (`ExportOwnData`) does name their tokens, without a secret, also to a token.
 
 `TokenRateLimit` runs after `TokenScopeGuard` and holds every token request, on `/api/v1` and `/mcp` alike, to the
@@ -418,7 +419,7 @@ only) switches `mcpAllowed` off for every member that has it, with a `member.cha
 is neither revoked nor expired, of every member, newest first: the member's id and display name, the name, scopes,
 creation, last use and expiry of the token, never its secret or hash. `POST /admin/members/{id}/api-tokens/revoke`
 (`RevokeMemberApiTokens`, `api_token.revoke_all`) revokes every token of that member at once, with an audit entry per
-token; deactivating and erasing a member run the same handler. Neither is an MCP tool: administration stays out of MCP.
+token; deactivating and erasing a member run the same handler. Both work in the browser only (`TokenManagementGuard`).
 
 **Catalogues.** `GET /meeting-points` (`ListMeetingPoints`) and `GET /outcomes` (`ListOutcomes`) give every member the
 items to choose from, by name, without the archived ones (voter attribute `catalogue.list`); under

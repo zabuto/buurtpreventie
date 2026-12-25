@@ -252,7 +252,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 - The first daily limit a token reaches on a day leaves the audit entry `api_token.limit_reached` and a mail to its
   member; a new token mails its member too. Neither mail holds a link, and `docs/writing.md` says why.
 - `GET /api/v1/admin/api-tokens` lists every active token of every member for the admin, without secret or hash;
-  `POST /api/v1/admin/members/{id}/api-tokens/revoke` revokes every token of one member.
+  `POST /api/v1/admin/members/{id}/api-tokens/revoke` revokes every token of one member. Both work in the browser only.
 - The setting `mcpRoles` lists the roles a member keeps on the MCP server, all four by default; an empty list leaves
   MCP to picked members. A member with no role left gets 403 `mcp_not_for_role` on every MCP request, which counts
   toward no limit, and `mcp:server` says why it does not start. REST keeps every role.

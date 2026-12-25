@@ -131,7 +131,8 @@ behind a one-time token, the tick (`POST /api/v1/system/tick`) behind a secret k
     inactive member, on every request. Enforced: `ApiTokenAuthenticator::authenticate`, `ApiToken::refusalAt`.
   - I8 A token request needs `admin` under `/api/v1/admin/`, `write` for an unsafe method outside `/mcp`, `read`
     otherwise. Enforced: `TokenScopeGuard::requiredScope`.
-  - I9 A token never lists, creates or revokes tokens under `/api/v1/me/tokens`. Enforced: `TokenManagementGuard`.
+  - I9 A token never lists, creates or revokes tokens, of its member or of others; deactivating or erasing a member
+    with an `admin` token revokes theirs. Enforced: `TokenManagementGuard`.
   - I10 Every token request that passes the scope checks counts towards its token's limits, a list of MCP messages once
     per message. Enforced: `TokenRateLimit`.
 - sinks: `ApiToken::markUsed`, every handler a token reaches

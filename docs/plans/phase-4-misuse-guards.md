@@ -94,6 +94,7 @@ Klaar als:
      gebruikt en vervaldatum; geen hash. Voter `api_token.list_all`, alleen `admin`.
    - `POST /api/v1/admin/members/{id}/api-tokens/revoke`: de controller bij `RevokeMemberApiTokens`, met de bestaande
      Voter `api_token.revoke_all` en auditregel.
+   - Alleen in de browser, niet met een API-token (besloten op 25 december 2026).
    - Niet via MCP: beheer blijft buiten MCP (plan, MCP-server). Het scherm hoort bij fase 5b.
 6. **Standaard 90 dagen in het scherm Koppelingen**, met 365 als maximum zoals nu. Dat is een keuze van de frontend
    (vastgesteld 5) en staat in `docs/plans/phase-5.md` (beslissing 39, T11); de API verandert niet.

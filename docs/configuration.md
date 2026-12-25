@@ -75,7 +75,8 @@ and answers `{"membersReset": n}`, so only `mcpRoles` counts. Each change leaves
 log, also through the reset. `mcpAccess` `false` closes MCP to everyone and keeps the picks.
 
 `GET /api/v1/admin/api-tokens` lists every active API token of every member, without its secret, and
-`POST /api/v1/admin/members/{id}/api-tokens/revoke` revokes every token of one member. Neither is an MCP tool.
+`POST /api/v1/admin/members/{id}/api-tokens/revoke` revokes every token of one member. Both work in the browser only: a
+request with an API token gets the 403 problem `browser_only`.
 
 ### Logo and icon
 

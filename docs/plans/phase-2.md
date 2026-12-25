@@ -488,7 +488,8 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code.
     bereiken. Zo maken de voorbeelddata hun token nog via `CreateApiToken`, nu met 90 dagen geldigheid;
   - beslissing 18 zit in `TokenManagementGuard`, naast `TokenScopeGuard`: elk verzoek met een token onder
     `/api/v1/me/tokens` krijgt 403 `browser_only`, ook `GET` en `DELETE`. Dat volgt beslissing 17 (regels per
-    verzoek, niet in de Voters);
+    verzoek, niet in de Voters). Sinds 25 december 2026 geldt dat ook voor de tokens van elk lid onder
+    `/api/v1/admin/`;
   - `ListApiTokens` (nieuw) toont de tokens die niet ingetrokken zijn, nieuwste eerst, ook verlopen tokens, zodat het
     lid ziet waarom een script stopte. `DELETE /me/tokens/{tokenId}` antwoordt 204; een token van een ander lid
     geeft 403;
