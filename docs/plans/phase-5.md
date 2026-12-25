@@ -11,8 +11,8 @@ en AVG, Domeinmodel en API-ontwerp, Fase 5, Risico's en review-focus), de Open p
 `../buurtpreventie-legacy`, de code op `develop` (`d3f4b8c`), het ontwerp-canvas "Buurtpreventie v4 — schermen"
 (versie `1795010071-b82c`), de npm-registry en de repository `lit/dist` op 18 november 2026. Gecontroleerd tegen
 `develop` (`778f15a`) en de npm-registry op 19 december 2026. Bijgewerkt met de beslissingen en de code van `develop`
-(`2258031`) op 25 december 2026, en die dag vergeleken met het canvas (versie `1798213710-13f4`): vastgesteld 20 tot
-en met 29 en de beslissingen 51 tot en met 63.
+(`2258031`) op 25 december 2026, en die dag vergeleken met het canvas (versie `1798218424-155e`): vastgesteld 20 tot
+en met 29, de beslissingen 51 tot en met 63 en voorstel 64, dat op akkoord wacht.
 
 ## Doel en klaar-criterium
 
@@ -164,7 +164,7 @@ README; `flow` is een overzicht, geen scherm.
 25. **Start heet in het canvas `Main.dc.html`**: het canvas noemt het eerste scherm altijd zo. De afbeelding blijft
     `start.png`.
 26. **Het canvas heeft alle besluiten tot en met 63**, vergeleken met de bron en met de schermen op 390 en 320 px breed.
-    Wat nog afwijkt, staat in prompt S.
+    Prompt Q vindt geen afwijkingen.
 27. **Op Welkom kent de app de naam van het nieuwe lid niet.** Het geheim uit de link gaat pas met de knop Inloggen naar
     `POST /auth/invitation` (fase 2, beslissing 12), en tot dan is er geen lid bekend. `GET /config`
     geeft de welkomsttekst wel zonder inloggen. Zie beslissing 59.
@@ -872,6 +872,14 @@ Prompt Q controleert ze.
     is een bewuste keuze. Alternatief: "Lezen en aanmelden" vooraf gekozen; dat scheelt een tik voor wie
     dat wil.
 
+### Voorstel, wacht op akkoord
+
+64. **Op een smal scherm (tot 360 px) houdt "Hulp en spoed" in de bovenbalk van een ronde zijn tekst; "Terug" wordt daar
+    alleen de pijl**, met "Terug" als naam voor schermlezers. Het canvas doet het op 320 px andersom: daar blijft van
+    "Hulp en spoed" alleen het icoon over, juist tijdens een ronde. Op 390 px, en dus op de afbeelding, verandert niets.
+    De app doet dit met een media query: een container query kent Safari op iOS 15 niet. Alternatief: zoals het canvas;
+    dan moet een loper het icoon herkennen.
+
 ## Nieuwe afhankelijkheden (goedgekeurd op 18 november 2026)
 
 Alleen voor tests in CI, in `tests/browser/package.json` met `package-lock.json`, geïnstalleerd met
@@ -906,9 +914,8 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
 - De status in de titels van het canvas (beslissing 2): gedaan op 18 november 2026, alle schermen "· concept".
 - De besluiten tot en met 63 in het canvas, met de nieuwe schermen `round-in-progress` en `new-integration`: gedaan op
   25 december 2026. Elk scherm staat op "· concept".
-- Jij geeft prompt S in de chat van het canvas: de laatste afwijkingen in opmaak en links.
-- Jij geeft prompt Q in de chat van het canvas: de controle van elk scherm tegen dit plan, zonder iets te veranderen.
-  Een afwijking los je op vóór de goedkeuring; na een grotere wijziging geef je Q opnieuw.
+- De controle van elk scherm tegen dit plan met prompt Q: gedaan op 25 december 2026, zonder afwijkingen. Na een grotere
+  wijziging geef je Q opnieuw; een afwijking los je op vóór de goedkeuring.
 - `docs/design/walker/mobile/README.md`: de afspraken (2x, een maat uit de afbeelding gedeeld door twee is de maat in
   CSS-pixels) en de lijst van schermen met per scherm de status en, na goedkeuring, de hoogte in CSS-pixels.
 - Jij keurt alle schermen goed (beslissing 3), ook de schermen voor inloggen die op 28 november 2026 al goedgekeurd
@@ -917,7 +924,7 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
   canvas, dan prompt D in Claude Code met die tabel: de PNG's en de status in `docs/design/walker/mobile/`
   (beslissingen 1 en 2).
 
-De volgorde is S, Q; S is eenmalig. B en D horen bij elke goedkeuring, Q gaat eraan vooraf. Een eenmalige
+B en D horen bij elke goedkeuring, Q gaat eraan vooraf. Een eenmalige
 prompt die in het canvas verwerkt is, gaat uit dit plan; de overige houden hun letter.
 
 Het canvas is een voorbeeld, geen werkende app. Een link naar een ronde gaat naar het scherm met dezelfde toestand, ook
@@ -963,37 +970,7 @@ Werk op feature/phase-5.
 4. Commit: "Add the approved <bestand> and <bestand> screens".
 ```
 
-**Prompt S** (eenmalig; de laatste afwijkingen in opmaak en links):
-
-```text
-Werk in dit canvas op de pagina Mobile (390 × 844), verander niets anders dan hieronder staat. Start is Main.dc.html.
-1. my-rounds, "Eerder gelopen": zet de uitkomst (icoon en tekst) op een eigen regel onder de namen, over de volle
-   breedte. Nu valt "bijzonderheden" op 320 px over de rand van de kaart. Elke rij wordt een link naar round-past, met
-   het pijltje dat de rijen onder "Komende rondes" ook hebben.
-2. my-rounds, "Nog resultaat melden": zet de knop onder de tekst, over de volle breedte van de kaart. De datum en de
-   tekst van de knop staan elk op één regel, op 390 en op 320 px.
-3. round-past, uitkomst "Niet gelopen": onder Lopers staat "Jij" in plaats van "Jij en Fatima". De andere uitkomsten
-   houden "Jij en Fatima".
-4. calendar-past, za 14 november: geef de tekst in het blokje boven en onder minstens 6 px ruimte. Het blokje mag hoger
-   worden, de tekst blijft.
-5. my-details: zet E-mailadres onder Naam in plaats van ernaast, zodat het adres op één regel past.
-6. set-password en set-password-error: minstens 16 px ruimte tussen de uitleg over het wachtwoord en de knop
-   "Wachtwoord opslaan". Nu raken ze elkaar.
-7. Main, no-connection, update-available en start-during-round: ook de datum van de tweede open ronde (Di 17 of Di 24
-   november) wordt een link naar round-buddy-needed, met dezelfde opmaak en hetzelfde tikvlak als de eerste.
-8. Alleen op 320 px breed:
-   - round-alone en round-just-full: de twee knoppen onderaan staan onder elkaar, met hun tekst op één regel;
-   - round-in-progress: het rondje MV houdt rechts dezelfde ruimte als op de andere schermen;
-   - calendar, calendar-list en calendar-past: Week en Lijst zijn elk minstens 44 px breed.
-   Op 390 px verandert hier niets.
-9. Maak elk scherm dat je verandert weer zo hoog als zijn inhoud op 390 px, en minstens 844. Schuif mee wat
-   eronder staat.
-10. Elk scherm dat je verandert, houdt "· concept" in de titel.
-11. Noem per punt welke schermen je hebt aangepast en elk punt dat niet lukte, en geef de nieuwe hoogte van elk scherm
-   dat hoger of lager werd.
-```
-
-**Prompt Q** (controle, na S en vóór een goedkeuring; verandert niets):
+**Prompt Q** (controle, vóór een goedkeuring; verandert niets):
 
 ```text
 Controleer elk scherm op de pagina Mobile tegen de regels hieronder. Verander niets: geen scherm, geen titel, geen
