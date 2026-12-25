@@ -91,7 +91,7 @@ final class PublicConfigEndpointTest extends ApiTestCase
     }
 
     /**
-     * Review focus 5: an app under a path starts there, and nothing the app writes holds `/public/`.
+     * An app under a path starts there, and nothing the app writes holds `/public/`.
      */
     #[Test]
     public function it_serves_a_manifest_that_starts_the_app_under_the_path_of_the_base_url(): void

@@ -33,7 +33,7 @@ Things that are not obvious and cost time when you do not know them.
 
 - **The Composer package downloads the Mago binary** for the platform on first use, from the Mago
   releases on GitHub. Without network access on a fresh install, the Mago checks cannot run.
-- **Recipe files are excluded** from Mago, PHPStan and Rector; see
+- **Recipe files stay as shipped**, and most tools skip them; see
   [code-style.md](code-style.md#symfony-recipe-files).
 - **`mago lint` fails on a warning, not only on an error**: an empty `catch` block, `?:`, a method with a high
   Halstead difficulty or a class with too many branches or methods. Catch into a variable and assert on it, write
@@ -60,7 +60,8 @@ Things that are not obvious and cost time when you do not know them.
   value it has, and compares objects by identity: a `Uuid` or `DateTimeImmutable` read back is
   another object, so the refresh fails with "Attempting to change readonly property". A query with
   `Query::HINT_REFRESH`, such as `RoundRepository::getForUpdate()`, refreshes the round and its
-  walkers, so `Round` and `Participation` keep writable properties.
+  walkers, so `Round` and `Participation` keep writable properties. `find()` with a lock mode refreshes too, so
+  `Member`, which `MemberRepository::getForUpdate()` locks, keeps a writable id.
 - **An entity loaded only when read cannot have a readonly id.** A `ManyToOne` target, such as the meeting point
   of a round or the outcome of a report, is a lazy object that already holds its id; loading it sets the id again
   as a new `Uuid` object with the same value, and a readonly property accepts only the identical object. `MeetingPoint` and `Outcome` keep a writable id.
@@ -105,7 +106,7 @@ Things that are not obvious and cost time when you do not know them.
   address itself.
 - **A kernel without debug does not check its cache.** With `APP_DEBUG=0` the kernel keeps using the
   container in `var/cache/<env>/`, however much the code changed since. An outdated container in
-  `var/cache/test/` refused every voter attribute, so every handler threw `AccessDenied`. Clear it with
+  `var/cache/test/` can refuse every voter attribute, so every handler throws `AccessDenied`. Clear it with
   `symfony console cache:clear --env=test` after pulling changes to services or voters.
 - **From Symfony 8.2, `CachePoolPass` restores every pool of `framework.cache.pools` as configured.** It runs
   before optimization at priority 32, so a compiler pass that replaces a configured pool runs below that priority, or

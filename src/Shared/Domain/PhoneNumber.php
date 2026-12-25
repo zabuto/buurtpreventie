@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Shared\Domain;
 
 /**
- * A phone number as a walker types it, with whitespace tidied. Only its characters are checked: walkers call each
- * other from it, the app never dials it.
+ * A phone number as a walker types it, with whitespace tidied. Only its characters and digit count are checked:
+ * walkers call each other from it, the app never dials it.
  */
 final readonly class PhoneNumber
 {

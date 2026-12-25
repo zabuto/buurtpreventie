@@ -5,15 +5,11 @@ declare(strict_types=1);
 namespace App\Shared\Domain;
 
 /**
- * How the association presents itself in what the app sends, such as a mail.
+ * How the association presents itself in what the app sends, such as a mail: the values of one moment, which
+ * BrandingSource reads.
  */
 interface Branding
 {
-    /**
-     * The branding as it stands at this moment, read once, for something that asks for several values, such as a mail.
-     */
-    public function now(): self;
-
     public function associationName(): string;
 
     /**

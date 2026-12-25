@@ -10,6 +10,10 @@ namespace App\Shared\Domain;
  */
 final readonly class EmailAddress
 {
+    /** Parts divided by single dots, as the mailer refuses anything else. */
+    private const string LOCAL_PART = "[\\p{L}\\p{M}\\p{N}!#$%&'*+\\/=?^_`{|}~-]+(?:\\.[\\p{L}\\p{M}\\p{N}!#$%&'*+\\/=?^_`{|}~-]+)*";
+    private const string DOMAIN = '[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]*[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]*[\p{L}\p{M}\p{N}])?)*';
+
     private function __construct(
         public string $value,
     ) {
@@ -17,7 +21,8 @@ final readonly class EmailAddress
 
     /**
      * @throws InvalidEmailAddress for invalid UTF-8, which lower-casing would silently corrupt, or for anything
-     *                                  that is not one local part and one domain around a single @
+     *                             that is not one local part and one domain around a single @, in a form a mail
+     *                             server takes
      */
     public static function fromString(string $address): self
     {
@@ -26,7 +31,7 @@ final readonly class EmailAddress
         }
 
         $normalised = \mb_strtolower(\trim($address));
-        if (1 !== \preg_match('/^[^@\s]+@[^@\s]+$/u', $normalised)) {
+        if (1 !== \preg_match('/^' . self::LOCAL_PART . '@' . self::DOMAIN . '\z/u', $normalised)) {
             throw new InvalidEmailAddress('An e-mail address needs one local part and one domain around a single @.');
         }
 

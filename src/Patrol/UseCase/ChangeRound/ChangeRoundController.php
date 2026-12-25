@@ -26,7 +26,9 @@ final readonly class ChangeRoundController
     #[OA\Response(response: 204, description: 'Changed.')]
     public function __invoke(
         string $roundId,
-        #[MapRequestPayload(serializationContext: ['default_constructor_arguments' => [ChangeRound::class => ['roundId' => '']]])]
+        #[MapRequestPayload(serializationContext: [
+            'default_constructor_arguments' => [ChangeRound::class => ['roundId' => '00000000-0000-7000-8000-000000000000']],
+        ])]
         ChangeRound $input,
     ): Response {
         ($this->handler)(new ChangeRound($roundId, $input->startsAt, $input->meetingPointId, $input->startNote));

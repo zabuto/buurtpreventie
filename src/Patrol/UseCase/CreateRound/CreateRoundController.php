@@ -26,6 +26,11 @@ final readonly class CreateRoundController
         description: 'The id of the new round.',
         content: new OA\JsonContent(ref: new Model(type: CreateRoundOutput::class)),
     )]
+    #[OA\Response(
+        response: 404,
+        description: 'No meeting point under this id.',
+        content: new OA\MediaType(mediaType: 'application/problem+json', schema: new OA\Schema(ref: '#/components/schemas/Problem')),
+    )]
     public function __invoke(#[MapRequestPayload] CreateRound $input): JsonResponse
     {
         return new JsonResponse(($this->handler)($input), Response::HTTP_CREATED);

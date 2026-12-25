@@ -18,8 +18,10 @@ final readonly class ListMyRounds
     public function __construct(
         #[Assert\Choice(callback: [WalkerRoundView::class, 'values'])]
         public string $view = 'upcoming',
+        #[Assert\NotBlank(allowNull: true)]
         #[Assert\DateTime(format: \DATE_ATOM)]
         public ?string $from = null,
+        #[Assert\NotBlank(allowNull: true)]
         #[Assert\DateTime(format: \DATE_ATOM)]
         public ?string $to = null,
         #[Assert\Choice(choices: ['asc', 'desc'])]

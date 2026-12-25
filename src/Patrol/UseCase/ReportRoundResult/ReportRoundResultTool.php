@@ -11,7 +11,7 @@ use Mcp\Schema\ToolAnnotations;
 
 #[McpTool(
     name: 'report_round_result',
-    description: 'Reports the outcome of a walked round, with an optional note, by a walker of that round or a coordinator. A round has one report.',
+    description: 'Reports the outcome of a walked round, with an optional note, by a walker of that round or a coordinator. A round has one report. A note with an outcome of the kind nothing_to_report is not kept.',
     annotations: new ToolAnnotations(
         title: 'Report back after a round',
         readOnlyHint: false,

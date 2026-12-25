@@ -1,7 +1,7 @@
 # Operations
 
-What exists next to the code and who maintains what. Hosting, cron, releases and backups follow in
-phase 6.
+What exists next to the code and who maintains what. Hosting, cron, releases and backups are
+planned, not built; `shared/.env.local` below comes with the releases, and until then a server has `.env.local`.
 
 ## GitHub repository
 
@@ -19,7 +19,7 @@ These are not stored in files and must be set again on a fork or a recreated rep
 
 | Setting | Where | Why |
 | --- | --- | --- |
-| Branch protection on `develop`: pull request required, checks "Checks (PHP 8.4)", "Security scan", "Database (MariaDB 10.11)", "Database (MySQL 8.4)" and "Conventional Commit title" required | Settings → Branches | Auto-merge would not wait for green CI otherwise, an update that breaks the migrations or a query on one of the two databases would merge, and a title outside Conventional Commits would become the commit message on `develop` |
+| Branch protection on `develop`: pull request required, checks "Checks (PHP 8.4)", "Security scan", "Database (MariaDB 10.11)", "Database (MariaDB 11.8)", "Database (MySQL 8.4)" and "Conventional Commit title" required | Settings → Branches | Auto-merge would not wait for green CI otherwise, an update that breaks the migrations or a query on one of the databases would merge, and a title outside Conventional Commits would become the commit message on `develop` |
 | Allow squash merging (default) and merge commits; no rebase merging | Settings → General | A pull request into `develop` lands as one commit; a release into `main` needs a merge commit |
 | Squash merge message: pull request title and description | Settings → General | The squash commit on `develop` carries the pull request title, which the commit convention expects, instead of the title of its first commit |
 | Allow auto-merge | Settings → General | Needed to merge Dependabot updates automatically |
@@ -32,7 +32,7 @@ These are not stored in files and must be set again on a fork or a recreated rep
 | Workflow | When | What |
 | --- | --- | --- |
 | `ci.yml`, checks job | Every pull request, every push to `develop` and `main` | `composer check` on PHP 8.4; see [testing.md](testing.md) |
-| `ci.yml`, database jobs "Database (MariaDB 10.11)" and "Database (MySQL 8.4)" | Same | A fresh `APP_SECRET` and `AUDIT_SECRET` per run, migrations from an empty database, `doctrine:schema:validate`, every `down()` and up again, the database tests with `REQUIRE_DATABASE=1`, and every sample data set; see [testing.md](testing.md#database-tests) |
+| `ci.yml`, database jobs "Database (MariaDB 10.11)", "Database (MariaDB 11.8)" and "Database (MySQL 8.4)" | Same | A fresh `APP_SECRET` and `AUDIT_SECRET` per run, migrations from an empty database, `doctrine:schema:validate`, every `down()` and up again, the database tests with `REQUIRE_DATABASE=1`, and every sample data set; see [testing.md](testing.md#database-tests) |
 | `ci.yml`, security scan job | Same | Opengrep with the rules in `.opengrep/rules/`; see [testing.md](testing.md#security-scan) |
 | `pull-request-title.yml` | A pull request opened, edited, reopened or pushed to | The title is a Conventional Commit (`type(scope): summary`), because the squash merge makes it the commit message on `develop` |
 | `weekly.yml`, audit job | Monday 05:00 UTC and by hand | `composer audit` on `develop`; opens an issue on an advisory |
@@ -98,8 +98,8 @@ Every new key (database, mail, tick, release signing) gets a row here.
 
 `symfony console app:audit:verify` checks that no entry in the audit log was changed, removed or inserted
 ([ADR 0007](adr/0007-audit-hash-chain.md)). It reports the chain intact through an entry, or the first entry that does
-not hold with the reason, and exits with 1 then, so a cron job can mail a failure. On hosting without SSH, Maintenance
-(phase 6b) shows the same.
+not hold with the reason, and exits with 1 then, so a cron job can mail a failure. A Maintenance screen that shows the
+same on hosting without SSH is planned, not built.
 
 - **Note the last position** the command prints, outside the server: someone who can change the database can remove
   the newest entries and set the head back, which the chain itself cannot show.
@@ -109,6 +109,28 @@ not hold with the reason, and exits with 1 then, so a cron job can mail a failur
   does not have the leaked key; replacing it needs a key id per entry or a new anchor.
 - Loading sample data empties the log and starts the chain afresh; that happens only in `dev` and `test`.
 
+## Mail
+
+Every mail leaves one line in the error log of PHP, with the type of the mail and the id of the member, never the
+address or the text:
+
+| Line | Level | Meaning |
+| --- | --- | --- |
+| `Mail … accepted by the mail server` | notice | The server of `MAILER_DSN` took the mail |
+| `Notification … not delivered` | error | The server refused the mail or did not answer, or the mail could not be written; the exception is on the same line |
+| `No address for notification …` | notice | The member is deactivated or erased, so nothing was sent |
+
+What this does not tell, by design:
+
+- **Accepted is not delivered.** The mail server can bounce, delay or filter a mail after it took it. The app reads no
+  bounces; they go to the mailbox of `MAILER_FROM`, so that has to be one someone reads.
+- **A mail that fails is not sent a second time.** There is no queue, as a worker for Symfony Messenger does not run on
+  every shared host. A member asks for a new login code, and an admin or coordinator sends a new invitation.
+- **No line means the mail never left**, such as when the host stopped the PHP process after the response. The audit
+  log shows that a reminder, a call for a buddy, an invitation or a login code was due.
+- `null://null`, the default of `MAILER_DSN`, accepts every mail and sends none.
+- The lines live as long as the host keeps the error log; the app shows them nowhere.
+
 ## PHP version
 
 The minimum PHP version is the oldest release without a known critical vulnerability, as set in
@@ -117,9 +139,9 @@ version. A new critical PHP vulnerability raises this minimum, in `require.php` 
 `config.platform.php`, followed by a patch release. Dependabot does not watch PHP itself, so this
 takes following the PHP security announcements.
 
-The extensions `intl`, `mbstring`, `gd` and `fileinfo` are required as well: search keys strip accents
+The extensions `ctype`, `iconv`, `intl`, `mbstring`, `gd` and `fileinfo` are required as well: search keys strip accents
 with `Normalizer` and lower-case with `mb_strtolower`, and an uploaded logo or icon is checked with
-`fileinfo` and redrawn with `gd`. Shared hosting enables all four by default, but a hosting panel can
+`fileinfo` and redrawn with `gd`. Shared hosting enables them by default, but a hosting panel can
 switch them off; Composer's runtime check then refuses to start the app.
 
 With `expose_php` on, PHP names itself and its exact version in an `X-Powered-By` header, which

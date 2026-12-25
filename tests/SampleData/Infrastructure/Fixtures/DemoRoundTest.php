@@ -35,6 +35,27 @@ final class DemoRoundTest extends TestCase
         $this->assertCount(3, \array_unique($notes));
     }
 
+    /**
+     * A full round refuses one more walker, which would stop the loading halfway with the database emptied.
+     */
+    #[Test]
+    public function it_draws_a_walker_who_leaves_again_only_for_a_round_with_room(): void
+    {
+        $random = new Randomizer(new Mt19937(seed: 1));
+        $neighbourhood = $this->neighbourhood();
+
+        $buddiesWithLeaver = [];
+        for ($index = 0; $index < 3000; ++$index) {
+            $round = DemoRound::draw($random, $index, $neighbourhood);
+            if (null !== $round->leaver) {
+                $buddiesWithLeaver[] = \count($round->buddies);
+            }
+        }
+
+        $this->assertNotSame([], $buddiesWithLeaver);
+        $this->assertLessThan(6, \max($buddiesWithLeaver));
+    }
+
     private function neighbourhood(): Neighbourhood
     {
         $walkers = \array_map(static fn(int $number): SampleMember => self::member((string) $number, Role::Walker), \range(1, 9));

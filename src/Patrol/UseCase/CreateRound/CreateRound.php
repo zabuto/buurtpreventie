@@ -17,8 +17,10 @@ final readonly class CreateRound
         #[Assert\NotBlank]
         #[Assert\DateTime(format: \DATE_ATOM)]
         public string $startsAt,
+        #[Assert\NotBlank(allowNull: true)]
         #[Assert\Uuid]
         public ?string $firstWalkerId = null,
+        #[Assert\NotBlank(allowNull: true)]
         #[Assert\Uuid]
         public ?string $meetingPointId = null,
         #[Assert\Length(max: 500)]

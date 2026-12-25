@@ -1,4 +1,4 @@
-# Mails to members, in plain English. The login code stays out of the subject: a locked phone shows the subject. A
+# The login code stays out of the subject: a locked phone shows the subject. A
 # mail names no member, phone number, address or note: who walks is in the app.
 layout.from: This mail comes from the app of {name}.
 layout.reply: Any questions? Reply to this mail.
@@ -39,8 +39,8 @@ round.reminder.intro: '{rounds, plural, one {You signed up for this round:} othe
 round.reminder.seeking_buddy: This round needs a buddy.
 round.reminder.withdraw: Can you not make it after all? Then withdraw in the app.
 
-round.buddy_needed.subject: Will you walk on {date}?
-round.buddy_needed.intro: This round needs a buddy. Will you walk?
+round.buddy_needed.subject: '{rounds, plural, one {Will you walk on {date}?} other {# rounds need a buddy}}'
+round.buddy_needed.intro: '{rounds, plural, one {This round needs a buddy. Will you walk?} other {These rounds need a buddy. Will you walk one of them?}}'
 round.buddy_needed.why: You get this mail because you want to hear about rounds that need a buddy. Do you no longer want that? Then turn it off in the app, under Account.
 round.buddy_needed.account: Go to your account
 

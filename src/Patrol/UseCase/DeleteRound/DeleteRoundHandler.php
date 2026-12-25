@@ -17,7 +17,7 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Deletes a round that has not started; its walkers, report and comments go with it. The other walkers hear of it,
+ * Deletes a round that has not started; its walkers and comments go with it. The other walkers hear of it,
  * as they counted on the round.
  */
 #[WriteAction(authorization: 'round.delete', audit: 'round.deleted')]
@@ -37,7 +37,7 @@ final readonly class DeleteRoundHandler
     public function __invoke(DeleteRound $input): void
     {
         $this->transaction->run(function () use ($input): void {
-            $round = $this->rounds->get(Uuid::fromString($input->roundId));
+            $round = $this->rounds->getForUpdate(Uuid::fromString($input->roundId));
             $this->authorization->denyUnlessGranted('round.delete', $round);
 
             $round->ensureDeletable($this->clock->now());

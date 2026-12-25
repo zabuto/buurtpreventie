@@ -19,18 +19,13 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 #[AutoconfigureTag('nelmio_api_doc.swagger.processor', ['priority' => -100])]
 final readonly class ProblemResponsesProcessor
 {
-    /**
-     * The paths security.yaml leaves open (access_control), anchored as there; OpenApiCoverageTest holds the two
-     * together.
-     */
-    private const string PUBLIC_PATH = '#^/api/v1/((health|docs\.json|config|manifest\.webmanifest)$|auth/|media/brand/)#';
-
     private const array DESCRIPTIONS = [
-        401 => 'Not logged in, or the API token is refused.',
+        401 => 'Not logged in; a refused API token gets this answer without a body.',
         403 => 'The role or token scope does not allow it, or the action needs a recent login (reauthentication_required).',
         404 => 'Nothing found under this id.',
         409 => 'The current state forbids it; type names the rule.',
-        422 => 'The input is invalid; violations names each field.',
+        422 => 'The input is invalid; violations names each field, or type names the rule.',
+        429 => 'The API token is over its limit; Retry-After says when to try again. A browser session has no limit.',
     ];
 
     public function __invoke(Analysis $analysis): void
@@ -60,7 +55,7 @@ final readonly class ProblemResponsesProcessor
      */
     private static function statuses(string $path, string $method, OA\Operation $operation): array
     {
-        $protected = 1 !== \preg_match(self::PUBLIC_PATH, $path);
+        $protected = !PublicPath::matches($path);
 
         return \array_keys(\array_filter([
             401 => $protected,
@@ -68,6 +63,7 @@ final readonly class ProblemResponsesProcessor
             404 => \str_contains($path, '{'),
             409 => $protected && 'get' !== $method,
             422 => self::takesInput($operation),
+            429 => $protected,
         ]));
     }
 

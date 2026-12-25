@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Patrol\Domain\Round;
 
+use App\Shared\Domain\LocalDay;
 use App\Shared\Domain\LocalTime;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -39,10 +40,27 @@ final readonly class BuddyCall
      */
     public static function isNeeded(Round $round, DateTimeImmutable $now): bool
     {
-        return (
-            null === $round->buddyCallSentAt()
-                && $now >= $round->buddyCallDueAt()
-                && RoundStatus::SeekingBuddy === $round->status($now)
-        );
+        return $now >= $round->buddyCallDueAt() && self::isPending($round, $now);
+    }
+
+    /**
+     * Whether the call goes out at this moment or later on the same local day.
+     */
+    public static function isNeededToday(Round $round, DateTimeImmutable $now): bool
+    {
+        return $round->buddyCallDueAt() < LocalDay::of($now)->endsAt() && self::isPending($round, $now);
+    }
+
+    /**
+     * Whether the call went out and the round seeks a buddy all the same.
+     */
+    public static function isOpen(Round $round, DateTimeImmutable $now): bool
+    {
+        return null !== $round->buddyCallSentAt() && RoundStatus::SeekingBuddy === $round->status($now);
+    }
+
+    private static function isPending(Round $round, DateTimeImmutable $now): bool
+    {
+        return null === $round->buddyCallSentAt() && RoundStatus::SeekingBuddy === $round->status($now);
     }
 }

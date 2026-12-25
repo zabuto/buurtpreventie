@@ -12,9 +12,12 @@ use Symfony\Component\Uid\Uuid;
 interface MemberDirectory
 {
     /**
+     * Whether the member is active, which stays so until the running transaction ends: a deactivation or erasure
+     * waits. Call it before locking a round, the order in which those two take their locks.
+     *
      * @return bool false for a deactivated, erased or unknown member
      */
-    public function isActive(Uuid $memberId): bool;
+    public function isActiveUntilCommit(Uuid $memberId): bool;
 
     /**
      * @return list<Uuid> the active walkers who want to hear about rounds that seek a buddy

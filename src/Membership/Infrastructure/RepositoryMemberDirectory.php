@@ -23,9 +23,13 @@ final readonly class RepositoryMemberDirectory implements MemberDirectory
     }
 
     #[Override]
-    public function isActive(Uuid $memberId): bool
+    public function isActiveUntilCommit(Uuid $memberId): bool
     {
-        return $this->find($memberId)?->isActive() ?? false;
+        try {
+            return $this->members->getForUpdate($memberId)->isActive();
+        } catch (NotFound) {
+            return false;
+        }
     }
 
     #[Override]

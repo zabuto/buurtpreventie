@@ -26,7 +26,7 @@ final readonly class ReactivateMemberHandler
     public function __invoke(ReactivateMember $input): void
     {
         $this->transaction->run(function () use ($input): void {
-            $member = $this->members->get(Uuid::fromString($input->memberId));
+            $member = $this->members->getForUpdate(Uuid::fromString($input->memberId));
             $this->authorization->denyUnlessGranted('member.reactivate', $member);
 
             $member->reactivate();

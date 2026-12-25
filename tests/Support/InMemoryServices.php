@@ -14,6 +14,7 @@ use App\Identity\Domain\SecretGenerator;
 use App\Membership\Domain\MemberRepository;
 use App\Patrol\Domain\Catalogue\MeetingPointRepository;
 use App\Patrol\Domain\Catalogue\OutcomeRepository;
+use App\Patrol\Domain\Round\BuddyMailings;
 use App\Patrol\Domain\Round\RoundCommentRepository;
 use App\Patrol\Domain\Round\RoundReportRepository;
 use App\Patrol\Domain\Round\RoundRepository;
@@ -33,6 +34,7 @@ use App\Tests\Identity\Fake\InMemoryApiTokenRepository;
 use App\Tests\Identity\Fake\InMemoryInvitationRepository;
 use App\Tests\Identity\Fake\InMemoryLoginChallengeRepository;
 use App\Tests\Membership\Fake\InMemoryMemberRepository;
+use App\Tests\Patrol\Fake\InMemoryBuddyMailings;
 use App\Tests\Patrol\Fake\InMemoryMeetingPointRepository;
 use App\Tests\Patrol\Fake\InMemoryOutcomeRepository;
 use App\Tests\Patrol\Fake\InMemoryRoundCommentRepository;
@@ -66,6 +68,7 @@ final readonly class InMemoryServices implements CompilerPassInterface
         RoundRepository::class => InMemoryRoundRepository::class,
         RoundReportRepository::class => InMemoryRoundReportRepository::class,
         RoundCommentRepository::class => InMemoryRoundCommentRepository::class,
+        BuddyMailings::class => InMemoryBuddyMailings::class,
         MeetingPointRepository::class => InMemoryMeetingPointRepository::class,
         OutcomeRepository::class => InMemoryOutcomeRepository::class,
         MemberRepository::class => InMemoryMemberRepository::class,

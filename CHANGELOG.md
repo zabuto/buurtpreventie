@@ -8,7 +8,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 ### Added
 
 - Symfony 7.4 LTS base on PHP 8.4.29 or later, with the modules `Patrol`, `Membership`, `Identity`,
-  `Audit`, `Settings` and `Maintenance`.
+  `Audit`, `Settings`, `Maintenance` and `SampleData`.
 - Health check `GET /api/v1/health`.
 - Generator `symfony console app:make:use-case <Module> <Name>`.
 - Architecture rules (PHPat) and a folder layout test, explained in `docs/architecture.md`.
@@ -32,8 +32,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Security scan in CI: Opengrep, verified with Cosign, with rules and rule tests in
   `.opengrep/rules/`. A new Opengrep major is reported weekly and after `composer update`.
 - ADRs on Symfony 7.4 LTS and the PHP minimum, the licence, and supply-chain protection.
-- Doctrine ORM and Migrations on MariaDB and MySQL; the PHP extensions `intl` and `mbstring` are
-  required.
+- Doctrine ORM and Migrations on MariaDB and MySQL; the PHP extensions `ctype`, `iconv`, `intl` and
+  `mbstring` are required.
 - Shared building blocks for handlers: `Transaction`, `ExecutionContext`, `AuditTrail`,
   `Authorization` and `Notifier`, the value objects `EmailAddress` and `LookupKey`, the Doctrine
   type `utc_datetime_immutable`, and authorization through Symfony's voters.
@@ -91,7 +91,7 @@ versions follow [Semantic Versioning](https://semver.org/).
   request, a changed role counts at once. Logins and failed attempts on a known member are in the audit log with a
   shortened IP address. Changing requests from the browser must come from the same origin.
 - Mail through Symfony Mailer (`MAILER_DSN`, sender `MAILER_FROM`); in development Mailpit in `compose.yaml` catches
-  every mail. Login codes and invitations go out as plain Dutch text; the log never holds message parameters.
+  every mail. The log never holds message parameters.
 - Login with a code by mail: `POST /api/v1/auth/login-code` answers the same for any address and mails an active
   member a six-digit code for 60 minutes, at most 3 requests per address and 10 per IP address in an hour;
   `POST /api/v1/auth/login-code/verify` logs in with the code and the id of the request, at most 5 attempts. Without
@@ -132,11 +132,11 @@ versions follow [Semantic Versioning](https://semver.org/).
 - The reminder goes out as many days ahead as the setting `reminderDaysAhead` says, counted on the local clock.
 - With the setting `apiAccess` off, every API token is refused from its next request and no new token can be made
   (409 `api_tokens_disabled`); members still list and revoke their tokens.
-- A hash chain over the audit log (HMAC-SHA-256 with the new required key `AUDIT_SECRET`) makes a change in the
+- A hash chain over the audit log (HMAC-SHA-256 with the required key `AUDIT_SECRET`) makes a change in the
   database visible: each entry takes the next position as the last step of its transaction, under a lock on the head.
   `symfony console app:audit:verify` reports the chain intact through an entry, or the first entry that was changed,
   removed or inserted, and exits with 1 then. Erasing a member also removes the changed fields of every entry about
-  that member; the chain holds. Entries from before the chain get a position and stay unchecked.
+  that member or an API token of theirs; the chain holds. Entries from before the chain get a position and stay unchecked.
 - The `demo` sample set is the association "Buurtpreventie Voorbeeldwijk", with colours, a drawn logo and icon, and
   the coordinator as contact, all set through the settings and uploads; `edge` has a name at the limit of 100
   characters and a short name of two letters. CI checks the audit chain after loading each set.
@@ -147,11 +147,11 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Every link in a mail starts at `DEFAULT_URI`, also when the app runs under a path such as
   `https://example.org/buurtpreventie`, with or without a trailing slash.
 - Dependabot also updates the Mailpit image in `compose.yaml`, after the same 7-day cooldown.
-- Hurl files in `hurl/`, one per subject, that check a running app from the outside; each logs in by itself, so they
+- Hurl files in `hurl/`, one per subject, that check a running app from the outside; none needs another, so they
   run in parallel.
 - Test coverage per class in the summary of the CI job "Checks" (`composer test:coverage`), as information only.
-- CI jobs on MariaDB 10.11 and MySQL 8.4: migrations from an empty database, schema validation, every `down()`,
-  the database tests and every sample data set.
+- CI jobs on MariaDB 10.11, MariaDB 11.8 and MySQL 8.4: migrations from an empty database, schema validation,
+  every `down()`, the database tests and every sample data set.
 - Opengrep rules against queries outside a repository, query builder parts built from strings, predictable random
   functions and broken hashes, and byte-wise case changes.
 - ADR 0005 on the database approach; fixed limits in `docs/configuration.md`.
@@ -175,7 +175,7 @@ versions follow [Semantic Versioning](https://semver.org/).
   `all` needs, an order for `all` and a limit of at most 200; every round carries its status, staffing, open spots and daypart. Signing up and
   withdrawing with `PUT` and `DELETE /api/v1/rounds/{id}/walkers/me`, or `/walkers/{memberId}` for a coordinator,
   answer the same when repeated.
-- Review focus 2 through the API: a round planned at 22:00 on the evenings around both clock changes, with the offset
+- Through the API, a round planned at 22:00 on the evenings around both clock changes, with the offset
   of the day, the other offset or `Z`, comes back at 22:00 with the right offset and in the evening, in one round, in
   the list and in the own rounds, in memory and once through the database.
 - After the round: `POST /api/v1/rounds/{id}/reports` and `DELETE /api/v1/reports/{id}`, `POST
@@ -186,9 +186,9 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Members: `GET /api/v1/members` lists the active members, with phone number and address only for a member who
   consents and never an e-mail address. Name, phone number and address are always in the answer, null for what the
   reader may not see, and so are name and phone number of the walkers in `GET /api/v1/rounds/{id}`. Under `/api/v1/admin/members` the admin lists, shows, adds and changes
-  members, sets roles, deactivates, reactivates and erases them, and has an invitation sent; changing roles and
-  erasing need a recent login. The secret of an invitation is in the answer only for an admin inviting a member who
-  never logged in.
+  members, sets roles, deactivates, reactivates and erases them, and has an invitation sent; adding a
+  member with a role, changing an e-mail address, changing roles and erasing need a recent login. The secret of an
+  invitation is in the answer only for an admin with a recent login inviting a member who never logged in.
 - Catalogues: `GET /api/v1/meeting-points` and `GET /api/v1/outcomes` list what a member can choose; under
   `/api/v1/admin/meeting-points` and `/api/v1/admin/outcomes` the admin lists them with the archived ones, adds,
   changes, archives and restores them. A name that is taken answers 409 with the id of the item that holds it and
@@ -252,7 +252,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 - The first daily limit a token reaches on a day leaves the audit entry `api_token.limit_reached` and a mail to its
   member; a new token mails its member too. Neither mail holds a link, and `docs/writing.md` says why.
 - `GET /api/v1/admin/api-tokens` lists every active token of every member for the admin, without secret or hash;
-  `POST /api/v1/admin/members/{id}/api-tokens/revoke` revokes every token of one member.
+  `POST /api/v1/admin/members/{id}/api-tokens/revoke` revokes every token of one member. Both work in the browser only.
 - The setting `mcpRoles` lists the roles a member keeps on the MCP server, all four by default; an empty list leaves
   MCP to picked members. A member with no role left gets 403 `mcp_not_for_role` on every MCP request, which counts
   toward no limit, and `mcp:server` says why it does not start. REST keeps every role.
@@ -291,22 +291,42 @@ versions follow [Semantic Versioning](https://semver.org/).
   failure is logged.
 - An API token name that is blank once trimmed is refused.
 - The CSV file of the audit log keeps at most one batch of 500 entries in memory, and an output it cannot open is
-  logged as an error instead of passing unnoticed.
+  logged as an error.
 - Cancelling a round and reporting its result lock the round, so the two at once leave it either cancelled or
   reported, never both.
-- A mail whose message lacks a parameter it needs is not sent but logged, instead of going out with an empty value:
+- A mail whose message lacks a parameter it needs is not sent but logged:
   an invitation link without its secret, a login code valid for 0 minutes, a reminder without rounds.
-- A member search without a letter or digit, such as `-` while a double name is typed, lists every member instead of
-  the 422 problem `invalid_name`.
+- A member search without a letter or digit, such as `-` while a double name is typed, lists every member.
+- `GET /api/v1/members` searches the full name only for a coordinator or admin, who see it; for anyone else it searches
+  the display name.
+- Deactivating a member ends their sessions, remembered devices, invitations and login codes; a reactivation brings
+  back only the password.
+- Erasing a member removes their account, API tokens, invitations and login codes.
 - The MCP tool `withdraw_from_round` says that every walker who stays gets an e-mail when the round drops below its
   minimum, as the app sends it.
-- A `DEFAULT_URI` with a user name or password is an error, as the configuration describes, instead of a part of every
-  link the app sends.
-- The last walker of a round with comments can withdraw over MCP, through `symfony console mcp:server` or in a batch,
-  instead of getting `internal_error`.
+- A `DEFAULT_URI` with a user name or password is an error, as the configuration describes.
+- The last walker of a round with comments can withdraw over MCP, through `symfony console mcp:server` or in a batch.
 - The statistics, the lists of rounds and reports, the reminders, the call for a buddy, the staffing gaps and the
-  export of a member's patrol data read their rounds with walkers, report and meeting point in one query, instead of
-  two or more queries per round.
+  export of a member's patrol data read their rounds with walkers, report and meeting point in one query.
+- A round that moves to another day reminds its walkers of the new date, also when the reminder for the old date went
+  out.
+- Leaving every upcoming round, changing or deleting a round, and changing a member lock the row first, so each
+  decides on the walkers and the member as they are at that moment.
+- The app runs on MariaDB 11.6.2 and later, where a locking read refuses a row that changed since the transaction
+  began; CI tests MariaDB 11.8 too.
+- A session stays logged in after its member sets a password, and "stay logged in" survives a mistyped confirmation.
+- An e-mail address the mailer cannot use is refused with a field error, for a member and as contact address.
+- An empty id, date or choice, a null in a list of choices and a page number out of range get a field error (422).
+- A logo or icon keeps the transparent colour of a PNG without an alpha channel.
+- Two changes of the settings at once are checked one after the other, and a brand image that is uploaded a second time
+  while its old version is removed keeps its files.
+- A name in a script such as Hangul, up to the longest allowed, can be stored and found.
+- `mcp:server` answers every call with current data.
+- The API description leaves the id in the path out of the request body, tells a whole number from a decimal one and
+  names every refusal of an operation.
+- In the `demo` sample set the walker who withdraws from a full round had a spot in it.
+- A refusal by a rule of the app is logged as information and one by a Voter as a notice, not as a critical error.
+- Two first changes of the settings at the same moment both succeed or name the conflict.
 
 ### Security
 
@@ -324,3 +344,24 @@ versions follow [Semantic Versioning](https://semver.org/).
   certificate also names the commit of the version's tag.
 - The security scan picks only an immutable Opengrep release, so a binary replaced on a release older than 7 days
   never runs without its cooldown.
+- `app:audit:verify` also checks the entries before the start of the chain: after pruning none may stand there, and
+  before it only entries from before the chain.
+- Mail goes out after the response where the web server allows it (PHP-FPM and LiteSpeed), and a request for a login
+  code gets the same answers for every address. Its limit counts an IPv6 network as one address.
+- A new e-mail address for a member ends the login codes and invitations that went to the old one, also when one is
+  asked for at the same moment.
+- The limits of an API token count every message of an MCP batch, and an MCP subscription ends at once.
+- `mcp:server` asks the scope `read` for resources and prompts, as `/mcp` does.
+- The CSV file of the audit log neutralises a formula after a semicolon or line break inside a cell too.
+- In `prod` a refused login, API token or action reaches the error log of PHP, each message on one line, and so does
+  the cause of an MCP tool that fails.
+- Requests at the same moment each count toward the limits on logins, login codes and API tokens, through a lock on a
+  file (`symfony/lock`).
+- The error log of PHP holds one line per mail that the mail server accepted, with the type of the mail and the id of
+  the member. `docs/operations.md` states what that does not tell.
+- A member who wants to hear about rounds that seek a buddy gets at most one mail per day, with every round called by
+  then that they do not walk, instead of a mail per round. A round called after that mail is in the mail of the next day.
+- The API description names how a client logs in: a browser session or an API token, and which operations take only a
+  session or need no login.
+- `GET /api/v1/me/export` also holds the last login, the last mail about open rounds and whether MCP is open to the
+  member; `GET /api/v1/me` gives the last of these too.

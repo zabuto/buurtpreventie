@@ -26,7 +26,9 @@ final readonly class ChangeMemberController
     #[OA\Response(response: 204, description: 'Changed.')]
     public function __invoke(
         string $memberId,
-        #[MapRequestPayload(serializationContext: ['default_constructor_arguments' => [ChangeMember::class => ['memberId' => '']]])]
+        #[MapRequestPayload(serializationContext: [
+            'default_constructor_arguments' => [ChangeMember::class => ['memberId' => '00000000-0000-7000-8000-000000000000']],
+        ])]
         ChangeMember $input,
     ): Response {
         ($this->handler)(new ChangeMember(

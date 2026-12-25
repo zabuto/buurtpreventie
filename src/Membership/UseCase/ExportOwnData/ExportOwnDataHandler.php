@@ -6,6 +6,8 @@ namespace App\Membership\UseCase\ExportOwnData;
 
 use App\Audit\UseCase\ListOwnActivity\ListOwnActivity;
 use App\Audit\UseCase\ListOwnActivity\ListOwnActivityHandler;
+use App\Identity\UseCase\GetOwnAccount\GetOwnAccount;
+use App\Identity\UseCase\GetOwnAccount\GetOwnAccountHandler;
 use App\Identity\UseCase\ListApiTokens\ListApiTokens;
 use App\Identity\UseCase\ListApiTokens\ListApiTokensHandler;
 use App\Membership\UseCase\GetOwnProfile\GetOwnProfile;
@@ -26,6 +28,7 @@ final readonly class ExportOwnDataHandler
 {
     public function __construct(
         private GetOwnProfileHandler $profile,
+        private GetOwnAccountHandler $account,
         private ExportOwnPatrolDataHandler $patrol,
         private ListApiTokensHandler $tokens,
         private ListOwnActivityHandler $activity,
@@ -51,6 +54,7 @@ final readonly class ExportOwnDataHandler
         return new ExportOwnDataOutput(
             LocalTime::of($this->clock->now())->format(\DATE_ATOM),
             $profile,
+            ($this->account)(new GetOwnAccount()),
             ($this->patrol)(new ExportOwnPatrolData()),
             ($this->tokens)(new ListApiTokens()),
             $activity,

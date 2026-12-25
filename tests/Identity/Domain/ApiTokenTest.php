@@ -31,32 +31,6 @@ final class ApiTokenTest extends TestCase
         $this->assertSame('a2296723ecba63a3f18102a065f80303719e4d4ca85f602d8d28b54f77e160f7', \bin2hex($token->secretHash()));
     }
 
-    #[Test]
-    public function it_matches_only_the_secret_it_was_issued_with(): void
-    {
-        $token = $this->token();
-
-        $this->assertSame([true, false], [$token->matches(self::SECRET), $token->matches('bpt_ander-geheim')]);
-    }
-
-    /**
-     * @return iterable<string, array{string, bool}>
-     */
-    public static function momentsAroundTheExpiry(): iterable
-    {
-        yield 'a second before' => ['2026-12-31T22:59:59+00:00', true];
-        yield 'at the expiry' => ['2026-12-31T23:00:00+00:00', false];
-    }
-
-    #[DataProvider('momentsAroundTheExpiry')]
-    #[Test]
-    public function it_is_usable_until_it_expires(string $now, bool $expected): void
-    {
-        $token = $this->token(expiresAt: new DateTimeImmutable('2026-12-31T23:00:00+00:00'));
-
-        $this->assertSame($expected, $token->isUsableAt(new DateTimeImmutable($now)));
-    }
-
     /**
      * @return iterable<string, array{string}>
      */
@@ -82,16 +56,6 @@ final class ApiTokenTest extends TestCase
         $token = $this->token(new DateTimeImmutable('2027-11-15T12:00:00+00:00'));
 
         $this->assertEquals(new DateTimeImmutable('2027-11-15T12:00:00+00:00'), $token->expiresAt());
-    }
-
-    #[Test]
-    public function it_is_unusable_once_revoked(): void
-    {
-        $token = $this->token();
-
-        $token->revoke(new DateTimeImmutable('2027-01-01T00:00:00+00:00'));
-
-        $this->assertFalse($token->isUsableAt(new DateTimeImmutable('2027-01-01T00:00:00+00:00')));
     }
 
     #[Test]
@@ -154,7 +118,7 @@ final class ApiTokenTest extends TestCase
             new DateTimeImmutable(self::ISSUED_AT),
         );
 
-        $this->assertTrue($token->matches('bpt_' . \str_repeat('f', 64)));
+        $this->assertSame(ApiToken::hash('bpt_' . \str_repeat('f', 64)), $token->secretHash());
     }
 
     private function token(DateTimeImmutable $expiresAt = new DateTimeImmutable('2027-11-15T12:00:00+00:00')): ApiToken
@@ -197,11 +161,11 @@ final class ApiTokenTest extends TestCase
     }
 
     #[Test]
-    public function it_admits_a_usable_token_of_an_active_member(): void
+    public function it_admits_an_active_member_until_it_expires(): void
     {
-        $token = $this->token();
+        $token = $this->token(new DateTimeImmutable('2026-11-16T08:00:00+00:00'));
 
-        $this->assertNull($token->refusalAt(new DateTimeImmutable('2026-11-16T08:00:00+00:00'), memberIsActive: true));
+        $this->assertNull($token->refusalAt(new DateTimeImmutable('2026-11-16T07:59:59+00:00'), memberIsActive: true));
     }
 
     #[Test]

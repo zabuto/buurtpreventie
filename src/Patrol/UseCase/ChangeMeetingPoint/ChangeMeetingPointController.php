@@ -31,7 +31,9 @@ final readonly class ChangeMeetingPointController
     #[OA\Response(response: 204, description: 'Changed.')]
     public function __invoke(
         string $meetingPointId,
-        #[MapRequestPayload(serializationContext: ['default_constructor_arguments' => [ChangeMeetingPoint::class => ['meetingPointId' => '']]])]
+        #[MapRequestPayload(serializationContext: [
+            'default_constructor_arguments' => [ChangeMeetingPoint::class => ['meetingPointId' => '00000000-0000-7000-8000-000000000000']],
+        ])]
         ChangeMeetingPoint $input,
     ): Response {
         ($this->handler)(new ChangeMeetingPoint($meetingPointId, $input->name, $input->latitude, $input->longitude));

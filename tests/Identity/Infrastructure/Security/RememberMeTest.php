@@ -5,14 +5,22 @@ declare(strict_types=1);
 namespace App\Tests\Identity\Infrastructure\Security;
 
 use App\Identity\Domain\PasswordHasher;
+use App\Membership\UseCase\DeactivateMember\DeactivateMember;
+use App\Membership\UseCase\DeactivateMember\DeactivateMemberHandler;
+use App\Membership\UseCase\ReactivateMember\ReactivateMember;
+use App\Membership\UseCase\ReactivateMember\ReactivateMemberHandler;
+use App\Shared\Domain\Actor;
+use App\Shared\Domain\Channel;
+use App\Shared\Domain\Role;
+use App\Shared\Infrastructure\Security\RunAs;
 use App\Tests\Support\InMemoryKernel;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
-use Symfony\Component\BrowserKit\Cookie;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpKernel\Kernel;
+use Symfony\Component\Uid\Uuid;
 
 /**
  * "Stay logged in": a signed cookie that starts a new session for 90 days, until the member sets a new password.
@@ -109,6 +117,25 @@ final class RememberMeTest extends PasswordLoginTestCase
     }
 
     #[Test]
+    public function it_takes_the_cookie_no_more_after_the_member_was_deactivated_and_reactivated(): void
+    {
+        $client = self::client(['HTTPS' => 'on']);
+        $jan = self::memberWithPassword();
+        self::logIn($client, 'jan@example.org', self::PASSWORD, rememberMe: true);
+        self::service(MockClock::class)->modify('+1 day');
+        $admin = new Actor(Uuid::v7(), [Role::Admin]);
+
+        self::service(RunAs::class)->member($admin, Channel::Web, static function () use ($jan): void {
+            self::service(DeactivateMemberHandler::class)(new DeactivateMember($jan->id()->toRfc4122()));
+            self::service(ReactivateMemberHandler::class)(new ReactivateMember($jan->id()->toRfc4122()));
+        });
+        self::endSession($client);
+        $client->request('GET', '/api/v1/_probe-identity');
+
+        self::assertResponseStatusCodeSame(401);
+    }
+
+    #[Test]
     public function it_clears_the_cookie_at_logout(): void
     {
         $client = self::client(['HTTPS' => 'on']);
@@ -127,10 +154,5 @@ final class RememberMeTest extends PasswordLoginTestCase
     private static function endSession(KernelBrowser $client): void
     {
         $client->getCookieJar()->expire('MOCKSESSID');
-    }
-
-    private static function rememberMeCookie(KernelBrowser $client): ?Cookie
-    {
-        return $client->getCookieJar()->get('__Host-buurtpreventie_remember', '/', 'localhost');
     }
 }

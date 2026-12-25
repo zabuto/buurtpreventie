@@ -1,6 +1,6 @@
 # Fase 4, aanvulling: plugin met skill voor AI-clients
 
-Status: goedgekeurd op 25 november 2026.
+Status: goedgekeurd op 25 november 2026. Opgeleverd in pull request #42, aangevuld in #43.
 
 Bron: `docs/plans/plan.md` (MCP-server, Uitbreiding U10, Versies), `docs/plans/phase-4.md` (beslissingen en Open
 punten), `config/packages/mcp.yaml`, de `…Tool`-klassen in `src/Patrol/UseCase/`, de invoerklassen van leden,

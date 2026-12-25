@@ -16,6 +16,10 @@ when@dev: &describe
                 title: Buurtpreventie API
                 description: Plan neighbourhood watch rounds, find a walking buddy and report back.
                 version: v1
+            # Either one; tools/OpenApi/SecurityRequirementsProcessor names the operations that differ.
+            security:
+                - session: []
+                - apiToken: []
             # The firewall answers these routes, so no controller describes them. tools/OpenApi/
             # ProblemResponsesProcessor adds the 422 for their body, as for every operation.
             paths:
@@ -53,7 +57,7 @@ when@dev: &describe
                             '429': *too_many
                 /api/v1/auth/invitation:
                     post:
-                        summary: Logs a new member in once with the secret of an invitation.
+                        summary: Logs a member in once with the secret of an invitation.
                         operationId: post_auth_invitation
                         requestBody:
                             required: true
@@ -70,6 +74,7 @@ when@dev: &describe
                     post:
                         summary: Confirms the password, which makes the session recent for 15 minutes.
                         operationId: post_auth_confirm
+                        security: [{ session: [] }]
                         requestBody:
                             required: true
                             content:
@@ -86,6 +91,16 @@ when@dev: &describe
                         responses:
                             '204': { description: Logged out; session and stay-logged-in cookies are cleared. }
             components:
+                securitySchemes:
+                    session:
+                        type: apiKey
+                        in: cookie
+                        name: __Host-buurtpreventie_session
+                        description: The session of a browser, set by a login. A changing request must come from the same origin, or it is refused with 403 (csrf_check_failed).
+                    apiToken:
+                        type: http
+                        scheme: bearer
+                        description: An API token of a member (bpt_...), created in the app. Its scopes limit what it may do.
                 schemas:
                     Problem:
                         type: object

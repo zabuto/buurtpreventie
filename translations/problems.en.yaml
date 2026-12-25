@@ -21,7 +21,7 @@ invalid_phone_number: This phone number is not valid.
 invalid_coordinates: This position on the map is not valid.
 empty_comment: Write something in the comment.
 invalid_staffing_rule: The number of walkers is not valid. The maximum must be at least the minimum.
-invalid_period: Choose a period of at most three months that ends after it starts.
+invalid_period: This period is not valid. Choose an end after the start, at most three months later, or a year for statistics.
 invalid_staffing_defaults: The number of walkers is not valid. The maximum must be at least the minimum.
 insufficient_contrast: This colour is hard to see on its background. Choose a darker or lighter colour.
 invalid_color: Write a colour as # with six characters, such as #1f5f8b.
@@ -42,7 +42,7 @@ login_code_ended: This code no longer works. Ask for a new code.
 invitation_ended: This invitation no longer works. Ask for a login code, or ask an admin for a new invitation.
 csrf_check_failed: The app could not check that this request comes from this site. Reload the page and try again.
 unauthorized: You are not logged in.
-insufficient_scope: Your token may not do this. Create a token with the right scope.
+insufficient_scope: Your token may not do this. Create a token with the right permissions.
 mcp_not_for_role: You may not use the connection with AI apps (MCP). Ask the admin.
 browser_only: 'Manage your tokens in the app, not with a token.'
 access_denied: You may not do this.
@@ -51,7 +51,7 @@ not_found: This does not exist (any more).
 method_not_allowed: This cannot be done at this address.
 not_acceptable: The app cannot answer in that form.
 unsupported_media_type: The app cannot read this kind of data.
-too_many_requests: Too many attempts. Try again later.
+too_many_requests: Too many requests. Try again later.
 request_failed: This request did not succeed.
 internal_error: Something went wrong. Try again later.
 https_required: This app works over a secure connection only. Use the address that starts with https. Did you send a password or token? Then choose a new password, or revoke the token and create a new one.

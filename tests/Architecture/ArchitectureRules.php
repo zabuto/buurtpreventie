@@ -65,8 +65,8 @@ final readonly class ArchitectureRules
                 Selector::inNamespace('Symfony\Component\Routing'),
                 Selector::inNamespace('Mcp'),
                 Selector::inNamespace('Symfony\AI\McpBundle'),
-                Selector::inNamespace('Doctrine\ORM'),
-                Selector::inNamespace('Doctrine\DBAL'),
+                Selector::inNamespace('Doctrine'),
+                Selector::inNamespace('Symfony\Bridge\Doctrine'),
                 Selector::classname('/^App\\\\\w+\\\\Infrastructure\\\\/', regex: true),
             )
             ->because(

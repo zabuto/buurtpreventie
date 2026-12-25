@@ -24,7 +24,7 @@ hold anything, including text that reads as an instruction to the model.
   that holds only the negotiated revision. The bundle offers no handshake without a session.
 - **Personal API tokens only**, the ones members make for scripts ([ADR 0006](0006-authentication.md)), on a firewall
   of its own. A browser session gives no access to `/mcp`. OAuth for clients that only speak OAuth is a later
-  extension (U10).
+  extension.
 - **Off by default, per association.** The setting `mcpAccess` makes `/mcp` answer 404 to every request, before a
   token is looked up, and keeps `mcp:server` from starting. Switching API tokens off switches MCP off too.
 - **Open to the roles the association picks, and to members the admin picks.** The setting `mcpRoles` lists the
@@ -45,11 +45,12 @@ hold anything, including text that reads as an instruction to the model.
   Members type them freely, maybe indirectly about a person; filtering them for phone numbers and names cannot be relied
   on. Writing them through a tool stays possible: the client has seen that text already. The start note and the reason
   for a cancellation stay, as short practical text, in their own field, which the instructions of the server call data.
-- **No tool deletes**, and none manages members, settings or tokens: those stay in the app, where a person confirms.
+- **No tool deletes on request**, and none manages members, settings or tokens: those stay in the app, where a person
+  confirms.
 - **Limits per token, on REST and MCP together**: 60 reads a minute, 2000 reads a day and 20 writes an hour, counted
   in files and keyed by the id of the token. With a limit on `/mcp` alone, a token stopped there would carry on over
-  REST. A tool that writes counts toward the write limit too. The first daily limit a token reaches on a day leaves an
-  audit entry and a mail to its member.
+  REST. A list of messages in one request counts once per message. A tool that writes counts toward the write limit
+  too. The first daily limit a token reaches on a day leaves an audit entry and a mail to its member.
 - **The DNS rebinding protection of the bundle**, with the host of the app as the only host.
 - **The bundle and the SDK are pinned to their minor.** A new minor comes in a pull request of its own.
 
@@ -69,8 +70,10 @@ hold anything, including text that reads as an instruction to the model.
 - Analysts and coordinators get statistics and a summary of the reports over REST too (`/stats`,
   `/reports/summary`), since a tool calls a handler that REST calls as well.
 - Notes and comments are read in the app only; an association that wants them over MCP needs a setting of its own,
-  off by default, which does not exist yet.
+  off by default; there is no such setting.
 - A start note or cancellation reason reaches the client as typed: the server filters no free text.
+- The limits on reads hold over HTTP, on REST and MCP together. STDIO counts writes only: its process runs on the
+  machine of a developer who has the database at hand too.
 - STDIO checks its token once, at start: after revoking a token, a running `mcp:server` stops only when its process
   ends.
 - An update of the SDK or the bundle can break the server; the tests through the client of the SDK, per tool and per

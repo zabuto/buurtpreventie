@@ -26,7 +26,9 @@ final readonly class ChangeMemberRolesController
     #[OA\Response(response: 204, description: 'The roles are set.')]
     public function __invoke(
         string $memberId,
-        #[MapRequestPayload(serializationContext: ['default_constructor_arguments' => [ChangeMemberRoles::class => ['memberId' => '']]])]
+        #[MapRequestPayload(serializationContext: [
+            'default_constructor_arguments' => [ChangeMemberRoles::class => ['memberId' => '00000000-0000-7000-8000-000000000000']],
+        ])]
         ChangeMemberRoles $input,
     ): Response {
         ($this->handler)(new ChangeMemberRoles($memberId, $input->roles));

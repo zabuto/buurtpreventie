@@ -1,6 +1,6 @@
 # Fase 4, aanvulling: grenzen tegen misbruik van tokens en AI-clients
 
-Status: goedgekeurd op 25 november 2026.
+Status: goedgekeurd op 25 november 2026. Opgeleverd in pull request #45.
 
 Bron: `docs/plans/plan.md` (MCP-server, Inloggen en rechten, Privacy en AVG), `docs/plans/phase-4.md`,
 `config/packages/rate_limiter.yaml`, `src/Identity/Infrastructure/Mcp/McpRateLimit.php`,
@@ -51,7 +51,7 @@ Klaar als:
    concept is dat iemand controleert voordat het gebruikt wordt.
 9. **`McpContactDetailsTest` zoekt waarden**: vaste telefoonnummers, een straat en `@example.org` in elk antwoord. Een
    nieuw veld met een contactgegeven dat de voorbeelddata van de test niet vullen, valt er niet in op.
-   `McpMatrixTest::it_serves_exactly_the_tools_of_the_plan` houdt de lijsten van tools compleet, dus een nieuwe tool
+   `McpMatrixTest::it_serves_exactly_the_expected_tools` houdt de lijsten van tools compleet, dus een nieuwe tool
    komt wel in de test.
 10. **MCP staat per vereniging aan of uit** (`integrations.mcp`, API `mcpAccess`, standaard uit); `McpSwitch` geeft
     404 als het uit staat. Instellingen zijn tekst per naam (`SettingName`, `SettingValue::tidy`); een lijst als
@@ -94,6 +94,7 @@ Klaar als:
      gebruikt en vervaldatum; geen hash. Voter `api_token.list_all`, alleen `admin`.
    - `POST /api/v1/admin/members/{id}/api-tokens/revoke`: de controller bij `RevokeMemberApiTokens`, met de bestaande
      Voter `api_token.revoke_all` en auditregel.
+   - Alleen in de browser, niet met een API-token (besloten op 25 december 2026).
    - Niet via MCP: beheer blijft buiten MCP (plan, MCP-server). Het scherm hoort bij fase 5b.
 6. **Standaard 90 dagen in het scherm Koppelingen**, met 365 als maximum zoals nu. Dat is een keuze van de frontend
    (vastgesteld 5) en staat in `docs/plans/phase-5.md` (beslissing 39, T11); de API verandert niet.

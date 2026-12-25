@@ -38,7 +38,10 @@ final class InMemoryApiTokenRepository implements ApiTokenRepository
     #[Override]
     public function usableAt(DateTimeImmutable $now): array
     {
-        return \array_values(\array_filter($this->tokens, static fn(#[SensitiveParameter] ApiToken $token): bool => $token->isUsableAt($now)));
+        return \array_values(\array_filter(
+            $this->tokens,
+            static fn(#[SensitiveParameter] ApiToken $token): bool => null === $token->refusalAt($now, memberIsActive: true),
+        ));
     }
 
     #[Override]
@@ -51,5 +54,11 @@ final class InMemoryApiTokenRepository implements ApiTokenRepository
         }
 
         return null;
+    }
+
+    #[Override]
+    public function removeAllOf(Uuid $memberId): void
+    {
+        $this->tokens = \array_filter($this->tokens, static fn(#[SensitiveParameter] ApiToken $token): bool => !$token->memberId()->equals($memberId));
     }
 }

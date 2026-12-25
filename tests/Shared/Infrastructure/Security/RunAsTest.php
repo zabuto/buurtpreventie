@@ -47,7 +47,7 @@ final class RunAsTest extends TestCase
 
     /**
      * Whoever runs a console command proved who they are by reaching the server, so a sensitive action such as
-     * creating a token runs there too, as the sample data do.
+     * creating a token runs there too.
      */
     #[Test]
     public function it_runs_the_operation_of_a_member_as_a_recent_login(): void

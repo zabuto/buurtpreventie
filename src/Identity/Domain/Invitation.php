@@ -105,7 +105,7 @@ final class Invitation
     }
 
     /**
-     * A newer invitation of the same member replaces this one.
+     * Ends an invitation nobody accepted, such as one a newer invitation replaces.
      */
     public function end(DateTimeImmutable $now): void
     {

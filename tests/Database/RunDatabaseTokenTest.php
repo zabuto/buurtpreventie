@@ -6,6 +6,7 @@ namespace App\Tests\Database;
 
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -13,6 +14,7 @@ use PHPUnit\Framework\TestCase;
  * The run that executes these tests has claimed a token of its own; every test clears it first and puts it back
  * afterwards, so the database tests later in the run keep using the database of this run.
  */
+#[Group('integration')]
 final class RunDatabaseTokenTest extends TestCase
 {
     private const string NAME = 'TEST_TOKEN';

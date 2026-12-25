@@ -24,7 +24,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Every member gets a unique suffix in its address and names, so rows of other tests in the same database never
+ * Every member gets a unique suffix in the address and names, so rows of other tests in the same database never
  * collide or match.
  */
 #[Group('database')]
@@ -197,14 +197,20 @@ final class DoctrineMemberRepositoryTest extends KernelTestCase
     }
 
     #[Test]
-    public function it_finds_a_member_by_part_of_the_display_name(): void
+    public function it_finds_a_member_by_part_of_the_display_name_and_leaves_the_full_name_out_when_asked(): void
     {
         $jan = $this->stored('jan', 'Johannes Bakker', 'Jantje B.');
         $this->entityManager->clear();
+        $displayName = LookupKey::fromName('tje b ' . $this->suffix);
 
-        $found = $this->repository->search(LookupKey::fromName('tje b ' . $this->suffix));
+        $found = [
+            $this->ownIdsOf($this->repository->search($displayName), $jan),
+            $this->ownIdsOf($this->repository->searchByDisplayName($displayName), $jan),
+            $this->ownIdsOf($this->repository->searchByDisplayName(LookupKey::fromName('bakker ' . $this->suffix)), $jan),
+        ];
 
-        $this->assertSame([$jan->id()->toRfc4122()], $this->ownIdsOf($found, $jan));
+        $id = $jan->id()->toRfc4122();
+        $this->assertSame([[$id], [$id], []], $found);
     }
 
     /**
@@ -314,7 +320,7 @@ final class DoctrineMemberRepositoryTest extends KernelTestCase
             $name . ' ' . $this->suffix,
             $displayName . ' ' . $this->suffix,
             PhoneNumber::fromString('06 1234 5678'),
-            'Dorpsstraat 1',
+            '1 Station Road',
         ));
         $member->changeRoles($roles);
 

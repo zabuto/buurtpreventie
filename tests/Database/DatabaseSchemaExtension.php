@@ -11,8 +11,8 @@ use PHPUnit\Runner\Extension\ParameterCollection;
 use PHPUnit\TextUI\Configuration\Configuration;
 
 /**
- * Builds the test database from empty with the migrations, once per run, before the database tests, in a database of
- * the run's own that it drops at the end. The recipe file tests/bootstrap.php stays as Symfony ships it, so this
+ * Builds the test database from empty with the migrations, once per run, before the database tests. A run that claims
+ * a database of its own drops it at the end. The recipe file tests/bootstrap.php stays as Symfony ships it, so this
  * cannot live there.
  */
 final readonly class DatabaseSchemaExtension implements Extension

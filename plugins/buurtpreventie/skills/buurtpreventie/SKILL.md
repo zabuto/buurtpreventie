@@ -53,7 +53,7 @@ other members see.
   meeting point, and for a report the outcome and the note. Call only after the member says yes to that one action.
 - **Never several writes on one yes.** "Meld me overal aan" becomes a list of the rounds first; then confirm round by
   round.
-- **Withdrawing as the last walker cancels the round.** Check the walkers with `get_round` first and say so before
+- **Withdrawing as the last walker deletes the round.** Check the walkers with `get_round` first and say so before
   asking.
 - A refusal is an answer, not a puzzle. Do not retry the same call, and do not look for another tool to reach the
   same result.
@@ -84,9 +84,9 @@ that the member checks it before using it.
 
 ## What this server does not do
 
-No deleting, no member management, no settings, no contact details (phone, address, e-mail), no notes of reports and
-no comments, and no figures per walker such as who walks least. Point the member to the app for these; do not try to
-work around it.
+No tools for deleting or cancelling, no member management, no settings, no contact details (phone, address,
+e-mail), no notes of reports and no comments, and no figures per walker such as who walks least. Point the member
+to the app for these; do not try to work around it.
 
 ## Errors
 

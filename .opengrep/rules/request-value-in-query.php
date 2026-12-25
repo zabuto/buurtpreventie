@@ -24,6 +24,13 @@ $builder->set('r.note', $request->request->get('note'));
 // ruleid: request-value-in-query
 $connection->executeStatement(\sprintf('DELETE FROM %s', $request->attributes->get('table')));
 
+$column = $request->query->getString('column');
+// ruleid: request-value-in-query
+$builder->addOrderBy($column);
+
+// ruleid: request-value-in-query
+$builder->groupBy($request->getPayload()->getString('group'));
+
 // ok: request-value-in-query
 $rows = $connection->fetchAllAssociative('SELECT id FROM round WHERE status = ?', [$request->query->get('status')]);
 

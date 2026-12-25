@@ -1,6 +1,6 @@
 # Fase 4: taakplan
 
-Status: goedgekeurd op 17 november 2026.
+Status: goedgekeurd op 17 november 2026. Opgeleverd in pull request #34.
 
 Bron: `docs/plans/plan.md` (API en MCP in Symfony, MCP-server, Auditlog, Fase 4, Uitbreiding U10, Risico's en
 review-focus), `docs/plans/phase-3.md` (beslissing 23 en Open punten), `docs/architecture.md` (regels 2 tot en met 4),
@@ -470,5 +470,6 @@ Gemeld, niet in deze fase opgelost:
 - **STDIO controleert het token één keer**, bij het starten: een ingetrokken token werkt in een draaiend
   `mcp:server` tot het proces stopt. Opnieuw controleren per verzoek kan, als STDIO meer dan lokaal gebruikt wordt.
 - **De server kondigt `resources: {"subscribe": true}` aan** zonder meldingen te versturen (`subscriptions.bus: none`);
-  dat komt uit de bundle. Een client die zich abonneert, krijgt niets.
+  dat komt uit de bundle. Een client die zich abonneert, krijgt niets:
+  het abonnement eindigt meteen (`McpServerFactory`).
 

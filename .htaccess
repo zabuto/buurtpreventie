@@ -1,7 +1,6 @@
-# Only public/ may be served. Where a host does not let the operator point the document root at public/, the whole
-# project sits in the web root, and every request maps into public/, so the secrets in shared/, var/ and the code stay
-# out of reach. Apache checks access before it rewrites, so this mapping is the guard: it has no IfModule around it,
-# and without mod_rewrite the host answers 500 instead of serving the project. nginx ignores this file.
+# Only public/ may be served, so where a host cannot point the document root there, every request maps into public/
+# and shared/, var/ and the code stay out of reach; nginx ignores this file. Apache checks access before it rewrites,
+# so this guard has no IfModule: without mod_rewrite the host answers 500 instead of serving the project.
 
 RewriteEngine On
 

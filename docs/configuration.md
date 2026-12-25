@@ -11,9 +11,10 @@ contact, texts) live in the database; the admin reads them with `GET /api/v1/adm
 | `.env` | yes | Defaults without secrets |
 | `.env.dev`, `.env.test` | yes | Defaults per environment, for development and tests only |
 | `.env.local` | no | Settings and secrets of this machine or server |
-| `shared/.env.local` | no | Settings and secrets of an installation on a server (phase 6) |
+| `shared/.env.local` | no | Planned, not built: settings and secrets of an installation on a server, kept across releases. Until then a server has `.env.local` |
 
-Symfony reads them in this order; a later value wins. Real secrets live only in `.env.local` or
+Symfony reads `.env`, then `.env.local` (not in `test`), then `.env.dev` or `.env.test` for the environment; a later
+value wins. Real secrets live only in `.env.local` or
 `shared/.env.local`, never in a file in Git.
 
 `compose.yaml` takes `MARIADB_VERSION`, `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD` and
@@ -25,7 +26,7 @@ Symfony reads them in this order; a later value wins. Real secrets live only in 
 | Variable | Purpose | Default |
 | --- | --- | --- |
 | `APP_ENV` | Environment: `dev`, `test` or `prod` | `dev` |
-| `APP_SECRET` | Key for signed values such as CSRF tokens. Unique and secret per installation, and always generated, never typed: the installer writes it; locally `php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'` makes one for `.env.local` | required in production, in `shared/.env.local` |
+| `APP_SECRET` | Key for signed values such as CSRF tokens. Unique and secret per installation, and always generated, never typed: `php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'` makes one for `.env.local` | required in production, in `shared/.env.local` |
 | `AUDIT_SECRET` | Key of the hash chain in the audit log (HMAC-SHA-256), apart from `APP_SECRET`, so replacing that leaves the chain intact. Generated like `APP_SECRET`. Without it the app writes no audit entry, so every change fails; a lost key leaves the chain impossible to check, so it belongs in the backup, kept apart from the database backup. Replacing it is not built | none: required everywhere, in `shared/.env.local`; in `test` a public value in `.env.test` |
 | `DATABASE_URL` | Database connection. Locally the Symfony CLI sets it from the `database` container in `compose.yaml`; on a server it goes in `shared/.env.local`, such as `mysql://db_user:db_password@localhost:3306/db_name?charset=utf8mb4` for MariaDB and MySQL alike. URL-encode special characters in the password (`@` becomes `%40`, `:` `%3A`, `/` `%2F`, `#` `%23`, `%` `%25`), or the connection fails with a misleading error. Leave out `serverVersion`: hosts upgrade without notice, and a stale version makes Doctrine generate SQL for the wrong platform; without it, DBAL reads the version when it connects. Tests add `_test` to the database name | none; in `test`, an unreachable address in `.env.test`, so the kernel boots and the database tests skip |
 | `MAILER_DSN` | How mail leaves the app, such as `smtp://user:password@smtp.example.org:587` on a server. Locally the Symfony CLI sets it from the `mailer` container (Mailpit) in `compose.yaml` | `null://null`, which sends nothing; always in `test` |
@@ -38,7 +39,8 @@ Symfony reads them in this order; a later value wins. Real secrets live only in 
 
 ## Settings of the association
 
-Every setting, by its name in the API. The catalogue is `Settings\Domain\SettingName`; a value is stored once the
+Every setting a change of the settings takes, by its name in the API; the logo and icon are
+[uploaded](#logo-and-icon). The catalogue is `Settings\Domain\SettingName`; a value is stored once the
 admin sets it, also when it equals the default, and null removes it again.
 
 | Setting | Takes | Default |
@@ -73,7 +75,8 @@ and answers `{"membersReset": n}`, so only `mcpRoles` counts. Each change leaves
 log, also through the reset. `mcpAccess` `false` closes MCP to everyone and keeps the picks.
 
 `GET /api/v1/admin/api-tokens` lists every active API token of every member, without its secret, and
-`POST /api/v1/admin/members/{id}/api-tokens/revoke` revokes every token of one member. Neither is an MCP tool.
+`POST /api/v1/admin/members/{id}/api-tokens/revoke` revokes every token of one member. Both work in the browser only: a
+request with an API token gets the 403 problem `browser_only`.
 
 ### Logo and icon
 
@@ -114,8 +117,9 @@ Values in the code that no setting changes. A new limit gets a row here.
 | Statistics and summary of the reports | A period that ends after its start and lasts at most 366 days; whole local months compare with as many months before, any other period with one just as long right before | `StatisticsPeriod` |
 | Staffing gaps | `days` from 1 to 31; without it every upcoming round | `FindStaffingGaps` |
 | Own rounds | 50 by default, at most 200 per answer (`limit`) | `ListMyRounds` |
-| Buddy call | Once per round, at the first of 5, 3 or 1 days before the start (local clock) that falls after the round was created; at once for a round created less than a day ahead | `BuddyCall::LEAD_DAYS` |
-| Reminder | One message per active walker per local calendar day, for all their rounds of that day | `Reminders` |
+| Buddy call | Once per round: at once for a round created less than a day ahead. Planned, not built: for any other round at the first of 5, 3 or 1 days before the start (local clock) that falls after the round was created | `BuddyCall::LEAD_DAYS` |
+| Buddy mail | At most one per member per local calendar day, with every round called by then or due that day that seeks a buddy and that they do not walk; it goes out with the call for a round created less than a day ahead. Planned, not built: it also goes out when any other call is due, and a round called after that mail goes out the next day from 9:00 (local clock), with the calls due that day, if it has not started by then | `BuddyCaller`, `OpenCalls` |
+| Reminder | Planned, not built: nothing starts the reminders. One message per active walker per local calendar day, for all their rounds of that day | `Reminders` |
 
 ### Field lengths
 
@@ -148,10 +152,11 @@ The input of a use case refuses a longer value; the column holds at least as muc
 | Login code | Six digits, 60 minutes, once, at most 5 attempts; a new request ends the earlier ones | `LoginChallenge` |
 | Login code requests | 3 per address and 10 per IP address in an hour, then 429 | `config/packages/rate_limiter.yaml` |
 | Requests with an API token | REST and MCP together, per token: 60 reads a minute, 2000 reads a day and 20 writes an hour, then 429 with `Retry-After` (via MCP a tool error with `retryAfter` for a write); counted in files | `config/packages/rate_limiter.yaml` (`token_reads_per_minute`, `token_reads_per_day`, `token_writes_per_hour`) |
+| Locks of the limits above | One file per limit and key in `var/lock/<env>/`, so requests at the same moment each count. The PHP user writes there, on a disk that supports `flock()`; the files stay behind, empty and without an address in their name | `config/packages/lock.yaml` |
 | MCP sessions | Only for a client of the handshake era: the negotiated revision, one hour, in `var/cache/<env>/mcp-sessions/` | `config/packages/mcp.yaml` |
 | Invitation | `bpi_` and 64 hexadecimal characters, stored as SHA-256; 48 hours, once; a new invitation ends the earlier ones | `Invitation` |
-| Stay logged in | Cookie `__Host-buurtpreventie_remember` for 90 days: `Secure`, `HttpOnly`, `SameSite=Lax`, path `/`, no domain; ends with a new password | `config/packages/security.yaml` |
-| Recent login | 15 minutes after a login or confirmation; needed for a new password, a new API token, changing roles and erasing a member. A console command run as a member counts as recent | `TokenRecentAuthentication`, `RunAs` |
+| Stay logged in | Cookie `__Host-buurtpreventie_remember` for 90 days: `Secure`, `HttpOnly`, `SameSite=Lax`, path `/`, no domain; ends with a new password or a deactivation | `config/packages/security.yaml` |
+| Recent login | 15 minutes after a login or confirmation; needed for a new password, a new API token, adding a member with a role, changing the e-mail address of a member, changing roles, erasing a member and seeing the secret of an invitation. A console command run as a member counts as recent | `TokenRecentAuthentication`, `RunAs` |
 | Own activity | 50 entries per page, newest first | `ListOwnActivityHandler::PAGE_SIZE` |
 | Audit log of the admin | 50 entries per page, newest first; as CSV every matching entry, at most 10,000, read 500 at a time | `ListAuditEntriesHandler` |
 | Audit fields | A field name containing `password`, `secret`, `token` or `hash` is refused | `AuditEntry` |

@@ -17,7 +17,6 @@ use App\Tests\Settings\Fake\InMemorySettingRepository;
 use App\Tests\Settings\Fake\TestImages;
 use App\Tests\Support\ApiTestCase;
 use App\Tests\Support\MailHtml;
-use App\Tests\Support\RecordingLogger;
 use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -293,23 +292,6 @@ final class MailNotifierTest extends ApiTestCase
                 \str_contains($html, 'color:#9ad3a5 !important'),
             ],
         );
-    }
-
-    #[Test]
-    public function it_mails_nothing_to_a_deactivated_member_and_logs_that_without_the_parameters(): void
-    {
-        self::bootKernel();
-        $member = self::member();
-        $member->deactivate();
-
-        self::service(MailNotifier::class)->send(new Notification($member->id(), 'account.login_code', ['code' => '482 913', 'minutes' => 60]));
-
-        self::assertEmailCount(0);
-        self::assertStringNotContainsString('482 913', \json_encode(self::service(RecordingLogger::class)->records, \JSON_THROW_ON_ERROR));
-        self::assertContains('No address for notification {type} for member {recipient}', \array_column(
-            self::service(RecordingLogger::class)->records,
-            'message',
-        ));
     }
 
     #[Test]

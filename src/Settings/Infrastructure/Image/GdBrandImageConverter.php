@@ -32,12 +32,43 @@ final readonly class GdBrandImageConverter
             throw UnsupportedImage::format();
         }
 
+        $image = self::withAlphaChannel($image);
         $renditions = [];
         foreach ($kind->renditions() as $rendition) {
             $renditions[$rendition->size] = $this->redraw($image, $rendition);
         }
 
         return $renditions;
+    }
+
+    /**
+     * A PNG without an alpha channel can name one colour as transparent. GD skips that colour in a plain copy only;
+     * resampling draws it as any other.
+     */
+    private static function withAlphaChannel(GdImage $image): GdImage
+    {
+        if (!\imageistruecolor($image) || \imagecolortransparent($image) < 0) {
+            return $image;
+        }
+
+        $canvas = self::transparentCanvas(\max(1, \imagesx($image)), \max(1, \imagesy($image)));
+        \imagecopy($canvas, $image, 0, 0, 0, 0, \imagesx($image), \imagesy($image));
+
+        return $canvas;
+    }
+
+    /**
+     * @param positive-int $width
+     * @param positive-int $height
+     */
+    private static function transparentCanvas(int $width, int $height): GdImage
+    {
+        $canvas = \imagecreatetruecolor($width, $height);
+        \imagealphablending($canvas, false);
+        \imagesavealpha($canvas, true);
+        \imagefill($canvas, 0, 0, (int) \imagecolorallocatealpha($canvas, 0, 0, 0, 127));
+
+        return $canvas;
     }
 
     /**
@@ -59,10 +90,7 @@ final readonly class GdBrandImageConverter
     private function redraw(GdImage $image, Rendition $rendition): string
     {
         [$width, $height] = $rendition->fit(\imagesx($image), \imagesy($image));
-        $canvas = \imagecreatetruecolor($width, $height);
-        \imagealphablending($canvas, false);
-        \imagesavealpha($canvas, true);
-        \imagefill($canvas, 0, 0, (int) \imagecolorallocatealpha($canvas, 0, 0, 0, 127));
+        $canvas = self::transparentCanvas($width, $height);
         \imagecopyresampled($canvas, $image, 0, 0, 0, 0, $width, $height, \imagesx($image), \imagesy($image));
 
         $stream = \fopen('php://memory', 'w+b');

@@ -26,7 +26,7 @@ final class LoginChallenge
     private const string ID_FORMAT = '/^[0-9a-f]{32}\z/';
 
     #[ORM\Column(type: 'utc_datetime_immutable')]
-    private DateTimeImmutable $expiresAt;
+    private readonly DateTimeImmutable $expiresAt;
 
     #[ORM\Column(type: 'smallint')]
     private int $attempts = 0;
@@ -39,7 +39,7 @@ final class LoginChallenge
         #[ORM\Column(length: 32, options: ['fixed' => true])]
         private readonly string $id,
         #[ORM\Column(type: 'uuid', nullable: true)]
-        private readonly ?Uuid $memberId,
+        private ?Uuid $memberId,
         #[ORM\Column(type: 'binary', length: 32, options: ['fixed' => true])]
         private readonly string $codeHash,
         #[ORM\Column(type: 'utc_datetime_immutable')]
@@ -105,13 +105,12 @@ final class LoginChallenge
     }
 
     /**
-     * A newer challenge of the same member replaces this one.
+     * Leaves a challenge like that of an address without a member: it counts attempts and expires as before, and no
+     * code opens it.
      */
-    public function end(DateTimeImmutable $now): void
+    public function disarm(): void
     {
-        if ($now < $this->expiresAt) {
-            $this->expiresAt = $now;
-        }
+        $this->memberId = null;
     }
 
     public function isOpenAt(DateTimeImmutable $now): bool

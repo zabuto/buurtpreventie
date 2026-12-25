@@ -117,6 +117,37 @@ final class VerifyAuditChainDatabaseTest extends KernelTestCase
         $this->assertSame([true, 3, 1], [$output->intact, $output->intactThrough, $output->checked]);
     }
 
+    #[Test]
+    public function it_points_at_the_first_entry_left_before_the_start_of_the_check(): void
+    {
+        $this->written(3);
+        $this->connection->executeStatement(<<<'SQL'
+            UPDATE audit_chain
+            SET chain_position = 2, chain_hash = (SELECT e.chain_hash FROM audit_entry e WHERE e.chain_position = 2)
+            WHERE name = 'anchor'
+            SQL);
+
+        $output = $this->verify();
+
+        $this->assertSame([false, 'inserted_or_relinked', 1], [$output->intact, $output->breakReason, $output->breakPosition]);
+    }
+
+    #[Test]
+    public function it_points_at_an_entry_before_the_first_position(): void
+    {
+        $this->written(2);
+        $this->connection->executeStatement('UPDATE audit_entry SET chain_position = -1, chain_hash = NULL WHERE chain_position = 2');
+        $this->connection->executeStatement(<<<'SQL'
+            UPDATE audit_chain
+            SET chain_position = 1, chain_hash = (SELECT e.chain_hash FROM audit_entry e WHERE e.chain_position = 1)
+            WHERE name = 'head'
+            SQL);
+
+        $output = $this->verify();
+
+        $this->assertSame([false, 'inserted_or_relinked', -1], [$output->intact, $output->breakReason, $output->breakPosition]);
+    }
+
     private function written(int $count): void
     {
         for ($entry = 0; $entry < $count; ++$entry) {

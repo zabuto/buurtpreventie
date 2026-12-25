@@ -14,8 +14,18 @@ use Mcp\Server\Builder;
  */
 final readonly class McpServerFactory
 {
+    /**
+     * The server announces no changes, so a subscription ends at once instead of holding a PHP process. Zero would hold
+     * it without end, and the bundle passes its own setting on only with a notification bus.
+     */
+    private const float SUBSCRIPTION_LIFETIME_IN_SECONDS = 0.001;
+
     public static function build(Builder $builder, ReferenceHandlerInterface $references): Server
     {
-        return $builder->setReferenceHandler($references)->build();
+        return $builder
+            ->setReferenceHandler($references)
+            ->setSubscriptionLifetime(self::SUBSCRIPTION_LIFETIME_IN_SECONDS)
+            ->build()
+        ;
     }
 }

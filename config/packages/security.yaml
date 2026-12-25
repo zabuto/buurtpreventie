@@ -38,8 +38,8 @@ security:
                 - App\Identity\Infrastructure\Security\ConfirmPasswordAuthenticator
             login_throttling:
                 limiter: app.login_rate_limiter
-            # "Stay logged in" for 90 days, asked with "rememberMe": true in the body of a login. The cookie is signed
-            # with the moment of the last new password, so a new password ends it on every device. The __Host- prefix
+            # Stays logged in for 90 days when a login body holds "rememberMe": true; the cookie is signed with the
+            # credentials version, so a new password or a deactivation ends it on every device. The __Host- prefix
             # requires Secure and path /, so neither may change.
             remember_me:
                 secret: '%kernel.secret%'

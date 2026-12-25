@@ -35,6 +35,14 @@ final readonly class ChainLink
         return new self(0, \str_repeat("\0", self::HASH_LENGTH));
     }
 
+    /**
+     * Whether an entry of the chain stands here, rather than its start or an entry from before the chain.
+     */
+    public function isHashed(): bool
+    {
+        return !\hash_equals(\str_repeat("\0", self::HASH_LENGTH), $this->hash);
+    }
+
     public function equals(self $other): bool
     {
         return $this->position === $other->position && \hash_equals($this->hash, $other->hash);

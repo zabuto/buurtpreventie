@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Membership\UseCase\ExportOwnData;
 
 use App\Audit\Domain\AuditEntry;
+use App\Identity\Domain\Account;
 use App\Identity\Domain\ApiToken;
 use App\Identity\Domain\TokenScope;
 use App\Identity\Domain\TokenTerms;
@@ -17,6 +18,7 @@ use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\Channel;
 use App\Shared\Domain\PhoneNumber;
 use App\Tests\Audit\Fake\RecordingAuditEntryRepository;
+use App\Tests\Identity\Fake\InMemoryAccountRepository;
 use App\Tests\Identity\Fake\InMemoryApiTokenRepository;
 use App\Tests\Membership\Fake\InMemoryMemberRepository;
 use App\Tests\Membership\Fake\MemberFixture;
@@ -56,6 +58,23 @@ final class ExportOwnDataControllerTest extends ApiTestCase
                 \array_column($export['activity'], 'action'),
             ],
         );
+    }
+
+    #[Test]
+    public function it_tells_the_member_their_last_login_and_whether_mcp_is_open_to_them(): void
+    {
+        $client = self::createClient();
+        $jan = self::actingAs($client);
+        $jan->allowMcp(true);
+        $account = Account::open($jan->id());
+        $account->recordLogin(new DateTimeImmutable('2026-11-10T08:30:00+00:00'));
+        self::service(InMemoryAccountRepository::class)->add($account);
+
+        $client->request('GET', '/api/v1/me/export');
+
+        /** @var array{profile: array{mcpAllowed: bool}, account: array{lastLoginAt: string|null}} $export */
+        $export = self::json($client);
+        self::assertSame([true, '2026-11-10T09:30:00+01:00'], [$export['profile']['mcpAllowed'], $export['account']['lastLoginAt']]);
     }
 
     #[Test]

@@ -32,16 +32,8 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Two transactions that write an audit entry at the same moment. This test signs a walker up through the real handler
- * inside a transaction it keeps open, which holds the head of the chain once the handler is done, starts a second
- * sign-up in a process of its own, waits until that process waits for a lock, and only then commits.
- *
- * Without the lock on the head both transactions would link to the same entry: two entries with one position, or one
- * position refused by the unique index. With the lock taken any earlier than the last step, a transaction holding the
- * head while it waits for a round could deadlock with one holding the round.
- *
- * The rows are committed for real, so the test empties the log before and after itself and sets head and anchor to
- * the start, as the migration leaves an empty log.
+ * Two sign-ups at once, where the second waits for a lock: the head is locked last, so they neither link to one entry
+ * nor deadlock. The rows are committed for real, so the test empties the log before and after itself.
  */
 #[Group('database')]
 #[SkipDatabaseRollback]
@@ -194,7 +186,7 @@ final class ConcurrentAuditChainTest extends KernelTestCase
         $deadline = \microtime(true) + self::LOCK_WAIT_TIMEOUT_SECONDS;
         while (\microtime(true) < $deadline) {
             $waiting = $this->connection->fetchOne(
-                "SELECT COUNT(*) FROM information_schema.PROCESSLIST WHERE ID <> CONNECTION_ID() AND INFO LIKE '%FOR UPDATE%'",
+                "SELECT COUNT(*) FROM information_schema.PROCESSLIST WHERE DB = DATABASE() AND ID <> CONNECTION_ID() AND INFO LIKE '%FOR UPDATE%'",
             );
             $this->assertIsNumeric($waiting);
             if (0 < (int) $waiting) {

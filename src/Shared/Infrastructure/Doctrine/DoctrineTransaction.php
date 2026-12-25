@@ -13,11 +13,12 @@ use Throwable;
 
 /**
  * Runs the operation in a database transaction and flushes before the commit, so repositories only persist and the
- * transaction decides when it is written. Callbacks before the commit run before that flush, so what they persist is
- * written with the rest.
+ * transaction decides when it is written. Callbacks before the commit run after that flush, as the audit chain takes
+ * its lock there and a change written later could wait for a lock while it holds that one; what they persist is
+ * flushed at the end.
  *
  * A throwing operation makes Doctrine roll back and close the entity manager. The outermost run resets it for the next
- * use case in the same process (a fixture or scheduled job), and a failed nested run always fails the outermost one,
+ * use case in the same process, and a failed nested run always fails the outermost one,
  * so after-commit callbacks wait for the outermost run only.
  */
 final class DoctrineTransaction implements Transaction
@@ -43,9 +44,10 @@ final class DoctrineTransaction implements Transaction
 
         ++$this->depth;
         try {
-            $result = $entityManager->wrapInTransaction(function () use ($operation): mixed {
+            $result = $entityManager->wrapInTransaction(function () use ($operation, $entityManager): mixed {
                 $result = $operation();
-                if (1 === $this->depth) {
+                if (1 === $this->depth && [] !== $this->beforeCommit) {
+                    $entityManager->flush();
                     $this->runBeforeCommit();
                 }
 

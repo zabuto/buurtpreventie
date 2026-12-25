@@ -134,7 +134,7 @@ Choose the transport "Streamable HTTP", the address `https://…/mcp` of your ap
 | --- | --- | --- |
 | `list_rounds` | Rounds in a period, with status and walkers needed | every member |
 | `get_round` | One round with its walkers (display names) and the outcome of its report; notes and comments only in the app | every member |
-| `my_rounds` | Your own upcoming rounds, or walked ones still waiting for your report | every member |
+| `my_rounds` | Your own upcoming rounds, walked ones still waiting for your report, or all in a period | every member |
 | `staffing_gaps` | Upcoming rounds that need walkers | every member |
 | `list_meeting_points`, `list_outcomes` | The choices for a new round and a report | every member |
 | `sign_up_for_round`, `withdraw_from_round` | Sign up for a round, or withdraw | walker |
@@ -169,4 +169,5 @@ A developer with the code on their computer can start the server over STDIO inst
 claude mcp add buurtpreventie --env MCP_TOKEN=bpt_… -- symfony console mcp:server
 ```
 
-The command checks the token when it starts. After you revoke the token, restart the server.
+The command checks the token when it starts. After you revoke the token, restart the server. The limits on reading do
+not count here; those on writing do.

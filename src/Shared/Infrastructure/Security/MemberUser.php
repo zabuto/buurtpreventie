@@ -16,8 +16,8 @@ use Symfony\Component\Uid\Uuid;
  * A member as the token storage holds them: the id and the roles, nothing that needs erasing. Two of them are the
  * same user when the member is: the session then keeps a member whose roles changed, with the roles read afresh,
  * instead of logging them out. The credentials version is signed into every "stay logged in" cookie and compared on
- * every request, so a new password ends every cookie and every session; the session that set it takes the new
- * version along.
+ * every request, so a new password or a deactivation ends every cookie and every session; the session that set the
+ * password takes the new version along.
  */
 final readonly class MemberUser implements UserInterface, EquatableInterface
 {

@@ -7,6 +7,7 @@ namespace App\Tests\Shared\Infrastructure\Notification;
 use App\Shared\Domain\Notification;
 use App\Shared\Domain\Notifier;
 use App\Shared\Infrastructure\Notification\AfterCommitNotifier;
+use App\Shared\Infrastructure\Notification\AfterResponse;
 use App\Tests\Shared\Fake\ImmediateTransaction;
 use App\Tests\Shared\Fake\RecordingNotifier;
 use App\Tests\Support\RecordingLogger;
@@ -15,6 +16,7 @@ use Override;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Uid\Uuid;
 
 final class AfterCommitNotifierTest extends TestCase
@@ -27,7 +29,7 @@ final class AfterCommitNotifierTest extends TestCase
     {
         $transaction = new ImmediateTransaction();
         $delivery = new RecordingNotifier();
-        $notifier = new AfterCommitNotifier($delivery, $transaction, new RecordingLogger());
+        $notifier = new AfterCommitNotifier($delivery, $transaction, new AfterResponse(new RequestStack()), new RecordingLogger());
         $notification = self::notification(self::JAN);
 
         $sentDuringTheRun = $transaction->run(static function () use ($notifier, $notification, $delivery): int {
@@ -44,7 +46,7 @@ final class AfterCommitNotifierTest extends TestCase
     {
         $transaction = new ImmediateTransaction();
         $delivery = new RecordingNotifier();
-        $notifier = new AfterCommitNotifier($delivery, $transaction, new RecordingLogger());
+        $notifier = new AfterCommitNotifier($delivery, $transaction, new AfterResponse(new RequestStack()), new RecordingLogger());
         $refusal = new DomainException('The round is full.');
 
         $caught = null;
@@ -65,7 +67,7 @@ final class AfterCommitNotifierTest extends TestCase
     public function it_sends_at_once_outside_a_transaction(): void
     {
         $delivery = new RecordingNotifier();
-        $notifier = new AfterCommitNotifier($delivery, new ImmediateTransaction(), new RecordingLogger());
+        $notifier = new AfterCommitNotifier($delivery, new ImmediateTransaction(), new AfterResponse(new RequestStack()), new RecordingLogger());
         $notification = self::notification(self::JAN);
 
         $notifier->send($notification);
@@ -103,7 +105,7 @@ final class AfterCommitNotifierTest extends TestCase
             }
         };
         $logger = new RecordingLogger();
-        $notifier = new AfterCommitNotifier($delivery, $transaction, $logger);
+        $notifier = new AfterCommitNotifier($delivery, $transaction, new AfterResponse(new RequestStack()), $logger);
         $toPiet = self::notification(self::PIET);
 
         $transaction->run(static function () use ($notifier, $toPiet): void {

@@ -12,6 +12,7 @@ use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\Notification;
 use App\Tests\Patrol\Domain\Round\RoundFixture;
+use App\Tests\Patrol\Fake\InMemoryBuddyMailings;
 use App\Tests\Patrol\Fake\InMemoryRoundRepository;
 use App\Tests\Shared\Fake\FakeAuthorization;
 use App\Tests\Shared\Fake\FixedMemberDirectory;
@@ -58,7 +59,7 @@ final class NotifyBuddyNeededHandlerTest extends TestCase
         $this->handler([$this->jan, $this->piet])(new NotifyBuddyNeeded());
 
         $this->assertEquals(
-            [new Notification($this->piet, 'round.buddy_needed', ['roundId' => $round->id()->toRfc4122()])],
+            [new Notification($this->piet, 'round.buddy_needed', ['roundIds' => $round->id()->toRfc4122()])],
             $this->notifier->sent,
         );
     }
@@ -140,7 +141,7 @@ final class NotifyBuddyNeededHandlerTest extends TestCase
     {
         return new NotifyBuddyNeededHandler(
             $this->rounds,
-            new BuddyCaller(new FixedMemberDirectory(openRoundSubscribers: $subscribers), $this->notifier),
+            new BuddyCaller(new FixedMemberDirectory(openRoundSubscribers: $subscribers), $this->notifier, new InMemoryBuddyMailings()),
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
             new ImmediateTransaction(),

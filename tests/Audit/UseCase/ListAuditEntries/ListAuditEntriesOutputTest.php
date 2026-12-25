@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Audit\UseCase\ListAuditEntries;
 
 use App\Audit\UseCase\ListAuditEntries\ListAuditEntriesOutput;
+use ArrayObject;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -20,13 +21,12 @@ final class ListAuditEntriesOutputTest extends TestCase
         'subjectType' => 'member',
         'subjectId' => '0193a3c0-0000-7000-8000-000000000002',
         'channel' => 'web',
-        'changes' => ['certified' => ['old' => false, 'new' => true]],
     ];
 
     #[Test]
     public function it_writes_a_header_and_one_line_per_entry_in_a_fixed_order(): void
     {
-        $csv = self::csv(new ListAuditEntriesOutput([self::ENTRY], null));
+        $csv = self::csv(new ListAuditEntriesOutput([self::entry()], null));
 
         $this->assertSame(
             "occurredAt,action,actor,actorId,actorName,subjectType,subjectId,channel,changes\n"
@@ -56,10 +56,42 @@ final class ListAuditEntriesOutputTest extends TestCase
     #[Test]
     public function it_neutralises_a_cell_that_a_spreadsheet_would_read_as_a_formula(string $name): void
     {
-        $csv = self::csv(new ListAuditEntriesOutput([[...self::ENTRY, 'actorName' => $name]], null));
+        $csv = self::csv(new ListAuditEntriesOutput([self::entry($name)], null));
 
         $line = \str_getcsv(\explode("\n", $csv, 3)[1], escape: '');
         $this->assertSame("'" . $name, $line[4] ?? null);
+    }
+
+    /**
+     * A spreadsheet set to Dutch splits a line on the semicolon, whatever quotes the commas ask for.
+     */
+    #[Test]
+    public function it_neutralises_a_formula_after_a_semicolon_or_line_break_inside_a_cell(): void
+    {
+        $csv = self::csv(new ListAuditEntriesOutput([self::entry("Jan;=1+1;x\n@SUM(A1)")], null));
+
+        $this->assertStringContainsString("Jan;'=1+1;x\n'@SUM(A1)", $csv);
+    }
+
+    /**
+     * @return array{
+     *     occurredAt: string,
+     *     action: string,
+     *     actor: string,
+     *     actorId: string,
+     *     actorName: string,
+     *     subjectType: string,
+     *     subjectId: string,
+     *     channel: string,
+     *     changes: ArrayObject<string, array{old: scalar|null, new: scalar|null}>,
+     * }
+     */
+    private static function entry(string $actorName = 'Jan B.'): array
+    {
+        /** @var ArrayObject<string, array{old: scalar|null, new: scalar|null}> $changes */
+        $changes = new ArrayObject(['certified' => ['old' => false, 'new' => true]]);
+
+        return [...self::ENTRY, 'actorName' => $actorName, 'changes' => $changes];
     }
 
     private static function csv(ListAuditEntriesOutput $output): string

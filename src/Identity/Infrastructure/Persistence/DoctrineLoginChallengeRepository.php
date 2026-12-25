@@ -46,4 +46,12 @@ final readonly class DoctrineLoginChallengeRepository implements LoginChallengeR
             ->getResult()
         ;
     }
+
+    #[Override]
+    public function removeAllOf(Uuid $memberId): void
+    {
+        foreach ($this->entityManager->getRepository(LoginChallenge::class)->findBy(['memberId' => $memberId]) as $challenge) {
+            $this->entityManager->remove($challenge);
+        }
+    }
 }

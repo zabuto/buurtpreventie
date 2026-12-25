@@ -9,7 +9,7 @@ use SensitiveParameter;
 interface PasswordHasher
 {
     /**
-     * Symfony's hashers refuse a longer password, which fewer characters can reach.
+     * Symfony's hashers refuse a password of more bytes than this, a limit that multibyte characters reach sooner.
      */
     public const int MAX_PASSWORD_BYTES = 4096;
 

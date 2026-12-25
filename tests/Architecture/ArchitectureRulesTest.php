@@ -10,7 +10,7 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Runs PHPStan over fixtures that break each architecture rule once, so a rule that stops firing fails here
+ * Runs PHPStan over fixtures that break each architecture rule, so a rule that stops firing fails here
  * instead of silently letting violations into src/. Every test runs its own analysis and shares no state.
  */
 #[Group('integration')]
@@ -35,6 +35,10 @@ final class ArchitectureRulesTest extends TestCase
         ];
         yield 'handler depending on Doctrine DBAL' => [
             'Alpha/UseCase/CountThings/CountThingsHandler.php',
+            ['inputAndHandlerStayFreeOfTransportAndInfrastructure'],
+        ];
+        yield 'handler depending on the Doctrine object manager' => [
+            'Alpha/UseCase/SaveThing/SaveThingHandler.php',
             ['inputAndHandlerStayFreeOfTransportAndInfrastructure'],
         ];
         yield 'controller calling another use case' => ['Alpha/UseCase/DoThing/DoThingController.php', ['controllerUsesOnlyItsOwnUseCaseAndHttp']];

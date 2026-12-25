@@ -12,7 +12,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 final readonly class ListOwnActivity
 {
     public function __construct(
-        #[Assert\Positive]
+        #[Assert\Range(min: 1, max: 100_000)]
         public int $page = 1,
     ) {
     }
