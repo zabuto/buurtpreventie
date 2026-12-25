@@ -78,8 +78,9 @@ The plan lives in docs/plans/plan.md and is leading. Read it before every phase.
   squash, so main keeps the commits of develop) with a tag vX.Y.Z. Urgent fixes go through hotfix/<short-name> from main, back into main and develop.
 - ../buurtpreventie-legacy is the old repository (MIT): read only, never change it.
 - Per phase, first write a task plan in docs/plans/phase-<n>.md and wait for approval.
-- Ask first before: adding a dependency, an irreversible schema change, git push,
-  or a release.
+- Ask first before: adding a dependency, an irreversible schema change, a push to a pull request that is off draft,
+  or a release. Pushing a working branch and opening its draft pull request need no question; never force-push, and
+  never push to develop or main.
 
 ## Commands
 
