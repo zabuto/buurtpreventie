@@ -25,6 +25,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Development database: MariaDB 10.11 in `compose.yaml` on a free port, handed to the app by the
   Symfony CLI.
 - Test suite in unit, integration and functional groups; `composer test:unit` runs the unit tests.
+- `.github/CONTRIBUTING.md`: the software comes as is, without warranty or support, and the project takes no pull
+  requests from others.
 - `SECURITY.md` and documentation in `docs/`, including the code style and writing guidelines.
 - Cooldowns against hijacked releases: Dependabot waits 7 days for a patch or minor and 14 for a
   major (actions 7), Composer withholds releases younger than 24 hours. Security updates skip the
