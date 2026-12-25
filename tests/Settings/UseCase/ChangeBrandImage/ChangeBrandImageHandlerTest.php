@@ -8,6 +8,7 @@ use App\Settings\Domain\BrandImageFile;
 use App\Settings\Domain\BrandImageKind;
 use App\Settings\Domain\Setting;
 use App\Settings\Domain\UnsupportedImage;
+use App\Settings\Domain\UnusedBrandImages;
 use App\Settings\UseCase\ChangeBrandImage\ChangeBrandImage;
 use App\Settings\UseCase\ChangeBrandImage\ChangeBrandImageHandler;
 use App\Shared\Domain\AccessDenied;
@@ -164,6 +165,7 @@ final class ChangeBrandImageHandlerTest extends TestCase
         return new ChangeBrandImageHandler(
             $this->settings,
             $this->images,
+            new UnusedBrandImages($this->settings, $this->images, $this->transaction),
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
             $this->transaction,

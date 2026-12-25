@@ -10,6 +10,7 @@ use App\Shared\Domain\AuditTrail;
 use App\Shared\Domain\Authorization;
 use App\Shared\Domain\Transaction;
 use App\Shared\Domain\WriteAction;
+use Symfony\Component\Uid\Uuid;
 
 /**
  * Switches MCP off for every member the admin picked, so only the roles the association allows on MCP count.
@@ -32,7 +33,8 @@ final readonly class ResetMcpAllowedHandler
 
         return $this->transaction->run(function (): ResetMcpAllowedOutput {
             $reset = 0;
-            foreach ($this->members->search() as $member) {
+            foreach ($this->pickedIds() as $id) {
+                $member = $this->members->getForUpdate($id);
                 if (!$member->isMcpAllowed()) {
                     continue;
                 }
@@ -47,5 +49,24 @@ final readonly class ResetMcpAllowedHandler
 
             return new ResetMcpAllowedOutput(membersReset: $reset);
         });
+    }
+
+    /**
+     * By id, the order in which the database locks members it scans, so a role change at the same moment cannot
+     * deadlock with this.
+     *
+     * @return list<Uuid>
+     */
+    private function pickedIds(): array
+    {
+        $ids = [];
+        foreach ($this->members->search() as $member) {
+            if ($member->isMcpAllowed()) {
+                $ids[] = $member->id();
+            }
+        }
+        \usort($ids, static fn(Uuid $one, Uuid $other): int => $one->compare($other));
+
+        return $ids;
     }
 }

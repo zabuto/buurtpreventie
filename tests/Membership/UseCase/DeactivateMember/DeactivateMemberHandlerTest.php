@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 namespace App\Tests\Membership\UseCase\DeactivateMember;
 
+use App\Identity\Domain\Account;
+use App\Identity\Domain\CodeAttempt;
+use App\Identity\Domain\Invitation;
+use App\Identity\Domain\LoginChallenge;
+use App\Identity\UseCase\EndMailedLogins\EndMailedLoginsHandler;
+use App\Identity\UseCase\EndRememberedLogins\EndRememberedLoginsHandler;
 use App\Identity\UseCase\RevokeMemberApiTokens\RevokeMemberApiTokensHandler;
 use App\Membership\Domain\LastAdmin;
 use App\Membership\Domain\LastAdminGuard;
@@ -16,7 +22,10 @@ use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\Role;
 use App\Tests\Identity\Fake\ApiTokenFixture;
+use App\Tests\Identity\Fake\InMemoryAccountRepository;
 use App\Tests\Identity\Fake\InMemoryApiTokenRepository;
+use App\Tests\Identity\Fake\InMemoryInvitationRepository;
+use App\Tests\Identity\Fake\InMemoryLoginChallengeRepository;
 use App\Tests\Membership\Fake\InMemoryMemberRepository;
 use App\Tests\Membership\Fake\MemberFixture;
 use App\Tests\Patrol\Domain\Round\RoundFixture;
@@ -42,6 +51,9 @@ final class DeactivateMemberHandlerTest extends TestCase
     private InMemoryMemberRepository $members;
     private InMemoryRoundRepository $rounds;
     private InMemoryApiTokenRepository $tokens;
+    private InMemoryAccountRepository $accounts;
+    private InMemoryInvitationRepository $invitations;
+    private InMemoryLoginChallengeRepository $challenges;
     private RecordingAuditTrail $auditTrail;
     private ImmediateTransaction $transaction;
     private Member $jan;
@@ -52,6 +64,9 @@ final class DeactivateMemberHandlerTest extends TestCase
         $this->members = new InMemoryMemberRepository();
         $this->rounds = new InMemoryRoundRepository();
         $this->tokens = new InMemoryApiTokenRepository();
+        $this->accounts = new InMemoryAccountRepository();
+        $this->invitations = new InMemoryInvitationRepository();
+        $this->challenges = new InMemoryLoginChallengeRepository();
         $this->auditTrail = new RecordingAuditTrail();
         $this->transaction = new ImmediateTransaction();
         $this->jan = MemberFixture::stored($this->members, 'jan@example.org', 'Jan Bakker', 'Jan B.');
@@ -82,15 +97,39 @@ final class DeactivateMemberHandlerTest extends TestCase
 
         $this->handler()(new DeactivateMember($this->jan->id()->toRfc4122()));
 
-        $this->assertFalse($token->isUsableAt(new DateTimeImmutable(self::NOW)));
+        $this->assertEquals(new DateTimeImmutable(self::NOW), $token->revokedAt());
+    }
+
+    /**
+     * Otherwise a reactivation would bring back a login on a device or in a mailbox that is no longer the member's.
+     */
+    #[Test]
+    public function it_ends_every_login_of_the_member_but_keeps_the_password(): void
+    {
+        $now = new DateTimeImmutable(self::NOW);
+        $account = Account::open($this->jan->id());
+        $account->changePassword('hash', new DateTimeImmutable('2026-11-01T12:00:00+00:00'));
+        $this->accounts->add($account);
+        $invitation = Invitation::issue($this->jan->id(), 'bpi_' . \str_repeat('a', 64), new DateTimeImmutable('2026-11-15T10:00:00+00:00'));
+        $this->invitations->add($invitation);
+        $code = LoginChallenge::open(\str_repeat('a', 32), $this->jan->id(), 'hash', new DateTimeImmutable('2026-11-15T11:30:00+00:00'));
+        $this->challenges->add($code);
+
+        $this->handler()(new DeactivateMember($this->jan->id()->toRfc4122()));
+
+        $this->assertEquals($now, $account->credentialsChangedAt());
+        $this->assertSame(
+            [false, CodeAttempt::Wrong, 'hash'],
+            [$invitation->isOpenAt($now), $code->attempt('hash', $now), $account->passwordHash()],
+        );
     }
 
     #[Test]
-    public function it_runs_the_withdrawal_and_the_revocation_inside_its_own_transaction(): void
+    public function it_runs_each_consequence_inside_its_own_transaction(): void
     {
         $this->handler()(new DeactivateMember($this->jan->id()->toRfc4122()));
 
-        $this->assertSame([1, 2, 2], $this->transaction->depths);
+        $this->assertSame([1, 2, 2, 2, 2], $this->transaction->depths);
     }
 
     #[Test]
@@ -176,7 +215,6 @@ final class DeactivateMemberHandlerTest extends TestCase
         $clock = new MockClock(self::NOW);
 
         return new DeactivateMemberHandler(
-            $this->members,
             $authorization,
             $this->auditTrail,
             $this->transaction,
@@ -190,6 +228,8 @@ final class DeactivateMemberHandlerTest extends TestCase
                 $clock,
             ),
             new RevokeMemberApiTokensHandler($this->tokens, $authorization, $this->auditTrail, $this->transaction, $clock),
+            new EndMailedLoginsHandler($this->invitations, $this->challenges, $authorization, $this->auditTrail, $this->transaction, $clock),
+            new EndRememberedLoginsHandler($this->accounts, $authorization, $this->auditTrail, $this->transaction, $clock),
         );
     }
 }

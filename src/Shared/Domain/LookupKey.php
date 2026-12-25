@@ -61,6 +61,10 @@ final readonly class LookupKey
 
         $bare = (string) \preg_replace(['/\p{Mn}/u', '/[\p{P}\s]+/u'], ['', ' '], $decomposed);
 
-        return \mb_strtolower(\trim($bare));
+        // Letters that are more than a base with marks, such as Hangul, are longer than the name while decomposed.
+        $composed = Normalizer::normalize($bare, Normalizer::FORM_C);
+        \assert(\is_string($composed), 'Normalizer only fails on invalid UTF-8, which is refused above.');
+
+        return \mb_strtolower(\trim($composed));
     }
 }

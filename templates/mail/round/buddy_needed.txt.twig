@@ -1,9 +1,12 @@
 {% extends 'mail/layout.txt.twig' %}
 
 {% block content -%}
-{{ 'round.buddy_needed.intro'|trans({}, 'mail', locale) }}
+{{ 'round.buddy_needed.intro'|trans({rounds: rounds|length}, 'mail', locale) }}
+{% for round in rounds %}
 
-{{ include('mail/round/_round.txt.twig', {round: round, count: 'walkers'}) }}
+{{ include('mail/round/_round.txt.twig', {round: round, count: 'walkers'}) -}}
+{% endfor %}
+
 {{ 'round.buddy_needed.why'|trans({}, 'mail', locale) }}
 {{ 'round.buddy_needed.account'|trans({}, 'mail', locale) }}: {{ accountLink }}
 {%- endblock %}

@@ -54,7 +54,7 @@ final class GetRoundToolTest extends McpTestCase
         $round->submitReport(
             $piet->id(),
             Outcome::create('Opmerkingen', OutcomeKind::Remarks),
-            'Man bij nummer 4 keek in auto\'s.',
+            'Iemand bij nummer 4 keek in auto\'s.',
             new DateTimeImmutable('2026-11-15T08:00:00+00:00'),
         );
         self::service(InMemoryRoundCommentRepository::class)->add(RoundComment::post(
@@ -68,7 +68,7 @@ final class GetRoundToolTest extends McpTestCase
 
         $rest = self::rest($browser, '/api/v1/rounds/' . $round->id()->toRfc4122());
         self::assertIsArray($rest['report']);
-        self::assertSame('Man bij nummer 4 keek in auto\'s.', $rest['report']['note']);
+        self::assertSame('Iemand bij nummer 4 keek in auto\'s.', $rest['report']['note']);
         self::assertCount(1, (array) $rest['comments']);
         self::assertSame([...$rest['report'], 'note' => null], $described['report']);
         self::assertSame([], $described['comments']);

@@ -29,8 +29,8 @@ final class RandomLoginCodeGeneratorTest extends TestCase
     }
 
     /**
-     * A thousand codes cover each of the low digits many times, so a code without leading zeros or of another length
-     * shows up.
+     * A thousand codes almost surely include many with a leading zero, so a code without leading zeros or of another
+     * length shows up.
      */
     #[Test]
     public function it_makes_codes_of_six_digits_leading_zeros_included(): void

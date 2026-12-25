@@ -31,6 +31,18 @@ final class InMemorySettingRepository implements SettingRepository
     }
 
     #[Override]
+    public function allForUpdate(): array
+    {
+        return $this->all();
+    }
+
+    #[Override]
+    public function findForUpdate(string $name): ?Setting
+    {
+        return $this->find($name);
+    }
+
+    #[Override]
     public function add(Setting $setting): void
     {
         $this->settings[$setting->name()] = $setting;

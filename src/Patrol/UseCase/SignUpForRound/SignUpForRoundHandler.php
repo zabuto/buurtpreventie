@@ -46,11 +46,11 @@ final readonly class SignUpForRoundHandler
         $this->authorization->denyUnlessGranted('participation.sign_up', $memberId);
 
         $this->transaction->run(function () use ($input, $memberId, $actorId): void {
-            $round = $this->rounds->getForUpdate(Uuid::fromString($input->roundId));
-            if (!$this->members->isActive($memberId)) {
+            if (!$this->members->isActiveUntilCommit($memberId)) {
                 throw MemberInactive::forMember($memberId);
             }
 
+            $round = $this->rounds->getForUpdate(Uuid::fromString($input->roundId));
             $onBehalfOf = null !== $actorId && !$actorId->equals($memberId) ? $actorId : null;
             if (!$round->signUp($memberId, $this->clock->now(), $onBehalfOf)) {
                 return;

@@ -13,9 +13,8 @@ use Symfony\Component\Security\Core\Authorization\Voter\CacheableVoterInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 
 /**
- * The audit log, which takes no change but erasing a member: the name and the changed fields of every entry about the
- * member; the history of a round and the whole log are read. Checking the chain is for the system alone, through the
- * console.
+ * Decides who may wipe an erased member's name and changed fields, and who may read a round's history or the whole log.
+ * Checking the chain is for the system alone, through the console.
  */
 final readonly class AuditVoter implements CacheableVoterInterface
 {

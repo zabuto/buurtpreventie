@@ -42,6 +42,9 @@ writes a minute at most. Requests that sign up for the same round lock that roun
 - **Last, so it cannot deadlock.** A transaction that held the head while it waited for a round could meet one that
   holds the round and waits for the head. Taken last, the head is never held while a transaction waits for another
   lock. It puts all writes in a row for the few milliseconds of the commit, which makes no difference at this scale.
+- **Erasing locks the head first.** Its updates lock the member's entries and the gaps next to them in the indexes, where
+  a transaction that holds the head may add one. `EraseActorNameHandler` therefore erases in `beforeCommit()` too, after
+  it locks the head, so nobody holds a lock on the entries while they wait for the head.
 - **The lock reads the committed row**, not the copy in the entity manager, which another process may have moved past.
 
 ### Erasing, pruning and old entries
@@ -59,12 +62,17 @@ writes a minute at most. Requests that sign up for the same round lock that roun
   so from one snapshot, 500 entries at a time. It reports the chain intact through an entry, or the first position
   that does not hold: a changed value, a missing position, an entry inserted or moved, or a head that does not point
   at the last entry. It exits with 1 then, so a cron job or monitor can alert on it.
+- **Nothing linked stands before the start of the check.** Pruning removes what it moves the anchor past, so an entry
+  with a hash at or before the anchor, or any entry there after pruning, counts as inserted. The command prints where
+  the check starts.
 - **An entry whose hash does not fit is judged by what follows it.** When the next entry, or the head, links to its
   stored hash, a value of the entry changed afterwards; otherwise it was never part of the chain at that place.
 
 ## Consequences
 
-- A change, removal or insertion in the database shows, for whoever cannot read `AUDIT_SECRET`.
+- A change of a hashed value, a removal or an insertion in the database shows, for whoever cannot read `AUDIT_SECRET`.
+- **Not covered: the name of the actor.** It stays outside the hash, so that erasing a member can remove it. The id of
+  the actor is hashed, and tells who it was.
 - **Not covered: the newest entries.** Whoever can write to the database can remove the newest entries and set the
   head back to an earlier entry they know; nothing in the database shows that. The command prints the last position,
   so an admin can note it down outside the server and compare.

@@ -26,7 +26,9 @@ final readonly class ChangeOutcomeController
     #[OA\Response(response: 204, description: 'Changed.')]
     public function __invoke(
         string $outcomeId,
-        #[MapRequestPayload(serializationContext: ['default_constructor_arguments' => [ChangeOutcome::class => ['outcomeId' => '']]])]
+        #[MapRequestPayload(serializationContext: [
+            'default_constructor_arguments' => [ChangeOutcome::class => ['outcomeId' => '00000000-0000-7000-8000-000000000000']],
+        ])]
         ChangeOutcome $input,
     ): Response {
         ($this->handler)(new ChangeOutcome($outcomeId, $input->name));

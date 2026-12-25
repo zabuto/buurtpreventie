@@ -45,7 +45,7 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -54,7 +54,8 @@
                             }
                         }
                     }
-                }
+                },
+                "security": []
             }
         },
         "/api/v1/auth/login-code/verify": {
@@ -96,7 +97,7 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -105,12 +106,13 @@
                             }
                         }
                     }
-                }
+                },
+                "security": []
             }
         },
         "/api/v1/auth/invitation": {
             "post": {
-                "summary": "Logs a new member in once with the secret of an invitation.",
+                "summary": "Logs a member in once with the secret of an invitation.",
                 "operationId": "post_auth_invitation",
                 "requestBody": {
                     "required": true,
@@ -147,7 +149,7 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -156,7 +158,8 @@
                             }
                         }
                     }
-                }
+                },
+                "security": []
             }
         },
         "/api/v1/auth/confirm": {
@@ -198,7 +201,7 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -207,7 +210,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "session": []
+                    }
+                ]
             }
         },
         "/api/v1/auth/logout": {
@@ -218,7 +226,8 @@
                     "204": {
                         "description": "Logged out; session and stay-logged-in cookies are cleared."
                     }
-                }
+                },
+                "security": []
             }
         },
         "/api/v1/rounds/{roundId}/history": {
@@ -247,7 +256,7 @@
                         }
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -268,6 +277,16 @@
                     },
                     "404": {
                         "description": "Nothing found under this id.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -340,7 +359,8 @@
                         "schema": {
                             "type": "integer",
                             "default": 1,
-                            "exclusiveMinimum": 0
+                            "maximum": 100000,
+                            "minimum": 1
                         }
                     }
                 ],
@@ -381,7 +401,7 @@
                         }
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -392,6 +412,16 @@
                     },
                     "403": {
                         "description": "The role or token scope does not allow it, or the action needs a recent login (reauthentication_required).",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -414,13 +444,14 @@
                         "schema": {
                             "type": "integer",
                             "default": 1,
-                            "exclusiveMinimum": 0
+                            "maximum": 100000,
+                            "minimum": 1
                         }
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "A page of the own audit entries, newest first.",
+                        "description": "A page of the audit entries of your own actions, newest first.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -430,7 +461,7 @@
                         }
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -450,7 +481,17 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -477,7 +518,7 @@
                         }
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -495,8 +536,23 @@
                                 }
                             }
                         }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "session": []
+                    }
+                ]
             },
             "post": {
                 "summary": "Always for the member acting: a member id in the body counts for nothing.",
@@ -523,7 +579,7 @@
                         }
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -553,7 +609,17 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -562,7 +628,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "session": []
+                    }
+                ]
             }
         },
         "/api/v1/admin/api-tokens": {
@@ -580,7 +651,7 @@
                         }
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -598,8 +669,23 @@
                                 }
                             }
                         }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "session": []
+                    }
+                ]
             }
         },
         "/api/v1/auth/login-code": {
@@ -626,8 +712,18 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Too many requests for this address or from this connection; Retry-After says when to try again.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -636,7 +732,8 @@
                             }
                         }
                     }
-                }
+                },
+                "security": []
             }
         },
         "/api/v1/me/tokens/{tokenId}": {
@@ -658,7 +755,7 @@
                         "description": "Revoked."
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -696,8 +793,23 @@
                                 }
                             }
                         }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "session": []
+                    }
+                ]
             }
         },
         "/api/v1/admin/members/{memberId}/api-tokens/revoke": {
@@ -719,7 +831,7 @@
                         "description": "Every token of the member is revoked; a member without tokens gives the same answer."
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -757,8 +869,23 @@
                                 }
                             }
                         }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "session": []
+                    }
+                ]
             }
         },
         "/api/v1/me/password": {
@@ -777,7 +904,7 @@
                 },
                 "responses": {
                     "204": {
-                        "description": "The new password is set; every remembered device has to log in again."
+                        "description": "The new password is set; every other remembered device has to log in again."
                     },
                     "422": {
                         "description": "invalid_input when the password is shorter than 15 characters or longer than 4,096 bytes; password_too_weak when it is easy to guess: a common password, one holding the name or the part before the @ of the e-mail address of the member, or one too simple for a passphrase.",
@@ -790,7 +917,7 @@
                         }
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -811,6 +938,16 @@
                     },
                     "409": {
                         "description": "The current state forbids it; type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -836,7 +973,8 @@
                             }
                         }
                     }
-                }
+                },
+                "security": []
             }
         },
         "/api/v1/admin/members": {
@@ -869,7 +1007,7 @@
                         }
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -889,7 +1027,17 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -924,7 +1072,7 @@
                         }
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -954,7 +1102,17 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -992,7 +1150,7 @@
                         }
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1013,6 +1171,16 @@
                     },
                     "404": {
                         "description": "Nothing found under this id.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1041,7 +1209,7 @@
                         "description": "Erased."
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1072,6 +1240,16 @@
                     },
                     "409": {
                         "description": "The current state forbids it; type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1111,7 +1289,7 @@
                         "description": "Changed."
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1151,7 +1329,17 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1193,7 +1381,7 @@
                         "description": "The roles are set."
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1233,7 +1421,17 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1260,7 +1458,7 @@
                         }
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1271,6 +1469,16 @@
                     },
                     "403": {
                         "description": "The role or token scope does not allow it, or the action needs a recent login (reauthentication_required).",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1299,7 +1507,7 @@
                         "description": "Changed."
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1329,7 +1537,17 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1360,7 +1578,7 @@
                         "description": "Deactivated."
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1391,6 +1609,16 @@
                     },
                     "409": {
                         "description": "The current state forbids it; type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1419,7 +1647,7 @@
                         "description": "Reactivated."
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1457,6 +1685,16 @@
                                 }
                             }
                         }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -1476,7 +1714,7 @@
                         }
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1487,6 +1725,16 @@
                     },
                     "403": {
                         "description": "The role or token scope does not allow it, or the action needs a recent login (reauthentication_required).",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1528,7 +1776,7 @@
                         }
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1548,7 +1796,17 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1562,7 +1820,7 @@
         },
         "/api/v1/admin/members/{memberId}/invitation": {
             "post": {
-                "summary": "The secret is in the answer only for an admin inviting a member who never logged in, to pass on by hand when no\nmail arrives; the frontend makes the link of it.",
+                "summary": "The secret is in the answer only for an admin with a recent login inviting a member who never logged in, to pass on\nby hand when no mail arrives; the frontend builds the link from it.",
                 "operationId": "post_membership_invite_member",
                 "parameters": [
                     {
@@ -1577,7 +1835,7 @@
                 ],
                 "responses": {
                     "201": {
-                        "description": "Sent; the secret only for an admin inviting a member who never logged in, otherwise null.",
+                        "description": "Sent; the secret only for an admin with a recent login inviting a member who never logged in, otherwise null.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -1587,7 +1845,7 @@
                         }
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1625,6 +1883,16 @@
                                 }
                             }
                         }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -1644,7 +1912,7 @@
                         }
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1665,6 +1933,16 @@
                     },
                     "409": {
                         "description": "The current state forbids it; type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1713,7 +1991,7 @@
                         }
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1753,7 +2031,17 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1784,7 +2072,7 @@
                         "description": "Archived, also when it already was."
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1815,6 +2103,16 @@
                     },
                     "409": {
                         "description": "The current state forbids it; type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1843,7 +2141,7 @@
                         "description": "Restored, also when it was not archived."
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1874,6 +2172,16 @@
                     },
                     "409": {
                         "description": "The current state forbids it; type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1904,7 +2212,7 @@
                         "description": "Archived, also when it already was."
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1935,6 +2243,16 @@
                     },
                     "409": {
                         "description": "The current state forbids it; type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1963,7 +2281,7 @@
                         "description": "Restored, also when it was not archived."
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1994,6 +2312,16 @@
                     },
                     "409": {
                         "description": "The current state forbids it; type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2035,7 +2363,7 @@
                         "description": "Recorded as not walked."
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2075,7 +2403,17 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2117,7 +2455,7 @@
                         "description": "Changed."
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2157,7 +2495,17 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2199,7 +2547,7 @@
                         "description": "Changed."
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2239,7 +2587,17 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2277,7 +2635,7 @@
                         }
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2298,6 +2656,16 @@
                     },
                     "404": {
                         "description": "Nothing found under this id.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2326,7 +2694,7 @@
                         "description": "Deleted."
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2357,6 +2725,16 @@
                     },
                     "409": {
                         "description": "The current state forbids it; type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2396,7 +2774,7 @@
                         "description": "Changed."
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2436,7 +2814,17 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2464,7 +2852,7 @@
                         }
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2475,6 +2863,16 @@
                     },
                     "403": {
                         "description": "The role or token scope does not allow it, or the action needs a recent login (reauthentication_required).",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2509,7 +2907,7 @@
                         }
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2539,7 +2937,17 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2567,7 +2975,7 @@
                         }
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2578,6 +2986,16 @@
                     },
                     "403": {
                         "description": "The role or token scope does not allow it, or the action needs a recent login (reauthentication_required).",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2612,7 +3030,7 @@
                         }
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2642,7 +3060,17 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2689,7 +3117,8 @@
                                 "staffed",
                                 "walked",
                                 "not_walked",
-                                "cancelled"
+                                "cancelled",
+                                null
                             ]
                         }
                     }
@@ -2706,7 +3135,7 @@
                         }
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2726,7 +3155,17 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2760,8 +3199,18 @@
                             }
                         }
                     },
+                    "404": {
+                        "description": "No meeting point under this id.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2791,7 +3240,17 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2822,7 +3281,7 @@
                         "description": "Deleted."
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2853,6 +3312,16 @@
                     },
                     "409": {
                         "description": "The current state forbids it; type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2883,7 +3352,7 @@
                         "description": "Deleted."
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2914,6 +3383,16 @@
                     },
                     "409": {
                         "description": "The current state forbids it; type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2956,7 +3435,7 @@
                         }
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2976,7 +3455,17 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3004,7 +3493,7 @@
                         }
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3015,6 +3504,16 @@
                     },
                     "403": {
                         "description": "The role or token scope does not allow it, or the action needs a recent login (reauthentication_required).",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3105,7 +3604,7 @@
                         }
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3125,7 +3624,17 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3153,7 +3662,7 @@
                         }
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3164,6 +3673,16 @@
                     },
                     "403": {
                         "description": "The role or token scope does not allow it, or the action needs a recent login (reauthentication_required).",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3220,7 +3739,7 @@
                         }
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3240,7 +3759,17 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3289,7 +3818,7 @@
                         }
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3329,7 +3858,17 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3388,7 +3927,7 @@
                         }
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3408,7 +3947,17 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3440,7 +3989,7 @@
                         "description": "Signed up, also when the member already was."
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3471,6 +4020,16 @@
                     },
                     "409": {
                         "description": "The current state forbids it; type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3510,7 +4069,7 @@
                         }
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3531,6 +4090,16 @@
                     },
                     "409": {
                         "description": "The current state forbids it; type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3571,7 +4140,7 @@
                         "description": "Signed up, also when the member already was."
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3602,6 +4171,16 @@
                     },
                     "409": {
                         "description": "The current state forbids it; type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3650,7 +4229,7 @@
                         }
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3671,6 +4250,16 @@
                     },
                     "409": {
                         "description": "The current state forbids it; type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3715,7 +4304,7 @@
                         }
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3735,7 +4324,17 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3789,7 +4388,7 @@
                         "description": "Stored in every size the app uses."
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3829,7 +4428,17 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3859,10 +4468,10 @@
                 ],
                 "responses": {
                     "204": {
-                        "description": "The default image is in use."
+                        "description": "The upload is removed and the default applies."
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3900,6 +4509,16 @@
                                 }
                             }
                         }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -3919,7 +4538,7 @@
                         }
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3930,6 +4549,16 @@
                     },
                     "403": {
                         "description": "The role or token scope does not allow it, or the action needs a recent login (reauthentication_required).",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3957,7 +4586,7 @@
                         "description": "Changed; a refused value leaves every setting as it was."
                     },
                     "401": {
-                        "description": "Not logged in, or the API token is refused.",
+                        "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3987,7 +4616,17 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The API token is over its limit; Retry-After says when to try again. A browser session has no limit.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -4035,7 +4674,8 @@
                             }
                         }
                     }
-                }
+                },
+                "security": []
             }
         },
         "/api/v1/config": {
@@ -4052,7 +4692,8 @@
                             }
                         }
                     }
-                }
+                },
+                "security": []
             }
         },
         "/api/v1/manifest.webmanifest": {
@@ -4070,7 +4711,8 @@
                             }
                         }
                     }
-                }
+                },
+                "security": []
             }
         }
     },
@@ -4214,7 +4856,8 @@
                     "page": {
                         "type": "integer",
                         "default": 1,
-                        "exclusiveMinimum": 0
+                        "maximum": 100000,
+                        "minimum": 1
                     }
                 },
                 "type": "object"
@@ -4224,7 +4867,8 @@
                     "page": {
                         "type": "integer",
                         "default": 1,
-                        "exclusiveMinimum": 0
+                        "maximum": 100000,
+                        "minimum": 1
                     }
                 },
                 "type": "object"
@@ -4250,14 +4894,6 @@
                     "expiresAt": {
                         "title": "At most 365 days ahead.",
                         "type": "string"
-                    },
-                    "memberId": {
-                        "title": "Empty for the member acting.",
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "default": null
                     }
                 },
                 "type": "object"
@@ -4284,14 +4920,6 @@
                         "type": "string",
                         "maxLength": 4096,
                         "minLength": 15
-                    },
-                    "memberId": {
-                        "title": "Empty for the member acting.",
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "default": null
                     }
                 },
                 "type": "object"
@@ -4342,13 +4970,7 @@
                 "type": "object"
             },
             "ChangeMember": {
-                "required": [
-                    "memberId"
-                ],
                 "properties": {
-                    "memberId": {
-                        "type": "string"
-                    },
                     "email": {
                         "oneOf": [
                             {
@@ -4415,13 +5037,9 @@
             },
             "ChangeMemberRoles": {
                 "required": [
-                    "memberId",
                     "roles"
                 ],
                 "properties": {
-                    "memberId": {
-                        "type": "string"
-                    },
                     "roles": {
                         "type": "array",
                         "items": {
@@ -4468,14 +5086,6 @@
                                 "type": "boolean"
                             }
                         ]
-                    },
-                    "memberId": {
-                        "title": "Empty for the member acting.",
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "default": null
                     }
                 },
                 "type": "object"
@@ -4508,13 +5118,9 @@
             },
             "AddRoundComment": {
                 "required": [
-                    "roundId",
                     "text"
                 ],
                 "properties": {
-                    "roundId": {
-                        "type": "string"
-                    },
                     "text": {
                         "type": "string",
                         "maxLength": 2000
@@ -4523,13 +5129,7 @@
                 "type": "object"
             },
             "CancelRound": {
-                "required": [
-                    "roundId"
-                ],
                 "properties": {
-                    "roundId": {
-                        "type": "string"
-                    },
                     "reason": {
                         "type": [
                             "string",
@@ -4542,13 +5142,7 @@
                 "type": "object"
             },
             "ChangeMeetingPoint": {
-                "required": [
-                    "meetingPointId"
-                ],
                 "properties": {
-                    "meetingPointId": {
-                        "type": "string"
-                    },
                     "name": {
                         "oneOf": [
                             {
@@ -4587,13 +5181,7 @@
                 "type": "object"
             },
             "ChangeOutcome": {
-                "required": [
-                    "outcomeId"
-                ],
                 "properties": {
-                    "outcomeId": {
-                        "type": "string"
-                    },
                     "name": {
                         "oneOf": [
                             {
@@ -4606,13 +5194,7 @@
                 "type": "object"
             },
             "ChangeRound": {
-                "required": [
-                    "roundId"
-                ],
                 "properties": {
-                    "roundId": {
-                        "type": "string"
-                    },
                     "startsAt": {
                         "oneOf": [
                             {
@@ -4837,7 +5419,8 @@
                             "staffed",
                             "walked",
                             "not_walked",
-                            "cancelled"
+                            "cancelled",
+                            null
                         ]
                     }
                 },
@@ -4845,13 +5428,9 @@
             },
             "ReportRoundResult": {
                 "required": [
-                    "roundId",
                     "outcomeId"
                 ],
                 "properties": {
-                    "roundId": {
-                        "type": "string"
-                    },
                     "outcomeId": {
                         "type": "string"
                     },
@@ -5135,6 +5714,19 @@
                         "maximum": 7,
                         "minimum": 1
                     },
+                    "openRoundsMailHour": {
+                        "title": "The hour, on the clock of Europe/Amsterdam, of the one mail a day about rounds that seek a buddy.",
+                        "oneOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "maximum": 20,
+                        "minimum": 7
+                    },
                     "language": {
                         "oneOf": [
                             {
@@ -5146,7 +5738,8 @@
                         ],
                         "enum": [
                             "nl",
-                            "en"
+                            "en",
+                            null
                         ]
                     },
                     "apiAccess": {
@@ -5222,9 +5815,6 @@
                                                         "format": "float"
                                                     },
                                                     {
-                                                        "type": "integer"
-                                                    },
-                                                    {
                                                         "type": "string"
                                                     },
                                                     {
@@ -5270,9 +5860,6 @@
                                                     {
                                                         "type": "number",
                                                         "format": "float"
-                                                    },
-                                                    {
-                                                        "type": "integer"
                                                     },
                                                     {
                                                         "type": "string"
@@ -5326,9 +5913,6 @@
                                                     {
                                                         "type": "number",
                                                         "format": "float"
-                                                    },
-                                                    {
-                                                        "type": "integer"
                                                     },
                                                     {
                                                         "type": "string"
@@ -5574,7 +6158,8 @@
                     "roles",
                     "consentContactShare",
                     "notifyOpenRounds",
-                    "certified"
+                    "certified",
+                    "mcpAllowed"
                 ],
                 "properties": {
                     "id": {
@@ -5624,6 +6209,20 @@
                     },
                     "certified": {
                         "type": "boolean"
+                    },
+                    "mcpAllowed": {
+                        "type": "boolean"
+                    }
+                },
+                "type": "object"
+            },
+            "GetOwnAccountOutput": {
+                "properties": {
+                    "lastLoginAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 },
                 "type": "object"
@@ -5691,6 +6290,7 @@
                 "required": [
                     "exportedAt",
                     "profile",
+                    "account",
                     "patrol",
                     "tokens",
                     "activity"
@@ -5701,6 +6301,9 @@
                     },
                     "profile": {
                         "$ref": "#/components/schemas/GetOwnProfileOutput"
+                    },
+                    "account": {
+                        "$ref": "#/components/schemas/GetOwnAccountOutput"
                     },
                     "patrol": {
                         "$ref": "#/components/schemas/ExportOwnPatrolDataOutput"
@@ -5726,9 +6329,6 @@
                                                     {
                                                         "type": "number",
                                                         "format": "float"
-                                                    },
-                                                    {
-                                                        "type": "integer"
                                                     },
                                                     {
                                                         "type": "string"
@@ -6243,9 +6843,6 @@
                                         "format": "float"
                                     },
                                     {
-                                        "type": "integer"
-                                    },
-                                    {
                                         "type": "string"
                                     },
                                     {
@@ -6264,9 +6861,6 @@
                                     "format": "float"
                                 },
                                 {
-                                    "type": "integer"
-                                },
-                                {
                                     "type": "null"
                                 }
                             ]
@@ -6279,9 +6873,6 @@
                                 {
                                     "type": "number",
                                     "format": "float"
-                                },
-                                {
-                                    "type": "integer"
                                 },
                                 {
                                     "type": "string"
@@ -6363,6 +6954,7 @@
                     "minimumWalkers",
                     "maximumWalkers",
                     "reminderDaysAhead",
+                    "openRoundsMailHour",
                     "language",
                     "apiAccess",
                     "mcpAccess",
@@ -6461,6 +7053,9 @@
                         "type": "integer"
                     },
                     "reminderDaysAhead": {
+                        "type": "integer"
+                    },
+                    "openRoundsMailHour": {
                         "type": "integer"
                     },
                     "language": {
@@ -6650,6 +7245,27 @@
                 },
                 "type": "object"
             }
+        },
+        "securitySchemes": {
+            "session": {
+                "type": "apiKey",
+                "description": "The session of a browser, set by a login. A changing request must come from the same origin, or it is refused with 403 (csrf_check_failed).",
+                "name": "__Host-buurtpreventie_session",
+                "in": "cookie"
+            },
+            "apiToken": {
+                "type": "http",
+                "description": "An API token of a member (bpt_...), created in the app. Its scopes limit what it may do.",
+                "scheme": "bearer"
+            }
         }
-    }
+    },
+    "security": [
+        {
+            "session": []
+        },
+        {
+            "apiToken": []
+        }
+    ]
 }

@@ -11,7 +11,7 @@ use Mcp\Schema\ToolAnnotations;
 
 #[McpTool(
     name: 'create_round',
-    description: 'Plans a new round with the member who owns the token as its first walker. Minimum and maximum walkers come from the settings of the association. Members who asked for it get an e-mail that the round seeks a buddy.',
+    description: 'Plans a new round with the member who owns the token as its first walker. Minimum and maximum walkers come from the settings of the association. Planning a round sends no e-mail.',
     annotations: new ToolAnnotations(
         title: 'Plan a round',
         readOnlyHint: false,

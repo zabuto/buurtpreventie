@@ -35,4 +35,9 @@ interface ApiTokenRepository
      * The token whose secret has this SHA-256 hash; the secret itself is never stored or searched for.
      */
     public function bySecretHash(#[SensitiveParameter] string $secretHash): ?ApiToken;
+
+    /**
+     * Removes every token of the member, revoked and expired ones included, when the running transaction commits.
+     */
+    public function removeAllOf(Uuid $memberId): void;
 }

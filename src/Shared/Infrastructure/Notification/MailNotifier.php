@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shared\Infrastructure\Notification;
 
-use App\Shared\Domain\Branding;
+use App\Shared\Domain\BrandingSource;
 use App\Shared\Domain\MemberDirectory;
 use App\Shared\Domain\Notification;
 use App\Shared\Domain\Notifier;
@@ -20,7 +20,8 @@ use Symfony\Component\Mime\Email;
 /**
  * Mails a member every message, in HTML and text, in the language and branding of the association. The address it
  * comes from is the one the mail server may send from; replies go to the contact of the association, if any. The
- * logo travels inside the mail, so no mail program fetches anything from the server.
+ * logo travels inside the mail, so no mail program fetches anything from the server. The mail goes out in this process,
+ * without a queue, so the log line after it says that the mail server took it, not that it arrived.
  */
 final readonly class MailNotifier implements Notifier
 {
@@ -30,7 +31,7 @@ final readonly class MailNotifier implements Notifier
         private MemberDirectory $members,
         private MailerInterface $mailer,
         private MailComposers $composers,
-        private Branding $branding,
+        private BrandingSource $branding,
         private LoggerInterface $logger,
         #[Autowire(env: 'MAILER_FROM')]
         private string $from,
@@ -76,5 +77,9 @@ final readonly class MailNotifier implements Notifier
         }
 
         $this->mailer->send($message);
+        $this->logger->notice('Mail {type} for member {recipient} accepted by the mail server', [
+            'type' => $notification->type,
+            'recipient' => $notification->recipientId->toRfc4122(),
+        ]);
     }
 }

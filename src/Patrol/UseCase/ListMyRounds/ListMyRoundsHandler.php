@@ -43,7 +43,7 @@ final readonly class ListMyRoundsHandler
         $view = WalkerRoundView::from($input->view);
         $period = self::period($input);
         if (WalkerRoundView::All === $view && null === $period) {
-            throw new InvalidPeriod('Every round of a member needs a period.');
+            throw new InvalidPeriod('The view "all" needs a period.');
         }
 
         $now = $this->clock->now();

@@ -10,6 +10,7 @@ use App\Shared\Domain\Channel;
 use App\Tests\Audit\Fake\RecordingAuditEntryRepository;
 use App\Tests\Support\ApiTestCase;
 use DateTimeImmutable;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -37,13 +38,24 @@ final class ListOwnActivityControllerTest extends ApiTestCase
         self::assertSame(['member.consent_changed'], \array_column($activity['entries'], 'action'));
     }
 
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function pagesOutOfRange(): iterable
+    {
+        yield 'below one' => ['0'];
+        yield 'past the last one it counts to' => ['100001'];
+        yield 'the largest integer' => ['9223372036854775807'];
+    }
+
+    #[DataProvider('pagesOutOfRange')]
     #[Test]
-    public function it_refuses_a_page_below_one(): void
+    public function it_refuses_a_page_out_of_range(string $page): void
     {
         $client = self::createClient();
         self::actingAs($client);
 
-        $client->request('GET', '/api/v1/me/activity?page=0');
+        $client->request('GET', '/api/v1/me/activity?page=' . $page);
 
         self::assertResponseStatusCodeSame(422);
     }

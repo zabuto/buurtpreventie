@@ -111,6 +111,50 @@ final class DoctrineRoundRepositoryForWalkerTest extends KernelTestCase
         $this->assertSame(self::ids($first, $second), self::ids(...$found));
     }
 
+    /**
+     * Without a second key the database may give either round first, and with a limit leave out another one each time.
+     */
+    #[Test]
+    public function it_orders_rounds_with_the_same_start_by_when_they_were_planned(): void
+    {
+        $rounds = \array_map(fn(): Round => $this->walked('2026-11-18T20:00:00+00:00'), \range(1, 5));
+        $this->flushAndForget();
+
+        $found = [
+            $this->repository->forWalker($this->query(WalkerRoundView::Upcoming)),
+            $this->repository->forWalker($this->query(WalkerRoundView::Upcoming, newestFirst: true)),
+        ];
+
+        $this->assertSame([self::ids(...$rounds), self::ids(...\array_reverse($rounds))], [self::ids(...$found[0]), self::ids(...$found[1])]);
+    }
+
+    /**
+     * Only orphanRemoval deletes the row of a walker who withdraws while others stay.
+     */
+    #[Test]
+    public function it_removes_the_walker_who_withdraws(): void
+    {
+        $round = $this->walked('2026-11-18T20:00:00+00:00');
+        $this->flushAndForget();
+
+        $this->repository->get($round->id())->withdraw($this->member, new DateTimeImmutable(self::NOW));
+        $this->flushAndForget();
+
+        $this->assertSame(1, $this->repository->get($round->id())->walkerCount());
+    }
+
+    #[Test]
+    public function it_removes_a_report_taken_off_its_round(): void
+    {
+        $round = $this->reported($this->walked('2026-11-10T20:00:00+00:00'));
+        $this->flushAndForget();
+
+        $this->repository->get($round->id())->removeReport();
+        $this->flushAndForget();
+
+        $this->assertNull($this->repository->get($round->id())->report());
+    }
+
     private function query(
         WalkerRoundView $view,
         ?ListingPeriod $period = null,

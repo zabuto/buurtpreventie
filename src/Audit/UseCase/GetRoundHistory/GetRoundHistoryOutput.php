@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Audit\UseCase\GetRoundHistory;
 
+use ArrayObject;
+
 final readonly class GetRoundHistoryOutput
 {
     /**
@@ -14,7 +16,7 @@ final readonly class GetRoundHistoryOutput
      *     actorId: string|null,
      *     actorName: string|null,
      *     channel: string,
-     *     changes: array<string, array{old: scalar|null, new: scalar|null}>,
+     *     changes: ArrayObject<string, array{old: scalar|null, new: scalar|null}>,
      * }> $entries oldest first; actor is member, removed_member (erased, without a name) or system
      */
     public function __construct(

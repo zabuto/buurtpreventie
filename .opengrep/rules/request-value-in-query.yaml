@@ -21,6 +21,15 @@ rules:
               - pattern: $REQUEST->toArray(...)
               - pattern: $REQUEST->getPayload()->get(...)
               - pattern: $REQUEST->getPayload()->all(...)
+              - patterns:
+                  - pattern-either:
+                      - pattern: $REQUEST->query->$GETTER(...)
+                      - pattern: $REQUEST->request->$GETTER(...)
+                      - pattern: $REQUEST->attributes->$GETTER(...)
+                      - pattern: $REQUEST->getPayload()->$GETTER(...)
+                  - metavariable-regex:
+                      metavariable: $GETTER
+                      regex: ^(getString|getAlpha|getAlnum|filter)$
           - metavariable-regex:
               metavariable: $REQUEST
               regex: (?i)^.*request(\(\))?$

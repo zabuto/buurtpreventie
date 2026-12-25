@@ -11,13 +11,14 @@ use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 
 /**
- * Refuses every request with an API token under /api/v1/me/tokens, whatever its scopes: tokens are managed in the
- * browser only, so a leaked token can neither see the others nor revoke them.
+ * Refuses every request with an API token to a path that manages tokens, a member's own or those of every member,
+ * whatever its scopes: tokens are managed in the browser only, so a leaked token can neither make another nor list or
+ * revoke one. The export of own data names them.
  */
 #[AsEventListener(event: KernelEvents::REQUEST, priority: 7)]
 final readonly class TokenManagementGuard
 {
-    private const string PATH = '/api/v1/me/tokens';
+    private const string PATHS = '~^/api/v1/(me/tokens|admin/api-tokens|admin/members/[^/]+/api-tokens)(/|\z)~';
 
     public function __construct(
         private TokenStorageInterface $tokenStorage,
@@ -26,7 +27,7 @@ final readonly class TokenManagementGuard
 
     public function __invoke(RequestEvent $event): void
     {
-        if (!RequestPath::isUnder($event->getRequest(), self::PATH)) {
+        if (1 !== \preg_match(self::PATHS, RequestPath::of($event->getRequest()))) {
             return;
         }
 

@@ -7,6 +7,7 @@ namespace App\Identity\UseCase\SetPassword;
 use App\Identity\Domain\PasswordHasher;
 use OpenApi\Attributes as OA;
 use SensitiveParameter;
+use Symfony\Component\Serializer\Attribute\Ignore;
 use Symfony\Component\Validator\Constraints as Assert;
 
 final readonly class SetPassword
@@ -21,7 +22,9 @@ final readonly class SetPassword
         #[Assert\Length(max: PasswordHasher::MAX_PASSWORD_BYTES, countUnit: Assert\Length::COUNT_BYTES)]
         #[SensitiveParameter]
         public string $password,
-        /** Empty for the member acting. */
+        /** Empty for the member acting; a request body cannot name another member. */
+        #[Ignore]
+        #[Assert\NotBlank(allowNull: true)]
         #[Assert\Uuid]
         public ?string $memberId = null,
     ) {

@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Membership\UseCase\DeactivateMember;
 
+use App\Identity\UseCase\EndMailedLogins\EndMailedLogins;
+use App\Identity\UseCase\EndMailedLogins\EndMailedLoginsHandler;
+use App\Identity\UseCase\EndRememberedLogins\EndRememberedLogins;
+use App\Identity\UseCase\EndRememberedLogins\EndRememberedLoginsHandler;
 use App\Identity\UseCase\RevokeMemberApiTokens\RevokeMemberApiTokens;
 use App\Identity\UseCase\RevokeMemberApiTokens\RevokeMemberApiTokensHandler;
 use App\Membership\Domain\LastAdminGuard;
-use App\Membership\Domain\MemberRepository;
 use App\Patrol\UseCase\WithdrawMemberFromUpcomingRounds\WithdrawMemberFromUpcomingRounds;
 use App\Patrol\UseCase\WithdrawMemberFromUpcomingRounds\WithdrawMemberFromUpcomingRoundsHandler;
 use App\Shared\Domain\AuditedAction;
@@ -18,28 +21,28 @@ use App\Shared\Domain\WriteAction;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * A deactivated member can neither walk nor log in: it leaves every round that has not started and loses every
- * token in the same transaction, so a deactivated member never keeps a working token. The password stays for a
- * reactivation.
+ * A deactivated member can neither walk nor log in, so they leave every round that has not started and lose every
+ * token and login in the same transaction. The password stays; a reactivation brings back nothing else to log in with.
  */
 #[WriteAction(authorization: 'member.deactivate', audit: 'member.deactivated')]
 final readonly class DeactivateMemberHandler
 {
     public function __construct(
-        private MemberRepository $members,
         private Authorization $authorization,
         private AuditTrail $auditTrail,
         private Transaction $transaction,
         private LastAdminGuard $lastAdmin,
         private WithdrawMemberFromUpcomingRoundsHandler $withdrawFromUpcomingRounds,
         private RevokeMemberApiTokensHandler $revokeApiTokens,
+        private EndMailedLoginsHandler $endMailedLogins,
+        private EndRememberedLoginsHandler $endRememberedLogins,
     ) {
     }
 
     public function __invoke(DeactivateMember $input): void
     {
         $this->transaction->run(function () use ($input): void {
-            $member = $this->members->get(Uuid::fromString($input->memberId));
+            $member = $this->lastAdmin->memberForUpdate(Uuid::fromString($input->memberId));
             $this->authorization->denyUnlessGranted('member.deactivate', $member);
             $this->lastAdmin->refuseToLose($member);
 
@@ -48,6 +51,8 @@ final readonly class DeactivateMemberHandler
 
             ($this->withdrawFromUpcomingRounds)(new WithdrawMemberFromUpcomingRounds($input->memberId));
             ($this->revokeApiTokens)(new RevokeMemberApiTokens($input->memberId));
+            ($this->endMailedLogins)(new EndMailedLogins($input->memberId));
+            ($this->endRememberedLogins)(new EndRememberedLogins($input->memberId));
         });
     }
 }

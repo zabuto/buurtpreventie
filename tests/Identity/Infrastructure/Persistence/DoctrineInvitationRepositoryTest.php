@@ -72,6 +72,23 @@ final class DoctrineInvitationRepositoryTest extends KernelTestCase
         $this->assertEquals([$open->id()], \array_map(static fn(Invitation $invitation): Uuid => $invitation->id(), $found));
     }
 
+    #[Test]
+    public function it_removes_every_invitation_of_the_member_used_ones_included(): void
+    {
+        $memberId = Uuid::v7();
+        $this->stored($memberId);
+        $this->stored($memberId)->accept(new DateTimeImmutable(self::NOW));
+        $other = $this->stored(Uuid::v7());
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+
+        $this->repository->removeAllOf($memberId);
+        $this->entityManager->flush();
+
+        $invitations = $this->entityManager->getRepository(Invitation::class);
+        $this->assertSame([0, 1], [$invitations->count(['memberId' => $memberId]), $invitations->count(['memberId' => $other->memberId()])]);
+    }
+
     private function stored(
         Uuid $memberId,
         #[SensitiveParameter]

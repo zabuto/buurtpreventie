@@ -6,7 +6,6 @@ namespace App\Membership\UseCase\ChangeMemberRoles;
 
 use App\Membership\Domain\LastAdminGuard;
 use App\Membership\Domain\Member;
-use App\Membership\Domain\MemberRepository;
 use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\AuditTrail;
 use App\Shared\Domain\Authorization;
@@ -21,7 +20,6 @@ use Symfony\Component\Uid\Uuid;
 final readonly class ChangeMemberRolesHandler
 {
     public function __construct(
-        private MemberRepository $members,
         private Authorization $authorization,
         private AuditTrail $auditTrail,
         private Transaction $transaction,
@@ -33,7 +31,7 @@ final readonly class ChangeMemberRolesHandler
     public function __invoke(ChangeMemberRoles $input): void
     {
         $this->transaction->run(function () use ($input): void {
-            $member = $this->members->get(Uuid::fromString($input->memberId));
+            $member = $this->lastAdmin->memberForUpdate(Uuid::fromString($input->memberId));
             $this->authorization->denyUnlessGranted('member.change_roles', $member);
             if (!$this->recentAuthentication->isRecent()) {
                 throw ReauthenticationRequired::forAction('member.change_roles');

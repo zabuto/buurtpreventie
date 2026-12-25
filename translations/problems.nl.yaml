@@ -21,7 +21,7 @@ invalid_phone_number: Dit telefoonnummer klopt niet.
 invalid_coordinates: Deze plek op de kaart klopt niet.
 empty_comment: Schrijf iets in de opmerking.
 invalid_staffing_rule: Het aantal lopers klopt niet. Het maximum moet minstens zo groot zijn als het minimum.
-invalid_period: Kies een periode van hooguit drie maanden, met het einde na het begin.
+invalid_period: Deze periode klopt niet. Kies een einde na het begin, hooguit drie maanden later, of een jaar bij statistieken.
 invalid_staffing_defaults: Het aantal lopers klopt niet. Het maximum moet minstens zo groot zijn als het minimum.
 insufficient_contrast: Deze kleur is niet goed te zien op de achtergrond. Kies een donkerdere of lichtere kleur.
 invalid_color: Een kleur schrijf je als # met zes tekens, bijvoorbeeld #1f5f8b.
@@ -51,7 +51,7 @@ not_found: Dit bestaat niet (meer).
 method_not_allowed: Dit kan op dit adres niet.
 not_acceptable: De app kan dit antwoord niet in die vorm geven.
 unsupported_media_type: De app kan dit soort gegevens niet lezen.
-too_many_requests: Te veel pogingen. Probeer het later opnieuw.
+too_many_requests: Te veel verzoeken. Probeer het later opnieuw.
 request_failed: Dit verzoek lukte niet.
 internal_error: Er ging iets mis. Probeer het later opnieuw.
 https_required: Deze app werkt alleen via een veilige verbinding. Gebruik het adres dat begint met https. Stuurde je een wachtwoord of token mee? Kies dan een nieuw wachtwoord, of trek het token in en maak een nieuw.

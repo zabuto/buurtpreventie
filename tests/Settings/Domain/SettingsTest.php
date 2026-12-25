@@ -57,6 +57,7 @@ final class SettingsTest extends TestCase
                 'patrol.minimum_walkers' => '2',
                 'patrol.maximum_walkers' => '7',
                 'patrol.reminder_days_ahead' => '1',
+                'patrol.open_rounds_mail_hour' => '9',
                 'app.language' => 'nl',
                 'integrations.api_access' => '1',
                 'integrations.mcp' => '0',
@@ -118,6 +119,8 @@ final class SettingsTest extends TestCase
         yield 'web address without a host' => [SettingName::PrivacyUrl, 'https:///privacy', InvalidSetting::class];
         yield 'reminder on the day itself' => [SettingName::ReminderDaysAhead, 0, InvalidSetting::class];
         yield 'reminder more than a week ahead' => [SettingName::ReminderDaysAhead, 8, InvalidSetting::class];
+        yield 'mail on open rounds before seven in the morning' => [SettingName::OpenRoundsMailHour, 6, InvalidSetting::class];
+        yield 'mail on open rounds after eight in the evening' => [SettingName::OpenRoundsMailHour, 21, InvalidSetting::class];
         yield 'language without texts' => [SettingName::Language, 'de', InvalidSetting::class];
         yield 'file name for an icon' => [SettingName::Icon, '../icon.png', InvalidSetting::class];
         yield 'text for a switch' => [SettingName::ApiAccess, 'yes', InvalidSetting::class];
@@ -150,6 +153,8 @@ final class SettingsTest extends TestCase
     {
         yield 'reminder the day before' => [SettingName::ReminderDaysAhead, 1];
         yield 'reminder a week ahead' => [SettingName::ReminderDaysAhead, 7];
+        yield 'mail on open rounds at seven in the morning' => [SettingName::OpenRoundsMailHour, 7];
+        yield 'mail on open rounds at eight in the evening' => [SettingName::OpenRoundsMailHour, 20];
         yield 'minimum equal to the maximum' => [SettingName::MinimumWalkers, 7];
     }
 

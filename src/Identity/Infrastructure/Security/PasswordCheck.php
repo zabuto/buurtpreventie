@@ -53,11 +53,15 @@ final readonly class PasswordCheck
     /**
      * Renews a hash made with an older algorithm or cost on the spot, while the password is at hand.
      *
-     * @throws LoginRefused for a member without a password or a wrong password
+     * @throws LoginRefused for a member without a password, a wrong password or one too long to hash
      */
     public function password(UserInterface $user, #[SensitiveParameter] mixed $password): bool
     {
         \assert($user instanceof MemberUser && \is_string($password), 'The badges of this authenticator hold a member and a text.');
+        if (\strlen($password) > PasswordHasher::MAX_PASSWORD_BYTES) {
+            throw new LoginRefused('password_too_long', $user->memberId);
+        }
+
         $account = $this->accounts->ofMember($user->memberId);
         $hash = $account?->passwordHash();
         if (null === $account || null === $hash) {

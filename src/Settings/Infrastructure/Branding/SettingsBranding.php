@@ -11,13 +11,13 @@ use App\Settings\Domain\SettingName;
 use App\Settings\Domain\SettingRepository;
 use App\Settings\Domain\Settings;
 use App\Shared\Domain\Branding;
+use App\Shared\Domain\BrandingSource;
 use Override;
 
 /**
- * Reads the settings afresh on every call, so a mail always carries the branding of the moment it leaves; a mail takes
- * one snapshot through now().
+ * Reads the settings afresh on every call, so a mail always carries the branding of the moment it leaves.
  */
-final readonly class SettingsBranding implements Branding
+final readonly class SettingsBranding implements BrandingSource
 {
     private const int MAIL_LOGO_SIZE = 128;
 
@@ -30,7 +30,7 @@ final readonly class SettingsBranding implements Branding
     #[Override]
     public function now(): Branding
     {
-        $settings = $this->settings();
+        $settings = Settings::of($this->settings->all());
         $associationName = (string) $settings->value(SettingName::AssociationName);
 
         return new BrandingSnapshot(
@@ -42,53 +42,6 @@ final readonly class SettingsBranding implements Branding
             mailLogo: $this->logo($settings),
             contactEmail: $settings->value(SettingName::ContactEmail),
         );
-    }
-
-    #[Override]
-    public function associationName(): string
-    {
-        return (string) $this->settings()->value(SettingName::AssociationName);
-    }
-
-    #[Override]
-    public function senderName(): string
-    {
-        return $this->settings()->value(SettingName::MailSenderName) ?? $this->associationName();
-    }
-
-    #[Override]
-    public function primaryColor(): string
-    {
-        return (string) $this->settings()->value(SettingName::PrimaryColor);
-    }
-
-    #[Override]
-    public function primaryDarkColor(): string
-    {
-        return (string) $this->settings()->value(SettingName::PrimaryDarkColor);
-    }
-
-    #[Override]
-    public function language(): string
-    {
-        return (string) $this->settings()->value(SettingName::Language);
-    }
-
-    #[Override]
-    public function mailLogo(): ?string
-    {
-        return $this->logo($this->settings());
-    }
-
-    #[Override]
-    public function contactEmail(): ?string
-    {
-        return $this->settings()->value(SettingName::ContactEmail);
-    }
-
-    private function settings(): Settings
-    {
-        return Settings::of($this->settings->all());
     }
 
     private function logo(Settings $settings): ?string

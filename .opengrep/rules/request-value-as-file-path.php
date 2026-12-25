@@ -7,6 +7,10 @@ $contents = \file_get_contents('/var/uploads/' . $name);
 // ruleid: request-value-as-file-path
 unlink($request->get('path'));
 
+$folder = $request->query->getString('folder');
+// ruleid: request-value-as-file-path
+$contents = \file_get_contents($folder . '/logo.png');
+
 $upload = $request->files->get('logo');
 // ruleid: request-value-as-file-path
 $upload->move($brandFolder, $upload->getClientOriginalName());

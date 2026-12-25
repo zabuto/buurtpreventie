@@ -11,7 +11,7 @@ use DateTimeImmutable;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * A read token issued on 1 November 2026 that never expires.
+ * A read token issued on 1 November 2026 that expires on 1 November 2027.
  */
 final readonly class ApiTokenFixture
 {

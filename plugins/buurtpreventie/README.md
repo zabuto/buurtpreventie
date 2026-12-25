@@ -41,6 +41,7 @@ non-commercial use. The plugin and the app come as is, without warranty or suppo
 Met deze plugin plan je buurtpreventierondes vanuit Claude Code, via de MCP-server van de app van je eigen
 vereniging. Je hebt een API-token uit de app nodig, en de beheerder moet MCP voor je openzetten. Een AI-app kan
 fouten maken: wat hij voor je aanmeldt, afmeldt of terugmeldt, gebeurt op jouw naam. Lees dus eerst wat hij
-voorstelt en zeg dan pas ja. Wat de AI-app leest, gaat naar het bedrijf achter die app. De makers van deze repository
-krijgen niets van je vereniging te zien: geen rondes, namen, terugmeldingen of tokens. De plugin is gratis voor
-niet-commercieel gebruik en wordt geleverd zoals hij is, zonder garantie.
+voorstelt en zeg dan pas ja. Wat de AI-app leest, gaat naar het bedrijf achter die app, onder de voorwaarden
+van dat bedrijf. De makers van deze repository krijgen niets van je vereniging te zien: geen rondes, namen,
+terugmeldingen of tokens. De plugin en de app zijn gratis voor niet-commercieel gebruik. Je krijgt ze zoals ze zijn,
+zonder garantie of hulp.

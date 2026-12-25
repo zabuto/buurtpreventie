@@ -10,6 +10,7 @@ use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\ExecutionContext;
 use App\Shared\Domain\LocalTime;
 use App\Shared\Domain\ReadAction;
+use ArrayObject;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -48,7 +49,7 @@ final readonly class ListOwnActivityHandler
     }
 
     /**
-     * @return array{occurredAt: string, action: string, subjectType: string, subjectId: string|null, channel: string, changes: array<string, array{old: scalar|null, new: scalar|null}>}
+     * @return array{occurredAt: string, action: string, subjectType: string, subjectId: string|null, channel: string, changes: ArrayObject<string, array{old: scalar|null, new: scalar|null}>}
      */
     private static function line(AuditEntry $entry, Uuid $memberId): array
     {
@@ -60,7 +61,7 @@ final readonly class ListOwnActivityHandler
             'subjectType' => $entry->subjectType(),
             'subjectId' => $aboutAnother ? null : $entry->subjectId()->toRfc4122(),
             'channel' => $entry->channel()->value,
-            'changes' => $aboutAnother ? [] : $entry->changes(),
+            'changes' => new ArrayObject($aboutAnother ? [] : $entry->changes()),
         ];
     }
 }

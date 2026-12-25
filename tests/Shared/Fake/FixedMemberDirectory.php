@@ -35,7 +35,7 @@ final readonly class FixedMemberDirectory implements MemberDirectory
     }
 
     #[Override]
-    public function isActive(Uuid $memberId): bool
+    public function isActiveUntilCommit(Uuid $memberId): bool
     {
         return $this->profilesOf([$memberId])[$memberId->toRfc4122()]->active ?? false;
     }

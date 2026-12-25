@@ -7,6 +7,7 @@ namespace App\Tests\Tools\Opengrep;
 use App\Tools\Opengrep\GitHubReleaseList;
 use App\Tools\Opengrep\Release;
 use DateTimeImmutable;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -44,6 +45,26 @@ final class GitHubReleaseListTest extends TestCase
         $releases = GitHubReleaseList::parse($json);
 
         $this->assertEquals([new Release(2, 0, 0, new DateTimeImmutable('2026-11-13T13:14:27Z'), immutable: false)], $releases);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function unfinishedReleases(): iterable
+    {
+        yield 'draft' => ['"draft": true, "prerelease": false'];
+        yield 'prerelease' => ['"draft": false, "prerelease": true'];
+    }
+
+    #[DataProvider('unfinishedReleases')]
+    #[Test]
+    public function it_skips_an_unfinished_release_with_a_plain_version_tag_and_a_date(string $marks): void
+    {
+        $json = '[{"tag_name": "v2.0.0", ' . $marks . ', "published_at": "2026-11-13T13:14:27Z"}]';
+
+        $releases = GitHubReleaseList::parse($json);
+
+        $this->assertSame([], $releases);
     }
 
     #[Test]

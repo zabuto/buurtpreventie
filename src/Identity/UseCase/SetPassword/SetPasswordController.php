@@ -22,7 +22,7 @@ final readonly class SetPasswordController
      * Always for the member acting: a member id in the body counts for nothing.
      */
     #[Route('/me/password', name: 'identity_set_password', methods: ['PUT'])]
-    #[OA\Response(response: 204, description: 'The new password is set; every remembered device has to log in again.')]
+    #[OA\Response(response: 204, description: 'The new password is set; every other remembered device has to log in again.')]
     #[OA\Response(
         response: 422,
         description: 'invalid_input when the password is shorter than 15 characters or longer than 4,096 bytes; '

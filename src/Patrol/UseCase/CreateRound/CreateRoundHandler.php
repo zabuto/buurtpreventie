@@ -6,7 +6,6 @@ namespace App\Patrol\UseCase\CreateRound;
 
 use App\Patrol\Domain\Catalogue\MeetingPoint;
 use App\Patrol\Domain\Catalogue\MeetingPointRepository;
-use App\Patrol\Domain\Round\BuddyCaller;
 use App\Patrol\Domain\Round\MemberInactive;
 use App\Patrol\Domain\Round\Round;
 use App\Patrol\Domain\Round\RoundComment;
@@ -29,9 +28,7 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Plans a round with its first walker, who owns it; a coordinator may plan it on behalf of an active member. Who
- * created it is in the audit log. A round less than a day ahead gets its buddy call at once, so it arrives without
- * a scheduler.
+ * Plans a round with its first walker, who owns it; a coordinator may plan it on behalf of an active member.
  */
 #[WriteAction(authorization: 'round.create', audit: 'round.created')]
 final readonly class CreateRoundHandler
@@ -46,7 +43,6 @@ final readonly class CreateRoundHandler
         private ClockInterface $clock,
         private ExecutionContext $executionContext,
         private MemberDirectory $members,
-        private BuddyCaller $buddyCaller,
         private GetStaffingDefaultsHandler $staffingDefaults,
     ) {
     }
@@ -67,20 +63,13 @@ final readonly class CreateRoundHandler
                 $this->comment($round, $actorId, $comment, $now);
             }
 
-            $recipients = $this->buddyCaller->callIfDue($round, $now);
-            if (null !== $recipients) {
-                $this->auditTrail->record(new AuditedAction('round.buddy_call_sent', 'round', $round->id(), [
-                    'recipients' => ['old' => null, 'new' => $recipients],
-                ]));
-            }
-
             return new CreateRoundOutput($round->id()->toRfc4122());
         });
     }
 
     private function plan(CreateRound $input, Uuid $firstWalker, Uuid $actorId, DateTimeImmutable $now): Round
     {
-        if (!$this->members->isActive($firstWalker)) {
+        if (!$this->members->isActiveUntilCommit($firstWalker)) {
             throw MemberInactive::forMember($firstWalker);
         }
 

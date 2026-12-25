@@ -27,16 +27,20 @@ behind a one-time token, the tick (`POST /api/v1/system/tick`) behind a secret k
 - P3 Database-only attacker. Controls: the database rows (a copy or write access), not the files. Trusted for: nothing.
 - P4 Other software in the same hosting account, such as the association's website, running as the same system user
   (assumed). Controls: every file the account can read or write, `shared/` and `var/` included. Trusted for: nothing.
-- P5 Upstream maintainer of a Composer package or GitHub Action. Controls: the code of a release Dependabot proposes;
-  `dependabot-automerge.yml` merges a patch, or a minor update from 1.0 on, once CI is green. Trusted for: that release.
+- P5 Upstream maintainer of a Composer package, a GitHub Action or a service image in `compose.yaml`. Controls: the
+  code of a release Dependabot proposes; `dependabot-automerge.yml` merges a patch, or a minor update from 1.0 on, once
+  CI is green. CI does not run those images; they reach developer machines only. Trusted for: that release.
 - P6 Holder of an API token, leaked ones included. Controls: method, path, body and MCP tool arguments. Trusted for:
   what its member may do, narrowed by its scopes and, on MCP, by `mcpRoles` unless the member has `mcpAllowed`.
 - P7 AI client of a member: reads text other members typed (names, meeting points, outcomes, `startNote`,
   `cancelReason`) and may follow instructions in it. Controls: tool calls with the member's token. Trusted for: as P6.
-- P8 Walker: a logged-in member with the role `walker`. Controls: their own sign-ups, reports and comments on rounds
-  they walk, own contact details and consent, own tokens. Trusted for: acting for themselves only.
+- P8 Walker: a logged-in member with the role `walker`. Controls: their own sign-ups, new rounds, reports and
+  comments on rounds they walk, cancelling such a round, changing or deleting one they walk alone, own contact details
+  and consent, own tokens. Trusted for: acting for themselves only.
 - P9 Analyst or coordinator. Controls: as P8. Trusted for: reading reports with notes and statistics; a coordinator also
-  for reading round history and acting for a member in a round.
+  for reading round history, full names and the phone numbers walkers share, sending any member an invitation, acting
+  for a member in a round, and reporting on, commenting on, changing,
+  cancelling and deleting any round, and removing any report or comment.
 - P10 Admin. Controls: members, roles, settings, brand images, catalogues and every token; reads the audit log. Trusted
   for: the administration of one association; not for reading secrets (token secrets, password hashes, `AUDIT_SECRET`)
   or for rewriting the audit log unseen.
@@ -74,9 +78,9 @@ behind a one-time token, the tick (`POST /api/v1/system/tick`) behind a secret k
 
 ## Not wanted
 - N1 By whoever can write to the database (P3): removing the newest audit entries and setting the chain head back,
-  emptying the changed fields of an entry so it looks erased, or changing an entry from before the chain. Reason:
-  accepted risk; the operator notes the last position elsewhere, and an emptied entry keeps its time, actor, action
-  and subject checked. Source: `docs/adr/0007-audit-hash-chain.md`.
+  emptying the changed fields of an entry so it looks erased, changing the actor's name in an entry, or changing an
+  entry from before the chain. Reason: accepted risk; the operator notes the last position elsewhere, and an entry
+  keeps its time, actor id, action and subject checked. Source: `docs/adr/0007-audit-hash-chain.md`.
 - N2 Rebuilding a fitting audit chain by whoever can read `AUDIT_SECRET` from the files.
   Reason: the chain guards against a database-only attacker, not a server-wide one. Source: ADR 0007.
 - N3 What software on the same origin can do in a path installation: receive the `__Host-` cookies and pass
@@ -96,8 +100,8 @@ behind a one-time token, the tick (`POST /api/v1/system/tick`) behind a secret k
   such as `ReportReadingPolicy`) and the row of `tests/Shared/{Authorization,Http,Mcp}MatrixTest.php` that misses it.
 - V3 Check with `composer test` (in-memory kernel, database tests skip); the owner runs database tests and `hurl/`.
 - V4 A denial of service counts only when one request, or a few within `config/packages/rate_limiter.yaml`, from an
-  anonymous client, a session or a single token makes the server do work far out of proportion: memory, CPU, disk or
-  mail. A flood of cheap requests does not count.
+  anonymous client, a session or a single token makes the server do work far out of proportion: memory, CPU, disk,
+  mail or PHP processes held. A flood of cheap requests does not count.
 
 ## Surfaces
 ### S1 Browser login and session
@@ -111,11 +115,15 @@ behind a one-time token, the tick (`POST /api/v1/system/tick`) behind a secret k
   - I2 A login code is accepted only for a known, unused, unexpired challenge within its attempts, of an active
     member, and the attempt is stored before the answer. Enforced: `LoginCodeCheck::member`.
   - I3 An invitation of an active member is accepted once, until it expires or is replaced. Enforced: `InvitationCheck`.
-  - I4 A session of a deactivated or erased member ends on its next request. Enforced: `MemberUserProvider`.
+  - I4 A session of a deactivated or erased member ends on its next request, and no session, remember-me cookie,
+    invitation or login code from before a deactivation works after a reactivation. Enforced: `MemberUserProvider`,
+    `DeactivateMemberHandler`.
   - I5 A changing request under `/api/` without an `Authorization` header is same-origin. Enforced: `SameOriginGuard`.
-  - I6 Setting a password, creating a token, changing roles and erasing a member need a login from the last 15
-    minutes, never a remember-me cookie or an API token. Enforced: `TokenRecentAuthentication::isRecent`, called in
-    `SetPasswordHandler`, `CreateApiTokenHandler`, `ChangeMemberRolesHandler`, `EraseMemberHandler`.
+  - I6 Setting a password, creating a token, adding a member with a role, changing a member's e-mail address, changing
+    roles, erasing a member and seeing the secret of an invitation need a login from the last 15 minutes, never a
+    remember-me cookie or an API token. Enforced: `TokenRecentAuthentication::isRecent`, called in
+    `SetPasswordHandler`, `CreateApiTokenHandler`, `AddMemberHandler`, `ChangeMemberHandler`,
+    `ChangeMemberRolesHandler`, `EraseMemberHandler`, `IssueInvitationHandler`.
 - sinks: session creation, remember-me cookie, password hash update, login code mail
 
 ### S2 API tokens
@@ -127,8 +135,10 @@ behind a one-time token, the tick (`POST /api/v1/system/tick`) behind a secret k
     inactive member, on every request. Enforced: `ApiTokenAuthenticator::authenticate`, `ApiToken::refusalAt`.
   - I8 A token request needs `admin` under `/api/v1/admin/`, `write` for an unsafe method outside `/mcp`, `read`
     otherwise. Enforced: `TokenScopeGuard::requiredScope`.
-  - I9 A token never lists, creates or revokes tokens under `/api/v1/me/tokens`. Enforced: `TokenManagementGuard`.
-  - I10 Every token request that passes the scope checks counts towards its token's limits. Enforced: `TokenRateLimit`.
+  - I9 A token never lists, creates or revokes tokens, of its member or of others; deactivating or erasing a member
+    with an `admin` token revokes theirs. Enforced: `TokenManagementGuard`.
+  - I10 Every token request that passes the scope checks counts towards its token's limits, a list of MCP messages once
+    per message. Enforced: `TokenRateLimit`.
 - sinks: `ApiToken::markUsed`, every handler a token reaches
 
 ### S3 REST API for members and admins
@@ -167,7 +177,8 @@ behind a one-time token, the tick (`POST /api/v1/system/tick`) behind a secret k
 - input: setting values, uploaded logo and icon bytes, the file name in `/api/v1/media/brand/{file}`
 - invariants:
   - I21 A brand image name becomes a file only when it fits `<kind>-<size>-<version>.png` with a known size and the
-    version a setting names. Enforced: `BrandImageFile::fromName`, `GetBrandImageHandler`.
+    version a setting names, or that of the default icon while none is
+    uploaded. Enforced: `BrandImageFile::fromName`, `GetBrandImageHandler`.
   - I22 An upload is taken only as PNG or JPEG by its content, at most 2 MB and 2048 by 2048 pixels, and redrawn as PNG.
     Enforced: `BrandImageKind`, `GdBrandImageConverter`.
   - I23 `GET /api/v1/config` gives the contact and group link to members only. Enforced: `GetPublicConfigHandler`.
@@ -180,15 +191,18 @@ behind a one-time token, the tick (`POST /api/v1/system/tick`) behind a secret k
 - invariants:
   - I24 Every entry is linked into an HMAC-SHA-256 chain keyed with `AUDIT_SECRET` as the last step of its
     transaction. Enforced: `ChainedAuditTrail::record`, `HmacChainHasher`.
-  - I25 `app:audit:verify` reports the first changed, missing, inserted or moved entry. Enforced: `ChainVerifier`.
-  - I26 A CSV cell that starts with `=`, `+`, `-`, `@`, a tab or a carriage return gets an apostrophe in front.
-    Enforced: `ListAuditEntriesOutput`.
+  - I25 `app:audit:verify` reports the first entry that is missing, inserted, moved or changed in a hashed value; the
+    actor's name is not one (N1). Enforced: `ChainVerifier`.
+  - I26 A CSV cell in which `=`, `+`, `-`, `@`, a tab or a carriage return starts a formula, at its start or after a
+    semicolon or line break, gets an apostrophe there. Enforced: `ListAuditEntriesOutput`.
 - sinks: CSV export, erasure of actor names (`EraseActorName`)
 
 ### S7 Mail
 - paths: `src/*/Infrastructure/Mail/**`, `src/Shared/Infrastructure/Mail/**`, `src/Shared/Infrastructure/Notification/**`, `templates/mail/**`, `translations/mail+intl-icu.*.yaml`
-- reached by: P8, P9, P10 (their actions send mail to others, with names and settings they typed)
-- input: round facts, setting values (name, colours, contact), login codes and invitation secrets
+- reached by: P1 (login codes), P6 and P7 (round mails, and the mail at a daily limit), P8, P9, P10 (their actions send
+  mail to others, with names and settings they typed)
+- input: round facts such as the name of a meeting point, setting values (name, colours, contact), token names, login
+  codes and invitation secrets
 - invariants:
   - I27 A round mail names no walker, phone number, address or note. Enforced: `RoundFacts`, `RoundCancelledMail`.
   - I28 Member and setting text is HTML-escaped in mail: Twig's default escaping, with no `raw` filter under
@@ -213,9 +227,9 @@ behind a one-time token, the tick (`POST /api/v1/system/tick`) behind a secret k
 - sinks: the member's AI client
 
 ### S10 Dependencies and CI
-- paths: `composer.json`, `composer.lock`, `.gitattributes`, `.github/**`, `.opengrep/**`, `tools/**`
+- paths: `composer.json`, `composer.lock`, `compose.yaml`, `.gitattributes`, `.github/**`, `.opengrep/**`, `tools/**`
 - reached by: P5
-- input: package and action versions, workflow files
+- input: package, action and image versions, workflow files
 - invariants:
   - I31 Composer installs no release under 24 hours old; Dependabot proposes none under 7 days, security fixes excepted.
     Enforced: `tests/Dependencies/ComposerCooldownTest.php`, `tests/Dependencies/DependabotCooldownTest.php`.
@@ -229,14 +243,14 @@ behind a one-time token, the tick (`POST /api/v1/system/tick`) behind a secret k
 - invariants:
   - I33 Sessions are files in `var/sessions/`, outside `public/`. Enforced: `framework.yaml` `session.save_path`.
   - I34 A remember-me cookie is signed with `APP_SECRET` and the member's `credentialsVersion`, so a new password
-    ends it on every device. Enforced: `security.yaml` `remember_me.signature_properties`.
+    or a deactivation ends it on every device. Enforced: `security.yaml` `remember_me.signature_properties`.
   - I35 Where the host reads `.htaccess`, every request maps into `public/`, so nothing outside it is served; without
     `mod_rewrite` the host answers 500. Enforced: `.htaccess`, `public/.htaccess`.
   - I36 The session and remember-me cookies carry the `__Host-` prefix, so no other host can set them. Enforced:
     `framework.yaml` `session.name`, `security.yaml` `remember_me.name`.
   - I37 In `prod` a request over plain HTTP gets `https_required` before the router, the firewall or a handler;
     `X-Forwarded-Proto` counts only from `SYMFONY_TRUSTED_PROXIES`. Enforced: `HttpsGuard`, `HttpsInProductionTest`.
-- sinks: the secrets in `shared/`, `var/sessions/`, `var/log/`
+- sinks: the secrets in `shared/`, `var/sessions/`, the error log of PHP, which the host puts where it wants
 
 ## Global invariants
 - G1 Every module reaches another module's data only through its use cases or a `Shared\Domain` interface, and every

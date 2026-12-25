@@ -13,7 +13,7 @@ use SensitiveParameter;
 final readonly class GuessablePasswords
 {
     /**
-     * A name part this short sits in too many words ("Jan" in "januari") and makes a passphrase no easier to guess.
+     * A shorter name part sits in too many words ("Jan" in "januari") and makes a passphrase no easier to guess.
      */
     private const int SHORTEST_PERSONAL_WORD = 4;
 

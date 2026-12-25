@@ -60,6 +60,55 @@ final class McpGuardsTest extends McpTestCase
     }
 
     /**
+     * One HTTP request may carry a list of up to a hundred messages, each a call of its own.
+     */
+    #[Test]
+    public function it_counts_every_message_of_a_list_toward_the_limit(): void
+    {
+        $browser = self::mcpBrowser();
+        self::token(self::member());
+        self::post($browser, content: '[' . \implode(',', \array_fill(0, 60, self::LIST_TOOLS)) . ']');
+        self::assertNotSame(429, $browser->getResponse()->getStatusCode(), 'The list of 60 messages was refused.');
+
+        self::post($browser);
+
+        self::assertResponseStatusCodeSame(429);
+    }
+
+    /**
+     * The server refuses such a body unread, so it counts as one call and its messages are not counted.
+     */
+    #[Test]
+    public function it_counts_a_body_larger_than_the_server_takes_as_one_call(): void
+    {
+        $browser = self::mcpBrowser();
+        self::token(self::member());
+        self::post($browser, content: '[' . \implode(',', \array_fill(0, 61, self::LIST_TOOLS)) . \str_repeat(' ', 4 * 1024 * 1024) . ']');
+        self::assertResponseStatusCodeSame(413);
+
+        self::post($browser);
+
+        self::assertResponseIsSuccessful();
+    }
+
+    /**
+     * The server announces no changes, so an open stream would only keep a PHP process busy.
+     */
+    #[Test]
+    public function it_ends_a_subscription_at_once(): void
+    {
+        $browser = self::mcpBrowser();
+        self::token(self::member());
+        $start = \hrtime(true);
+
+        self::post($browser, content: self::SUBSCRIBE, method: 'subscriptions/listen');
+
+        self::assertResponseIsSuccessful();
+        self::assertStringContainsString('"resultType":"complete"', $browser->getInternalResponse()->getContent());
+        self::assertLessThan(5.0, (\hrtime(true) - $start) / 1e9);
+    }
+
+    /**
      * A page on another site that resolves its own name to this server reaches it under that name: DNS rebinding.
      */
     #[Test]
@@ -97,9 +146,16 @@ final class McpGuardsTest extends McpTestCase
 
     private const string LIST_TOOLS = '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}';
 
-    private static function post(KernelBrowser $browser, #[SensitiveParameter] string $secret = self::SECRET): void
-    {
-        $browser->request('POST', self::ENDPOINT, server: self::headers($secret), content: self::LIST_TOOLS);
+    private const string SUBSCRIBE = '{"jsonrpc":"2.0","id":1,"method":"subscriptions/listen","params":{"notifications":{},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}';
+
+    private static function post(
+        KernelBrowser $browser,
+        #[SensitiveParameter]
+        string $secret = self::SECRET,
+        string $content = self::LIST_TOOLS,
+        string $method = 'tools/list',
+    ): void {
+        $browser->request('POST', self::ENDPOINT, server: [...self::headers($secret), 'HTTP_MCP_METHOD' => $method], content: $content);
     }
 
     /**

@@ -27,7 +27,7 @@ final readonly class DemoRound
         'Fietsen zonder slot bij de bushalte.',
     ];
     private const array INCIDENTS = [
-        'Verdachte situatie bij de garageboxen, politie gebeld.',
+        'Vreemde situatie bij de garageboxen, politie gebeld.',
         'Inbraaksporen aan een schuurdeur gezien, gemeld bij de politie.',
     ];
 
@@ -69,7 +69,7 @@ final readonly class DemoRound
         return new self(
             $owner,
             \array_slice($team, 1, $size - 1),
-            $withdrawal ? $team[$size] ?? null : null,
+            $withdrawal && $size < self::MAXIMUM_WALKERS ? $team[$size] ?? null : null,
             $byCoordinator,
             $leadDays,
             $meetingPoint,
@@ -83,7 +83,7 @@ final readonly class DemoRound
     }
 
     /**
-     * Enough walkers in random order for a full round and one who leaves again.
+     * Enough walkers in random order for a full round, or a smaller one and a walker who leaves again.
      *
      * @param list<SampleMember> $walkers
      *

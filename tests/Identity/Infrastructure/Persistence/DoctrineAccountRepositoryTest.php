@@ -52,6 +52,23 @@ final class DoctrineAccountRepositoryTest extends KernelTestCase
     }
 
     #[Test]
+    public function it_removes_the_account_of_the_member_and_no_other(): void
+    {
+        $jan = Account::open(Uuid::v7());
+        $piet = Account::open(Uuid::v7());
+        $this->repository->add($jan);
+        $this->repository->add($piet);
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+
+        $this->repository->removeOf($jan->memberId());
+        $this->entityManager->flush();
+
+        $this->assertNull($this->repository->ofMember($jan->memberId()));
+        $this->assertNotNull($this->repository->ofMember($piet->memberId()));
+    }
+
+    #[Test]
     public function it_finds_no_account_for_a_member_without_one(): void
     {
         $this->assertNull($this->repository->ofMember(Uuid::v7()));

@@ -55,6 +55,41 @@ final class ConfirmPasswordAuthenticatorTest extends PasswordLoginTestCase
     }
 
     /**
+     * A mistyped password is no reason to end "stay logged in" on this device.
+     */
+    #[Test]
+    public function it_keeps_the_member_logged_in_after_the_browser_closes_when_the_password_is_wrong(): void
+    {
+        $client = self::client(['HTTPS' => 'on']);
+        self::memberWithPassword();
+        self::logIn($client, 'jan@example.org', self::PASSWORD, rememberMe: true);
+
+        self::confirm($client, 'lantaarn-paal-43');
+
+        self::assertResponseStatusCodeSame(401);
+        self::assertNotNull(self::rememberMeCookie($client));
+    }
+
+    /**
+     * Each refusal adds an entry to the audit log, so no attempt may escape the limit.
+     */
+    #[Test]
+    public function it_limits_attempts_with_a_password_too_long_to_check_like_any_other(): void
+    {
+        $client = self::client();
+        $member = self::actingAs($client);
+        self::withPassword($member);
+
+        $statuses = [];
+        for ($attempt = 1; $attempt <= 6; ++$attempt) {
+            self::confirm($client, \str_repeat('a', 4097));
+            $statuses[] = $client->getResponse()->getStatusCode();
+        }
+
+        self::assertSame([401, 401, 401, 401, 401, 429], $statuses);
+    }
+
+    /**
      * A member who only logs in with codes has no password; logging in with a new code makes the session recent.
      */
     #[Test]

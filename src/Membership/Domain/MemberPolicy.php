@@ -30,7 +30,7 @@ final readonly class MemberPolicy
     }
 
     /**
-     * Having an invitation sent, which a coordinator may too, for a member whose invitation got lost.
+     * Having an invitation sent. A coordinator may too, so a lost invitation needs no admin.
      */
     public function mayInvite(Actor $actor): bool
     {

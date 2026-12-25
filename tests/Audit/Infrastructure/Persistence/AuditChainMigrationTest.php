@@ -17,7 +17,7 @@ use Symfony\Component\Uid\Uuid;
 
 /**
  * Entries stored before the chain existed get a position by time and id, and the head and anchor take the last of
- * them, so the first new entry links to the start hash and the check starts behind them.
+ * them, so the next entry links to the start hash and the check starts after them.
  *
  * The migrations run in processes of their own and commit their DDL, so the test bundle cannot roll back; the test
  * removes its entries and leaves the schema at the latest version.

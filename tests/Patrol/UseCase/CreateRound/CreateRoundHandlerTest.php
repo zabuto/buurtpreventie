@@ -6,7 +6,6 @@ namespace App\Tests\Patrol\UseCase\CreateRound;
 
 use App\Patrol\Domain\Catalogue\MeetingPoint;
 use App\Patrol\Domain\Catalogue\MeetingPointArchived;
-use App\Patrol\Domain\Round\BuddyCaller;
 use App\Patrol\Domain\Round\MemberInactive;
 use App\Patrol\Domain\Round\StaffingRule;
 use App\Patrol\UseCase\CreateRound\CreateRound;
@@ -16,7 +15,6 @@ use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\Actor;
 use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\MemberProfile;
-use App\Shared\Domain\Notification;
 use App\Shared\Domain\Role;
 use App\Tests\Patrol\Fake\InMemoryMeetingPointRepository;
 use App\Tests\Patrol\Fake\InMemoryRoundCommentRepository;
@@ -27,7 +25,6 @@ use App\Tests\Shared\Fake\FixedExecutionContext;
 use App\Tests\Shared\Fake\FixedMemberDirectory;
 use App\Tests\Shared\Fake\ImmediateTransaction;
 use App\Tests\Shared\Fake\RecordingAuditTrail;
-use App\Tests\Shared\Fake\RecordingNotifier;
 use Override;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -35,8 +32,7 @@ use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * The clock reads 15 November 2026 at 13:00 local time; rounds start on 20 November at 22:00 local time, so their
- * buddy call is due five days ahead and not at creation.
+ * The clock reads 15 November 2026 at 13:00 local time; rounds start on 20 November at 22:00 local time.
  */
 final class CreateRoundHandlerTest extends TestCase
 {
@@ -47,7 +43,6 @@ final class CreateRoundHandlerTest extends TestCase
     private InMemoryMeetingPointRepository $meetingPoints;
     private InMemoryRoundCommentRepository $comments;
     private RecordingAuditTrail $auditTrail;
-    private RecordingNotifier $notifier;
     private Uuid $jan;
     private Uuid $ria;
 
@@ -58,7 +53,6 @@ final class CreateRoundHandlerTest extends TestCase
         $this->meetingPoints = new InMemoryMeetingPointRepository();
         $this->comments = new InMemoryRoundCommentRepository();
         $this->auditTrail = new RecordingAuditTrail();
-        $this->notifier = new RecordingNotifier();
         $this->jan = Uuid::fromString('0193a3c0-0000-7000-8000-00000000000a');
         $this->ria = Uuid::fromString('0193a3c0-0000-7000-8000-00000000000b');
     }
@@ -172,32 +166,6 @@ final class CreateRoundHandlerTest extends TestCase
     }
 
     #[Test]
-    public function it_calls_for_a_buddy_at_once_for_a_round_less_than_a_day_ahead(): void
-    {
-        $piet = Uuid::v7();
-
-        $output = $this->handler(directory: $this->directory(subscribers: [$this->jan, $piet]))(new CreateRound('2026-11-16T09:00:00+01:00'));
-
-        $roundId = Uuid::fromString($output->id);
-        $this->assertEquals([new Notification($piet, 'round.buddy_needed', ['roundId' => $roundId->toRfc4122()])], $this->notifier->sent);
-        $this->assertEquals(
-            new AuditedAction('round.buddy_call_sent', 'round', $roundId, ['recipients' => ['old' => null, 'new' => 1]]),
-            $this->auditTrail->recorded[1] ?? null,
-        );
-    }
-
-    /**
-     * Walkers first get time to sign up by themselves; the scheduler sends the call when it falls due.
-     */
-    #[Test]
-    public function it_leaves_the_buddy_call_of_a_round_days_ahead_to_the_scheduler(): void
-    {
-        $this->handler(directory: $this->directory(subscribers: [Uuid::v7()]))(new CreateRound(self::STARTS_AT));
-
-        $this->assertSame([], $this->notifier->sent);
-    }
-
-    #[Test]
     public function it_changes_nothing_when_access_is_denied(): void
     {
         $authorization = FakeAuthorization::refusing();
@@ -211,7 +179,7 @@ final class CreateRoundHandlerTest extends TestCase
 
         $this->assertInstanceOf(AccessDenied::class, $refusal);
         $this->assertEquals([['round.create', $this->jan]], $authorization->asked);
-        $this->assertSame([[], [], []], [$this->rounds->all(), $this->auditTrail->recorded, $this->notifier->sent]);
+        $this->assertSame([[], []], [$this->rounds->all(), $this->auditTrail->recorded]);
     }
 
     /**
@@ -235,25 +203,12 @@ final class CreateRoundHandlerTest extends TestCase
         $this->assertSame([[], []], [$this->rounds->all(), $this->auditTrail->recorded]);
     }
 
-    /**
-     * @param list<Uuid> $subscribers
-     */
-    private function directory(array $subscribers = []): FixedMemberDirectory
-    {
-        return new FixedMemberDirectory(
-            [FixedMemberDirectory::activeProfile($this->jan), FixedMemberDirectory::activeProfile($this->ria, 'Ria S.')],
-            $subscribers,
-        );
-    }
-
     private function handler(
         ?Actor $actor = null,
         ?FakeAuthorization $authorization = null,
         ?FixedMemberDirectory $directory = null,
         ?FixedExecutionContext $context = null,
     ): CreateRoundHandler {
-        $directory ??= $this->directory();
-
         return new CreateRoundHandler(
             $this->rounds,
             $this->meetingPoints,
@@ -263,8 +218,10 @@ final class CreateRoundHandlerTest extends TestCase
             new ImmediateTransaction(),
             new MockClock(self::NOW),
             $context ?? new FixedExecutionContext($actor ?? new Actor($this->jan, [Role::Walker])),
-            $directory,
-            new BuddyCaller($directory, $this->notifier),
+            $directory ?? new FixedMemberDirectory([
+                FixedMemberDirectory::activeProfile($this->jan),
+                FixedMemberDirectory::activeProfile($this->ria, 'Ria S.'),
+            ]),
             new GetStaffingDefaultsHandler(new InMemorySettingRepository()),
         );
     }

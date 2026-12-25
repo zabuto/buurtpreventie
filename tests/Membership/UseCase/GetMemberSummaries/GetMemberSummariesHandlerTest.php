@@ -60,16 +60,20 @@ final class GetMemberSummariesHandlerTest extends TestCase
         );
     }
 
+    /**
+     * José has "Jansen" only in the full name, so finding José by it would tell a walker or analyst that name.
+     */
+    #[DataProvider('rolesAndFullNames')]
     #[Test]
-    public function it_finds_members_by_part_of_their_name_or_display_name(): void
+    public function it_searches_full_names_only_for_who_sees_them(Role $role, bool $seesFullName): void
     {
         MemberFixture::stored($this->members, 'jose@example.org', 'José Jansen', 'José J.');
         MemberFixture::stored($this->members, 'jan@example.org', 'Jan Bakker', 'Jan B.');
         MemberFixture::stored($this->members, 'piet@example.org', 'Piet de Vries', 'Piet V.');
 
-        $output = $this->handler(new Actor(Uuid::v7(), [Role::Walker]))(new GetMemberSummaries(search: 'JAN'));
+        $output = $this->handler(new Actor(Uuid::v7(), [$role]))(new GetMemberSummaries(search: 'JAN'));
 
-        $this->assertSame(['Jan B.', 'José J.'], \array_column($output->members, 'displayName'));
+        $this->assertSame($seesFullName ? ['Jan B.', 'José J.'] : ['Jan B.'], \array_column($output->members, 'displayName'));
     }
 
     /**
@@ -108,8 +112,8 @@ final class GetMemberSummariesHandlerTest extends TestCase
     }
 
     /**
-     * Review focus 3: without consent no phone number or address, not even for a coordinator. The fields stay, as
-     * null, so every member in the list has the same shape.
+     * Without consent no phone number or address, not even for a coordinator. The fields stay, as null, so every member
+     * in the list has the same shape.
      */
     #[DataProvider('everyRole')]
     #[Test]

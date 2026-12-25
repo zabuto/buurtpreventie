@@ -13,11 +13,8 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * A member's profile. The e-mail address and the display name are unique; the full name is not, so two members may
- * share it and tell each other apart by display name.
- *
- * Erasing keeps the member, so every id other modules hold keeps pointing at one; it wipes everything that
- * identifies the person.
+ * The e-mail address and the display name are unique, the full name is not: members who share it differ by display
+ * name. Erasing wipes what identifies the person but keeps the member, so every id other modules hold stays valid.
  */
 #[ORM\Entity]
 #[ORM\UniqueConstraint(name: 'member_email', columns: ['email'])]
@@ -25,9 +22,10 @@ use Symfony\Component\Uid\Uuid;
 #[ORM\Index(name: 'member_name_key', columns: ['name_key'])]
 final class Member
 {
+    /** Not readonly: locking the member refreshes it, and Doctrine refuses to refresh a readonly object value. */
     #[ORM\Id]
     #[ORM\Column(type: 'uuid')]
-    private readonly Uuid $id;
+    private Uuid $id;
 
     /** Binary, as an address with an accent differs from the one without; EmailAddress lowercases it already. */
     #[ORM\Column(length: 180, nullable: true, options: ['collation' => 'utf8mb4_bin'])]
@@ -276,7 +274,7 @@ final class Member
     }
 
     /**
-     * Wipes everything that identifies the person. The member stays, inactive and without roles, so its id in rounds,
+     * Wipes everything that identifies the person. The member stays, inactive and without roles, so their id in rounds,
      * reports and the audit log keeps pointing at a member shown as "removed member".
      */
     public function erase(DateTimeImmutable $now): void

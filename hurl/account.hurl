@@ -1,5 +1,6 @@
-# Logging in with a code from the mail, the own account and API tokens. Needs mailpitUrl: the code is read from the
-# newest mail in Mailpit. The only file that asks for a code, so a run uses one of the three codes an hour.
+# Logging in with a code from the mail, the own account and API tokens. Needs mailpitUrl, as the code is read from
+# the newest mail in Mailpit, and inAWeek, the expiry of a token. The only file that asks for a code, so a run uses one
+# of the three codes an hour.
 
 POST {{baseUrl}}/api/v1/auth/login-code
 {
@@ -22,7 +23,10 @@ header "Content-Type" contains "application/problem+json"
 jsonpath "$.type" == "urn:buurtpreventie:problem:login_code_wrong"
 jsonpath "$.attemptsLeft" == 4
 
+# The mail leaves after the response, so the newest one is not there at once.
 GET {{mailpitUrl}}/api/v1/message/latest
+[Options]
+delay: 1s
 HTTP 200
 [Captures]
 code: jsonpath "$.Text" regex /(\d{3} \d{3})/

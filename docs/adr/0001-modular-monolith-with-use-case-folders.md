@@ -17,7 +17,7 @@ permissions spread over controllers and templates.
 ## Decision
 
 - **One Symfony app, split into modules** directly under `src/`: `Patrol`, `Membership`, `Identity`,
-  `Audit`, `Settings`, `Maintenance`. Every module has `Domain/`, `UseCase/` and `Infrastructure/`.
+  `Audit`, `Settings`, `Maintenance` and `SampleData`. Every module has `Domain/`, `UseCase/` and `Infrastructure/`.
   `Shared/` holds building blocks without use cases.
 - **One folder per use case** with fixed files: input, handler, output, and a thin adapter per entry
   point (`…Controller` for REST, `…Tool` for MCP). The handler is the only place for permissions,

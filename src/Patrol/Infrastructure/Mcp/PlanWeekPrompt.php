@@ -20,7 +20,7 @@ use Psr\Clock\ClockInterface;
 #[McpPrompt(
     name: 'plan_week',
     title: 'Plan a week',
-    description: 'The open spots of a week: rounds that still need walkers, and dayparts without a round.',
+    description: 'The gaps in a week: rounds that still need walkers, and evenings without a round.',
 )]
 final readonly class PlanWeekPrompt
 {

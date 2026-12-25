@@ -108,6 +108,20 @@ final class ListRoundReportsHandlerTest extends TestCase
     /**
      * The frontend shows a null display name as "removed member".
      */
+    /**
+     * A form sends an outcome nobody picked as an empty value.
+     */
+    #[Test]
+    public function it_lists_every_report_for_an_empty_outcome(): void
+    {
+        $round = $this->walkedRound('2026-11-03T21:00:00+00:00');
+        $round->submitReport($this->piet, Outcome::create('Rustig', OutcomeKind::NothingToReport), null, new DateTimeImmutable(self::REPORTED_AT));
+
+        $output = $this->handler()(new ListRoundReports(self::FROM, self::TO, ''));
+
+        $this->assertSame([$round->id()->toRfc4122()], \array_column($output->reports, 'roundId'));
+    }
+
     #[Test]
     public function it_shows_an_erased_author_without_a_display_name(): void
     {

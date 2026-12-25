@@ -8,9 +8,12 @@ use App\Shared\Domain\MemberDirectory;
 use App\Shared\Domain\Notification;
 use App\Shared\Domain\Notifier;
 use DateTimeImmutable;
+use Symfony\Component\Uid\Uuid;
 
 /**
- * Sends the one buddy call of a round to the active walkers who want it and do not walk the round.
+ * Mails the active walkers who want it which rounds seek a buddy: one mail with every round called so far that they do
+ * not walk, and only when one of them is new. The caller holds the rounds locked
+ * (RoundRepository::upcomingForBuddyCall()).
  */
 final readonly class BuddyCaller
 {
@@ -21,26 +24,51 @@ final readonly class BuddyCaller
     }
 
     /**
-     * @return int|null the number of walkers called, or null when no call is due
+     * @param list<Round> $rounds
+     * @param int $mailHour the hour of the daily mail on the local clock
+     *
+     * @return list<CalledRound> the rounds whose call was made
      */
-    public function callIfDue(Round $round, DateTimeImmutable $now): ?int
+    public function call(array $rounds, int $mailHour, DateTimeImmutable $now): array
     {
-        if (!BuddyCall::isNeeded($round, $now)) {
-            return null;
+        $new = \array_values(\array_filter($rounds, static fn(Round $round): bool => BuddyCall::isNeeded($round, $mailHour, $now)));
+        if ([] === $new) {
+            return [];
         }
 
-        $recipients = 0;
+        foreach ($new as $round) {
+            $round->markBuddyCallSent($now);
+        }
+        $open = \array_values(\array_filter($rounds, static fn(Round $round): bool => BuddyCall::isOpen($round, $now)));
+
+        $recipients = [];
         foreach ($this->members->openRoundSubscribers() as $memberId) {
-            if ($round->isSignedUp($memberId)) {
+            if ([] === self::toJoin($new, $memberId)) {
                 continue;
             }
 
-            $this->notifier->send(new Notification($memberId, 'round.buddy_needed', ['roundId' => $round->id()->toRfc4122()]));
-            ++$recipients;
+            $this->notifier->send(new Notification($memberId, 'round.buddy_needed', ['roundIds' => RoundIdList::of(self::toJoin($open, $memberId))]));
+            $recipients[] = $memberId;
         }
 
-        $round->markBuddyCallSent($now);
+        return \array_map(static fn(Round $round): CalledRound => self::called($round, $recipients), $new);
+    }
 
-        return $recipients;
+    /**
+     * @param list<Round> $rounds
+     *
+     * @return list<Round> the rounds the member does not walk
+     */
+    private static function toJoin(array $rounds, Uuid $memberId): array
+    {
+        return \array_values(\array_filter($rounds, static fn(Round $round): bool => !$round->isSignedUp($memberId)));
+    }
+
+    /**
+     * @param list<Uuid> $recipients everyone who got a mail
+     */
+    private static function called(Round $round, array $recipients): CalledRound
+    {
+        return new CalledRound($round, \count(\array_filter($recipients, static fn(Uuid $memberId): bool => !$round->isSignedUp($memberId))));
     }
 }

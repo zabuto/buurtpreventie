@@ -28,6 +28,7 @@ final class RecordingAuditEntryRepository implements AuditEntryRepository
 
     private ChainLink $head;
     private ChainLink $anchor;
+    private bool $headIsLocked = false;
 
     public function __construct()
     {
@@ -110,6 +111,15 @@ final class RecordingAuditEntryRepository implements AuditEntryRepository
     }
 
     #[Override]
+    public function matchingOlderThan(?AuditEntry $last, AuditFilter $filter, int $limit): array
+    {
+        $entries = $this->matching($filter, 0, \PHP_INT_MAX);
+        $position = null === $last ? 0 : 1 + (int) \array_search($last, $entries, strict: true);
+
+        return \array_slice($entries, $position, $limit);
+    }
+
+    #[Override]
     public function countMatching(AuditFilter $filter): int
     {
         return \count(\array_filter($this->entries, $filter->matches(...)));
@@ -118,15 +128,21 @@ final class RecordingAuditEntryRepository implements AuditEntryRepository
     #[Override]
     public function eraseActorName(Uuid $memberId): void
     {
+        $this->refuseWithoutTheHead();
         $this->erasedActorNames[] = $memberId;
     }
 
     #[Override]
     public function eraseChangesAbout(Uuid $memberId): void
     {
+        $this->refuseWithoutTheHead();
         $about = \array_filter(
             $this->entries,
-            static fn(AuditEntry $entry): bool => 'member' === $entry->subjectType() && $entry->subjectId()->equals($memberId),
+            static fn(AuditEntry $entry): bool => match ($entry->subjectType()) {
+                'member' => $entry->subjectId()->equals($memberId),
+                'api_token' => true === $entry->actorId()?->equals($memberId),
+                default => false,
+            },
         );
         \array_map(static fn(AuditEntry $entry) => $entry->eraseChanges(), $about);
     }
@@ -134,7 +150,16 @@ final class RecordingAuditEntryRepository implements AuditEntryRepository
     #[Override]
     public function lockHead(): ChainLink
     {
+        $this->headIsLocked = true;
+
         return $this->head;
+    }
+
+    private function refuseWithoutTheHead(): void
+    {
+        if (!$this->headIsLocked) {
+            throw new LogicException('Erasing in the log needs the lock on the head.');
+        }
     }
 
     #[Override]
@@ -180,6 +205,23 @@ final class RecordingAuditEntryRepository implements AuditEntryRepository
             $this->entries,
             static fn(AuditEntry $entry): bool => ($entry->chainPosition() ?? \PHP_INT_MAX) <= $position && null === $entry->chainLink(),
         ));
+    }
+
+    #[Override]
+    public function firstMisplacedThrough(ChainLink $anchor): ?int
+    {
+        $positions = \array_map(
+            static fn(AuditEntry $entry): int => (int) $entry->chainPosition(),
+            \array_filter(
+                $this->entries,
+                static fn(AuditEntry $entry): bool => (
+                    $entry->chainPosition() <= $anchor->position
+                    && ($anchor->isHashed() || $entry->chainPosition() < 1 || null !== $entry->chainLink())
+                ),
+            ),
+        );
+
+        return [] === $positions ? null : \min($positions);
     }
 
     #[Override]

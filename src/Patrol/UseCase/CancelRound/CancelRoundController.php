@@ -26,7 +26,9 @@ final readonly class CancelRoundController
     #[OA\Response(response: 204, description: 'Recorded as not walked.')]
     public function __invoke(
         string $roundId,
-        #[MapRequestPayload(serializationContext: ['default_constructor_arguments' => [CancelRound::class => ['roundId' => '']]])]
+        #[MapRequestPayload(serializationContext: [
+            'default_constructor_arguments' => [CancelRound::class => ['roundId' => '00000000-0000-7000-8000-000000000000']],
+        ])]
         CancelRound $input = new CancelRound(''),
     ): Response {
         ($this->handler)(new CancelRound($roundId, $input->reason));

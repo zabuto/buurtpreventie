@@ -4,45 +4,50 @@ declare(strict_types=1);
 
 namespace App\Patrol\Domain\Round;
 
-use App\Shared\Domain\LocalTime;
+use App\Shared\Domain\LocalDay;
 use DateTimeImmutable;
-use DateTimeZone;
 
 /**
- * When walkers who want to hear of open rounds get their one message about a round that seeks a buddy. Walkers first
- * get time to sign up by themselves, so the message waits for the first of 5, 3 or 1 days before the start that falls
- * after the creation; a round created less than a day ahead is announced at once.
+ * When the daily mail on open rounds first names a round that seeks a buddy. Walkers first get time to sign up by
+ * themselves, so a round waits for the first mail on 5, 3, 1 or 0 days before its start that falls after its creation.
+ * A round without such a mail before its start gets no call: only the app shows it, so nobody feels pressed to join.
  */
 final readonly class BuddyCall
 {
-    private const array LEAD_DAYS = [5, 3, 1];
+    private const array LEAD_DAYS = [5, 3, 1, 0];
 
     /**
-     * Lead days count on the local clock, so the message keeps its time of day across a clock change.
+     * @param int $mailHour the hour of the daily mail on the local clock
      */
-    public static function dueAt(DateTimeImmutable $createdAt, DateTimeImmutable $startsAt): DateTimeImmutable
+    public static function dueAt(Round $round, int $mailHour): ?DateTimeImmutable
     {
-        $localStart = LocalTime::of($startsAt);
+        $dayOfTheStart = LocalDay::of($round->startsAt());
         foreach (self::LEAD_DAYS as $leadDays) {
-            $due = $localStart->modify(\sprintf('-%d days', $leadDays))->setTimezone(new DateTimeZone('UTC'));
-            if ($due > $createdAt) {
-                return $due;
+            $mailAt = $dayOfTheStart->daysBefore($leadDays)->at($mailHour);
+            if ($mailAt > $round->createdAt() && $mailAt < $round->startsAt()) {
+                return $mailAt;
             }
         }
 
-        return $createdAt;
+        return null;
     }
 
     /**
      * Whether the call goes out at this moment: once per round, only when due, before the start, and while the round
      * seeks a buddy. A buddy who signs up and then withdraws causes no second call.
      */
-    public static function isNeeded(Round $round, DateTimeImmutable $now): bool
+    public static function isNeeded(Round $round, int $mailHour, DateTimeImmutable $now): bool
     {
-        return (
-            null === $round->buddyCallSentAt()
-                && $now >= $round->buddyCallDueAt()
-                && RoundStatus::SeekingBuddy === $round->status($now)
-        );
+        $dueAt = self::dueAt($round, $mailHour);
+
+        return null !== $dueAt && $now >= $dueAt && null === $round->buddyCallSentAt() && RoundStatus::SeekingBuddy === $round->status($now);
+    }
+
+    /**
+     * Whether the call went out and the round seeks a buddy all the same.
+     */
+    public static function isOpen(Round $round, DateTimeImmutable $now): bool
+    {
+        return null !== $round->buddyCallSentAt() && RoundStatus::SeekingBuddy === $round->status($now);
     }
 }

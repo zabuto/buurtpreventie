@@ -25,7 +25,7 @@ final readonly class ListMyRoundsTool
     /**
      * @param string $view upcoming (earliest first), to_report (walked without a report, latest first) or all (needs from and to)
      * @param string|null $from with to, rounds that start from this moment on; ISO 8601 with offset
-     * @param string|null $to rounds that start before this moment; ISO 8601 with offset
+     * @param string|null $to rounds that start before this moment, at most 93 days after from; ISO 8601 with offset
      * @param string $order asc or desc, for the view all only
      * @param int $limit at most this many rounds, 1 to 200
      */

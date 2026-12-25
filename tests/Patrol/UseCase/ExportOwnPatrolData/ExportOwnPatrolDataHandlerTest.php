@@ -73,6 +73,17 @@ final class ExportOwnPatrolDataHandlerTest extends TestCase
     }
 
     #[Test]
+    public function it_shows_that_a_coordinator_signed_the_member_up(): void
+    {
+        $round = $this->round('2026-11-14T20:00:00+00:00', $this->piet);
+        $round->signUp($this->jan, new DateTimeImmutable('2026-11-02T12:00:00+00:00'), onBehalfOf: Uuid::v7());
+
+        $output = $this->handler()(new ExportOwnPatrolData());
+
+        $this->assertSame([true], \array_column($output->rounds, 'signedUpByCoordinator'));
+    }
+
+    #[Test]
     public function it_shows_an_erased_buddy_without_a_name(): void
     {
         $this->round('2026-11-14T20:00:00+00:00', $this->jan)->signUp($this->piet, new DateTimeImmutable(self::CREATED_AT));

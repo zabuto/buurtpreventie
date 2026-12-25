@@ -11,8 +11,8 @@ dezelfde naam.
 | Ledenbeheer | `Membership` | Leden, rollen, toestemming, certificaat |
 | Inloggen | `Identity` | Accounts, inlogcodes, uitnodigingen, wachtwoorden, API-tokens |
 | Auditlog | `Audit` | Wie deed wat, wanneer en via welk kanaal |
-| Instellingen | `Settings` | Huisstijl, contact, teksten, lopers per ronde, herinnering, taal en de schakelaar voor API-tokens per vereniging |
-| Onderhoud | `Maintenance` | Gezondheidscheck, herinneringen, updates, installer, legacy-import |
+| Instellingen | `Settings` | Huisstijl, contact, teksten, lopers per ronde, herinnering, taal en de schakelaars voor API-tokens en MCP per vereniging |
+| Onderhoud | `Maintenance` | Gezondheidscheck en API-beschrijving. Gepland: updates, installer, legacy-import |
 | Voorbeelddata | `SampleData` | Verzonnen leden, rondes en terugmeldingen: `app:fixtures:load demo`, `test` of `edge` |
 
 ## Domein
@@ -41,7 +41,8 @@ dezelfde naam.
 | Toestemming contactgegevens | `consentContactShare` | Andere leden zien telefoon en adres alleen hiermee |
 | Certificaat | `certified` | Lid heeft een certificaat (in de legacy-app: `credited`) |
 | Melding bij open ronde | `notifyOpenRounds`, `ChangeOpenRoundNotifications` | Lid wil bericht over een ronde die een loopmaatje zoekt; alleen het lid zelf zet dit aan of uit |
-| Oproep loopmaatje | `BuddyCall`, `NotifyBuddyNeeded` | Eén bericht per ronde die nog een loopmaatje zoekt, 5, 3 of 1 dag vóór de start |
+| Oproep loopmaatje | `BuddyCall`, `NotifyBuddyNeeded` | Eén oproep per ronde die nog een loopmaatje zoekt, in de mail van 5, 3 of 1 dag vóór de start of van de dag zelf |
+| Mail over open rondes | `BuddyCaller`, `BuddyMailDay` | Eén mail per dag op het ingestelde uur (`openRoundsMailHour`), met alle rondes waarvoor de oproep is gedaan en die een loopmaatje zoeken |
 | Coördinator | `coordinator` | Rol: wijzigt rondes, handelt namens lopers |
 | Analist | `analyst` | Rol: ziet terugmeldingen en statistieken |
 | Beheerder | `admin` | Rol: leden, instellingen, onderhoud |
@@ -69,7 +70,7 @@ dezelfde naam.
 | Keten controleren | `VerifyAuditChain`, `app:audit:verify` | Meldt tot welke regel de hashketen klopt, of de eerste regel die niet klopt |
 | Inlogcode | `LoginChallenge`, `RequestLoginCode` | Code van zes cijfers per mail, 60 minuten geldig; werkt alleen samen met de aanvraag (`challengeId`) uit de browser die hem aanvroeg |
 | Uitnodiging | `Invitation`, `IssueInvitation`, `InviteMember` | Link per mail die een lid één keer inlogt, 48 uur geldig |
-| Ingelogd blijven | `remember_me`, cookie `__Host-buurtpreventie_remember` | 90 dagen ingelogd op een toestel; vervalt bij een nieuw wachtwoord |
+| Ingelogd blijven | `remember_me`, cookie `__Host-buurtpreventie_remember` | 90 dagen ingelogd op een toestel; vervalt bij een nieuw wachtwoord en bij deactiveren |
 | Recent ingelogd | `RecentAuthentication` | In de laatste 15 minuten ingelogd of bevestigd; nodig voor gevoelige acties |
 | Scope | `TokenScope`: `read`, `write`, `admin` | Wat een API-token mag: lezen, wijzigen, of `/api/v1/admin/`; rol en scope moeten allebei kloppen |
 | Geschiedenis van een ronde | `GetRoundHistory` | De auditregels over één ronde, voor de coördinator |
@@ -78,7 +79,7 @@ dezelfde naam.
 | Statistieken | `RoundStatistics`, `round_statistics`, `RoundTally` | Hoe de rondes van een periode gingen, per maand, weekdag of dagdeel, naast de periode ervoor; nooit per loper |
 | Loopmaatje gezocht | `FindStaffingGaps`, `staffing_gaps` | Komende rondes die nog lopers nodig hebben |
 | API-token | `ApiToken` | Persoonlijke sleutel voor scripts en MCP, met scopes `read`, `write` en `admin`; alleen de hash wordt bewaard |
-| Tijdtrigger, tick | `app:scheduler:run`, `POST /api/v1/system/tick` | Start taken op een vast moment |
+| Tijdtrigger, tick | `app:scheduler:run`, `POST /api/v1/system/tick` | Gepland, niet gebouwd: start taken op een vast moment |
 | Gezondheidscheck | `CheckHealth`, `GET /api/v1/health` | Antwoordt `ok` als de app draait |
 
 ## Code

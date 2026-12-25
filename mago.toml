@@ -2,9 +2,9 @@
 version = "1"
 php-version = "8.4.0"
 
-# The architecture fixtures break the rules on purpose. Recipe files stay exactly as Symfony ships them, so a recipe
-# update applies cleanly; Flex writes config/bundles.php and the kernel writes config/reference.php. src/Kernel.php is
-# left out of formatting and linting only: the analyzer needs it to resolve the test kernel that extends it.
+# The architecture fixtures break the rules on purpose; recipe files stay as Symfony ships them, so a recipe update
+# applies cleanly, and generated files are left to their generator. src/Kernel.php is left out of formatting and linting
+# only: the analyzer needs it to resolve the test kernel that extends it.
 [source]
 workspace = "."
 paths = ["src/", "tests/", "tools/", "config/", "public/", "index.php"]

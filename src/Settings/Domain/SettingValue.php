@@ -17,6 +17,9 @@ final readonly class SettingValue
 {
     private const array LANGUAGES = ['nl', 'en'];
     private const int MOST_DAYS_AHEAD = 7;
+    /** From seven in the morning to eight in the evening, so no mail goes out at night. */
+    private const int FIRST_MAIL_HOUR = 7;
+    private const int LAST_MAIL_HOUR = 20;
 
     /**
      * @throws InvalidSetting for a value of the wrong type or outside the rule of its setting
@@ -31,7 +34,8 @@ final readonly class SettingValue
     {
         return match ($name) {
             SettingName::MinimumWalkers, SettingName::MaximumWalkers => (string) self::number($name, $value),
-            SettingName::ReminderDaysAhead => self::daysAhead($value),
+            SettingName::ReminderDaysAhead => self::numberBetween(1, self::MOST_DAYS_AHEAD, $name, $value),
+            SettingName::OpenRoundsMailHour => self::numberBetween(self::FIRST_MAIL_HOUR, self::LAST_MAIL_HOUR, $name, $value),
             SettingName::ApiAccess, SettingName::McpAccess => self::toggle($name, $value),
             SettingName::McpRoles => RoleList::tidy($name, $value),
             default => self::text($name, \is_string($value) ? $value : throw self::wrongType($name)),
@@ -109,14 +113,14 @@ final readonly class SettingValue
      *
      * @throws InvalidSetting
      */
-    private static function daysAhead(string|int|bool|array $value): string
+    private static function numberBetween(int $lowest, int $highest, SettingName $name, string|int|bool|array $value): string
     {
-        $days = self::number(SettingName::ReminderDaysAhead, $value);
-        if ($days < 1 || $days > self::MOST_DAYS_AHEAD) {
-            throw new InvalidSetting(SettingName::ReminderDaysAhead->value, 'A reminder goes out one to seven days ahead.');
+        $number = self::number($name, $value);
+        if ($number < $lowest || $number > $highest) {
+            throw new InvalidSetting($name->value, \sprintf('%s is a whole number from %d to %d.', $name->value, $lowest, $highest));
         }
 
-        return (string) $days;
+        return (string) $number;
     }
 
     /**

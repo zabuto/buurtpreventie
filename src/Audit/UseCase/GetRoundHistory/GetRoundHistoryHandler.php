@@ -10,6 +10,7 @@ use App\Shared\Domain\Authorization;
 use App\Shared\Domain\LocalTime;
 use App\Shared\Domain\NotFound;
 use App\Shared\Domain\ReadAction;
+use ArrayObject;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -49,7 +50,7 @@ final readonly class GetRoundHistoryHandler
      *     actorId: string|null,
      *     actorName: string|null,
      *     channel: string,
-     *     changes: array<string, array{old: scalar|null, new: scalar|null}>,
+     *     changes: ArrayObject<string, array{old: scalar|null, new: scalar|null}>,
      * }
      */
     private static function line(AuditEntry $entry): array
@@ -65,7 +66,7 @@ final readonly class GetRoundHistoryHandler
             'actorId' => $entry->actorId()?->toRfc4122(),
             'actorName' => $entry->actorName(),
             'channel' => $entry->channel()->value,
-            'changes' => $entry->changes(),
+            'changes' => new ArrayObject($entry->changes()),
         ];
     }
 }

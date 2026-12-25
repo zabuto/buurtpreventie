@@ -114,6 +114,32 @@ final class DoctrineAuditEntryRepositoryTest extends KernelTestCase
         );
     }
 
+    /**
+     * The entry of a token names it, and a member may have put a name in that.
+     */
+    #[Test]
+    public function it_erases_the_changes_of_every_entry_about_a_token_the_member_made(): void
+    {
+        $named = ['name' => ['old' => null, 'new' => 'Laptop of Anna']];
+        $ofAnna = $this->linked($this->entry('api_token.created', 'api_token', Uuid::v7(), $named));
+        $ofOther = $this->linked($this->entry('api_token.created', 'api_token', Uuid::v7(), $named));
+        $aboutRound = $this->linked($this->entry('round.created', 'round', Uuid::v7(), $named, $ofAnna->actorId()));
+        $this->entityManager->flush();
+
+        $this->repository()->eraseChangesAbout($ofAnna->actorId() ?? Uuid::v7());
+
+        $this->entityManager->clear();
+        $this->assertSame(
+            [[], $named, $named, true],
+            [
+                $this->reread($ofAnna)->changes(),
+                $this->reread($ofOther)->changes(),
+                $this->reread($aboutRound)->changes(),
+                $this->reread($ofAnna)->hasErasedChanges(),
+            ],
+        );
+    }
+
     #[Test]
     public function it_moves_the_head_to_each_appended_entry(): void
     {
@@ -146,7 +172,7 @@ final class DoctrineAuditEntryRepositoryTest extends KernelTestCase
     }
 
     /**
-     * Sample data empty every table, the head and anchor included.
+     * Sample data empties every table, the head and anchor included.
      */
     #[Test]
     public function it_starts_the_chain_when_head_and_anchor_are_missing(): void
@@ -276,11 +302,11 @@ final class DoctrineAuditEntryRepositoryTest extends KernelTestCase
     /**
      * @param array<string, array{old: scalar|null, new: scalar|null}> $changes
      */
-    private function entry(string $action, string $subjectType, Uuid $subjectId, array $changes = []): AuditEntry
+    private function entry(string $action, string $subjectType, Uuid $subjectId, array $changes = [], ?Uuid $actorId = null): AuditEntry
     {
         return AuditEntry::of(
             new AuditedAction($action, $subjectType, $subjectId, $changes),
-            Uuid::v7(),
+            $actorId ?? Uuid::v7(),
             'Anna H.',
             Channel::Web,
             new DateTimeImmutable('2026-11-15T12:00:00+00:00'),

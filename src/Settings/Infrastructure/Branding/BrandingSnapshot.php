@@ -27,12 +27,6 @@ final readonly class BrandingSnapshot implements Branding
     }
 
     #[Override]
-    public function now(): Branding
-    {
-        return $this;
-    }
-
-    #[Override]
     public function associationName(): string
     {
         return $this->associationName;

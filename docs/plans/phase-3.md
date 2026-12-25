@@ -1,11 +1,11 @@
 # Fase 3: taakplan
 
-Status: goedgekeurd op 16 november 2026.
+Status: goedgekeurd op 16 november 2026. Opgeleverd in pull request #28.
 
 Bron: `docs/plans/plan.md` (Samenvatting, Branding en configuratie, Privacy en AVG, Auditlog, Fase 3, Risico's en
 review-focus), `docs/plans/phase-2.md` (beslissingen en Open punten uit het plan), `docs/plans/phase-1.md`
 (beslissingen 15 en 16), `docs/architecture.md`, `docs/testing.md`, `docs/configuration.md`, ADR 0001 tot en met 0006,
-`AGENTS.md`, de e-mails in `../buurtpreventie-legacy/templates/emails/`, en de code op `develop` (`97a913b`).
+`AGENTS.md`, de e-mails in `../buurtpreventie-legacy/templates/emails/`, en de code op `develop` (`662f803`).
 
 ## Doel en klaar-criterium
 
@@ -42,7 +42,7 @@ Klaar als:
    `round.reminder`, `round.buddy_needed`, `round.walker_withdrawn` en `round.cancelled` (van `DeleteRound`). Een
    `Notification` draagt alleen een type, een lid-id en ids als parameters; de tekst bepaalt de notifier.
 3. **Elke `send()` staat binnen `Transaction::run()`**: in `IssueInvitation`, `RequestLoginCode`, `DeleteRound`,
-   `WithdrawFromRound`, `WithdrawMemberFromUpcomingRounds`, `SendReminders` en via `BuddyCaller` in `CreateRound` en
+   `WithdrawFromRound`, `WithdrawMemberFromUpcomingRounds`, `SendReminders` en via `BuddyCaller` in
    `NotifyBuddyNeeded`. Een mailfout draait zo de wijziging terug, en een teruggedraaide wijziging kan al een mail
    verstuurd hebben.
 4. **`DoctrineTransaction` kent geen moment na de commit.** Hij nest met een teller en `wrapInTransaction()`; de
@@ -754,9 +754,10 @@ Gemeld, niet in deze fase opgelost:
 - **`AUDIT_SECRET` vervangen** (bijvoorbeeld na een lek van `shared/.env.local`) vraagt een sleutel-id per regel of
   een nieuw anker met de oude sleutel; dat volgt als het nodig blijkt, uiterlijk met Onderhoud in fase 6b.
 - **Bewaartermijnen** als instelling en het opruimen zelf (auditlog, inlogregels, eenmalige links) horen bij de
-  scheduler in fase 6a; `pruneThrough()` staat klaar.
+  scheduler in fase 6a. `pruneThrough()` staat klaar voor één termijn: het verwijdert alles tot en met één regel. De
+  kortere termijn van inlogregels vraagt een eigen oplossing in fase 6a.
 - **De laatste mailfout** voor Onderhoud bewaren hoort bij fase 6b.
-- **`integrations.mcp`** komt in fase 4.
+- **`integrations.mcp`** is in fase 4 gebouwd.
 - **Een voorstel voor de standaardteksten** van privacy- en toegankelijkheidsverklaring, en het verwerkingsregister,
   in `docs/privacy/` horen bij fase 6b (beslissing 5).
 - **`anonymisedAt`** uit beslissing 8 van fase 1 volgt in fase 5b of 6a.

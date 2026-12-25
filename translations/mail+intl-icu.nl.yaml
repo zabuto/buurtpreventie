@@ -1,4 +1,4 @@
-# Mails to members, at B1. The login code stays out of the subject: a locked phone shows the subject. A mail names
+# The login code stays out of the subject: a locked phone shows the subject. A mail names
 # no member, phone number, address or note: who walks is in the app.
 layout.from: Deze mail komt van de app van {name}.
 layout.reply: Heb je een vraag? Antwoord dan op deze mail.
@@ -39,8 +39,8 @@ round.reminder.intro: '{rounds, plural, one {Je bent aangemeld voor deze ronde:}
 round.reminder.seeking_buddy: Deze ronde zoekt een loopmaatje.
 round.reminder.withdraw: Kun je toch niet? Meld je dan af in de app.
 
-round.buddy_needed.subject: Loop je mee op {date}?
-round.buddy_needed.intro: Deze ronde zoekt een loopmaatje. Loop je mee?
+round.buddy_needed.subject: '{rounds, plural, one {Loop je mee op {date}?} other {# rondes zoeken een loopmaatje}}'
+round.buddy_needed.intro: '{rounds, plural, one {Deze ronde zoekt een loopmaatje. Loop je mee?} other {Deze rondes zoeken een loopmaatje. Loop je een keer mee?}}'
 round.buddy_needed.why: Je krijgt deze mail omdat je berichten wilt over rondes die een loopmaatje zoeken. Wil je dat niet meer? Zet het dan uit in de app, bij Account.
 round.buddy_needed.account: Naar je account
 

@@ -50,4 +50,10 @@ final class InMemoryInvitationRepository implements InvitationRepository
     {
         return \array_values($this->invitations);
     }
+
+    #[Override]
+    public function removeAllOf(Uuid $memberId): void
+    {
+        $this->invitations = \array_filter($this->invitations, static fn(Invitation $invitation): bool => !$invitation->memberId()->equals($memberId));
+    }
 }

@@ -88,6 +88,9 @@ final readonly class ChangeSettings implements GroupSequenceProviderInterface
         public int|Unchanged|null $maximumWalkers = Unchanged::Field,
         #[Assert\Range(min: 1, max: 7, groups: ['reminderDaysAhead'])]
         public int|Unchanged|null $reminderDaysAhead = Unchanged::Field,
+        /** The hour, on the clock of Europe/Amsterdam, of the one mail a day about rounds that seek a buddy. */
+        #[Assert\Range(min: 7, max: 20, groups: ['openRoundsMailHour'])]
+        public int|Unchanged|null $openRoundsMailHour = Unchanged::Field,
         #[Assert\Choice(choices: ['nl', 'en'], groups: ['language'])]
         public string|Unchanged|null $language = Unchanged::Field,
         /** Off refuses every API token at once, as after a data breach; tokens can still be viewed and revoked. */
@@ -101,7 +104,7 @@ final readonly class ChangeSettings implements GroupSequenceProviderInterface
          * @var list<string>|Unchanged|null
          */
         #[OA\Property(items: new OA\Items(type: 'string', enum: ['admin', 'analyst', 'coordinator', 'walker']))]
-        #[Assert\All([new Assert\Choice(callback: [Role::class, 'values'])], groups: ['mcpRoles'])]
+        #[Assert\All([new Assert\NotNull(), new Assert\Choice(callback: [Role::class, 'values'])], groups: ['mcpRoles'])]
         public array|Unchanged|null $mcpRoles = Unchanged::Field,
     ) {
     }
@@ -162,6 +165,7 @@ final readonly class ChangeSettings implements GroupSequenceProviderInterface
             'minimumWalkers' => $this->minimumWalkers,
             'maximumWalkers' => $this->maximumWalkers,
             'reminderDaysAhead' => $this->reminderDaysAhead,
+            'openRoundsMailHour' => $this->openRoundsMailHour,
             'language' => $this->language,
             'apiAccess' => $this->apiAccess,
             'mcpAccess' => $this->mcpAccess,

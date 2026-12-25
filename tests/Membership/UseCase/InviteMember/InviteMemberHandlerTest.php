@@ -23,6 +23,7 @@ use App\Tests\Membership\Fake\InMemoryMemberRepository;
 use App\Tests\Membership\Fake\MemberFixture;
 use App\Tests\Shared\Fake\FakeAuthorization;
 use App\Tests\Shared\Fake\FixedExecutionContext;
+use App\Tests\Shared\Fake\FixedRecentAuthentication;
 use App\Tests\Shared\Fake\ImmediateTransaction;
 use App\Tests\Shared\Fake\RecordingAuditTrail;
 use App\Tests\Shared\Fake\RecordingNotifier;
@@ -108,6 +109,7 @@ final class InviteMemberHandlerTest extends TestCase
                 $authorization,
                 new FixedExecutionContext(new Actor(Uuid::v7(), [Role::Admin])),
                 new CredentialPolicy(),
+                new FixedRecentAuthentication(recent: true),
                 $this->auditTrail,
                 new ImmediateTransaction(),
                 new MockClock('2026-11-16T10:00:00+00:00'),

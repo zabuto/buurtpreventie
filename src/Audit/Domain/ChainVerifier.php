@@ -7,12 +7,10 @@ namespace App\Audit\Domain;
 use DateTimeImmutable;
 
 /**
- * Walks the audit chain from the anchor, one entry at a time in the order of their position, and finds the first
- * place that does not hold.
+ * Walks the audit chain from the anchor in the order of position and finds the first place that does not hold.
  *
- * An entry whose hash does not fit is judged by what follows it: when the next entry, or the head, links to its
- * stored hash, that hash was part of the chain and a value of the entry changed afterwards; otherwise the entry was
- * never part of the chain at this place.
+ * An entry with an unfitting hash counts as changed when the next entry or the head links to its stored hash, and
+ * otherwise as never part of the chain at this place.
  */
 final class ChainVerifier
 {

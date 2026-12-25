@@ -26,7 +26,7 @@ use Symfony\Component\Clock\Clock;
 use Symfony\Component\Clock\MockClock;
 
 /**
- * Review focus 2 through the API once along the whole path: the four evenings around the clock changes, each written
+ * The whole path once through the API: the four evenings around the clock changes, each written
  * with another offset, are stored by Doctrine and read back at 22:00 local time. The app clock stands still at the
  * moment of the in-memory kernel, so the evenings stay ahead.
  */

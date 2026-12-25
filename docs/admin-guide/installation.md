@@ -2,7 +2,8 @@
 
 ## HTTPS
 
-The app works over HTTPS only and refuses every request over plain `http://`. Set up a certificate for the address
+The app works over HTTPS only: it refuses a request over plain `http://`, and on Apache and LiteSpeed it
+sends a browser that opens such an address on to HTTPS. Set up a certificate for the address
 of the app before you install it; most hosting panels offer a free one.
 
 ## Document root

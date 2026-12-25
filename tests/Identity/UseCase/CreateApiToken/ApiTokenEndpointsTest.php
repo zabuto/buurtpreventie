@@ -8,6 +8,7 @@ use App\Identity\Domain\ApiToken;
 use App\Identity\Domain\TokenScope;
 use App\Identity\Domain\TokenTerms;
 use App\Settings\Domain\Setting;
+use App\Shared\Domain\Role;
 use App\Tests\Identity\Fake\InMemoryApiTokenRepository;
 use App\Tests\Identity\Infrastructure\Security\PasswordLoginTestCase;
 use App\Tests\Settings\Fake\InMemorySettingRepository;
@@ -95,7 +96,7 @@ final class ApiTokenEndpointsTest extends PasswordLoginTestCase
     }
 
     /**
-     * Revoking the tokens of a member is a step after a leak, the moment the admin switches tokens off.
+     * After a leak the admin switches API tokens off, and that is when a member needs to revoke their own.
      */
     #[Test]
     public function it_lists_and_revokes_an_own_token_while_api_tokens_are_switched_off(): void
@@ -202,10 +203,14 @@ final class ApiTokenEndpointsTest extends PasswordLoginTestCase
         yield 'revoking' => ['DELETE', '/api/v1/me/tokens/0193a3c0-0000-7000-8000-000000000001'];
         yield 'listing by an encoded path' => ['GET', '/api/v1/me/%74okens'];
         yield 'revoking by an encoded path' => ['DELETE', '/api/v1/me/%74okens/0193a3c0-0000-7000-8000-000000000001'];
+        yield 'listing the tokens of every member' => ['GET', '/api/v1/admin/api-tokens'];
+        yield 'listing the tokens of every member by an encoded path' => ['GET', '/api/v1/admin/api%2Dtokens'];
+        yield 'revoking every token of a member' => ['POST', '/api/v1/admin/members/0193a3c0-0000-7000-8000-000000000001/api-tokens/revoke'];
     }
 
     /**
-     * A leaked token could otherwise make a token of its own, or revoke the token its owner needs.
+     * A leaked token could otherwise make a token of its own, or revoke the token its owner needs. The token has every
+     * scope and its member every right, so only the guard refuses.
      */
     #[DataProvider('tokenManagementRequests')]
     #[Test]
@@ -213,7 +218,8 @@ final class ApiTokenEndpointsTest extends PasswordLoginTestCase
     {
         $client = self::client();
         $jan = self::memberWithPassword();
-        self::storedToken($jan->id()->toRfc4122(), self::OTHER_SECRET, [TokenScope::Read, TokenScope::Write]);
+        $jan->changeRoles([Role::Admin]);
+        self::storedToken($jan->id()->toRfc4122(), self::OTHER_SECRET, [TokenScope::Read, TokenScope::Write, TokenScope::Admin]);
 
         $client->jsonRequest($method, $path, self::NEW_TOKEN, ['HTTP_AUTHORIZATION' => 'Bearer ' . self::OTHER_SECRET]);
 

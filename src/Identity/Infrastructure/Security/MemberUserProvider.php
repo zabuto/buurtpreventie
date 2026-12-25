@@ -18,7 +18,8 @@ use Symfony\Component\Uid\Uuid;
 /**
  * Reloads the member of a session on every request: a deactivated or erased member drops out of the session at once,
  * and a changed role counts from the next request. Every member it hands out carries the version of their
- * credentials, the moment of their last new password, which the "stay logged in" cookie is signed with.
+ * credentials, the moment their last new password or deactivation ended every session, which the "stay logged in"
+ * cookie is signed with.
  *
  * @implements UserProviderInterface<MemberUser>
  */

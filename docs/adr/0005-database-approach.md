@@ -25,8 +25,8 @@ The modules meet only through use cases or interfaces in `Shared\Domain`
 
 ### Two databases, one schema
 
-- **One set of migrations** for MariaDB 10.11 and MySQL 8.4. Migrations are generated locally on
-  MariaDB and checked by hand. CI runs them from an empty database on both, then
+- **One set of migrations** for MariaDB 10.11 and 11.8 and MySQL 8.4. Migrations are generated locally on
+  MariaDB and checked by hand. CI runs them from an empty database on each, then
   `doctrine:schema:validate`, every `down()` and up again, and the database tests. Migrations only
   add, and each has a working `down()`.
 - **`utf8mb4` with `utf8mb4_unicode_ci`** as the default table options and `charset: utf8mb4` on the
@@ -53,9 +53,9 @@ The modules meet only through use cases or interfaces in `Shared\Domain`
 ### Search keys from PHP
 
 - **`LookupKey` builds the key of a name in PHP**: decomposed (`Normalizer::FORM_D`), combining marks
-  removed, punctuation and whitespace runs turned into one space, trimmed and lower-cased with
-  `mb_strtolower`. A letter that does not decompose (`ø`, `ł`, `æ`, `ß`) stays, so "Søren" does not
-  find "Soren". Invalid UTF-8 is refused. The key is the same on both databases.
+  removed, punctuation and whitespace runs turned into one space, composed (`FORM_C`, so a key is never longer than
+  its column), trimmed and lower-cased with `mb_strtolower`. A letter that does not decompose (`ø`, `ł`, `æ`, `ß`)
+  stays, so "Søren" does not find "Soren". Invalid UTF-8 is refused. The key is the same on both databases.
 - **The key has a column of its own** with `utf8mb4_bin` and an index; the name as typed sits next to
   it and is what the app shows.
 - **`EmailAddress`** trims and lower-cases and keeps accents: with and without an accent are two
@@ -80,23 +80,42 @@ The modules meet only through use cases or interfaces in `Shared\Domain`
   error the check gives (`EmailAddressTaken`, `DisplayNameTaken`, `MeetingPointNameTaken`,
   `OutcomeNameTaken`). A failed flush closes the entity manager, so the catalogue repositories read
   the item holding the name through the connection, with a locking read that sees the latest commit.
-- **Signing up, withdrawing, cancelling and reporting lock the round first.**
-  `RoundRepository::getForUpdate()` reads the round with its walkers in one `SELECT ... FOR UPDATE` as
-  the first query of the transaction. The second sign-up for the last spot waits for the first, counts
-  it and gets "round is full"; a sign-up that waited for a withdrawal that deleted the round gets "not
+- **Signing up, withdrawing, changing, deleting, cancelling and reporting lock the round first.**
+  `RoundRepository::getForUpdate()` reads the round with its walkers in one `SELECT ... FOR UPDATE`
+  before any plain read of the transaction. The second sign-up for the last spot waits for the first,
+  counts it and gets "round is full"; a sign-up that waited for a withdrawal that deleted the round gets "not
   found"; a report that waited for a cancellation finds the round not walked, and the reverse finds it
-  reported.
+  reported. An owner who changes or deletes a round while a buddy signs up is refused, as only a
+  coordinator changes a round of two.
+- **A member who stops walking leaves every round under the same lock.** `upcomingWithWalker()` picks the
+  rounds with a plain read and then reads them with all their walkers in one locking query, so a buddy who signs up
+  meanwhile keeps the round and a round whose other walker leaves goes. That query takes a round before its walkers,
+  the order of `getForUpdate()`, so the two cannot deadlock.
+- **A buddy call claims its day and then locks the rounds it goes out for** (`BuddyMailDays::claim()`,
+  `upcomingForBuddyCall()`), in the same order. A second run at the same moment waits for the day, finds it taken and
+  mails nothing.
+- **A write to a member locks the member first** (`MemberRepository::getForUpdate()`), so nothing lands
+  on a member another request erased. Planning a round and signing up lock the member before the round
+  (`MemberDirectory::isActiveUntilCommit()`), the order of a deactivation, so nobody signs up while being
+  deactivated and the two cannot deadlock. A login code and an invitation lock the member too, before the address
+  they are mailed to is read.
+- **A change of the settings locks them all** (`SettingRepository::allForUpdate()`), as their values are checked
+  against each other: two changes at once could each pass and together leave a minimum above the maximum. The lock
+  is on a row of its own in the table, as a locking read of a table without rows makes nobody wait.
 - **The count is a locking read too.** InnoDB in `REPEATABLE READ` fixes the snapshot at the first
   plain `SELECT` of a transaction. A plain count after an earlier read misses the walker another
   transaction committed in the meantime; a locking read always sees the latest commit. The query
   refreshes walkers the entity manager loaded earlier (`Query::HINT_REFRESH`).
+- **MariaDB keeps that behaviour from 11.6.2 on**, where `innodb_snapshot_isolation` is on by default and
+  makes such a locking read fail with error 1020: `SnapshotIsolationOff` turns it off per connection.
 - **A second sign-up of the same member is a successful no-op**, backed by a unique key on round and
   member.
 - **The last active admin is guarded with a lock on the admins.** `activeAdminsForUpdate()` reads the
   active admins with `FOR UPDATE`, so two admins who take each other's role at the same moment cannot
   both see the other as the admin who remains. The roles are a `simple_array` without an index, so
   InnoDB locks every member row it reads: role changes, deactivations and erasures wait for each
-  other. They are rare and short.
+  other. They are rare and short. `LastAdminGuard::memberForUpdate()` locks the admins before the member:
+  the other way round, two admins would each hold one member and wait for the other.
 
 ### Tests
 
@@ -127,9 +146,9 @@ The modules meet only through use cases or interfaces in `Shared\Domain`
   role changes waiting for each other.
 - **Accepted risk: the admin lock covers every member row.** While an admin changes roles, deactivates
   or erases a member, every other write to a member (consent, open round notifications, a change to
-  name or contact details) waits for that transaction, which lasts milliseconds over a few hundred rows. Two such
-  transactions can deadlock; InnoDB then aborts one and that request fails with an error instead of
-  hanging. When waits or deadlocks show up in the log, the fix is an indexed admin column or a single
-  lock row, so the lock covers only the admins.
+  name or contact details), every sign-up or planned round, and every invitation or login code for a member
+  waits for that transaction, which lasts milliseconds over a few hundred rows. Two such transactions can deadlock;
+  InnoDB then aborts one and that request fails with an error instead of hanging. When waits or deadlocks show up in the log, the
+  fix is an indexed admin column or a single lock row, so the lock covers only the admins.
 - The concurrency test needs a real database and a second PHP process; it skips without a database,
   and fails in CI with `REQUIRE_DATABASE=1`.

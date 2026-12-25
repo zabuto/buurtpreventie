@@ -21,13 +21,13 @@ final readonly class InviteMemberController
     }
 
     /**
-     * The secret is in the answer only for an admin inviting a member who never logged in, to pass on by hand when no
-     * mail arrives; the frontend makes the link of it.
+     * The secret is in the answer only for an admin with a recent login inviting a member who never logged in, to pass on
+     * by hand when no mail arrives; the frontend builds the link from it.
      */
     #[Route('/admin/members/{memberId}/invitation', name: 'membership_invite_member', requirements: ['memberId' => Requirement::UUID], methods: ['POST'])]
     #[OA\Response(
         response: 201,
-        description: 'Sent; the secret only for an admin inviting a member who never logged in, otherwise null.',
+        description: 'Sent; the secret only for an admin with a recent login inviting a member who never logged in, otherwise null.',
         content: new OA\JsonContent(ref: new Model(type: InviteMemberOutput::class)),
     )]
     public function __invoke(string $memberId): JsonResponse

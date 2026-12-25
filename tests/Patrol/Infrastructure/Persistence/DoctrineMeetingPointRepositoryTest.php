@@ -40,7 +40,7 @@ final class DoctrineMeetingPointRepositoryTest extends KernelTestCase
     }
 
     #[Test]
-    public function it_brings_a_meetingPoint_back_by_id(): void
+    public function it_brings_a_meeting_point_back_by_id(): void
     {
         $meetingPoint = $this->stored('Café');
         $this->entityManager->clear();
@@ -51,7 +51,7 @@ final class DoctrineMeetingPointRepositoryTest extends KernelTestCase
     }
 
     #[Test]
-    public function it_reports_an_unknown_meetingPoint(): void
+    public function it_reports_an_unknown_meeting_point(): void
     {
         $this->expectException(NotFound::class);
 
@@ -59,7 +59,7 @@ final class DoctrineMeetingPointRepositoryTest extends KernelTestCase
     }
 
     #[Test]
-    public function it_finds_an_archived_meetingPoint_by_its_name_key(): void
+    public function it_finds_an_archived_meeting_point_by_its_name_key(): void
     {
         $meetingPoint = $this->meetingPoint('Café');
         $meetingPoint->archive();
@@ -72,13 +72,13 @@ final class DoctrineMeetingPointRepositoryTest extends KernelTestCase
     }
 
     #[Test]
-    public function it_finds_no_meetingPoint_by_a_name_key_nobody_has(): void
+    public function it_finds_no_meeting_point_by_a_name_key_nobody_has(): void
     {
         $this->assertNull($this->repository->findByNameKey(LookupKey::fromName('Nergens ' . $this->suffix)));
     }
 
     #[Test]
-    public function it_turns_a_name_an_archived_meetingPoint_has_into_a_clash_that_names_it(): void
+    public function it_turns_a_name_an_archived_meeting_point_has_into_a_clash_that_names_it(): void
     {
         $archived = $this->meetingPoint('Café');
         $archived->archive();
@@ -93,7 +93,7 @@ final class DoctrineMeetingPointRepositoryTest extends KernelTestCase
     }
 
     #[Test]
-    public function it_turns_a_new_name_another_meetingPoint_has_into_a_clash(): void
+    public function it_turns_a_new_name_another_meeting_point_has_into_a_clash(): void
     {
         $this->stored('Kerkplein');
         $renamed = $this->stored('Speeltuin');

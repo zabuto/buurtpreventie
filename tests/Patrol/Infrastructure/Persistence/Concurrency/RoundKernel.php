@@ -4,12 +4,38 @@ declare(strict_types=1);
 
 namespace App\Tests\Patrol\Infrastructure\Persistence\Concurrency;
 
+use App\Identity\UseCase\IssueInvitation\IssueInvitationHandler;
+use App\Identity\UseCase\RequestLoginCode\RequestLoginCodeHandler;
+use App\Membership\UseCase\ChangeMember\ChangeMemberHandler;
+use App\Membership\UseCase\ChangeMemberRoles\ChangeMemberRolesHandler;
+use App\Membership\UseCase\ChangeOwnContactDetails\ChangeOwnContactDetailsHandler;
+use App\Membership\UseCase\DeactivateMember\DeactivateMemberHandler;
+use App\Membership\UseCase\EraseMember\EraseMemberHandler;
+use App\Membership\UseCase\ResetMcpAllowed\ResetMcpAllowedHandler;
+use App\Patrol\Domain\Round\BuddyCaller;
+use App\Patrol\Domain\Round\BuddyMailDays;
+use App\Patrol\Domain\Round\RoundRepository;
+use App\Patrol\Infrastructure\Persistence\DoctrineBuddyMailDays;
 use App\Patrol\UseCase\CancelRound\CancelRoundHandler;
+use App\Patrol\UseCase\ChangeRound\ChangeRoundHandler;
+use App\Patrol\UseCase\DeleteRound\DeleteRoundHandler;
+use App\Patrol\UseCase\NotifyBuddyNeeded\NotifyBuddyNeededHandler;
 use App\Patrol\UseCase\ReportRoundResult\ReportRoundResultHandler;
 use App\Patrol\UseCase\SignUpForRound\SignUpForRoundHandler;
 use App\Patrol\UseCase\WithdrawFromRound\WithdrawFromRoundHandler;
+use App\Settings\Domain\SettingRepository;
+use App\Settings\UseCase\ChangeSettings\ChangeSettingsHandler;
+use App\Settings\UseCase\GetOpenRoundsMailHour\GetOpenRoundsMailHourHandler;
+use App\Shared\Domain\AuditTrail;
+use App\Shared\Domain\Authorization;
+use App\Shared\Domain\MemberDirectory;
+use App\Shared\Domain\Notifier;
+use App\Shared\Domain\Transaction;
 use App\Shared\Infrastructure\Security\RunAs;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Mime\Email;
 
 /**
  * The test kernel and its private services, for the test and for the process it races, which runs outside PHPUnit.
@@ -17,25 +43,77 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
  */
 abstract class RoundKernel extends KernelTestCase
 {
+    /** 9:00 local time, the default hour of the mail on open rounds. */
+    public const string BUDDY_MAIL_AT = '2026-11-15T08:00:00+00:00';
+
     public static function handlers(): RoundHandlers
     {
-        $container = self::getContainer();
-        $signUp = $container->get(SignUpForRoundHandler::class);
-        $withdraw = $container->get(WithdrawFromRoundHandler::class);
-        $cancel = $container->get(CancelRoundHandler::class);
-        $report = $container->get(ReportRoundResultHandler::class);
-        $runAs = $container->get(RunAs::class);
-        // @phpstan-ignore function.alreadyNarrowedType, instanceof.alwaysTrue (PHPStan reads the types from the container, Mago does not)
-        \assert($signUp instanceof SignUpForRoundHandler, 'The sample data keep the handler in the container.');
-        // @phpstan-ignore function.alreadyNarrowedType, instanceof.alwaysTrue (PHPStan reads the types from the container, Mago does not)
-        \assert($withdraw instanceof WithdrawFromRoundHandler, 'The sample data keep the handler in the container.');
-        // @phpstan-ignore function.alreadyNarrowedType, instanceof.alwaysTrue (PHPStan reads the types from the container, Mago does not)
-        \assert($cancel instanceof CancelRoundHandler, 'The sample data keep the handler in the container.');
-        // @phpstan-ignore function.alreadyNarrowedType, instanceof.alwaysTrue (PHPStan reads the types from the container, Mago does not)
-        \assert($report instanceof ReportRoundResultHandler, 'The sample data keep the handler in the container.');
-        // @phpstan-ignore function.alreadyNarrowedType, instanceof.alwaysTrue (PHPStan reads the types from the container, Mago does not)
-        \assert($runAs instanceof RunAs, 'The sample data keep RunAs in the container.');
+        return new RoundHandlers(
+            self::service(SignUpForRoundHandler::class),
+            self::service(WithdrawFromRoundHandler::class),
+            self::service(CancelRoundHandler::class),
+            self::service(ReportRoundResultHandler::class),
+            self::service(ChangeRoundHandler::class),
+            self::service(DeleteRoundHandler::class),
+            self::service(DeactivateMemberHandler::class),
+            self::service(EraseMemberHandler::class),
+            self::service(ChangeMemberRolesHandler::class),
+            self::service(ChangeOwnContactDetailsHandler::class),
+            self::service(ChangeSettingsHandler::class),
+            self::service(ResetMcpAllowedHandler::class),
+            self::service(ChangeMemberHandler::class),
+            self::service(RequestLoginCodeHandler::class),
+            self::service(IssueInvitationHandler::class),
+            self::service(MemberDirectory::class),
+            self::buddyMailDays(),
+            self::notifyBuddyNeeded(),
+            self::service(SettingRepository::class),
+            self::service(RunAs::class),
+        );
+    }
 
-        return new RoundHandlers($signUp, $withdraw, $cancel, $report, $runAs);
+    /**
+     * Built by hand: the container drops what no entry point reaches, and the mail goes out from a set hour of
+     * the day on, whatever the hour at which the tests run.
+     */
+    private static function notifyBuddyNeeded(): NotifyBuddyNeededHandler
+    {
+        return new NotifyBuddyNeededHandler(
+            self::service(RoundRepository::class),
+            new BuddyCaller(self::service(MemberDirectory::class), self::service(Notifier::class)),
+            self::buddyMailDays(),
+            new GetOpenRoundsMailHourHandler(self::service(SettingRepository::class)),
+            self::service(Authorization::class),
+            self::service(AuditTrail::class),
+            self::service(Transaction::class),
+            new MockClock(self::BUDDY_MAIL_AT),
+        );
+    }
+
+    private static function buddyMailDays(): BuddyMailDays
+    {
+        return new DoctrineBuddyMailDays(self::service(EntityManagerInterface::class)->getConnection());
+    }
+
+    public static function firstMailedAddress(): ?string
+    {
+        $mail = self::getMailerMessages()[0] ?? null;
+
+        return $mail instanceof Email ? $mail->getTo()[0]->getAddress() : null;
+    }
+
+    /**
+     * @template T of object
+     *
+     * @param class-string<T> $id
+     *
+     * @return T
+     */
+    private static function service(string $id): object
+    {
+        $service = self::getContainer()->get($id);
+        \assert($service instanceof $id, \sprintf('The container holds %s.', $id));
+
+        return $service;
     }
 }

@@ -17,8 +17,8 @@ use App\Shared\Domain\ReadAction;
 use DateTimeImmutable;
 
 /**
- * Counts the reports of the rounds in a period per outcome, and the incidents per local month, for an overview such
- * as the monthly overview. Counts only: no note and no author, so the summary names nobody.
+ * Counts the reports of the rounds in a period per outcome, and the incidents per local month. Counts only: no note
+ * and no author, so the summary names nobody.
  */
 #[ReadAction]
 final readonly class SummariseRoundReportsHandler

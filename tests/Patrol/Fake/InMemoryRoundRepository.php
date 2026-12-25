@@ -46,6 +46,12 @@ final class InMemoryRoundRepository implements RoundRepository
     }
 
     #[Override]
+    public function upcomingForBuddyCall(int $mailHour, DateTimeImmutable $now): array
+    {
+        return $this->upcoming($now);
+    }
+
+    #[Override]
     public function countUpcomingAt(MeetingPoint $meetingPoint, DateTimeImmutable $now): int
     {
         return \count($this->sortedWhere(static fn(Round $round): bool => !$round->hasStarted($now) && $round->meetingPoint() === $meetingPoint));
