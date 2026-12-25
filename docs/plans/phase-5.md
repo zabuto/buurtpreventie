@@ -138,7 +138,7 @@ README; `flow` is een overzicht, geen scherm.
     | Mijn account | `GET /config` (privacy-URL, toegankelijkheids-URL, versie), `POST /auth/logout` | **de versie** (beslissing 42) |
     | Mijn gegevens | `GET`/`PATCH /me`, `GET /me/export` | niets |
     | Mijn gegevens downloaden | `GET /me/export` | niets |
-    | Bevestig dat jij het bent | `POST /auth/confirm`, of `POST /auth/login-code` en `/verify` | niets |
+    | Bevestig dat jij het bent | `POST /auth/confirm`, of `POST /auth/login-code` en `/verify`; bij Wachtwoord instellen daarna `PUT /me/password` | niets |
     | Mijn activiteit | `GET /me/activity` | niets |
     | Koppelingen | `GET`/`POST`/`DELETE /me/tokens` | **het scherm voor een nieuwe koppeling** (beslissing 55) |
     | Meldingen | `GET`/`PATCH /me` (`notifyOpenRounds`) | niets |
@@ -626,12 +626,17 @@ gebruikt.
       Ronde ging niet door, Opmerking toevoegen en Bevestig dat jij het bent. Die sluiten met één "Annuleren",
       bovenaan op de plek van "Terug"; onderaan staat alleen de hoofdknop. Ronde ging niet door is net als Afmelden
       bevestigen een bevestiging (beslissing 27), en Bevestig dat jij het bent is een stap vóór een gevoelige actie,
-      waarna de loper terugkomt waar die was (besloten op 19 december 2026). De kop en `<title>` van die stap noemen de
-      actie waarvoor de loper bevestigt, "Wachtwoord instellen" of "Nieuwe koppeling", zodat de loper ziet dat die bij
-      dezelfde actie is; "Bevestig dat jij het bent" is alleen de naam in het canvas en in dit plan (besloten op 25
-      december 2026). Het is één component met de actie als eigenschap; het canvas toont de versie voor het wachtwoord.
-      Ook geen tabbalk zolang de loper niet is ingelogd: Inloggen, Code invullen, Welkom, Wachtwoord instellen en
-      Browser te oud.
+      waarna de loper terugkomt waar die was (besloten op 19 december 2026). De kop en `<title>` noemen de actie waarvoor
+      de loper bevestigt, zodat de loper ziet dat die bij dezelfde actie is; "Bevestig dat jij het bent" is alleen de
+      naam in het canvas en in dit plan (besloten op 25 december 2026). De twee acties:
+      - **Wachtwoord instellen**, vanuit Mijn gegevens (`confirm-identity`): huidig en nieuw wachtwoord op één scherm,
+        met één knop "Wachtwoord opslaan", en daarna terug naar Mijn gegevens. De app stuurt eerst `POST /auth/confirm`
+        en alleen als dat lukt `PUT /me/password`. Een fout staat bij het veld waar die over gaat.
+      - **Nieuwe koppeling**, vanuit Koppelingen: alleen het huidige wachtwoord, en daarna het formulier van beslissing
+        55. Deze versie staat nog niet in het canvas en wordt pas gebouwd als die er is en is goedgekeurd.
+
+      Ook geen tabbalk zolang de loper niet is ingelogd: Inloggen, Code invullen, Welkom, Wachtwoord instellen (via
+      de uitnodiging) en Browser te oud.
     - **Bovenbalk**: rechtsboven het rondje met initialen naar Mijn account (beslissing 41), op elk scherm waar de
       loper is ingelogd. Hulp en spoed staat in de bovenbalk alleen tijdens een ronde (beslissing 46), en verder in
       de lijst van Mijn account en op de doodlopende schermen.
@@ -1048,7 +1053,8 @@ B. Navigatie
       confirm-withdrawal-last, round-not-walked, confirm-identity. Geen tabbalk, precies één "Annuleren" en die staat
       bovenaan. Onderaan de hoofdknop; alleen change-round (Ronde verwijderen), report-result (De ronde ging niet door)
       en confirm-identity (Stuur me een code) hebben daaronder een tweede actie.
-      De kop van confirm-identity is "Wachtwoord instellen", gelijk aan de knop op my-details.
+      De kop van confirm-identity is "Wachtwoord instellen", gelijk aan de knop op my-details, met de velden Huidig
+      wachtwoord en Nieuw wachtwoord en de knop "Wachtwoord opslaan".
    5. "Hulp en spoed" staat in de bovenbalk alleen op een ronde van de loper zelf, van 15 minuten vóór de start tot 4 uur
       erna.
    6. De knoppen van een ronde staan in een vaste balk direct boven de tabbalk.
@@ -1203,6 +1209,8 @@ Geef als antwoord:
 - Account (beslissing 41), Mijn gegevens, Bevestig dat jij het bent (modaal, beslissing 44), Mijn activiteit,
   Koppelingen (het geheim één keer getoond), Meldingen, Hulp en spoed met belknoppen in de spoedtekst (beslissing 45)
   en de link om te melden bij de gemeente (beslissingen 47 en 60), uitloggen; geen Lopers (beslissing 43).
+- Wachtwoord instellen vanuit Mijn gegevens (beslissing 44), met een browsertest op een fout huidig wachtwoord (geen
+  `PUT /me/password`, de fout bij dat veld), een te zwak nieuw wachtwoord (de fout bij Nieuw wachtwoord) en opslaan.
 - Mijn gegevens toont in het blok van het vinkje "Zo zien andere lopers jou": met het vinkje aan de weergavenaam,
   telefoon en adres, met het vinkje uit alleen de weergavenaam. Een leeg veld krijgt daar geen regel. Met een
   browsertest op het vinkje aan, uit en een leeg adres.
