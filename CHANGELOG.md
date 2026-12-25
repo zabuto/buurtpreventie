@@ -365,3 +365,5 @@ versions follow [Semantic Versioning](https://semver.org/).
   session or need no login.
 - `GET /api/v1/me/export` also holds the last login, the last mail about open rounds and whether MCP is open to the
   member; `GET /api/v1/me` gives the last of these too.
+- Erasing a member no longer fails, or makes another request fail, when an entry is added to the audit log at the same
+  moment.
