@@ -4,7 +4,7 @@ Status: goedgekeurd op 17 november 2026. Opgeleverd in pull request #34.
 
 Bron: `docs/plans/plan.md` (API en MCP in Symfony, MCP-server, Auditlog, Fase 4, Uitbreiding U10, Risico's en
 review-focus), `docs/plans/phase-3.md` (beslissing 23 en Open punten), `docs/architecture.md` (regels 2 tot en met 4),
-ADR 0004 en 0006, `AGENTS.md`, de code op `develop` (`1504b43`), en de broncode van `symfony/mcp-bundle` v0.15.0 en
+ADR 0004 en 0006, `AGENTS.md`, de code op `develop` (`6e8027e`), en de broncode van `symfony/mcp-bundle` v0.15.0 en
 `mcp/sdk` v0.9.0 in een proefinstallatie buiten de repo.
 
 ## Doel en klaar-criterium
