@@ -62,8 +62,8 @@ README; `flow` is een overzicht, geen scherm.
 
 ### In de code
 
-1. **`frontend/` bestaat nog niet**; `public/` heeft alleen `index.php` en `bundles/`. De release-workflow van fase 6b
-   kopieert `frontend/` naar `public/app/` (plan, Architectuur).
+1. **`frontend/` bestaat nog niet**; `public/` heeft alleen `index.php`, `.htaccess` en `bundles/`. De release-workflow van
+   fase 6b kopieert `frontend/` naar `public/app/` (plan, Architectuur).
 2. **De e-mails linken al naar hash-routes**: `app/#/rounds/<id>`, `app/#/account` en `app/#/welcome/<geheim>`
    (`RoundFacts`, `BuddyNeededMail`, `WalkerWithdrawnMail`, `InvitationMail`). De router moet die drie dus kennen;
    `#/account` opent het scherm Mijn account (beslissing 41). De mails over een nieuw token en over de daggrens van een token

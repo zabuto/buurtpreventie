@@ -32,8 +32,9 @@ Buurtpreventie v4 wordt een Symfony 7.4 LTS-backend met een echte REST-API (`/ap
 | 6b | Installeren en releasen | open; de mail over open rondes op een vast uur is klaar, in `develop`, en wacht op de scheduler |
 | 6c | Bijwerken en onderhoud, en overdracht mogelijk maken; daarmee is de MVP klaar en begint de uitrol | open |
 
-Nummering sinds 18 november 2026: de taakplannen van fase 0 tot en met 4 noemen de conversie fase 5b, installeren en
-releasen fase 6a, en bijwerken en onderhoud fase 6b; dat zijn nu 6a, 6b en 6c.
+Nummering sinds 18 november 2026: tekst van vóór die datum in de taakplannen van fase 0 tot en met 4 noemt de conversie
+fase 5b, installeren en releasen fase 6a, en bijwerken en onderhoud fase 6b; dat zijn 6a, 6b en 6c. Latere tekst in die
+plannen gebruikt de nummers uit deze tabel.
 
 **Uitbreidingen na de MVP** (extra functies, elk los aan of uit; volgorde en afweging in Uitbreidingen na de MVP):
 
@@ -217,13 +218,13 @@ De backend is een modulaire monoliet: elke module staat direct onder `src/` en h
 
 | Module | Gaat over |
 | --- | --- |
-| `Patrol` | Rondes, aanmelden, loopmaatjes, terugmelden (de kern) |
+| `Patrol` | Rondes, aanmelden, loopmaatjes, terugmelden, herinneringen en de mail over open rondes (de kern) |
 | `Membership` | Leden, rollen, toestemming, certificaat |
 | `Identity` | Inloggen (wachtwoord, code per mail, uitnodiging), wachtwoorden, API-tokens |
 | `Audit` | Auditlog vastleggen en tonen |
 | `Settings` | Branding en teksten |
 | `SampleData` | Voorbeelddata laden (alleen in `dev` en `test`) |
-| `Maintenance` | Herinneringen, updates, installer, conversie uit v3 |
+| `Maintenance` | Gezondheidscheck en API-beschrijving; gepland: updates, installer, conversie uit v3 |
 
 `Shared` is geen module: het bevat algemene bouwstenen, zoals klok, ID's en foutafhandeling (`problem+json`).
 
@@ -434,7 +435,7 @@ Het domeinmodel wordt verbeterd waar dat de app helderder en eenvoudiger maakt; 
 | Entiteit | Module | Uit v3 | Wat verandert |
 | --- | --- | --- | --- |
 | `Account` | Identity | deel van `User` | Alleen inloggen: wachtwoordhash (nooit verplicht), laatste login en het moment van het laatste nieuwe wachtwoord, met een verwijzing naar het lid. Inlogcodes en uitnodigingen staan in eigen entiteiten (`LoginChallenge`, `Invitation`). Los van het profiel, zodat de v3-`User` geen god object meer is |
-| `Member` | Membership | deel van `User` | E-mailadres (voor mails én inloggen), naam, unieke weergavenaam (`displayName`, zoals "Jan H."), telefoon, adres, rollen, `consentContactShare` (was `permitted`), `certified` (was `credited`), `active`, `notifyOpenRounds` |
+| `Member` | Membership | deel van `User` | E-mailadres (voor mails én inloggen), naam, unieke weergavenaam (`displayName`, zoals "Jan H."), telefoon, adres, rollen, `consentContactShare` (was `permitted`), `certified` (was `credited`), `active`, `notifyOpenRounds`, `mcpAllowed` (MCP met alle eigen rollen, zie MCP-server) |
 | `Round` | Patrol | `Round` | `startsAt`, aangemaakt door een loper, optioneel `meetingPoint` en vrije tekst `startNote`; `minimumWalkers` en `maximumWalkers` vastgelegd bij aanmaken; status, open plekken en dagdeel afgeleid |
 | `Participation` | Patrol | `RoundWalker` | Aanmelding: lid, `joinedAt`, `remindedAt`, `onBehalfOf` (als de coördinator aanmeldde); ronde + lid is uniek |
 | `RoundReport` | Patrol | `RoundResult` | Terugmelding per ronde: één uitkomst + notitie, door een loper van die ronde of de coördinator; alleen bij een gelopen ronde |
@@ -465,7 +466,7 @@ Regels die daaruit volgen:
 - Meldt de laatste loper zich af, dan vervalt de ronde (zoals in v3).
 - Wordt een ronde door een afmelding weer `seeking_buddy`, dan ziet de afmelder vooraf een waarschuwing en krijgt de overgebleven loper een e-mail.
 - Zoekt een ronde een loopmaatje, dan krijgen de lopers met `notifyOpenRounds` aan een mail op een vast uur, hooguit één per dag (besloten op 25 december 2026). Het uur is een instelling per vereniging: een heel uur van 7:00 tot en met 20:00 (`Europe/Amsterdam`), zodat er 's nachts geen mail uitgaat, standaard 9:00. Een ronde gaat mee in de eerste mail op 5, 3 of 1 dag vooraf, of op de dag zelf, die na het plannen valt en vóór de start. De mail noemt ook de eerder gemelde rondes die nog een loopmaatje zoeken; staat er voor een lid niets nieuws in, dan krijgt dat lid geen mail. De eerste keer dat de scheduler vanaf dat uur draait, is de beurt van die dag, ook als er niets te mailen is: een ronde die daarna haar loopmaatje kwijtraakt, wacht tot de volgende dag. Een ronde plannen of verwijderen verstuurt zelf nooit een mail: een ronde die op het laatste moment gepland wordt, staat alleen in de app, zodat niemand zich onder druk gezet voelt.
-- De herinnering de dag ervoor zegt het erbij als de ronde nog geen loopmaatje heeft (zoals in v3).
+- De herinnering (standaard de dag ervoor, in te stellen van 1 tot en met 7 dagen) zegt het erbij als de ronde nog geen loopmaatje heeft (zoals in v3).
 
 **Conventies.** Alles onder `/api/v1`, JSON, datums als ISO 8601 met tijdzone `Europe/Amsterdam`, fouten als `application/problem+json` (RFC 9457) met veldfouten van de Validator. Muterende acties nooit via `GET`. Aan- en afmelden zijn idempotent (`PUT`/`DELETE`), zodat dubbelklikken en herhalingen geen dubbele aanmeldingen geven. OpenAPI-spec op `/api/v1/docs.json`.
 
@@ -473,12 +474,12 @@ Regels die daaruit volgen:
 
 | Groep | Endpoints | Wie |
 | --- | --- | --- |
-| Publiek | `GET /config` (huisstijl, teksten, minimum- en maximumaantal lopers; contact en groepslink alleen voor een ingelogd lid), `GET /manifest.webmanifest` | iedereen |
+| Publiek | `GET /config` (huisstijl, teksten, minimum- en maximumaantal lopers; contact en groepslink alleen voor een ingelogd lid), `GET /manifest.webmanifest`, `GET /health`, `GET /docs.json` | iedereen |
 | Sessie | `POST /auth/login`, `POST /auth/logout`, `POST /auth/confirm` (opnieuw bevestigen; geen aparte wachtwoord-reset, zie Fase 2) | iedereen |
 | Eigen account | `GET/PATCH /me`, `PUT /me/password`, `GET/POST/DELETE /me/tokens` | lid |
-| Rondes | `GET /rounds?from=&to=&status=`, `GET /rounds/{id}`, `POST /rounds`, `PATCH /rounds/{id}`, `DELETE /rounds/{id}`, `POST /rounds/{id}/cancellation`, `GET /staffing-gaps?days=` | lid leest; loper maakt aan; coördinator wijzigt/verwijdert/annuleert |
+| Rondes | `GET /rounds?from=&to=&status=`, `GET /rounds/{id}`, `POST /rounds`, `PATCH /rounds/{id}`, `DELETE /rounds/{id}`, `POST /rounds/{id}/cancellation`, `GET /staffing-gaps?days=` | lid leest; loper en coördinator maken aan; de loper die er als enige op staat en de coördinator wijzigen en verwijderen; een loper van de ronde en de coördinator annuleren |
 | Aanmelden | `PUT /rounds/{id}/walkers/me`, `DELETE /rounds/{id}/walkers/me` | loper |
-| Na de ronde | `GET /me/rounds?walked=1`, `POST /rounds/{id}/reports`, `DELETE /reports/{id}`, `POST /rounds/{id}/comments`, `DELETE /comments/{id}` | loper (eigen items), coördinator |
+| Na de ronde | `GET /me/rounds?view=&from=&to=&order=&limit=` (`view`: `upcoming`, `to_report` of `all`), `POST /rounds/{id}/reports`, `DELETE /reports/{id}`, `POST /rounds/{id}/comments`, `DELETE /comments/{id}` | loper (eigen items), coördinator |
 | Leden | `GET /members` (contactgegevens alleen bij toestemming) | lid |
 | Keuzelijsten | `GET /meeting-points`, `GET /outcomes` (alleen niet gearchiveerd) | lid |
 | Analyse | `GET /reports?from=&to=&outcome=`, `GET /reports/summary?from=&to=`, `GET /stats?from=&to=&groupBy=` | analist, coördinator |
@@ -693,7 +694,9 @@ De repo bevat geen enkele verwijzing naar een specifieke vereniging: technische 
 | Minimum- en maximumaantal lopers, herinnering N dagen vooraf | `Setting` | 2, 7 en 1 |
 | Uur van de mail over open rondes (`openRoundsMailHour`), 7 tot en met 20 | `Setting` | 9:00 |
 | Taal | `Setting` | `nl` |
-| API-tokens aan of uit | `Setting` | aan |
+| API-tokens aan of uit (`apiAccess`) | `Setting` | aan |
+| MCP aan of uit (`mcpAccess`) | `Setting` | uit |
+| Rollen die een lid via MCP houdt (`mcpRoles`) | `Setting` | alle vier |
 
 Afwijkingen in fase 3 (`docs/plans/phase-3.md`, beslissingen 2, 3, 5, 6, 8 en 17): de tijdzone is geen instelling
 (elke regel over dagdelen en kalenderdagen rekent in `Europe/Amsterdam`); teksten zijn platte tekst, geen Markdown;
@@ -734,7 +737,7 @@ Alleen als CI rood blijft, moet de ontwikkelaar zelf iets doen; de beheerder mer
 **Kant ontwikkelaar: eenmalig inrichten, daarna bijna vanzelf.**
 
 - Dependabot-beveiligingsupdates voor Composer en GitHub Actions; patch- en minor-updates worden automatisch samengevoegd als CI groen is, behalve minor-updates van pakketten onder 1.0.
-- **Cooldown tegen gekaapte releases:** Dependabot stelt een nieuwe Composer-versie pas voor na 7 dagen (patch of minor) of 14 dagen (major), en een nieuwe action na 7 dagen (Dependabot kent voor actions geen dagen per soort update), zonder uitzonderingen: ook een vertrouwd project kan een gekaapt account van een maintainer hebben. Beveiligingsupdates vallen niet onder die cooldown. Composer zelf (2.11 of nieuwer) houdt elke release van minder dan 24 uur oud tegen bij `composer update` en `composer require`, ook op de machine van de ontwikkelaar en ook voor een beveiligingsupdate; daarom blijft die periode kort.
+- **Cooldown tegen gekaapte releases:** Dependabot stelt een nieuwe Composer-versie pas voor na 7 dagen (patch of minor) of 14 dagen (major), en een nieuwe action of image in `compose.yaml` na 7 dagen (Dependabot kent daarvoor geen dagen per soort update), zonder uitzonderingen: ook een vertrouwd project kan een gekaapt account van een maintainer hebben. Beveiligingsupdates vallen niet onder die cooldown. Composer zelf (2.11 of nieuwer) houdt elke release van minder dan 24 uur oud tegen bij `composer update` en `composer require`, ook op de machine van de ontwikkelaar en ook voor een beveiligingsupdate; daarom blijft die periode kort.
 - CI faalt op `composer audit`, dat `composer.lock` toetst aan de beveiligingsadviezen van Packagist ([Composer audit](https://github.com/composer/composer/pull/10798)); een wekelijkse geplande run opent een issue als er iets nieuws is.
 - **Een kwetsbaarheid in PHP zelf** (zoals PHP2Shell) ziet Dependabot niet. De ontwikkelaar verhoogt dan de ondergrens in `composer.json` (`require` en `config.platform.php`) en brengt een patchrelease uit; de installer en Onderhoud controleren dezelfde ondergrens.
 - **Codescan (SAST) in CI** met Opengrep (LGPL-2.1) en een eigen regelset in de repo, elke regel met een regeltest; een bevinding laat CI falen. De binary komt uit de releases van `opengrep/opengrep`, nooit via `install.sh` of PyPI. CI controleert de Cosign-handtekening tegen de release-workflow van Opengrep als vaste certificaatidentiteit en issuer, en zet de gekozen versie en de SHA-256 in de log.
@@ -813,9 +816,9 @@ Fase 3, 4 en 5 hangen alleen van de API af; MCP (fase 4) gaat vóór de frontend
 - [x] Entiteiten in `src/*/Domain` met Doctrine-mapping volgens het verbeterde model; nieuw zijn ook `ApiToken`/`Setting`. De conversie uit v3 volgt in fase 6a.
 - [x] Use cases in UseCase/ per module, elk met invoerklasse, handler en later de adapters (zie Codestructuur): `SignUpForRound`, `WithdrawFromRound`, `CreateRound`, `ChangeRound`, `ReportRoundResult`, `AddRoundComment`, `SendReminders`, `NotifyBuddyNeeded`, …
 - [x] Voters per onderwerp en de module Audit (elke schrijvende handler legt een auditregel vast, met test); regels uit de oude `WalkService` (minimum lopers, inactieve lopers uit toekomstige rondes, eigen melding verwijderen) als unit tests vastgelegd; fixture-sets demo, test en edge (zie Voorbeelddata); de set v3 volgt met de conversie in fase 6a.
-- [x] Database: lokaal MariaDB 10.11 (`compose.yaml`), omdat shared hosting meestal MariaDB biedt. CI draait de migraties vanaf een lege database en de databasetests op MariaDB 10.11 én MySQL 8.4, omdat niet elke hoster MariaDB heeft en Doctrine niet alles gelijktrekt: gegenereerde migraties, collation en gelijktijdige schrijfacties kunnen per database verschillen. Standaard-tabelopties in `doctrine.yaml`: `utf8mb4` met `utf8mb4_unicode_ci`, dat op beide bestaat. Wat mensen intypen en waarop de app zoekt (e-mailadressen, namen) is hoofdletterongevoelig: `Anke@example.org` en `anke@example.org` zijn hetzelfde adres. Namen zijn ook accentongevoelig: zoeken op "Jose" vindt "José". De app maakt in PHP een zoeksleutel, vóór opslag en vóór het zoeken, zodat zoeken en unieke sleutels niet van de collation afhangen; de weergave blijft zoals getypt. Bij leden zijn e-mailadres en weergavenaam uniek: twee leden mogen dezelfde volledige naam hebben, maar in rondes en lijsten staan ze met een eigen weergavenaam ("Jan H." en "Jan B."). Geheimen (inlogcode, uitnodiging, API-token) zijn de uitzondering: die worden exact vergeleken, als hash. Geen eigen SQL, behalve in een repositorymethode met een integratietest op beide. Coördinaten zijn twee getallen in WGS84 (`DECIMAL(9,6)`), geen spatial types.
+- [x] Database: lokaal MariaDB 10.11 (`compose.yaml`), omdat shared hosting meestal MariaDB biedt. CI draait de migraties vanaf een lege database en de databasetests op MariaDB 10.11 en 11.8 én MySQL 8.4, omdat niet elke hoster MariaDB heeft en Doctrine niet alles gelijktrekt: gegenereerde migraties, collation en gelijktijdige schrijfacties kunnen per database verschillen. Standaard-tabelopties in `doctrine.yaml`: `utf8mb4` met `utf8mb4_unicode_ci`, dat op beide bestaat. Wat mensen intypen en waarop de app zoekt (e-mailadressen, namen) is hoofdletterongevoelig: `Anke@example.org` en `anke@example.org` zijn hetzelfde adres. Namen zijn ook accentongevoelig: zoeken op "Jose" vindt "José". De app maakt in PHP een zoeksleutel, vóór opslag en vóór het zoeken, zodat zoeken en unieke sleutels niet van de collation afhangen; de weergave blijft zoals getypt. Bij leden zijn e-mailadres en weergavenaam uniek: twee leden mogen dezelfde volledige naam hebben, maar in rondes en lijsten staan ze met een eigen weergavenaam ("Jan H." en "Jan B."). Geheimen (inlogcode, uitnodiging, API-token) zijn de uitzondering: die worden exact vergeleken, als hash. Geen eigen SQL, behalve in een repositorymethode met een integratietest op beide. Coördinaten zijn twee getallen in WGS84 (`DECIMAL(9,6)`), geen spatial types.
 
-**Klaar als:** alle domeinregels uit de oude app hebben een test, en de migraties en databasetests draaien op MariaDB 10.11 én MySQL 8.4.
+**Klaar als:** alle domeinregels uit de oude app hebben een test, en de migraties en databasetests draaien op MariaDB 10.11 en 11.8 én MySQL 8.4.
 
 **Ter goedkeuring in het taakplan:** `dama/doctrine-test-bundle` als nieuwe dev-afhankelijkheid. Elke databasetest rolt dan terug, en controles filteren op het id van wat de test zelf aanmaakt, nooit op de hele tabel. De test voor twee lopers die tegelijk aanmelden (review-focus 1) zet DAMA voor zichzelf uit: hij werkt met twee eigen verbindingen die echt committen, en ruimt zijn rijen zelf op. Het schema staat er vóór de tests, omdat MariaDB bij DDL stil commit.
 
@@ -832,7 +835,7 @@ Fase 3, 4 en 5 hangen alleen van de API af; MCP (fase 4) gaat vóór de frontend
   Het werd een eigen authenticator, geen `access_token` met handler: die slaat een verzoek zonder header over.
 - [x] **Afwijking: scopes per verzoek, niet in de Voters** (beslissing 17 van `phase-2.md`). Een listener op de tokenfirewall eist `read` voor `GET` en `HEAD`, `write` voor de andere methodes en `admin` voor `/api/v1/admin/`; de Voters gaan alleen over rollen. Rol én scope moeten kloppen, en één test dekt elke scope.
 - [x] **Afwijking: Identity vindt een lid via `Shared\Domain\MemberDirectory`, niet via een use case** (beslissing 4 van `phase-2.md`): een use case vraagt een Voter, en bij inloggen is nog niemand ingelogd. De user provider leest rollen en status bij elk verzoek opnieuw.
-- [x] Alle endpoints uit het API-ontwerp, `problem+json`-fouten, OpenAPI via NelmioApiDocBundle. De spec noemt per operatie de problem-antwoorden; de geslaagde antwoorden met hun uitvoer volgen (`phase-2.md`, T14).
+- [x] Alle endpoints uit het API-ontwerp, `problem+json`-fouten, OpenAPI via NelmioApiDocBundle. De spec noemt per operatie het geslaagde antwoord met zijn uitvoer en de problem-antwoorden (`phase-2.md`, T14 en T21).
 - [x] Functionele tests per endpoint plus één matrixtest rol × actie (`HttpMatrixTest`), naast de matrix op de Voters.
 - [x] Opengrep-regelset uitgebreid voor wat deze fase toevoegt: verzoekinvoer naar SQL en bestandspaden, inloggen en CSRF; elke regel met een regeltest.
 
@@ -854,7 +857,7 @@ Fase 3, 4 en 5 hangen alleen van de API af; MCP (fase 4) gaat vóór de frontend
 - [x] Aanvulling: de controle van een draaiende app van buitenaf staat in platte tekst in `hurl/`, één `.hurl`-bestand per onderwerp dat zelf inlogt en op zichzelf draait; de Postman-collectie is weg. `OpenApiCoverageTest` houdt elk verzoek uit die bestanden tegen de OpenAPI-spec. Hurl draait buiten `composer check` en CI, omdat het een draaiende app met Mailpit nodig heeft; `docs/testing.md` beschrijft het commando. De uitwerking staat in `docs/plans/phase-3-hurl.md`.
 - [x] Aanvulling: elke PHPUnit-run krijgt een eigen testdatabase en gooit die aan het eind weg, zodat twee runs op één machine (twee terminals of twee agent-sessies) elkaars tabellen niet weghalen. In `AGENTS.md` staan de afspraken die erbij horen: tijdens het werk alleen de geraakte tests, de volledige `symfony composer check` één keer voordat een taak klaar is, en één sessie tegelijk op de ontwikkeldatabase. De metingen en de afweging staan in `docs/plans/phase-3-check-speed.md`.
 
-**Klaar als:** een tweede vereniging alleen via `/admin/settings` en de logo-upload (API) een eigen naam, logo, kleuren en teksten krijgt, zonder codewijziging; het beheerscherm in fase 5 gebruikt dezelfde endpoints.
+**Klaar als:** een tweede vereniging alleen via `/admin/settings` en de logo-upload (API) een eigen naam, logo, kleuren en teksten krijgt, zonder codewijziging; het beheerscherm in fase 5b gebruikt dezelfde endpoints.
 
 ### Fase 4 — MCP-server
 
@@ -888,7 +891,7 @@ Op dezelfde basis als fase 5, eerst op een telefoon, met een eigen ontwerp- en g
 
 - [ ] Coördinator: namens een loper aan- en afmelden, elke ronde wijzigen, annuleren en verwijderen, geschiedenis van een ronde, een nieuwe uitnodiging laten sturen.
 - [ ] Analist: terugmeldingen met filter en de samenvatting (het statistiekscherm volgt in U5).
-- [ ] Beheerder: instellingen met logo, icoon en kleuren (contrastmelding in gewone taal), de schakelaars voor API-tokens en MCP, het uur van de mail over open rondes (`openRoundsMailHour`), het meldadres van de gemeente, leden met rollen, (de)activeren, wissen en uitnodigen, startpunten en uitkomsten met archiveren, het auditlog.
+- [ ] Beheerder: instellingen met logo, icoon en kleuren (contrastmelding in gewone taal), de schakelaars voor API-tokens en MCP, MCP per rol (`mcpRoles`) en per lid (`mcpAllowed`, ook voor alle gekozen leden in één keer terug te zetten), het overzicht van alle API-tokens met intrekken per lid, het uur van de mail over open rondes (`openRoundsMailHour`), het meldadres van de gemeente, leden met rollen, (de)activeren, wissen en uitnodigen, startpunten en uitkomsten met archiveren, het auditlog.
 
 **Klaar als:** elk overig scherm van de oude app een tegenhanger heeft en elke schrijfactie van deze rollen via de app kan.
 
@@ -907,7 +910,7 @@ Na fase 2 tot en met 5c staat het model dat uitgebracht wordt; de conversie volg
 - [ ] `app:import-v3` met `--dry-run`, volgens Conversie v3 → v4 in Domeinmodel en API-ontwerp, met de beslissingen uit het taakplan van fase 1 (tweede verbinding `legacy`, alleen een lege v4-database, dry-run in een teruggerolde transactie, koppeltabel `legacy_id_map`).
 - [ ] Fixture-set `v3`: een verzonnen v3-database met soft-deleted rijen, een verwijderd lid in de historie, een tijd rond de wintertijdwissel, leden met telefoon én mobiel, en een ronde boven het maximum.
 - [ ] Review-focus 2 voor de conversie: een v3-tijd in het dubbele uur geeft een waarschuwing en een vaste keuze.
-- [ ] Integratietests op MariaDB 10.11 en MySQL 8.4; CI converteert de set `v3`; een korte pagina in `docs/admin-guide/`.
+- [ ] Integratietests op MariaDB 10.11 en 11.8 en MySQL 8.4; CI converteert de set `v3`; een korte pagina in `docs/admin-guide/`.
 
 **Klaar als:** `app:import-v3 --dry-run` en `app:import-v3` foutloos draaien op de verzonnen v3-set, de aantallen kloppen, voorbeeldlopers inloggen met hun v3-wachtwoord, en een tweede conversie naar een lege database hetzelfde oplevert.
 
@@ -1022,7 +1025,7 @@ Er komt een scherm Statistieken voor analist en coördinator, met exacte cijfers
 
 - [ ] **Grafieken:** per maand gelopen tegenover niet gelopen (geen loopmaatje), met percentage; per weekdag; per dagdeel; uitkomsten en incidenten per maand; de komende weken met rondes die nog een loopmaatje zoeken.
 - [ ] **Filters:** periode, dagdeel en startpunt, en vergelijken met de vorige periode.
-- [ ] **API en MCP:** `GET /api/v1/stats/rounds?from=&to=&groupBy=month|weekday|daypart` en `GET /api/v1/stats/outcomes`, gebouwd op de use case `RoundStatistics` uit fase 4, die ook de MCP-tool `round_statistics` voedt.
+- [ ] **API en MCP:** het scherm gebruikt `GET /api/v1/stats?from=&to=&groupBy=month|weekday|daypart` (`RoundStatistics`) en `GET /api/v1/reports/summary?from=&to=` (`SummariseRoundReports`) uit fase 4, die ook de MCP-tools `round_statistics` en `report_summary` voeden. Daar komen de filters op dagdeel en startpunt bij, en de uitkomsten per maand: de samenvatting geeft per maand alleen de incidenten.
 - [ ] **Getekend als eigen SVG-componenten in Lit**, zonder grafiekbibliotheek. Elke grafiek heeft een titel die de conclusie zegt, een tabelweergave voor schermlezers, en kleur is nooit de enige drager (WCAG).
 - [ ] **Privacy:** alleen totalen, geen ranglijsten of cijfers per loper. Een loper ziet alleen de eigen aantallen onder Mijn rondes.
 - [ ] **Export:** de getoonde cijfers als CSV; een vaste rapportage voor politie en gemeente volgt eventueel in uitbreiding U8.
