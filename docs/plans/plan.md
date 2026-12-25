@@ -25,7 +25,7 @@ Buurtpreventie v4 wordt een Symfony 7.4 LTS-backend met een echte REST-API (`/ap
 | 2 | REST-API v1 met inloggen en API-tokens | klaar, in `develop` |
 | 3 | Branding en configuratie | klaar, in `develop` |
 | 4 | MCP-server | klaar, in `develop` |
-| 5 | Frontend voor de loper, mobiel (Lit, PWA, WCAG 2.2 AA) | bezig op `feature/phase-5`: schermen goedkeuren (T2); stand per scherm in `docs/design/walker/mobile/README.md` |
+| 5 | Frontend voor de loper, mobiel (Lit, PWA, WCAG 2.2 AA) | bezig op `feature/phase-5`: de schermen van de Lit-proef zijn goedgekeurd, dus de proef (T3 tot en met T7) kan beginnen; de andere schermen goedkeuren (T2) loopt ernaast; stand per scherm in `docs/design/walker/mobile/README.md` |
 | 5b | Frontend voor coördinator, analist en beheerder | open |
 | 5c | Frontend op tablet en desktop | open |
 | 6a | Conversie v3 → v4 | open |

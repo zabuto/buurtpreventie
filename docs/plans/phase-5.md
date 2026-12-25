@@ -12,7 +12,7 @@ en AVG, Domeinmodel en API-ontwerp, Fase 5, Risico's en review-focus), de Open p
 (versie `1795010071-b82c`), de npm-registry en de repository `lit/dist` op 18 november 2026. Gecontroleerd tegen
 `develop` (`778f15a`) en de npm-registry op 19 december 2026. Bijgewerkt met de beslissingen en de code van `develop`
 (`2258031`) op 25 december 2026, en die dag vergeleken met het canvas (versie `1798236651-1e46`): vastgesteld 20 tot
-en met 29 en de beslissingen 51 tot en met 68.
+en met 29 en de beslissingen 51 tot en met 69.
 
 ## Doel en klaar-criterium
 
@@ -890,8 +890,8 @@ De beslissingen 51 tot en met 59 zijn besloten op 25 december 2026.
 
 ### Uit de controle van de schermen
 
-De beslissingen 60 tot en met 68 zijn besloten op 25 december 2026, bij de controle van de schermen. 60 tot en met 63 en
-65 en 68 staan in het canvas en prompt Q controleert ze; 64 en 66 gelden alleen voor de app, en 67 gaat over
+De beslissingen 60 tot en met 69 zijn besloten op 25 december 2026, bij de controle van de schermen. 60 tot en met 63,
+65, 68 en 69 staan in het canvas en prompt Q controleert ze; 64 en 66 gelden alleen voor de app, en 67 gaat over
 de schermen van de beheerder in fase 5b.
 
 60. **De link om te melden bij de gemeente heet "Online melden bij de gemeente"** ("Report it to the municipality
@@ -974,7 +974,7 @@ de schermen van de beheerder in fase 5b.
 Alleen voor tests in CI, in `tests/browser/package.json` met `package-lock.json`, geïnstalleerd met
 `npm ci --ignore-scripts`; niets daarvan gaat mee in de release. Versies en datums van npm op 18 november 2026;
 cooldown 7 dagen voor patch en minor. T5 kiest opnieuw: de nieuwste versie die op die dag buiten de cooldown is. Op 19
-december 2026 waren dat `@playwright/test` 1.66.0 (10 december; 1.66.1 van 17 december nog niet),
+december 2026 waren dat `@playwright/test` 1.66.0, en op 25 december 1.66.1 (17 december), met
 `@axe-core/playwright` en `axe-core` 4.14.1 en `acorn` 8.19.2.
 
 | Pakket | Waarvoor | Licentie | Versie (datum, leeftijd) | Buiten de cooldown |
@@ -1340,8 +1340,10 @@ Geef als antwoord:
    - Geen `cd`, `pushd`, `-C`, `--git-dir`, `--work-tree` of `GIT_DIR=` in dezelfde aanroep als `git add` of
      `git commit`.
    - Alleen de bestanden van die commit stagen, met letterlijke paden; daarna `git show --stat HEAD`.
-2. Eerst de goedkeuring van de schermen (T2) en de proef (T3 tot en met T7); de overige schermen pas na akkoord op de
-   evaluatie, en elk alleen als het goedgekeurd is.
+2. De proef (T3 tot en met T7) wacht alleen op zijn eigen schermen: Inloggen, Code invullen en Start, goedgekeurd op 25
+   december 2026. De goedkeuring van de andere schermen (T2) loopt ernaast door. De overige schermen bouwt Claude pas na
+   akkoord op de evaluatie, en elk alleen als het goedgekeurd is. Een link in de proef naar een scherm dat er nog niet
+   is, opent `under-construction`.
 3. Het canvas verandert alleen na akkoord op die wijziging.
 4. `.env`, `.env.dev` en `.env.test` alleen lezen met `git show HEAD:<bestand>`; `.env.local`, `.env.*.local` en
    `shared/.env.local` nooit lezen of committen.
