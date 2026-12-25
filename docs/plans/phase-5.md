@@ -1200,10 +1200,9 @@ Geef als antwoord:
 - Mijn gegevens toont in het blok van het vinkje "Zo zien andere lopers jou": met het vinkje aan de weergavenaam,
   telefoon en adres, met het vinkje uit alleen de weergavenaam. Een leeg veld krijgt daar geen regel. Met een
   browsertest op het vinkje aan, uit en een leeg adres.
-- De bestandsnaam van `GET /me/export` bevat datum en tijd van de download, bijvoorbeeld
-  `buurtpreventie-gegevens-2026-12-25-2047.json`: zo ziet iemand met twee downloads welke de nieuwste is. De tijd is die
-  van `exportedAt` (`Europe/Amsterdam`). Test eerst: `Content-Disposition` bij een vaste klok. Het scherm noemt de naam
-  niet, alleen dat het een JSON-bestand is.
+- De bestandsnaam van `GET /me/export` met datum en tijd van de download (`plan.md`, Rechten van leden), in plaats van
+  `buurtpreventie-export.json` in `src/Membership/UseCase/ExportOwnData/ExportOwnDataController.php:32`. De tijd is die
+  van `exportedAt`. Test eerst: `Content-Disposition` bij een vaste klok, in `ExportOwnDataControllerTest.php:48`.
 - De knop "Bel 112" op Hulp en spoed (beslissing 66), met een browsertest op precies één `tel:112`: met de
   standaardtekst, met een tekst zonder 112, met een tekst die 112 twee keer noemt en als `GET /config` mislukt.
 - Nieuwe koppeling op `#/account/integrations/new` (beslissing 55), met "Alleen lezen" vooraf gekozen (beslissing 63)

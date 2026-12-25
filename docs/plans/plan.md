@@ -646,6 +646,9 @@ De vereniging is verwerkingsverantwoordelijke: zij stelt de privacyverklaring, b
 **Rechten van leden.**
 
 - **Inzage en export:** Account → "Mijn gegevens downloaden" (`GET /api/v1/me/export`, JSON).
+  - De bestandsnaam bevat datum en tijd van de download in `Europe/Amsterdam`, zodat je bij twee downloads ziet welke de nieuwste is: `buurtpreventie-gegevens-JJJJ-MM-DD-UUMM.json`, bijvoorbeeld `buurtpreventie-gegevens-2026-12-25-2047.json`.
+  - De API geeft de naam mee in de header `Content-Disposition` (`attachment; filename="..."`).
+  - De naam staat niet op het scherm. Daar staat alleen: "Je krijgt een JSON-bestand. Dat open je op een computer met een programma voor tekst, zoals Kladblok."
 - **Correctie:** zelf onder Account, anders via de beheerder.
 - **Toestemming intrekken:** elke toestemming apart aan en uit, met direct effect.
 - **Verwijdering:** de beheerder kiest "Lid wissen". Profiel, contactgegevens, account en tokens verdwijnen, en in de historie staat "verwijderd lid". Het auditlog legt vast dát er gewist is, niet wat.
