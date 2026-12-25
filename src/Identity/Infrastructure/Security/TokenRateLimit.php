@@ -13,8 +13,9 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
 
 /**
  * Holds every request with an API token, on /api/v1 and /mcp, to the limits of that token, right after the firewall
- * and the scope check, so a refused token never counts. A browser session does not count. Every request to the MCP
- * server is a read: which tool it calls is known only to ScopedReferenceHandler, which counts a write there.
+ * and the scope check, so a refused token never counts. A browser session does not count. Every message to the MCP
+ * server is a read, also when one request carries a list of them: which tool it calls is known only to
+ * ScopedReferenceHandler, which counts a write there.
  */
 #[AsEventListener(event: KernelEvents::REQUEST, priority: 6)]
 final readonly class TokenRateLimit
@@ -36,17 +37,26 @@ final readonly class TokenRateLimit
             return;
         }
 
-        if (self::isRead($event->getRequest())) {
-            $this->limits->read($tokenId);
+        $request = $event->getRequest();
+        if (!$request->isMethodSafe() && !McpSwitch::isMcp($request)) {
+            $this->limits->write($tokenId);
 
             return;
         }
 
-        $this->limits->write($tokenId);
+        for ($read = self::reads($request); $read > 0; --$read) {
+            $this->limits->read($tokenId);
+        }
     }
 
-    private static function isRead(Request $request): bool
+    private static function reads(Request $request): int
     {
-        return $request->isMethodSafe() || McpSwitch::isMcp($request);
+        if (!McpSwitch::isMcp($request)) {
+            return 1;
+        }
+
+        $messages = \json_decode($request->getContent(), associative: true);
+
+        return \is_array($messages) && \array_is_list($messages) ? \max(1, \count($messages)) : 1;
     }
 }

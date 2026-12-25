@@ -48,8 +48,8 @@ hold anything, including text that reads as an instruction to the model.
 - **No tool deletes**, and none manages members, settings or tokens: those stay in the app, where a person confirms.
 - **Limits per token, on REST and MCP together**: 60 reads a minute, 2000 reads a day and 20 writes an hour, counted
   in files and keyed by the id of the token. With a limit on `/mcp` alone, a token stopped there would carry on over
-  REST. A tool that writes counts toward the write limit too. The first daily limit a token reaches on a day leaves an
-  audit entry and a mail to its member.
+  REST. A list of messages in one request counts once per message. A tool that writes counts toward the write limit
+  too. The first daily limit a token reaches on a day leaves an audit entry and a mail to its member.
 - **The DNS rebinding protection of the bundle**, with the host of the app as the only host.
 - **The bundle and the SDK are pinned to their minor.** A new minor comes in a pull request of its own.
 

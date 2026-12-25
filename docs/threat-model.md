@@ -96,8 +96,8 @@ behind a one-time token, the tick (`POST /api/v1/system/tick`) behind a secret k
   such as `ReportReadingPolicy`) and the row of `tests/Shared/{Authorization,Http,Mcp}MatrixTest.php` that misses it.
 - V3 Check with `composer test` (in-memory kernel, database tests skip); the owner runs database tests and `hurl/`.
 - V4 A denial of service counts only when one request, or a few within `config/packages/rate_limiter.yaml`, from an
-  anonymous client, a session or a single token makes the server do work far out of proportion: memory, CPU, disk or
-  mail. A flood of cheap requests does not count.
+  anonymous client, a session or a single token makes the server do work far out of proportion: memory, CPU, disk,
+  mail or PHP processes held. A flood of cheap requests does not count.
 
 ## Surfaces
 ### S1 Browser login and session
@@ -128,7 +128,8 @@ behind a one-time token, the tick (`POST /api/v1/system/tick`) behind a secret k
   - I8 A token request needs `admin` under `/api/v1/admin/`, `write` for an unsafe method outside `/mcp`, `read`
     otherwise. Enforced: `TokenScopeGuard::requiredScope`.
   - I9 A token never lists, creates or revokes tokens under `/api/v1/me/tokens`. Enforced: `TokenManagementGuard`.
-  - I10 Every token request that passes the scope checks counts towards its token's limits. Enforced: `TokenRateLimit`.
+  - I10 Every token request that passes the scope checks counts towards its token's limits, a list of MCP messages once
+    per message. Enforced: `TokenRateLimit`.
 - sinks: `ApiToken::markUsed`, every handler a token reaches
 
 ### S3 REST API for members and admins
