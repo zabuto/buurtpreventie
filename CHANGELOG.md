@@ -303,6 +303,9 @@ versions follow [Semantic Versioning](https://semver.org/).
   link the app sends.
 - The last walker of a round with comments can withdraw over MCP, through `symfony console mcp:server` or in a batch,
   instead of getting `internal_error`.
+- The statistics, the lists of rounds and reports, the reminders, the call for a buddy, the staffing gaps and the
+  export of a member's patrol data read their rounds with walkers, report and meeting point in one query, instead of
+  two or more queries per round.
 
 ### Security
 

@@ -23,6 +23,12 @@ use Symfony\Component\Uid\Uuid;
 
 final readonly class DoctrineRoundRepository implements RoundRepository
 {
+    /**
+     * The callers of a list read each round's walkers, report and meeting point; loaded only when read, the walkers
+     * and the report cost two queries per round. A round has one report at most, so the join adds no rows.
+     */
+    private const string WITH_WHAT_A_LIST_READS = 'SELECT r, p, m, rr, o FROM %s r LEFT JOIN r.participations p LEFT JOIN r.meetingPoint m LEFT JOIN r.reports rr LEFT JOIN rr.outcome o';
+
     public function __construct(
         private EntityManagerInterface $entityManager,
     ) {
@@ -58,7 +64,7 @@ final readonly class DoctrineRoundRepository implements RoundRepository
     {
         /** @var list<Round> */
         return $this->entityManager
-            ->createQuery(\sprintf('SELECT r FROM %s r WHERE r.startsAt >= :from AND r.startsAt < :to ORDER BY r.startsAt', Round::class))
+            ->createQuery(\sprintf(self::WITH_WHAT_A_LIST_READS . ' WHERE r.startsAt >= :from AND r.startsAt < :to ORDER BY r.startsAt', Round::class))
             ->setParameter('from', $from, 'utc_datetime_immutable')
             ->setParameter('to', $to, 'utc_datetime_immutable')
             ->getResult()
@@ -70,7 +76,7 @@ final readonly class DoctrineRoundRepository implements RoundRepository
     {
         /** @var list<Round> */
         return $this->entityManager
-            ->createQuery(\sprintf('SELECT r FROM %s r WHERE r.startsAt > :now ORDER BY r.startsAt', Round::class))
+            ->createQuery(\sprintf(self::WITH_WHAT_A_LIST_READS . ' WHERE r.startsAt > :now ORDER BY r.startsAt', Round::class))
             ->setParameter('now', $now, 'utc_datetime_immutable')
             ->getResult()
         ;
@@ -126,7 +132,7 @@ final readonly class DoctrineRoundRepository implements RoundRepository
     }
 
     /**
-     * A subquery for the same reason as upcomingWithWalker(): every round comes with all its walkers.
+     * A subquery for the same reason as upcomingWithWalker(): the walkers joined in are all walkers of the round.
      */
     #[Override]
     public function withWalker(Uuid $memberId): array
@@ -134,7 +140,7 @@ final readonly class DoctrineRoundRepository implements RoundRepository
         /** @var list<Round> */
         return $this->entityManager
             ->createQuery(\sprintf(
-                'SELECT r FROM %s r WHERE EXISTS (SELECT 1 FROM %s p WHERE p.round = r AND p.memberId = :member) ORDER BY r.startsAt',
+                self::WITH_WHAT_A_LIST_READS . ' WHERE EXISTS (SELECT 1 FROM %s w WHERE w.round = r AND w.memberId = :member) ORDER BY r.startsAt',
                 Round::class,
                 Participation::class,
             ))
