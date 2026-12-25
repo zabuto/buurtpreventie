@@ -394,7 +394,7 @@ Eenvoud in gebruik:
 - **Hulp van de coördinator:** een nieuwe uitnodiging laten sturen, zonder de link zelf te zien, en een loper die het zelf niet lukt namens die loper aan- of afmelden; dat staat als "namens" in het auditlog.
 - **Handleiding voor lopers:** één A4 met schermafbeeldingen in `docs/user-guide/`, en dezelfde uitleg in de app onder "Hoe werkt het?".
 
-Testen op echte toestellen: bij elke release op een iPhone met iOS 15 (bv. iPhone 7) en een goedkope Android-telefoon. Lopers testen pas na de eerste release (zie Testsessie na de eerste release).
+Oudere toestellen test CI: browsertests in Chromium, WebKit en Firefox, en de controle dat de eigen code niets gebruikt wat Safari 15 mist. Een release wacht niet op een test op een echt toestel. Lopers testen pas na de eerste release (zie Testsessie na de eerste release).
 
 **WCAG 2.2 niveau AA.** Een vereniging is daar wettelijk niet altijd toe verplicht, maar lopers zijn vaak ouder of op straat met één hand bezig. De punten die in deze app het meest uitmaken:
 
@@ -865,7 +865,7 @@ Fase 3, 4 en 5 hangen alleen van de API af; MCP (fase 4) gaat vóór de frontend
 - [ ] `ACCESSIBILITY.md` in het Engels met een korte Nederlandse samenvatting, met een link in de README: het doel (WCAG 2.2 AA), hoe het getest is en op welke toestellen, wat nog niet werkt en hoe het dan wel kan, en hoe je een probleem meldt. Alleen wat echt getest is, dus pas als de schermen er zijn, en zonder belofte van een antwoord of oplossing (`.github/CONTRIBUTING.md`). Daarbij een eigen issueformulier, `.github/ISSUE_TEMPLATE/accessibility.yml`, dat vraagt naar toestel, browser, hulpmiddel en wat er niet lukt. Elke release loopt de lijst met bekende beperkingen na.
 - [ ] Beveiligingsheaders voor de statische frontend via `.htaccess`: CSP `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`, en `Permissions-Policy: camera=(), microphone=(), geolocation=()`. Geen inline scripts of stijlen, dus ook geen `'unsafe-inline'`.
 
-**Klaar als:** elk scherm van de oude app een tegenhanger heeft en een loper op een telefoon in drie tikken kan aanmelden, ook op een iPhone met iOS 15. De evaluatie van Lit staat in een ADR.
+**Klaar als:** elk scherm van de oude app een tegenhanger heeft en een loper op een telefoon in drie tikken kan aanmelden, en de eigen code niets gebruikt wat Safari 15 mist. De evaluatie van Lit staat in een ADR.
 
 **Ter goedkeuring in het taakplan:** Renovate om de versies van gevendorde bibliotheken (Lit, later Leaflet) te volgen, met dezelfde cooldown; Dependabot ziet gevendorde bestanden niet. Alleen zelf gedraaid in GitHub Actions, nooit de gehoste app van Mend, omdat die schrijfrechten op de repo krijgt (ADR 0004).
 
@@ -909,7 +909,7 @@ Na fase 2 tot en met 5 staat het model dat uitgebracht wordt; de conversie volgt
 
 ### Testsessie na de eerste release
 
-Tot en met de eerste release test alleen de ontwikkelaar, met de automatische controles en op eigen toestellen; geen fase wacht op een test door anderen. Daarna volgt een testsessie op een staging-installatie van die release, met verzonnen gegevens die vooraf in de app zijn ingevoerd:
+Tot en met de eerste release test alleen de ontwikkelaar, met de automatische en handmatige controles uit Frontend; geen fase wacht op een test door anderen. Daarna volgt een testsessie op een staging-installatie van die release, met verzonnen gegevens die vooraf in de app zijn ingevoerd:
 
 - Drie lopers, onder wie de minst ervaren en liefst iemand die een hulpmiddel gebruikt, zoals een schermlezer of vergroting. Zij doen op hun eigen telefoon drie opdrachten zonder hulp: meld je aan bij een ronde die een loopmaatje zoekt, meld je weer af, geef door dat je niets bijzonders zag.
 - Een webbeheerder zonder dev-achtergrond doet met alleen `docs/admin-guide/` een update en een terugzetting.
