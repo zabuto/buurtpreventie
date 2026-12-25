@@ -14,6 +14,7 @@ use Mcp\Schema\Content\TextContent;
 use Mcp\Schema\Result\CallToolResult;
 use Override;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
 /**
@@ -47,9 +48,7 @@ final readonly class ProblemReferenceHandler implements ReferenceHandlerInterfac
             throw $exception;
         } catch (Throwable $throwable) {
             $problem = Problem::of($throwable);
-            if (500 <= $problem->status) {
-                $this->logger->error('MCP tool {tool} failed', ['tool' => $reference->tool->name, 'exception' => $throwable]);
-            }
+            $this->log($reference->tool->name, $problem, $throwable);
 
             $body = $this->problems->body($problem->status, $problem->code, $problem->violations, self::details($problem));
 
@@ -58,6 +57,19 @@ final readonly class ProblemReferenceHandler implements ReferenceHandlerInterfac
                 isError: true,
                 structuredContent: $body,
             );
+        }
+    }
+
+    /**
+     * The levels REST logs a failure and a refusal with; any other problem is an answer the client can act on.
+     */
+    private function log(string $tool, Problem $problem, Throwable $throwable): void
+    {
+        if (500 <= $problem->status) {
+            $this->logger->error('MCP tool {tool} failed', ['tool' => $tool, 'exception' => $throwable]);
+        }
+        if (Response::HTTP_FORBIDDEN === $problem->status) {
+            $this->logger->notice('MCP tool {tool} refused: {reason}', ['tool' => $tool, 'reason' => $throwable->getMessage()]);
         }
     }
 

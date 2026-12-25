@@ -94,7 +94,8 @@ The modules meet only through use cases or interfaces in `Shared\Domain`
 - **A write to a member locks the member first** (`MemberRepository::getForUpdate()`), so nothing lands
   on a member another request erased. Planning a round and signing up lock the member before the round
   (`MemberDirectory::isActiveUntilCommit()`), the order of a deactivation, so nobody signs up while being
-  deactivated and the two cannot deadlock.
+  deactivated and the two cannot deadlock. A login code and an invitation lock the member too, before the address
+  they are mailed to is read.
 - **A change of the settings locks them all** (`SettingRepository::allForUpdate()`), as their values are checked
   against each other: two changes at once could each pass and together leave a minimum above the maximum. The lock
   is on a row of its own in the table, as a locking read of a table without rows makes nobody wait.
@@ -142,9 +143,9 @@ The modules meet only through use cases or interfaces in `Shared\Domain`
   role changes waiting for each other.
 - **Accepted risk: the admin lock covers every member row.** While an admin changes roles, deactivates
   or erases a member, every other write to a member (consent, open round notifications, a change to
-  name or contact details) and every sign-up waits for that transaction, which lasts milliseconds over a
-  few hundred rows. Two such transactions can deadlock; InnoDB then aborts one and that request fails
-  with an error instead of hanging. When waits or deadlocks show up in the log, the fix is an indexed admin column or a single
-  lock row, so the lock covers only the admins.
+  name or contact details), every sign-up, and every invitation or login code for a member waits for that
+  transaction, which lasts milliseconds over a few hundred rows. Two such transactions can deadlock; InnoDB then
+  aborts one and that request fails with an error instead of hanging. When waits or deadlocks show up in the log, the
+  fix is an indexed admin column or a single lock row, so the lock covers only the admins.
 - The concurrency test needs a real database and a second PHP process; it skips without a database,
   and fails in CI with `REQUIRE_DATABASE=1`.

@@ -62,7 +62,7 @@ final class ProblemResponderTest extends ApiTestCase
     }
 
     /**
-     * The production log starts at notice, and someone who tries what their role does not allow must show there.
+     * The production log starts at notice, and an attempt at an action a role does not allow must show there.
      */
     #[Test]
     public function it_logs_a_refusal_by_the_voters_as_a_notice(): void
