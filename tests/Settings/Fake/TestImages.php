@@ -31,6 +31,23 @@ final readonly class TestImages
     }
 
     /**
+     * A PNG without an alpha channel that names one colour as transparent, in its left half; the rest is opaque blue.
+     *
+     * @param positive-int $width
+     * @param positive-int $height
+     */
+    public static function pngWithTransparentColor(int $width, int $height): string
+    {
+        $image = self::canvas($width, $height);
+        $transparent = (int) \imagecolorallocate($image, 255, 0, 255);
+        \imagefilledrectangle($image, 0, 0, \intdiv($width, 2), $height, $transparent);
+        \imagecolortransparent($image, $transparent);
+        \imagesavealpha($image, false);
+
+        return self::encoded(static fn($stream): bool => \imagepng($image, $stream));
+    }
+
+    /**
      * @param positive-int $width
      * @param positive-int $height
      */

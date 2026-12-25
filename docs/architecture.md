@@ -174,7 +174,7 @@ A handler reaches storage, rights, the audit log and messages only through inter
 | `WriteAction`, `ReadAction` | Mark a handler as changing something, with its voter attribute and audit action, or as only reading | |
 | `Unchanged` | The default of an input field that a JSON Merge Patch leaves out, so a handler keeps the current value where null clears it; `fieldsSetIn()` gives the fields to validate | |
 | `BackedEnumValues` | Gives an enum `values()`, so an input constraint takes its choices from the enum (`Assert\Choice(callback: ...)`) | |
-| `Branding` | Name, sender name, primary colour for light and dark mode, language, mail logo and contact address of the association, read afresh for each mail as one snapshot (`now()`, one read of the settings and the logo) | `Settings\Infrastructure\Branding\SettingsBranding` |
+| `BrandingSource`, `Branding` | Name, sender name, primary colour for light and dark mode, language, mail logo and contact address of the association, read afresh for each mail as one snapshot (`now()`, one read of the settings and the logo) | `Settings\Infrastructure\Branding\SettingsBranding` |
 | `AppUrl` | The base URL of the app from `DEFAULT_URI`, on a subdomain or under a path; `to('app/#/…')` makes every absolute link that leaves the app outside a request, such as in a mail, so the path of the installation is in each | |
 | `EmailAddress` | An address trimmed and in lower case, with accents kept | |
 | `PhoneNumber` | A phone number as a member types it, with whitespace tidied: digits, spaces, brackets and hyphens, an optional leading plus, at least six digits. Shared, as members and the contact of the association both have one | |
@@ -474,8 +474,8 @@ MCP server.
 `GET` and `PATCH /admin/settings` (`GetSettings`, `ChangeSettings`) read and change every setting but
 the images, `PUT` and `DELETE /admin/settings/images/{logo|icon}` (`ChangeBrandImage`, `RemoveBrandImage`) the
 images, all for the admin (`settings.view`, `settings.change`). `BrandImages` stores every size of an upload before
-the setting names its version, and removes the previous files through `Transaction::afterCommit()`, so a reader
-always finds the files the setting names; a file it cannot remove then is logged and left, as the change is stored. A
+the setting names its version, and `UnusedBrandImages` removes the previous files through `Transaction::afterCommit()`, unless the
+setting names them once more by then, so a reader always finds the files the setting names; a file it cannot remove then is logged and left, as the change is stored. A
 stored file it cannot read is an error, never an empty image under a name that browsers keep for a year. `GET /media/brand/{file}` (`GetBrandImage`) is public: `BrandImageFile`
 reads kind, size and version from the name, and anything outside that pattern, or a version no setting names, is
 not found before a path is made; while no icon is uploaded, the version `BrandImageKind::defaultVersion()` names the

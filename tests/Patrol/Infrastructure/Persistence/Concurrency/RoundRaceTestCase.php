@@ -89,6 +89,7 @@ abstract class RoundRaceTestCase extends KernelTestCase
         $this->connection->executeStatement('DELETE FROM member WHERE id IN (?)', [$members], [ArrayParameterType::BINARY]);
         $outcomes = \array_map(static fn(Uuid $id): string => $id->toBinary(), $this->outcomeIds);
         $this->connection->executeStatement('DELETE FROM outcome WHERE id IN (?)', [$outcomes], [ArrayParameterType::BINARY]);
+        $this->connection->executeStatement("DELETE FROM setting WHERE name IN ('patrol.minimum_walkers', 'patrol.maximum_walkers')");
 
         parent::tearDown();
     }

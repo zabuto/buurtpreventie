@@ -14,10 +14,11 @@ use App\Patrol\UseCase\DeleteRound\DeleteRoundHandler;
 use App\Patrol\UseCase\ReportRoundResult\ReportRoundResultHandler;
 use App\Patrol\UseCase\SignUpForRound\SignUpForRoundHandler;
 use App\Patrol\UseCase\WithdrawFromRound\WithdrawFromRoundHandler;
+use App\Settings\UseCase\ChangeSettings\ChangeSettingsHandler;
 use App\Shared\Infrastructure\Security\RunAs;
 
 /**
- * The handlers that lock a round or a member, as the container wires them, for the test and for the process it races.
+ * The handlers that lock a round, a member or the settings, as the container wires them, for the test and for the process it races.
  */
 final readonly class RoundHandlers
 {
@@ -32,6 +33,7 @@ final readonly class RoundHandlers
         public EraseMemberHandler $erase,
         public ChangeMemberRolesHandler $changeRoles,
         public ChangeOwnContactDetailsHandler $changeContactDetails,
+        public ChangeSettingsHandler $changeSettings,
         public RunAs $runAs,
     ) {
     }

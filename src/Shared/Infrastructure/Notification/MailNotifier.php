@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shared\Infrastructure\Notification;
 
-use App\Shared\Domain\Branding;
+use App\Shared\Domain\BrandingSource;
 use App\Shared\Domain\MemberDirectory;
 use App\Shared\Domain\Notification;
 use App\Shared\Domain\Notifier;
@@ -30,7 +30,7 @@ final readonly class MailNotifier implements Notifier
         private MemberDirectory $members,
         private MailerInterface $mailer,
         private MailComposers $composers,
-        private Branding $branding,
+        private BrandingSource $branding,
         private LoggerInterface $logger,
         #[Autowire(env: 'MAILER_FROM')]
         private string $from,

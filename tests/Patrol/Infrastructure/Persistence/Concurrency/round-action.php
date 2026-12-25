@@ -7,6 +7,7 @@ declare(strict_types=1);
  * outcome: "done" or the short name of the exception.
  * Usage: php round-action.php sign-up|cancel|report|change|delete <round id> <walker id> [<outcome id>]
  *        php round-action.php deactivate|demote <member id> <admin id>
+ *        php round-action.php limit-walkers <any id> <admin id>
  *        php round-action.php change-phone <member id> <member id>
  */
 
@@ -18,6 +19,7 @@ use App\Patrol\UseCase\ChangeRound\ChangeRound;
 use App\Patrol\UseCase\DeleteRound\DeleteRound;
 use App\Patrol\UseCase\ReportRoundResult\ReportRoundResult;
 use App\Patrol\UseCase\SignUpForRound\SignUpForRound;
+use App\Settings\UseCase\ChangeSettings\ChangeSettings;
 use App\Shared\Domain\Actor;
 use App\Shared\Domain\Channel;
 use App\Shared\Domain\Role;
@@ -35,7 +37,7 @@ if (!\is_string($action) || !\is_string($subjectId) || !\is_string($actorId) || 
 }
 
 $handlers = RoundKernel::handlers();
-$role = \in_array($action, ['deactivate', 'demote'], strict: true) ? Role::Admin : Role::Walker;
+$role = \in_array($action, ['deactivate', 'demote', 'limit-walkers'], strict: true) ? Role::Admin : Role::Walker;
 
 try {
     $handlers->runAs->member(
@@ -49,6 +51,7 @@ try {
             'delete' => ($handlers->delete)(new DeleteRound($subjectId)),
             'deactivate' => ($handlers->deactivate)(new DeactivateMember($subjectId)),
             'demote' => ($handlers->changeRoles)(new ChangeMemberRoles($subjectId, ['walker'])),
+            'limit-walkers' => ($handlers->changeSettings)(new ChangeSettings(maximumWalkers: 5)),
             'change-phone' => ($handlers->changeContactDetails)(new ChangeOwnContactDetails(phone: '06 12345678')),
             default => throw new InvalidArgumentException(\sprintf('Unknown action "%s".', $action)),
         },

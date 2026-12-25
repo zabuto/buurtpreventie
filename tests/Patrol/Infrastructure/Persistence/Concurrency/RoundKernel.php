@@ -14,6 +14,7 @@ use App\Patrol\UseCase\DeleteRound\DeleteRoundHandler;
 use App\Patrol\UseCase\ReportRoundResult\ReportRoundResultHandler;
 use App\Patrol\UseCase\SignUpForRound\SignUpForRoundHandler;
 use App\Patrol\UseCase\WithdrawFromRound\WithdrawFromRoundHandler;
+use App\Settings\UseCase\ChangeSettings\ChangeSettingsHandler;
 use App\Shared\Infrastructure\Security\RunAs;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
@@ -36,6 +37,7 @@ abstract class RoundKernel extends KernelTestCase
             self::service(EraseMemberHandler::class),
             self::service(ChangeMemberRolesHandler::class),
             self::service(ChangeOwnContactDetailsHandler::class),
+            self::service(ChangeSettingsHandler::class),
             self::service(RunAs::class),
         );
     }

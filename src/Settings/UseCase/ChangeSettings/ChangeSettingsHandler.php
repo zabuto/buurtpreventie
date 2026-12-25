@@ -44,7 +44,7 @@ final readonly class ChangeSettingsHandler
 
         $this->transaction->run(function () use ($input): void {
             $rows = [];
-            foreach ($this->settings->all() as $setting) {
+            foreach ($this->settings->allForUpdate() as $setting) {
                 $rows[$setting->name()] = $setting;
             }
 

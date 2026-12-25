@@ -94,6 +94,8 @@ The modules meet only through use cases or interfaces in `Shared\Domain`
   on a member another request erased. Planning a round and signing up lock the member before the round
   (`MemberDirectory::isActiveUntilCommit()`), the order of a deactivation, so nobody signs up while being
   deactivated and the two cannot deadlock.
+- **A change of the settings locks them all** (`SettingRepository::allForUpdate()`), as their values are checked
+  against each other: two changes at once could each pass and together leave a minimum above the maximum.
 - **The count is a locking read too.** InnoDB in `REPEATABLE READ` fixes the snapshot at the first
   plain `SELECT` of a transaction. A plain count after an earlier read misses the walker another
   transaction committed in the meantime; a locking read always sees the latest commit. The query
