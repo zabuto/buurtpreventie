@@ -33,7 +33,7 @@ final readonly class ChangeOpenRoundNotificationsHandler
     public function __invoke(ChangeOpenRoundNotifications $input): void
     {
         $this->transaction->run(function () use ($input): void {
-            $member = $this->members->get(Uuid::fromString($input->memberId));
+            $member = $this->members->getForUpdate(Uuid::fromString($input->memberId));
             $this->authorization->denyUnlessGranted('member.change_open_round_notifications', $member);
 
             $old = $member->wantsOpenRoundNotifications();

@@ -60,7 +60,8 @@ Things that are not obvious and cost time when you do not know them.
   value it has, and compares objects by identity: a `Uuid` or `DateTimeImmutable` read back is
   another object, so the refresh fails with "Attempting to change readonly property". A query with
   `Query::HINT_REFRESH`, such as `RoundRepository::getForUpdate()`, refreshes the round and its
-  walkers, so `Round` and `Participation` keep writable properties.
+  walkers, so `Round` and `Participation` keep writable properties. `find()` with a lock mode refreshes too, so
+  `Member`, which `MemberRepository::getForUpdate()` locks, keeps a writable id.
 - **An entity loaded only when read cannot have a readonly id.** A `ManyToOne` target, such as the meeting point
   of a round or the outcome of a report, is a lazy object that already holds its id; loading it sets the id again
   as a new `Uuid` object with the same value, and a readonly property accepts only the identical object. `MeetingPoint` and `Outcome` keep a writable id.

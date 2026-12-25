@@ -37,7 +37,7 @@ final readonly class DeleteRoundHandler
     public function __invoke(DeleteRound $input): void
     {
         $this->transaction->run(function () use ($input): void {
-            $round = $this->rounds->get(Uuid::fromString($input->roundId));
+            $round = $this->rounds->getForUpdate(Uuid::fromString($input->roundId));
             $this->authorization->denyUnlessGranted('round.delete', $round);
 
             $round->ensureDeletable($this->clock->now());

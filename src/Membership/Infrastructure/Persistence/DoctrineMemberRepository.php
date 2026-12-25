@@ -32,6 +32,17 @@ final readonly class DoctrineMemberRepository implements MemberRepository
         return $this->entityManager->find(Member::class, $id) ?? throw NotFound::forId('member', $id);
     }
 
+    /**
+     * The locking read overwrites the member in the entity manager, so what this transaction changed is written first.
+     */
+    #[Override]
+    public function getForUpdate(Uuid $id): Member
+    {
+        $this->entityManager->flush();
+
+        return $this->entityManager->find(Member::class, $id, LockMode::PESSIMISTIC_WRITE) ?? throw NotFound::forId('member', $id);
+    }
+
     #[Override]
     public function add(Member $member): void
     {

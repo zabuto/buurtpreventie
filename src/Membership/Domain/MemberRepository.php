@@ -17,6 +17,14 @@ interface MemberRepository
     public function get(Uuid $id): Member;
 
     /**
+     * Read afresh and locked for writing until the running transaction ends, so a change never lands on a member
+     * another request erased or deactivated meanwhile.
+     *
+     * @throws NotFound
+     */
+    public function getForUpdate(Uuid $id): Member;
+
+    /**
      * Writes the new member within the running transaction, so a clash with another member surfaces here.
      *
      * @throws EmailAddressTaken when another member committed the same address in the meantime

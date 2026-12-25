@@ -176,7 +176,6 @@ final class DeactivateMemberHandlerTest extends TestCase
         $clock = new MockClock(self::NOW);
 
         return new DeactivateMemberHandler(
-            $this->members,
             $authorization,
             $this->auditTrail,
             $this->transaction,

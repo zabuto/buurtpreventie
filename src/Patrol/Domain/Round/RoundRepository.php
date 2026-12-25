@@ -18,7 +18,7 @@ interface RoundRepository
 
     /**
      * Locks the round and its walkers for writing until the running transaction ends, and reads the walkers with
-     * that locking read. Call it before anything else in the transaction: InnoDB fixes the snapshot of a plain read
+     * that locking read. Call it before any plain read in the transaction: InnoDB fixes the snapshot of a plain read
      * at the first one, and a walker who signed up meanwhile would go uncounted.
      *
      * @throws NotFound

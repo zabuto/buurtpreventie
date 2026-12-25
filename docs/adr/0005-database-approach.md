@@ -80,12 +80,20 @@ The modules meet only through use cases or interfaces in `Shared\Domain`
   error the check gives (`EmailAddressTaken`, `DisplayNameTaken`, `MeetingPointNameTaken`,
   `OutcomeNameTaken`). A failed flush closes the entity manager, so the catalogue repositories read
   the item holding the name through the connection, with a locking read that sees the latest commit.
-- **Signing up, withdrawing, cancelling and reporting lock the round first.**
-  `RoundRepository::getForUpdate()` reads the round with its walkers in one `SELECT ... FOR UPDATE` as
-  the first query of the transaction. The second sign-up for the last spot waits for the first, counts
-  it and gets "round is full"; a sign-up that waited for a withdrawal that deleted the round gets "not
+- **Signing up, withdrawing, changing, deleting, cancelling and reporting lock the round first.**
+  `RoundRepository::getForUpdate()` reads the round with its walkers in one `SELECT ... FOR UPDATE`
+  before any plain read of the transaction. The second sign-up for the last spot waits for the first,
+  counts it and gets "round is full"; a sign-up that waited for a withdrawal that deleted the round gets "not
   found"; a report that waited for a cancellation finds the round not walked, and the reverse finds it
-  reported.
+  reported. An owner who changes or deletes a round while a buddy signs up is refused, as only a
+  coordinator changes a round of two.
+- **A member who stops walking leaves every round under the same lock.** `upcomingWithWalker()` reads the
+  rounds with all their walkers in one locking query, so a buddy who signs up meanwhile keeps the
+  round and a round whose other walker leaves goes.
+- **A write to a member locks the member first** (`MemberRepository::getForUpdate()`), so nothing lands
+  on a member another request erased. Planning a round and signing up lock the member before the round
+  (`MemberDirectory::isActiveUntilCommit()`), the order of a deactivation, so nobody signs up while being
+  deactivated and the two cannot deadlock.
 - **The count is a locking read too.** InnoDB in `REPEATABLE READ` fixes the snapshot at the first
   plain `SELECT` of a transaction. A plain count after an earlier read misses the walker another
   transaction committed in the meantime; a locking read always sees the latest commit. The query
@@ -96,7 +104,8 @@ The modules meet only through use cases or interfaces in `Shared\Domain`
   active admins with `FOR UPDATE`, so two admins who take each other's role at the same moment cannot
   both see the other as the admin who remains. The roles are a `simple_array` without an index, so
   InnoDB locks every member row it reads: role changes, deactivations and erasures wait for each
-  other. They are rare and short.
+  other. They are rare and short. `LastAdminGuard::memberForUpdate()` locks the admins before the member:
+  the other way round, two admins would each hold one member and wait for the other.
 
 ### Tests
 
@@ -127,9 +136,9 @@ The modules meet only through use cases or interfaces in `Shared\Domain`
   role changes waiting for each other.
 - **Accepted risk: the admin lock covers every member row.** While an admin changes roles, deactivates
   or erases a member, every other write to a member (consent, open round notifications, a change to
-  name or contact details) waits for that transaction, which lasts milliseconds over a few hundred rows. Two such
-  transactions can deadlock; InnoDB then aborts one and that request fails with an error instead of
-  hanging. When waits or deadlocks show up in the log, the fix is an indexed admin column or a single
+  name or contact details) and every sign-up waits for that transaction, which lasts milliseconds over a
+  few hundred rows. Two such transactions can deadlock; InnoDB then aborts one and that request fails
+  with an error instead of hanging. When waits or deadlocks show up in the log, the fix is an indexed admin column or a single
   lock row, so the lock covers only the admins.
 - The concurrency test needs a real database and a second PHP process; it skips without a database,
   and fails in CI with `REQUIRE_DATABASE=1`.

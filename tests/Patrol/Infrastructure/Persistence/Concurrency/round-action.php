@@ -3,11 +3,19 @@
 declare(strict_types=1);
 
 /**
- * Runs one round action as a walker in a process of its own and prints the outcome: "done" or the short name of the
- * exception. Usage: php round-action.php sign-up|cancel|report <round id> <member id> [<outcome id>]
+ * Runs one action in a process of its own, as a walker or for the actions on a member as an admin, and prints the
+ * outcome: "done" or the short name of the exception.
+ * Usage: php round-action.php sign-up|cancel|report|change|delete <round id> <walker id> [<outcome id>]
+ *        php round-action.php deactivate|demote <member id> <admin id>
+ *        php round-action.php change-phone <member id> <member id>
  */
 
+use App\Membership\UseCase\ChangeMemberRoles\ChangeMemberRoles;
+use App\Membership\UseCase\ChangeOwnContactDetails\ChangeOwnContactDetails;
+use App\Membership\UseCase\DeactivateMember\DeactivateMember;
 use App\Patrol\UseCase\CancelRound\CancelRound;
+use App\Patrol\UseCase\ChangeRound\ChangeRound;
+use App\Patrol\UseCase\DeleteRound\DeleteRound;
 use App\Patrol\UseCase\ReportRoundResult\ReportRoundResult;
 use App\Patrol\UseCase\SignUpForRound\SignUpForRound;
 use App\Shared\Domain\Actor;
@@ -20,23 +28,29 @@ require __DIR__ . '/../../../../bootstrap.php';
 
 $arguments = $_SERVER['argv'] ?? [];
 \assert(\is_array($arguments), 'PHP passes the arguments of a script as a list.');
-[1 => $action, 2 => $roundId, 3 => $memberId] = $arguments + [1 => null, 2 => null, 3 => null];
+[1 => $action, 2 => $subjectId, 3 => $actorId] = $arguments + [1 => null, 2 => null, 3 => null];
 $outcomeId = $arguments[4] ?? '';
-if (!\is_string($action) || !\is_string($roundId) || !\is_string($memberId) || !\is_string($outcomeId)) {
-    exit('Usage: php round-action.php sign-up|cancel|report <round id> <member id> [<outcome id>]');
+if (!\is_string($action) || !\is_string($subjectId) || !\is_string($actorId) || !\is_string($outcomeId)) {
+    exit('Usage: php round-action.php <action> <round or member id> <actor id> [<outcome id>]');
 }
 
 $handlers = RoundKernel::handlers();
+$role = \in_array($action, ['deactivate', 'demote'], strict: true) ? Role::Admin : Role::Walker;
 
 try {
     $handlers->runAs->member(
-        new Actor(Uuid::fromString($memberId), [Role::Walker]),
+        new Actor(Uuid::fromString($actorId), [$role]),
         Channel::Console,
         static fn() => match ($action) {
-            'sign-up' => ($handlers->signUp)(new SignUpForRound($roundId)),
-            'cancel' => ($handlers->cancel)(new CancelRound($roundId)),
-            'report' => ($handlers->report)(new ReportRoundResult($roundId, $outcomeId)),
-            default => throw new InvalidArgumentException(\sprintf('Unknown round action "%s".', $action)),
+            'sign-up' => ($handlers->signUp)(new SignUpForRound($subjectId)),
+            'cancel' => ($handlers->cancel)(new CancelRound($subjectId)),
+            'report' => ($handlers->report)(new ReportRoundResult($subjectId, $outcomeId)),
+            'change' => ($handlers->change)(new ChangeRound($subjectId, startNote: 'At the entrance')),
+            'delete' => ($handlers->delete)(new DeleteRound($subjectId)),
+            'deactivate' => ($handlers->deactivate)(new DeactivateMember($subjectId)),
+            'demote' => ($handlers->changeRoles)(new ChangeMemberRoles($subjectId, ['walker'])),
+            'change-phone' => ($handlers->changeContactDetails)(new ChangeOwnContactDetails(phone: '06 12345678')),
+            default => throw new InvalidArgumentException(\sprintf('Unknown action "%s".', $action)),
         },
     );
     echo 'done';

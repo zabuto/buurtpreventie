@@ -314,7 +314,7 @@ final class DoctrineMemberRepositoryTest extends KernelTestCase
             $name . ' ' . $this->suffix,
             $displayName . ' ' . $this->suffix,
             PhoneNumber::fromString('06 1234 5678'),
-            'Dorpsstraat 1',
+            '1 Station Road',
         ));
         $member->changeRoles($roles);
 

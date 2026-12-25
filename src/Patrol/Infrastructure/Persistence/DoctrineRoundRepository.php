@@ -111,8 +111,9 @@ final readonly class DoctrineRoundRepository implements RoundRepository
     }
 
     /**
-     * The member is matched in a subquery, not in a join on the walkers: a filtered fetch join would load each round
-     * with only this member as walker, and the count after the withdrawal would be wrong.
+     * The member is matched in a join of its own: filtering the walkers fetched with the round would load each round
+     * with only this member as walker, and a subquery reads an older snapshot than the lock does. The walkers come
+     * from the locking read and overwrite those loaded earlier, as in getForUpdate().
      */
     #[Override]
     public function upcomingWithWalker(Uuid $memberId, DateTimeImmutable $now): array
@@ -120,19 +121,20 @@ final readonly class DoctrineRoundRepository implements RoundRepository
         /** @var list<Round> */
         return $this->entityManager
             ->createQuery(\sprintf(
-                'SELECT r FROM %s r WHERE r.startsAt > :now AND EXISTS (SELECT 1 FROM %s p WHERE p.round = r AND p.memberId = :member) ORDER BY r.startsAt',
+                'SELECT r, p FROM %s r JOIN %s own WITH own.round = r AND own.memberId = :member LEFT JOIN r.participations p WHERE r.startsAt > :now ORDER BY r.startsAt, r.id',
                 Round::class,
                 Participation::class,
             ))
             ->setParameter('now', $now, 'utc_datetime_immutable')
             ->setParameter('member', $memberId, 'uuid')
             ->setLockMode(LockMode::PESSIMISTIC_WRITE)
+            ->setHint(Query::HINT_REFRESH, true)
             ->getResult()
         ;
     }
 
     /**
-     * A subquery for the same reason as upcomingWithWalker(): the walkers joined in are all walkers of the round.
+     * The member is matched in a subquery, so the walkers joined in are all walkers of the round.
      */
     #[Override]
     public function withWalker(Uuid $memberId): array

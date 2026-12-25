@@ -80,7 +80,7 @@ final readonly class CreateRoundHandler
 
     private function plan(CreateRound $input, Uuid $firstWalker, Uuid $actorId, DateTimeImmutable $now): Round
     {
-        if (!$this->members->isActive($firstWalker)) {
+        if (!$this->members->isActiveUntilCommit($firstWalker)) {
             throw MemberInactive::forMember($firstWalker);
         }
 

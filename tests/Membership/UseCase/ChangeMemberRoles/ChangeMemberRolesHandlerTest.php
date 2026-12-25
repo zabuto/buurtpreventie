@@ -141,7 +141,6 @@ final class ChangeMemberRolesHandlerTest extends TestCase
     private function handler(?FakeAuthorization $authorization = null, bool $recent = true): ChangeMemberRolesHandler
     {
         return new ChangeMemberRolesHandler(
-            $this->members,
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
             new ImmediateTransaction(),

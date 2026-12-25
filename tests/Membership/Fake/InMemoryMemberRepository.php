@@ -25,6 +25,12 @@ final class InMemoryMemberRepository implements MemberRepository
     }
 
     #[Override]
+    public function getForUpdate(Uuid $id): Member
+    {
+        return $this->get($id);
+    }
+
+    #[Override]
     public function add(Member $member): void
     {
         $this->members[$member->id()->toRfc4122()] = $member;

@@ -42,7 +42,7 @@ final readonly class ChangeMemberHandler
     public function __invoke(ChangeMember $input): void
     {
         $this->transaction->run(function () use ($input): void {
-            $member = $this->members->get(Uuid::fromString($input->memberId));
+            $member = $this->members->getForUpdate(Uuid::fromString($input->memberId));
             $this->authorization->denyUnlessGranted('member.change', $member);
             $details = self::details($member, $input);
             $this->uniqueMemberDetails->ensureAvailable($details, $member->id());

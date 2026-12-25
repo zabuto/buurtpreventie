@@ -34,7 +34,7 @@ final class RepositoryMemberDirectoryTest extends TestCase
     {
         $jan = MemberFixture::stored($this->members, 'jan@example.org', 'Jan Bakker', 'Jan B.');
 
-        $this->assertTrue($this->directory->isActive($jan->id()));
+        $this->assertTrue($this->directory->isActiveUntilCommit($jan->id()));
     }
 
     #[Test]
@@ -43,13 +43,13 @@ final class RepositoryMemberDirectoryTest extends TestCase
         $jan = MemberFixture::stored($this->members, 'jan@example.org', 'Jan Bakker', 'Jan B.');
         $jan->deactivate();
 
-        $this->assertFalse($this->directory->isActive($jan->id()));
+        $this->assertFalse($this->directory->isActiveUntilCommit($jan->id()));
     }
 
     #[Test]
     public function it_knows_an_unknown_member_as_inactive(): void
     {
-        $this->assertFalse($this->directory->isActive(Uuid::v7()));
+        $this->assertFalse($this->directory->isActiveUntilCommit(Uuid::v7()));
     }
 
     #[Test]

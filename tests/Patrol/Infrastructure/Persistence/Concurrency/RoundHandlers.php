@@ -4,14 +4,20 @@ declare(strict_types=1);
 
 namespace App\Tests\Patrol\Infrastructure\Persistence\Concurrency;
 
+use App\Membership\UseCase\ChangeMemberRoles\ChangeMemberRolesHandler;
+use App\Membership\UseCase\ChangeOwnContactDetails\ChangeOwnContactDetailsHandler;
+use App\Membership\UseCase\DeactivateMember\DeactivateMemberHandler;
+use App\Membership\UseCase\EraseMember\EraseMemberHandler;
 use App\Patrol\UseCase\CancelRound\CancelRoundHandler;
+use App\Patrol\UseCase\ChangeRound\ChangeRoundHandler;
+use App\Patrol\UseCase\DeleteRound\DeleteRoundHandler;
 use App\Patrol\UseCase\ReportRoundResult\ReportRoundResultHandler;
 use App\Patrol\UseCase\SignUpForRound\SignUpForRoundHandler;
 use App\Patrol\UseCase\WithdrawFromRound\WithdrawFromRoundHandler;
 use App\Shared\Infrastructure\Security\RunAs;
 
 /**
- * The round handlers that lock a round, as the container wires them, for the test and for the process it races.
+ * The handlers that lock a round or a member, as the container wires them, for the test and for the process it races.
  */
 final readonly class RoundHandlers
 {
@@ -20,6 +26,12 @@ final readonly class RoundHandlers
         public WithdrawFromRoundHandler $withdraw,
         public CancelRoundHandler $cancel,
         public ReportRoundResultHandler $report,
+        public ChangeRoundHandler $change,
+        public DeleteRoundHandler $delete,
+        public DeactivateMemberHandler $deactivate,
+        public EraseMemberHandler $erase,
+        public ChangeMemberRolesHandler $changeRoles,
+        public ChangeOwnContactDetailsHandler $changeContactDetails,
         public RunAs $runAs,
     ) {
     }

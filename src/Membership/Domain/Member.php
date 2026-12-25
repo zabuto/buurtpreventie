@@ -18,6 +18,9 @@ use Symfony\Component\Uid\Uuid;
  *
  * Erasing keeps the member, so every id other modules hold keeps pointing at one; it wipes everything that
  * identifies the person.
+ *
+ * The id is not readonly: locking the member refreshes it, and Doctrine refuses to refresh a readonly object value,
+ * because the value read back is another object.
  */
 #[ORM\Entity]
 #[ORM\UniqueConstraint(name: 'member_email', columns: ['email'])]
@@ -27,7 +30,7 @@ final class Member
 {
     #[ORM\Id]
     #[ORM\Column(type: 'uuid')]
-    private readonly Uuid $id;
+    private Uuid $id;
 
     /** Binary, as an address with an accent differs from the one without; EmailAddress lowercases it already. */
     #[ORM\Column(length: 180, nullable: true, options: ['collation' => 'utf8mb4_bin'])]

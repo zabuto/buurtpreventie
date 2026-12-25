@@ -56,7 +56,7 @@ final readonly class ChangeOwnContactDetailsHandler
         }
 
         $this->transaction->run(function () use ($input, $memberId): void {
-            $member = $this->members->get($memberId);
+            $member = $this->members->getForUpdate($memberId);
             $this->authorization->denyUnlessGranted('member.change_contact_details', $member);
 
             $this->changePhoneAndAddress($member, $input);

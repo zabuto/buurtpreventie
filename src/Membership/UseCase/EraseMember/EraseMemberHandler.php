@@ -9,7 +9,6 @@ use App\Audit\UseCase\EraseActorName\EraseActorNameHandler;
 use App\Identity\UseCase\RevokeMemberApiTokens\RevokeMemberApiTokens;
 use App\Identity\UseCase\RevokeMemberApiTokens\RevokeMemberApiTokensHandler;
 use App\Membership\Domain\LastAdminGuard;
-use App\Membership\Domain\MemberRepository;
 use App\Patrol\UseCase\WithdrawMemberFromUpcomingRounds\WithdrawMemberFromUpcomingRounds;
 use App\Patrol\UseCase\WithdrawMemberFromUpcomingRounds\WithdrawMemberFromUpcomingRoundsHandler;
 use App\Shared\Domain\AuditedAction;
@@ -30,7 +29,6 @@ use Symfony\Component\Uid\Uuid;
 final readonly class EraseMemberHandler
 {
     public function __construct(
-        private MemberRepository $members,
         private Authorization $authorization,
         private AuditTrail $auditTrail,
         private Transaction $transaction,
@@ -46,7 +44,7 @@ final readonly class EraseMemberHandler
     public function __invoke(EraseMember $input): void
     {
         $this->transaction->run(function () use ($input): void {
-            $member = $this->members->get(Uuid::fromString($input->memberId));
+            $member = $this->lastAdmin->memberForUpdate(Uuid::fromString($input->memberId));
             $this->authorization->denyUnlessGranted('member.erase', $member);
             if (!$this->recentAuthentication->isRecent()) {
                 throw ReauthenticationRequired::forAction('member.erase');

@@ -220,7 +220,6 @@ final class EraseMemberHandlerTest extends TestCase
         $clock = new MockClock(self::NOW);
 
         return new EraseMemberHandler(
-            $this->members,
             $authorization,
             $this->auditTrail,
             $this->transaction,
