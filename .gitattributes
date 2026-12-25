@@ -15,6 +15,7 @@
 /CLAUDE.md export-ignore
 /bin/phpunit export-ignore
 /compose.yaml export-ignore
+/config/packages/nelmio_api_doc.yaml export-ignore
 /docker export-ignore
 /docs export-ignore
 /hurl export-ignore
