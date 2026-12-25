@@ -136,7 +136,7 @@ What Start does and which rules it follows: [start.md](start.md).
 
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
-| `integrations.png` | Koppelingen | approved 2026-12-25 | 844 |
+| `integrations.png` | Koppelingen | draft | 844 |
 | `confirm-identity-integration.png` | Nieuwe koppeling — bevestigen | draft | 844 |
 | `new-integration.png` | Nieuwe koppeling | approved 2026-12-25 | 844 |
 | `integration-created.png` | Koppeling gemaakt | approved 2026-12-25 | 844 |
@@ -147,7 +147,7 @@ What Start does and which rules it follows: [start.md](start.md).
 | --- | --- | --- | --- |
 | `error.png` | Hier liep iets mis | approved 2026-12-25 | 844 |
 | `error-offline.png` | Er ging iets mis — geen bereik | approved 2026-12-25 | 844 |
-| `page-not-found.png` | Pagina niet gevonden | approved 2026-12-25 | 844 |
+| `page-not-found.png` | Pagina niet gevonden | draft | 844 |
 | `under-construction.png` | In aanbouw | approved 2026-12-25 | 844 |
 | `help.png` | Hulp en spoed | approved 2026-12-25 | 1173 (scrolls) |
 | `privacy.png` | Privacyverklaring | later | 1255 (scrolls) |

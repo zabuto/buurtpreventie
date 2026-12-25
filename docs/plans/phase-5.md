@@ -11,7 +11,7 @@ en AVG, Domeinmodel en API-ontwerp, Fase 5, Risico's en review-focus), de Open p
 `../buurtpreventie-legacy`, de code op `develop` (`d3f4b8c`), het ontwerp-canvas "Buurtpreventie v4 — schermen"
 (versie `1795010071-b82c`), de npm-registry en de repository `lit/dist` op 18 november 2026. Gecontroleerd tegen
 `develop` (`778f15a`) en de npm-registry op 19 december 2026. Bijgewerkt met de beslissingen en de code van `develop`
-(`2258031`) op 25 december 2026, en die dag vergeleken met het canvas (versie `1798227309-4f62`): vastgesteld 20 tot
+(`2258031`) op 25 december 2026, en die dag vergeleken met het canvas (versie `1798228873-3583`): vastgesteld 20 tot
 en met 29 en de beslissingen 51 tot en met 68.
 
 ## Doel en klaar-criterium
@@ -165,9 +165,10 @@ README; `flow` is een overzicht, geen scherm.
     `start.png`.
 26. **Het canvas heeft alle besluiten tot en met 63, en 65**, vergeleken met de bron en met de schermen op 390 en 320 px
     breed; 64, 66 en 67 laten het canvas zoals het is, en 68 staat erin sinds versie
-    `1798228727-64c1`. Prompt Q is gegeven vóór 68 en vond geen afwijkingen. In versie `1798227309-4f62` zijn de 23
+    `1798228727-64c1`. Prompt Q is gegeven vóór 68 en vond geen afwijkingen. In versie `1798228873-3583` zijn de 21
     goedgekeurde schermen op 390 px gelijk aan de afbeeldingen in de repo, en kloppen titel, status en hoogte van elk
-    scherm met `docs/design/walker/mobile/README.md`; daarna veranderde één zin op Koppelingen (beslissing 68).
+    scherm met `docs/design/walker/mobile/README.md`. Koppelingen (beslissing 68) en Pagina niet gevonden (de tekst in
+    twee alinea's) veranderden na hun goedkeuring en zijn weer concept.
 27. **Op Welkom kent de app de naam van het nieuwe lid niet.** Het geheim uit de link gaat pas met de knop Inloggen naar
     `POST /auth/invitation` (fase 2, beslissing 12), en tot dan is er geen lid bekend. `GET /config`
     geeft de welkomsttekst wel zonder inloggen. Zie beslissing 59.
@@ -911,7 +912,7 @@ de schermen van de beheerder in fase 5b.
     zijn. Alternatief: alleen een knop als de tekst 112 noemt; dan verdwijnt die met één wijziging van de tekst. Of
     112 verplicht maken in de instelling; dan mislukt het opslaan van een tekst die verder klopt.
 67. **Of AI-apps (MCP) aan staan, ziet de beheerder en niet de loper** (besloten op 25 december 2026). Koppelingen
-    blijft zoals goedgekeurd, zonder regel daarover. In fase 5b laat het beheerscherm bij de instellingen zien of MCP
+    heeft daar geen regel over. In fase 5b laat het beheerscherm bij de instellingen zien of MCP
     aan staat en voor welke rollen, en het ledenbeheer per lid of AI-apps voor dat lid aan staan. Dat is zo als
     `apiAccess` en `mcpAccess` aan staan en het lid `mcpAllowed` heeft of een rol uit `mcpRoles`; `GET /admin/settings`
     en `GET /admin/members/{id}` geven die velden al, dus de API verandert niet. Alternatief: een regel op Koppelingen;
@@ -934,8 +935,8 @@ de schermen van de beheerder in fase 5b.
       hooguit 3 codes per uur, inloggen meegeteld. Bij 429 zegt het scherm wanneer het weer kan.
     - **Werkt de mail niet**, dan logt wie een wachtwoord heeft uit en weer in, en is de sessie recent. Wie geen
       wachtwoord heeft, wacht tot de mail werkt; die kan dan ook niet inloggen.
-    - **Koppelingen** zegt in het canvas "Je bevestigt eerst met een code per mail.". De afbeelding `integrations.png`
-      heeft nog de tekst met het wachtwoord en krijgt een nieuwe export; tot dan geldt deze tekst.
+    - **Koppelingen** zegt "Je bevestigt eerst met een code per mail." en is daarom weer concept, tot een nieuwe
+      goedkeuring met een nieuwe export.
     - **Alternatief**: het wachtwoord vragen aan wie er een heeft. Dan zijn er twee versies van elk scherm en moet de
       API vertellen of een lid een wachtwoord heeft. Het is niet veiliger, want iedereen kan ook daar de code kiezen.
     - **Tests**: een goede code maakt de sessie recent zonder nieuwe login in het auditlog; een foute, verlopen of
