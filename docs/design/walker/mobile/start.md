@@ -1,0 +1,46 @@
+# Start
+
+The rules behind [`start.png`](start.png), approved on 25 December 2026. The canvas calls this screen `Main.dc.html`;
+in the app it is Start. The image shows how it looks, this page says what it does.
+
+Start is the first screen for a signed-in walker. It shows what is waiting for the walker and which rounds need a buddy.
+
+## Fixed text and data
+
+- **Fixed:** "Je volgende ronde", "Daarna nog", "Mijn rondes", "Nog te doen", "Resultaat melden", "Loopmaatje nodig",
+  "Vandaag" and "Ik loop mee".
+- **From the data:** the walker's name, the name of the neighbourhood, dates, times, the daypart ("Avond") and the names
+  of the other walkers. The values in the image are examples.
+- **Greeting:** follows the hour in `Europe/Amsterdam`: "Goedemorgen" from 6:00, "Goedemiddag" from 12:00,
+  "Goedenavond" from 18:00 and "Goedenacht" from midnight until 6:00. In English, "Good evening" lasts until 6:00,
+  because "Good night" is a goodbye.
+
+## Blocks
+
+| Block | Shown when | What it holds |
+| --- | --- | --- |
+| Je volgende ronde | the walker is signed up for a coming round | the first of those rounds, never more than one |
+| Nog te doen | the walker has a walked round without a report | "Resultaat melden", which opens that screen |
+| Loopmaatje nodig | rounds in the next 7 days need a walker | a card per round, earliest first |
+
+- **Je volgende ronde** has two tap areas: the round itself, and a bottom row that opens Mijn rondes. The row says
+  "Daarna nog 1 ronde" or "Daarna nog 2 rondes", and is absent when there are no other rounds.
+- **Loopmaatje nodig** has a number next to its heading: the number of cards. A round of today carries "Vandaag". A
+  round the walker is already on has no card, because "Ik loop mee" does nothing there.
+- **The date or the arrow** on a card opens the round.
+- **"Ik loop mee"** signs the walker up at once, without a question. A notice with "Ongedaan maken" follows, and stays
+  until the walker does something else or opens another screen.
+
+## Look
+
+- Each tile has its heading inside the tile and a bar on the left: the accent colour for the walker's own round, orange
+  for "Nog te doen".
+- Whatever opens another screen has an arrow. There are no separate underlined links.
+- Tap areas are at least 44 px and buttons are 52 px high. At 320 px wide, the button on a card stands below the text.
+- Start has no link to call 112. Calling goes through "Hulp en spoed" only.
+
+## Variants
+
+`start-during-round`, `start-empty`, `start-offline`, `no-connection` and `update-available` are screens of their own.
+Their layout differs from `start.png`, and each is built only once approved; the [list of screens](README.md#start) has
+their status.

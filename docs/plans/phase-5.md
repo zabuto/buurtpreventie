@@ -124,7 +124,7 @@ README; `flow` is een overzicht, geen scherm.
     | Inloggen, Code invullen | `GET /config`, `POST /auth/login`, `POST /auth/login-code`, `POST /auth/login-code/verify`, `GET /me` (ingelogd of niet) | niets |
     | Welkom, Wachtwoord instellen | `GET /config` (welkomsttekst, beslissing 59), `POST /auth/invitation`, `PUT /me/password` | niets |
     | Browser te oud | geen | niets |
-    | Start, Start offline, Start tijdens een ronde | `GET /me` (naam), `GET /me/rounds?view=upcoming&limit=1`, `GET /me/rounds?view=all&from=&to=` (een ronde die nu loopt, beslissing 46), `GET /staffing-gaps?days=7`, `PUT` en `DELETE /rounds/{id}/walkers/me` | **wie al loopt** (beslissing 20), ook in `/me/rounds` (beslissing 51) |
+    | Start, Start offline, Start tijdens een ronde | `GET /me` (naam), `GET /me/rounds?view=upcoming` (de eerste ronde, en het aantal voor "Daarna nog … rondes"), `GET /me/rounds?view=all&from=&to=` (een ronde die nu loopt, beslissing 46), `GET /staffing-gaps?days=7`, `PUT` en `DELETE /rounds/{id}/walkers/me` | **wie al loopt** (beslissing 20), ook in `/me/rounds` (beslissing 51) |
     | Kalender (Week en Lijst) | `GET /rounds?from=&to=` | **wie al loopt (Lijst) en de uitkomst van een afgelopen ronde** (beslissing 21) |
     | Ronde plannen | `POST /rounds`, `GET /meeting-points`, `GET /config` | niets |
     | Afgelopen ronde | `GET /rounds/{id}` (`report.outcomeKind`, vastgesteld 7) | het kanaal (beslissing 38) |
@@ -829,7 +829,7 @@ De beslissingen 51 tot en met 59 zijn besloten op 25 december 2026.
     ("Alleen lezen" of "Lezen en aanmelden", dus `read` of `read` en `write`; geen `admin` voor een loper) en
     vervaldatum, standaard 90 dagen vooruit. De weg is Koppelingen, zo nodig Bevestig dat jij het bent, Nieuwe
     koppeling, Koppeling gemaakt.
-56. **Start toont een kaart "Nog resultaat melden"** als er een gelopen ronde zonder terugmelding is, uit
+56. **Start toont een tegel "Nog te doen" met "Resultaat melden"** als er een gelopen ronde zonder terugmelding is, uit
     `GET /me/rounds?view=to_report&limit=1`. `plan.md` noemt Terugmelden als een van de drie dingen op Start.
     Alternatief: het alleen op Mijn rondes zetten en `plan.md` aanpassen; dan vindt een loper het melden pas via het
     derde tabblad.
@@ -934,8 +934,8 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
   CSS-pixels) en de lijst van schermen met per scherm de status en de hoogte in CSS-pixels.
 - Jij keurt alle schermen goed (beslissing 3), ook de schermen voor inloggen die op 28 november 2026 al goedgekeurd
   waren: sinds 25 december 2026 staat elk scherm op concept, zodat je ze opnieuw bekijkt. De negen schermen onder
-  Inloggen en de vijf onder Algemeen (zonder `privacy` en `handbook`, die later komen) zijn goedgekeurd op 25 december
-  2026; de andere volgen.
+  Inloggen, `start` en de vijf onder Algemeen (zonder `privacy` en `handbook`, die later komen) zijn goedgekeurd op 25
+  december 2026; de andere volgen.
 - Per goedgekeurd scherm: prompt B in de chat van het canvas (titels en een tabel), dan export via het menu van het
   canvas, dan prompt D in Claude Code met die tabel: de PNG's en de status in `docs/design/walker/mobile/`
   (beslissingen 1 en 2).
@@ -1050,8 +1050,8 @@ D. Vaste teksten, letterlijk
        gemeld", "Nog geen terugmelding", "Niet gelopen" (geen loopmaatje) of "Niet doorgegaan" (afgelast, met een reden).
        In een blokje van de kalender mag het korter. De keuzes op report-result stelt de vereniging in;
        Toelichting staat daar alleen als Opmerkingen of Incident gekozen is.
-   17. Main: onder "Je volgende ronde" staat een kaart "Nog resultaat melden". my-rounds: geen "Dit jaar … keer gelopen".
-       my-details: geen links naar Mijn activiteit en Koppelingen.
+   17. Main: onder "Je volgende ronde" staat een tegel "Nog te doen" met "Resultaat melden". my-rounds: geen
+       "Dit jaar … keer gelopen". my-details: geen links naar Mijn activiteit en Koppelingen.
    18. new-integration: Naam, een keuze tussen "Alleen lezen" en "Lezen en aanmelden" (de eerste vooraf gekozen),
        Werkt tot, en "Koppeling maken".
    19. Het label "Vandaag" staat alleen bij een open ronde van vandaag, en die ronde staat vooraan.
@@ -1114,10 +1114,12 @@ Geef als antwoord:
   melding zonder knop verdwijnt (beslissing 37); de iOS-15-variant zonder `Origin`; axe en toetsenbord op elke
   toestand; Start opnieuw ophalen na terugkomen (beslissing 36); geen beweging bij `prefers-reduced-motion: reduce`
   (beslissing 37); het label "Vandaag" bij een vaste klok, ook met de telefoon op een andere tijdzone, en geen label bij
-  een ronde van morgen (beslissing 48); de kaart "Nog resultaat melden" alleen bij een gelopen ronde zonder terugmelding
-  (beslissing 56); een mislukte inlog met één melding boven beide velden, het e-mailadres nog ingevuld en het
-  wachtwoord leeg, en Code invullen met dezelfde tekst voor een bekend en een onbekend adres, ook na een verkeerde code
-  (`plan.md`, WCAG 2.2 niveau AA, en beslissing 65).
+  een ronde van morgen (beslissing 48); de tegel "Nog te doen" alleen bij een gelopen ronde zonder terugmelding
+  (beslissing 56); de regels van Start uit `docs/design/walker/mobile/start.md`: de groet per uur, "Daarna nog" bij
+  geen, één en twee andere rondes, en geen kaart voor een ronde waar de loper al op staat; een mislukte
+  inlog met één melding boven beide velden, het e-mailadres nog ingevuld en het wachtwoord leeg, en Code invullen met
+  dezelfde tekst voor een bekend en een onbekend adres, ook na een verkeerde code (`plan.md`, WCAG 2.2 niveau AA, en
+  beslissing 65).
 - App-shell, router, API-client, vertalingen, Inloggen, Code invullen en Start (beslissing 10), alleen als die drie
   goedgekeurd zijn.
 - `docs/frontend.md`: de patronen uit de proef (light DOM, eigenschappen, gebeurtenissen, formulieren, focus en

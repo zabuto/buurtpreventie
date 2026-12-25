@@ -54,12 +54,14 @@ As of 25 December 2026.
 
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
-| `start.png` | Start | draft | 1033 (scrolls) |
+| `start.png` | Start | approved 2026-12-25 | 844 |
 | `start-during-round.png` | Start — tijdens een ronde | draft | 1004 (scrolls) |
 | `start-empty.png` | Start — geen loopmaatje nodig | draft | 844 |
 | `start-offline.png` | Start — offline | draft | 844 |
 | `no-connection.png` | Geen verbinding | draft | 1003 (scrolls) |
 | `update-available.png` | Nieuwe versie beschikbaar | draft | 975 (scrolls) |
+
+What Start does and which rules it follows: [start.md](start.md).
 
 ### Calendar
 
