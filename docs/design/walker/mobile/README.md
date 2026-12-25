@@ -21,6 +21,8 @@ access to the canvas. Only a screen with status "approved" is built.
   at 390 px wide, and at least 844 px. A scrolling screen is exported at its full height, so its image is taller than
   1688 px, and its height above 844 carries "(scrolls)" (`920 (scrolls)`). The height of a draft can change in the
   canvas until approval.
+- **Examples:** each image shows one state of a screen with sample data. Images of different states may differ from each
+  other, and together they are not a flow from screen to screen.
 - **Approved only:** a screen lands here after approval, in its approved state. A screen whose design changes goes back
   to "· concept" in the canvas and to "draft" here until it is approved again, with a new export and a new
   date. A change of font alone keeps the status and date and only replaces the image.
@@ -125,9 +127,9 @@ What Start does and which rules it follows: [start.md](start.md).
 
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
-| `more.png` | Mijn account | draft | 844 |
-| `my-details.png` | Mijn gegevens | draft | 1215 (scrolls) |
-| `download-data.png` | Mijn gegevens downloaden | draft | 844 |
+| `my-account.png` | Mijn account | approved 2026-12-25 | 844 |
+| `my-details.png` | Mijn gegevens | approved 2026-12-25 | 1215 (scrolls) |
+| `download-data.png` | Mijn gegevens downloaden | approved 2026-12-25 | 844 |
 | `confirm-identity.png` | Bevestig dat jij het bent | draft | 844 |
 | `my-activity.png` | Mijn activiteit | draft | 850 (scrolls) |
 | `notifications.png` | Meldingen | draft | 844 |
@@ -149,9 +151,9 @@ What Start does and which rules it follows: [start.md](start.md).
 | `error-offline.png` | Er ging iets mis — geen bereik | approved 2026-12-25 | 844 |
 | `page-not-found.png` | Pagina niet gevonden | approved 2026-12-25 | 844 |
 | `under-construction.png` | In aanbouw | approved 2026-12-25 | 844 |
-| `help.png` | Hulp en spoed | approved 2026-12-25 | 1173 (scrolls) |
+| `help.png` | Hulp en spoed | draft | 1173 (scrolls) |
 | `privacy.png` | Privacyverklaring | later | 1255 (scrolls) |
-| `handbook.png` | Handleiding voor lopers | later | 975 (scrolls) |
+| `handbook.png` | Handleiding voor lopers | later | 999 (scrolls) |
 
 Why the groups are as they are:
 
@@ -188,6 +190,7 @@ Six screens have an illustration, in `illustrations/` as an SVG with the name of
 - **Decoration only:** `aria-hidden="true"` on an inline SVG, `alt=""` on an `<img>`. The text on the screen says what
   is going on.
 - **Size and place:** 172 × 120 CSS pixels, centred, below the heading.
+- **No comments** in the files: an inlined drawing would ship them in the app. The table above says what each one shows.
 - **Accent colour:** fixed as `#1D4ED8` in the files. In an SVG inlined in a Lit component, that colour may become the
   CSS variable of the accent colour; the other colours stay. `under-construction.svg` has no accent colour.
 - **Question mark:** in `error.svg`, `page-not-found.svg` and `not-found.svg` it is text in Inter, with the system font

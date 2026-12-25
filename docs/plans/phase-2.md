@@ -100,8 +100,8 @@ Klaar als:
    **In de frontend: standaard aan op een telefoon** (besloten op 18 november 2026):
    - Op een smal scherm (smaller dan 768 px) is er geen vinkje: de frontend stuurt bij inloggen met wachtwoord, code
      of uitnodiging altijd `"rememberMe": true` mee. Een telefoon is een persoonlijk apparaat, en elke 90 dagen
-     opnieuw inloggen is voor een minder ervaren loper een drempel; een vinkje dat hij niet begrijpt, laat hem
-     onnodig vaak inloggen.
+     opnieuw inloggen is voor een minder ervaren loper een drempel; wie het vinkje niet begrijpt, logt
+     onnodig vaak in.
    - Op een breed scherm (vanaf 768 px, bijvoorbeeld een gedeelde computer) blijft het vinkje "Ingelogd blijven op
      dit apparaat" zichtbaar en staat het standaard uit: wie een gedeelde computer gebruikt, kiest zelf.
    - De backend verandert niet: `rememberMe` blijft een optioneel veld, standaard `false`, en een onthouden apparaat

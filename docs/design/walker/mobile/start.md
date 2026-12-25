@@ -21,7 +21,7 @@ Start is the first screen for a signed-in walker. It shows what is waiting for t
 | --- | --- | --- |
 | Je volgende ronde | the walker is signed up for a coming round | the first of those rounds, never more than one |
 | Nog te doen | the walker has a walked round without a report | "Resultaat melden", which opens that screen |
-| Loopmaatje nodig | rounds in the next 7 days need a walker | a card per round, earliest first |
+| Loopmaatje nodig | always; rounds in the next 7 days that need a walker fill it | a card per round, earliest first |
 
 - **Je volgende ronde** has the round itself as a tap area, and a bottom row about the rounds after it:
   - With more rounds, the row says "Daarna nog 1 ronde" or "Daarna nog 2 rondes" and links to Mijn rondes.
@@ -38,16 +38,19 @@ Start is the first screen for a signed-in walker. It shows what is waiting for t
   for "Nog te doen".
 - Whatever opens another screen has an arrow. There are no separate underlined links.
 - Tap areas are at least 44 px and buttons are 52 px high. At 320 px wide, the button on a card stands below the text.
-- Start has no link to call 112. Calling goes through "Hulp en spoed" only.
+- Start does not mention 112. Calling goes through "Hulp en spoed" only.
 
 ## Variants
 
 `start-during-round`, `start-empty`, `start-offline`, `no-connection` and `update-available` have the same layout as
-Start; the [list of screens](README.md#start) has their status. These things differ:
+Start; the [list of screens](README.md#start) has their status. Each is an example of one state. These things differ:
 
 - **During a round** the tile is called "Je ronde hierna", because the walker is on a round at that moment.
   The card at the top appears 15 minutes before the start. Until the start it says "Je ronde begint zo" and "Start om
   20:00", from the start "Je loopt nu een ronde" and "Gestart om 20:00". The image shows a round that has started.
+- **No buddy needed** (`start-empty`): when no round in the next 7 days needs a walker, "Loopmaatje nodig" holds no
+  cards. It has no number, and says "Alle rondes hebben genoeg lopers" and "De komende 7 dagen zoekt niemand een
+  loopmaatje. Wil je zelf lopen? Plan een ronde.", with the button "Ronde plannen".
 - **Offline** nothing between the top bar and the tab bar can be tapped: no arrows and no link to Mijn rondes. "Ik loop
   mee" is grey, with "Je kunt je aanmelden als je weer internet hebt." below it. The heading "Loopmaatje nodig" has no
   number.

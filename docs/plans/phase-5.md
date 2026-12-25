@@ -81,7 +81,7 @@ README; `flow` is een overzicht, geen scherm.
    notitie is beperkt (`ReportReadingPolicy`).
 8. **`GetRound` geeft telefoonnummers** van lopers aan lopers van dezelfde ronde (met toestemming). Die mag een service
    worker nooit bewaren.
-9. **Een loper mag een eigen ronde wijzigen en verwijderen zolang hij er alleen op staat** (`RoundPolicy::mayChange`);
+9. **Een loper mag een eigen ronde wijzigen en verwijderen zolang er niemand anders op staat** (`RoundPolicy::mayChange`);
    annuleren mag elke loper van een begonnen ronde. "Ronde wijzigen" en "Ronde ging niet door" vragen dus geen nieuwe
    rechten.
 10. **Regel 6 van `docs/architecture.md`** (de frontend roept alleen endpoints uit de OpenAPI-spec aan) wacht op deze
@@ -163,11 +163,13 @@ README; `flow` is een overzicht, geen scherm.
     rondes heeft geen bron. Zie beslissing 57.
 25. **Start heet in het canvas `Main.dc.html`**: het canvas noemt het eerste scherm altijd zo. De afbeelding blijft
     `start.png`.
-26. **Het canvas heeft alle besluiten tot en met 65, en 68**; 66 en 67 laten het canvas zoals het is. In
-    versie `1798236651-1e46` voldoet elk scherm aan de regels van prompt Q, op 390 en 320 px breed. De 24 goedgekeurde
-    schermen zijn op 390 px gelijk aan de afbeeldingen in de repo, en titel, status en hoogte van elk scherm kloppen met
-    `docs/design/walker/mobile/README.md`. Op Mijn account openen de twee verklaringen het adres van de vereniging
-    (beslissing 34), en `flow` volgt de lijst van Mijn account (beslissing 41).
+26. **Het canvas heeft alle besluiten tot en met 65, 68 en 69**; 66 en 67 laten het canvas zoals het is. In versie
+    `1798236651-1e46` voldoet elk scherm aan de regels van prompt Q, op 390 en 320 px breed. De 24 schermen die in die
+    versie goedgekeurd zijn, zijn op 390 px gelijk aan de afbeeldingen in de repo, en titel, status en hoogte van elk
+    scherm kloppen met `docs/design/walker/mobile/README.md`. `my-account`, `my-details` en `download-data` zijn
+    vergeleken met versie `1798237606-7246`: tekst, titel en hoogte kloppen. Hulp en spoed (beslissing 69) veranderde na
+    de goedkeuring en is weer concept, zonder afbeelding in de repo. Op Mijn account openen de twee verklaringen het
+    adres van de vereniging (beslissing 34), en `flow` volgt de lijst van Mijn account (beslissing 41).
 27. **Op Welkom kent de app de naam van het nieuwe lid niet.** Het geheim uit de link gaat pas met de knop Inloggen naar
     `POST /auth/invitation` (fase 2, beslissing 12), en tot dan is er geen lid bekend. `GET /config`
     geeft de welkomsttekst wel zonder inloggen. Zie beslissing 59.
@@ -451,6 +453,19 @@ gebruikt.
       staat het rondje er ook zonder bereik, op `start-offline` en op `error-offline`, ook op iOS 15 zonder service
       worker. `/me` zelf, met e-mailadres, telefoon en toestemming, blijft buiten de cache. Alternatief: geen rondje
       zonder bereik; dan verandert de bovenbalk van een scherm met het bereik, en is de weg naar Mijn account weg.
+    - **Eigen naam en huisstijl, besloten op 25 december 2026: wel bewaren**: naast de initialen bewaart de app in
+      `localStorage` de eigen weergavenaam, de naam in de begroeting, en uit `/config` de naam van de vereniging, de
+      kleuren en de taal. Een telefoon is een persoonlijk apparaat (fase 2, beslissing 6), en de huisstijl is openbaar.
+      Zonder deze velden heeft `start-offline` geen begroeting, geen kleuren en geen "jij en Daan", en mist
+      `error-offline` de bovenbalk van de vereniging.
+      - De app kiest de velden bij naam en bewaart nooit het hele antwoord, zodat een nieuw veld in `/me` of `/config`
+        er niet vanzelf bij komt. E-mailadres, telefoon, adres, toestemming, `contact` en `group` blijven eruit.
+      - Het logo staat in de cache van de service worker; zonder service worker (iOS 15) toont de bovenbalk alleen de
+        naam.
+      - Elk geslaagd antwoord van `/me` en `/config` ververst de velden. Uitloggen en elke 401 wissen ze, met het logo
+        en de initialen.
+      - Alternatief: een offline scherm zonder naam en huisstijl; dan verliest de app zijn kleuren zodra het bereik
+        wegvalt, en zegt een ronde "Mila V. en Daan".
 
 ### Overige tests
 
@@ -580,7 +595,7 @@ gebruikt.
     uit bij Mijn account → Meldingen" ("under My account → Notifications") en linkt naar
     `app/#/account/notifications`; de mails over een token zeggen "Trek het token in bij Mijn account → Koppelingen"
     ("under My account → Integrations"), zonder link; `set-password` zegt "Later instellen kan via Mijn account →
-    Mijn gegevens.". De bestandsnaam `more` in het canvas blijft.
+    Mijn gegevens.". In het canvas heet het bestand `my-account`.
     Alternatieven: een tabblad Account onderaan, en een bel voor Meldingen rechtsboven. Een tabblad Account maakt
     het rondje dubbel en de tabbalk voller voor een scherm dat de loper zelden opent. Een bel leest als een inbox met
     ongelezen berichten, met een teller; Meldingen is een schakelaar voor mails, en de app heeft geen berichten om te
@@ -603,11 +618,11 @@ gebruikt.
     Koppelingen, Mijn activiteit, Hulp en spoed, Privacyverklaring, Toegankelijkheidsverklaring en Uitloggen, met
     de versie onderaan (beslissing 42). Wie met je meeloopt staat met naam en telefoon (bij toestemming) bij de
     ronde (vastgesteld 8), en de coördinator staat bij Hulp en spoed; voor die twee momenten heeft een loper de lijst
-    niet nodig. Zo ziet een loper alleen de telefoonnummers van wie met hem loopt, niet die van de hele groep. De oude app had wel een ledenlijst
-    voor lopers (`member/list`); dat vervalt.
+    niet nodig. Zo ziet een loper alleen de telefoonnummers van de lopers op dezelfde ronde, niet die van de hele groep.
+    De oude app had wel een ledenlijst voor lopers (`member/list`); dat vervalt.
     - **`GET /members` blijft** zoals fase 2 hem bouwde: de API verandert niet, en de coördinator kan hem in fase 5b
       gebruiken. De frontend roept hem in deze fase niet aan.
-    - **Canvas**: de link naar Lopers gaat uit `more`, en het scherm `walkers` gaat van de pagina Mobile.
+    - **Canvas**: de link naar Lopers gaat uit `my-account`, en het scherm `walkers` gaat van de pagina Mobile.
     - **Alternatieven**: Lopers onder Account in een eigen groep, een vijfde tabblad, of een link bij Hulp en spoed.
       Onder Account gaat het niet over je eigen account, een tabblad maakt de navigatie drukker voor iets wat zelden
       nodig is, en Hulp en spoed moet kort blijven.
@@ -653,10 +668,12 @@ gebruikt.
       (WCAG 2.4.11).
     - **Doodlopende schermen**: Pagina niet gevonden, Ronde niet gevonden, Geen toegang, Hier liep iets mis, Er ging
       iets mis (zonder bereik) en In aanbouw. Elk heeft dezelfde opbouw: de kop (`h1`), een illustratie als versiering
-      (`aria-hidden`), een korte uitleg in B1 (wat er aan de hand is, dan wat de loper kan doen), één hoofdknop en
-      een link naar Hulp en spoed, zonder regel of link voor 112 (beslissing 61). Een woordgrap mag hier, en alleen
-      hier (`docs/writing.md`). De illustraties staan als SVG in `docs/design/walker/mobile/illustrations/`; de README
-      daarboven zegt welke bij welk scherm hoort en hoe je ze gebruikt. De hoofdknop:
+      (`aria-hidden`), een korte uitleg in B1 (wat er aan de hand is, dan wat de loper kan doen), één hoofdknop en een
+      link naar Hulp en spoed, zonder regel of link voor 112 (beslissing 61). Een woordgrap mag hier, en alleen hier
+      (`docs/writing.md`). De illustraties staan als SVG in `docs/design/walker/mobile/illustrations/`; de README
+      daarboven zegt welke bij welk scherm hoort en hoe je ze gebruikt. De bestanden hebben geen commentaar, want dat
+      gaat bij inline gebruik mee in de app. De accentkleur is `#1D4ED8` en mag in de app de variabele van de
+      accentkleur worden; `under-construction.svg` heeft geen accentkleur. De hoofdknop:
 
       | Scherm | Hoofdknop |
       | --- | --- |
@@ -710,22 +727,24 @@ gebruikt.
       een ronde waar het om een pagina gaat. Een eigen scherm voor een onbekende route geeft niets prijs: de routes
       staan in de JavaScript van de app, die iedereen kan ophalen.
 
-45. **In de spoedtekst worden alleen 112, 0900-nummers en 14 met een netnummer een belknop** (besloten op 28
-    november 2026). De spoedtekst is platte tekst die de beheerder kan aanpassen (vastgesteld 5); Hulp en spoed maakt
-    daarin alleen deze nummers belbaar:
+45. **In de spoedtekst worden alleen 0900-nummers en 14 met een netnummer een belknop** (besloten op 28 november 2026,
+    112 eruit op 25 december 2026). De spoedtekst is platte tekst die de beheerder kan aanpassen (vastgesteld 5); Hulp
+    en spoed maakt daarin alleen deze nummers belbaar:
 
     | Patroon | Voorbeeld | Link |
     | --- | --- | --- |
-    | `112` als los woord | "Bel 112." | `tel:112` |
     | `0900` met het nummer erachter, met of zonder streepje of spatie | "0900-8844" | `tel:09008844` |
-    | `14` met een netnummer erachter, met of zonder spatie | "14 020" | `tel:14020` |
+    | `14` met een netnummer erachter, met of zonder spatie | "14 099" | `tel:14099` |
+
+    `112` in de spoedtekst blijft tekst, hoe vaak het er ook staat: bellen gaat alleen met de ene knop "Bel 112" van
+    beslissing 66.
 
     `14` zonder netnummer is geen nummer om te bellen ("bel 14 en het netnummer van je gemeente" in de
     standaardtekst) en blijft tekst. Elk ander getal ook: een datum, een huisnummer of een privénummer in de tekst
     wordt geen knop die je per ongeluk aantikt. De knop wordt in de DOM opgebouwd (geen `innerHTML`), met een
     `href` van alleen `tel:` en cijfers. Alleen op schermen waar de loper is ingelogd (beslissing 44). Een browsertest
-    op de herkenning met de standaardtekst in `nl` en `en` en met getallen die tekst moeten blijven. De knop voor 112
-    staat er ook als de tekst 112 niet noemt (beslissing 66).
+    op de herkenning met de standaardtekst in `nl` en `en` en met getallen die tekst moeten
+    blijven, ook 112.
 
 46. **Hulp en spoed staat in de bovenbalk alleen tijdens een ronde** (besloten op 28 november 2026). Snel hulp
     nodig heeft een loper als er onderweg iets gebeurt; de rest van de tijd is een knop rechtsboven op elk scherm
@@ -778,7 +797,7 @@ gebruikt.
       `rel="noopener"`. De tekst noemt geen dienst: die kiest de vereniging met het adres.
     - **Privacy**: de link draagt geen gegevens (geen plek, ronde of tekst) en de app stuurt zelf niets naar de
       gemeente; `Referrer-Policy: no-referrer` (beslissing 31) houdt ook het adres van de app buiten het verzoek.
-    - **Waarom in deze fase**: Hulp en spoed is concept, dus de link gaat mee in dezelfde goedkeuring.
+    - **Waarom in deze fase**: Hulp en spoed hoort bij deze fase, en de link staat op het scherm in het canvas.
     - **Tests**: `GET /config` geeft het veld alleen aan een ingelogd lid (functioneel, met OpenAPI en Hurl);
       `ChangeSettings` weigert een adres zonder `https`; een browsertest toont de link alleen met een adres.
     - **Alternatieven**: een vaste link naar BuitenBeter (zie boven), of geen link en alleen de spoedtekst, die al
@@ -862,7 +881,7 @@ De beslissingen 51 tot en met 59 zijn besloten op 25 december 2026.
       link of belknop van een adres of nummer: zonder inloggen staat er geen belknop op het scherm.
     - **Lengte**: een tekst mag 2000 tekens zijn. Dan scrolt het scherm en staat Inloggen onder de vouw; de
       standaardtekst past op 844 px. De app kapt niets af.
-    - **Goedkeuring**: het scherm is weer concept en wordt opnieuw goedgekeurd.
+    - **Goedkeuring**: het scherm is met deze opbouw goedgekeurd op 25 december 2026.
     - **Tests**: een browsertest met de standaardtekst, met een eigen tekst van twee alinea's met HTML-tekens en een
       telefoonnummer, en met 2000 tekens op 320 px breed.
     - **Alternatieven**: de vaste tekst houden; dan doet de instelling niets. De tekst op Start; daar staat hij elke
@@ -880,12 +899,14 @@ de schermen van de beheerder in fase 5b.
     Meld het bij de gemeente", dus de link herhaalt die zin. De spoedtekst zelf blijft: die is van de vereniging, en
     zonder adres is er geen link. Alternatief: de zin uit de standaardtekst halen; dan mist een vereniging zonder adres
     hem.
-61. **Een belknop voor 112 staat alleen op Hulp en spoed**, zodat niemand per ongeluk het alarmnummer belt. Een ronde
-    en de doodlopende schermen (beslissing 44) hebben geen regel over 112 en geen link om 112 te bellen. De loper opent
-    Hulp en spoed en belt daar: de link staat op elk doodlopend scherm, en tijdens een ronde in de bovenbalk (beslissing
-    46). Zonder inloggen is Hulp en spoed niet te openen; daar blijft "Spoed of gevaar? Bel direct 112." staan, als
-    gewone tekst (beslissing 44). Alternatief: 112 als link in een regel op die schermen; dat scheelt een scherm, maar
-    één verkeerde tik belt het alarmnummer.
+61. **Een belknop voor 112 staat alleen op Hulp en spoed**, zodat niemand per ongeluk het alarmnummer belt. Geen ander
+    scherm waar de loper is ingelogd noemt 112 in een tekst van de app: een ronde en de doodlopende schermen (beslissing
+    44) hebben alleen de link naar Hulp en spoed. Wat een loper zelf in een notitie schrijft, blijft staan. De
+    Handleiding voor lopers (`handbook`, later) noemt 112 alleen voor acuut gevaar of spoed, als gewone tekst: "Bij
+    acuut gevaar of spoed: bel altijd eerst 112." De loper opent Hulp en spoed en belt daar: de link staat op elk
+    doodlopend scherm, en tijdens een ronde in de bovenbalk (beslissing 46). Zonder inloggen is Hulp en spoed niet te
+    openen; daar blijft "Spoed of gevaar? Bel direct 112." staan, als gewone tekst (beslissing 44). Alternatief: 112 als
+    link in een regel op die schermen; dat scheelt een scherm, maar één verkeerde tik belt het alarmnummer.
 62. **Een afgelaste ronde heet "Niet doorgegaan", een ronde zonder loopmaatje "Niet gelopen"** (vastgesteld 28), in
     Kalender, Mijn rondes en Afgelopen ronde. "Ronde ging niet door" zegt al dat de ronde de status "niet doorgegaan"
     krijgt. Alternatief: één naam voor beide; dan leest een loper bij noodweer dat er geen loopmaatje was.
@@ -905,11 +926,11 @@ de schermen van de beheerder in fase 5b.
     ook niets, maar is niet altijd waar.
 66. **Hulp en spoed heeft altijd precies één knop "Bel 112"** ("Call 112"), wat er ook in de spoedtekst staat. Die knop
     is de enige plek in de app om 112 te bellen (beslissing 61), en de beheerder kan de spoedtekst aanpassen
-    (vastgesteld 5). De knop staat onder de eerste alinea die 112 noemt, zoals op de afbeelding. Noemt geen alinea 112,
-    dan staat de knop bovenaan het blok "Spoed of gevaar", boven de tekst. Hij hoort bij de app en niet bij de
-    instelling: hij staat er ook als `GET /config` niet laadt. Het canvas en de afbeelding van `help` blijven zoals ze
-    zijn. Alternatief: alleen een knop als de tekst 112 noemt; dan verdwijnt die met één wijziging van de tekst. Of
-    112 verplicht maken in de instelling; dan mislukt het opslaan van een tekst die verder klopt.
+    (vastgesteld 5). De knop staat onder de eerste alinea die 112 noemt, zoals in het canvas. Noemt geen alinea 112, dan
+    staat de knop bovenaan het blok "Spoed of gevaar", boven de tekst. Hij hoort bij de app en niet bij de instelling:
+    hij staat er ook als `GET /config` niet laadt. Alternatief: alleen een knop als de tekst 112 noemt; dan verdwijnt
+    die met één wijziging van de tekst. Of 112 verplicht maken in de instelling; dan mislukt het opslaan van een tekst
+    die verder klopt.
 67. **Of AI-apps (MCP) aan staan, ziet de beheerder en niet de loper** (besloten op 25 december 2026). Koppelingen
     heeft daar geen regel over. In fase 5b laat het beheerscherm bij de instellingen zien of MCP
     aan staat en voor welke rollen, en het ledenbeheer per lid of AI-apps voor dat lid aan staan. Dat is zo als
@@ -934,12 +955,19 @@ de schermen van de beheerder in fase 5b.
       hooguit 3 codes per uur, inloggen meegeteld. Bij 429 zegt het scherm wanneer het weer kan.
     - **Werkt de mail niet**, dan logt wie een wachtwoord heeft uit en weer in, en is de sessie recent. Wie geen
       wachtwoord heeft, wacht tot de mail werkt; die kan dan ook niet inloggen.
-    - **Koppelingen** zegt "Je bevestigt eerst met een code per mail." en is daarom weer concept, tot een nieuwe
-      goedkeuring met een nieuwe export.
+    - **Koppelingen** zegt "Je bevestigt eerst met een code per mail.", zoals op de afbeelding die op 25
+      december 2026 is goedgekeurd.
     - **Alternatief**: het wachtwoord vragen aan wie er een heeft. Dan zijn er twee versies van elk scherm en moet de
       API vertellen of een lid een wachtwoord heeft. Het is niet veiliger, want iedereen kan ook daar de code kiezen.
     - **Tests**: een goede code maakt de sessie recent zonder nieuwe login in het auditlog; een foute, verlopen of
       gebruikte code en een code van een ander lid niet, en ingelogd blijven blijft dan staan.
+69. **De standaardtekst van Hulp en spoed noemt een misdrijf en iets verdachts bij 112** (besloten op 25 december 2026):
+    "Is er gevaar, of zie je een misdrijf of iets verdachts? Bel 112." ("Is there danger, or do you see a crime or
+    something suspicious? Call 112."). Dat is wat een loper onderweg het eerst tegenkomt, en de politie vraagt daarvoor
+    112 te bellen. De tekst staat in `translations/settings.nl.yaml` en `settings.en.yaml` en geldt voor een vereniging
+    zonder eigen spoedtekst. "Iets verdachts" gaat over de situatie en niet over een persoon. `help` wordt opnieuw
+    goedgekeurd, met een nieuwe export. Alternatief: "gebeurt er nu iets ernstigs"; dan is niet duidelijk dat iets
+    verdachts ook telt, en deelt een loper het misschien alleen in de groepsapp.
 
 ## Nieuwe afhankelijkheden (goedgekeurd op 18 november 2026)
 
@@ -981,10 +1009,10 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
 - `docs/design/walker/mobile/README.md`: de afspraken (2x, een maat uit de afbeelding gedeeld door twee is de maat in
   CSS-pixels) en de lijst van schermen met per scherm de status en de hoogte in CSS-pixels.
 - Jij keurt alle schermen goed (beslissing 3), ook de schermen voor inloggen die op 28 november 2026 al goedgekeurd
-  waren: sinds 25 december 2026 staat elk scherm op concept, zodat je ze opnieuw bekijkt. Op die dag zijn 24
-  schermen goedgekeurd: de negen onder Inloggen, de zes onder Start, de vier onder Koppelingen, `error`,
-  `error-offline`, `page-not-found`, `under-construction` en `help`. De andere volgen; `privacy` en `handbook` komen
-  later.
+  waren: sinds 25 december 2026 staat elk scherm op concept, zodat je ze opnieuw bekijkt. Goedgekeurd zijn 26
+  schermen: de negen onder Inloggen, de zes onder Start, de vier onder Koppelingen, `my-account`,
+  `my-details`, `download-data`, `error`, `error-offline`, `page-not-found` en `under-construction`. De andere
+  volgen, ook `help`, dat na zijn goedkeuring veranderde (beslissing 69); `privacy` en `handbook` komen later.
 - Per goedgekeurd scherm: prompt B in de chat van het canvas (titels en een tabel), dan export via het menu van het
   canvas, dan prompt D in Claude Code met die tabel: de PNG's en de status in `docs/design/walker/mobile/`
   (beslissingen 1 en 2).
@@ -1063,7 +1091,7 @@ A. Welke schermen er zijn. Verwacht, op bestandsnaam:
    Resultaat: report-result, round-not-walked, round-past.
    Mijn rondes: my-rounds, my-rounds-empty.
    Fouten bij een ronde: not-found, no-access.
-   Mijn account: more, my-details, download-data, confirm-identity, my-activity, notifications.
+   Mijn account: my-account, my-details, download-data, confirm-identity, my-activity, notifications.
    Koppelingen: integrations, confirm-identity-integration, new-integration, integration-created.
    Algemeen: error, error-offline, page-not-found, under-construction, help. Met "· later" in de titel: privacy,
    handbook; die controleer je alleen op hun titel. flow heeft geen status. Elk ander scherm heeft "· concept", tenzij
@@ -1073,9 +1101,9 @@ B. Navigatie
    1. Zonder inloggen (de negen schermen onder Inloggen): geen bovenbalk, geen tabbalk, geen belknop en geen link om te
       bellen. Onderaan, in deze volgorde: "Lukt het niet? Vraag het je coördinator." en "Spoed of gevaar? Bel direct
       112.".
-   2. Ingelogd: rechtsboven een rondje met initialen naar more, met "Mijn account" als naam voor schermlezers.
+   2. Ingelogd: rechtsboven een rondje met initialen naar my-account, met "Mijn account" als naam voor schermlezers.
    3. Tabbalk met precies Start, Kalender, Mijn rondes op elk ingelogd scherm, behalve de modale. Geen gemarkeerd tabblad
-      op more en de schermen daaronder, help, page-not-found, not-found, no-access, error, error-offline en
+      op my-account en de schermen daaronder, help, page-not-found, not-found, no-access, error, error-offline en
       under-construction.
    4. Modaal: plan-round, form-error, change-round, report-result, add-comment, confirm-withdrawal,
       confirm-withdrawal-last, round-not-walked, confirm-identity, confirm-identity-integration. Geen tabbalk, precies één "Annuleren" en die staat
@@ -1096,17 +1124,17 @@ C. Doodlopende schermen (page-not-found, not-found, no-access, error, error-offl
       Een woordgrap staat alleen op deze schermen.
 
 D. Vaste teksten, letterlijk
-   9. more, in deze volgorde: Mijn gegevens, Meldingen, Koppelingen, Mijn activiteit, Hulp en spoed, Privacyverklaring,
-      Toegankelijkheidsverklaring, Uitloggen, en onderaan de versie. Geen Lopers, geen Handleiding. Een notitie ernaast
-      zegt dat de twee verklaringen er alleen staan als de beheerder het adres heeft ingevuld.
+   9. my-account, in deze volgorde: Mijn gegevens, Meldingen, Koppelingen, Mijn activiteit, Hulp en spoed,
+      Privacyverklaring, Toegankelijkheidsverklaring, Uitloggen, en onderaan de versie. Geen Lopers, geen Handleiding.
+      Een notitie ernaast zegt dat de twee verklaringen er alleen staan als de beheerder het adres heeft ingevuld.
    10. notifications: "Mail mij over rondes die een loopmaatje zoeken. Je krijgt hooguit één mail per dag."
    11. set-password en set-password-error: "Minstens 15 tekens. Kies een paar woorden die niet bij elkaar horen,
        bijvoorbeeld “fiets lamp regen”. Geen bekende zin, niet je naam en niet je e-mailadres."
    12. report-result, add-comment, plan-round en form-error: "Schrijf geen namen, kentekens of signalementen. Zag je iets
        strafbaars? Geef het direct door aan de politie."
-   13. help: de spoedtekst met 112 en 0900-8844 als belknop (op geen ander scherm staat een link om 112 te bellen),
-       "Online melden bij de gemeente" als link naar buiten, de coördinator, de groepsapp en de Handleiding voor lopers.
-       Nergens BuitenBeter.
+   13. help: de spoedtekst met precies één knop "Bel 112" en 0900-8844 als belknop (geen ander ingelogd scherm noemt
+       112, behalve in een notitie van een loper), "Online melden bij de gemeente" als link naar buiten, de coördinator,
+       de groepsapp en de Handleiding voor lopers. Nergens BuitenBeter.
    14. integration-created: "Je krijgt hierover ook een mail."
    15. round-buddy-needed en round-open-spots: "Je krijgt vooraf een herinnering per mail." Nergens "de dag ervoor" of
        "de dag voor je ronde".
@@ -1199,7 +1227,7 @@ Geef als antwoord:
   22), met OpenAPI, Hurl, pariteit en de matrixtests waar de Voters meedoen. `actions` volgt ook de
   toestand van de ronde (beslissing 52), met een test per rij van die tabel.
 - `channel` op terugmelding en opmerking (beslissing 38): domeintest dat de handler het kanaal uit `ExecutionContext`
-  opslaat, migratie op MariaDB 10.11 en MySQL 8.4, OpenAPI en Hurl voor `GET /rounds/{id}`, en de voorbeelddata
+  opslaat, migratie op MariaDB 10.11 en 11.8 en MySQL 8.4, OpenAPI en Hurl voor `GET /rounds/{id}`, en de voorbeelddata
   `demo` met één terugmelding via `mcp`. `get_round` via MCP geeft het veld ook, zoals elk veld van de handler.
 - `publicSpaceReportUrl` (beslissing 47): de case in `SettingName`, `ChangeSettings` (alleen `https`), `GetSettings`
   en `GetPublicConfig`, met OpenAPI, Hurl, de test dat een anoniem verzoek `null` krijgt, en `demo` met een
@@ -1223,8 +1251,8 @@ Geef als antwoord:
 - Hulp en spoed in de bovenbalk van een ronde en de kaart "Je loopt nu een ronde" op Start, tijdens een ronde
   (beslissing 46), met de tests daaruit; op 320 px breed staat de tekst "Hulp en spoed" er en is "Terug" alleen de pijl,
   met een browsertest op de zichtbare tekst en op de naam van beide links (beslissing 64).
-- Geen link om 112 te bellen buiten Hulp en spoed (beslissing 61), met een browsertest dat een ronde en de doodlopende
-  schermen geen `tel:112` hebben.
+- Geen 112 buiten Hulp en spoed op een scherm waar de loper is ingelogd (beslissing 61), met een browsertest dat een
+  ronde en de doodlopende schermen geen `tel:112` hebben en 112 niet in een tekst van de app noemen.
 - "Niet doorgegaan" met de reden bij `cancelled` en "Niet gelopen" bij `not_walked` in Afgelopen ronde en Mijn rondes
   (beslissing 62), met een browsertest per toestand.
 
@@ -1273,6 +1301,8 @@ Geef als antwoord:
   worker en zonder bereik `error-offline`.
 - De initialen in `localStorage` (beslissing 32): het rondje staat er zonder bereik, en na uitloggen en na een 401
   staan ze er niet meer.
+- De eigen naam en de huisstijl in `localStorage` en het logo in de cache (beslissing 32): `start-offline` toont ze
+  zonder bereik, er staan precies de genoemde velden in, en na uitloggen en na een 401 is alles weg.
 
 ### T13. Geen kapotte links en foutschermen
 
@@ -1292,8 +1322,9 @@ Geef als antwoord:
 
 ### T15. Plan bijwerken
 
-- `plan.md`: Fase 5 afvinken, de afwijkingen (kalender als week, systeemlettertype, `walkers`, `outcomeKind`,
-  `actions`, een vaste hint zonder nummers bij een notitie), de endpointtabel, Fasen en stand.
+- `plan.md`: Fase 5 afvinken, de afwijkingen (kalender als week, systeemlettertype, `walkers`, `outcomeKind`, `actions`,
+  een vaste hint zonder nummers bij een notitie, en offline ook de weergavenamen van andere lopers, de eigen naam en de
+  huisstijl: beslissing 32), de endpointtabel, Fasen en stand.
 
 ### T16. Verifiëren en opleveren
 
