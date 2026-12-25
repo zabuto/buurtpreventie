@@ -1,0 +1,86 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Frontend;
+
+use App\Tests\Support\FrontendFiles;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * What no browser in CI can show: the oldest browser the app supports is Safari 15.0, and CI has only the newest
+ * WebKit. The browser tests check the syntax, this test the names of what Safari 15.0 lacks.
+ */
+#[Group('integration')]
+final class FrontendSourceTest extends TestCase
+{
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function namesSafari15Lacks(): iterable
+    {
+        yield 'the dialog element' => ['/<dialog\b|createElement\([\'"]dialog|showModal\(/', '<dialog open>'];
+        yield 'at() on a list or text' => ['/\.at\(/', 'rounds.at(-1)'];
+        yield 'findLast() and findLastIndex()' => ['/\.findLast(Index)?\(/', 'rounds.findLast(isOwn)'];
+        yield 'structuredClone()' => ['/\bstructuredClone\(/', 'structuredClone(state)'];
+        yield 'Object.hasOwn()' => ['/\bObject\.hasOwn\(/', 'Object.hasOwn(texts, key)'];
+        yield 'the selector :has()' => ['/:has\(/', '.field:has(input)'];
+        yield 'the selector :focus-visible' => ['/:focus-visible\b/', 'a:focus-visible'];
+        yield 'dynamic and small viewport units' => ['/\d(d|s|l)v[hw]\b/', 'height: 100dvh'];
+        yield 'the attribute inert' => ['/\binert\b/', '<main inert>'];
+        yield 'container queries' => ['/@container\b|\bcontainer-type\b/', '@container (width > 20rem)'];
+        yield 'import maps' => ['/\bimportmap\b/', '<script type="importmap">'];
+        yield 'constructed style sheets' => ['/\badoptedStyleSheets\b/', 'document.adoptedStyleSheets'];
+        yield 'form-associated elements' => ['/\battachInternals\b|\bElementInternals\b|\bformAssociated\b/', 'this.attachInternals()'];
+    }
+
+    #[Test]
+    #[DataProvider('namesSafari15Lacks')]
+    public function the_frontend_uses_nothing_that_safari_15_lacks(string $pattern, string $example): void
+    {
+        $files = FrontendFiles::matching($pattern, FrontendFiles::withExtension('html', 'css', 'js'));
+
+        $this->assertMatchesRegularExpression($pattern, $example);
+        $this->assertSame([], $files);
+    }
+
+    #[Test]
+    public function the_style_sheet_nests_no_rules(): void
+    {
+        $nested = [];
+        foreach (FrontendFiles::withExtension('css') as $file => $css) {
+            if (1 === \preg_match('/^\s*&|{[^{}@]*;\s*[^{};@]+{/m', (string) \preg_replace('#/\*.*?\*/#s', '', $css))) {
+                $nested[] = $file;
+            }
+        }
+
+        $this->assertSame([], $nested);
+    }
+
+    /**
+     * The Content-Security-Policy refuses inline code, so such a script or style would do nothing.
+     */
+    #[Test]
+    public function the_pages_hold_no_inline_script_style_or_handler(): void
+    {
+        $inline = '/<script(?![^>]*\bsrc=)[^>]*>|<style\b|\sstyle=|\son[a-z]+=/i';
+
+        $files = FrontendFiles::matching($inline, FrontendFiles::withExtension('html', 'js'));
+
+        $this->assertSame([], $files);
+    }
+
+    /**
+     * A log line on a phone that is lent out or shared shows whoever opens the tools what a member did.
+     */
+    #[Test]
+    public function the_scripts_write_nothing_to_the_console(): void
+    {
+        $files = FrontendFiles::matching('/\bconsole\./', FrontendFiles::withExtension('js'));
+
+        $this->assertSame([], $files);
+    }
+}

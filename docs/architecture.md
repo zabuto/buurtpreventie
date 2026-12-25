@@ -2,8 +2,8 @@
 
 Buurtpreventie is a modular monolith: one Symfony app with three entry points (REST, MCP and the
 console) that all call the same use cases. A rule such as "at least two walkers" therefore lives
-in the code once and holds for the browser, an AI client and a console command alike. The frontend, planned
-and not built, lives apart in `frontend/` and talks only to `/api/v1`.
+in the code once and holds for the browser, an AI client and a console command alike. The frontend lives apart in
+`frontend/`, without a build step, and talks only to `/api/v1`.
 
 The reasons for this structure are in [ADR 0001](adr/0001-modular-monolith-with-use-case-folders.md).
 Dutch domain terms and their code names are in [glossary.md](glossary.md).
@@ -794,14 +794,18 @@ Only classes in `<Module>\Infrastructure\Mail`, `Shared\Infrastructure\Mail` and
 **Why.** Screens live in `frontend/` and use only the API. The backend renders e-mails and the one-off
 installer, nothing else.
 
-The frontend and the installer are planned, not built.
+The installer is planned, not built.
 
 **Fix.** Return the data through a use case and build the screen in `frontend/`.
 
 ### Rule 6: frontend and OpenAPI
 
-The frontend calls only endpoints listed in the OpenAPI spec. This contract test arrives with the
-frontend.
+The frontend calls only endpoints listed in the OpenAPI spec. `frontend/js/api.js` is its only file that calls the API,
+with every endpoint in one table; `FrontendApiContractTest` holds each row to the spec.
+
+**Why.** Without a build step nothing else notices a renamed route before a walker does.
+
+**Fix.** Add the endpoint to the table with the method and path of the spec, and call it with `call()`.
 
 The app serves the spec on `/api/v1/docs.json` from a built file,
 `src/Maintenance/Infrastructure/ApiDescription/openapi.json` (`GetApiDescription`). `composer openapi` builds it with

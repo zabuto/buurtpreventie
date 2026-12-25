@@ -1,0 +1,45 @@
+// `tab` is the tab a page belongs to; 'origin' keeps the tab the walker came from. `name` is the key of the page name.
+const ROUTES = [
+    { pattern: '/', screen: 'start', tab: 'start' },
+    { pattern: '/login', screen: 'login', signedOut: true },
+    { pattern: '/calendar', screen: 'under-construction', tab: 'calendar', name: 'page.calendar' },
+    { pattern: '/my-rounds', screen: 'under-construction', tab: 'my-rounds', name: 'page.my_rounds' },
+    { pattern: '/rounds/new', screen: 'under-construction', tab: 'origin', name: 'page.plan_round' },
+    { pattern: '/rounds/:id', screen: 'under-construction', tab: 'origin', name: 'page.round' },
+    { pattern: '/report/:id', screen: 'under-construction', tab: 'origin', name: 'page.report' },
+    { pattern: '/account', screen: 'under-construction', name: 'page.account' },
+    { pattern: '/help', screen: 'under-construction', name: 'page.help' },
+    { pattern: '/handbook', screen: 'under-construction', name: 'page.handbook' },
+    { pattern: '/welcome/:secret', screen: 'under-construction', name: 'page.welcome', signedOut: true },
+];
+
+const UNKNOWN = { screen: 'page-not-found', tab: 'origin' };
+
+function matches(pattern, path) {
+    const expected = pattern.split('/');
+    const actual = path.split('/');
+
+    return expected.length === actual.length
+        && expected.every((part, index) => (part.startsWith(':') ? actual[index] !== '' : part === actual[index]));
+}
+
+/** The route of a hash. A hash that is not a path of the app counts as Start, so no link leads out of the app. */
+export function routeOf(hash) {
+    const path = hash.startsWith('#/') ? hash.slice(1) : '/';
+
+    return { path, ...(ROUTES.find((route) => matches(route.pattern, path)) || UNKNOWN) };
+}
+
+let hasPreviousPage = false;
+window.addEventListener('hashchange', () => {
+    hasPreviousPage = true;
+});
+
+/** The previous page, or Start for a walker who opened the app on this page. */
+export function goBack() {
+    if (hasPreviousPage) {
+        history.back();
+    } else {
+        location.hash = '#/';
+    }
+}

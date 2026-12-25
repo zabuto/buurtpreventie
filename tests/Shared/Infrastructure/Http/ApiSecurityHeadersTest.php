@@ -39,6 +39,7 @@ final class ApiSecurityHeadersTest extends WebTestCase
         self::assertResponseHeaderSame('X-Content-Type-Options', 'nosniff');
         self::assertResponseHeaderSame('Referrer-Policy', 'no-referrer');
         self::assertResponseHeaderSame('Cross-Origin-Opener-Policy', 'same-origin');
+        self::assertResponseHeaderSame('X-Robots-Tag', 'noindex, nofollow');
     }
 
     /**
