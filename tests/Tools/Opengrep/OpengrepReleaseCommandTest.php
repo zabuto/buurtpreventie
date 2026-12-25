@@ -22,7 +22,7 @@ final class OpengrepReleaseCommandTest extends TestCase
     #[Test]
     public function it_prints_the_version_ci_installs(): void
     {
-        $command = $this->command([new Release(1, 33, 1, new DateTimeImmutable('2026-10-29T10:00:00Z'))]);
+        $command = $this->command([new Release(1, 33, 1, new DateTimeImmutable('2026-10-29T10:00:00Z'), immutable: true)]);
 
         $result = $command->run(['select'], 1);
 
@@ -32,11 +32,11 @@ final class OpengrepReleaseCommandTest extends TestCase
     #[Test]
     public function it_fails_the_selection_when_no_release_has_passed_its_cooldown(): void
     {
-        $command = $this->command([new Release(1, 34, 0, new DateTimeImmutable('2026-11-14T10:00:00Z'))]);
+        $command = $this->command([new Release(1, 34, 0, new DateTimeImmutable('2026-11-14T10:00:00Z'), immutable: true)]);
 
         $result = $command->run(['select'], 1);
 
-        $this->assertEquals(new CommandResult(1, '', "No Opengrep 1.x release has passed its cooldown.\n"), $result);
+        $this->assertEquals(new CommandResult(1, '', "No immutable Opengrep 1.x release has passed its cooldown.\n"), $result);
     }
 
     #[Test]
@@ -72,7 +72,7 @@ final class OpengrepReleaseCommandTest extends TestCase
     #[Test]
     public function it_stays_silent_without_a_new_major(): void
     {
-        $command = $this->command([new Release(1, 33, 1, new DateTimeImmutable('2026-10-29T10:00:00Z'))]);
+        $command = $this->command([new Release(1, 33, 1, new DateTimeImmutable('2026-10-29T10:00:00Z'), immutable: true)]);
 
         $result = $command->run(['check-major', '--fail'], 1);
 
@@ -118,8 +118,8 @@ final class OpengrepReleaseCommandTest extends TestCase
     private function releasesWithNewMajor(): array
     {
         return [
-            new Release(1, 33, 1, new DateTimeImmutable('2026-10-29T10:00:00Z')),
-            new Release(2, 0, 1, new DateTimeImmutable('2026-11-01T09:00:00Z')),
+            new Release(1, 33, 1, new DateTimeImmutable('2026-10-29T10:00:00Z'), immutable: true),
+            new Release(2, 0, 1, new DateTimeImmutable('2026-11-01T09:00:00Z'), immutable: true),
         ];
     }
 
