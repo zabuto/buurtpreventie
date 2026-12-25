@@ -11,7 +11,7 @@ en AVG, Domeinmodel en API-ontwerp, Fase 5, Risico's en review-focus), de Open p
 `../buurtpreventie-legacy`, de code op `develop` (`d3f4b8c`), het ontwerp-canvas "Buurtpreventie v4 — schermen"
 (versie `1795010071-b82c`), de npm-registry en de repository `lit/dist` op 18 november 2026. Gecontroleerd tegen
 `develop` (`778f15a`) en de npm-registry op 19 december 2026. Bijgewerkt met de beslissingen en de code van `develop`
-(`2258031`) op 25 december 2026, en die dag vergeleken met het canvas (versie `1798235907-51f6`): vastgesteld 20 tot
+(`2258031`) op 25 december 2026, en die dag vergeleken met het canvas (versie `1798236651-1e46`): vastgesteld 20 tot
 en met 29 en de beslissingen 51 tot en met 68.
 
 ## Doel en klaar-criterium
@@ -164,12 +164,10 @@ README; `flow` is een overzicht, geen scherm.
 25. **Start heet in het canvas `Main.dc.html`**: het canvas noemt het eerste scherm altijd zo. De afbeelding blijft
     `start.png`.
 26. **Het canvas heeft alle besluiten tot en met 65, en 68**; 66 en 67 laten het canvas zoals het is. In
-    versie `1798235907-51f6` voldoet elk scherm aan de regels van prompt Q, op 390 en 320 px breed. De 20 goedgekeurde
+    versie `1798236651-1e46` voldoet elk scherm aan de regels van prompt Q, op 390 en 320 px breed. De 24 goedgekeurde
     schermen zijn op 390 px gelijk aan de afbeeldingen in de repo, en titel, status en hoogte van elk scherm kloppen met
     `docs/design/walker/mobile/README.md`. Op Mijn account openen de twee verklaringen het adres van de vereniging
-    (beslissing 34), en `flow` volgt de lijst van Mijn account (beslissing 41). Koppelingen (beslissing 68), Pagina niet
-    gevonden (de tekst in twee alinea's) en Nieuwe koppeling (een korter voorbeeld in het veld Naam, dat op 320 px past)
-    veranderden na hun goedkeuring en zijn weer concept.
+    (beslissing 34), en `flow` volgt de lijst van Mijn account (beslissing 41).
 27. **Op Welkom kent de app de naam van het nieuwe lid niet.** Het geheim uit de link gaat pas met de knop Inloggen naar
     `POST /auth/invitation` (fase 2, beslissing 12), en tot dan is er geen lid bekend. `GET /config`
     geeft de welkomsttekst wel zonder inloggen. Zie beslissing 59.
@@ -983,10 +981,10 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
 - `docs/design/walker/mobile/README.md`: de afspraken (2x, een maat uit de afbeelding gedeeld door twee is de maat in
   CSS-pixels) en de lijst van schermen met per scherm de status en de hoogte in CSS-pixels.
 - Jij keurt alle schermen goed (beslissing 3), ook de schermen voor inloggen die op 28 november 2026 al goedgekeurd
-  waren: sinds 25 december 2026 staat elk scherm op concept, zodat je ze opnieuw bekijkt. Op die dag zijn 21
-  schermen goedgekeurd: de negen onder Inloggen, de zes onder Start, `new-integration`, `integration-created`, `error`,
-  `error-offline`, `under-construction` en `help`. De andere volgen, ook `integrations`, `page-not-found` en
-  `new-integration`, die na hun goedkeuring veranderden; `privacy` en `handbook` komen later.
+  waren: sinds 25 december 2026 staat elk scherm op concept, zodat je ze opnieuw bekijkt. Op die dag zijn 24
+  schermen goedgekeurd: de negen onder Inloggen, de zes onder Start, de vier onder Koppelingen, `error`,
+  `error-offline`, `page-not-found`, `under-construction` en `help`. De andere volgen; `privacy` en `handbook` komen
+  later.
 - Per goedgekeurd scherm: prompt B in de chat van het canvas (titels en een tabel), dan export via het menu van het
   canvas, dan prompt D in Claude Code met die tabel: de PNG's en de status in `docs/design/walker/mobile/`
   (beslissingen 1 en 2).
