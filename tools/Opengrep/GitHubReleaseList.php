@@ -35,7 +35,13 @@ final readonly class GitHubReleaseList
                 continue;
             }
 
-            $releases[] = new Release((int) $version[1], (int) $version[2], (int) $version[3], new DateTimeImmutable($publishedAt));
+            $releases[] = new Release(
+                (int) $version[1],
+                (int) $version[2],
+                (int) $version[3],
+                new DateTimeImmutable($publishedAt),
+                true === ($item['immutable'] ?? false),
+            );
         }
 
         return $releases;

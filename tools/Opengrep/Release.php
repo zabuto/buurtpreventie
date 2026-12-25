@@ -8,11 +8,15 @@ use DateTimeImmutable;
 
 final readonly class Release
 {
+    /**
+     * @param bool $immutable GitHub locks the files and the tag of an immutable release once it is published
+     */
     public function __construct(
         public int $major,
         public int $minor,
         public int $patch,
         public DateTimeImmutable $publishedAt,
+        public bool $immutable,
     ) {
     }
 
