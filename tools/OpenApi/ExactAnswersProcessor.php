@@ -32,7 +32,7 @@ final readonly class ExactAnswersProcessor
         }
 
         foreach (\get_object_vars($annotation) as $name => $value) {
-            if (\str_starts_with($name, '_')) {
+            if (\str_starts_with((string) $name, '_')) {
                 continue;
             }
 
@@ -59,9 +59,9 @@ final readonly class ExactAnswersProcessor
 
     private static function allowNullInEnum(OA\Schema $schema): void
     {
-        if (\is_array($schema->enum) && self::allowsNull($schema)) {
-            $values = \array_filter($schema->enum, \is_scalar(...));
-            Util::merge($schema, ['enum' => [...$values, null]], overwrite: true);
+        $values = $schema->enum;
+        if (\is_array($values) && self::allowsNull($schema)) {
+            Util::merge($schema, ['enum' => [...\array_filter($values, \is_scalar(...)), null]], overwrite: true);
         }
     }
 

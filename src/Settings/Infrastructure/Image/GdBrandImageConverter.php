@@ -51,7 +51,7 @@ final readonly class GdBrandImageConverter
             return $image;
         }
 
-        $canvas = self::transparentCanvas(\imagesx($image), \imagesy($image));
+        $canvas = self::transparentCanvas(\max(1, \imagesx($image)), \max(1, \imagesy($image)));
         \imagecopy($canvas, $image, 0, 0, 0, 0, \imagesx($image), \imagesy($image));
 
         return $canvas;

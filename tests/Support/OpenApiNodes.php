@@ -30,9 +30,12 @@ final readonly class OpenApiNodes
      */
     public static function types(array $node): array
     {
-        $options = \is_array($node['oneOf'] ?? null) ? \array_column($node['oneOf'], 'type') : [];
+        $types = (array) ($node['type'] ?? []);
+        foreach (\array_filter((array) ($node['oneOf'] ?? []), \is_array(...)) as $option) {
+            $types[] = $option['type'] ?? null;
+        }
 
-        return \array_values(\array_filter([...((array) ($node['type'] ?? [])), ...$options], \is_string(...)));
+        return \array_values(\array_filter($types, \is_string(...)));
     }
 
     /**
