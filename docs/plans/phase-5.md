@@ -12,7 +12,7 @@ en AVG, Domeinmodel en API-ontwerp, Fase 5, Risico's en review-focus), de Open p
 (versie `1795010071-b82c`), de npm-registry en de repository `lit/dist` op 18 november 2026. Gecontroleerd tegen
 `develop` (`778f15a`) en de npm-registry op 19 december 2026. Bijgewerkt met de beslissingen en de code van `develop`
 (`2258031`) op 25 december 2026, en die dag vergeleken met het canvas (versie `1798219929-f0cb`): vastgesteld 20 tot
-en met 29 en de beslissingen 51 tot en met 65.
+en met 29 en de beslissingen 51 tot en met 66.
 
 ## Doel en klaar-criterium
 
@@ -712,7 +712,8 @@ gebruikt.
     standaardtekst) en blijft tekst. Elk ander getal ook: een datum, een huisnummer of een privénummer in de tekst
     wordt geen knop die je per ongeluk aantikt. De knop wordt in de DOM opgebouwd (geen `innerHTML`), met een
     `href` van alleen `tel:` en cijfers. Alleen op schermen waar de loper is ingelogd (beslissing 44). Een browsertest
-    op de herkenning met de standaardtekst in `nl` en `en` en met getallen die tekst moeten blijven.
+    op de herkenning met de standaardtekst in `nl` en `en` en met getallen die tekst moeten blijven. De knop voor 112
+    staat er ook als de tekst 112 niet noemt (beslissing 66).
 
 46. **Hulp en spoed staat in de bovenbalk alleen tijdens een ronde** (besloten op 28 november 2026). Snel hulp
     nodig heeft een loper als er onderweg iets gebeurt; de rest van de tijd is een knop rechtsboven op elk scherm
@@ -854,8 +855,8 @@ De beslissingen 51 tot en met 59 zijn besloten op 25 december 2026.
 
 ### Uit de controle van de schermen
 
-De beslissingen 60 tot en met 65 zijn besloten op 25 december 2026, bij de controle van de schermen. 60 tot en met 63 en
-65 staan in het canvas en prompt Q controleert ze; 64 geldt alleen voor de app.
+De beslissingen 60 tot en met 66 zijn besloten op 25 december 2026, bij de controle van de schermen. 60 tot en met 63 en
+65 staan in het canvas en prompt Q controleert ze; 64 en 66 gelden alleen voor de app.
 
 60. **De link om te melden bij de gemeente heet "Online melden bij de gemeente"** ("Report it to the municipality
     online"; wijzigt de tekst in beslissing 47). De standaardtekst erboven begint al met "Iets kapot of vies op straat?
@@ -885,6 +886,13 @@ De beslissingen 60 tot en met 65 zijn besloten op 25 december 2026, bij de contr
     en zegt dat ook niet (`plan.md`, WCAG 2.2 niveau AA), dus "Er is een code gemaild" klopt dan niet: wie een typefout
     maakt, blijft wachten. De tekst is in elke toestand hetzelfde. Alternatief: "Er is een code gemaild"; dat verraadt
     ook niets, maar is niet altijd waar.
+66. **Hulp en spoed heeft altijd precies één knop "Bel 112"** ("Call 112"), wat er ook in de spoedtekst staat. Die knop
+    is de enige plek in de app om 112 te bellen (beslissing 61), en de beheerder kan de spoedtekst aanpassen
+    (vastgesteld 5). De knop staat onder de eerste alinea die 112 noemt, zoals op de afbeelding. Noemt geen alinea 112,
+    dan staat de knop bovenaan het blok "Spoed of gevaar", boven de tekst. Hij hoort bij de app en niet bij de
+    instelling: hij staat er ook als `GET /config` niet laadt. Het canvas en de afbeelding van `help` blijven zoals ze
+    zijn. Alternatief: alleen een knop als de tekst 112 noemt; dan verdwijnt die met één wijziging van de tekst. Of
+    112 verplicht maken in de instelling; dan mislukt het opslaan van een tekst die verder klopt.
 
 ## Nieuwe afhankelijkheden (goedgekeurd op 18 november 2026)
 
@@ -1165,6 +1173,8 @@ Geef als antwoord:
 - Account (beslissing 41), Mijn gegevens, Bevestig dat jij het bent (modaal, beslissing 44), Mijn activiteit,
   Koppelingen (het geheim één keer getoond), Meldingen, Hulp en spoed met belknoppen in de spoedtekst (beslissing 45)
   en de link om te melden bij de gemeente (beslissingen 47 en 60), uitloggen; geen Lopers (beslissing 43).
+- De knop "Bel 112" op Hulp en spoed (beslissing 66), met een browsertest op precies één `tel:112`: met de
+  standaardtekst, met een tekst zonder 112, met een tekst die 112 twee keer noemt en als `GET /config` mislukt.
 - Nieuwe koppeling op `#/account/integrations/new` (beslissing 55), met "Alleen lezen" vooraf gekozen (beslissing 63)
   en een vervaldatum die standaard 90 dagen vooruit staat (beslissing 39), met een browsertest op beide standaarden bij
   een vaste klok en op een 422 bij een datum na 365 dagen; Koppeling gemaakt met de zin over de mail (beslissing 40).
