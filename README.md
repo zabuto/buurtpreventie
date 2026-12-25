@@ -20,7 +20,9 @@ Required Notice: Copyright (c) 2026 Anke Heijnen (https://github.com/zabuto)
 
 Buurtpreventie is free to use for non-commercial purposes and intended for neighbourhood and
 residents' associations. The code is public, but it is not open source: commercial use is not
-allowed. The software is provided as is, without warranty or support.
+allowed.
+
+**The software is provided as is, without warranty or support.**
 
 ## Samenvatting in het Nederlands
 
@@ -34,4 +36,6 @@ bevat alleen uitgebrachte versies die klaar zijn voor gebruik. Elke versie heeft
 
 Vrij te gebruiken voor niet-commerciële doelen onder PolyForm Noncommercial 1.0.0, bedoeld voor
 buurt- en bewonersverenigingen. De code is openbaar, maar geen open source: commercieel gebruik is
-niet toegestaan. De software wordt geleverd zoals hij is, zonder garantie en zonder support.
+niet toegestaan.
+
+**De software wordt geleverd zoals die is, zonder garantie en zonder support.**
