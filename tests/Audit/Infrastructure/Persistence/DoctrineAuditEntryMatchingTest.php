@@ -130,7 +130,7 @@ final class DoctrineAuditEntryMatchingTest extends KernelTestCase
     }
 
     /**
-     * The CSV file reads up to 10,000 entries in batches of this query: an entry the entity manager keeps stays in
+     * The CSV file reads up to 10,000 entries through this repository: an entry the entity manager keeps stays in
      * memory until the request ends.
      */
     #[Test]

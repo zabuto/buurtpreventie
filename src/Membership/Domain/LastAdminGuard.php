@@ -19,8 +19,8 @@ final readonly class LastAdminGuard
     }
 
     /**
-     * The member, locked after the admins: two admins who take each other's role at the same moment then wait for each
-     * other in turn, where a member locked first would leave each waiting for the other.
+     * The member, locked after the admins: two admins who take each other's role at the same moment then take turns,
+     * where a member locked first would leave each waiting for the other.
      *
      * @throws NotFound
      */

@@ -23,7 +23,7 @@ use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Core\User\InMemoryUser;
 
 /**
- * The scope of a call over STDIO, where no firewall checks the request before the server does.
+ * The scope of a call over STDIO, where no firewall checks a request before it reaches the server.
  */
 #[Group('functional')]
 final class ScopedReferenceHandlerTest extends McpTestCase

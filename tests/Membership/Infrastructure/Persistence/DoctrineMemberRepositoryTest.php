@@ -24,7 +24,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Every member gets a unique suffix in its address and names, so rows of other tests in the same database never
+ * Every member gets a unique suffix in the address and names, so rows of other tests in the same database never
  * collide or match.
  */
 #[Group('database')]

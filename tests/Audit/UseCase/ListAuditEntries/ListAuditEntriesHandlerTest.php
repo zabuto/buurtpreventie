@@ -145,8 +145,8 @@ final class ListAuditEntriesHandlerTest extends TestCase
     }
 
     /**
-     * The log is read newest first in batches; an entry recorded while the file streams would shift the batches and
-     * put one entry in the file twice. The log stores whole seconds, so the file ends before the second of the request.
+     * The entries are counted before they are read, and the log stores whole seconds: ending before the second of the
+     * request keeps an entry recorded while the file streams out of it.
      */
     #[Test]
     public function it_leaves_out_of_the_file_what_is_recorded_from_the_second_of_the_request(): void

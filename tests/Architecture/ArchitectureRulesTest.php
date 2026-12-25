@@ -10,7 +10,7 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Runs PHPStan over fixtures that break each architecture rule once, so a rule that stops firing fails here
+ * Runs PHPStan over fixtures that break each architecture rule, so a rule that stops firing fails here
  * instead of silently letting violations into src/. Every test runs its own analysis and shares no state.
  */
 #[Group('integration')]

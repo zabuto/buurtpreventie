@@ -15,7 +15,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 
 /**
- * Every answer of the MCP server against contact details (review focus 3).
+ * Every answer of the MCP server against contact details.
  */
 #[Group('functional')]
 final class McpContactDetailsTest extends McpTestCase

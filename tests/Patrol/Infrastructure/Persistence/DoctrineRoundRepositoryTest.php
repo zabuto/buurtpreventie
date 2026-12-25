@@ -218,11 +218,11 @@ final class DoctrineRoundRepositoryTest extends KernelTestCase
     }
 
     /**
-     * The meeting point of a round found by forWalker() loads only when read, and Doctrine then sets its id again; a
-     * readonly id refuses that, and every list of a walker's rounds with such a round fails.
+     * forWalker() reads the meeting point after the round, and Doctrine then sets its id a second time; a readonly id
+     * refuses that, and every list of a walker's rounds with such a round fails.
      */
     #[Test]
-    public function it_loads_the_meeting_point_of_a_round_found_in_a_list_when_it_is_read(): void
+    public function it_loads_the_meeting_point_of_a_round_found_in_a_list(): void
     {
         $walker = Uuid::v7();
         $meetingPoint = MeetingPoint::create('Speeltuin');

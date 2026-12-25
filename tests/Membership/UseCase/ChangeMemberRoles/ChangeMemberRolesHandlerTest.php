@@ -89,7 +89,7 @@ final class ChangeMemberRolesHandlerTest extends TestCase
     }
 
     /**
-     * A deactivated admin cannot log in, so it manages nothing.
+     * A deactivated admin cannot log in, so they manage nothing.
      */
     #[Test]
     public function it_refuses_to_take_the_admin_role_when_the_only_other_admin_is_deactivated(): void

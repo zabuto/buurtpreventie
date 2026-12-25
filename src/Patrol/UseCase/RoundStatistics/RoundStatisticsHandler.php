@@ -16,9 +16,8 @@ use DateTimeImmutable;
 use Psr\Clock\ClockInterface;
 
 /**
- * Counts how the rounds of a period went, per local month, weekday or daypart, next to the period just before. The
- * status of a round is derived, so the rounds are counted here rather than in a query; a year holds a few hundred.
- * Never per walker: the statistics are about the neighbourhood, not about who walks least.
+ * The status of a round is derived, so the rounds are counted here rather than in a query; a year holds a few
+ * hundred. Never per walker: the statistics are about the neighbourhood, not about who walks least.
  */
 #[ReadAction]
 final readonly class RoundStatisticsHandler

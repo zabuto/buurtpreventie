@@ -148,8 +148,8 @@ final class ApiToken
     }
 
     /**
-     * The token authenticated a request, which shows the member which tokens are in use. A use within a minute of the
-     * last one is not recorded, so a script does not turn every request into a write.
+     * The recorded moment shows the member which tokens are in use. A use within a minute of the recorded one is not
+     * recorded, so a script does not turn every request into a write.
      *
      * @return bool whether the moment was recorded
      */

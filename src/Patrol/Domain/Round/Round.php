@@ -366,7 +366,7 @@ final class Round
     }
 
     /**
-     * Changes when and where the round starts. The round keeps the staffing rule it was created with, and the
+     * The round keeps the staffing rule it was created with, and the
      * meeting point it has, even once that is archived. On another day its walkers are reminded for that day.
      *
      * @throws RoundHasStarted

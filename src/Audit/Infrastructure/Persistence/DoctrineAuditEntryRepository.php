@@ -61,9 +61,6 @@ final readonly class DoctrineAuditEntryRepository implements AuditEntryRepositor
         ;
     }
 
-    /**
-     * Detached, so reading every batch of a CSV file does not keep every entry in memory.
-     */
     #[Override]
     public function matching(AuditFilter $filter, int $offset, int $limit): array
     {

@@ -146,7 +146,7 @@ final class DoctrineAuditEntryRepositoryTest extends KernelTestCase
     }
 
     /**
-     * Sample data empty every table, the head and anchor included.
+     * Sample data empties every table, the head and anchor included.
      */
     #[Test]
     public function it_starts_the_chain_when_head_and_anchor_are_missing(): void

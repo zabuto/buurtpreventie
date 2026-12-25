@@ -10,7 +10,7 @@ use Mcp\Schema\ToolAnnotations;
 
 #[McpTool(
     name: 'get_round',
-    description: 'One round: start, status, staffing, meeting point, the walkers by display name and the outcome of its report. Notes and comments are read in the app only.',
+    description: 'One round: start, status, staffing, meeting point, start note, reason of a cancellation, the walkers by display name and the outcome of its report. The note of the report and the comments are read in the app only.',
     annotations: new ToolAnnotations(title: 'One round', readOnlyHint: true, openWorldHint: false),
 )]
 final readonly class GetRoundTool

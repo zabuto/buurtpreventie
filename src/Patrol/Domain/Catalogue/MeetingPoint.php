@@ -9,8 +9,8 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * A suggested place to gather, picked from a list. The name is unique on its lookup key, archived items included:
- * "Café" next to "cafe" in a list cannot be told apart.
+ * The name is unique on its lookup key, archived items included: "Café" next to "cafe" in a list cannot be told
+ * apart.
  *
  * The coordinates are two plain columns: Doctrine cannot leave an embedded object empty.
  */

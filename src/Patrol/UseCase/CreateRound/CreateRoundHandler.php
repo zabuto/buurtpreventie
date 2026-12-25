@@ -29,9 +29,8 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Plans a round with its first walker, who owns it; a coordinator may plan it on behalf of an active member. Who
- * created it is in the audit log. A round less than a day ahead gets its buddy call at once, so it arrives without
- * a scheduler.
+ * Plans a round with its first walker, who owns it; a coordinator may plan it on behalf of an active member.
+ * A round less than a day ahead gets its buddy call at once, so it arrives without a scheduler.
  */
 #[WriteAction(authorization: 'round.create', audit: 'round.created')]
 final readonly class CreateRoundHandler

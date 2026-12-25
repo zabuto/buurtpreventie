@@ -15,6 +15,6 @@ final class StartInPast extends DomainException implements InvalidValue
 {
     public static function at(DateTimeImmutable $startsAt): self
     {
-        return new self(\sprintf('A round cannot start in the past, as at %s.', $startsAt->format(\DATE_ATOM)));
+        return new self(\sprintf('A round cannot start in the past: %s.', $startsAt->format(\DATE_ATOM)));
     }
 }

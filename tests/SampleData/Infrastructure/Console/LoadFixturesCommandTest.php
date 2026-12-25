@@ -25,7 +25,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * Loads each set into the test database, inside the transaction the test rolls back, so the purge leaves only the
- * rows of the set. The facts come from the Sample data section of the plan and are checked on what the set stored.
+ * rows of the set. The facts are checked on what the set stored.
  */
 #[Group('database')]
 final class LoadFixturesCommandTest extends KernelTestCase
@@ -95,7 +95,7 @@ final class LoadFixturesCommandTest extends KernelTestCase
     }
 
     #[Test]
-    public function it_keeps_the_demo_set_within_the_limits_of_the_plan(): void
+    public function it_keeps_the_demo_set_within_its_limits(): void
     {
         $now = '2026-11-15T12:00:00+01:00';
         $this->load('demo', $now);
@@ -150,7 +150,7 @@ final class LoadFixturesCommandTest extends KernelTestCase
     }
 
     #[Test]
-    public function it_holds_every_hard_case_of_the_plan_in_the_edge_set(): void
+    public function it_holds_every_hard_case_in_the_edge_set(): void
     {
         $now = '2026-11-15T12:00:00+01:00';
         $this->load('edge', $now);
@@ -344,7 +344,7 @@ final class LoadFixturesCommandTest extends KernelTestCase
     }
 
     /**
-     * Who and what, without ids or dates: the same seed builds the same of both.
+     * Who and what, without ids or dates: the same seed gives the same on every load.
      *
      * @return array{members: list<array<string, mixed>>, rounds: list<array<string, mixed>>, audit: list<array<string, mixed>>}
      */

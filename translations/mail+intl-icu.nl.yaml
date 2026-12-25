@@ -1,4 +1,4 @@
-# Mails to members, at B1. The login code stays out of the subject: a locked phone shows the subject. A mail names
+# The login code stays out of the subject: a locked phone shows the subject. A mail names
 # no member, phone number, address or note: who walks is in the app.
 layout.from: Deze mail komt van de app van {name}.
 layout.reply: Heb je een vraag? Antwoord dan op deze mail.

@@ -49,7 +49,7 @@ final readonly class AddMemberHandler
             $member->changeRoles($roles);
             $this->members->add($member);
 
-            // Contact details stay out of the audit log, so it never outlives an erasure with them.
+            // Contact details stay out of the audit log, so it holds none of them after an erasure.
             $this->auditTrail->record(new AuditedAction('member.added', 'member', $member->id(), [
                 'displayName' => ['old' => null, 'new' => $member->displayName()],
                 'roles' => ['old' => null, 'new' => \implode(',', \array_map(static fn(Role $role): string => $role->value, $member->roles()))],

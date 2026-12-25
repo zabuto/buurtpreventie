@@ -95,8 +95,8 @@ final class VerifyAuditChainCommandTest extends TestCase
         $tester->execute([]);
 
         $display = $this->display($tester);
-        $this->assertStringContainsString('1 entries come from before the chain and are not checked.', $display);
-        $this->assertStringContainsString('1 entries had their changed fields erased with a member', $display);
+        $this->assertStringContainsString('Entries from before the chain, which are not checked: 1.', $display);
+        $this->assertStringContainsString('Entries with changed fields erased with a member: 1.', $display);
     }
 
     /**

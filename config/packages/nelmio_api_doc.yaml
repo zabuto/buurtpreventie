@@ -53,7 +53,7 @@ when@dev: &describe
                             '429': *too_many
                 /api/v1/auth/invitation:
                     post:
-                        summary: Logs a new member in once with the secret of an invitation.
+                        summary: Logs a member in once with the secret of an invitation.
                         operationId: post_auth_invitation
                         requestBody:
                             required: true

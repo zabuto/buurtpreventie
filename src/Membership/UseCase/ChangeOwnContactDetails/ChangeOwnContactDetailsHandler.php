@@ -24,10 +24,9 @@ use App\Shared\Domain\WriteAction;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Changes what a member decides about themselves: phone number, address, consent to share them, and notifications
- * about open rounds. Consent and notifications go through their own use cases, so the audit log records them as
- * the same actions wherever they change. Name, display name and e-mail address stay with the admin: a hijacked
- * session cannot move the address a login code goes to.
+ * Consent and notifications go through their own use cases, so the audit log records them as the same actions
+ * wherever they change. Name, display name and e-mail address stay with the admin: a hijacked session cannot move the
+ * address a login code goes to.
  */
 #[WriteAction(authorization: 'member.change_contact_details', audit: 'member.contact_details_changed')]
 final readonly class ChangeOwnContactDetailsHandler

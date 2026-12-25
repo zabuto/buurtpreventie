@@ -16,8 +16,8 @@ use App\Shared\Domain\WriteAction;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Makes the default logo or icon apply. The files go once that is committed, so a reader always finds the files the
- * setting names.
+ * Removes the uploaded logo or icon, so the default applies. Its files go once that is committed, so a reader always
+ * finds the files the setting names.
  */
 #[WriteAction(authorization: 'settings.change', audit: 'setting.image_changed')]
 final readonly class RemoveBrandImageHandler

@@ -17,7 +17,7 @@ use App\Shared\Domain\WriteAction;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * A deactivated member can neither walk nor log in: it leaves every round that has not started and loses every
+ * A deactivated member can neither walk nor log in, so they leave every round that has not started and lose every
  * token in the same transaction, so a deactivated member never keeps a working token. The password stays for a
  * reactivation.
  */

@@ -10,8 +10,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * A walker signed up for a round. The member lives in another module, so it is held by id: no foreign key crosses a
- * module boundary.
+ * The member lives in another module, so it is held by id: no foreign key crosses a module boundary.
  *
  * No property is readonly: locking a round refreshes its walkers, which Doctrine refuses for a readonly object value.
  */

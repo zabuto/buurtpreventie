@@ -15,8 +15,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Passwords and tokens belong to the member alone; an admin only revokes every token of a member, as part of
- * deactivating or erasing.
+ * Passwords and tokens belong to the member alone, except that an admin revokes every token of a member at once.
  */
 final class CredentialPolicyTest extends TestCase
 {

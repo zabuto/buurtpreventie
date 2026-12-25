@@ -24,8 +24,9 @@ framework:
             limit: 10
             interval: '1 hour'
             cache_pool: cache.login_attempts
-        # Reads with one API token, on REST and MCP together. An AI client in a loop would otherwise hammer the
-        # server of a small association; the daily limit keeps fetching a whole year in pieces visible.
+        # Reads with one API token, on REST and MCP together: an AI client in a loop would otherwise hammer the
+        # server of a small association. Reaching the daily limit is logged and mailed, so fetching a year in pieces
+        # shows.
         token_reads_per_minute:
             policy: sliding_window
             limit: 60

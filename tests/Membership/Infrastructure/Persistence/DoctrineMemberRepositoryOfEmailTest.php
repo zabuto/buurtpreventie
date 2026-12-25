@@ -17,7 +17,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /**
- * The lookup the login uses. Every member gets a unique suffix in its address, so rows of other tests in the same
+ * The lookup the login uses. Every member gets a unique suffix in the address, so rows of other tests in the same
  * database never match.
  */
 #[Group('database')]

@@ -88,7 +88,7 @@ final readonly class TestImages
     }
 
     /**
-     * A PNG that is also something else after its end, such as a script.
+     * A PNG with other content, such as a script, after its end.
      *
      * @param positive-int $width
      * @param positive-int $height

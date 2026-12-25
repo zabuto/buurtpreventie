@@ -22,7 +22,7 @@ final readonly class InviteMemberController
 
     /**
      * The secret is in the answer only for an admin inviting a member who never logged in, to pass on by hand when no
-     * mail arrives; the frontend makes the link of it.
+     * mail arrives; the frontend builds the link from it.
      */
     #[Route('/admin/members/{memberId}/invitation', name: 'membership_invite_member', requirements: ['memberId' => Requirement::UUID], methods: ['POST'])]
     #[OA\Response(

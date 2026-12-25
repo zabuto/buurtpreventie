@@ -45,7 +45,7 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -96,7 +96,7 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -110,7 +110,7 @@
         },
         "/api/v1/auth/invitation": {
             "post": {
-                "summary": "Logs a new member in once with the secret of an invitation.",
+                "summary": "Logs a member in once with the secret of an invitation.",
                 "operationId": "post_auth_invitation",
                 "requestBody": {
                     "required": true,
@@ -147,7 +147,7 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -198,7 +198,7 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -442,7 +442,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "A page of the own audit entries, newest first.",
+                        "description": "A page of the audit entries of your own actions, newest first.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -472,7 +472,7 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -595,7 +595,7 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -699,7 +699,7 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -869,7 +869,7 @@
                 },
                 "responses": {
                     "204": {
-                        "description": "The new password is set; every remembered device has to log in again."
+                        "description": "The new password is set; every other remembered device has to log in again."
                     },
                     "422": {
                         "description": "invalid_input when the password is shorter than 15 characters or longer than 4,096 bytes; password_too_weak when it is easy to guess: a common password, one holding the name or the part before the @ of the e-mail address of the member, or one too simple for a passphrase.",
@@ -991,7 +991,7 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1066,7 +1066,7 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1293,7 +1293,7 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1385,7 +1385,7 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1501,7 +1501,7 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1760,7 +1760,7 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1784,7 +1784,7 @@
         },
         "/api/v1/admin/members/{memberId}/invitation": {
             "post": {
-                "summary": "The secret is in the answer only for an admin inviting a member who never logged in, to pass on by hand when no\nmail arrives; the frontend makes the link of it.",
+                "summary": "The secret is in the answer only for an admin inviting a member who never logged in, to pass on by hand when no\nmail arrives; the frontend builds the link from it.",
                 "operationId": "post_membership_invite_member",
                 "parameters": [
                     {
@@ -1995,7 +1995,7 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2367,7 +2367,7 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2459,7 +2459,7 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2551,7 +2551,7 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2778,7 +2778,7 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2901,7 +2901,7 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3024,7 +3024,7 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3119,7 +3119,7 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3204,7 +3204,7 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3419,7 +3419,7 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3588,7 +3588,7 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3723,7 +3723,7 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3822,7 +3822,7 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3911,7 +3911,7 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -4288,7 +4288,7 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -4392,7 +4392,7 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -4432,7 +4432,7 @@
                 ],
                 "responses": {
                     "204": {
-                        "description": "The default image is in use."
+                        "description": "The upload is removed and the default applies."
                     },
                     "401": {
                         "description": "Not logged in; a refused API token gets this answer without a body.",
@@ -4580,7 +4580,7 @@
                         }
                     },
                     "422": {
-                        "description": "The input is invalid; violations names each field.",
+                        "description": "The input is invalid; violations names each field, or type names the rule.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {

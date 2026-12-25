@@ -22,7 +22,7 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * An erased member is deactivated as well: it leaves every round that has not started, loses every token and shows
+ * An erased member is deactivated as well: they leave every round that has not started, lose every token and show
  * in the audit log as "removed member", in the same transaction as the erasure.
  */
 #[WriteAction(authorization: 'member.erase', audit: 'member.erased')]

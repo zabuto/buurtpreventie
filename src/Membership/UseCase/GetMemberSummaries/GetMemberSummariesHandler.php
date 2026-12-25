@@ -13,9 +13,9 @@ use App\Shared\Domain\ReadAction;
 use App\Shared\Domain\Role;
 
 /**
- * Lists the active members by display name. Only a coordinator or admin, or the system itself, sees the full name as
- * well: walkers tell each other apart by display name and need no more. Phone number and address show only for a
- * member who consents to share them, to everyone alike; the e-mail address never does, the admin has it elsewhere.
+ * Only a coordinator or admin, or the system itself, sees the full name: walkers tell each other apart by display name
+ * and need no more. Phone number and address show only for a member who consents to share them, to everyone alike; the
+ * e-mail address never does, the admin has it elsewhere.
  */
 #[ReadAction]
 final readonly class GetMemberSummariesHandler

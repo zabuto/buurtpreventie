@@ -14,10 +14,10 @@ use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 
 /**
- * Holds a request with an API token to the scopes of that token, right after the firewall: read for reading, write
- * for every change, admin for everything under /api/v1/admin/. The voters decide on the roles of the member on top of
- * this, so scope and role must both allow an action. A browser session has no scopes and passes. Every request to the
- * MCP server is a POST, so there read lets a token in and the tool it calls decides on write (McpScopes).
+ * Holds a request with an API token to its scopes right after the firewall, read for reading, write for every change
+ * and admin for everything under /api/v1/admin/, on top of which the voters decide on the roles. A browser session
+ * passes, and every request to the MCP server is a POST, so there read lets a token in and ScopedReferenceHandler asks
+ * write.
  */
 #[AsEventListener(event: KernelEvents::REQUEST, priority: 7)]
 final readonly class TokenScopeGuard

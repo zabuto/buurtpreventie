@@ -47,7 +47,7 @@ final class VerifyAuditChainCommand extends Command
             : \sprintf('entry %d (%s)', $report->intactThrough, $report->intactThroughAt);
         $notes = \array_values(\array_filter([
             \sprintf(
-                'Last position: %d. Note it down outside this server: the chain cannot show the newest entries removed with the head set back.',
+                'Last position: %d. Note it down outside this server: the chain cannot show that the newest entries were removed and the head set back.',
                 $report->lastPosition,
             ),
             0 === $report->startsAfter
@@ -58,8 +58,8 @@ final class VerifyAuditChainCommand extends Command
                 ),
             0 === $report->erased
                 ? null
-                : \sprintf('%d entries had their changed fields erased with a member; their place in the chain holds.', $report->erased),
-            0 === $report->beforeChain ? null : \sprintf('%d entries come from before the chain and are not checked.', $report->beforeChain),
+                : \sprintf('Entries with changed fields erased with a member: %d. Their place in the chain holds.', $report->erased),
+            0 === $report->beforeChain ? null : \sprintf('Entries from before the chain, which are not checked: %d.', $report->beforeChain),
         ]));
 
         if (null === $report->breakReason) {

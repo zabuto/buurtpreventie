@@ -108,8 +108,8 @@ final class GetMemberSummariesHandlerTest extends TestCase
     }
 
     /**
-     * Review focus 3: without consent no phone number or address, not even for a coordinator. The fields stay, as
-     * null, so every member in the list has the same shape.
+     * Without consent no phone number or address, not even for a coordinator. The fields stay, as null, so every member
+     * in the list has the same shape.
      */
     #[DataProvider('everyRole')]
     #[Test]

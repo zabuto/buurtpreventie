@@ -95,7 +95,7 @@ final class ApiTokenEndpointsTest extends PasswordLoginTestCase
     }
 
     /**
-     * Revoking the tokens of a member is a step after a leak, the moment the admin switches tokens off.
+     * A leak is a moment to switch API tokens off, and a member revokes their own tokens while they are off.
      */
     #[Test]
     public function it_lists_and_revokes_an_own_token_while_api_tokens_are_switched_off(): void

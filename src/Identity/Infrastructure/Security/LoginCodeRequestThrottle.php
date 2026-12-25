@@ -17,8 +17,8 @@ use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 
 /**
  * Holds requests for a login code to 3 per hour per address and 10 per hour per IP address, or per /64 network for
- * IPv6, where one client has them all, so nobody floods a member's mailbox or tries addresses in bulk. Every request counts, whether the address belongs to a member or not,
- * so the limit does not tell either. The address is counted by a hash, so the cache holds no address.
+ * IPv6, where one client has them all, so nobody floods a member's mailbox or tries addresses in bulk. Every request
+ * counts, for a member or not, by a hash of the address, so neither the limit nor the cache tells an address.
  */
 #[AsEventListener(event: KernelEvents::REQUEST, priority: 7)]
 final readonly class LoginCodeRequestThrottle

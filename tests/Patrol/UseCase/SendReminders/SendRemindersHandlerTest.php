@@ -71,7 +71,7 @@ final class SendRemindersHandlerTest extends TestCase
     }
 
     /**
-     * Review focus 2: three days ahead of 25 March 2027 is Sunday 28 March, the day the clock goes forward and lasts
+     * Three days ahead of 25 March 2027 is Sunday 28 March, the day the clock goes forward and lasts
      * 23 hours; a round at 22:00 local starts at 20:00 UTC that day.
      */
     #[Test]

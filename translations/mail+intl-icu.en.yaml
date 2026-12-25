@@ -1,4 +1,4 @@
-# Mails to members, in plain English. The login code stays out of the subject: a locked phone shows the subject. A
+# The login code stays out of the subject: a locked phone shows the subject. A
 # mail names no member, phone number, address or note: who walks is in the app.
 layout.from: This mail comes from the app of {name}.
 layout.reply: Any questions? Reply to this mail.

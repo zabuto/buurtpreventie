@@ -1,5 +1,6 @@
-# Logging in with a code from the mail, the own account and API tokens. Needs mailpitUrl: the code is read from the
-# newest mail in Mailpit. The only file that asks for a code, so a run uses one of the three codes an hour.
+# Logging in with a code from the mail, the own account and API tokens. Needs mailpitUrl, as the code is read from
+# the newest mail in Mailpit, and inAWeek, the expiry of a token. The only file that asks for a code, so a run uses one
+# of the three codes an hour.
 
 POST {{baseUrl}}/api/v1/auth/login-code
 {

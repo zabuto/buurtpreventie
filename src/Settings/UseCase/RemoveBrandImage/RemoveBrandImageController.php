@@ -18,7 +18,7 @@ final readonly class RemoveBrandImageController
     }
 
     #[Route('/admin/settings/images/{kind}', name: 'settings_remove_brand_image', requirements: ['kind' => 'logo|icon'], methods: ['DELETE'])]
-    #[OA\Response(response: 204, description: 'The default image is in use.')]
+    #[OA\Response(response: 204, description: 'The upload is removed and the default applies.')]
     public function __invoke(string $kind): Response
     {
         ($this->handler)(new RemoveBrandImage($kind));

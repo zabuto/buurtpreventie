@@ -82,7 +82,7 @@ final class RoundMailsTest extends ApiTestCase
     }
 
     /**
-     * Review focus 5: the link keeps the path of the base URL.
+     * The link keeps the path of the base URL.
      */
     #[Test]
     #[DataProvider('typesWithTheRound')]
@@ -113,7 +113,7 @@ final class RoundMailsTest extends ApiTestCase
     }
 
     /**
-     * Review focus 3: a mail gets forwarded and read on a locked phone, so it holds nothing of any member.
+     * A mail gets forwarded and read on a locked phone, so it holds nothing of any member.
      */
     #[Test]
     #[DataProvider('types')]
@@ -172,7 +172,7 @@ final class RoundMailsTest extends ApiTestCase
     }
 
     /**
-     * Review focus 2: on 28 March 2027 the clock goes forward, and 22:00 local is 20:00 UTC.
+     * On 28 March 2027 the clock goes forward, and 22:00 local is 20:00 UTC.
      */
     #[Test]
     public function it_gives_the_time_on_the_local_clock_on_the_day_the_clock_changes(): void

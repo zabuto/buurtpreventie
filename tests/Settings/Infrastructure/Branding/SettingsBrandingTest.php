@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
 final class SettingsBrandingTest extends TestCase
 {
     /**
-     * A mail asks the branding for each value in turn; reading the settings per value cost a query each.
+     * A mail asks the branding for each value in turn; reading the settings per value would cost a query each.
      */
     #[Test]
     public function it_reads_the_settings_and_the_logo_once_for_the_branding_of_a_mail(): void

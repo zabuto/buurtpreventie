@@ -20,9 +20,9 @@ use Symfony\Component\Security\Http\Authenticator\Passport\Credentials\CustomCre
 use Symfony\Component\Security\Http\Authenticator\Passport\Passport;
 
 /**
- * Makes the session of the member recent again with the password on POST /api/v1/auth/confirm, before a sensitive
- * action. Only the member of the session confirms: the address is not asked, so this proves nothing about anyone
- * else. A refusal leaves the session as it was, and RefusedConfirmation the cookie of "stay logged in". A confirmation is no login, so only a failure reaches the audit log.
+ * Makes the session of the member recent with the password on POST /api/v1/auth/confirm, before a sensitive action;
+ * only the member of the session confirms, as no address is asked. A refusal leaves the session and the "stay logged
+ * in" cookie (RefusedConfirmation) alone, and only a failure reaches the audit log, as a confirmation is no login.
  */
 final class ConfirmPasswordAuthenticator extends AbstractAuthenticator
 {

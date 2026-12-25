@@ -66,7 +66,7 @@ final class ChangeOwnContactDetailsHandlerTest extends TestCase
     }
 
     /**
-     * Like a change by the admin, the audit log names the fields only, so it never outlives an erasure with them.
+     * Like a change by the admin, the audit log names the fields only, so it holds none of their values after an erasure.
      */
     #[Test]
     public function it_records_which_contact_details_changed_without_their_values(): void

@@ -16,9 +16,8 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Finds the rounds that have not started and lack walkers, by start, optionally only those that start within a number
- * of days. Each says whether the member asking walks it, so a client tells their own rounds from the ones to join. A
- * full round is never a gap: its maximum is never below its minimum.
+ * Each gap says whether the member asking walks the round, so a client tells their own rounds from the ones to join.
+ * A full round is never a gap: its maximum is never below its minimum.
  */
 #[ReadAction]
 final readonly class FindStaffingGapsHandler

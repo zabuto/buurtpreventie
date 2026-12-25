@@ -16,9 +16,9 @@ final class EmailAddressTest extends TestCase
     #[Test]
     public function it_stores_the_address_trimmed_and_in_lower_case(): void
     {
-        $address = EmailAddress::fromString(' Anke@Example.org ');
+        $address = EmailAddress::fromString(' Sam@Example.org ');
 
-        $this->assertSame('anke@example.org', $address->value);
+        $this->assertSame('sam@example.org', $address->value);
     }
 
     #[Test]
@@ -42,7 +42,7 @@ final class EmailAddressTest extends TestCase
      */
     public static function unusualAddresses(): iterable
     {
-        yield 'tag and apostrophe' => ["anke.o'neil+rounds@example.org"];
+        yield 'tag and apostrophe' => ["sam.o'neil+rounds@example.org"];
         yield 'hyphens and digits' => ['a-1@mail-2.example.org'];
         yield 'accents in both parts' => ['josé@café.example'];
         yield 'host without a dot' => ['admin@localhost'];
@@ -69,17 +69,17 @@ final class EmailAddressTest extends TestCase
         yield 'only spaces' => ['   '];
         yield 'no at sign' => ['example.org'];
         yield 'no local part' => ['@example.org'];
-        yield 'no domain' => ['anke@'];
+        yield 'no domain' => ['sam@'];
         yield 'space inside' => ['an ke@example.org'];
-        yield 'two at signs' => ['anke@home@example.org'];
-        yield 'two dots in the local part' => ['anke..smit@example.org'];
-        yield 'dot at the start' => ['.anke@example.org'];
-        yield 'dot before the at sign' => ['anke.@example.org'];
-        yield 'comma in the local part' => ['anke,smit@example.org'];
-        yield 'two dots in the domain' => ['anke@example..org'];
-        yield 'dot at the end' => ['anke@example.org.'];
-        yield 'hyphen at the start of the domain' => ['anke@-example.org'];
-        yield 'line break at the end of a name' => ["anke@example.org\nx"];
+        yield 'two at signs' => ['sam@home@example.org'];
+        yield 'two dots in the local part' => ['sam..smit@example.org'];
+        yield 'dot at the start' => ['.sam@example.org'];
+        yield 'dot before the at sign' => ['sam.@example.org'];
+        yield 'comma in the local part' => ['sam,smit@example.org'];
+        yield 'two dots in the domain' => ['sam@example..org'];
+        yield 'dot at the end' => ['sam@example.org.'];
+        yield 'hyphen at the start of the domain' => ['sam@-example.org'];
+        yield 'line break at the end of a name' => ["sam@example.org\nx"];
     }
 
     #[DataProvider('malformedAddresses')]

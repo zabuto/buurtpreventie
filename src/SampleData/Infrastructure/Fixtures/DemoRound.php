@@ -27,7 +27,7 @@ final readonly class DemoRound
         'Fietsen zonder slot bij de bushalte.',
     ];
     private const array INCIDENTS = [
-        'Verdachte situatie bij de garageboxen, politie gebeld.',
+        'Vreemde situatie bij de garageboxen, politie gebeld.',
         'Inbraaksporen aan een schuurdeur gezien, gemeld bij de politie.',
     ];
 

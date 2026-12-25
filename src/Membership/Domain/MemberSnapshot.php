@@ -10,7 +10,7 @@ namespace App\Membership\Domain;
 final readonly class MemberSnapshot
 {
     /**
-     * Fields recorded as changed without their values, so the audit log never outlives an erasure with them.
+     * Fields recorded as changed without their values: an erasure must not leave those values in the audit log.
      */
     private const array CONTACT_DETAILS = ['email', 'name', 'phone', 'address'];
 
