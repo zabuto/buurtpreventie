@@ -71,10 +71,14 @@ final class Account
         return $this->credentialsChangedAt;
     }
 
+    /**
+     * The moment keeps whole seconds, as its column does: the session that set the password compares it with the one
+     * the next request reads.
+     */
     public function changePassword(string $passwordHash, DateTimeImmutable $now): void
     {
         $this->passwordHash = $passwordHash;
-        $this->credentialsChangedAt = $now;
+        $this->credentialsChangedAt = $now->setMicrosecond(0);
     }
 
     /**

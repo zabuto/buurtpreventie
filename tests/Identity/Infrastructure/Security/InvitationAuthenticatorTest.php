@@ -7,6 +7,7 @@ namespace App\Tests\Identity\Infrastructure\Security;
 use App\Identity\Domain\Invitation;
 use App\Membership\Domain\Member;
 use App\Shared\Domain\AuditedAction;
+use App\Tests\Identity\Fake\InMemoryAccountRepository;
 use App\Tests\Identity\Fake\InMemoryInvitationRepository;
 use App\Tests\Membership\Fake\InMemoryMemberRepository;
 use App\Tests\Membership\Fake\MemberFixture;
@@ -58,6 +59,20 @@ final class InvitationAuthenticatorTest extends ApiTestCase
                 'method' => ['old' => null, 'new' => 'invitation'],
             ])],
             self::service(RecordingAuditTrail::class)->recorded,
+        );
+    }
+
+    #[Test]
+    public function it_remembers_the_login_of_a_member_who_never_set_a_password(): void
+    {
+        $client = self::client();
+        $jan = self::invited();
+
+        self::accept($client, self::SECRET);
+
+        self::assertEquals(
+            self::service(MockClock::class)->now(),
+            self::service(InMemoryAccountRepository::class)->ofMember($jan->id())?->lastLoginAt(),
         );
     }
 

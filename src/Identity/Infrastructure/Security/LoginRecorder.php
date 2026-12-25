@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Identity\Infrastructure\Security;
 
+use App\Identity\Domain\Account;
 use App\Identity\Domain\AccountRepository;
 use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\AuditTrail;
@@ -31,12 +32,19 @@ final readonly class LoginRecorder
     }
 
     /**
-     * Runs once the member is in the token storage, so the entry names the member as actor.
+     * Runs once the member is in the token storage, so the entry names the member as actor. A member who never set a
+     * password gets an account here, so the first login is known however the member logged in.
      */
     public function loggedIn(Uuid $memberId, ?string $ip, LoginMethod $method): void
     {
         $this->transaction->run(function () use ($memberId, $ip, $method): void {
-            $this->accounts->ofMember($memberId)?->recordLogin($this->clock->now());
+            $account = $this->accounts->ofMember($memberId);
+            if (null === $account) {
+                $account = Account::open($memberId);
+                $this->accounts->add($account);
+            }
+
+            $account->recordLogin($this->clock->now());
             $this->auditTrail->record(self::action('account.logged_in', $memberId, $ip, $method));
         });
     }
