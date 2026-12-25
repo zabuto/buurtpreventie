@@ -6,7 +6,7 @@ Bron: `docs/plans/plan.md` (MCP-server, Inloggen en rechten, Privacy en AVG), `d
 `config/packages/rate_limiter.yaml`, `src/Identity/Infrastructure/Mcp/McpRateLimit.php`,
 `src/Identity/Infrastructure/Mcp/ScopedReferenceHandler.php`, `src/Identity/Domain/ApiToken.php`, de use cases in
 `src/Identity/UseCase/`, `src/Patrol/Infrastructure/Mcp/MonthlyReportPrompt.php`, `tests/Shared/McpMatrixTest.php`
-en `tests/Shared/McpContactDetailsTest.php`, op `develop` (`953369d`).
+en `tests/Shared/McpContactDetailsTest.php`, op `develop` (`132dcb4`).
 
 ## Doel en klaar-criterium
 

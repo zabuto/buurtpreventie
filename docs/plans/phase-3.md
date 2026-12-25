@@ -5,7 +5,7 @@ Status: goedgekeurd op 16 november 2026. Opgeleverd in pull request #28.
 Bron: `docs/plans/plan.md` (Samenvatting, Branding en configuratie, Privacy en AVG, Auditlog, Fase 3, Risico's en
 review-focus), `docs/plans/phase-2.md` (beslissingen en Open punten uit het plan), `docs/plans/phase-1.md`
 (beslissingen 15 en 16), `docs/architecture.md`, `docs/testing.md`, `docs/configuration.md`, ADR 0001 tot en met 0006,
-`AGENTS.md`, de e-mails in `../buurtpreventie-legacy/templates/emails/`, en de code op `develop` (`97a913b`).
+`AGENTS.md`, de e-mails in `../buurtpreventie-legacy/templates/emails/`, en de code op `develop` (`662f803`).
 
 ## Doel en klaar-criterium
 

@@ -7,7 +7,7 @@ Opgeleverd in pull request #46.
 Bron: `docs/plans/phase-2.md` (beslissing 15, 16 en 20, T6 en T7), `docs/plans/plan.md` (Privacy per externe dienst),
 `docs/configuration.md`, `src/Identity/UseCase/SetPassword/`, `src/Shared/Domain/MemberDirectory.php`,
 `src/Shared/Infrastructure/Http/Problem.php` en `ProblemResponsesProcessor.php`, `translations/problems.*.yaml`,
-`docs/design/walker/mobile/set-password.png` en `composer.json`, op `develop` (`5e64e88`).
+`docs/design/walker/mobile/set-password.png` en `composer.json`, op `develop` (`918db2f`).
 
 ## Doel en klaar-criterium
 
@@ -94,7 +94,7 @@ Komt direct na beslissing 16, onder "Inloggen", met het nummer 34 zodat de ander
 
 ### T1. Branch en taakplan
 
-- Branch `feature/guessable-passwords` vanaf `develop` (`5e64e88`), dit plan. Wachten op akkoord.
+- Branch `feature/guessable-passwords` vanaf `develop` (`918db2f`), dit plan. Wachten op akkoord.
 
 ### T2. De controle in het domein (test eerst)
 
