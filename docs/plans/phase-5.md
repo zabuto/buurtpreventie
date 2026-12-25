@@ -11,7 +11,7 @@ en AVG, Domeinmodel en API-ontwerp, Fase 5, Risico's en review-focus), de Open p
 `../buurtpreventie-legacy`, de code op `develop` (`d3f4b8c`), het ontwerp-canvas "Buurtpreventie v4 — schermen"
 (versie `1795010071-b82c`), de npm-registry en de repository `lit/dist` op 18 november 2026. Gecontroleerd tegen
 `develop` (`778f15a`) en de npm-registry op 19 december 2026. Bijgewerkt met de beslissingen en de code van `develop`
-(`2258031`) op 25 december 2026, en die dag vergeleken met het canvas (versie `1798226169-8d67`): vastgesteld 20 tot
+(`2258031`) op 25 december 2026, en die dag vergeleken met het canvas (versie `1798226413-150e`): vastgesteld 20 tot
 en met 29 en de beslissingen 51 tot en met 66.
 
 ## Doel en klaar-criterium
@@ -164,8 +164,8 @@ README; `flow` is een overzicht, geen scherm.
 25. **Start heet in het canvas `Main.dc.html`**: het canvas noemt het eerste scherm altijd zo. De afbeelding blijft
     `start.png`.
 26. **Het canvas heeft alle besluiten tot en met 63, en 65**, vergeleken met de bron en met de schermen op 390 en 320 px
-    breed; 64 en 66 laten het canvas zoals het is. Prompt Q vindt geen afwijkingen. In versie `1798226169-8d67` zijn de
-    20 goedgekeurde schermen op 390 px gelijk aan de afbeeldingen in de repo, en kloppen titel, status en hoogte van elk
+    breed; 64 en 66 laten het canvas zoals het is. Prompt Q vindt geen afwijkingen. In versie `1798226413-150e` zijn de
+    23 goedgekeurde schermen op 390 px gelijk aan de afbeeldingen in de repo, en kloppen titel, status en hoogte van elk
     scherm met `docs/design/walker/mobile/README.md`.
 27. **Op Welkom kent de app de naam van het nieuwe lid niet.** Het geheim uit de link gaat pas met de knop Inloggen naar
     `POST /auth/invitation` (fase 2, beslissing 12), en tot dan is er geen lid bekend. `GET /config`
@@ -940,8 +940,8 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
   CSS-pixels) en de lijst van schermen met per scherm de status en de hoogte in CSS-pixels.
 - Jij keurt alle schermen goed (beslissing 3), ook de schermen voor inloggen die op 28 november 2026 al goedgekeurd
   waren: sinds 25 december 2026 staat elk scherm op concept, zodat je ze opnieuw bekijkt. De negen schermen onder
-  Inloggen, de zes onder Start en de vijf onder Algemeen (zonder `privacy` en `handbook`, die later komen) zijn
-  goedgekeurd op 25 december 2026; de andere volgen.
+  Inloggen, de zes onder Start, de drie onder Koppelingen en de vijf onder Algemeen (zonder `privacy` en `handbook`,
+  die later komen) zijn goedgekeurd op 25 december 2026; de andere volgen.
 - Per goedgekeurd scherm: prompt B in de chat van het canvas (titels en een tabel), dan export via het menu van het
   canvas, dan prompt D in Claude Code met die tabel: de PNG's en de status in `docs/design/walker/mobile/`
   (beslissingen 1 en 2).

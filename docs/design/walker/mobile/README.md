@@ -136,9 +136,9 @@ What Start does and which rules it follows: [start.md](start.md).
 
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
-| `integrations.png` | Koppelingen | draft | 844 |
-| `new-integration.png` | Nieuwe koppeling | draft | 844 |
-| `integration-created.png` | Koppeling gemaakt | draft | 844 |
+| `integrations.png` | Koppelingen | approved 2026-12-25 | 844 |
+| `new-integration.png` | Nieuwe koppeling | approved 2026-12-25 | 844 |
+| `integration-created.png` | Koppeling gemaakt | approved 2026-12-25 | 844 |
 
 ### General
 
