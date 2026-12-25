@@ -217,6 +217,7 @@ De backend is een modulaire monoliet: elke module staat direct onder `src/` en h
 | `Identity` | Inloggen (wachtwoord, code per mail, uitnodiging), wachtwoorden, API-tokens |
 | `Audit` | Auditlog vastleggen en tonen |
 | `Settings` | Branding en teksten |
+| `SampleData` | Voorbeelddata laden (alleen in `dev` en `test`) |
 | `Maintenance` | Herinneringen, updates, installer, conversie uit v3 |
 
 `Shared` is geen module: het bevat algemene bouwstenen, zoals klok, ID's en foutafhandeling (`problem+json`).
@@ -226,7 +227,7 @@ De backend is een modulaire monoliet: elke module staat direct onder `src/` en h
 - **`Domain/`**: entiteiten, value objects, regels (zoals `StaffingRule`) en repository-interfaces. Gewone PHP zonder HTTP of MCP, dus alle domeinregels zijn in milliseconden te testen met in-memory repositories.
 - **`UseCase/<Naam>/`**: tot vijf bestanden met vaste namen; alleen de invoerklasse en de handler zijn verplicht, de andere drie komen erbij als de use case ze nodig heeft. De invoerklasse (`SignUpForRound`, met Validator-regels) is het contract. De `…Handler` regelt rechten, regels en auditlog. De `…Controller` (REST) en `…Tool` (MCP) zijn dunne adapters: invoer omzetten, handler aanroepen, uitvoer teruggeven. De uitvoer staat in `…Output`, zonder entiteiten. Een pariteitstest controleert per use case dat beide dezelfde handler met dezelfde invoer aanroepen.
 - **`Infrastructure/`**: Doctrine-repositories, e-mail, Symfony-koppelingen zoals authenticators, console-commando's.
-- **Tussen modules** alleen via elkaars use cases, bijvoorbeeld `Patrol` haalt een lopernaam op via `Membership/UseCase/GetMemberSummary`, nooit via diens entiteiten.
+- **Tussen modules** alleen via elkaars use cases of interfaces in `Shared\Domain`, bijvoorbeeld `Patrol` haalt een lopernaam op via `Shared\Domain\MemberDirectory`, nooit via diens entiteiten.
 
 ```text
 buurtpreventie/
@@ -252,6 +253,7 @@ buurtpreventie/
     Audit/                          Domain/  UseCase/  Infrastructure/
     Settings/                       Domain/  UseCase/  Infrastructure/
     Maintenance/                    Domain/  UseCase/  Infrastructure/
+    SampleData/                     Domain/  UseCase/  Infrastructure/
     Shared/                         klok, ID's, problem+json (geen module)
     Kernel.php
   frontend/                         buildless app: index.html, Lit, CSS, i18n/
@@ -474,7 +476,7 @@ Regels die daaruit volgen:
 | Leden | `GET /members` (contactgegevens alleen bij toestemming) | lid |
 | Keuzelijsten | `GET /meeting-points`, `GET /outcomes` (alleen niet gearchiveerd) | lid |
 | Analyse | `GET /reports?from=&to=&outcome=`, `GET /reports/summary?from=&to=`, `GET /stats?from=&to=&groupBy=` | analist, coördinator |
-| Beheer | `/admin/members` (CRUD, rollen, (de)activeren, uitnodiging), `/admin/meeting-points`, `/admin/outcomes` (met archiveren en terugzetten), `GET/PATCH /admin/settings`, `PUT/DELETE /admin/settings/images/{logo\|icon}` | beheerder; uitnodigen ook coördinator |
+| Beheer | `/admin/members` (CRUD, rollen, (de)activeren, uitnodiging), `/admin/meeting-points`, `/admin/outcomes` (met archiveren en terugzetten), `GET/PATCH /admin/settings`, `PUT/DELETE /admin/settings/images/{logo\|icon}`, `GET /admin/api-tokens`, `POST /admin/members/{id}/api-tokens/revoke`, `POST /admin/members/mcp-allowed/reset` | beheerder; uitnodigen ook coördinator |
 | Systeem | `POST /system/tick` (geheime sleutel; draait herinneringen) | cron |
 | Inloggen per e-mail | `POST /auth/login-code`, `POST /auth/login-code/verify` (code van zes cijfers), `POST /auth/invitation` (uitnodiging) | iedereen |
 | Namens een loper | `PUT /rounds/{id}/walkers/{memberId}`, `DELETE /rounds/{id}/walkers/{memberId}` | coördinator |

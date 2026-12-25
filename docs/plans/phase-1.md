@@ -1,6 +1,6 @@
 # Fase 1: taakplan
 
-Status: goedgekeurd op 15 november 2026.
+Status: goedgekeurd op 15 november 2026. Opgeleverd in pull request #22.
 
 Bron: `docs/plans/plan.md` (Domeinmodel en API-ontwerp, Voorbeelddata, Auditlog, Privacy en AVG, Conversie
 v3 → v4, Fase 1, Risico's en review-focus), `docs/plans/phase-0.md`, `docs/plans/phase-0-security-scanning.md`,
@@ -698,5 +698,6 @@ Per regel eerst het testbestand, dan de regel (beslissing 32).
 
 - Voorbeelddata: het plan zegt "nooit in de release-zip" en ook "een proefinstallatie kan in de web-installer
   voorbeelddata laden". Dat kan niet allebei zolang fixtures alleen in `dev` bestaan; dat hoort bij fase 6a.
-- De hashketen in het auditlog (beslissing 16) en de bewaartermijn-opruiming door de scheduler (fase 6b) staan
-  open.
+  Opgelost: een proefinstallatie begint leeg (`plan.md`, Voorbeelddata).
+- De hashketen in het auditlog (beslissing 16) is in fase 3 gebouwd; de bewaartermijn-opruiming door de scheduler
+  (fase 6b) staat open.

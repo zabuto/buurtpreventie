@@ -1,6 +1,6 @@
 # Fase 2: taakplan
 
-Status: goedgekeurd op 15 november 2026.
+Status: goedgekeurd op 15 november 2026. Opgeleverd in pull request #24.
 
 Bron: `docs/plans/plan.md` (Samenvatting, API en MCP in Symfony, Domeinmodel en API-ontwerp, Auditlog, Privacy en
 AVG, Overdraagbaarheid, Fase 2, Risico's en review-focus), `docs/plans/phase-1.md` (T7 tot en met T16 en alles wat
@@ -986,15 +986,21 @@ Gemeld, niet in deze fase opgelost:
 
 - **Berichten gaan binnen de transactie uit**; versturen na de commit staat in fase 3. In deze fase komen er
   berichten bij (inlogcode, uitnodiging), die zo ook binnen de transactie vertrekken.
+  Opgelost in fase 3: `AfterCommitNotifier`.
 - **`anonymisedAt` uit beslissing 8 van fase 1** volgt in fase 5b of 6a.
 - **Het slot op alle ledenrijen in `activeAdminsForUpdate()`** is een geaccepteerd risico (ADR 0005).
 - **De hashketen in het auditlog** (beslissing 16 van fase 1) is uitgewerkt als taak in Fase 3 van `docs/plans/plan.md`, vóór de conversie van fase 5b.
+  Opgelost in fase 3.
 - **De schakelaar die API-tokens en MCP uitzet** (plan, Datalek en Beveiligingsupdates) hoort bij de instellingen
   van fase 3; de tokenauthenticator krijgt dan een controle erop.
+  Opgelost: `integrations.api_access` (fase 3) en `integrations.mcp` (fase 4).
 - **Links in mails met de ingestelde basis-URL** (review-focus 5) volgen in fase 3 en 6; in deze fase wijst een link
   naar een vast pad van de frontend.
+  Het deel van fase 3 is gedaan (`AppUrl`).
 - **`.htaccess` met de `Authorization`-header en de sessiemap in `shared/`** volgen met de mapindeling in fase 6a.
+  De `Authorization`-header staat in `.htaccess`.
 - **`/config`, `/admin/settings` en `/media`** (fase 3), **`/stats`** (fase 4 en U5), **`/system/tick`** (fase 6a) en
   **`/admin/maintenance`** (fase 6b) horen niet bij deze fase.
+  `/config`, `/admin/settings` en `/media` zijn in fase 3 gebouwd, `/stats` in fase 4.
 - **Bewaartermijnen** van inlogregels (90 dagen) en van gebruikte of verlopen eenmalige links worden opgeruimd door de
   scheduler in fase 6a.

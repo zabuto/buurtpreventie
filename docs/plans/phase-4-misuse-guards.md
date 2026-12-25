@@ -1,6 +1,6 @@
 # Fase 4, aanvulling: grenzen tegen misbruik van tokens en AI-clients
 
-Status: goedgekeurd op 25 november 2026.
+Status: goedgekeurd op 25 november 2026. Opgeleverd in pull request #45.
 
 Bron: `docs/plans/plan.md` (MCP-server, Inloggen en rechten, Privacy en AVG), `docs/plans/phase-4.md`,
 `config/packages/rate_limiter.yaml`, `src/Identity/Infrastructure/Mcp/McpRateLimit.php`,
@@ -51,7 +51,7 @@ Klaar als:
    concept is dat iemand controleert voordat het gebruikt wordt.
 9. **`McpContactDetailsTest` zoekt waarden**: vaste telefoonnummers, een straat en `@example.org` in elk antwoord. Een
    nieuw veld met een contactgegeven dat de voorbeelddata van de test niet vullen, valt er niet in op.
-   `McpMatrixTest::it_serves_exactly_the_tools_of_the_plan` houdt de lijsten van tools compleet, dus een nieuwe tool
+   `McpMatrixTest::it_serves_exactly_the_expected_tools` houdt de lijsten van tools compleet, dus een nieuwe tool
    komt wel in de test.
 10. **MCP staat per vereniging aan of uit** (`integrations.mcp`, API `mcpAccess`, standaard uit); `McpSwitch` geeft
     404 als het uit staat. Instellingen zijn tekst per naam (`SettingName`, `SettingValue::tidy`); een lijst als
