@@ -348,4 +348,5 @@ versions follow [Semantic Versioning](https://semver.org/).
 - The limits of an API token count every message of an MCP batch, and an MCP subscription ends at once.
 - `mcp:server` asks the scope `read` for resources and prompts, as `/mcp` does.
 - The CSV file of the audit log neutralises a formula after a semicolon or line break inside a cell too.
-- In `prod` a refused login, API token or action reaches the error log of PHP, each message on one line.
+- In `prod` a refused login, API token or action reaches the error log of PHP, each message on one line, and so does
+  the cause of an MCP tool that fails.

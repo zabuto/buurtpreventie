@@ -61,15 +61,27 @@ final readonly class ProblemReferenceHandler implements ReferenceHandlerInterfac
     }
 
     /**
-     * The levels REST logs a failure and a refusal with; any other problem is an answer the client can act on.
+     * The server sees an answer and no exception, so a failure and a refusal are logged here. The cause is
+     * in the message, as the log takes only the values a message names.
      */
     private function log(string $tool, Problem $problem, Throwable $throwable): void
     {
         if (500 <= $problem->status) {
-            $this->logger->error('MCP tool {tool} failed', ['tool' => $tool, 'exception' => $throwable]);
+            $this->logger->error('MCP tool {tool} failed: {cause}', [
+                'tool' => $tool,
+                'cause' => \sprintf(
+                    '%s "%s" at %s line %d',
+                    $throwable::class,
+                    $throwable->getMessage(),
+                    \basename($throwable->getFile()),
+                    $throwable->getLine(),
+                ),
+                'exception' => $throwable,
+            ]);
         }
         if (Response::HTTP_FORBIDDEN === $problem->status) {
-            $this->logger->notice('MCP tool {tool} refused: {reason}', ['tool' => $tool, 'reason' => $throwable->getMessage()]);
+            $reason = '' === $throwable->getMessage() ? $problem->code : $throwable->getMessage();
+            $this->logger->notice('MCP tool {tool} refused: {reason}', ['tool' => $tool, 'reason' => $reason]);
         }
     }
 

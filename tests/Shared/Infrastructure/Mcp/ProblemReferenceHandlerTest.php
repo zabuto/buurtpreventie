@@ -4,53 +4,104 @@ declare(strict_types=1);
 
 namespace App\Tests\Shared\Infrastructure\Mcp;
 
-use App\Identity\Domain\TokenScope;
-use App\Tests\Support\McpTestCase;
+use App\Identity\Infrastructure\Security\InsufficientScope;
+use App\Shared\Domain\AccessDenied;
+use App\Shared\Domain\NotFound;
+use App\Shared\Infrastructure\Http\ProblemResponses;
+use App\Shared\Infrastructure\Mcp\ProblemReferenceHandler;
 use App\Tests\Support\RecordingLogger;
-use PHPUnit\Framework\Attributes\Group;
+use LogicException;
+use Mcp\Capability\Registry\ElementReference;
+use Mcp\Capability\Registry\ReferenceHandlerInterface;
+use Mcp\Capability\Registry\ToolReference;
+use Mcp\Schema\Tool;
+use Override;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Translation\IdentityTranslator;
 use Symfony\Component\Uid\Uuid;
+use Throwable;
 
 /**
  * A failed tool call becomes the answer of the tool, so no exception reaches the listener that logs one for REST.
  */
-#[Group('functional')]
-final class ProblemReferenceHandlerTest extends McpTestCase
+final class ProblemReferenceHandlerTest extends TestCase
 {
-    #[Test]
-    public function it_logs_a_refused_tool_call_as_a_notice(): void
+    /**
+     * @return iterable<string, array{Throwable, list<array{string, string}>}>
+     */
+    public static function failures(): iterable
     {
-        $browser = self::mcpBrowser();
-        self::token(self::member(), TokenScope::Read);
-
-        $problem = self::failure(self::connect($browser), 'sign_up_for_round', ['roundId' => Uuid::v7()->toRfc4122()]);
-
-        self::assertSame(403, $problem['status']);
-        self::assertSame(['notice'], self::levelsAbout('sign_up_for_round'));
-    }
-
-    #[Test]
-    public function it_logs_nothing_about_a_call_for_an_unknown_round(): void
-    {
-        $browser = self::mcpBrowser();
-        self::token(self::member());
-
-        $problem = self::failure(self::connect($browser), 'get_round', ['roundId' => Uuid::v7()->toRfc4122()]);
-
-        self::assertSame(404, $problem['status']);
-        self::assertSame([], self::levelsAbout('get_round'));
+        yield 'a refusal by a voter names the action' => [
+            AccessDenied::forAction('round.view_statistics'),
+            [['notice', 'MCP tool sample refused: Access denied for "round.view_statistics".']],
+        ];
+        yield 'a refusal by the scope of the token names the problem' => [
+            new InsufficientScope(),
+            [['notice', 'MCP tool sample refused: insufficient_scope']],
+        ];
+        yield 'an unknown item is an answer' => [NotFound::forId('round', Uuid::v7()), []];
     }
 
     /**
-     * @return list<string> the levels of what the app itself logged about the tool
+     * @param list<array{string, string}> $expected
      */
-    private static function levelsAbout(string $tool): array
+    #[DataProvider('failures')]
+    #[Test]
+    public function it_logs_a_refusal_with_its_reason_and_no_other_answer(Throwable $failure, array $expected): void
     {
-        $about = \array_filter(
-            self::service(RecordingLogger::class)->records,
-            static fn(array $record): bool => ($record['context']['tool'] ?? null) === $tool,
+        $this->assertSame($expected, $this->loggedAfter($failure));
+    }
+
+    /**
+     * The log takes only what the message names, so the cause has to be in it.
+     */
+    #[Test]
+    public function it_logs_what_broke_and_where(): void
+    {
+        $failure = new LogicException('The table is gone.');
+
+        $this->assertSame(
+            [['error', 'MCP tool sample failed: LogicException "The table is gone." at ProblemReferenceHandlerTest.php line ' . $failure->getLine()]],
+            $this->loggedAfter($failure),
+        );
+    }
+
+    /**
+     * @return list<array{string, string}> the level and the message with its values
+     */
+    private function loggedAfter(Throwable $failure): array
+    {
+        $logger = new RecordingLogger();
+        $failing = new readonly class($failure) implements ReferenceHandlerInterface {
+            public function __construct(
+                private Throwable $failure,
+            ) {
+            }
+
+            /**
+             * @param array<string, mixed> $arguments
+             */
+            #[Override]
+            public function handle(ElementReference $reference, array $arguments): never
+            {
+                throw $this->failure;
+            }
+        };
+
+        new ProblemReferenceHandler($failing, new ProblemResponses(new IdentityTranslator()), $logger)->handle(
+            new ToolReference(new Tool('sample', null, ['type' => 'object', 'properties' => [], 'required' => []], null, null), static fn(): null => null),
+            [],
         );
 
-        return \array_column($about, 'level');
+        return \array_map(static function (array $record): array {
+            $values = \array_filter($record['context'], \is_string(...));
+
+            return [
+                $record['level'],
+                \strtr($record['message'], \array_combine(\array_map(static fn(int|string $key): string => '{' . $key . '}', \array_keys($values)), $values)),
+            ];
+        }, $logger->records);
     }
 }
