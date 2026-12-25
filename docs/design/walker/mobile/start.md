@@ -49,5 +49,6 @@ Start; the [list of screens](README.md#start) has their status. These things dif
   The card at the top appears 15 minutes before the start. Until the start it says "Je ronde begint zo" and "Start om
   20:00", from the start "Je loopt nu een ronde" and "Gestart om 20:00". The image shows a round that has started.
 - **Offline** nothing between the top bar and the tab bar can be tapped: no arrows and no link to Mijn rondes. "Ik loop
-  mee" is grey, with "Je kunt je aanmelden als je weer internet hebt." below it.
+  mee" is grey, with "Je kunt je aanmelden als je weer internet hebt." below it. The heading "Loopmaatje nodig" has no
+  number.
 - **New version:** at 320 px wide, the button "Vernieuwen" stands below the text of the notice.
