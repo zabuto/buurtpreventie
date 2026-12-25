@@ -643,7 +643,9 @@ gebruikt.
       bereik) en In aanbouw. Elk heeft dezelfde opbouw: de kop (`h1`), een illustratie als versiering
       (`aria-hidden`), een korte uitleg in B1 (wat er aan de hand is, dan wat de loper kan doen), één hoofdknop, een
       link naar Hulp en spoed en de regel "Spoed of gevaar? Bel direct 112.", met 112 als link om te bellen
-      (beslissing 61). Een woordgrap mag hier, en alleen hier (`docs/writing.md`). De hoofdknop:
+      (beslissing 61). Een woordgrap mag hier, en alleen hier (`docs/writing.md`). De illustraties staan als SVG in
+      `docs/design/walker/mobile/illustrations/`; de README daarboven zegt welke bij welk scherm hoort en hoe je ze
+      gebruikt. De hoofdknop:
 
       | Scherm | Hoofdknop |
       | --- | --- |

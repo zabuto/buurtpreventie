@@ -168,6 +168,27 @@ which needs a signed-in member.
 motion on, it appears without sliding. A notice with a button ("Ongedaan maken", "Vernieuwen") stays until the walker
 does something else or opens another screen; only a notice without a button disappears by itself.
 
+## Illustrations
+
+Six screens have an illustration, in `illustrations/` as an SVG with the name of its screen:
+
+| File | Screen | Shows |
+| --- | --- | --- |
+| `error.svg` | Er ging iets mis | a signpost with a question mark |
+| `error-offline.svg` | Er ging iets mis — geen bereik | a Wi-Fi sign, crossed out |
+| `page-not-found.svg` | Pagina niet gevonden | a circle with a question mark |
+| `under-construction.svg` | In aanbouw | a barrier with a traffic cone |
+| `no-access.svg` | Geen toegang | a gate with a lock |
+| `not-found.svg` | Ronde niet gevonden | a calendar with a question mark |
+
+- **Decoration only:** `aria-hidden="true"` on an inline SVG, `alt=""` on an `<img>`. The text on the screen says what
+  is going on.
+- **Size and place:** 172 × 120 CSS pixels, centred, below the heading.
+- **Accent colour:** fixed as `#1D4ED8` in the files. In an SVG inlined in a Lit component, that colour may become the
+  CSS variable of the accent colour; the other colours stay. `under-construction.svg` has no accent colour.
+- **Question mark:** in `error.svg`, `page-not-found.svg` and `not-found.svg` it is text in Inter, with the system font
+  as fallback. The app does not ship Inter, so there it takes the system font.
+
 ## Adding an approved screen
 
 1. Set the canvas title to "· goedgekeurd <date>".
