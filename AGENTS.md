@@ -70,6 +70,7 @@ The plan lives in docs/plans/plan.md and is leading. Read it before every phase.
 - A pull request into develop opens as a draft, without auto-merge; review comments become new commits on its branch.
   Off draft means approved: only the maintainer marks it ready, or tells an agent to merge it. Then turn on auto-merge
   (gh pr merge <number> --squash --auto), which waits for the required checks and not for a review.
+  Dependabot is the exception: dependabot-automerge.yml decides which of its updates merge by themselves.
 - A branch for a GitHub issue starts its short name with the issue number, as GitHub names it
   (feature/26-<short-name>, bugfix/26-<short-name>, hotfix/26-<short-name>). Its pull request description carries
   "Fixes #26", which closes the issue on the merge. The squash commit holds that description under the title.
