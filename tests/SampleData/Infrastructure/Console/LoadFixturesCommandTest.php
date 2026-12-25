@@ -292,6 +292,20 @@ final class LoadFixturesCommandTest extends KernelTestCase
     }
 
     #[Test]
+    public function it_keeps_the_database_when_the_question_is_declined(): void
+    {
+        $this->load('test', '2026-11-15T12:00:00+00:00');
+        $members = $this->number('SELECT COUNT(*) FROM member');
+        $tester = $this->tester();
+        $tester->setInputs(['no']);
+
+        $exitCode = $tester->execute(['set' => 'demo']);
+
+        $this->assertGreaterThan(0, $members);
+        $this->assertSame([Command::FAILURE, $members], [$exitCode, $this->number('SELECT COUNT(*) FROM member')]);
+    }
+
+    #[Test]
     public function it_refuses_an_unknown_set_and_keeps_the_database(): void
     {
         $this->load('test', '2026-11-15T12:00:00+01:00');
