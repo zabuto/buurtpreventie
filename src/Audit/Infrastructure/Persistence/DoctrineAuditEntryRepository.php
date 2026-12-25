@@ -225,6 +225,25 @@ final readonly class DoctrineAuditEntryRepository implements AuditEntryRepositor
         ;
     }
 
+    #[Override]
+    public function firstMisplacedThrough(ChainLink $anchor): ?int
+    {
+        $query = $this->entityManager
+            ->createQueryBuilder()
+            ->select('MIN(e.chainPosition)')
+            ->from(AuditEntry::class, 'e')
+            ->where('e.chainPosition <= :position')
+            ->setParameter('position', $anchor->position)
+        ;
+        if (!$anchor->isHashed()) {
+            $query->andWhere('e.chainHash IS NOT NULL OR e.chainPosition < 1');
+        }
+
+        $position = $query->getQuery()->getSingleScalarResult();
+
+        return null === $position ? null : (int) $position;
+    }
+
     /**
      * The anchor is locked first, so two prunes at once move it in turn rather than past each other, and flushed at
      * once, as a later lock refreshes it from the database.

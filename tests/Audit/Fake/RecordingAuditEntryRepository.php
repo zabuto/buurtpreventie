@@ -183,6 +183,23 @@ final class RecordingAuditEntryRepository implements AuditEntryRepository
     }
 
     #[Override]
+    public function firstMisplacedThrough(ChainLink $anchor): ?int
+    {
+        $positions = \array_map(
+            static fn(AuditEntry $entry): int => (int) $entry->chainPosition(),
+            \array_filter(
+                $this->entries,
+                static fn(AuditEntry $entry): bool => (
+                    $entry->chainPosition() <= $anchor->position
+                    && ($anchor->isHashed() || $entry->chainPosition() < 1 || null !== $entry->chainLink())
+                ),
+            ),
+        );
+
+        return [] === $positions ? null : \min($positions);
+    }
+
+    #[Override]
     public function pruneThrough(int $position): void
     {
         if ($position > $this->anchor->position) {

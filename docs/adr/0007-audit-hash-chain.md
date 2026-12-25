@@ -59,6 +59,9 @@ writes a minute at most. Requests that sign up for the same round lock that roun
   so from one snapshot, 500 entries at a time. It reports the chain intact through an entry, or the first position
   that does not hold: a changed value, a missing position, an entry inserted or moved, or a head that does not point
   at the last entry. It exits with 1 then, so a cron job or monitor can alert on it.
+- **Nothing linked stands before the start of the check.** Pruning removes what it moves the anchor past, so an entry
+  with a hash at or before the anchor, or any entry there after pruning, counts as inserted. The command prints where
+  the check starts.
 - **An entry whose hash does not fit is judged by what follows it.** When the next entry, or the head, links to its
   stored hash, a value of the entry changed afterwards; otherwise it was never part of the chain at that place.
 

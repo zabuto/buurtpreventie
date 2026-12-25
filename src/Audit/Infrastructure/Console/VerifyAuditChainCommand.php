@@ -50,6 +50,12 @@ final class VerifyAuditChainCommand extends Command
                 'Last position: %d. Note it down outside this server: the chain cannot show the newest entries removed with the head set back.',
                 $report->lastPosition,
             ),
+            0 === $report->startsAfter
+                ? null
+                : \sprintf(
+                    'The check starts after entry %d; the entries up to there were pruned or come from before the chain.',
+                    $report->startsAfter,
+                ),
             0 === $report->erased
                 ? null
                 : \sprintf('%d entries had their changed fields erased with a member; their place in the chain holds.', $report->erased),

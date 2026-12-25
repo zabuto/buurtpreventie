@@ -69,6 +69,21 @@ final class VerifyAuditChainCommandTest extends TestCase
     }
 
     #[Test]
+    public function it_names_the_entry_the_check_starts_after_once_the_log_is_pruned(): void
+    {
+        $this->appended(3);
+        $this->entries->pruneThrough(2);
+        $tester = $this->tester();
+
+        $tester->execute([]);
+
+        $this->assertStringContainsString(
+            'The check starts after entry 2; the entries up to there were pruned or come from before the chain.',
+            $this->display($tester),
+        );
+    }
+
+    #[Test]
     public function it_names_the_entries_it_could_not_check(): void
     {
         $this->entries->add(TamperedEntry::of($this->entry(0), ['chainPosition' => 1]));

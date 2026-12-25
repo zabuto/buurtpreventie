@@ -16,6 +16,7 @@ final readonly class VerifyAuditChainOutput
      *                          removed the newest entries and set the head back to an earlier one
      * @param string|null $breakReason changed_content, missing_entry, inserted_or_relinked or head_mismatch
      * @param int|null $breakPosition of the entry that does not hold, of the missing entry, or of the head
+     * @param int $startsAfter position of the anchor; 0 when the check covers the log from its first entry
      */
     public function __construct(
         public bool $intact,
@@ -27,6 +28,7 @@ final readonly class VerifyAuditChainOutput
         public int $lastPosition,
         public ?string $breakReason,
         public ?int $breakPosition,
+        public int $startsAfter,
     ) {
     }
 }

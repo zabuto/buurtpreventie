@@ -452,7 +452,8 @@ while it waits for another lock, such as that of a round. The row `anchor` keeps
 `app:audit:verify` (`VerifyAuditChain`, `audit.verify`, system only) walks the chain in batches of 500 inside one
 transaction. `ChainVerifier` reports the first position that does not hold: a changed value, a missing position, an
 entry inserted or moved, or a head that does not point at the last entry; an entry whose hash does not fit is judged
-by whether the next entry or the head links to its stored hash.
+by whether the next entry or the head links to its stored hash. At or before the anchor only entries from before the
+chain may stand, and none once the log is pruned (`AuditEntryRepository::firstMisplacedThrough()`).
 Entries from before the chain have a position but no hash, and are counted apart. Whoever can change the database can
 still remove the newest entries and set the head back to an earlier one they know; the command shows the last
 position, so an admin can note it down elsewhere.

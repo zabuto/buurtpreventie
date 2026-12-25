@@ -70,6 +70,12 @@ interface AuditEntryRepository
     public function countUnchainedThrough(int $position): int;
 
     /**
+     * The lowest position at or below the anchor that holds an entry which does not belong there: any entry when the
+     * anchor is a pruned one, otherwise an entry with a hash or with a position below 1.
+     */
+    public function firstMisplacedThrough(ChainLink $anchor): ?int;
+
+    /**
      * Removes every entry up to and including $position and moves the anchor to the last one removed, inside the
      * running transaction, so the chain stays checkable from there.
      *
