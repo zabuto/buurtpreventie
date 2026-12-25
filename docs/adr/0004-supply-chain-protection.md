@@ -16,7 +16,8 @@ Noncommercial code base (see [ADR 0003](0003-polyform-noncommercial-licence.md))
 ## Decision
 
 - **Dependabot cooldown, without exemptions.** Composer updates wait 7 days for a patch or minor and 14
-  days for a major; actions wait 7 days, since Dependabot has no per-update-type cooldown for them.
+  days for a major; actions wait 7 days, since Dependabot has no per-update-type cooldown for them. The
+  images in `compose.yaml` wait 7 days too.
   Security updates bypass this cooldown.
 - **Composer cooldown of 24 hours** (`config.policy.cooldown`, Composer 2.11 or later). It withholds new
   releases during every `composer update` and `composer require`, also on a developer machine. It stays
