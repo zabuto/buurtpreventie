@@ -490,8 +490,8 @@ gebruikt.
     - **Alternatief**: de link laten staan en zonder adres In aanbouw tonen; dan leest de loper dat er iets komt,
       terwijl alleen een instelling leeg is.
     - **Tests**: met `privacyUrl` en `accessibilityUrl` wijzen de links daarheen; is één van de twee leeg, dan
-      ontbreekt alleen die link, in Mijn account en op Inloggen. Zonder inloggen staat er nergens een link naar `#/handbook`; wie
-      die route dan opent, komt op Inloggen en daarna op die route (beslissing 44).
+      ontbreekt alleen die link, in Mijn account en op Inloggen. Zonder inloggen staat er nergens een link naar
+      `#/handbook`; wie die route dan opent, komt op Inloggen en daarna op die route (beslissing 44).
 
 ### Zoekmachines
 
@@ -629,8 +629,9 @@ gebruikt.
       waarna de loper terugkomt waar die was (besloten op 19 december 2026). De kop en `<title>` van die stap noemen de
       actie waarvoor de loper bevestigt, "Wachtwoord instellen" of "Nieuwe koppeling", zodat de loper ziet dat die bij
       dezelfde actie is; "Bevestig dat jij het bent" is alleen de naam in het canvas en in dit plan (besloten op 25
-      december 2026). Het is één component met de actie als eigenschap; het canvas toont de versie voor het wachtwoord. Ook geen tabbalk zolang de loper niet is ingelogd: Inloggen, Code invullen, Welkom,
-      Wachtwoord instellen en Browser te oud.
+      december 2026). Het is één component met de actie als eigenschap; het canvas toont de versie voor het wachtwoord.
+      Ook geen tabbalk zolang de loper niet is ingelogd: Inloggen, Code invullen, Welkom, Wachtwoord instellen en
+      Browser te oud.
     - **Bovenbalk**: rechtsboven het rondje met initialen naar Mijn account (beslissing 41), op elk scherm waar de
       loper is ingelogd. Hulp en spoed staat in de bovenbalk alleen tijdens een ronde (beslissing 46), en verder in
       de lijst van Mijn account en op de doodlopende schermen.
