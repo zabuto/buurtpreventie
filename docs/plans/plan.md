@@ -133,7 +133,7 @@ Taken meeliften op gewone verzoeken van lopers gebeurt bewust niet: dat zou de a
 | Herinnering de dag vooraf, met "nog geen loopmaatje" | ja | ja | — | Geen herinnering; de ronde staat wel in de app |
 | Mail "nieuwe ronde zoekt loopmaatje" | nee, direct | ja | — | Alleen zichtbaar in de app |
 | Mail "je loopmaatje heeft zich afgemeld" | nee, direct | ja | — | Alleen zichtbaar in de app |
-| Uitnodiging, inlogcode | nee, direct | ja | — | De beheerder ziet de link van de uitnodiging in het beheerscherm, alleen voor een lid dat nog nooit inlogde, en geeft hem zelf door; zonder mail logt een lid alleen met een wachtwoord in |
+| Uitnodiging, inlogcode | nee, direct | ja | — | De beheerder ziet de link van de uitnodiging in het beheerscherm, alleen na een recente aanmelding en voor een lid dat nog nooit inlogde, en geeft hem zelf door; zonder mail logt een lid alleen met een wachtwoord in |
 | Opruimen volgens bewaartermijnen (auditlog, routes) | ja | — | — | Beheerder ruimt op met de knop Nu opruimen; anders blijven gegevens langer staan dan de privacyverklaring belooft |
 | Dagelijkse controle op updates en beveiligingsadviezen | ja | ja (melding) | GitHub, Packagist | Geen melding; Onderhoud controleert wel als de beheerder het scherm opent |
 | Update installeren | — | — | GitHub (download) | Handmatig via FTP volgens `docs/admin-guide/` |

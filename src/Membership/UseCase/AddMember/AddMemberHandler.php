@@ -13,6 +13,8 @@ use App\Shared\Domain\AuditTrail;
 use App\Shared\Domain\Authorization;
 use App\Shared\Domain\EmailAddress;
 use App\Shared\Domain\PhoneNumber;
+use App\Shared\Domain\ReauthenticationRequired;
+use App\Shared\Domain\RecentAuthentication;
 use App\Shared\Domain\Role;
 use App\Shared\Domain\Transaction;
 use App\Shared\Domain\WriteAction;
@@ -26,12 +28,19 @@ final readonly class AddMemberHandler
         private Authorization $authorization,
         private AuditTrail $auditTrail,
         private Transaction $transaction,
+        private RecentAuthentication $recentAuthentication,
     ) {
     }
 
+    /**
+     * @throws ReauthenticationRequired for a member with a role, without a recent login
+     */
     public function __invoke(AddMember $input): AddMemberOutput
     {
         $this->authorization->denyUnlessGranted('member.add');
+        if ([] !== $input->roles && !$this->recentAuthentication->isRecent()) {
+            throw ReauthenticationRequired::forAction('member.add');
+        }
 
         $details = new MemberDetails(
             EmailAddress::fromString($input->email),

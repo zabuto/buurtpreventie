@@ -119,9 +119,11 @@ behind a one-time token, the tick (`POST /api/v1/system/tick`) behind a secret k
     invitation or login code from before a deactivation works after a reactivation. Enforced: `MemberUserProvider`,
     `DeactivateMemberHandler`.
   - I5 A changing request under `/api/` without an `Authorization` header is same-origin. Enforced: `SameOriginGuard`.
-  - I6 Setting a password, creating a token, changing roles and erasing a member need a login from the last 15
-    minutes, never a remember-me cookie or an API token. Enforced: `TokenRecentAuthentication::isRecent`, called in
-    `SetPasswordHandler`, `CreateApiTokenHandler`, `ChangeMemberRolesHandler`, `EraseMemberHandler`.
+  - I6 Setting a password, creating a token, adding a member with a role, changing a member's e-mail address, changing
+    roles, erasing a member and seeing the secret of an invitation need a login from the last 15 minutes, never a
+    remember-me cookie or an API token. Enforced: `TokenRecentAuthentication::isRecent`, called in
+    `SetPasswordHandler`, `CreateApiTokenHandler`, `AddMemberHandler`, `ChangeMemberHandler`,
+    `ChangeMemberRolesHandler`, `EraseMemberHandler`, `IssueInvitationHandler`.
 - sinks: session creation, remember-me cookie, password hash update, login code mail
 
 ### S2 API tokens

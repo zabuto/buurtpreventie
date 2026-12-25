@@ -157,6 +157,8 @@ Klaar als:
     bevestigde, telt als recent; ingelogd blijven telt nooit. `POST /auth/confirm` met het wachtwoord maakt een sessie
     recent. Nodig voor: token aanmaken, rollen wijzigen, lid wissen. Een API-token is nooit recent, dus die acties
     kunnen alleen in de browser.
+    Aanvulling, besloten op 25 december 2026: ook nodig voor een lid met een rol toevoegen, het e-mailadres van een lid
+    wijzigen en het geheim van een uitnodiging zien; uitnodigen zelf kan zonder.
 16. **Wachtwoord wijzigen vraagt het huidige wachtwoord, of een recente sessie.** In een recente sessie
     (beslissing 15, ook na inloggen met een code) zet het lid een nieuw wachtwoord zonder het oude: zo werkt
     "wachtwoord vergeten" (beslissing 10). Daarbuiten vraagt het het huidige wachtwoord.

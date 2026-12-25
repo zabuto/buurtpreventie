@@ -17,13 +17,16 @@ use App\Shared\Domain\AuditTrail;
 use App\Shared\Domain\Authorization;
 use App\Shared\Domain\EmailAddress;
 use App\Shared\Domain\PhoneNumber;
+use App\Shared\Domain\ReauthenticationRequired;
+use App\Shared\Domain\RecentAuthentication;
 use App\Shared\Domain\Transaction;
 use App\Shared\Domain\Unchanged;
 use App\Shared\Domain\WriteAction;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * A new address ends what was mailed to the old one: its mailbox may be someone else's.
+ * A new e-mail address needs a recent login, as the login codes of the member go to it, and ends what was mailed to
+ * the old one: its mailbox may be someone else's.
  */
 #[WriteAction(authorization: 'member.change', audit: 'member.changed')]
 final readonly class ChangeMemberHandler
@@ -35,11 +38,13 @@ final readonly class ChangeMemberHandler
         private AuditTrail $auditTrail,
         private Transaction $transaction,
         private EndMailedLoginsHandler $endMailedLogins,
+        private RecentAuthentication $recentAuthentication,
     ) {
     }
 
     /**
      * @throws MemberErased
+     * @throws ReauthenticationRequired for a new e-mail address without a recent login
      */
     public function __invoke(ChangeMember $input): void
     {
@@ -47,6 +52,9 @@ final readonly class ChangeMemberHandler
             $member = $this->members->getForUpdate(Uuid::fromString($input->memberId));
             $this->authorization->denyUnlessGranted('member.change', $member);
             $details = self::details($member, $input);
+            if ($details->email->value !== $member->email()?->value && !$this->recentAuthentication->isRecent()) {
+                throw ReauthenticationRequired::forAction('member.change');
+            }
             $this->uniqueMemberDetails->ensureAvailable($details, $member->id());
 
             $before = MemberSnapshot::of($member);

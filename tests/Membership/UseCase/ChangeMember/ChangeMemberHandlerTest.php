@@ -15,11 +15,13 @@ use App\Membership\UseCase\ChangeMember\ChangeMember;
 use App\Membership\UseCase\ChangeMember\ChangeMemberHandler;
 use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\AuditedAction;
+use App\Shared\Domain\ReauthenticationRequired;
 use App\Tests\Identity\Fake\InMemoryInvitationRepository;
 use App\Tests\Identity\Fake\InMemoryLoginChallengeRepository;
 use App\Tests\Membership\Fake\InMemoryMemberRepository;
 use App\Tests\Membership\Fake\MemberFixture;
 use App\Tests\Shared\Fake\FakeAuthorization;
+use App\Tests\Shared\Fake\FixedRecentAuthentication;
 use App\Tests\Shared\Fake\ImmediateTransaction;
 use App\Tests\Shared\Fake\RecordingAuditTrail;
 use DateTimeImmutable;
@@ -195,6 +197,34 @@ final class ChangeMemberHandlerTest extends TestCase
         $this->assertTrue($invitation->isOpenAt(new DateTimeImmutable(self::NOW)));
     }
 
+    /**
+     * A login code goes to this address, so whoever changes it can log in as the member.
+     */
+    #[Test]
+    public function it_refuses_another_address_without_a_recent_login(): void
+    {
+        $refusal = null;
+        try {
+            $this->handler(recent: false)($this->change(email: 'jan.bakker@example.org', displayName: 'Jan Ba.'));
+        } catch (ReauthenticationRequired $exception) {
+            $refusal = $exception;
+        }
+
+        $this->assertInstanceOf(ReauthenticationRequired::class, $refusal);
+        $this->assertSame(
+            ['jan@example.org', 'Jan B.', []],
+            [$this->jan->email()?->value, $this->jan->displayName(), $this->auditTrail->recorded],
+        );
+    }
+
+    #[Test]
+    public function it_changes_the_other_details_without_a_recent_login(): void
+    {
+        $this->handler(recent: false)($this->change(email: 'JAN@example.org', displayName: 'Jan Ba.'));
+
+        $this->assertSame('Jan Ba.', $this->jan->displayName());
+    }
+
     #[Test]
     public function it_records_nothing_when_nothing_changed(): void
     {
@@ -241,7 +271,7 @@ final class ChangeMemberHandlerTest extends TestCase
         return $invitation;
     }
 
-    private function handler(?FakeAuthorization $authorization = null): ChangeMemberHandler
+    private function handler(?FakeAuthorization $authorization = null, bool $recent = true): ChangeMemberHandler
     {
         $authorization ??= FakeAuthorization::granting();
         $transaction = new ImmediateTransaction();
@@ -260,6 +290,7 @@ final class ChangeMemberHandlerTest extends TestCase
                 $transaction,
                 new MockClock(self::NOW),
             ),
+            new FixedRecentAuthentication($recent),
         );
     }
 }

@@ -186,9 +186,9 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Members: `GET /api/v1/members` lists the active members, with phone number and address only for a member who
   consents and never an e-mail address. Name, phone number and address are always in the answer, null for what the
   reader may not see, and so are name and phone number of the walkers in `GET /api/v1/rounds/{id}`. Under `/api/v1/admin/members` the admin lists, shows, adds and changes
-  members, sets roles, deactivates, reactivates and erases them, and has an invitation sent; changing roles and
-  erasing need a recent login. The secret of an invitation is in the answer only for an admin inviting a member who
-  never logged in.
+  members, sets roles, deactivates, reactivates and erases them, and has an invitation sent; adding a
+  member with a role, changing an e-mail address, changing roles and erasing need a recent login. The secret of an
+  invitation is in the answer only for an admin with a recent login inviting a member who never logged in.
 - Catalogues: `GET /api/v1/meeting-points` and `GET /api/v1/outcomes` list what a member can choose; under
   `/api/v1/admin/meeting-points` and `/api/v1/admin/outcomes` the admin lists them with the archived ones, adds,
   changes, archives and restores them. A name that is taken answers 409 with the id of the item that holds it and

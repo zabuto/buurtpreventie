@@ -170,6 +170,7 @@ final class EraseMemberHandlerTest extends TestCase
             FakeAuthorization::granting(),
             $this->auditTrail,
             new ImmediateTransaction(),
+            new FixedRecentAuthentication(recent: true),
         );
 
         $addMember(new AddMember(email: 'jan@example.org', name: 'Jan Bakker', displayName: 'Jan B.'));

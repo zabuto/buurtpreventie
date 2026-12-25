@@ -410,9 +410,10 @@ address ends the invitations and login codes mailed to the old one (`EndMailedLo
 `PUT /admin/members/{id}/roles` (`ChangeMemberRoles`) sets the roles, `POST` and `DELETE
 /admin/members/{id}/deactivation` (`DeactivateMember`, `ReactivateMember`) deactivate and reactivate, `DELETE
 /admin/members/{id}` (`EraseMember`) erases, and removes the account, API tokens, invitations and login codes with it
-(`EraseAccount`, `account.erase`). Changing roles and erasing need a recent login, otherwise the 403 problem
+(`EraseAccount`, `account.erase`). Adding a member with a role, changing an e-mail address, changing roles and erasing
+need a recent login, otherwise the 403 problem
 `reauthentication_required`. `POST /admin/members/{id}/invitation` (`InviteMember`) sends an invitation, also for a
-coordinator; the answer holds the secret only for an admin inviting a member who never logged in, and the frontend
+coordinator; the answer holds the secret only for an admin with a recent login inviting a member who never logged in, and the frontend
 makes the link of it. `POST /admin/members/mcp-allowed/reset` (`ResetMcpAllowed`, `member.reset_mcp_allowed`, admin
 only) switches `mcpAllowed` off for every member that has it, with a `member.changed` entry per member, and answers
 `membersReset`.

@@ -1784,7 +1784,7 @@
         },
         "/api/v1/admin/members/{memberId}/invitation": {
             "post": {
-                "summary": "The secret is in the answer only for an admin inviting a member who never logged in, to pass on by hand when no\nmail arrives; the frontend builds the link from it.",
+                "summary": "The secret is in the answer only for an admin with a recent login inviting a member who never logged in, to pass on\nby hand when no mail arrives; the frontend builds the link from it.",
                 "operationId": "post_membership_invite_member",
                 "parameters": [
                     {
@@ -1799,7 +1799,7 @@
                 ],
                 "responses": {
                     "201": {
-                        "description": "Sent; the secret only for an admin inviting a member who never logged in, otherwise null.",
+                        "description": "Sent; the secret only for an admin with a recent login inviting a member who never logged in, otherwise null.",
                         "content": {
                             "application/json": {
                                 "schema": {

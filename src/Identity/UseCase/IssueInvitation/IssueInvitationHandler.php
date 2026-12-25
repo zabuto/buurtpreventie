@@ -18,6 +18,7 @@ use App\Shared\Domain\MemberDirectory;
 use App\Shared\Domain\NotFound;
 use App\Shared\Domain\Notification;
 use App\Shared\Domain\Notifier;
+use App\Shared\Domain\RecentAuthentication;
 use App\Shared\Domain\Transaction;
 use App\Shared\Domain\WriteAction;
 use Psr\Clock\ClockInterface;
@@ -25,8 +26,8 @@ use Symfony\Component\Uid\Uuid;
 
 /**
  * Mails a member a link that logs them in once, and ends the member's earlier invitations. The secret comes back
- * only to an admin inviting a member who never logged in: for anyone else the link would log the admin in as a
- * member who has a way in of their own.
+ * only to an admin with a recent login inviting a member who never logged in: for any other member the link would log
+ * the admin in as someone who has a way in of their own.
  */
 #[WriteAction(authorization: 'account.issue_invitation', audit: 'account.invitation_issued')]
 final readonly class IssueInvitationHandler
@@ -40,6 +41,7 @@ final readonly class IssueInvitationHandler
         private Authorization $authorization,
         private ExecutionContext $executionContext,
         private CredentialPolicy $policy,
+        private RecentAuthentication $recentAuthentication,
         private AuditTrail $auditTrail,
         private Transaction $transaction,
         private ClockInterface $clock,
@@ -89,6 +91,7 @@ final readonly class IssueInvitationHandler
         return (
             null !== $actor
                 && $this->policy->maySeeInvitationLink($actor)
+                && $this->recentAuthentication->isRecent()
                 && null === $this->accounts->ofMember($memberId)?->lastLoginAt()
         );
     }

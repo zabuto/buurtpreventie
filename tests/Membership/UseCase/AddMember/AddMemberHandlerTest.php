@@ -11,9 +11,11 @@ use App\Membership\UseCase\AddMember\AddMember;
 use App\Membership\UseCase\AddMember\AddMemberHandler;
 use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\AuditedAction;
+use App\Shared\Domain\ReauthenticationRequired;
 use App\Shared\Domain\Role;
 use App\Tests\Membership\Fake\InMemoryMemberRepository;
 use App\Tests\Shared\Fake\FakeAuthorization;
+use App\Tests\Shared\Fake\FixedRecentAuthentication;
 use App\Tests\Shared\Fake\ImmediateTransaction;
 use App\Tests\Shared\Fake\RecordingAuditTrail;
 use Override;
@@ -121,6 +123,31 @@ final class AddMemberHandlerTest extends TestCase
         );
     }
 
+    /**
+     * A role grants rights over every member, so a hijacked session that is not recent cannot hand one to a new address.
+     */
+    #[Test]
+    public function it_refuses_a_member_with_a_role_without_a_recent_login(): void
+    {
+        $refusal = null;
+        try {
+            $this->handler(recent: false)(new AddMember(email: 'jan@example.org', name: 'Jan Bakker', displayName: 'Jan B.', roles: ['walker']));
+        } catch (ReauthenticationRequired $exception) {
+            $refusal = $exception;
+        }
+
+        $this->assertInstanceOf(ReauthenticationRequired::class, $refusal);
+        $this->assertSame([[], []], [$this->members->all(), $this->auditTrail->recorded]);
+    }
+
+    #[Test]
+    public function it_adds_a_member_without_roles_without_a_recent_login(): void
+    {
+        $this->handler(recent: false)(new AddMember(email: 'jan@example.org', name: 'Jan Bakker', displayName: 'Jan B.'));
+
+        $this->assertCount(1, $this->members->all());
+    }
+
     #[Test]
     public function it_adds_nothing_when_access_is_denied(): void
     {
@@ -137,7 +164,7 @@ final class AddMemberHandlerTest extends TestCase
         $this->assertSame([[], []], [$this->members->all(), $this->auditTrail->recorded]);
     }
 
-    private function handler(?FakeAuthorization $authorization = null): AddMemberHandler
+    private function handler(?FakeAuthorization $authorization = null, bool $recent = true): AddMemberHandler
     {
         return new AddMemberHandler(
             $this->members,
@@ -145,6 +172,7 @@ final class AddMemberHandlerTest extends TestCase
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
             new ImmediateTransaction(),
+            new FixedRecentAuthentication($recent),
         );
     }
 }
