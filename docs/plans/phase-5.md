@@ -557,12 +557,11 @@ gebruikt.
     geldig. Achtergrond: `docs/plans/phase-4-misuse-guards.md` (beslissing 6).
 40. **Koppeling gemaakt zegt dat er een mail komt** (besloten op 26 november 2026). Bij elke nieuwe koppeling mailt de
     app het lid naam, rechten en vervaldatum, zonder code en zonder link (`docs/plans/phase-4-misuse-guards.md`,
-    beslissing 4). Het scherm `integration-created` zegt dat erbij, onder de code: "Je krijgt hierover ook een mail." Zo
-    schrikt een lid niet van een mail over een koppeling die het zelf maakte. De mail noemt de koppeling een token
-    ("Trek het token in bij Mijn account → Koppelingen"): in teksten over een AI-app via MCP is "token" de uitzondering
-    uit `docs/writing.md`, en de mail noemt het pad dat het lid ziet (Mijn account → Koppelingen, beslissing 41).
-    Alternatief:
-    geen zin op het scherm; dan leest het lid de mail pas als het al twijfelt.
+    beslissing 4). Het scherm `integration-created` zegt dat in de melding bovenaan: "Je krijgt hierover ook een
+    mail." Zo schrikt een lid niet van een mail over een koppeling die het zelf maakte. De mail noemt de koppeling een
+    token ("Trek het token in bij Mijn account → Koppelingen"): in teksten over een AI-app via MCP is "token" de
+    uitzondering uit `docs/writing.md`, en de mail noemt het pad dat het lid ziet (Mijn account → Koppelingen,
+    beslissing 41). Alternatief: geen zin op het scherm; dan leest het lid de mail pas als het al twijfelt.
 
 ### Account
 
@@ -1265,7 +1264,7 @@ Gemeld, niet in deze fase opgelost:
   één keer terugzet (`POST /admin/members/mcp-allowed/reset`); en het overzicht van alle actieve tokens
   (`GET /admin/api-tokens`) met intrekken van alle tokens van één lid
   (`POST /admin/members/{id}/api-tokens/revoke`).
-- **Fase 5c** maakt de schermen responsive voor tablet en desktop, met het maandraster (`KalenderDesktop`) en het
+- **Fase 5c** maakt de schermen responsive voor tablet en desktop, met het maandraster (`calendar-desktop`) en het
   vinkje "Ingelogd blijven" vanaf 768 px (fase 2, beslissing 9).
 - **`GET /me` geeft `mcpAllowed`**: of MCP voor dit lid open staat. Of Koppelingen dat toont, is niet besloten.
 - **De testsessie met lopers** komt na de eerste release (beslissing 3).

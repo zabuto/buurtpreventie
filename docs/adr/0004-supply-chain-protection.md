@@ -7,7 +7,8 @@
 
 A hijacked maintainer account or a stolen publish token lets an attacker release a malicious version
 of a trusted package. Most such releases are found and withdrawn within hours or days. The project
-merges Dependabot patch and minor updates automatically, and one maintainer reviews the rest.
+merges Dependabot patch and minor updates automatically, except a minor of a package below 1.0, and one
+maintainer reviews the rest.
 
 The project also wants its own code scanned for dangerous patterns, with tools that are open source,
 actively maintained and an industry standard, and whose licence allows use on a PolyForm
