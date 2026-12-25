@@ -33,8 +33,8 @@ Buurtpreventie v4 wordt een Symfony 7.4 LTS-backend met een echte REST-API (`/ap
 | 6c | Bijwerken en onderhoud, en overdracht mogelijk maken; daarmee is de MVP klaar en begint de uitrol | open |
 
 Nummering sinds 18 november 2026: tekst van vóór die datum in de taakplannen van fase 0 tot en met 4 noemt de conversie
-fase 5b, installeren en releasen fase 6a, en bijwerken en onderhoud fase 6b; dat zijn 6a, 6b en 6c. Latere tekst in die
-plannen gebruikt de nummers uit deze tabel.
+fase 5b, installeren en releasen fase 6a, en bijwerken en onderhoud fase 6b; dat zijn 6a, 6b en 6c. Fase 5
+is daar de hele frontend: 5, 5b en 5c. Latere tekst in die plannen gebruikt de nummers uit deze tabel.
 
 **Uitbreidingen na de MVP** (extra functies, elk los aan of uit; volgorde en afweging in Uitbreidingen na de MVP):
 
@@ -737,7 +737,7 @@ Alleen als CI rood blijft, moet de ontwikkelaar zelf iets doen; de beheerder mer
 **Kant ontwikkelaar: eenmalig inrichten, daarna bijna vanzelf.**
 
 - Dependabot-beveiligingsupdates voor Composer en GitHub Actions; patch- en minor-updates worden automatisch samengevoegd als CI groen is, behalve minor-updates van pakketten onder 1.0.
-- **Cooldown tegen gekaapte releases:** Dependabot stelt een nieuwe Composer-versie pas voor na 7 dagen (patch of minor) of 14 dagen (major), en een nieuwe action of image in `compose.yaml` na 7 dagen (Dependabot kent daarvoor geen dagen per soort update), zonder uitzonderingen: ook een vertrouwd project kan een gekaapt account van een maintainer hebben. Beveiligingsupdates vallen niet onder die cooldown. Composer zelf (2.11 of nieuwer) houdt elke release van minder dan 24 uur oud tegen bij `composer update` en `composer require`, ook op de machine van de ontwikkelaar en ook voor een beveiligingsupdate; daarom blijft die periode kort.
+- **Cooldown tegen gekaapte releases:** Dependabot stelt een nieuwe Composer-versie pas voor na 7 dagen (patch of minor) of 14 dagen (major), een nieuwe action na 7 dagen (Dependabot kent voor actions geen dagen per soort update) en een nieuw image in `compose.yaml` ook na 7 dagen, zonder uitzonderingen: ook een vertrouwd project kan een gekaapt account van een maintainer hebben. Beveiligingsupdates vallen niet onder die cooldown. Composer zelf (2.11 of nieuwer) houdt elke release van minder dan 24 uur oud tegen bij `composer update` en `composer require`, ook op de machine van de ontwikkelaar en ook voor een beveiligingsupdate; daarom blijft die periode kort.
 - CI faalt op `composer audit`, dat `composer.lock` toetst aan de beveiligingsadviezen van Packagist ([Composer audit](https://github.com/composer/composer/pull/10798)); een wekelijkse geplande run opent een issue als er iets nieuws is.
 - **Een kwetsbaarheid in PHP zelf** (zoals PHP2Shell) ziet Dependabot niet. De ontwikkelaar verhoogt dan de ondergrens in `composer.json` (`require` en `config.platform.php`) en brengt een patchrelease uit; de installer en Onderhoud controleren dezelfde ondergrens.
 - **Codescan (SAST) in CI** met Opengrep (LGPL-2.1) en een eigen regelset in de repo, elke regel met een regeltest; een bevinding laat CI falen. De binary komt uit de releases van `opengrep/opengrep`, nooit via `install.sh` of PyPI. CI controleert de Cosign-handtekening tegen de release-workflow van Opengrep als vaste certificaatidentiteit en issuer, en zet de gekozen versie en de SHA-256 in de log.
@@ -1025,7 +1025,7 @@ Er komt een scherm Statistieken voor analist en coördinator, met exacte cijfers
 
 - [ ] **Grafieken:** per maand gelopen tegenover niet gelopen (geen loopmaatje), met percentage; per weekdag; per dagdeel; uitkomsten en incidenten per maand; de komende weken met rondes die nog een loopmaatje zoeken.
 - [ ] **Filters:** periode, dagdeel en startpunt, en vergelijken met de vorige periode.
-- [ ] **API en MCP:** het scherm gebruikt `GET /api/v1/stats?from=&to=&groupBy=month|weekday|daypart` (`RoundStatistics`) en `GET /api/v1/reports/summary?from=&to=` (`SummariseRoundReports`) uit fase 4, die ook de MCP-tools `round_statistics` en `report_summary` voeden. Daar komen de filters op dagdeel en startpunt bij, en de uitkomsten per maand: de samenvatting geeft per maand alleen de incidenten.
+- [ ] **API en MCP:** het scherm gebruikt `GET /api/v1/stats?from=&to=&groupBy=month|weekday|daypart` (`RoundStatistics`) en `GET /api/v1/reports/summary?from=&to=` (`SummariseRoundReports`) uit fase 4, die ook de MCP-tools `round_statistics` en `report_summary` voeden. Wat ze missen: geen van beide filtert op dagdeel of startpunt, en de samenvatting geeft per maand alleen de incidenten, niet de uitkomsten.
 - [ ] **Getekend als eigen SVG-componenten in Lit**, zonder grafiekbibliotheek. Elke grafiek heeft een titel die de conclusie zegt, een tabelweergave voor schermlezers, en kleur is nooit de enige drager (WCAG).
 - [ ] **Privacy:** alleen totalen, geen ranglijsten of cijfers per loper. Een loper ziet alleen de eigen aantallen onder Mijn rondes.
 - [ ] **Export:** de getoonde cijfers als CSV; een vaste rapportage voor politie en gemeente volgt eventueel in uitbreiding U8.
