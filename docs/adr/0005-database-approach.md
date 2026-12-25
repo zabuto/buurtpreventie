@@ -43,8 +43,8 @@ The modules meet only through use cases or interfaces in `Shared\Domain`
 
 - A reference to another module is the UUID of the member, never a Doctrine relation:
   `Participation.memberId` and `onBehalfOf`, `RoundReport.authorId`, `RoundComment.authorId`,
-  `Account.memberId`, `ApiToken.memberId` and `AuditEntry.actorId`. Within a module, relations and
-  foreign keys stay.
+  `Account.memberId`, `ApiToken.memberId`, `Invitation.memberId`, `LoginChallenge.memberId` and
+  `AuditEntry.actorId`. Within a module, relations and foreign keys stay.
 - Every such column has an index of its own, since the database adds one only for a foreign key.
   `UuidColumnIndexTest` requires an index on every UUID column that is not the primary key.
 - A member is never deleted: erasing anonymises the member, so every `memberId` keeps pointing at an

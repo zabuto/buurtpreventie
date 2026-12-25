@@ -180,7 +180,7 @@ A handler reaches storage, rights, the audit log and messages only through inter
 | `AppUrl` | The base URL of the app from `DEFAULT_URI`, on a subdomain or under a path; `to('app/#/…')` makes every absolute link that leaves the app outside a request, such as in a mail, so the path of the installation is in each | |
 | `EmailAddress` | An address trimmed and in lower case, with accents kept | |
 | `PhoneNumber` | A phone number as a member types it, with whitespace tidied: digits, spaces, brackets and hyphens, an optional leading plus, at least six digits. Shared, as members and the contact of the association both have one | |
-| `LookupKey` | The search and uniqueness key of a name: no case, accents or extra whitespace | |
+| `LookupKey` | The search and uniqueness key of a name: no case, accents, punctuation or extra whitespace | |
 
 Time comes from `Psr\Clock\ClockInterface` in handlers and as a `DateTimeImmutable $now` argument in
 domain methods. Instants are stored with the Doctrine type `utc_datetime_immutable`
@@ -786,7 +786,8 @@ that has the knowledge implement it.
 
 ### Rule 5: Twig
 
-Only classes in `<Module>\Infrastructure\Mail` and `Maintenance\Infrastructure\Installer` use Twig.
+Only classes in `<Module>\Infrastructure\Mail`, `Shared\Infrastructure\Mail` and
+`Maintenance\Infrastructure\Installer` use Twig.
 
 **Why.** Screens live in `frontend/` and use only the API. The backend renders e-mails and the one-off
 installer, nothing else.
@@ -817,8 +818,8 @@ media type of a file such as a brand image.
 `SecurityRequirementsProcessor` in `tools/OpenApi/` names the operations that need no login or refuse an API token; every
 other one takes a session or a token (`securitySchemes`), and `OpenApiSecurityTest` lists the exceptions.
 `ProblemResponsesProcessor` in `tools/OpenApi/` gives every operation its problem answers: 401 and 403 off the
-public paths, 404 with an id in the path, 409 for a change, 422 with a body or query
-parameters, 429 off the public paths. It is a swagger-php
+public paths, 404 with a parameter in the path, 409 for a change off the public paths, 422 with a body or
+query parameters, 429 off the public paths. It is a swagger-php
 processor rather than a describer, because Nelmio adds bodies and query parameters in processors of its own, after
 every describer. An answer a controller documents itself, such as the 404 of a repeated withdrawal, stays.
 
