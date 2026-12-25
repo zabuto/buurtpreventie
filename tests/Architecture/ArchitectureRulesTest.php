@@ -37,6 +37,10 @@ final class ArchitectureRulesTest extends TestCase
             'Alpha/UseCase/CountThings/CountThingsHandler.php',
             ['inputAndHandlerStayFreeOfTransportAndInfrastructure'],
         ];
+        yield 'handler depending on the Doctrine object manager' => [
+            'Alpha/UseCase/SaveThing/SaveThingHandler.php',
+            ['inputAndHandlerStayFreeOfTransportAndInfrastructure'],
+        ];
         yield 'controller calling another use case' => ['Alpha/UseCase/DoThing/DoThingController.php', ['controllerUsesOnlyItsOwnUseCaseAndHttp']];
         yield 'controller documented with OpenAPI attributes' => ['Alpha/UseCase/DescribeThing/DescribeThingController.php', []];
         yield 'controller using the OpenAPI library beyond its attributes' => [

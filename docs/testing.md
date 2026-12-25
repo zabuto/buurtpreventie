@@ -147,7 +147,7 @@ its method and nothing else is; every operation names its successful answer (204
 schema for each media type) and the problem answers it can give (401 and 403 off the public
 paths, 404 with an id in the path, 422 with a body or query parameters); and every request in `hurl/`
 to `{{baseUrl}}` matches a path and method of the spec, a `{parameter}` standing for one segment (`HurlRequests`). `OpenApiNamingTest`
-holds every property and query parameter of the spec to camelCase, and `OutputKeyNamingTest` (in memory) the keys of
+holds every property and query parameter of the spec to camelCase, and `OutputKeyNamingTest` the keys of
 the array shapes in the outputs.
 
 ## MCP tests
