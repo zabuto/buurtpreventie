@@ -24,6 +24,7 @@ final class GetOwnProfileHandlerTest extends TestCase
         $members = new InMemoryMemberRepository();
         $jan = MemberFixture::stored($members, 'jan@example.org', 'Jan Bakker', 'Jan B.', [Role::Walker, Role::Coordinator]);
         $jan->changeContactConsent(true);
+        $jan->allowMcp(true);
         MemberFixture::stored($members, 'piet@example.org', 'Piet de Vries', 'Piet V.');
 
         $output = new GetOwnProfileHandler($members, new FixedExecutionContext(new Actor($jan->id(), [])))(new GetOwnProfile());
@@ -40,6 +41,7 @@ final class GetOwnProfileHandlerTest extends TestCase
                 consentContactShare: true,
                 notifyOpenRounds: false,
                 certified: false,
+                mcpAllowed: true,
             ),
             $output,
         );

@@ -504,7 +504,8 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code.
     (`AuditEntry::isAboutAnotherMemberThan()`) blijven de actie en het soort onderwerp, niet het id en niet de
     wijzigingen;
   - `GET /me/export` is `ExportOwnData` (Membership) als JSON-bestand (`Content-Disposition: attachment`). Het roept
-    `GetOwnProfile`, `ExportOwnPatrolData` (nieuw, Patrol), `ListApiTokens` en elke pagina van `ListOwnActivity` aan.
+    `GetOwnProfile`, `GetOwnAccount` (laatste login), `ExportOwnPatrolData` (nieuw, Patrol), `ListApiTokens` en elke
+    pagina van `ListOwnActivity` aan.
     Patrol kreeg `RoundRepository::withWalker()` met een integratietest, en `byAuthor()` voor terugmeldingen en
     opmerkingen. Van een loopmaatje staat alleen de weergavenaam in de export;
   - de lees-handlers onder `/me` nemen altijd de uitvoerder en hebben geen voterattribuut: er is geen ander lid om

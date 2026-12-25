@@ -361,3 +361,7 @@ versions follow [Semantic Versioning](https://semver.org/).
   the member. `docs/operations.md` states what that does not tell.
 - A member who wants to hear about rounds that seek a buddy gets at most one mail per day, with every such round they
   do not walk, instead of a mail per round. A round called after that mail is in the mail of the next day.
+- The API description names how a client logs in: a browser session or an API token, and which operations take only a
+  session or need no login.
+- `GET /api/v1/me/export` also holds the last login and whether MCP is open to the member; `GET /api/v1/me` gives the
+  latter too.

@@ -54,7 +54,8 @@
                             }
                         }
                     }
-                }
+                },
+                "security": []
             }
         },
         "/api/v1/auth/login-code/verify": {
@@ -105,7 +106,8 @@
                             }
                         }
                     }
-                }
+                },
+                "security": []
             }
         },
         "/api/v1/auth/invitation": {
@@ -156,7 +158,8 @@
                             }
                         }
                     }
-                }
+                },
+                "security": []
             }
         },
         "/api/v1/auth/confirm": {
@@ -207,7 +210,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "session": []
+                    }
+                ]
             }
         },
         "/api/v1/auth/logout": {
@@ -218,7 +226,8 @@
                     "204": {
                         "description": "Logged out; session and stay-logged-in cookies are cleared."
                     }
-                }
+                },
+                "security": []
             }
         },
         "/api/v1/rounds/{roundId}/history": {
@@ -538,7 +547,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "session": []
+                    }
+                ]
             },
             "post": {
                 "summary": "Always for the member acting: a member id in the body counts for nothing.",
@@ -614,7 +628,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "session": []
+                    }
+                ]
             }
         },
         "/api/v1/admin/api-tokens": {
@@ -661,7 +680,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "session": []
+                    }
+                ]
             }
         },
         "/api/v1/auth/login-code": {
@@ -708,7 +732,8 @@
                             }
                         }
                     }
-                }
+                },
+                "security": []
             }
         },
         "/api/v1/me/tokens/{tokenId}": {
@@ -779,7 +804,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "session": []
+                    }
+                ]
             }
         },
         "/api/v1/admin/members/{memberId}/api-tokens/revoke": {
@@ -850,7 +880,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "session": []
+                    }
+                ]
             }
         },
         "/api/v1/me/password": {
@@ -938,7 +973,8 @@
                             }
                         }
                     }
-                }
+                },
+                "security": []
             }
         },
         "/api/v1/admin/members": {
@@ -4638,7 +4674,8 @@
                             }
                         }
                     }
-                }
+                },
+                "security": []
             }
         },
         "/api/v1/config": {
@@ -4655,7 +4692,8 @@
                             }
                         }
                     }
-                }
+                },
+                "security": []
             }
         },
         "/api/v1/manifest.webmanifest": {
@@ -4673,7 +4711,8 @@
                             }
                         }
                     }
-                }
+                },
+                "security": []
             }
         }
     },
@@ -6106,7 +6145,8 @@
                     "roles",
                     "consentContactShare",
                     "notifyOpenRounds",
-                    "certified"
+                    "certified",
+                    "mcpAllowed"
                 ],
                 "properties": {
                     "id": {
@@ -6156,6 +6196,20 @@
                     },
                     "certified": {
                         "type": "boolean"
+                    },
+                    "mcpAllowed": {
+                        "type": "boolean"
+                    }
+                },
+                "type": "object"
+            },
+            "GetOwnAccountOutput": {
+                "properties": {
+                    "lastLoginAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 },
                 "type": "object"
@@ -6223,6 +6277,7 @@
                 "required": [
                     "exportedAt",
                     "profile",
+                    "account",
                     "patrol",
                     "tokens",
                     "activity"
@@ -6233,6 +6288,9 @@
                     },
                     "profile": {
                         "$ref": "#/components/schemas/GetOwnProfileOutput"
+                    },
+                    "account": {
+                        "$ref": "#/components/schemas/GetOwnAccountOutput"
                     },
                     "patrol": {
                         "$ref": "#/components/schemas/ExportOwnPatrolDataOutput"
@@ -7170,6 +7228,27 @@
                 },
                 "type": "object"
             }
+        },
+        "securitySchemes": {
+            "session": {
+                "type": "apiKey",
+                "description": "The session of a browser, set by a login. A changing request must come from the same origin, or it is refused with 403 (csrf_check_failed).",
+                "name": "__Host-buurtpreventie_session",
+                "in": "cookie"
+            },
+            "apiToken": {
+                "type": "http",
+                "description": "An API token of a member (bpt_...), created in the app. Its scopes limit what it may do.",
+                "scheme": "bearer"
+            }
         }
-    }
+    },
+    "security": [
+        {
+            "session": []
+        },
+        {
+            "apiToken": []
+        }
+    ]
 }

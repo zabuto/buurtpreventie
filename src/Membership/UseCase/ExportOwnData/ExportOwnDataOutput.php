@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Membership\UseCase\ExportOwnData;
 
+use App\Identity\UseCase\GetOwnAccount\GetOwnAccountOutput;
 use App\Identity\UseCase\ListApiTokens\ListApiTokensOutput;
 use App\Membership\UseCase\GetOwnProfile\GetOwnProfileOutput;
 use App\Patrol\UseCase\ExportOwnPatrolData\ExportOwnPatrolDataOutput;
@@ -18,6 +19,7 @@ final readonly class ExportOwnDataOutput
     public function __construct(
         public string $exportedAt,
         public GetOwnProfileOutput $profile,
+        public GetOwnAccountOutput $account,
         public ExportOwnPatrolDataOutput $patrol,
         public ListApiTokensOutput $tokens,
         public array $activity,

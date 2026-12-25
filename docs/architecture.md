@@ -330,7 +330,7 @@ token expires within 365 days and its secret is only in the answer to `POST`. Th
 `GET /me/tokens` (`ListApiTokens`) lists the tokens not revoked, and `DELETE /me/tokens/{id}` (`RevokeApiToken`) revokes
 one. `GET /me/activity` (`ListOwnActivity`) gives the member's own audit entries, 50 a page; of an entry about another
 member, such as a role an admin gave, it keeps the action but not who it was about or what changed. `GET /me/export`
-(`ExportOwnData`) gathers profile, rounds, reports and comments (`ExportOwnPatrolData`), tokens and every activity entry
+(`ExportOwnData`) gathers profile, last login (`GetOwnAccount`), rounds, reports and comments (`ExportOwnPatrolData`), tokens and every activity entry
 through the use cases of each module, and of another member it holds a buddy's display name only.
 
 **Naming.** Every JSON key, in a body, an answer or a problem, and every query parameter is camelCase
@@ -809,6 +809,8 @@ answers (`/auth/login`, `/auth/login-code/verify`, `/auth/invitation`, `/auth/co
 names its successful
 answer with `#[OA\Response]`: 200, 201 or 202 with the `…Output` class as a Nelmio `Model`, 204 without a body, or the
 media type of a file such as a brand image.
+`SecurityRequirementsProcessor` in `tools/OpenApi/` names the operations that need no login or refuse an API token; every
+other one takes a session or a token (`securitySchemes`), and `OpenApiSecurityTest` lists the exceptions.
 `ProblemResponsesProcessor` in `tools/OpenApi/` gives every operation its problem answers: 401 and 403 off the
 public paths, 404 with an id in the path, 409 for a change, 422 with a body or query
 parameters, 429 off the public paths. It is a swagger-php
