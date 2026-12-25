@@ -17,20 +17,24 @@ access to the canvas. Only a screen with status "approved" is built.
 - **Font:** Inter in the canvas and so in every image; the app uses the system font
   ([ADR 0009](../../../adr/0009-system-font.md)). In the app a line may break differently, least on Apple devices; sizes,
   colours and order may not.
-- **Height:** the table gives the height in CSS pixels of an approved screen only; the image is twice as high. A
-  scrolling screen is exported at its full height, so its image is taller than 1688 px, and its height above 844
-  carries "(scrolls)" (`920 (scrolls)`). A draft has no height: it can change in the canvas until approval.
+- **Height:** the table gives the height in CSS pixels; the image is twice as high. A screen is as high as its content
+  at 390 px wide, and at least 844 px. A scrolling screen is exported at its full height, so its image is taller than
+  1688 px, and its height above 844 carries "(scrolls)" (`920 (scrolls)`). The height of a draft can change in the
+  canvas until approval.
 - **Approved only:** a screen lands here after approval, in its approved state. A screen whose design changes goes back
-  to "· concept" in the canvas and to "draft" here, without a height, until it is approved again, with a new export
-  and a new date. A change of font alone keeps the status and date and only replaces the image.
+  to "· concept" in the canvas and to "draft" here until it is approved again, with a new export and a new
+  date. A change of font alone keeps the status and date and only replaces the image.
 - **Status in the canvas title:** "· concept" (not approved, not built), "· goedgekeurd <date>" (built to this image),
   "· later (fase …)" (belongs to a later phase). The Status column below mirrors it as "draft", "approved <date>" or "later".
+  The flow (`flow.dc.html`) has no status: it is an overview, not a screen to build.
 
 ## Screens
 
 This is the only list of walker screens on a phone; the phase plan points here. A screen or state added to the canvas
-gets a row here with status "draft" and no height in the same change. Canvas titles are quoted from the canvas,
+gets a row here with status "draft" and its height in the same change. Canvas titles are quoted from the canvas,
 without the status after the "·".
+
+As of 25 December 2026.
 
 ### Sign-in
 
@@ -46,70 +50,114 @@ without the status after the "·".
 | `set-password-error.png` | Wachtwoord instellen — fout | approved 2026-12-25 | 985 (scrolls) |
 | `browser-unsupported.png` | Browser te oud | approved 2026-12-25 | 844 |
 
-### Rounds
+### Start
 
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
-| `start.png` | Start | draft | |
-| `start-empty.png` | Start — geen loopmaatje nodig | draft | |
-| `start-offline.png` | Start — offline | draft | |
-| `start-during-round.png` | Start — tijdens een ronde | draft | |
-| `calendar.png` | Kalender | draft | |
-| `calendar-list.png` | Kalender — lijst | draft | |
-| `calendar-past.png` | Kalender — vorige week | draft | |
-| `round-past.png` | Afgelopen ronde | draft | |
-| `plan-round.png` | Ronde plannen | draft | |
-| `form-error.png` | Ronde plannen — fout | draft | |
-| `round-buddy-needed.png` | Ronde — loopmaatje nodig | draft | |
-| `round-open-spots.png` | Ronde — genoeg lopers, je kunt mee | draft | |
-| `round-just-full.png` | Ronde — net vol | draft | |
-| `round-with-others.png` | Ronde — jij en andere loper(s) | draft | |
-| `round-in-progress.png` | Ronde — nu bezig | draft | |
-| `round-alone.png` | Ronde — alleen jij | draft | |
-| `change-round.png` | Ronde wijzigen | draft | |
-| `round-full.png` | Ronde — vol | draft | |
-| `add-comment.png` | Opmerking toevoegen | draft | |
-| `confirm-withdrawal.png` | Afmelden bevestigen | draft | |
-| `confirm-withdrawal-last.png` | Afmelden als enige loper | draft | |
-| `report-result.png` | Resultaat melden | draft | |
-| `round-not-walked.png` | Ronde ging niet door | draft | |
-| `my-rounds.png` | Mijn rondes | draft | |
-| `my-rounds-empty.png` | Mijn rondes — leeg | draft | |
+| `start.png` | Start | draft | 1033 (scrolls) |
+| `start-during-round.png` | Start — tijdens een ronde | draft | 1004 (scrolls) |
+| `start-empty.png` | Start — geen loopmaatje nodig | draft | 844 |
+| `start-offline.png` | Start — offline | draft | 844 |
+| `no-connection.png` | Geen verbinding | draft | 1003 (scrolls) |
+| `update-available.png` | Nieuwe versie beschikbaar | draft | 975 (scrolls) |
+
+### Calendar
+
+| Image | Canvas title | Status | Height (CSS px) |
+| --- | --- | --- | --- |
+| `calendar.png` | Kalender | draft | 844 |
+| `calendar-list.png` | Kalender — lijst | draft | 1201 (scrolls) |
+| `calendar-past.png` | Kalender — vorige week | draft | 1028 (scrolls) |
+
+### Planning a round
+
+| Image | Canvas title | Status | Height (CSS px) |
+| --- | --- | --- | --- |
+| `plan-round.png` | Ronde plannen | draft | 844 |
+| `form-error.png` | Ronde plannen — fout | draft | 846 (scrolls) |
+| `change-round.png` | Ronde wijzigen | draft | 844 |
+
+### Round
+
+| Image | Canvas title | Status | Height (CSS px) |
+| --- | --- | --- | --- |
+| `round-buddy-needed.png` | Ronde — loopmaatje nodig | draft | 844 |
+| `round-open-spots.png` | Ronde — genoeg lopers, je kunt mee | draft | 844 |
+| `round-just-full.png` | Ronde — net vol | draft | 844 |
+| `round-with-others.png` | Ronde — jij en andere loper(s) | draft | 865 (scrolls) |
+| `round-in-progress.png` | Ronde — nu bezig | draft | 850 (scrolls) |
+| `round-alone.png` | Ronde — alleen jij | draft | 972 (scrolls) |
+| `round-full.png` | Ronde — vol | draft | 844 |
+
+### Comment and withdrawal
+
+| Image | Canvas title | Status | Height (CSS px) |
+| --- | --- | --- | --- |
+| `add-comment.png` | Opmerking toevoegen | draft | 844 |
+| `confirm-withdrawal.png` | Afmelden bevestigen | draft | 844 |
+| `confirm-withdrawal-last.png` | Afmelden als enige loper | draft | 844 |
+
+### Result
+
+| Image | Canvas title | Status | Height (CSS px) |
+| --- | --- | --- | --- |
+| `report-result.png` | Resultaat melden | draft | 844 |
+| `round-not-walked.png` | Ronde ging niet door | draft | 844 |
+| `round-past.png` | Afgelopen ronde | draft | 844 |
+
+### My rounds
+
+| Image | Canvas title | Status | Height (CSS px) |
+| --- | --- | --- | --- |
+| `my-rounds.png` | Mijn rondes | draft | 888 (scrolls) |
+| `my-rounds-empty.png` | Mijn rondes — leeg | draft | 844 |
+
+### Errors with a round
+
+| Image | Canvas title | Status | Height (CSS px) |
+| --- | --- | --- | --- |
+| `not-found.png` | Ronde niet gevonden | draft | 844 |
+| `no-access.png` | Geen toegang | draft | 844 |
 
 ### Account
 
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
-| `more.png` | Mijn account | draft | |
-| `my-details.png` | Mijn gegevens | draft | |
-| `download-data.png` | Mijn gegevens downloaden | draft | |
-| `confirm-identity.png` | Bevestig dat jij het bent | draft | |
-| `my-activity.png` | Mijn activiteit | draft | |
-| `notifications.png` | Meldingen | draft | |
+| `more.png` | Mijn account | draft | 844 |
+| `my-details.png` | Mijn gegevens | draft | 954 (scrolls) |
+| `download-data.png` | Mijn gegevens downloaden | draft | 844 |
+| `confirm-identity.png` | Bevestig dat jij het bent | draft | 844 |
+| `my-activity.png` | Mijn activiteit | draft | 850 (scrolls) |
+| `notifications.png` | Meldingen | draft | 844 |
 
 ### Integrations
 
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
-| `integrations.png` | Koppelingen | draft | |
-| `new-integration.png` | Nieuwe koppeling | draft | |
-| `integration-created.png` | Koppeling gemaakt | draft | |
+| `integrations.png` | Koppelingen | draft | 844 |
+| `new-integration.png` | Nieuwe koppeling | draft | 844 |
+| `integration-created.png` | Koppeling gemaakt | draft | 844 |
 
 ### General
 
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
-| `no-connection.png` | Geen verbinding | draft | |
-| `update-available.png` | Nieuwe versie beschikbaar | draft | |
-| `error.png` | Er ging iets mis | draft | |
-| `error-offline.png` | Er ging iets mis — geen bereik | draft | |
-| `page-not-found.png` | Pagina niet gevonden | draft | |
-| `not-found.png` | Ronde niet gevonden | draft | |
-| `no-access.png` | Geen toegang | draft | |
-| `under-construction.png` | In aanbouw | draft | |
-| `privacy.png` | Privacyverklaring | later | |
-| `help.png` | Hulp en spoed | draft | |
-| `handbook.png` | Handleiding voor lopers | later | |
+| `error.png` | Er ging iets mis | draft | 844 |
+| `error-offline.png` | Er ging iets mis — geen bereik | draft | 844 |
+| `page-not-found.png` | Pagina niet gevonden | draft | 844 |
+| `under-construction.png` | In aanbouw | draft | 844 |
+| `help.png` | Hulp en spoed | draft | 1173 (scrolls) |
+| `privacy.png` | Privacyverklaring | later | 1255 (scrolls) |
+| `handbook.png` | Handleiding voor lopers | later | 975 (scrolls) |
+
+Why the groups are as they are:
+
+- "Geen verbinding" and "Nieuwe versie beschikbaar" belong to Start: each is the start screen with a notice at the top.
+- "Ronde niet gevonden" and "Geen toegang" stand with the rounds, because a link to a round leads to them.
+- General holds the dead ends that can appear anywhere ("Er ging iets mis", "Pagina niet gevonden", "In aanbouw"),
+  "Hulp en spoed" and the texts of the association.
+- The integration screens open from "Mijn account", but form a group of their own because they have their own flow:
+  confirm, create, show the code once.
 
 "Privacyverklaring" and "Handleiding voor lopers" are designs for later. In the app, "Privacyverklaring" opens the
 association's own page when the settings give its address; otherwise, and for "Handleiding voor lopers", the link opens

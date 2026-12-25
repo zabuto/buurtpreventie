@@ -50,8 +50,8 @@ alleen zo'n scherm wordt gebouwd. Alle schermen van deze fase zijn voor de loper
 `docs/design/walker/mobile/`.
 
 De lijst van schermen staat alleen in `docs/design/walker/mobile/README.md`: per scherm de bestandsnaam, de titel in
-het canvas, de status (beslissing 2) en, als het goedgekeurd is, de hoogte. Een nieuw scherm of een nieuwe toestand
-krijgt daar eerst een regel met status "draft" en zonder hoogte, in hetzelfde werk dat het aan het canvas toevoegt.
+het canvas, de status (beslissing 2) en de hoogte. Een nieuw scherm of een nieuwe toestand krijgt daar eerst een regel
+met status "draft", in hetzelfde werk dat het aan het canvas toevoegt.
 Dit plan noemt schermen bij hun bestandsnaam (`start`, `login-code-error`). Endpoints en ontbrekende velden per scherm staan bij
 vastgesteld 19.
 
@@ -920,7 +920,7 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
 - De controle van elk scherm tegen dit plan met prompt Q: gedaan op 25 december 2026, zonder afwijkingen. Na een grotere
   wijziging geef je Q opnieuw; een afwijking los je op vóór de goedkeuring.
 - `docs/design/walker/mobile/README.md`: de afspraken (2x, een maat uit de afbeelding gedeeld door twee is de maat in
-  CSS-pixels) en de lijst van schermen met per scherm de status en, na goedkeuring, de hoogte in CSS-pixels.
+  CSS-pixels) en de lijst van schermen met per scherm de status en de hoogte in CSS-pixels.
 - Jij keurt alle schermen goed (beslissing 3), ook de schermen voor inloggen die op 28 november 2026 al goedgekeurd
   waren: sinds 25 december 2026 staat elk scherm op concept, zodat je ze opnieuw bekijkt. De negen schermen onder
   Inloggen zijn goedgekeurd op 25 december 2026; de andere groepen volgen.
@@ -983,16 +983,20 @@ notitie. Lees de bron van elk scherm opnieuw en ga niet af op wat je eerder deed
 A. Welke schermen er zijn. Verwacht, op bestandsnaam:
    Inloggen: login, login-error, session-expired, login-code, login-code-error, welcome, set-password,
    set-password-error, browser-unsupported.
-   Rondes: Main (Start), start-empty, start-offline, start-during-round, calendar, calendar-list, calendar-past,
-   round-past, plan-round, form-error, round-buddy-needed, round-open-spots, round-just-full, round-with-others,
-   round-in-progress, round-alone, change-round, round-full, add-comment, confirm-withdrawal, confirm-withdrawal-last,
-   report-result, round-not-walked, my-rounds, my-rounds-empty.
+   Start: Main (Start), start-during-round, start-empty, start-offline, no-connection, update-available.
+   Kalender: calendar, calendar-list, calendar-past.
+   Ronde plannen: plan-round, form-error, change-round.
+   Ronde: round-buddy-needed, round-open-spots, round-just-full, round-with-others, round-in-progress, round-alone,
+   round-full.
+   Opmerking en afmelden: add-comment, confirm-withdrawal, confirm-withdrawal-last.
+   Resultaat: report-result, round-not-walked, round-past.
+   Mijn rondes: my-rounds, my-rounds-empty.
+   Fouten bij een ronde: not-found, no-access.
    Mijn account: more, my-details, download-data, confirm-identity, my-activity, notifications.
    Koppelingen: integrations, new-integration, integration-created.
-   Algemeen: no-connection, update-available, error, error-offline, page-not-found, not-found, no-access,
-   under-construction, help. Met "· later" in de titel: privacy, handbook; die controleer
-   je alleen op hun titel. flow heeft geen status. Elk ander scherm heeft "· concept", tenzij ik het na deze controle
-   goedkeurde.
+   Algemeen: error, error-offline, page-not-found, under-construction, help. Met "· later" in de titel: privacy,
+   handbook; die controleer je alleen op hun titel. flow heeft geen status. Elk ander scherm heeft "· concept", tenzij
+   ik het na deze controle goedkeurde.
 
 B. Navigatie
    1. Zonder inloggen (de negen schermen onder Inloggen): geen bovenbalk, geen tabbalk, geen belknop en geen link om te
