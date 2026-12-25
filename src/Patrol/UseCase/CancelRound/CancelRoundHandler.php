@@ -31,7 +31,7 @@ final readonly class CancelRoundHandler
     public function __invoke(CancelRound $input): void
     {
         $this->transaction->run(function () use ($input): void {
-            $round = $this->rounds->get(Uuid::fromString($input->roundId));
+            $round = $this->rounds->getForUpdate(Uuid::fromString($input->roundId));
             $this->authorization->denyUnlessGranted('round.cancel', $round);
 
             $now = $this->clock->now();

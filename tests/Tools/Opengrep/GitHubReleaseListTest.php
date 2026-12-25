@@ -28,12 +28,22 @@ final class GitHubReleaseListTest extends TestCase
 
         $this->assertEquals(
             [
-                new Release(2, 0, 0, new DateTimeImmutable('2026-11-13T13:14:27Z')),
-                new Release(1, 33, 1, new DateTimeImmutable('2026-10-29T10:22:46Z')),
-                new Release(1, 33, 0, new DateTimeImmutable('2026-10-27T12:58:44Z')),
+                new Release(2, 0, 0, new DateTimeImmutable('2026-11-13T13:14:27Z'), immutable: true),
+                new Release(1, 33, 1, new DateTimeImmutable('2026-10-29T10:22:46Z'), immutable: false),
+                new Release(1, 33, 0, new DateTimeImmutable('2026-10-27T12:58:44Z'), immutable: false),
             ],
             $releases,
         );
+    }
+
+    #[Test]
+    public function it_reads_a_release_without_the_immutable_field_as_one_whose_files_can_change(): void
+    {
+        $json = '[{"tag_name": "v2.0.0", "draft": false, "prerelease": false, "published_at": "2026-11-13T13:14:27Z"}]';
+
+        $releases = GitHubReleaseList::parse($json);
+
+        $this->assertEquals([new Release(2, 0, 0, new DateTimeImmutable('2026-11-13T13:14:27Z'), immutable: false)], $releases);
     }
 
     #[Test]

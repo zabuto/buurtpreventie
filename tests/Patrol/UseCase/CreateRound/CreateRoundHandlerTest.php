@@ -215,6 +215,27 @@ final class CreateRoundHandlerTest extends TestCase
     }
 
     /**
+     * A round needs someone to credit its comment to; without an actor the first walker would seem to have written it.
+     */
+    #[Test]
+    public function it_refuses_a_round_for_another_member_without_an_actor(): void
+    {
+        $refusal = null;
+        try {
+            $this->handler(context: new FixedExecutionContext())(new CreateRound(
+                self::STARTS_AT,
+                firstWalkerId: $this->jan->toRfc4122(),
+                comment: 'Wie loopt er mee?',
+            ));
+        } catch (AccessDenied $exception) {
+            $refusal = $exception;
+        }
+
+        $this->assertInstanceOf(AccessDenied::class, $refusal);
+        $this->assertSame([[], []], [$this->rounds->all(), $this->auditTrail->recorded]);
+    }
+
+    /**
      * @param list<Uuid> $subscribers
      */
     private function directory(array $subscribers = []): FixedMemberDirectory
@@ -229,6 +250,7 @@ final class CreateRoundHandlerTest extends TestCase
         ?Actor $actor = null,
         ?FakeAuthorization $authorization = null,
         ?FixedMemberDirectory $directory = null,
+        ?FixedExecutionContext $context = null,
     ): CreateRoundHandler {
         $directory ??= $this->directory();
 
@@ -240,7 +262,7 @@ final class CreateRoundHandlerTest extends TestCase
             $this->auditTrail,
             new ImmediateTransaction(),
             new MockClock(self::NOW),
-            new FixedExecutionContext($actor ?? new Actor($this->jan, [Role::Walker])),
+            $context ?? new FixedExecutionContext($actor ?? new Actor($this->jan, [Role::Walker])),
             $directory,
             new BuddyCaller($directory, $this->notifier),
             new GetStaffingDefaultsHandler(new InMemorySettingRepository()),

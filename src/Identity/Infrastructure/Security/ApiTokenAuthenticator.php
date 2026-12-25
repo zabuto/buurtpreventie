@@ -18,6 +18,7 @@ use App\Shared\Domain\MemberDirectory;
 use App\Shared\Domain\Role;
 use App\Shared\Domain\Transaction;
 use App\Shared\Infrastructure\Http\ProblemResponses;
+use App\Shared\Infrastructure\Http\RequestPath;
 use App\Shared\Infrastructure\Security\MemberUser;
 use App\Shared\Infrastructure\Security\TokenExecutionContext;
 use Override;
@@ -82,7 +83,7 @@ final class ApiTokenAuthenticator extends AbstractAuthenticator
 
         \assert(null !== $identity, 'An unknown member is inactive, which refused the token above.');
 
-        $channel = McpSwitch::isMcp($request->getPathInfo()) ? Channel::Mcp : Channel::Api;
+        $channel = McpSwitch::isMcp($request) ? Channel::Mcp : Channel::Api;
         $roles = Channel::Mcp === $channel && !$identity->mcpAllowed ? $this->rolesOnMcp($identity->roles) : $identity->roles;
 
         $this->transaction->run(static fn(): bool => $token->markUsed($now));
@@ -123,7 +124,7 @@ final class ApiTokenAuthenticator extends AbstractAuthenticator
         }
 
         $reason = $exception instanceof ApiTokenRefused ? $exception->refusal->value : 'failed';
-        $this->logger->notice('API token refused: {reason}', ['reason' => $reason, 'path' => $request->getPathInfo()]);
+        $this->logger->notice('API token refused: {reason}', ['reason' => $reason, 'path' => RequestPath::of($request)]);
 
         return new Response('', Response::HTTP_UNAUTHORIZED, ['WWW-Authenticate' => 'Bearer']);
     }

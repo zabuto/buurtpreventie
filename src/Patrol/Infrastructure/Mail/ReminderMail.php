@@ -10,6 +10,7 @@ use App\Shared\Domain\Notification;
 use App\Shared\Infrastructure\Mail\ComposedMail;
 use App\Shared\Infrastructure\Mail\MailComposer;
 use App\Shared\Infrastructure\Mail\MailRenderer;
+use LogicException;
 use Override;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -48,7 +49,12 @@ final readonly class ReminderMail implements MailComposer
 
         return $this->renderer->render(
             $branding,
-            $this->translator->trans('round.reminder.subject', ['date' => $rounds[0]['date'] ?? ''], 'mail', $locale),
+            $this->translator->trans(
+                'round.reminder.subject',
+                ['date' => $rounds[0]['date'] ?? throw new LogicException('A reminder names at least one round.')],
+                'mail',
+                $locale,
+            ),
             'round/reminder',
             ['rounds' => $rounds],
         );
@@ -59,6 +65,6 @@ final readonly class ReminderMail implements MailComposer
      */
     private static function ids(Notification $notification, string $parameter): array
     {
-        return \array_values(\array_filter(\explode(',', (string) ($notification->parameters[$parameter] ?? ''))));
+        return \array_values(\array_filter(\explode(',', $notification->text($parameter))));
     }
 }

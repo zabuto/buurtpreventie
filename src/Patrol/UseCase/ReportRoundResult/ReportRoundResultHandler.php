@@ -39,7 +39,7 @@ final readonly class ReportRoundResultHandler
         $authorId = $actor->memberId;
 
         return $this->transaction->run(function () use ($input, $authorId): ReportRoundResultOutput {
-            $round = $this->rounds->get(Uuid::fromString($input->roundId));
+            $round = $this->rounds->getForUpdate(Uuid::fromString($input->roundId));
             $this->authorization->denyUnlessGranted('report.submit', $round);
 
             $outcome = $this->outcomes->get(Uuid::fromString($input->outcomeId));

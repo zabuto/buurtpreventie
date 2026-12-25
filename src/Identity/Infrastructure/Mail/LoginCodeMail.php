@@ -36,7 +36,7 @@ final readonly class LoginCodeMail implements MailComposer
             $branding,
             $this->translator->trans('account.login_code.subject', [], 'mail', $branding->language()),
             'account/login_code',
-            ['code' => (string) ($notification->parameters['code'] ?? ''), 'minutes' => (int) ($notification->parameters['minutes'] ?? 0)],
+            ['code' => $notification->text('code'), 'minutes' => $notification->number('minutes')],
         );
     }
 }

@@ -1,0 +1,16 @@
+# Only public/ may be served. Where a host does not let the operator point the document root at public/, the whole
+# project sits in the web root, and every request maps into public/, so the secrets in shared/, var/ and the code stay
+# out of reach. Apache checks access before it rewrites, so this mapping is the guard: it has no IfModule around it,
+# and without mod_rewrite the host answers 500 instead of serving the project. nginx ignores this file.
+
+RewriteEngine On
+
+# The front controller, after public/.htaccess sent a request to it.
+RewriteCond %{ENV:REDIRECT_STATUS} !^$
+RewriteRule ^index\.php$ - [L]
+
+# The app's base path, such as /buurtpreventie/, for public/.htaccess.
+RewriteCond %{REQUEST_URI}::$1 ^(.*/)(.*)::\2$
+RewriteRule ^(.*)$ - [E=APP_BASE:%1]
+
+RewriteRule ^(.*)$ public/$1 [L]

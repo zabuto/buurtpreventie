@@ -23,6 +23,6 @@ final readonly class GetApiTokenAccessHandler
 
     public function __invoke(GetApiTokenAccess $input): GetApiTokenAccessOutput
     {
-        return new GetApiTokenAccessOutput('1' === Settings::of($this->settings->all())->value(SettingName::ApiAccess));
+        return new GetApiTokenAccessOutput(Settings::of($this->settings->all())->isOn(SettingName::ApiAccess));
     }
 }

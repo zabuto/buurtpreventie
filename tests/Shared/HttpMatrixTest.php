@@ -97,7 +97,7 @@ final class HttpMatrixTest extends ApiTestCase
     {
         return [
             'maintenance_check_health' => ['GET', '/api/v1/health', null, self::EVERYONE],
-            'api_v1_docs' => ['GET', '/api/v1/docs.json', null, self::EVERYONE],
+            'maintenance_get_api_description' => ['GET', '/api/v1/docs.json', null, self::EVERYONE],
             'auth_login' => ['POST', '/api/v1/auth/login', ['email' => 'niemand@example.org', 'password' => self::WRONG_PASSWORD], self::EVERYONE],
             'auth_logout' => ['POST', '/api/v1/auth/logout', null, self::EVERYONE],
             'identity_request_login_code' => ['POST', '/api/v1/auth/login-code', ['email' => 'niemand@example.org'], self::EVERYONE],

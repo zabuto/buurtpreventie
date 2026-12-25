@@ -33,7 +33,7 @@ final readonly class Settings
     }
 
     /**
-     * A stored name outside the catalogue, left by a setting that no longer exists, counts for nothing.
+     * A stored name outside the catalogue, such as one of a removed setting, counts for nothing.
      *
      * @param array<string, string> $stored setting name => value
      */
@@ -48,6 +48,22 @@ final readonly class Settings
     public function value(SettingName $name): ?string
     {
         return $this->stored[$name->value] ?? self::default($name);
+    }
+
+    /**
+     * A toggle, stored as '1' or '0'.
+     */
+    public function isOn(SettingName $name): bool
+    {
+        return '1' === $this->value($name);
+    }
+
+    /**
+     * A number setting, which always has a value: stored or its default.
+     */
+    public function number(SettingName $name): int
+    {
+        return (int) $this->value($name);
     }
 
     public function isDefault(SettingName $name): bool
@@ -104,7 +120,7 @@ final readonly class Settings
      */
     public function staffing(): StaffingDefaults
     {
-        return new StaffingDefaults((int) $this->value(SettingName::MinimumWalkers), (int) $this->value(SettingName::MaximumWalkers));
+        return new StaffingDefaults($this->number(SettingName::MinimumWalkers), $this->number(SettingName::MaximumWalkers));
     }
 
     /**

@@ -84,6 +84,9 @@ final class PasswordSessionTest extends PasswordLoginTestCase
         self::assertSame(['walker', 'coordinator'], self::json($client)['roles'] ?? null);
     }
 
+    /**
+     * A browser ignores the clearing of a `__Host-` cookie that lacks `Secure` or `Path=/`, and the session stays.
+     */
     #[Test]
     public function it_ends_the_session_and_clears_its_cookie_at_logout(): void
     {
@@ -94,9 +97,29 @@ final class PasswordSessionTest extends PasswordLoginTestCase
         $client->request('POST', '/api/v1/auth/logout');
 
         self::assertResponseStatusCodeSame(204);
-        self::assertStringContainsString('bp_session=deleted', (string) $client->getResponse()->headers->get('Set-Cookie'));
+        $cleared = (string) $client->getResponse()->headers->get('Set-Cookie');
+        self::assertStringStartsWith('__Host-buurtpreventie_session=deleted;', $cleared);
+        self::assertSame([true, true], [\str_contains($cleared, '; path=/;'), \str_contains($cleared, '; secure')]);
         $client->request('GET', '/api/v1/_probe-identity');
         self::assertResponseStatusCodeSame(401);
+    }
+
+    /**
+     * Only a cookie the host itself set over HTTPS, without a domain, may carry the `__Host-` prefix: software on a
+     * sibling subdomain cannot plant a session for the member.
+     */
+    #[Test]
+    public function it_names_the_session_cookie_so_that_only_this_host_can_set_it(): void
+    {
+        $options = self::getContainer()->getParameter('session.storage.options');
+
+        // @mago-expect analysis:possibly-null-argument - PHPStan knows this parameter is an array, Mago does not
+        // @mago-expect analysis:possibly-invalid-argument - PHPStan knows this parameter is an array, Mago does not
+        self::assertArrayIsIdenticalToArrayOnlyConsideringListOfKeys(
+            ['name' => '__Host-buurtpreventie_session', 'cookie_secure' => true],
+            $options,
+            ['name', 'cookie_secure'],
+        );
     }
 
     #[Test]

@@ -31,12 +31,11 @@ final readonly class GetMemberSummariesHandler
     {
         $this->authorization->denyUnlessGranted('member.list');
 
-        $search = \trim($input->search ?? '');
         $actor = $this->executionContext->actor();
         $withFullNames = null === $actor || $actor->hasRole(Role::Coordinator) || $actor->hasRole(Role::Admin);
 
         $active = \array_filter(
-            $this->members->search('' === $search ? null : LookupKey::fromName($search)),
+            $this->members->search(LookupKey::forSearch($input->search ?? '')),
             static fn(Member $member): bool => $member->isActive(),
         );
 

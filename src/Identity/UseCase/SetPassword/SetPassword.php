@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Identity\UseCase\SetPassword;
 
+use App\Identity\Domain\PasswordHasher;
 use OpenApi\Attributes as OA;
 use SensitiveParameter;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -17,8 +18,7 @@ final readonly class SetPassword
                 . 'do not count), or is too simple. A few unrelated words, such as "fiets lamp regen", pass.',
         )]
         #[Assert\Length(min: 15)]
-        // Symfony's password hashers refuse more than 4,096 bytes, which fewer characters can reach.
-        #[Assert\Length(max: 4096, countUnit: Assert\Length::COUNT_BYTES)]
+        #[Assert\Length(max: PasswordHasher::MAX_PASSWORD_BYTES, countUnit: Assert\Length::COUNT_BYTES)]
         #[SensitiveParameter]
         public string $password,
         /** Empty for the member acting. */

@@ -47,10 +47,10 @@ final readonly class ListAuditEntriesHandler
         $this->authorization->denyUnlessGranted('audit.view');
 
         $filter = new AuditFilter(
-            null === $input->member ? null : Uuid::fromString($input->member),
-            null === $input->action || '' === $input->action ? null : $input->action,
-            null === $input->from ? null : new DateTimeImmutable($input->from),
-            null === $input->to ? null : new DateTimeImmutable($input->to),
+            self::isEmpty($input->member) ? null : Uuid::fromString($input->member),
+            self::isEmpty($input->action) ? null : $input->action,
+            self::isEmpty($input->from) ? null : new DateTimeImmutable($input->from),
+            self::isEmpty($input->to) ? null : new DateTimeImmutable($input->to),
         );
 
         if ($input->allEntries) {
@@ -143,5 +143,15 @@ final readonly class ListAuditEntriesHandler
             'channel' => $entry->channel()->value,
             'changes' => $entry->changes(),
         ];
+    }
+
+    /**
+     * A form sends a filter it leaves empty as an empty value, which filters nothing.
+     *
+     * @phpstan-assert-if-false non-empty-string $value
+     */
+    private static function isEmpty(?string $value): bool
+    {
+        return null === $value || '' === $value;
     }
 }

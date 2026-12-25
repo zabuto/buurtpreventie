@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Shared\Infrastructure\Http;
+namespace App\Tools\OpenApi;
 
 use App\Shared\Domain\Unchanged;
 use OpenApi\Analysis;

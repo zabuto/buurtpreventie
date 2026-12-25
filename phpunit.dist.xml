@@ -25,6 +25,9 @@
         <ini name="error_reporting" value="-1" />
         <server name="APP_ENV" value="test" force="true" />
         <server name="SHELL_VERBOSITY" value="-1" />
+        <!-- symfony php can pass in an HSTS opt-in from the local setup, which the test environment does not load;
+             the tests expect HSTS off, the shipped default. -->
+        <env name="HSTS_MAX_AGE" value="0" force="true" />
     </php>
 
     <testsuites>

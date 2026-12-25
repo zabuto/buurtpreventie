@@ -8,6 +8,11 @@ use SensitiveParameter;
 
 interface PasswordHasher
 {
+    /**
+     * Symfony's hashers refuse a longer password, which fewer characters can reach.
+     */
+    public const int MAX_PASSWORD_BYTES = 4096;
+
     public function hash(#[SensitiveParameter] string $password): string;
 
     public function verify(string $hash, #[SensitiveParameter] string $password): bool;

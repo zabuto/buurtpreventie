@@ -17,7 +17,6 @@
         "doctrine/doctrine-migrations-bundle": "^4.0",
         "doctrine/orm": "^3.8",
         "mcp/sdk": "0.9.*",
-        "nelmio/api-doc-bundle": "^5.14",
         "nyholm/psr7": "^1.8.3",
         "symfony/clock": "7.4.*",
         "symfony/console": "7.4.*",
@@ -117,6 +116,9 @@
             "@php vendor/bin/phpstan analyse --no-progress",
             "@test"
         ],
+        "openapi": [
+            "@php bin/console nelmio:apidoc:dump --env=dev > src/Maintenance/Infrastructure/ApiDescription/openapi.json"
+        ],
         "fix": [
             "@php vendor/bin/rector process",
             "vendor/bin/mago lint --fix",
@@ -162,16 +164,17 @@
         }
     },
     "require-dev": {
-        "carthage-software/mago": "^1.67",
+        "carthage-software/mago": "^1.69.1",
         "dama/doctrine-test-bundle": "^8.8",
         "doctrine/data-fixtures": "^2.2",
+        "nelmio/api-doc-bundle": "^5.14",
         "phpat/phpat": "^0.12.5",
-        "phpstan/phpstan": "^2.4",
+        "phpstan/phpstan": "^2.4.1",
         "phpstan/phpstan-deprecation-rules": "^2.0.7",
         "phpstan/phpstan-phpunit": "^2.1.11",
         "phpstan/phpstan-symfony": "^2.1.3",
-        "phpunit/phpunit": "^13.5.4",
-        "rector/rector": "^2.9.6",
+        "phpunit/phpunit": "^13.5.5",
+        "rector/rector": "^2.9.7",
         "symfony/browser-kit": "7.4.*"
     },
     "scripts-descriptions": {
@@ -179,6 +182,7 @@
         "test:coverage": "Runs the test suite and writes the coverage per class to var/coverage/coverage.txt; needs pcov or Xdebug",
         "test:unit": "Runs the in-memory unit tests only",
         "check": "Runs every check CI runs",
+        "openapi": "Builds the API description the app serves, after a change to a route, input or output",
         "fix": "Applies Rector, Mago lint fixes and Mago formatting",
         "deprecations": "Fails when building the container triggered a deprecation"
     }

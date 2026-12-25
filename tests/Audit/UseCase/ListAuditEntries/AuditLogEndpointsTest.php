@@ -146,6 +146,36 @@ final class AuditLogEndpointsTest extends ApiTestCase
         self::assertResponseStatusCodeSame(403);
     }
 
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function filterFields(): iterable
+    {
+        yield 'member' => ['member'];
+        yield 'action' => ['action'];
+        yield 'from' => ['from'];
+        yield 'to' => ['to'];
+    }
+
+    /**
+     * A form that leaves a filter empty sends it as an empty value.
+     */
+    #[DataProvider('filterFields')]
+    #[Test]
+    public function it_lists_the_whole_log_for_an_empty_filter(string $field): void
+    {
+        $client = self::client();
+        self::actingAs($client, Role::Admin);
+        self::stored(Uuid::v7(), 'round.created');
+
+        $client->request('GET', '/api/v1/admin/audit', [$field => '']);
+
+        self::assertResponseIsSuccessful();
+        /** @var array{entries: list<array{action: string}>} $answer */
+        $answer = self::json($client);
+        self::assertSame(['round.created'], \array_column($answer['entries'], 'action'));
+    }
+
     #[Test]
     public function it_refuses_a_period_in_another_format(): void
     {

@@ -19,4 +19,14 @@ final readonly class LocalTime
     {
         return $instant->setTimezone(new DateTimeZone(self::ZONE));
     }
+
+    /**
+     * An instant as the API and MCP give it: ISO 8601 with the offset of this time zone.
+     *
+     * @return ($instant is null ? null : string)
+     */
+    public static function iso(?DateTimeImmutable $instant): ?string
+    {
+        return null === $instant ? null : self::of($instant)->format(\DATE_ATOM);
+    }
 }

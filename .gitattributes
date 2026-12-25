@@ -1,1 +1,30 @@
 * text=auto eol=lf
+
+# The release zip is built from `git archive`: everything below stays out of it. A server gets only what the app runs
+# on, never tests, tools, sample data that empty the database, or configuration of the development environment.
+/.claude export-ignore
+/.claude-plugin export-ignore
+/.editorconfig export-ignore
+/.env.dev export-ignore
+/.env.test export-ignore
+/.gitattributes export-ignore
+/.github export-ignore
+/.gitignore export-ignore
+/.opengrep export-ignore
+/AGENTS.md export-ignore
+/CLAUDE.md export-ignore
+/bin/phpunit export-ignore
+/compose.yaml export-ignore
+/config/packages/nelmio_api_doc.yaml export-ignore
+/docker export-ignore
+/docs export-ignore
+/hurl export-ignore
+/mago.toml export-ignore
+/phpstan.dist.neon export-ignore
+/phpunit.dist.xml export-ignore
+/plugins export-ignore
+/rector.php export-ignore
+/src/SampleData export-ignore
+/symfony.lock export-ignore
+/tests export-ignore
+/tools export-ignore

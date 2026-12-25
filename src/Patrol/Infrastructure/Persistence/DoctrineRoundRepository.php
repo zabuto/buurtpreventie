@@ -7,6 +7,7 @@ namespace App\Patrol\Infrastructure\Persistence;
 use App\Patrol\Domain\Catalogue\MeetingPoint;
 use App\Patrol\Domain\Round\Participation;
 use App\Patrol\Domain\Round\Round;
+use App\Patrol\Domain\Round\RoundComment;
 use App\Patrol\Domain\Round\RoundReport;
 use App\Patrol\Domain\Round\RoundRepository;
 use App\Patrol\Domain\Round\WalkerRoundQuery;
@@ -22,6 +23,12 @@ use Symfony\Component\Uid\Uuid;
 
 final readonly class DoctrineRoundRepository implements RoundRepository
 {
+    /**
+     * The callers of a list read each round's walkers, report and meeting point; loaded only when read, the walkers
+     * and the report cost two queries per round. A round has one report at most, so the join adds no rows.
+     */
+    private const string WITH_WHAT_A_LIST_READS = 'SELECT r, p, m, rr, o FROM %s r LEFT JOIN r.participations p LEFT JOIN r.meetingPoint m LEFT JOIN r.reports rr LEFT JOIN rr.outcome o';
+
     public function __construct(
         private EntityManagerInterface $entityManager,
     ) {
@@ -40,6 +47,7 @@ final readonly class DoctrineRoundRepository implements RoundRepository
     #[Override]
     public function getForUpdate(Uuid $id): Round
     {
+        /** @var Round|null $round */
         $round = $this->entityManager
             ->createQuery(\sprintf('SELECT r, p FROM %s r LEFT JOIN r.participations p WHERE r.id = :id', Round::class))
             ->setParameter('id', $id, 'uuid')
@@ -48,7 +56,7 @@ final readonly class DoctrineRoundRepository implements RoundRepository
             ->getOneOrNullResult()
         ;
 
-        return $round instanceof Round ? $round : throw NotFound::forId('round', $id);
+        return $round ?? throw NotFound::forId('round', $id);
     }
 
     #[Override]
@@ -56,7 +64,7 @@ final readonly class DoctrineRoundRepository implements RoundRepository
     {
         /** @var list<Round> */
         return $this->entityManager
-            ->createQuery(\sprintf('SELECT r FROM %s r WHERE r.startsAt >= :from AND r.startsAt < :to ORDER BY r.startsAt', Round::class))
+            ->createQuery(\sprintf(self::WITH_WHAT_A_LIST_READS . ' WHERE r.startsAt >= :from AND r.startsAt < :to ORDER BY r.startsAt', Round::class))
             ->setParameter('from', $from, 'utc_datetime_immutable')
             ->setParameter('to', $to, 'utc_datetime_immutable')
             ->getResult()
@@ -68,7 +76,7 @@ final readonly class DoctrineRoundRepository implements RoundRepository
     {
         /** @var list<Round> */
         return $this->entityManager
-            ->createQuery(\sprintf('SELECT r FROM %s r WHERE r.startsAt > :now ORDER BY r.startsAt', Round::class))
+            ->createQuery(\sprintf(self::WITH_WHAT_A_LIST_READS . ' WHERE r.startsAt > :now ORDER BY r.startsAt', Round::class))
             ->setParameter('now', $now, 'utc_datetime_immutable')
             ->getResult()
         ;
@@ -91,9 +99,14 @@ final readonly class DoctrineRoundRepository implements RoundRepository
         $this->entityManager->persist($round);
     }
 
+    /** The foreign key cascade alone would leave the comments managed, and the next flush would fail on them. */
     #[Override]
     public function remove(Round $round): void
     {
+        foreach ($this->entityManager->getRepository(RoundComment::class)->findBy(['round' => $round]) as $comment) {
+            $this->entityManager->remove($comment);
+        }
+
         $this->entityManager->remove($round);
     }
 
@@ -119,7 +132,7 @@ final readonly class DoctrineRoundRepository implements RoundRepository
     }
 
     /**
-     * A subquery for the same reason as upcomingWithWalker(): every round comes with all its walkers.
+     * A subquery for the same reason as upcomingWithWalker(): the walkers joined in are all walkers of the round.
      */
     #[Override]
     public function withWalker(Uuid $memberId): array
@@ -127,7 +140,7 @@ final readonly class DoctrineRoundRepository implements RoundRepository
         /** @var list<Round> */
         return $this->entityManager
             ->createQuery(\sprintf(
-                'SELECT r FROM %s r WHERE EXISTS (SELECT 1 FROM %s p WHERE p.round = r AND p.memberId = :member) ORDER BY r.startsAt',
+                self::WITH_WHAT_A_LIST_READS . ' WHERE EXISTS (SELECT 1 FROM %s w WHERE w.round = r AND w.memberId = :member) ORDER BY r.startsAt',
                 Round::class,
                 Participation::class,
             ))

@@ -6,13 +6,11 @@ namespace App\Identity\UseCase\ListAllApiTokens;
 
 use App\Identity\Domain\ApiToken;
 use App\Identity\Domain\ApiTokenRepository;
-use App\Identity\Domain\TokenScope;
 use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\Authorization;
 use App\Shared\Domain\LocalTime;
 use App\Shared\Domain\MemberNames;
 use App\Shared\Domain\ReadAction;
-use DateTimeImmutable;
 use Psr\Clock\ClockInterface;
 use SensitiveParameter;
 
@@ -54,18 +52,10 @@ final readonly class ListAllApiTokensHandler
             'memberId' => $token->memberId()->toRfc4122(),
             'member' => $this->memberNames->displayNameOf($token->memberId()),
             'name' => $token->name(),
-            'scopes' => \array_map(static fn(TokenScope $scope): string => $scope->value, $token->scopes()),
-            'createdAt' => self::local($token->createdAt()),
-            'expiresAt' => self::local($token->expiresAt()),
-            'lastUsedAt' => self::local($token->lastUsedAt()),
+            'scopes' => $token->scopeValues(),
+            'createdAt' => LocalTime::iso($token->createdAt()),
+            'expiresAt' => LocalTime::iso($token->expiresAt()),
+            'lastUsedAt' => LocalTime::iso($token->lastUsedAt()),
         ];
-    }
-
-    /**
-     * @return ($instant is null ? null : string)
-     */
-    private static function local(?DateTimeImmutable $instant): ?string
-    {
-        return null === $instant ? null : LocalTime::of($instant)->format(\DATE_ATOM);
     }
 }

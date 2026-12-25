@@ -6,6 +6,7 @@ namespace App\Tests\Settings\Domain;
 
 use App\Settings\Domain\BrandImageFile;
 use App\Settings\Domain\BrandImageKind;
+use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -20,6 +21,25 @@ final class BrandImageFileTest extends TestCase
         $file = BrandImageFile::of(BrandImageKind::Icon, 192, self::VERSION);
 
         $this->assertSame('icon-192-3f2a9c1d0b8e7f65.png', $file->name());
+    }
+
+    /**
+     * Only the renditions are stored, so any other size would name a file that never exists.
+     */
+    #[Test]
+    public function it_refuses_a_size_its_kind_has_no_rendition_for(): void
+    {
+        $this->expectException(LogicException::class);
+
+        BrandImageFile::of(BrandImageKind::Logo, 192, self::VERSION);
+    }
+
+    #[Test]
+    public function it_gives_the_path_under_which_the_app_serves_the_file(): void
+    {
+        $file = BrandImageFile::of(BrandImageKind::Logo, 128, self::VERSION);
+
+        $this->assertSame('api/v1/media/brand/logo-128-3f2a9c1d0b8e7f65.png', $file->path());
     }
 
     #[Test]

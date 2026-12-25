@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Identity\Infrastructure\Security;
 
+use App\Identity\Domain\PasswordHasher;
 use SensitiveParameter;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
@@ -13,9 +14,6 @@ use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
  */
 final readonly class LoginCredentials
 {
-    /** Symfony's hashers refuse longer passwords, which would end the dummy hash of a refusal in an error. */
-    private const int MAX_PASSWORD_LENGTH = 4096;
-
     /**
      * @param array<string, mixed> $rememberMe the parameters of the remember-me badge
      */
@@ -36,7 +34,8 @@ final readonly class LoginCredentials
     {
         $payload = LoginPayload::of($request);
         $password = $payload->text('password');
-        if (\strlen($password) > self::MAX_PASSWORD_LENGTH) {
+        // A longer password would end the dummy hash of a refusal in an error.
+        if (\strlen($password) > PasswordHasher::MAX_PASSWORD_BYTES) {
             throw new LoginRefused('password_too_long');
         }
 

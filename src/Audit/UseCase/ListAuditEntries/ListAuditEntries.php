@@ -31,4 +31,12 @@ final readonly class ListAuditEntries
         public bool $allEntries = false,
     ) {
     }
+
+    /**
+     * The same filters, for every matching entry at once.
+     */
+    public function withAllEntries(): self
+    {
+        return new self($this->member, $this->action, $this->from, $this->to, $this->page, allEntries: true);
+    }
 }

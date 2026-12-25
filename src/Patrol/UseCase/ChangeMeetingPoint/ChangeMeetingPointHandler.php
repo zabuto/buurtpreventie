@@ -79,7 +79,7 @@ final readonly class ChangeMeetingPointHandler
         }
 
         if ($input->latitude instanceof Unchanged || $input->longitude instanceof Unchanged) {
-            throw new InvalidCoordinates('A meeting point takes both a latitude and a longitude, or neither.');
+            throw InvalidCoordinates::halfAPosition();
         }
 
         return Coordinates::fromOptional($input->latitude, $input->longitude);

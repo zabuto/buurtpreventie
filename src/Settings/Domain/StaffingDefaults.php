@@ -10,8 +10,6 @@ namespace App\Settings\Domain;
  */
 final readonly class StaffingDefaults
 {
-    public const string MINIMUM_SETTING = 'patrol.minimum_walkers';
-    public const string MAXIMUM_SETTING = 'patrol.maximum_walkers';
     public const int MINIMUM = 2;
     public const int MAXIMUM = 7;
 

@@ -1,6 +1,6 @@
 framework:
     session:
-        name: bp_session
+        name: __Host-buurtpreventie_session
         # ok: insecure-session-cookie
         cookie_secure: true
         # ok: insecure-session-cookie

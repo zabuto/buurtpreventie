@@ -56,6 +56,9 @@ The plan lives in docs/plans/plan.md and is leading. Read it before every phase.
 - Never commit secrets; they belong in .env.local or shared/.env.local.
 - The committed .env, .env.dev and .env.test are public and hold no secrets: agents may read and
   edit them. .env.local, .env.*.local and shared/.env.local hold secrets: never read or commit them.
+- An exploitable defect that is not yet fixed is never described in the repository (code comments, docs, CHANGELOG,
+  commit or pull request text) until its patch release is out; it lives in the private security advisory. An
+  accepted risk is not a defect: it goes under Not wanted in docs/threat-model.md.
 
 ## Way of working
 
@@ -89,6 +92,8 @@ The plan lives in docs/plans/plan.md and is leading. Read it before every phase.
 - All CI checks: composer check (validate, audit, container lint, deprecations, Mago format,
   lint and analyze, Rector dry run, PHPStan level max with PHPat, PHPUnit). The Opengrep security
   scan runs only in CI (docs/testing.md).
+- API description: composer openapi builds src/Maintenance/Infrastructure/ApiDescription/openapi.json, which the app
+  serves; run it after a change to a route, input or output and commit the file.
 - Fix style: composer fix (Rector, then Mago lint fixes and Mago format).
 - Single tools: vendor/bin/phpstan analyse, vendor/bin/mago format --dry-run, vendor/bin/mago lint,
   vendor/bin/mago analyze,

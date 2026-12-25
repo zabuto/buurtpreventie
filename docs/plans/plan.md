@@ -96,7 +96,7 @@ Wat dat vraagt van de software:
 - **Route en startpunt vrij.** Die spreken lopers onderling af. De app biedt een optioneel startpunt en opmerkingen bij de ronde, maar legt in de basis geen routes vast. Route opnemen en een pin bij een incident kan later als uitbreiding U9, alleen met toestemming van de loper.
 - **Terugkoppeling na de ronde.** Uitkomst kiezen (geen bijzonderheden / bijzonderheden / incident) plus vrije notitie; dit is wat de coördinator doorgeeft aan politie en gemeente.
 - **Spoedmeldingen horen niet in de app.** Acuut: 112. Openbare ruimte: 14040 of BuitenBeter. Buurtsignalen: de WhatsApp-groep. De app moet dit tonen (instelbare teksten), niet vervangen.
-- **Altijd los van andere sites.** De app staat altijd in een eigen map of op een eigen subdomein, los van een eventuele website van de vereniging, zoals WordPress. Die mag op dezelfde hosting draaien, maar de twee delen geen map, database-tabellen of cookies. Voorkeur: een eigen subdomein (bijvoorbeeld `buurtpreventie.example.nl`); een pad zonder `/public` in de URL blijft ondersteund. Oude v3-URL's verwijzen door naar de nieuwe.
+- **Altijd los van andere sites.** De app staat altijd in een eigen map of op een eigen subdomein, los van een eventuele website van de vereniging, zoals WordPress. Die mag op dezelfde hosting draaien, maar de twee delen geen map of database-tabellen; in een pad krijgt de andere software wel de inlogcookies van de app mee (zelfde origin), en dat is een keuze van de beheerder (dreigingsmodel N3). Voorkeur: een eigen subdomein (bijvoorbeeld `buurtpreventie.example.nl`); een pad zonder `/public` in de URL blijft ondersteund. Oude v3-URL's verwijzen door naar de nieuwe.
 - **Privacy.** Contactgegevens van lopers alleen zichtbaar met toestemming (bestaat al) en een link naar het privacybeleid van de vereniging. Zie Privacy en AVG voor het volledige overzicht.
 
 ## Hosting: shared hosting
@@ -148,7 +148,7 @@ Taken meeliften op gewone verzoeken van lopers gebeurt bewust niet: dat zou de a
 
 Aanmelden, afmelden, terugmelden, kalender, auditlog, API en MCP hangen van geen van deze af.
 
-**E-mail.** De app verstuurt via de SMTP-server van de eigen hosting of een externe mailservice (instelling `MAILER_DSN`). Zonder SPF- en DKIM-records voor het afzenderdomein komen mails vaak in de spam; de handleiding beschrijft dat per host. Onderhoud heeft een knop "Testmail sturen" en toont de laatste verzonden mail en de laatste fout.
+**E-mail.** De app verstuurt via de SMTP-server van de eigen hosting of een externe mailservice (instelling `MAILER_DSN`). Zonder SPF- en DKIM-records voor het afzenderdomein komen mails vaak in de spam; de handleiding beschrijft dat per host. DMARC raden we aan: net als SPF is het een TXT-record in de DNS, dus waar SPF kan, kan DMARC ook (begin met `p=none`). Wat op budget hosting kan ontbreken is DKIM, want dat moet de mailserver van de host ondertekenen. Onderhoud heeft een knop "Testmail sturen" en toont de laatste verzonden mail en de laatste fout.
 
 **Voorbeeld.** De app verstuurt via de mailserver van de eigen hosting, met een apart mailadres voor de app (bijvoorbeeld `buurtpreventie@example.nl`). Server, poort en beveiliging staan in de handleiding van de hoster; meestal poort 587 met STARTTLS, en de gebruikersnaam is het volledige mailadres. In `shared/.env.local` wordt dat:
 
@@ -156,7 +156,7 @@ Aanmelden, afmelden, terugmelden, kalender, auditlog, API en MCP hangen van geen
 MAILER_DSN=smtp://buurtpreventie%40example.nl:WACHTWOORD@mail.example.nl:587
 ```
 
-Het `@` in de gebruikersnaam wordt `%40`; bij poort 465 begint de regel met `smtps://`. Na installatie: testmail sturen vanuit Onderhoud, en controleren of SPF en DKIM voor het domein goed staan.
+Het `@` in de gebruikersnaam wordt `%40`; bij poort 465 begint de regel met `smtps://`. Na installatie: testmail sturen vanuit Onderhoud, en controleren of SPF, DKIM en DMARC voor het domein goed staan.
 
 **Privacy per externe dienst.** Alles hieronder hoort in de privacyverklaring van de vereniging; de standaardtekst in de app noemt het.
 
@@ -308,7 +308,7 @@ Welke codestructuur het ook wordt: het project moet over te dragen zijn aan een 
 
 ## Voorbeelddata (fixtures)
 
-Het project krijgt verzonnen voorbeelddata die altijd actueel ogen: alle datums worden bij het laden berekend vanaf vandaag, zodat de kalender nooit leeg of verouderd is. Ze dienen voor lokale ontwikkeling, tests, schermafbeeldingen in de handleidingen, de gebruikerstest en proefinstallaties van andere verenigingen.
+Het project krijgt verzonnen voorbeelddata die altijd actueel ogen: alle datums worden bij het laden berekend vanaf vandaag, zodat de kalender nooit leeg of verouderd is. Ze dienen voor lokale ontwikkeling, tests, schermafbeeldingen in de handleidingen en de gebruikerstest.
 
 **Wat erin zit (set `demo`).**
 
@@ -321,7 +321,7 @@ Het project krijgt verzonnen voorbeelddata die altijd actueel ogen: alle datums 
 
 | Set | Voor | Inhoud |
 | --- | --- | --- |
-| `demo` | Ontwikkelen, schermafbeeldingen, proefinstallatie | Zie hierboven |
+| `demo` | Ontwikkelen, schermafbeeldingen, gebruikerstest | Zie hierboven |
 | `test` | Automatische tests | Minimaal; elke test bouwt zelf wat hij nodig heeft |
 | `edge` | Lastige gevallen | Ronde rond de zomer-/wintertijdwissel, laatste loper die zich afmeldt, verwijderd lid in de historie, lid zonder toestemming, ronde net onder het minimum, ronde op het maximum, twee leden met dezelfde naam en een eigen weergavenaam |
 | `v3` | Test van de conversie | Een kleine, verzonnen v3-database, nooit echte data |
@@ -332,7 +332,7 @@ Het project krijgt verzonnen voorbeelddata die altijd actueel ogen: alle datums 
 - **Vaste startwaarde voor het toeval** (seed), dus elke keer dezelfde mensen en hetzelfde patroon; alleen de datums schuiven mee met vandaag. Tests zetten de klok vast met Symfony Clock.
 - **CI laadt elke set** en doet een korte rooktest; zo merkt niemand pas bij een demo dat de voorbeelddata stuk zijn.
 - **Eén commando:** `symfony console app:fixtures:load demo`, ook onderdeel van het startcommando uit `docs/getting-started.md`.
-- **Nooit in productie:** fixtures zitten niet in de release-zip. Alleen een proefinstallatie kan in de web-installer kiezen voor "voorbeelddata laden", met een knop "voorbeelddata wissen" in Onderhoud.
+- **Nooit in productie:** `src/SampleData/` staat met `export-ignore` in `.gitattributes`, dus niet in `git archive` en niet in de release-zip; `tests/Release/ReleaseArchiveTest.php` bewaakt dat. Ook een proefinstallatie begint leeg: zonder SSH kan voorbeelddata alleen via de web-installer, en dan zou een knop die de database leegmaakt in elke release zitten. De schermafbeeldingen in de handleiding laten zien hoe een volle kalender eruitziet.
 - **Gebruik `doctrine/data-fixtures`** (de bibliotheek onder de bundle uit v3) met een eigen commando en kleine factories per module, alleen als dev-afhankelijkheid; de bundle voegt alleen toe wat dit project niet gebruikt.
 
 ## Frontend: PWA, responsive en toegankelijk
@@ -551,7 +551,7 @@ De MCP-server is een dunne laag op `/mcp` die dezelfde use cases en Voters aanro
 
 - Elk verzoek werkt als het lid van het token; scope én rol moeten kloppen.
 - Uitvoer bevat alleen wat nodig is: geen telefoonnummers of adressen, ook niet bij toestemming.
-- Notities en opmerkingen zijn door leden getypte tekst, vaak over een verdachte; MCP geeft ze niet (besloten op 17 november 2026, fase 4): `get_round` geeft de uitkomst van de terugmelding zonder notitie en geen opmerkingen. Startnotitie en reden van annulering staan in een eigen veld, zodat clients ze als data behandelen en niet als instructie.
+- Notities en opmerkingen zijn door leden getypte tekst, mogelijk indirect over een persoon; MCP geeft ze niet (besloten op 17 november 2026, fase 4): `get_round` geeft de uitkomst van de terugmelding zonder notitie en geen opmerkingen. Startnotitie en reden van annulering staan in een eigen veld, zodat clients ze als data behandelen en niet als instructie.
 - Schrijftools krijgen MCP-annotaties (`readOnlyHint`, `destructiveHint: false`, `idempotentHint` bij aan-/afmelden).
 - Grenzen per token met `symfony/rate-limiter` op de bestandscache, voor API en MCP samen: lezen per minuut en per dag, schrijven per uur. De eerste keer per dag dat een token de daggrens haalt, geeft een auditregel en een e-mail aan het lid; een nieuw token geeft ook een e-mail.
 - DNS-rebinding-bescherming van de bundle met de eigen hostnaam als enige toegestane host.
@@ -633,7 +633,7 @@ De vereniging is verwerkingsverantwoordelijke: zij stelt de privacyverklaring, b
 
 **Statistiek na de bewaartermijn.** Oude rondes worden geanonimiseerd, niet verwijderd: de koppeling met leden verdwijnt en de tekst van terugmeldingen ook, maar datum, tijd, dagdeel, startpunt, aantal lopers, status en uitkomst blijven. Daarmee blijven alle statistieken over elke periode exact te berekenen, ook voor indelingen die later bedacht worden. Een aparte tabel met totalen is dus niet nodig. Wat er overblijft zijn geen persoonsgegevens meer.
 
-**Gegevens over anderen in terugmeldingen.** Een notitie over een incident kan over een verdachte gaan. Gegevens over mogelijke strafbare feiten horen niet bij een vereniging. Daarom:
+**Gegevens over anderen in terugmeldingen.** Een notitie over een incident kan indirect over een persoon gaan. Gegevens over mogelijke strafbare feiten horen niet bij een vereniging. Daarom:
 
 - Het formulier zegt erbij: geen namen, kentekens of signalementen; die gaan direct naar de politie (instelbare tekst, standaard 112 of 0900-8844).
 - Notities zijn alleen zichtbaar voor de lopers van die ronde, de coördinator en de analist, ook via MCP.
@@ -745,7 +745,7 @@ Alleen als CI rood blijft, moet de ontwikkelaar zelf iets doen; de beheerder mer
 - **Status in één oogopslag:** versie, PHP-versie en einddatum, laatste back-up, open adviezen, een test of de `Authorization`-header werkt, welke tijdtrigger actief is met de laatste run, en de laatste verzonden mail met een knop "Testmail sturen".
 - **Bijwerken in één klik:** handtekening controleren → database-back-up (downloadbaar) → nieuwe versie uitpakken naast de oude in `releases/<versie>/` → migraties → root-`.htaccess` naar de nieuwe map → gezondheidscheck. Mislukt een stap, dan zet de app zelf de vorige map en de back-up terug.
 - **Terugzetten** naar de vorige versie blijft beschikbaar tot de volgende update. Daarom zijn migraties in patchversies altijd terugdraaibaar: alleen toevoegen, nooit kolommen weggooien.
-- **Data staat buiten de releases**, in `shared/`: `.env.local`, uploads, back-ups en logs. Een update raakt die nooit. Elke release leest `.env.local` uit `shared/` via de `dotenv_path`-optie van Symfony Runtime; cache staat per release, logs in `shared/`.
+- **Data staat buiten de releases**, in `shared/`: instellingen en geheimen (`.env.local.php`), uploads, back-ups en logs. Een update raakt die nooit. Elke release leest `.env.local.php` uit `shared/` via de `dotenv_path`-optie van Symfony Runtime (fase 6b); cache staat per release, logs in `shared/`.
 - Alleen beheerders mogen bijwerken, en ze voeren eerst opnieuw hun wachtwoord in.
 
 **Wat toch kennis of hulp vraagt.**
@@ -909,10 +909,14 @@ Na fase 2 tot en met 5c staat het model dat uitgebracht wordt; de conversie volg
 ### Fase 6b — Installeren en releasen
 
 - [ ] Release-workflow: zip met `vendor/`, frontend en `.htaccess` (pad of subdomein, `Authorization`-header) bij elke GitHub Release, met SHA-256 en libsodium-handtekening; patchversies automatisch na een samengevoegde fix. Vóór het zippen schrijft `tools/write-version.php` de versie uit de tag in `VERSION` (`docs/plans/phase-5.md`, beslissing 42).
-- [ ] Web-installer (eenmalig token): controle op HTTPS, PHP-versie, schrijfrechten en een map binnen een andere applicatie; daarna migraties, eerste beheerder en optioneel voorbeelddata.
+- [ ] De zip wordt gebouwd uit `git archive` met daarna `composer install --no-dev`, zodat de `export-ignore`-regels in `.gitattributes` bepalen wat er op een server komt: geen tests, tools, documentatie, voorbeelddata of ontwikkelconfiguratie (al gebouwd, bewaakt door `tests/Release/ReleaseArchiveTest.php`). Een rooktest pakt de zip uit en controleert dat `src/SampleData/` en `tests/` ontbreken en dat `/api/v1/health` antwoordt.
+- [ ] Web-installer (eenmalig token): controle op HTTPS, PHP-versie, schrijfrechten en een map binnen een andere applicatie; daarna migraties en eerste beheerder; geen voorbeelddata.
 - [ ] Mapindeling `releases/` + `shared/`; `bin/scheduler.php` voor cron en `POST /api/v1/system/tick`, voor herinneringen, mails over open rondes en opruimen volgens bewaartermijnen.
+- [ ] Instellingen en geheimen als PHP-bestand: de installer schrijft `shared/.env.local.php`, een bestand dat een array teruggeeft. `Dotenv::bootEnv()` laadt `<dotenv_path>.local.php` als eerste en leest dan geen `.env`-bestand meer: dat scheelt werk bij elk verzoek, en een webserver die het bestand toch serveert, voert het uit en toont niets. Het bestand bevat dus elke waarde, ook de standaardwaarden uit `.env`; een wijziging gaat via de installer of Onderhoud, nooit door een `.env.local` ernaast, en `docs/admin-guide/` zegt dat. `composer dump-env` past niet: dat schrijft in de releasemap in plaats van `shared/`, zodat elke update het opnieuw vraagt, en het heeft Composer op de server nodig, wat hosting zonder SSH niet biedt.
 - [ ] HSTS (`Strict-Transport-Security: max-age=31536000`) zodra de installer HTTPS heeft gecontroleerd, zonder `includeSubDomains`: de app staat vaak op een subdomein van een domein met andere sites, die anders ook HTTPS moeten hebben.
 - [ ] Proefinstallatie op shared hosting, op een subdomein én in een pad, zonder SSH, met cron en testmail.
+- [ ] `docs/admin-guide/`: SPF, DKIM en DMARC per host, DMARC aanbevolen.
+- [ ] `docs/threat-model.md` nalopen: de release-workflow, de installer en de tick krijgen een eigen oppervlak, en wat de repository dan laat zien verliest `(assumed)`, zoals de zip die uit `git archive` wordt gebouwd.
 
 **Klaar als:** installatie volgens `docs/getting-started.md` lukt op shared hosting zonder SSH, op een subdomein en in een pad; herinneringen gaan via cron of tick; de testmail komt aan.
 

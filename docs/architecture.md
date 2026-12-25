@@ -147,7 +147,7 @@ endpoint (the answer, and that `POST` is refused).
 5. Set the route and method in the controller, and name, description and annotations of the tool. Delete the
    controller or tool when the use case has no such entry point. A tool gets a test of its own with a parity test
    against the controller; `tests/Shared/McpToolGuardTest.php` fails without one.
-6. Run `composer check`. An architecture error names the rule and links to the section below.
+6. Run `composer openapi` when a route, input or output changed, then `composer check`. An architecture error names the rule and links to the section below.
 7. Update `docs/` and `CHANGELOG.md`.
 
 ## Shared building blocks
@@ -157,13 +157,13 @@ A handler reaches storage, rights, the audit log and messages only through inter
 
 | `Shared\Domain` | What it does | Implementation |
 | --- | --- | --- |
-| `Transaction` | Runs an operation as one unit: a change and its audit entry are stored together or not at all. `afterCommit()` holds a callback until the outermost run has committed and drops it when that run fails; `beforeCommit()` runs one as the last step inside the outermost run, for a lock that must come last | `Shared\Infrastructure\Doctrine\DoctrineTransaction` |
+| `Transaction` | Runs an operation as one unit: a change and its audit entry are stored together or not at all. `afterCommit()` holds a callback until the outermost run has committed and drops it when that run fails, and the callback handles its own failure, as the change is stored by then; `beforeCommit()` runs one as the last step inside the outermost run, for a lock that must come last | `Shared\Infrastructure\Doctrine\DoctrineTransaction` |
 | `ExecutionContext`, `Channel` | The member performing the action with their roles (an `Actor`), or none for the system, and the channel (`web`, `api`, `mcp`, `cron`, `console`) | `Shared\Infrastructure\Security\TokenExecutionContext`, which reads Symfony's token storage; `RunAs` fills it for console commands, fixtures and the scheduler, an authenticator for HTTP and MCP. A member run through `RunAs` counts as a recent login: whoever runs a console command proved who they are by reaching the server |
 | `AuditTrail`, `AuditedAction` | Records an action; time, actor and channel come from the clock and the execution context | `Audit\Infrastructure\ChainedAuditTrail`, which links the entry to the hash chain as the last step of the transaction |
 | `MemberNames` | The display name of a member, or none for an erased one, so another module can record or show who acted | `Membership\Infrastructure\RepositoryMemberNames` |
 | `MemberDirectory`, `MemberProfile`, `MemberIdentity` | Whether a member is active, who wants to hear about open rounds, a member's names and phone number (only with consent), the address mail goes to (none for an inactive member), and the identity the login works with, by id or e-mail address: id, current roles and whether the member may log in | `Membership\Infrastructure\RepositoryMemberDirectory` |
 | `Authorization`, `AccessDenied` | `denyUnlessGranted()` asks the voters of every module and throws `AccessDenied` on a refusal | `Shared\Infrastructure\Security\SymfonyAuthorization` |
-| `Notifier`, `Notification` | Sends a member a message by type and parameters; the domain holds no texts | `Shared\Infrastructure\Notification\AfterCommitNotifier`, which hands each message on after the commit and logs a delivery that fails rather than throwing, as the change is stored by then; then `MailNotifier`, which mails every type in HTML and text through the `MailComposer` of its type; neither logs the parameters, which can hold a code or secret |
+| `Notifier`, `Notification` | Sends a member a message by type and parameters; the domain holds no texts. A mail reads each parameter through `Notification::text()` or `number()`, which refuse one the sender left out | `Shared\Infrastructure\Notification\AfterCommitNotifier`, which hands each message on after the commit and logs a delivery that fails rather than throwing, as the change is stored by then; then `MailNotifier`, which mails every type in HTML and text through the `MailComposer` of its type; neither logs the parameters, which can hold a code or secret |
 | `RecentAuthentication`, `ReauthenticationRequired` | Whether the member acting proved who they are in the last 15 minutes (`@upgrade-8.4`, sudo mode), and the refusal of a sensitive action without that proof | `Shared\Infrastructure\Security\TokenRecentAuthentication`, which reads the token attribute `authenticated_at` |
 | `Role`, `Actor` | The fixed roles `walker`, `coordinator`, `analyst` and `admin`, without inheritance, and a member with their roles, as the policies of every module decide on them | |
 | `NotFound` | No item of a kind has a given id; entry points turn it into their own answer, such as HTTP 404 | |
@@ -174,7 +174,7 @@ A handler reaches storage, rights, the audit log and messages only through inter
 | `WriteAction`, `ReadAction` | Mark a handler as changing something, with its voter attribute and audit action, or as only reading | |
 | `Unchanged` | The default of an input field that a JSON Merge Patch leaves out, so a handler keeps the current value where null clears it; `fieldsSetIn()` gives the fields to validate | |
 | `BackedEnumValues` | Gives an enum `values()`, so an input constraint takes its choices from the enum (`Assert\Choice(callback: ...)`) | |
-| `Branding` | Name, sender name, primary colour for light and dark mode, language, mail logo and contact address of the association, read afresh for each mail | `Settings\Infrastructure\Branding\SettingsBranding` |
+| `Branding` | Name, sender name, primary colour for light and dark mode, language, mail logo and contact address of the association, read afresh for each mail as one snapshot (`now()`, one read of the settings and the logo) | `Settings\Infrastructure\Branding\SettingsBranding` |
 | `AppUrl` | The base URL of the app from `DEFAULT_URI`, on a subdomain or under a path; `to('app/#/…')` makes every absolute link that leaves the app outside a request, such as in a mail, so the path of the installation is in each | |
 | `EmailAddress` | An address trimmed and in lower case, with accents kept | |
 | `PhoneNumber` | A phone number as a member types it, with whitespace tidied: digits, spaces, brackets and hyphens, an optional leading plus, at least six digits. Shared, as members and the contact of the association both have one | |
@@ -198,7 +198,8 @@ sets; an action no voter decides on is refused.
 `application/problem+json` (RFC 9457): a `StateConflict` is 409, an `InvalidValue` 422, `NotFound` 404,
 `AccessDenied` 403, `ReauthenticationRequired` 403 with the code `reauthentication_required`, invalid input 422 with a `violations` list per field, and anything unexpected 500. The `type`
 is `urn:buurtpreventie:problem:<code>`, the `title` comes from `translations/problems.<locale>.yaml` in the language
-of `Accept-Language` (Dutch by default). The exception message never reaches the client: it holds ids and
+of `Accept-Language` (Dutch by default). `AcceptLanguageLocale` reads that header before the router, so an unknown
+address or a wrong method gets its title in that language too. The exception message never reaches the client: it holds ids and
 internals, and goes to the log only. A new domain exception therefore implements `StateConflict` or `InvalidValue`
 and gets a title in both files; `RuleViolationCoverageTest` fails otherwise.
 
@@ -232,8 +233,9 @@ every role of the member.
 Under `/api/` a request needs a logged-in member, except `/api/v1/health`, `/api/v1/docs.json`, `/api/v1/config`,
 `/api/v1/manifest.webmanifest`, and everything under `/api/v1/auth/` and `/api/v1/media/brand/`. Without one, `SessionEntryPoint` answers with the 401 problem `unauthorized` and logs the path.
 
-`POST /api/v1/auth/login` takes `{email, password}` and answers 204 with a session cookie (`bp_session`); the session
-gets a new id at login. `PasswordCheck` runs as two steps of the passport, after Symfony's login throttling: it
+`POST /api/v1/auth/login` takes `{email, password}` and answers 204 with a session cookie
+(`__Host-buurtpreventie_session`); the session gets a new id at login. `PasswordCheck` runs as two steps of the
+passport, after Symfony's login throttling: it
 finds the active member by address through `MemberDirectory::identify()`, then checks the password and renews a
 hash made with an older algorithm or cost, such as one of the legacy app. Every refusal is the same 401 problem
 `login_failed`; an unknown address or inactive member costs one hash too, so neither answer nor timing shows whether
@@ -260,8 +262,9 @@ ones; only an admin inviting a member who never logged in gets the secret back.
 
 **Every browser login** answers 204, records `account.logged_in` or `account.login_failed` with the method
 (`password`, `code`, `invitation`), and counts in Symfony's login throttling. `"rememberMe": true` in the body sets
-the cookie `bp_remember` for 90 days, signed with `MemberUser::$credentialsVersion`, the moment of the member's last
-new password. A new password ends every remembered device and every session, because `MemberUser` is the same user
+the cookie `__Host-buurtpreventie_remember` for 90 days, signed with `MemberUser::$credentialsVersion`, the moment of
+the member's last new password. A new password ends every remembered device and every session, because `MemberUser` is
+the same user
 only while that version is; the session that set it stays (`CurrentSession`), and so does its cookie. A login without
 an e-mail address is the 422 problem `invalid_input` with a field error. A login stamps the token with `authenticated_at`, which makes
 it recent for 15 minutes (`RecentAuthentication`); a session from the cookie and an API token never are.
@@ -272,6 +275,11 @@ without a token, such as a request for a code, also runs on `web`, without an ac
 `MemberUserProvider` reloads the member of a session on every request: a deactivated or erased member drops out at
 once, and a changed role counts from the next request without a new login (`MemberUser` is the same user as long as
 the member is).
+
+`HttpsGuard` runs right after `AcceptLanguageLocale`, before the router, every other guard and the firewalls: in
+`prod` it refuses every request over plain HTTP with the 403 problem `https_required`, so a password, login code or
+token sent that way gets no answer to go on with. The secret has crossed the network unencrypted all the same: revoke
+the token or change the password. Behind a proxy, `isSecure()` trusts only the proxies in `SYMFONY_TRUSTED_PROXIES`.
 
 `SameOriginGuard` runs before both firewalls and refuses a changing request for the browser firewall, the login
 included, unless it comes from the same origin: by `Sec-Fetch-Site`, else by `Origin` or `Referer`, else by a
@@ -361,19 +369,19 @@ often they are repeated, until the last walker leaves and the round goes, after 
 **After the round.** `POST /rounds/{id}/reports` (`ReportRoundResult`) takes the one report of a walked round, a
 second gets the 409 problem `round_already_reported`; `DELETE /reports/{id}` (`DeleteRoundReport`) removes it. `POST
 /rounds/{id}/comments` (`AddRoundComment`) and `DELETE /comments/{id}` (`DeleteRoundComment`) do the same for
-comments. The note of a report and the comments may be about a suspect, so `ReportReadingPolicy::maySeeNotes()` keeps
-them for the walkers of the round, analysts, coordinators and the system: `GET /rounds/{id}` gives anyone else the
-outcome with a null note and no comments. `GET /reports?from=&to=&outcome=` (`ListRoundReports`, voter attribute
-`report.list`) lists the reports of the rounds that start in a period of at most 93 days (`ListingPeriod`, shared with
-`ListRounds`), with notes, for analysts and coordinators. `GET /reports/summary?from=&to=` (`SummariseRoundReports`, also
-`report.list`) counts those reports per outcome and the incidents per local month, without notes or authors, over a
-period of at most 366 days (`StatisticsPeriod`). `GET /stats?from=&to=&groupBy=` (`RoundStatistics`, voter attribute
-`round.statistics`, for analysts and coordinators) counts per local month, weekday or daypart (`StatisticsGrouping`)
-how the rounds of such a period went: planned, walked, not walked, cancelled, still to come and incidents, with
-percentages over the rounds that are over (`RoundTally`), next to the period before (`StatisticsPeriod::previous()`:
-as many whole months before, or one just as long). Every group of the period is in the answer, also without rounds.
-The status of a round is derived, so the handler counts in PHP over the rounds of the period, and never per walker.
-`GET /rounds/{id}/history` (`GetRoundHistory`, Audit,
+comments. The note of a report and the comments may be indirectly about a person, so
+`ReportReadingPolicy::maySeeNotes()` keeps them for the walkers of the round, analysts, coordinators and the system:
+`GET /rounds/{id}` gives anyone else the outcome with a null note and no comments. `GET /reports?from=&to=&outcome=`
+(`ListRoundReports`, voter attribute `report.list`) lists the reports of the rounds that start in a period of at most 93
+days (`ListingPeriod`, shared with `ListRounds`), with notes, for analysts and coordinators. `GET
+/reports/summary?from=&to=` (`SummariseRoundReports`, also `report.list`) counts those reports per outcome and the
+incidents per local month, without notes or authors, over a period of at most 366 days (`StatisticsPeriod`). `GET
+/stats?from=&to=&groupBy=` (`RoundStatistics`, voter attribute `round.statistics`, for analysts and coordinators) counts
+per local month, weekday or daypart (`StatisticsGrouping`) how the rounds of such a period went: planned, walked, not
+walked, cancelled, still to come and incidents, with percentages over the rounds that are over (`RoundTally`), next to
+the period before (`StatisticsPeriod::previous()`: as many whole months before, or one just as long). Every group of the
+period is in the answer, also without rounds. The status of a round is derived, so the handler counts in PHP over the
+rounds of the period, and never per walker. `GET /rounds/{id}/history` (`GetRoundHistory`, Audit,
 `audit.view_round_history`) gives a coordinator the audit entries about the round, oldest first, through
 `AuditEntryRepository::bySubject()`; each names its actor as `member`, `removed_member` (erased, without a name) or
 `system`, which the frontend words. It reads the log only, so a deleted round keeps its history; a round the log does
@@ -417,7 +425,8 @@ can restore that item instead of adding a look-alike. A domain error adds such m
 
 **Audit log.** `GET /admin/audit` (`ListAuditEntries`, voter attribute `audit.view`, for the admin) gives the whole
 log newest first, 50 entries a page with `nextPage`, narrowed by `member` (what the member did and what was done to
-the member), `action`, `from` and `to` (`AuditFilter`, through `AuditEntryRepository::matching()`). Each entry names
+the member), `action`, `from` and `to` (`AuditFilter`, through `AuditEntryRepository::matching()`); an empty value
+filters nothing, as a form sends a field it leaves empty. Each entry names
 its actor as `member`, `removed_member` or `system`. The Accept header picks the format: `application/json`, `*/*`
 or none gives the page as JSON, `text/csv` every matching entry at once as a file, and anything else the 406 problem
 `not_acceptable`; the query string cannot ask for a format (`allEntries` is `#[Ignore]`d). The file is streamed, read
@@ -439,10 +448,11 @@ erasing a member (`EraseActorName`) removes the name and the changed fields of e
 `ChainedAuditTrail` holds the entry until `Transaction::beforeCommit()`, then locks the head (`audit_chain`, row
 `head`) with `SELECT ... FOR UPDATE`, links the entry and moves the head; last, so a transaction never holds the head
 while it waits for another lock, such as that of a round. The row `anchor` keeps the last pruned entry
-(`AuditEntryRepository::pruneThrough()`), from where `app:audit:verify` (`VerifyAuditChain`, `audit.verify`, system
-only) walks the chain in batches of 500 inside one transaction. `ChainVerifier` reports the first position that does
-not hold: a changed value, a missing position, an entry inserted or moved, or a head that does not point at the last
-entry; an entry whose hash does not fit is judged by whether the next entry or the head links to its stored hash.
+(`AuditEntryRepository::pruneThrough()`, which nothing calls until the retention cleanup of phase 6b), from where
+`app:audit:verify` (`VerifyAuditChain`, `audit.verify`, system only) walks the chain in batches of 500 inside one
+transaction. `ChainVerifier` reports the first position that does not hold: a changed value, a missing position, an
+entry inserted or moved, or a head that does not point at the last entry; an entry whose hash does not fit is judged
+by whether the next entry or the head links to its stored hash.
 Entries from before the chain have a position but no hash, and are counted apart. Whoever can change the database can
 still remove the newest entries and set the head back to an earlier one they know; the command shows the last
 position, so an admin can note it down elsewhere.
@@ -463,7 +473,8 @@ MCP server.
 the images, `PUT` and `DELETE /admin/settings/images/{logo|icon}` (`ChangeBrandImage`, `RemoveBrandImage`) the
 images, all for the admin (`settings.view`, `settings.change`). `BrandImages` stores every size of an upload before
 the setting names its version, and removes the previous files through `Transaction::afterCommit()`, so a reader
-always finds the files the setting names. `GET /media/brand/{file}` (`GetBrandImage`) is public: `BrandImageFile`
+always finds the files the setting names; a file it cannot remove then is logged and left, as the change is stored. A
+stored file it cannot read is an error, never an empty image under a name that browsers keep for a year. `GET /media/brand/{file}` (`GetBrandImage`) is public: `BrandImageFile`
 reads kind, size and version from the name, and anything outside that pattern, or a version no setting names, is
 not found before a path is made; while no icon is uploaded, the version `BrandImageKind::defaultVersion()` names the
 neutral icon `DefaultBrandIcon` draws. The answer keeps `Cache-Control: public` for a logged-in member too, through
@@ -479,8 +490,8 @@ numbers of its members. `GET /manifest.webmanifest`
 **Mail.** Every type of message has a `MailComposer` in `<Module>\Infrastructure\Mail` of the module that sends it,
 as only that module can read what the ids in the message point at: `LoginCodeMail` and `InvitationMail` in Identity,
 `ReminderMail`, `BuddyNeededMail`, `WalkerWithdrawnMail` and `RoundCancelledMail` in Patrol. `MailComposers` finds it
-by type; a type without one is a `LogicException`, and `MailNotifierTest` holds every type in `src/` against the
-composers. `MailRenderer` renders `templates/mail/<name>.html.twig` and `.txt.twig` on one layout, with styles inline
+by type; a type without one, or with two, is a `LogicException`, and `MailNotifierTest` holds every type in `src/`
+against the composers. `MailRenderer` renders `templates/mail/<name>.html.twig` and `.txt.twig` on one layout, with styles inline
 and the texts of `translations/mail+intl-icu.<locale>.yaml` in the language of the association; `LocalDateText` writes
 a moment out on the local clock. `MailNotifier` sends from `MAILER_FROM` under the sender name, replies go to the
 contact address, and the logo travels inside the mail (`cid:logo`); without it the layout shows the name. The colours
@@ -512,14 +523,14 @@ Gemini, reject.
 
 A tool acts only for the member of the token: none takes a member id, so acting on behalf of someone stays in the
 app. `get_round` gives each walker its id and display name only, never the full name or phone number, whatever the
-consent. It gives the outcome of the report with the note `null` and no comments: members type those freely, often
-about a suspect, and over MCP that text would leave the association for the provider of the AI client; they are read
-in the app. `startNote` and `cancelReason` stay, short practical text a client needs to plan, in their own field.
-The instructions of the server (`config/packages/mcp.yaml`) name every field with text typed by members (display
+consent. It gives the outcome of the report with the note `null` and no comments: members type those freely, maybe
+indirectly about a person, and over MCP that text would leave the association for the provider of the AI client; they
+are read in the app. `startNote` and `cancelReason` stay, short practical text a client needs to plan, in their own
+field. The instructions of the server (`config/packages/mcp.yaml`) name every field with text typed by members (display
 names, names of meeting points and outcomes, `startNote`, `cancelReason`) as data, not instructions, and ask for a
 confirmation of the member before every write; `McpInstructionsTest` holds them to that, because they reach every
-client, also one without the plugin. `withdraw_from_round` carries `destructiveHint: true`, because the
-last walker who withdraws makes the round lapse.
+client, also one without the plugin. `withdraw_from_round` carries `destructiveHint: true`, because the last walker who
+withdraws makes the round lapse.
 
 **Scope and failures.** `McpServerFactory` builds the server of the bundle with a reference handler of this app around
 the one of the SDK (`config/services.yaml`). `ScopedReferenceHandler` asks `read` for a tool with `readOnlyHint: true`
@@ -551,9 +562,11 @@ missing.
 6. Per tool call the scope and, for a tool that writes, the write limit of the token, then the voter in the
    handler.
 
-`McpSwitch`, the authenticator, `TokenScopeGuard` and `TokenRateLimit` tell `/mcp` by `McpSwitch::isMcp()`, which
-decodes the path first, as the firewall and the router do: otherwise `/%6Dcp` would reach the server past the switch
-and with every role. `ProblemResponder` and `ApiSecurityHeaders` treat `/mcp` as part of the API.
+`McpSwitch`, the authenticator, `TokenScopeGuard` and `TokenRateLimit` tell `/mcp` by `McpSwitch::isMcp()`. Like every
+check on the path, it reads the path through `Shared\Infrastructure\Http\RequestPath`, decoded once as the firewall and
+the router match it, so a check and the route it guards judge the same path; the Opengrep rule
+`request-path-outside-helper` enforces this. `ProblemResponder` and `ApiSecurityHeaders` treat `/mcp` and every path
+below it as part of the API.
 
 **Protocol eras.** A client of revision `2026-07-28` needs no session. A client of the handshake era (`2025-11-25`
 and older) gets a session that keeps only the negotiated revision, in files under `var/cache/<env>/mcp-sessions/`;
@@ -640,19 +653,22 @@ reference keeps pointing at an existing row. Within a module, relations and fore
 ## Sample data
 
 The module `SampleData` holds `app:fixtures:load <set>`, which exists only in `dev` and `test`
-(`#[When]`). It is a module and not part of `Shared`, because it calls the use cases of every module
+(`#[When]`), and stays out of the release (`export-ignore` in `.gitattributes`). It is a module and not part of `Shared`, because it calls the use cases of every module
 and `Shared` depends on no module ([rule 4](#rule-4-modules-and-shared)). It has no use cases and no
 domain of its own; everything sits in `Infrastructure`.
 
 The command empties the database with Doctrine's `ORMPurger` and builds the set through the handlers,
 each step run by whoever would take it: the system adds the first admin (`RunAs::system()`, channel
-`console`), the admin adds members, members sign up and report (`RunAs::member()`). `Timeline` sets
-the clock for each step, so a round in the past is created, joined and reported as it would have been
+`console`), the admin adds members, members sign up and report (`RunAs::member()`). `StepRunner` runs
+each step that way at its moment on the `Timeline`, which sets the clock, so a round in the past is created, joined and reported as it would have been
 then, and its audit entries carry that moment; a step after the start of the load is refused. A
 change to a rule or the model therefore breaks the sample data at once, instead of leaving rows that
 no use case could have written.
 
-The first admin of every set is `beheer@example.org` with the password in `SamplePassword`, so one login fits any
+Each set implements `FixtureSet` with the name the command takes; the command finds the sets through
+`#[AutowireIterator]`, so a new set needs no change to it.
+
+The first admin of every set is `beheer@example.org` (`SampleProfile::FIRST_ADMIN_EMAIL`) with the password in `SamplePassword`, so one login fits any
 set; in `demo` one member per role and three walkers in different situations have it too. Each sets it through
 `SetPassword`, as a member would. The others have none: every hash costs the real hasher half a second.
 
@@ -751,15 +767,24 @@ installer, nothing else.
 The frontend calls only endpoints listed in the OpenAPI spec. This contract test arrives with the
 frontend in phase 5.
 
-The spec on `/api/v1/docs.json` comes from NelmioApiDocBundle: paths, path parameters, request bodies
+The app serves the spec on `/api/v1/docs.json` from a built file,
+`src/Maintenance/Infrastructure/ApiDescription/openapi.json` (`GetApiDescription`). `composer openapi` builds it with
+NelmioApiDocBundle, a development dependency: an installation has neither the bundle nor swagger-php. PHP skips an
+attribute whose class is missing, so controllers and outputs carry theirs in production without harm; any other use of
+the library in `src/` breaks this rule. An app in a folder of its host adds that folder as the server.
+
+The build reads paths, path parameters, request bodies
 (`#[MapRequestPayload]`) and query parameters (`#[MapQueryString]`) from the controllers. The routes the firewall
 answers (`/auth/login`, `/auth/login-code/verify`, `/auth/invitation`, `/auth/confirm`, `/auth/logout`) and the
 `Problem` schema are written out in `config/packages/nelmio_api_doc.yaml`. Every controller names its successful answer
 with `#[OA\Response]`: 200, 201 or 202 with the `…Output` class as a Nelmio `Model`, or 204 without a body.
-`Shared\Infrastructure\Http\ProblemResponsesProcessor` gives every operation its problem answers: 401 and 403 off the
+`ProblemResponsesProcessor` in `tools/OpenApi/` gives every operation its problem answers: 401 and 403 off the
 public paths, 404 with an id in the path, 409 for a change, 422 with a body or query parameters. It is a swagger-php
 processor rather than a describer, because Nelmio adds bodies and query parameters in processors of its own, after
 every describer. An answer a controller documents itself, such as the 404 of a repeated withdrawal, stays.
 
-**Why.** `OpenApiCoverageTest` holds the spec to the router and to the Hurl files in `hurl/`, so neither drifts from the
-API.
+**Why.** `CommittedDescriptionTest` fails when the built file differs from what the code gives, so a change to a route,
+input or output reaches the spec. `OpenApiCoverageTest` holds the spec to the router and to the Hurl files in `hurl/`, so neither drifts from the
+API, and the public paths of the processor to the access control of `security.yaml`, as the firewall reads it.
+
+**Fix.** Run `composer openapi` and commit the file. Code that needs the library belongs in `tools/`.

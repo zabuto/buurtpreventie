@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Settings\Domain;
 
+use LogicException;
+
 /**
  * One stored size of a logo or icon, named `<kind>-<size>-<version>.png`. The version comes from the uploaded content,
  * so a new image gets new names and a browser may cache each file for good. Only a name that fits this pattern
@@ -14,6 +16,9 @@ final readonly class BrandImageFile
     private const string NAME = '/^(logo|icon)-(\d{1,4})-([0-9a-f]{16})\.png$/D';
     private const string VERSION = '/^[0-9a-f]{16}$/D';
 
+    /** Where `GET /api/v1/media/brand/{file}` serves the files, relative to the address of the app. */
+    private const string PATH = 'api/v1/media/brand/';
+
     private function __construct(
         public BrandImageKind $kind,
         public int $size,
@@ -21,9 +26,15 @@ final readonly class BrandImageFile
     ) {
     }
 
+    /**
+     * @throws LogicException for a size the kind has no rendition for, which would name a file that never exists
+     */
     public static function of(BrandImageKind $kind, int $size, string $version): self
     {
         \assert(self::isVersion($version), 'A version comes from versionOf().');
+        if (!self::hasRendition($kind, $size)) {
+            throw new LogicException(\sprintf('A %s has no rendition of %d pixels.', $kind->value, $size));
+        }
 
         return new self($kind, $size, $version);
     }
@@ -36,9 +47,8 @@ final readonly class BrandImageFile
 
         $kind = BrandImageKind::from($parts[1]);
         $size = (int) $parts[2];
-        $sizes = \array_map(static fn(Rendition $rendition): int => $rendition->size, $kind->renditions());
 
-        return \in_array($size, $sizes, strict: true) ? new self($kind, $size, $parts[3]) : null;
+        return self::hasRendition($kind, $size) ? new self($kind, $size, $parts[3]) : null;
     }
 
     public static function versionOf(string $content): string
@@ -66,5 +76,15 @@ final readonly class BrandImageFile
     public function name(): string
     {
         return \sprintf('%s-%d-%s.png', $this->kind->value, $this->size, $this->version);
+    }
+
+    public function path(): string
+    {
+        return self::PATH . $this->name();
+    }
+
+    private static function hasRendition(BrandImageKind $kind, int $size): bool
+    {
+        return \in_array($size, \array_map(static fn(Rendition $rendition): int => $rendition->size, $kind->renditions()), strict: true);
     }
 }
