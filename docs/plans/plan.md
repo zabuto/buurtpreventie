@@ -641,7 +641,7 @@ De vereniging is verwerkingsverantwoordelijke: zij stelt de privacyverklaring, b
 - **Inzage en export:** Account → "Mijn gegevens downloaden" (`GET /api/v1/me/export`, JSON).
 - **Correctie:** zelf onder Account, anders via de beheerder.
 - **Toestemming intrekken:** elke toestemming apart aan en uit, met direct effect.
-- **Verwijdering:** de beheerder kiest "Lid wissen". Profiel en contactgegevens verdwijnen, tokens worden ingetrokken, en in de historie staat "verwijderd lid". Het auditlog legt vast dát er gewist is, niet wat.
+- **Verwijdering:** de beheerder kiest "Lid wissen". Profiel, contactgegevens, account en tokens verdwijnen, en in de historie staat "verwijderd lid". Het auditlog legt vast dát er gewist is, niet wat.
 - **Bezwaar of vragen:** via het contact van de vereniging uit de instellingen.
 
 **Beveiliging.**

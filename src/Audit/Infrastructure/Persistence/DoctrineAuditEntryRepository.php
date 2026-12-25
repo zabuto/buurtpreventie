@@ -155,7 +155,7 @@ final readonly class DoctrineAuditEntryRepository implements AuditEntryRepositor
     {
         $this->entityManager
             ->createQuery(\sprintf(
-                "UPDATE %s e SET e.changes = NULL WHERE e.subjectType = 'member' AND e.subjectId = :member",
+                "UPDATE %s e SET e.changes = NULL WHERE (e.subjectType = 'member' AND e.subjectId = :member) OR (e.subjectType = 'api_token' AND e.actorId = :member)",
                 AuditEntry::class,
             ))
             ->setParameter('member', $memberId, 'uuid')

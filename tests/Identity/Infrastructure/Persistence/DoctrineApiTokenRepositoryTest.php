@@ -80,6 +80,25 @@ final class DoctrineApiTokenRepositoryTest extends KernelTestCase
         );
     }
 
+    #[Test]
+    public function it_removes_every_token_of_the_member_revoked_ones_included(): void
+    {
+        $memberId = Uuid::v7();
+        $revoked = $this->token($memberId);
+        $revoked->revoke(new DateTimeImmutable('2026-11-15T12:00:00+00:00'));
+        $ofSomeoneElse = $this->token(Uuid::v7());
+        foreach ([$this->token($memberId), $revoked, $ofSomeoneElse] as $token) {
+            $this->repository->add($token);
+        }
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+
+        $this->repository->removeAllOf($memberId);
+        $this->entityManager->flush();
+
+        $this->assertSame([0, 1], [\count($this->repository->ofMember($memberId)), \count($this->repository->ofMember($ofSomeoneElse->memberId()))]);
+    }
+
     /**
      * A token expires at its expiry moment, as the authenticator refuses it from then on. The moment is local time, as
      * the clock of the server may give it, while the database holds UTC.

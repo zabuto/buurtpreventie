@@ -115,7 +115,9 @@ behind a one-time token, the tick (`POST /api/v1/system/tick`) behind a secret k
   - I2 A login code is accepted only for a known, unused, unexpired challenge within its attempts, of an active
     member, and the attempt is stored before the answer. Enforced: `LoginCodeCheck::member`.
   - I3 An invitation of an active member is accepted once, until it expires or is replaced. Enforced: `InvitationCheck`.
-  - I4 A session of a deactivated or erased member ends on its next request. Enforced: `MemberUserProvider`.
+  - I4 A session of a deactivated or erased member ends on its next request, and no session, remember-me cookie,
+    invitation or login code from before a deactivation works after a reactivation. Enforced: `MemberUserProvider`,
+    `DeactivateMemberHandler`.
   - I5 A changing request under `/api/` without an `Authorization` header is same-origin. Enforced: `SameOriginGuard`.
   - I6 Setting a password, creating a token, changing roles and erasing a member need a login from the last 15
     minutes, never a remember-me cookie or an API token. Enforced: `TokenRecentAuthentication::isRecent`, called in
@@ -239,7 +241,7 @@ behind a one-time token, the tick (`POST /api/v1/system/tick`) behind a secret k
 - invariants:
   - I33 Sessions are files in `var/sessions/`, outside `public/`. Enforced: `framework.yaml` `session.save_path`.
   - I34 A remember-me cookie is signed with `APP_SECRET` and the member's `credentialsVersion`, so a new password
-    ends it on every device. Enforced: `security.yaml` `remember_me.signature_properties`.
+    or a deactivation ends it on every device. Enforced: `security.yaml` `remember_me.signature_properties`.
   - I35 Where the host reads `.htaccess`, every request maps into `public/`, so nothing outside it is served; without
     `mod_rewrite` the host answers 500. Enforced: `.htaccess`, `public/.htaccess`.
   - I36 The session and remember-me cookies carry the `__Host-` prefix, so no other host can set them. Enforced:

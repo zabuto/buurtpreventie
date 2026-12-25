@@ -426,6 +426,8 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code.
   - probleemcodes: `login_code_wrong` (401 met `attemptsLeft`), `login_code_ended` (onbekend, gebruikt, verlopen,
     opgebruikt, of het lid is inmiddels gedeactiveerd) en `invitation_ended`. De uitnodiging van een gedeactiveerd lid
     blijft ongebruikt;
+    afwijking, besloten op 25 december 2026: deactiveren beëindigt uitnodigingen, inlogcodes, sessies en onthouden
+    toestellen, zodat heractiveren alleen het wachtwoord teruggeeft (`EndMailedLogins`, `EndRememberedLogins`);
   - `LoginRecorder` zet de manier (`password`, `code`, `invitation`) in de auditregel. Bevestigen is geen inloggen:
     alleen een mislukte poging komt in het auditlog;
   - `RecentAuthentication` (`@upgrade-8.4`) leest het tokenattribuut `authenticated_at`, dat de authenticators zetten;

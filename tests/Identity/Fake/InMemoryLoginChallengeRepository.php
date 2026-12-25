@@ -43,4 +43,10 @@ final class InMemoryLoginChallengeRepository implements LoginChallengeRepository
     {
         return \array_values($this->challenges);
     }
+
+    #[Override]
+    public function removeAllOf(Uuid $memberId): void
+    {
+        $this->challenges = \array_filter($this->challenges, static fn(LoginChallenge $challenge): bool => true !== $challenge->memberId()?->equals($memberId));
+    }
 }

@@ -14,7 +14,8 @@ use Symfony\Component\Uid\Uuid;
 
 /**
  * Shows an erased member in the log as "removed member": the name goes, and so do the changed fields of every entry
- * about the member, such as the display name the member was added with; the actions stay, and so does the chain.
+ * about the member or a token of theirs, such as the display name the member was added with; the actions stay, and so
+ * does the chain.
  */
 #[WriteAction(authorization: 'audit.erase_actor_name', audit: 'audit.actor_name_erased')]
 final readonly class EraseActorNameHandler

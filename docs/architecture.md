@@ -207,7 +207,7 @@ internals, and goes to the log only. A new domain exception therefore implements
 and gets a title in both files; `RuleViolationCoverageTest` fails otherwise.
 
 A handler that calls the handler of another module, such as `EraseMember` calling
-`WithdrawMemberFromUpcomingRounds`, `RevokeMemberApiTokens` and `EraseActorName`, runs that handler's transaction inside
+`WithdrawMemberFromUpcomingRounds`, `RevokeMemberApiTokens`, `EraseAccount` and `EraseActorName`, runs that handler's transaction inside
 its own. Doctrine nests it with a savepoint, so a failure in either undoes both.
 
 ## Authentication
@@ -277,7 +277,8 @@ without a token, such as a request for a code, also runs on `web`, without an ac
 
 `MemberUserProvider` reloads the member of a session on every request: a deactivated or erased member drops out at
 once, and a changed role counts from the next request without a new login (`MemberUser` is the same user as long as
-the member is).
+the member is). Deactivating also ends every session, remembered device, invitation and login code
+(`EndRememberedLogins`, `EndMailedLogins`), so a reactivation brings back only the password.
 
 `HttpsGuard` runs right after `AcceptLanguageLocale`, before the router, every other guard and the firewalls: in
 `prod` it refuses every request over plain HTTP with the 403 problem `https_required`, so a password, login code or
@@ -408,7 +409,8 @@ address, contact details, roles and choices (`ListMembers`); `POST` (`AddMember`
 address ends the invitations and login codes mailed to the old one (`EndMailedLogins`, `account.end_mailed_logins`),
 `PUT /admin/members/{id}/roles` (`ChangeMemberRoles`) sets the roles, `POST` and `DELETE
 /admin/members/{id}/deactivation` (`DeactivateMember`, `ReactivateMember`) deactivate and reactivate, `DELETE
-/admin/members/{id}` (`EraseMember`) erases. Changing roles and erasing need a recent login, otherwise the 403 problem
+/admin/members/{id}` (`EraseMember`) erases, and removes the account, API tokens, invitations and login codes with it
+(`EraseAccount`, `account.erase`). Changing roles and erasing need a recent login, otherwise the 403 problem
 `reauthentication_required`. `POST /admin/members/{id}/invitation` (`InviteMember`) sends an invitation, also for a
 coordinator; the answer holds the secret only for an admin inviting a member who never logged in, and the frontend
 makes the link of it. `POST /admin/members/mcp-allowed/reset` (`ResetMcpAllowed`, `member.reset_mcp_allowed`, admin
@@ -456,7 +458,7 @@ hash of the entry before it (`AuditEntry::link()`). Both hashes are HMAC-SHA-256
 nor recover erased fields from their hash. The actor's name and the changed fields stay outside the chain hash, as
 erasing a member (`EraseActorName`) removes the name from the member's
 entries and the changed fields of every entry about
-the member.
+the member or an API token of theirs, as those hold a display name or the name of a token.
 `ChainedAuditTrail` holds the entry until `Transaction::beforeCommit()`, then locks the head (`audit_chain`, row
 `head`) with `SELECT ... FOR UPDATE`, links the entry and moves the head; last, so a transaction never holds the head
 while it waits for another lock, such as that of a round. The row `anchor` keeps the last pruned entry

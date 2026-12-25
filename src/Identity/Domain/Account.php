@@ -25,7 +25,7 @@ final class Account
     #[ORM\Column(type: 'utc_datetime_immutable', nullable: true)]
     private ?DateTimeImmutable $lastLoginAt = null;
 
-    /** Signed into every "stay logged in" cookie, so a new password ends them all. */
+    /** Signed into every "stay logged in" cookie and compared with every session, so a new moment ends them all. */
     #[ORM\Column(type: 'utc_datetime_immutable', nullable: true)]
     private ?DateTimeImmutable $credentialsChangedAt = null;
 
@@ -78,6 +78,14 @@ final class Account
     public function changePassword(string $passwordHash, DateTimeImmutable $now): void
     {
         $this->passwordHash = $passwordHash;
+        $this->credentialsChangedAt = $now->setMicrosecond(0);
+    }
+
+    /**
+     * Ends every session and "stay logged in" cookie; the password stays.
+     */
+    public function endRememberedLogins(DateTimeImmutable $now): void
+    {
         $this->credentialsChangedAt = $now->setMicrosecond(0);
     }
 

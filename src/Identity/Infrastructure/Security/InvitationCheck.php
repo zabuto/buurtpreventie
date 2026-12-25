@@ -15,8 +15,8 @@ use SensitiveParameter;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Accepts an invitation, run by the passport of InvitationAuthenticator after the login throttling. The invitation
- * of a member who is no longer active stays unused, so a reactivated member can still accept it.
+ * Accepts an invitation, run by the passport of InvitationAuthenticator after the login throttling, for an active
+ * member only.
  */
 final readonly class InvitationCheck
 {

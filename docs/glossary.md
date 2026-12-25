@@ -69,7 +69,7 @@ dezelfde naam.
 | Keten controleren | `VerifyAuditChain`, `app:audit:verify` | Meldt tot welke regel de hashketen klopt, of de eerste regel die niet klopt |
 | Inlogcode | `LoginChallenge`, `RequestLoginCode` | Code van zes cijfers per mail, 60 minuten geldig; werkt alleen samen met de aanvraag (`challengeId`) uit de browser die hem aanvroeg |
 | Uitnodiging | `Invitation`, `IssueInvitation`, `InviteMember` | Link per mail die een lid één keer inlogt, 48 uur geldig |
-| Ingelogd blijven | `remember_me`, cookie `__Host-buurtpreventie_remember` | 90 dagen ingelogd op een toestel; vervalt bij een nieuw wachtwoord |
+| Ingelogd blijven | `remember_me`, cookie `__Host-buurtpreventie_remember` | 90 dagen ingelogd op een toestel; vervalt bij een nieuw wachtwoord en bij deactiveren |
 | Recent ingelogd | `RecentAuthentication` | In de laatste 15 minuten ingelogd of bevestigd; nodig voor gevoelige acties |
 | Scope | `TokenScope`: `read`, `write`, `admin` | Wat een API-token mag: lezen, wijzigen, of `/api/v1/admin/`; rol en scope moeten allebei kloppen |
 | Geschiedenis van een ronde | `GetRoundHistory` | De auditregels over één ronde, voor de coördinator |

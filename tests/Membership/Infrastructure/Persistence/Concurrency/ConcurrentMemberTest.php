@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Membership\Infrastructure\Persistence\Concurrency;
 
+use App\Identity\UseCase\IssueInvitation\IssueInvitation;
+use App\Identity\UseCase\IssueInvitation\IssueInvitationOutput;
 use App\Membership\UseCase\ChangeMemberRoles\ChangeMemberRoles;
 use App\Membership\UseCase\EraseMember\EraseMember;
 use App\Shared\Domain\Role;
@@ -65,6 +67,26 @@ final class ConcurrentMemberTest extends RoundRaceTestCase
         $this->assertSame(
             ['LastAdmin', 1],
             [$outcome, $this->numberOf("SELECT COUNT(*) FROM member WHERE id IN (?, ?) AND roles = 'admin'", $first, $second)],
+        );
+    }
+
+    #[Test]
+    public function an_invitation_issued_while_the_member_is_deactivated_cannot_be_accepted(): void
+    {
+        $member = $this->walker();
+        $admin = $this->member(Role::Admin);
+
+        $this->connection->beginTransaction();
+        $this->asAdmin($admin, fn(): IssueInvitationOutput => ($this->handlers->invite)(new IssueInvitation($member->toRfc4122())));
+        $outcome = $this->whileHoldingTheLock('deactivate', $member, $admin);
+
+        $this->assertSame(
+            ['done', 1, 0],
+            [
+                $outcome,
+                $this->numberOf('SELECT COUNT(*) FROM invitation WHERE member_id = ?', $member),
+                $this->numberOf('SELECT COUNT(*) FROM invitation WHERE member_id = ? AND used_at IS NULL AND expires_at > UTC_TIMESTAMP()', $member),
+            ],
         );
     }
 }

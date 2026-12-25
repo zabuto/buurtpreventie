@@ -135,7 +135,11 @@ final class RecordingAuditEntryRepository implements AuditEntryRepository
     {
         $about = \array_filter(
             $this->entries,
-            static fn(AuditEntry $entry): bool => 'member' === $entry->subjectType() && $entry->subjectId()->equals($memberId),
+            static fn(AuditEntry $entry): bool => match ($entry->subjectType()) {
+                'member' => $entry->subjectId()->equals($memberId),
+                'api_token' => true === $entry->actorId()?->equals($memberId),
+                default => false,
+            },
         );
         \array_map(static fn(AuditEntry $entry) => $entry->eraseChanges(), $about);
     }

@@ -23,4 +23,9 @@ interface LoginChallengeRepository
      * @return list<LoginChallenge> the challenges of the member that still take a code
      */
     public function openOfMember(Uuid $memberId, DateTimeImmutable $now): array;
+
+    /**
+     * Removes every challenge of the member when the running transaction commits.
+     */
+    public function removeAllOf(Uuid $memberId): void;
 }

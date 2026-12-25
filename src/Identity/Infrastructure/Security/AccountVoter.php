@@ -14,7 +14,8 @@ use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * The password of an account, invitations, ending mailed logins and asking for a login code, which anyone may: nobody is logged in yet.
+ * The password of an account, invitations, ending the logins of a member, erasing an account and asking for a login
+ * code, which anyone may: nobody is logged in yet.
  */
 final readonly class AccountVoter implements CacheableVoterInterface
 {
@@ -23,6 +24,8 @@ final readonly class AccountVoter implements CacheableVoterInterface
         'account.request_login_code',
         'account.issue_invitation',
         'account.end_mailed_logins',
+        'account.end_remembered_logins',
+        'account.erase',
     ];
 
     public function __construct(
@@ -67,7 +70,8 @@ final readonly class AccountVoter implements CacheableVoterInterface
 
         return match ($attribute) {
             'account.issue_invitation' => $this->policy->mayInvite($actor),
-            'account.end_mailed_logins' => $this->policy->mayEndMailedLogins($actor),
+            'account.end_mailed_logins', 'account.end_remembered_logins' => $this->policy->mayEndLogins($actor),
+            'account.erase' => $this->policy->mayEraseAccount($actor),
             default => $subject instanceof Uuid && $this->policy->maySetPassword($actor, $subject),
         };
     }

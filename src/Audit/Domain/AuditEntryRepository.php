@@ -47,7 +47,8 @@ interface AuditEntryRepository
     public function eraseActorName(Uuid $memberId): void;
 
     /**
-     * Wipes the changed fields of every entry about the member; their hash stays, so the chain holds.
+     * Wipes the changed fields of every entry about the member or a token of theirs, which name them; the hash of the
+     * fields stays, so the chain holds.
      */
     public function eraseChangesAbout(Uuid $memberId): void;
 

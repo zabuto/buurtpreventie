@@ -55,4 +55,10 @@ final class InMemoryApiTokenRepository implements ApiTokenRepository
 
         return null;
     }
+
+    #[Override]
+    public function removeAllOf(Uuid $memberId): void
+    {
+        $this->tokens = \array_filter($this->tokens, static fn(#[SensitiveParameter] ApiToken $token): bool => !$token->memberId()->equals($memberId));
+    }
 }

@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Membership\UseCase\DeactivateMember;
 
+use App\Identity\UseCase\EndMailedLogins\EndMailedLogins;
+use App\Identity\UseCase\EndMailedLogins\EndMailedLoginsHandler;
+use App\Identity\UseCase\EndRememberedLogins\EndRememberedLogins;
+use App\Identity\UseCase\EndRememberedLogins\EndRememberedLoginsHandler;
 use App\Identity\UseCase\RevokeMemberApiTokens\RevokeMemberApiTokens;
 use App\Identity\UseCase\RevokeMemberApiTokens\RevokeMemberApiTokensHandler;
 use App\Membership\Domain\LastAdminGuard;
@@ -18,8 +22,7 @@ use Symfony\Component\Uid\Uuid;
 
 /**
  * A deactivated member can neither walk nor log in, so they leave every round that has not started and lose every
- * token in the same transaction, so a deactivated member never keeps a working token. The password stays for a
- * reactivation.
+ * token and login in the same transaction. The password stays; a reactivation brings back nothing else to log in with.
  */
 #[WriteAction(authorization: 'member.deactivate', audit: 'member.deactivated')]
 final readonly class DeactivateMemberHandler
@@ -31,6 +34,8 @@ final readonly class DeactivateMemberHandler
         private LastAdminGuard $lastAdmin,
         private WithdrawMemberFromUpcomingRoundsHandler $withdrawFromUpcomingRounds,
         private RevokeMemberApiTokensHandler $revokeApiTokens,
+        private EndMailedLoginsHandler $endMailedLogins,
+        private EndRememberedLoginsHandler $endRememberedLogins,
     ) {
     }
 
@@ -46,6 +51,8 @@ final readonly class DeactivateMemberHandler
 
             ($this->withdrawFromUpcomingRounds)(new WithdrawMemberFromUpcomingRounds($input->memberId));
             ($this->revokeApiTokens)(new RevokeMemberApiTokens($input->memberId));
+            ($this->endMailedLogins)(new EndMailedLogins($input->memberId));
+            ($this->endRememberedLogins)(new EndRememberedLogins($input->memberId));
         });
     }
 }
