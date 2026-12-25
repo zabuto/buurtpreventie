@@ -17,6 +17,7 @@ use Symfony\Component\Validator\GroupSequenceProviderInterface;
 final readonly class ChangeMember implements GroupSequenceProviderInterface
 {
     public function __construct(
+        #[Assert\NotBlank]
         #[Assert\Uuid]
         public string $memberId,
         #[Assert\NotBlank(groups: ['email'])]

@@ -26,7 +26,7 @@ final readonly class AddMember
         public ?string $phone = null,
         #[Assert\Length(max: 255)]
         public ?string $address = null,
-        #[Assert\All([new Assert\Choice(callback: [Role::class, 'values'])])]
+        #[Assert\All([new Assert\NotNull(), new Assert\Choice(callback: [Role::class, 'values'])])]
         public array $roles = [],
     ) {
     }

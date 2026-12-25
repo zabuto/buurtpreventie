@@ -101,7 +101,7 @@ final readonly class ChangeSettings implements GroupSequenceProviderInterface
          * @var list<string>|Unchanged|null
          */
         #[OA\Property(items: new OA\Items(type: 'string', enum: ['admin', 'analyst', 'coordinator', 'walker']))]
-        #[Assert\All([new Assert\Choice(callback: [Role::class, 'values'])], groups: ['mcpRoles'])]
+        #[Assert\All([new Assert\NotNull(), new Assert\Choice(callback: [Role::class, 'values'])], groups: ['mcpRoles'])]
         public array|Unchanged|null $mcpRoles = Unchanged::Field,
     ) {
     }

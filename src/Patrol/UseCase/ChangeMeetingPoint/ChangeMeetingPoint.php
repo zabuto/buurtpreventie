@@ -18,6 +18,7 @@ use Symfony\Component\Validator\GroupSequenceProviderInterface;
 final readonly class ChangeMeetingPoint implements GroupSequenceProviderInterface
 {
     public function __construct(
+        #[Assert\NotBlank]
         #[Assert\Uuid]
         public string $meetingPointId,
         #[Assert\NotBlank(groups: ['name'])]

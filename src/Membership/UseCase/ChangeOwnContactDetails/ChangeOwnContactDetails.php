@@ -27,6 +27,7 @@ final readonly class ChangeOwnContactDetails implements GroupSequenceProviderInt
         public bool|Unchanged $consentContactShare = Unchanged::Field,
         public bool|Unchanged $notifyOpenRounds = Unchanged::Field,
         /** Empty for the member acting. */
+        #[Assert\NotBlank(allowNull: true)]
         #[Assert\Uuid]
         public ?string $memberId = null,
     ) {

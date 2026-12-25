@@ -340,7 +340,8 @@
                         "schema": {
                             "type": "integer",
                             "default": 1,
-                            "exclusiveMinimum": 0
+                            "maximum": 100000,
+                            "minimum": 1
                         }
                     }
                 ],
@@ -414,7 +415,8 @@
                         "schema": {
                             "type": "integer",
                             "default": 1,
-                            "exclusiveMinimum": 0
+                            "maximum": 100000,
+                            "minimum": 1
                         }
                     }
                 ],
@@ -4214,7 +4216,8 @@
                     "page": {
                         "type": "integer",
                         "default": 1,
-                        "exclusiveMinimum": 0
+                        "maximum": 100000,
+                        "minimum": 1
                     }
                 },
                 "type": "object"
@@ -4224,7 +4227,8 @@
                     "page": {
                         "type": "integer",
                         "default": 1,
-                        "exclusiveMinimum": 0
+                        "maximum": 100000,
+                        "minimum": 1
                     }
                 },
                 "type": "object"

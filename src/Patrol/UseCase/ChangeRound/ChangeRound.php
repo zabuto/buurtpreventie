@@ -21,11 +21,13 @@ final readonly class ChangeRound implements GroupSequenceProviderInterface
      * @param string|Unchanged $startsAt ISO 8601 with offset
      */
     public function __construct(
+        #[Assert\NotBlank]
         #[Assert\Uuid]
         public string $roundId,
         #[Assert\NotBlank(groups: ['startsAt'])]
         #[Assert\DateTime(format: \DATE_ATOM, groups: ['startsAt'])]
         public string|Unchanged $startsAt = Unchanged::Field,
+        #[Assert\NotBlank(allowNull: true, groups: ['meetingPointId'])]
         #[Assert\Uuid(groups: ['meetingPointId'])]
         public string|Unchanged|null $meetingPointId = Unchanged::Field,
         #[Assert\Length(max: 500, groups: ['startNote'])]

@@ -17,6 +17,7 @@ use Symfony\Component\Validator\GroupSequenceProviderInterface;
 final readonly class ChangeOutcome implements GroupSequenceProviderInterface
 {
     public function __construct(
+        #[Assert\NotBlank]
         #[Assert\Uuid]
         public string $outcomeId,
         #[Assert\NotBlank(groups: ['name'])]

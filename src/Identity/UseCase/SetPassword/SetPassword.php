@@ -22,6 +22,7 @@ final readonly class SetPassword
         #[SensitiveParameter]
         public string $password,
         /** Empty for the member acting. */
+        #[Assert\NotBlank(allowNull: true)]
         #[Assert\Uuid]
         public ?string $memberId = null,
     ) {

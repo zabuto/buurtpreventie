@@ -17,13 +17,14 @@ final readonly class CreateApiToken
         #[Assert\Length(max: 100)]
         public string $name,
         #[Assert\Count(min: 1)]
-        #[Assert\All([new Assert\Choice(callback: [TokenScope::class, 'values'])])]
+        #[Assert\All([new Assert\NotNull(), new Assert\Choice(callback: [TokenScope::class, 'values'])])]
         public array $scopes,
         /** At most 365 days ahead. */
         #[Assert\NotBlank]
         #[Assert\DateTime(format: \DATE_ATOM)]
         public string $expiresAt,
         /** Empty for the member acting. */
+        #[Assert\NotBlank(allowNull: true)]
         #[Assert\Uuid]
         public ?string $memberId = null,
     ) {
