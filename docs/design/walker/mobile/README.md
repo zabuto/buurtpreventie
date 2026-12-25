@@ -138,7 +138,7 @@ What Start does and which rules it follows: [start.md](start.md).
 | --- | --- | --- | --- |
 | `integrations.png` | Koppelingen | draft | 844 |
 | `confirm-identity-integration.png` | Nieuwe koppeling — bevestigen | draft | 844 |
-| `new-integration.png` | Nieuwe koppeling | approved 2026-12-25 | 844 |
+| `new-integration.png` | Nieuwe koppeling | draft | 844 |
 | `integration-created.png` | Koppeling gemaakt | approved 2026-12-25 | 844 |
 
 ### General
