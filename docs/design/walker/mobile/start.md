@@ -46,5 +46,7 @@ Start is the first screen for a signed-in walker. It shows what is waiting for t
 Start. Each is built only once approved; the [list of screens](README.md#start) has their status. Two things differ:
 
 - **During a round** the tile is called "Je ronde hierna", because the walker is on a round at that moment.
+  The card at the top appears 15 minutes before the start. Until the start it says "Je ronde begint zo" and "Start om
+  20:00", from the start "Je loopt nu een ronde" and "Gestart om 20:00". The image shows a round that has started.
 - **Offline** nothing between the top bar and the tab bar can be tapped: no arrows and no link to Mijn rondes. "Ik loop
   mee" is grey, with "Kan weer zodra je bereik hebt." below it.

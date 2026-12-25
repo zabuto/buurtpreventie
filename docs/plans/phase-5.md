@@ -724,11 +724,13 @@ gebruikt.
       4 uur erna is ruim langer dan een ronde duurt, zodat een vergeten terugmelding de knop niet blijft tonen.
     - **Op het scherm van die ronde** staat "Hulp en spoed" (icoon en tekst) in de bovenbalk, links van het rondje
       met initialen, als link naar `#/help`; op elk scherm van een ronde op dezelfde plek (WCAG 3.2.6). Op
-      een smal scherm houdt de knop zijn tekst en wordt "Terug" alleen de pijl (beslissing 64). Buiten het venster, of voor een loper die niet op de ronde staat,
-      is er geen knop. Niet in de vaste balk van de ronde: daar staat Afmelden, en een spoedknop ernaast is snel
-      per ongeluk aangetikt.
+      een smal scherm houdt de knop zijn tekst en wordt "Terug" alleen de pijl (beslissing 64). Buiten het venster, of
+      voor een loper die niet op de ronde staat, is er geen knop. Niet in de vaste balk van de ronde: daar staat
+      Afmelden, en een spoedknop ernaast is snel per ongeluk aangetikt.
     - **Op Start** staat tijdens een ronde bovenaan een kaart "Je loopt nu een ronde" met tijd en startpunt, als
       link naar die ronde; bij twee rondes in het venster de vroegste. Start zelf krijgt geen knop Hulp en spoed.
+      Vóór `startsAt` heet de kaart "Je ronde begint zo" ("Your round starts soon"), met "Start om 20:00" ("Starts at
+      20:00"); vanaf `startsAt` "Je loopt nu een ronde", met "Gestart om 20:00", zoals op de afbeelding.
     - **Gegevens**: geen nieuw veld. Het scherm Ronde rekent het venster uit met `startsAt`, `status`, `walkers` en
       `report` uit `GET /rounds/{id}` en de eigen `id` uit `GET /me`; Start met `startsAt`, `status` en `reported`
       uit `GET /me/rounds` (`view=all` met `from` 4 uur vóór en `to` 15 minuten na nu; een ronde die over 15 minuten
@@ -737,7 +739,8 @@ gebruikt.
     - **Tests**: browsertests met een vaste klok: 16 minuten vóór de start geen knop en geen kaart, 15 minuten
       ervoor wel, 4 uur na de start niet meer; niet na een terugmelding, niet bij een afgelaste ronde en niet voor
       een loper die niet op de ronde staat; op 320 px breed staat de tekst "Hulp en spoed" er
-      (beslissing 64).
+      (beslissing 64); de kaart zegt één minuut vóór de start "Je ronde begint zo" en op de start "Je loopt nu een
+      ronde".
     - **Alternatieven**: Hulp en spoed op elk scherm rechtsboven, een tabblad Hulp onderaan, of een duur per ronde.
       Een knop of tabblad op elk scherm staat er ook als hij niet nodig is, en een tabblad is een deel van de app,
       geen noodknop. Een duur per ronde is preciezer, maar vraagt een schemawijziging, een extra veld in Ronde
