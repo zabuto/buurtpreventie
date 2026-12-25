@@ -288,7 +288,7 @@ Welke codestructuur het ook wordt: het project moet over te dragen zijn aan een 
 **Code en kennis.**
 
 1. **`docs/architecture.md`** legt de gekozen structuur uit met één volledig uitgewerkt voorbeeld, plus een recept "nieuwe functie toevoegen" in een paar stappen.
-2. **Beslisnotities (ADR's)** in `docs/adr/` voor elke grote keuze: structuur, Symfony 7.4 LTS en de route naar 8.4 LTS, buildless frontend, licentie, inloggen, MCP. Een opvolger begrijpt waarom, en kan een keuze bewust herzien.
+2. **Beslisnotities (ADR's)** in `docs/adr/` voor elke grote keuze: structuur, Symfony 7.4 LTS en de route naar 8.4 LTS, licentie, afhankelijkheden, database, inloggen, auditketen, MCP en lettertype; de buildless frontend met Lit volgt aan het eind van fase 5 (ADR 0010). Een opvolger begrijpt waarom, en kan een keuze bewust herzien.
 3. **Generators of sjablonen** voor terugkerende code, zodat nieuwe code vanzelf het patroon volgt (bij de huidige structuur: `symfony console app:make:use-case`).
 4. **Bewaking die uitlegt:** architectuurregels en CI-controles zeggen in hun foutmelding waarom ze bestaan en waar de uitleg staat.
 5. **Vaste namen en `docs/glossary.md`**, zodat Nederlandse begrippen en codenamen eenduidig gekoppeld zijn.
@@ -297,14 +297,14 @@ Welke codestructuur het ook wordt: het project moet over te dragen zijn aan een 
 
 **Toegang en beheer.**
 
-1. **`docs/operations.md`** beschrijft wat er buiten de code bestaat: GitHub-repo, releases en Dependabot, hostingaccounts, DNS/subdomein, cron of tick, back-ups.
+1. **`docs/operations.md`** beschrijft wat er buiten de code bestaat: GitHub-repo, releases en Dependabot, hostingaccounts, DNS/subdomein, cron of tick, back-ups. Hosting, cron of tick en releases komen erin met fase 6b, back-ups en overdracht met fase 6c.
 2. **Eigendom van de repo en overdracht via een fork.** De oorspronkelijke ontwikkelaar blijft de enige eigenaar van de GitHub-repo en van de sleutel waarmee releases worden ondertekend. Neemt iemand anders het project over, dan gaat dat zo:
    - De opvolger maakt een fork; de licentie (PolyForm NC met de `Required Notice:`-regel) gaat mee.
    - De opvolger maakt een eigen ondertekeningssleutel en zet CI, Dependabot en releases in de fork aan.
    - De oorspronkelijke ontwikkelaar brengt één laatste, ondertekende **overdrachtsrelease** uit. Die zet in elke installatie de updatebron om naar de fork en voegt de publieke sleutel van de opvolger toe. Webbeheerders hoeven daarvoor alleen op Bijwerken te klikken.
    - De oorspronkelijke repo wordt gearchiveerd (alleen-lezen), met bovenaan de README een verwijzing naar de fork.
 
-   Is de oorspronkelijke ontwikkelaar onbereikbaar, dan kan een beheerder in Onderhoud zelf een andere updatebron en sleutel instellen: alleen na opnieuw inloggen, met een duidelijke waarschuwing, en vastgelegd in het auditlog. `docs/operations.md` beschrijft beide routes.
+   Is de oorspronkelijke ontwikkelaar onbereikbaar, dan kan een beheerder in Onderhoud zelf een andere updatebron en sleutel instellen: alleen na opnieuw inloggen, met een duidelijke waarschuwing, en vastgelegd in het auditlog. `docs/operations.md` beschrijft vanaf fase 6c beide routes.
 3. **Geheimen nooit in de repo;** wel een lijst welke geheimen er zijn en waar ze staan.
 
 **Toets (optioneel, zodra een overdracht aan de orde is):** Claude Code volgt in een lege map, zonder voorkennis, `docs/getting-started.md` en voegt één kleine functie toe. Wat onduidelijk blijkt, wordt herschreven.
@@ -434,17 +434,21 @@ Het domeinmodel wordt verbeterd waar dat de app helderder en eenvoudiger maakt; 
 
 | Entiteit | Module | Uit v3 | Wat verandert |
 | --- | --- | --- | --- |
-| `Account` | Identity | deel van `User` | Alleen inloggen: wachtwoordhash (nooit verplicht), laatste login en het moment van het laatste nieuwe wachtwoord, met een verwijzing naar het lid. Inlogcodes en uitnodigingen staan in eigen entiteiten (`LoginChallenge`, `Invitation`). Los van het profiel, zodat de v3-`User` geen god object meer is |
-| `Member` | Membership | deel van `User` | E-mailadres (voor mails én inloggen), naam, unieke weergavenaam (`displayName`, zoals "Jan H."), telefoon, adres, rollen, `consentContactShare` (was `permitted`), `certified` (was `credited`), `active`, `notifyOpenRounds`, `mcpAllowed` (MCP met alle eigen rollen, zie MCP-server) |
-| `Round` | Patrol | `Round` | `startsAt`, aangemaakt door een loper, optioneel `meetingPoint` en vrije tekst `startNote`; `minimumWalkers` en `maximumWalkers` vastgelegd bij aanmaken; status, open plekken en dagdeel afgeleid |
+| `Account` | Identity | deel van `User` | Alleen inloggen: wachtwoordhash (nooit verplicht), laatste login en het moment van het laatste nieuwe wachtwoord, met een verwijzing naar het lid. Los van het profiel, zodat de v3-`User` geen god object meer is |
+| `Invitation` | Identity | nieuw | Uitnodigingslink voor een lid: alleen de hash van het geheim, 48 uur geldig, één keer te gebruiken |
+| `LoginChallenge` | Identity | nieuw | Aanvraag van een inlogcode: alleen een hash met sleutel van aanvraag en code, 60 minuten geldig, hooguit vijf pogingen. Een adres zonder lid krijgt er ook een, zodat het antwoord niet verraadt wie lid is |
+| `Member` | Membership | deel van `User` | E-mailadres (voor mails én inloggen), naam, unieke weergavenaam (`displayName`, zoals "Jan H."), telefoon, adres, rollen, `consentContactShare` (was `permitted`), `certified` (was `credited`), `active`, `notifyOpenRounds`, `mcpAllowed` (MCP met alle eigen rollen, zie MCP-server), `erasedAt` (moment van wissen) |
+| `Round` | Patrol | `Round` | `startsAt`, aangemaakt door een loper, optioneel `meetingPoint` en vrije tekst `startNote`; `minimumWalkers` en `maximumWalkers` vastgelegd bij aanmaken; annulering met moment en optionele reden; `buddyCallSentAt` (laatste mail over een open plek); status, open plekken en dagdeel afgeleid |
 | `Participation` | Patrol | `RoundWalker` | Aanmelding: lid, `joinedAt`, `remindedAt`, `onBehalfOf` (als de coördinator aanmeldde); ronde + lid is uniek |
 | `RoundReport` | Patrol | `RoundResult` | Terugmelding per ronde: één uitkomst + notitie, door een loper van die ronde of de coördinator; alleen bij een gelopen ronde |
 | `Outcome` | Patrol | `Result` | Eén veld `kind` (`nothing_to_report`, `remarks`, `incident`) in plaats van twee vinkjes die elkaar konden tegenspreken; `archived` in plaats van soft delete |
 | `MeetingPoint` | Patrol | `MeetingPoint` | Optionele lijst met suggesties, coördinaat optioneel (breedte- en lengtegraad in WGS84); `archived` in plaats van soft delete |
-| `RoundComment` | Patrol | `Comment` | Opmerking met auteur |
+| `RoundComment` | Patrol | `Comment` | Opmerking met auteur en tijdstip |
+| `BuddyMailDay` | Patrol | nieuw | De dag waarop de mail over open rondes haar beurt had, zodat die hooguit één keer per dag gaat |
 | `AuditEntry` | Audit | nieuw | Zie Auditlog |
+| `AuditChainMark` | Audit | nieuw | De twee vaste punten van de hashketen: de laatste regel, en de laatste opgeruimde regel |
 | `ApiToken` | Identity | nieuw | Hash, naam, scopes, verloopdatum, laatst gebruikt |
-| `Setting` | Settings | nieuw | Branding en teksten (zie Branding) |
+| `Setting` | Settings | nieuw | Eén waarde per naam: huisstijl, contact, teksten, aantallen lopers, herinnering, uur van de mail over open rondes, taal, en API- en MCP-toegang (zie Branding) |
 
 Verbeteringen ten opzichte van v3:
 
@@ -480,15 +484,15 @@ Regels die daaruit volgen:
 | Rondes | `GET /rounds?from=&to=&status=`, `GET /rounds/{id}`, `POST /rounds`, `PATCH /rounds/{id}`, `DELETE /rounds/{id}`, `POST /rounds/{id}/cancellation`, `GET /staffing-gaps?days=` | lid leest; loper en coördinator maken aan; de loper die er als enige op staat en de coördinator wijzigen en verwijderen; een loper van de ronde en de coördinator annuleren |
 | Aanmelden | `PUT /rounds/{id}/walkers/me`, `DELETE /rounds/{id}/walkers/me` | loper |
 | Na de ronde | `GET /me/rounds?view=&from=&to=&order=&limit=` (`view`: `upcoming`, `to_report` of `all`), `POST /rounds/{id}/reports`, `DELETE /reports/{id}`, `POST /rounds/{id}/comments`, `DELETE /comments/{id}` | `/me/rounds`: lid (eigen rondes); de rest: loper (eigen items), coördinator |
-| Leden | `GET /members` (contactgegevens alleen bij toestemming) | lid |
+| Leden | `GET /members?search=` (contactgegevens alleen bij toestemming) | lid |
 | Keuzelijsten | `GET /meeting-points`, `GET /outcomes` (alleen niet gearchiveerd) | lid |
 | Analyse | `GET /reports?from=&to=&outcome=`, `GET /reports/summary?from=&to=`, `GET /stats?from=&to=&groupBy=` | analist, coördinator |
-| Beheer | `/admin/members` (CRUD, rollen, (de)activeren, uitnodiging), `/admin/meeting-points`, `/admin/outcomes` (met archiveren en terugzetten), `GET/PATCH /admin/settings`, `PUT/DELETE /admin/settings/images/{logo\|icon}`, `GET /admin/api-tokens`, `POST /admin/members/{id}/api-tokens/revoke`, `POST /admin/members/mcp-allowed/reset` | beheerder; uitnodigen ook coördinator |
-| Systeem | `POST /system/tick` (geheime sleutel; draait herinneringen) | cron |
+| Beheer | `/admin/members` (CRUD, zoeken met `?search=`, rollen, (de)activeren, uitnodiging), `/admin/meeting-points`, `/admin/outcomes` (met archiveren en terugzetten), `GET/PATCH /admin/settings`, `PUT/DELETE /admin/settings/images/{logo\|icon}`, `GET /admin/api-tokens`, `POST /admin/members/{id}/api-tokens/revoke`, `POST /admin/members/mcp-allowed/reset` | beheerder; uitnodigen ook coördinator |
+| Systeem (gepland, fase 6b) | `POST /system/tick` (geheime sleutel; draait herinneringen, mails over open rondes en opruimen) | cron |
 | Inloggen per e-mail | `POST /auth/login-code`, `POST /auth/login-code/verify` (code van zes cijfers), `POST /auth/invitation` (uitnodiging) | iedereen |
 | Namens een loper | `PUT /rounds/{id}/walkers/{memberId}`, `DELETE /rounds/{id}/walkers/{memberId}` | coördinator |
-| Auditlog | `GET /me/activity`, `GET /rounds/{id}/history`, `GET /admin/audit` | lid, coördinator, beheerder (zie Auditlog) |
-| Onderhoud | `GET /admin/maintenance`, `POST /admin/maintenance/update`, `POST /admin/maintenance/rollback`, `POST /admin/maintenance/backup` | beheerder |
+| Auditlog | `GET /me/activity?page=`, `GET /rounds/{id}/history`, `GET /admin/audit?member=&action=&from=&to=&page=` (met `Accept: text/csv` alle regels als bestand) | lid, coördinator, beheerder (zie Auditlog) |
+| Onderhoud (gepland, fase 6c) | `GET /admin/maintenance`, `POST /admin/maintenance/update`, `POST /admin/maintenance/rollback`, `POST /admin/maintenance/backup` | beheerder |
 | Media | `GET /media/brand/{bestand}` | iedereen |
 | Privacy | `GET /me/export`, `DELETE /admin/members/{id}` (wissen) | lid (eigen gegevens), beheerder (wissen) |
 
@@ -529,7 +533,7 @@ De MCP-server is een dunne laag op `/mcp` die dezelfde use cases en Voters aanro
 | `list_meeting_points`, `list_outcomes` | Keuzelijsten | `read` | lid |
 | `round_statistics` | Aantallen gepland, gelopen, niet gelopen (geen loopmaatje) en incidenten, per maand, weekdag of dagdeel, met percentages en vergelijking met de vorige periode | `read` | analist, coördinator |
 
-**Resources:** `buurtpreventie://config` (naam, minimum- en maximumaantal lopers, startpunten, uitkomsten). **Prompts:** `monthly_report` (maandoverzicht uit `report_summary`) en `plan_week` (open plekken komende week).
+**Resources:** `buurtpreventie://config` (naam, taal, minimum- en maximumaantal lopers, startpunten, uitkomsten). **Prompts:** `monthly_report` (maandoverzicht uit `report_summary` en `round_statistics`) en `plan_week` (open plekken komende week).
 
 **Plugin.** Een Claude Code-plugin in `plugins/buurtpreventie`, met een marketplace in deze repo, koppelt de server met adres en token uit de installatie en voegt een skill toe over welke tool bij welke vraag hoort en wat alleen het model kan bewaken. De skill is gebruiksgemak, geen beveiliging; uitwerking in `docs/plans/phase-4-agent-plugin.md`.
 
@@ -575,12 +579,12 @@ Elke wijziging door een lid wordt vastgelegd als regel in een alleen-toevoegen-l
 
 | Onderwerp | Acties |
 | --- | --- |
-| Rondes | aangemaakt, tijd of startpunt gewijzigd, verwijderd |
-| Aanmeldingen | loper aangemeld, afgemeld, door coördinator verwijderd, automatisch uitgeschreven (inactief lid) |
+| Rondes | aangemaakt, gewijzigd, verwijderd (ook als de laatste loper eraf gaat), geannuleerd, mail over een open plek verstuurd (met het aantal ontvangers) |
+| Aanmeldingen | loper aangemeld, afgemeld, door coördinator verwijderd, automatisch uitgeschreven (inactief of gewist lid), herinnerd |
 | Na de ronde | terugmelding geplaatst of verwijderd, opmerking geplaatst of verwijderd |
-| Leden | toegevoegd, rol gewijzigd, (de)geactiveerd, hersteld, toestemming contactgegevens gewijzigd |
-| Account | ingelogd (met wachtwoord, code of uitnodiging), mislukte inlog, inlogcode aangevraagd, uitnodiging verstuurd, wachtwoord gewijzigd, API-token aangemaakt of ingetrokken, daggrens van een token gehaald |
-| Beheer | instelling gewijzigd, startpunt of uitkomst gewijzigd, update uitgevoerd of teruggezet |
+| Leden | toegevoegd, gewijzigd (ook gecertificeerd en MCP-toegang), eigen contactgegevens gewijzigd (alleen welk veld), rol gewijzigd, gedeactiveerd, weer geactiveerd, toestemming contactgegevens gewijzigd, mail over open rondes aan- of uitgezet, gewist, naam uit het auditlog gewist |
+| Account | ingelogd (met wachtwoord, code of uitnodiging), mislukte inlog, inlogcode aangevraagd, uitnodiging verstuurd, wachtwoord gewijzigd, open uitnodigingen en codes beëindigd, sessies en ingelogd blijven beëindigd, account gewist, API-token aangemaakt of ingetrokken, daggrens van een token gehaald |
+| Beheer | instelling gewijzigd, logo of icoon gewijzigd, startpunt of uitkomst toegevoegd, gewijzigd, gearchiveerd of teruggezet; vanaf fase 6c ook update uitgevoerd of teruggezet |
 
 **Per regel:** tijdstip (UTC, getoond in Europe/Amsterdam), wie (lid-id plus naam op dat moment, of "systeem"), actie (bv. `participation.walker_removed`), onderwerp (type + id), kanaal, en de gewijzigde velden als oud → nieuw. Nooit wachtwoorden, tokens of volledige IP-adressen; bij mislukte inlogpogingen alleen een ingekort IP-adres.
 
