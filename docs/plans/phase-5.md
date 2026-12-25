@@ -12,7 +12,7 @@ en AVG, Domeinmodel en API-ontwerp, Fase 5, Risico's en review-focus), de Open p
 (versie `1795010071-b82c`), de npm-registry en de repository `lit/dist` op 18 november 2026. Gecontroleerd tegen
 `develop` (`778f15a`) en de npm-registry op 19 december 2026. Bijgewerkt met de beslissingen en de code van `develop`
 (`2258031`) op 25 december 2026, en die dag vergeleken met het canvas (versie `1798218424-155e`): vastgesteld 20 tot
-en met 29, de beslissingen 51 tot en met 63 en voorstel 64, dat op akkoord wacht.
+en met 29 en de beslissingen 51 tot en met 64.
 
 ## Doel en klaar-criterium
 
@@ -853,8 +853,8 @@ De beslissingen 51 tot en met 59 zijn besloten op 25 december 2026.
 
 ### Uit de controle van de schermen
 
-De beslissingen 60 tot en met 63 zijn besloten op 25 december 2026, na de controle met prompt Q, en staan in het canvas.
-Prompt Q controleert ze.
+De beslissingen 60 tot en met 64 zijn besloten op 25 december 2026, na de controle met prompt Q. 60 tot en met 63 staan
+in het canvas en prompt Q controleert ze; 64 geldt alleen voor de app.
 
 60. **De link om te melden bij de gemeente heet "Online melden bij de gemeente"** ("Report it to the municipality
     online"; wijzigt de tekst in beslissing 47). De standaardtekst erboven begint al met "Iets kapot of vies op straat?
@@ -871,14 +871,11 @@ Prompt Q controleert ze.
 63. **Nieuwe koppeling begint op "Alleen lezen"**. Wie niet kiest, geeft zo het minste recht; aanmelden namens de loper
     is een bewuste keuze. Alternatief: "Lezen en aanmelden" vooraf gekozen; dat scheelt een tik voor wie
     dat wil.
-
-### Voorstel, wacht op akkoord
-
 64. **Op een smal scherm (tot 360 px) houdt "Hulp en spoed" in de bovenbalk van een ronde zijn tekst; "Terug" wordt daar
     alleen de pijl**, met "Terug" als naam voor schermlezers. Het canvas doet het op 320 px andersom: daar blijft van
     "Hulp en spoed" alleen het icoon over, juist tijdens een ronde. Op 390 px, en dus op de afbeelding, verandert niets.
     De app doet dit met een media query: een container query kent Safari op iOS 15 niet. Alternatief: zoals het canvas;
-    dan moet een loper het icoon herkennen.
+    dan moet een loper het icoon herkennen. Het canvas blijft zoals het is: de afbeeldingen zijn 390 px breed.
 
 ## Nieuwe afhankelijkheden (goedgekeurd op 18 november 2026)
 
@@ -1127,7 +1124,8 @@ Geef als antwoord:
 - Resultaat melden met de uitkomsten uit `GET /outcomes` en Toelichting alleen bij `remarks` en `incident` (beslissing
   54), met ongedaan maken, Ronde ging niet door (modaal, beslissing 44), Mijn rondes.
 - Hulp en spoed in de bovenbalk van een ronde en de kaart "Je loopt nu een ronde" op Start, tijdens een ronde
-  (beslissing 46), met de tests daaruit.
+  (beslissing 46), met de tests daaruit; op 320 px breed staat de tekst "Hulp en spoed" er en is "Terug" alleen de pijl,
+  met een browsertest op de zichtbare tekst en op de naam van beide links (beslissing 64).
 - 112 als link om te bellen in de regel "Spoed of gevaar?" op een ronde (beslissing 61), met een browsertest dat de link
   er ingelogd staat, met een tikvlak van 44 × 44 px, en zonder inloggen niet.
 - "Niet doorgegaan" met de reden bij `cancelled` en "Niet gelopen" bij `not_walked` in Afgelopen ronde en Mijn rondes
