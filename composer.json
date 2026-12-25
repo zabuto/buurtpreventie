@@ -24,6 +24,7 @@
         "symfony/filesystem": "7.4.*",
         "symfony/flex": "^2",
         "symfony/framework-bundle": "7.4.*",
+        "symfony/lock": "7.4.*",
         "symfony/mailer": "7.4.*",
         "symfony/mcp-bundle": "0.15.*",
         "symfony/property-access": "7.4.*",
@@ -181,7 +182,7 @@
         "test": "Runs the test suite",
         "test:coverage": "Runs the test suite and writes the coverage per class to var/coverage/coverage.txt; needs pcov or Xdebug",
         "test:unit": "Runs the in-memory unit tests only",
-        "check": "Runs every check CI runs",
+        "check": "Runs the checks of the CI job Checks",
         "openapi": "Builds the API description the app serves, after a change to a route, input or output",
         "fix": "Applies Rector, Mago lint fixes and Mago formatting",
         "deprecations": "Fails when building the container triggered a deprecation"

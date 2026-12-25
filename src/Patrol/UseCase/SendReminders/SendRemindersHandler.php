@@ -7,6 +7,7 @@ namespace App\Patrol\UseCase\SendReminders;
 use App\Patrol\Domain\Round\Reminder;
 use App\Patrol\Domain\Round\Reminders;
 use App\Patrol\Domain\Round\Round;
+use App\Patrol\Domain\Round\RoundIdList;
 use App\Patrol\Domain\Round\RoundRepository;
 use App\Patrol\Domain\Round\RoundStatus;
 use App\Settings\UseCase\GetReminderLeadTime\GetReminderLeadTime;
@@ -88,8 +89,8 @@ final readonly class SendRemindersHandler
         $seekingBuddy = \array_filter($reminder->rounds, static fn(Round $round): bool => RoundStatus::SeekingBuddy === $round->status($now));
 
         $this->notifier->send(new Notification($reminder->memberId, 'round.reminder', [
-            'roundIds' => self::idList($reminder->rounds),
-            'seekingBuddyRoundIds' => self::idList($seekingBuddy),
+            'roundIds' => RoundIdList::of($reminder->rounds),
+            'seekingBuddyRoundIds' => RoundIdList::of($seekingBuddy),
         ]));
 
         foreach ($reminder->rounds as $round) {
@@ -98,15 +99,5 @@ final readonly class SendRemindersHandler
                 'walker' => ['old' => null, 'new' => $reminder->memberId->toRfc4122()],
             ]));
         }
-    }
-
-    /**
-     * Notification parameters hold only strings and integers, so the ids travel as one comma-separated string.
-     *
-     * @param array<Round> $rounds
-     */
-    private static function idList(array $rounds): string
-    {
-        return \implode(',', \array_map(static fn(Round $round): string => $round->id()->toRfc4122(), $rounds));
     }
 }

@@ -10,8 +10,8 @@ use InvalidArgumentException;
 use Override;
 
 /**
- * More entries match than one file may hold. A file cut short would look complete, so the admin narrows the filter
- * by the count instead.
+ * More entries match than one file may hold. A file cut short would look complete, so the refusal gives the count
+ * for the admin to narrow the filter by.
  */
 final class TooManyEntries extends InvalidArgumentException implements InvalidValue, RuleViolationDetails
 {
@@ -24,7 +24,7 @@ final class TooManyEntries extends InvalidArgumentException implements InvalidVa
 
     public static function counted(int $count, int $most): self
     {
-        return new self(\sprintf('%d audit entries match; at most %d go at once.', $count, $most), $count);
+        return new self(\sprintf('%d audit entries match; one file holds at most %d.', $count, $most), $count);
     }
 
     /**

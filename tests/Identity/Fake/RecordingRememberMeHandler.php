@@ -27,7 +27,7 @@ final class RecordingRememberMeHandler implements RememberMeHandlerInterface
     #[Override]
     public function consumeRememberMeCookie(RememberMeDetails $rememberMeDetails): UserInterface
     {
-        throw new LogicException('Reading a cookie is no part of these tests.');
+        throw new LogicException('Reading a cookie is not part of these tests.');
     }
 
     #[Override]

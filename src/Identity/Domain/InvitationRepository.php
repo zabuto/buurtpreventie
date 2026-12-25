@@ -25,4 +25,9 @@ interface InvitationRepository
      * @return list<Invitation> the invitations of the member that can still be accepted
      */
     public function openOfMember(Uuid $memberId, DateTimeImmutable $now): array;
+
+    /**
+     * Removes every invitation of the member when the running transaction commits.
+     */
+    public function removeAllOf(Uuid $memberId): void;
 }

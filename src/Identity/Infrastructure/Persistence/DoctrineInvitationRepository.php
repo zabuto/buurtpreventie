@@ -52,4 +52,12 @@ final readonly class DoctrineInvitationRepository implements InvitationRepositor
             ->getResult()
         ;
     }
+
+    #[Override]
+    public function removeAllOf(Uuid $memberId): void
+    {
+        foreach ($this->entityManager->getRepository(Invitation::class)->findBy(['memberId' => $memberId]) as $invitation) {
+            $this->entityManager->remove($invitation);
+        }
+    }
 }

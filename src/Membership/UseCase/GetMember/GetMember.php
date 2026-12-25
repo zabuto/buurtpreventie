@@ -9,6 +9,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 final readonly class GetMember
 {
     public function __construct(
+        #[Assert\NotBlank]
         #[Assert\Uuid]
         public string $memberId,
     ) {

@@ -32,7 +32,9 @@ final readonly class ReportRoundResultController
     )]
     public function __invoke(
         string $roundId,
-        #[MapRequestPayload(serializationContext: ['default_constructor_arguments' => [ReportRoundResult::class => ['roundId' => '']]])]
+        #[MapRequestPayload(serializationContext: [
+            'default_constructor_arguments' => [ReportRoundResult::class => ['roundId' => '00000000-0000-7000-8000-000000000000']],
+        ])]
         ReportRoundResult $input,
     ): JsonResponse {
         return new JsonResponse(

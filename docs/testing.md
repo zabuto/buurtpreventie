@@ -7,10 +7,10 @@
 
 | Folder | What |
 | --- | --- |
-| `tests/Architecture/` | The PHPat rules, the test that proves they fire, the folder layout test, and the test that every linked section of `architecture.md` exists |
+| `tests/Architecture/` | The PHPat rules, the test that proves they fire, the folder layout test, the camelCase test for the keys of the outputs, and the test that every linked section of `architecture.md` exists |
 | `tests/Architecture/Fixtures/` | Deliberate violations; outside the regular PHPStan run and the autoloader |
 | `tests/<Module>/Fake/` | In-memory repositories and other small fakes of the interfaces in `Domain`, for the handler tests |
-| `tests/Shared/Fake/` | Fakes of the interfaces in `Shared\Domain`: transaction, execution context, authorization, audit trail, notifier, member directory, recent authentication |
+| `tests/Shared/Fake/` | Fakes of the interfaces in `Shared\Domain`: transaction, execution context, authorization, audit trail, notifier, member directory, member names, recent authentication |
 | `tests/Support/` | `ApiTestCase` and `InMemoryKernel` for endpoint tests without a database, and a probe controller that raises each kind of failure for the problem responses |
 | `tests/Database/` | The PHPUnit extension that builds the test database before the database tests |
 | `tests/Dependencies/` | Every Symfony component in `composer.json` and `composer.lock` is on the release line in `extra.symfony.require` (7.4 LTS); the Dependabot and Composer cooldowns stay at their minimums without exemptions |
@@ -33,8 +33,9 @@ A test class that leaves memory carries `#[Group('integration')]`, `#[Group('fun
 
 ## Endpoint tests
 
-`ApiTestCase` boots `InMemoryKernel`: the app with every repository, the transaction, the audit trail, the
-notifier and the generators of secrets and login codes replaced by the fakes from `tests/<Module>/Fake/` and `tests/Shared/Fake/`, the clock stopped at
+`ApiTestCase` boots `InMemoryKernel`: the app with every repository, the store of brand images, the transaction,
+the audit trail, the notifier and the generators of secrets and login codes replaced by the fakes from
+`tests/<Module>/Fake/` and `tests/Shared/Fake/`, the clock stopped at
 `InMemoryKernel::NOW` and a `RecordingLogger` that keeps what the app logs; everything else is real, security and
 voters included. `InMemoryServices` makes the swap as a compiler pass, because `config/services.yaml` loads after
 anything registered next to it. Two probe controllers exist only in this kernel: one raises each kind of failure,
@@ -124,11 +125,15 @@ One PHP process cannot wait on two connections. The test therefore runs the firs
 real handler in a transaction it keeps open, starts the second with `proc_open()` in a process of its
 own (`round-action.php`), waits until that process waits for the lock on the round, commits, and reads the
 outcome the process prints. It sees the wait in `information_schema.PROCESSLIST`: a `FOR UPDATE`
-query of another session that stays there waits for a lock. The process list needs no `PROCESS`
+query of another session on the same database that stays there waits for a lock; a run next to this one has a
+database of its own. The process list needs no `PROCESS`
 privilege for the sessions of the own user, unlike the InnoDB lock tables. When the second process
 never waits within ten seconds, or succeeds next to the first action, the test fails: without the
 lock on the round, or with a count that does not lock, a second sign-up joins next to the first and a
 round ends both cancelled and reported.
+
+`RateLimitLockTest` holds the lock of every rate limit while a second process (`consume-limits.php`) takes a request
+from each, and proves that it waits.
 
 `ConcurrentAuditChainTest` uses the same order for the audit chain: two sign-ups for different rounds take
 consecutive positions in an intact chain, as the second waits for the lock on the head; and a sign-up that waits for
@@ -147,7 +152,7 @@ its method and nothing else is; every operation names its successful answer (204
 schema for each media type) and the problem answers it can give (401 and 403 off the public
 paths, 404 with an id in the path, 422 with a body or query parameters); and every request in `hurl/`
 to `{{baseUrl}}` matches a path and method of the spec, a `{parameter}` standing for one segment (`HurlRequests`). `OpenApiNamingTest`
-holds every property and query parameter of the spec to camelCase, and `OutputKeyNamingTest` (in memory) the keys of
+holds every property and query parameter of the spec to camelCase, and `OutputKeyNamingTest` the keys of
 the array shapes in the outputs.
 
 ## MCP tests
@@ -168,7 +173,7 @@ for the DNS rebinding protection and counts the requests of a token in an `Array
   reaches only the tools for every member.
 - `tests/Shared/McpContactDetailsTest.php` calls every tool, the resource and both prompts as a member who sees the
   most, with walkers who consented to sharing contact details and a note and comment that hold a phone number and an
-  e-mail address, and finds none of them (review focus 3). It also fails on a field for a phone number, e-mail
+  e-mail address, and finds none of them. It also fails on a field for a phone number, e-mail
   address, address or full name in any answer, empty or not, and on a note or comment with text, so a tool added
   later cannot slip one in that the sample data leave empty.
 - `tests/Identity/Infrastructure/Mcp/` covers the switch, the token-only firewall, both eras, the rate limit, the roles
@@ -202,7 +207,7 @@ for every route of the app, and no row without a route.
   path of the base URL, and no name of another walker, phone number, address, e-mail address or note appears.
   `TranslationKeysTest` requires the same keys in `nl` and `en` in every translation file.
 - **Nothing leaves before the commit.** `AfterCommitDeliveryTest` runs the notifier of the app against the real
-  `DoctrineTransaction`: a mail after the commit, none after a rollback.
+  `DoctrineTransaction`: a mail after the commit and the response, none after a rollback.
 - **Images are made in the test.** `Settings\Fake\TestImages` draws PNGs and JPEGs with GD, a JPEG with a GPS location
   and a PNG with a script after its end included, so no binary file sits in `tests/`.
 - **Tampering in memory.** `Audit\Fake\TamperedEntry` copies an entry with stored values replaced, through reflection,
@@ -254,7 +259,8 @@ A test passes or fails for one reason only, every time:
 
 ## Checks
 
-`composer check` runs everything CI runs except the [security scan](#security-scan), in this order:
+`composer check` runs what the CI job "Checks" runs, in the order below. The database jobs (see
+[Sample data in CI](#sample-data-in-ci)) and the [security scan](#security-scan) are CI jobs of their own.
 
 | Check | Fails on |
 | --- | --- |
@@ -281,18 +287,18 @@ and writes `var/coverage/coverage.txt`.
 
 ## Hurl
 
-The files in `hurl/` check a running app from the outside, one subject per file. Every file logs in by itself and
-needs no other, so Hurl runs them in parallel by default, and in any order with `--jobs 1`.
+The files in `hurl/` check a running app from the outside, one subject per file. A file that needs a session logs
+in by itself and no file needs another, so Hurl runs them in parallel by default, and in any order with `--jobs 1`.
 
 | File | Checks |
 | --- | --- |
 | `public.hurl` | Health, the OpenAPI description, `/config` of a visitor with contact and group empty, the app icon it names, the web app manifest |
 | `refusals.hurl` | The 401 problems of the login endpoints |
-| `account.hurl` | A login with a code from Mailpit, the own profile and its 422, a password too short, an API token created, listed without its secret, used, refused under `/me/tokens` and revoked, activity, export, logout, and the same code once more |
+| `account.hurl` | A login with a code from Mailpit, the own profile and its 422, a password too short, an API token created, listed without its secret, used, refused under `/me/tokens` and revoked, the admin's token list and revoke of a member's tokens, activity, export, logout, and the same code once more |
 | `rounds.hurl` | The rounds of the coming week, one round with walkers, the gaps, the own rounds to report, the 422 for an open or too long period, the 404s, and the 403s of the admin for signing up, reports and history |
 | `members.hurl` | The member list without e-mail addresses, the admin list, one member, and the 422s and 404 |
 | `meeting-points-and-outcomes.hurl` | The lists for members and the admin, the 409 for a name that is taken, the 422 for half a position, the 404 for archiving |
-| `settings.hurl` | The settings, a patch without fields, the 422 for a weak colour and for text as a logo, the 404 for an image no setting names |
+| `settings.hurl` | The settings, a patch without fields, the 422 for a weak colour, an unknown MCP role and text as a logo, the 404 for an image no setting names |
 | `audit-log.hurl` | The log as JSON and as CSV, and the 406 for another format |
 
 Nothing changes data that a later run needs: no valid password is set, the refused patches change nothing, and the

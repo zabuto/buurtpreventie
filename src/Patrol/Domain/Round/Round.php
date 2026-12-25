@@ -366,8 +366,8 @@ final class Round
     }
 
     /**
-     * Changes when and where the round starts. The round keeps the staffing rule it was created with, and the
-     * meeting point it has, even once that is archived.
+     * The round keeps the staffing rule it was created with, and the meeting point it has, even once that is archived.
+     * On another day its walkers are reminded for that day.
      *
      * @throws RoundHasStarted
      * @throws StartInPast
@@ -383,6 +383,7 @@ final class Round
         if ($start->meetingPoint !== $this->meetingPoint) {
             $start->meetingPoint?->ensureSelectable();
         }
+        Participation::forgetRemindersOfAnotherDay($this->participations, $this->startsAt, $start->startsAt);
         $this->moveTo($start);
     }
 

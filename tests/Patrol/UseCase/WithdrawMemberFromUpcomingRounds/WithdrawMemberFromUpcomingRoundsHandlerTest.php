@@ -12,6 +12,7 @@ use App\Patrol\UseCase\WithdrawMemberFromUpcomingRounds\WithdrawMemberFromUpcomi
 use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\Notification;
+use App\Tests\Patrol\Fake\InMemoryBuddyMailings;
 use App\Tests\Patrol\Fake\InMemoryRoundRepository;
 use App\Tests\Shared\Fake\FakeAuthorization;
 use App\Tests\Shared\Fake\ImmediateTransaction;
@@ -30,6 +31,7 @@ final class WithdrawMemberFromUpcomingRoundsHandlerTest extends TestCase
     private const string CREATED_AT = '2026-11-01T12:00:00+00:00';
 
     private InMemoryRoundRepository $rounds;
+    private InMemoryBuddyMailings $buddyMailings;
     private RecordingAuditTrail $auditTrail;
     private RecordingNotifier $notifier;
     private Uuid $jan;
@@ -38,6 +40,7 @@ final class WithdrawMemberFromUpcomingRoundsHandlerTest extends TestCase
     protected function setUp(): void
     {
         $this->rounds = new InMemoryRoundRepository();
+        $this->buddyMailings = new InMemoryBuddyMailings();
         $this->auditTrail = new RecordingAuditTrail();
         $this->notifier = new RecordingNotifier();
         $this->jan = Uuid::v7();
@@ -141,6 +144,18 @@ final class WithdrawMemberFromUpcomingRoundsHandlerTest extends TestCase
     }
 
     #[Test]
+    public function it_forgets_when_the_member_last_got_a_buddy_mail(): void
+    {
+        $piet = Uuid::v7();
+        $this->buddyMailings->claim($this->jan, new DateTimeImmutable('2026-11-14T12:00:00+00:00'));
+        $this->buddyMailings->claim($piet, new DateTimeImmutable('2026-11-14T12:00:00+00:00'));
+
+        $this->handler()(new WithdrawMemberFromUpcomingRounds($this->jan->toRfc4122()));
+
+        $this->assertSame([$piet->toRfc4122()], \array_keys($this->buddyMailings->lastSentAt([$this->jan, $piet])));
+    }
+
+    #[Test]
     public function it_changes_nothing_when_access_is_denied(): void
     {
         $round = $this->round('2026-11-16T21:00:00+00:00', $this->jan, Uuid::v7());
@@ -183,6 +198,7 @@ final class WithdrawMemberFromUpcomingRoundsHandlerTest extends TestCase
     {
         return new WithdrawMemberFromUpcomingRoundsHandler(
             $this->rounds,
+            $this->buddyMailings,
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
             $this->notifier,

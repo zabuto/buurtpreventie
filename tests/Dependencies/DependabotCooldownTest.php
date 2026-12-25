@@ -29,10 +29,11 @@ final class DependabotCooldownTest extends TestCase
     {
         $updates = $this->updates();
 
-        $this->assertSame(\array_keys(self::MINIMUM_DAYS), \array_keys($updates), 'Every Dependabot ecosystem needs a cooldown in MINIMUM_DAYS.');
-        foreach (self::MINIMUM_DAYS as $ecosystem => $minimums) {
-            foreach ($minimums as $key => $minimum) {
-                $days = $updates[$ecosystem][$key] ?? null;
+        $ecosystems = \array_values(\array_unique(\array_column($updates, 'ecosystem')));
+        $this->assertSame(\array_keys(self::MINIMUM_DAYS), $ecosystems, 'Every Dependabot ecosystem needs a cooldown in MINIMUM_DAYS.');
+        foreach ($updates as ['ecosystem' => $ecosystem, 'cooldown' => $cooldown]) {
+            foreach (self::MINIMUM_DAYS[$ecosystem] ?? [] as $key => $minimum) {
+                $days = $cooldown[$key] ?? null;
                 $this->assertIsInt($days, \sprintf('%s lacks cooldown.%s.', $ecosystem, $key));
                 $this->assertGreaterThanOrEqual($minimum, $days, \sprintf('%s waits %d days for %s; the minimum is %d.', $ecosystem, $days, $key, $minimum));
             }
@@ -44,14 +45,16 @@ final class DependabotCooldownTest extends TestCase
     {
         $updates = $this->updates();
 
-        foreach ($updates as $ecosystem => $cooldown) {
+        foreach ($updates as ['ecosystem' => $ecosystem, 'cooldown' => $cooldown]) {
             $this->assertArrayNotHasKey('exclude', $cooldown, \sprintf('%s exempts dependencies from the cooldown.', $ecosystem));
             $this->assertArrayNotHasKey('include', $cooldown, \sprintf('%s limits the cooldown to some dependencies.', $ecosystem));
         }
     }
 
     /**
-     * @return array<string, array<mixed>> ecosystem => its cooldown block, empty when it has none
+     * An ecosystem may have several blocks, one per directory or branch, each with a cooldown of its own.
+     *
+     * @return list<array{ecosystem: string, cooldown: array<mixed>}>
      */
     private function updates(): array
     {
@@ -65,7 +68,7 @@ final class DependabotCooldownTest extends TestCase
             $this->assertIsString($update['package-ecosystem'] ?? null);
             $cooldown = $update['cooldown'] ?? [];
             $this->assertIsArray($cooldown);
-            $updates[$update['package-ecosystem']] = $cooldown;
+            $updates[] = ['ecosystem' => $update['package-ecosystem'], 'cooldown' => $cooldown];
         }
 
         return $updates;

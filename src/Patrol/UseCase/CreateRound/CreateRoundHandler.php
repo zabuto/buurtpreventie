@@ -6,6 +6,7 @@ namespace App\Patrol\UseCase\CreateRound;
 
 use App\Patrol\Domain\Catalogue\MeetingPoint;
 use App\Patrol\Domain\Catalogue\MeetingPointRepository;
+use App\Patrol\Domain\Round\BuddyCall;
 use App\Patrol\Domain\Round\BuddyCaller;
 use App\Patrol\Domain\Round\MemberInactive;
 use App\Patrol\Domain\Round\Round;
@@ -29,9 +30,8 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Plans a round with its first walker, who owns it; a coordinator may plan it on behalf of an active member. Who
- * created it is in the audit log. A round less than a day ahead gets its buddy call at once, so it arrives without
- * a scheduler.
+ * Plans a round with its first walker, who owns it; a coordinator may plan it on behalf of an active member.
+ * A round less than a day ahead gets its buddy call at once, so it arrives without a scheduler.
  */
 #[WriteAction(authorization: 'round.create', audit: 'round.created')]
 final readonly class CreateRoundHandler
@@ -67,20 +67,35 @@ final readonly class CreateRoundHandler
                 $this->comment($round, $actorId, $comment, $now);
             }
 
-            $recipients = $this->buddyCaller->callIfDue($round, $now);
-            if (null !== $recipients) {
-                $this->auditTrail->record(new AuditedAction('round.buddy_call_sent', 'round', $round->id(), [
-                    'recipients' => ['old' => null, 'new' => $recipients],
-                ]));
-            }
+            $this->callForBuddy($round, $now);
 
             return new CreateRoundOutput($round->id()->toRfc4122());
         });
     }
 
+    /**
+     * The mail is the only one a member gets that day, so it takes along the rounds called earlier and the calls due
+     * by the end of the day.
+     */
+    private function callForBuddy(Round $round, DateTimeImmutable $now): void
+    {
+        if (!BuddyCall::isNeeded($round, $now)) {
+            return;
+        }
+
+        $others = \array_filter($this->rounds->upcomingForBuddyCall($now), static fn(Round $other): bool => $other !== $round);
+        $rounds = [$round, ...$others];
+        \usort($rounds, static fn(Round $a, Round $b): int => $a->startsAt() <=> $b->startsAt());
+        foreach ($this->buddyCaller->call($rounds, $now) as $called) {
+            $this->auditTrail->record(new AuditedAction('round.buddy_call_sent', 'round', $called->round->id(), [
+                'recipients' => ['old' => null, 'new' => $called->recipients],
+            ]));
+        }
+    }
+
     private function plan(CreateRound $input, Uuid $firstWalker, Uuid $actorId, DateTimeImmutable $now): Round
     {
-        if (!$this->members->isActive($firstWalker)) {
+        if (!$this->members->isActiveUntilCommit($firstWalker)) {
             throw MemberInactive::forMember($firstWalker);
         }
 

@@ -14,15 +14,9 @@ use LogicException;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * One line in the append-only audit log. No actor means the system acted; an actor without a name is a member who
- * was erased, shown as "removed member".
- *
- * The changed fields are JSON text, not a JSON column: MariaDB and MySQL store a JSON column differently, so one
- * migration would give two schemas.
- *
- * Each entry takes the next position in a chain of hashes, so a change to a stored entry shows. The hash covers what
- * never changes: not the actor's name, and the changed fields only through a hash of their own, as erasing a member
- * removes both. An entry from before the chain has a position but no hash.
+ * One line in the append-only audit log, chained by hashes so a change to a stored entry shows; no actor means the
+ * system acted, and an actor without a name is an erased member. The hash leaves out the actor's name and covers the
+ * changed fields only through a hash of their own, as erasing a member removes both.
  */
 #[ORM\Entity]
 #[ORM\UniqueConstraint(name: 'audit_entry_chain_position', columns: ['chain_position'])]
@@ -39,6 +33,10 @@ final class AuditEntry
     #[ORM\Column(type: 'uuid')]
     private readonly Uuid $id;
 
+    /**
+     * JSON text, not a JSON column: MariaDB and MySQL store a JSON column differently, so one migration would give two
+     * schemas.
+     */
     #[ORM\Column(type: 'text', nullable: true)]
     private ?string $changes;
 

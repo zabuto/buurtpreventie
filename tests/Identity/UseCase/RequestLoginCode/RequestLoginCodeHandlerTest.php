@@ -94,8 +94,11 @@ final class RequestLoginCodeHandlerTest extends TestCase
         $this->assertSame(CodeAttempt::Wrong, $this->tryCode('0123456789abcdef0123456789abcdef', '482913'));
     }
 
+    /**
+     * Wrong rather than ended, the answer an address without a member gets.
+     */
     #[Test]
-    public function it_ends_the_open_challenge_of_the_member_when_a_new_one_is_requested(): void
+    public function it_disarms_the_open_challenge_of_the_member_when_a_new_one_is_requested(): void
     {
         $handler = $this->handler();
         $handler(new RequestLoginCode('jan@example.org'));
@@ -103,7 +106,7 @@ final class RequestLoginCodeHandlerTest extends TestCase
         $handler(new RequestLoginCode('jan@example.org'));
 
         $this->assertSame(
-            [CodeAttempt::Ended, CodeAttempt::Accepted],
+            [CodeAttempt::Wrong, CodeAttempt::Accepted],
             [$this->tryCode('0123456789abcdef0123456789abcdef', '482913'), $this->tryCode('fedcba9876543210fedcba9876543210', '482913')],
         );
     }

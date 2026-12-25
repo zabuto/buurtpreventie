@@ -2,6 +2,7 @@
 
 Status: goedgekeurd op 26 november 2026, met 15 tekens (open vraag 1) en de controle op uitgelekte wachtwoorden
 later, met Have I Been Pwned of een andere dienst na onderzoek (open vraag 3).
+Opgeleverd in pull request #46.
 
 Bron: `docs/plans/phase-2.md` (beslissing 15, 16 en 20, T6 en T7), `docs/plans/plan.md` (Privacy per externe dienst),
 `docs/configuration.md`, `src/Identity/UseCase/SetPassword/`, `src/Shared/Domain/MemberDirectory.php`,

@@ -18,6 +18,7 @@ use App\Tests\Shared\Fake\FakeAuthorization;
 use App\Tests\Shared\Fake\ImmediateTransaction;
 use DateTimeImmutable;
 use Override;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
@@ -135,6 +136,54 @@ final class VerifyAuditChainHandlerTest extends TestCase
         $output = $this->handler()(new VerifyAuditChain());
 
         $this->assertSame([true, 3, 1], [$output->intact, $output->intactThrough, $output->checked]);
+    }
+
+    /**
+     * Pruning removes what it moves the anchor past, so a linked entry has no place there.
+     */
+    #[Test]
+    public function it_reports_the_first_linked_entry_that_the_start_of_the_check_has_passed(): void
+    {
+        $entries = $this->appended(3);
+        $this->entries->startChainAt($entries[2]->chainLink() ?? ChainLink::start());
+
+        $output = $this->handler()(new VerifyAuditChain());
+
+        $this->assertSame([false, 'inserted_or_relinked', 1], [$output->intact, $output->breakReason, $output->breakPosition]);
+    }
+
+    /**
+     * @return iterable<string, array{int, bool}>
+     */
+    public static function positionsBeforeTheFirst(): iterable
+    {
+        yield 'position 0 with a hash' => [0, true];
+        yield 'position 0 without a hash' => [0, false];
+        yield 'a negative position' => [-4, false];
+    }
+
+    #[DataProvider('positionsBeforeTheFirst')]
+    #[Test]
+    public function it_reports_an_entry_before_the_first_position(int $position, bool $hashed): void
+    {
+        $entries = $this->appended(1);
+        $this->entries->add(TamperedEntry::of($hashed ? $entries[0] : $this->entry(2), ['chainPosition' => $position]));
+
+        $output = $this->handler()(new VerifyAuditChain());
+
+        $this->assertSame([false, 'inserted_or_relinked', $position], [$output->intact, $output->breakReason, $output->breakPosition]);
+    }
+
+    #[Test]
+    public function it_reports_an_entry_without_a_hash_that_pruning_should_have_removed(): void
+    {
+        $this->appended(3);
+        $this->entries->pruneThrough(2);
+        $this->entries->add(TamperedEntry::of($this->entry(1), ['chainPosition' => 2]));
+
+        $output = $this->handler()(new VerifyAuditChain());
+
+        $this->assertSame([false, 'inserted_or_relinked', 2], [$output->intact, $output->breakReason, $output->breakPosition]);
     }
 
     #[Test]

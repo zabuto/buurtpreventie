@@ -14,6 +14,7 @@ use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\Channel;
 use App\Tests\Audit\Fake\RecordingAuditEntryRepository;
 use App\Tests\Shared\Fake\FakeAuthorization;
+use ArrayObject;
 use DateTimeImmutable;
 use Override;
 use PHPUnit\Framework\Attributes\Test;
@@ -50,7 +51,7 @@ final class ListAuditEntriesHandlerTest extends TestCase
 
         $output = $this->handler()(new ListAuditEntries());
 
-        $this->assertSame(
+        $this->assertEquals(
             [
                 'occurredAt' => '2026-11-14T13:00:00+01:00',
                 'action' => 'member.roles_changed',
@@ -60,7 +61,7 @@ final class ListAuditEntriesHandlerTest extends TestCase
                 'subjectType' => 'member',
                 'subjectId' => $member->toRfc4122(),
                 'channel' => 'web',
-                'changes' => ['roles' => ['old' => 'walker', 'new' => 'walker,coordinator']],
+                'changes' => new ArrayObject(['roles' => ['old' => 'walker', 'new' => 'walker,coordinator']]),
             ],
             self::entries($output)[0] ?? null,
         );
@@ -144,8 +145,8 @@ final class ListAuditEntriesHandlerTest extends TestCase
     }
 
     /**
-     * The log is read newest first in batches; an entry recorded while the file streams would shift the batches and
-     * put one entry in the file twice. The log stores whole seconds, so the file ends before the second of the request.
+     * The entries are counted before they are read, and the log stores whole seconds: ending before the second of the
+     * request keeps an entry recorded while the file streams out of it.
      */
     #[Test]
     public function it_leaves_out_of_the_file_what_is_recorded_from_the_second_of_the_request(): void

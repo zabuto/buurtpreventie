@@ -16,7 +16,7 @@ framework:
 
         # Namespaced pools use the above "app" backend by default
         pools:
-            # Login attempts per address and IP address; files, so the count holds across PHP processes.
+            # Login attempts and code requests per address and IP; files, so the count holds across PHP processes.
             cache.login_attempts:
                 adapter: cache.app
             # Requests per API token on REST and MCP; files, for the same reason.

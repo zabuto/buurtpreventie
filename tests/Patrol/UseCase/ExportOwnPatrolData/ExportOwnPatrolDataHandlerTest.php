@@ -16,6 +16,7 @@ use App\Patrol\UseCase\ExportOwnPatrolData\ExportOwnPatrolDataHandler;
 use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\Actor;
 use App\Shared\Domain\MemberProfile;
+use App\Tests\Patrol\Fake\InMemoryBuddyMailings;
 use App\Tests\Patrol\Fake\InMemoryRoundCommentRepository;
 use App\Tests\Patrol\Fake\InMemoryRoundReportRepository;
 use App\Tests\Patrol\Fake\InMemoryRoundRepository;
@@ -35,6 +36,7 @@ final class ExportOwnPatrolDataHandlerTest extends TestCase
 
     private InMemoryRoundRepository $rounds;
     private InMemoryRoundCommentRepository $comments;
+    private InMemoryBuddyMailings $buddyMailings;
     private Uuid $jan;
     private Uuid $piet;
 
@@ -43,6 +45,7 @@ final class ExportOwnPatrolDataHandlerTest extends TestCase
     {
         $this->rounds = new InMemoryRoundRepository();
         $this->comments = new InMemoryRoundCommentRepository();
+        $this->buddyMailings = new InMemoryBuddyMailings();
         $this->jan = Uuid::v7();
         $this->piet = Uuid::v7();
     }
@@ -70,6 +73,17 @@ final class ExportOwnPatrolDataHandlerTest extends TestCase
             ]],
             $output->rounds,
         );
+    }
+
+    #[Test]
+    public function it_shows_that_a_coordinator_signed_the_member_up(): void
+    {
+        $round = $this->round('2026-11-14T20:00:00+00:00', $this->piet);
+        $round->signUp($this->jan, new DateTimeImmutable('2026-11-02T12:00:00+00:00'), onBehalfOf: Uuid::v7());
+
+        $output = $this->handler()(new ExportOwnPatrolData());
+
+        $this->assertSame([true], \array_column($output->rounds, 'signedUpByCoordinator'));
     }
 
     #[Test]
@@ -109,6 +123,16 @@ final class ExportOwnPatrolDataHandlerTest extends TestCase
     }
 
     #[Test]
+    public function it_tells_when_the_member_last_got_a_buddy_mail(): void
+    {
+        $this->buddyMailings->claim($this->jan, new DateTimeImmutable(self::NOW));
+
+        $output = $this->handler()(new ExportOwnPatrolData());
+
+        $this->assertSame('2026-11-15T13:00:00+01:00', $output->lastBuddyMailAt);
+    }
+
+    #[Test]
     public function it_refuses_when_nobody_acts(): void
     {
         $this->expectException(AccessDenied::class);
@@ -135,6 +159,7 @@ final class ExportOwnPatrolDataHandlerTest extends TestCase
             $this->rounds,
             new InMemoryRoundReportRepository($this->rounds),
             $this->comments,
+            $this->buddyMailings,
             $directory ?? new FixedMemberDirectory([FixedMemberDirectory::activeProfile($this->piet, 'Piet V.')]),
             new FixedExecutionContext($withActor ? new Actor($this->jan, []) : null),
             new MockClock(self::NOW),

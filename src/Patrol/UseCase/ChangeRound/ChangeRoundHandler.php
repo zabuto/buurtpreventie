@@ -35,7 +35,7 @@ final readonly class ChangeRoundHandler
     public function __invoke(ChangeRound $input): void
     {
         $this->transaction->run(function () use ($input): void {
-            $round = $this->rounds->get(Uuid::fromString($input->roundId));
+            $round = $this->rounds->getForUpdate(Uuid::fromString($input->roundId));
             $this->authorization->denyUnlessGranted('round.change', $round);
 
             $before = self::fields($round);

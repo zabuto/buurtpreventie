@@ -7,7 +7,7 @@ From a clean machine to a running local environment and a first change.
 - PHP 8.4 at the minimum in `composer.json` or later, or PHP 8.5. The minimum rises with every
   critical PHP vulnerability, and Composer refuses to start the app below it. See
   [gotchas.md](gotchas.md). With the extensions
-  `intl`, `mbstring`, `gd` and `fileinfo`.
+  `ctype`, `iconv`, `intl`, `mbstring`, `gd` and `fileinfo`.
 - Composer 2.11 or later, which applies the 24-hour cooldown in `composer.json` to every update.
 - Git.
 - Docker with Compose, for the development database.
@@ -25,10 +25,12 @@ composer install
 
 Local settings and secrets go in `.env.local`, which stays out of Git. See
 [configuration.md](configuration.md). The app needs `APP_SECRET` there before anything signs or hashes a secret, such
-as a login code, a stay-logged-in cookie or loading the sample data. Make one if `.env.local` has none:
+as a login code or a stay-logged-in cookie, and `AUDIT_SECRET` before anything writes to the audit log, such as loading
+the sample data. Make each one that `.env.local` lacks:
 
 ```bash
 echo "APP_SECRET=$(php -r 'echo bin2hex(random_bytes(32));')" >> .env.local
+echo "AUDIT_SECRET=$(php -r 'echo bin2hex(random_bytes(32));')" >> .env.local
 ```
 
 ## Database
@@ -61,7 +63,8 @@ symfony console doctrine:migrations:migrate
 
 Tests use a database of their own per run, such as `buurtpreventie_test_run1a2b3c4d`, on the same
 server. On an empty data volume, `docker/database/grant-prefixed-databases.sh` gives the database
-user every database starting with `buurtpreventie_`. A volume created before that script lacks the grant; `docker compose down --volumes` and starting again adds it.
+user every database starting with `buurtpreventie_`. A volume without that grant gets it after
+`docker compose down --volumes` and a new start.
 
 ## Sample data
 
@@ -208,7 +211,7 @@ installation, is in [the user guide](user-guide/mcp.md).
 | `composer test` | All tests; the database tests skip, since only the Symfony CLI knows the database |
 | `symfony composer test` | All tests, the database tests included |
 | `composer test:unit` | Only the in-memory unit tests |
-| `composer check` | Everything CI checks except the security scan: Composer, security advisories, container, deprecations, code style, Rector, PHPStan with the architecture rules, tests |
+| `composer check` | What the CI job "Checks" runs: Composer, security advisories, container, deprecations, code style, Rector, PHPStan with the architecture rules, tests |
 | `composer openapi` | Builds the API description the app serves, after a change to a route, input or output |
 | `composer fix` | Applies Rector, Mago lint fixes and Mago formatting |
 

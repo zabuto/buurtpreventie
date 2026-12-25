@@ -18,8 +18,8 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * /admin/members: the admin views, adds, changes, (de)activates, erases and invites members. Changing roles and
- * erasing need a recent login.
+ * /admin/members: the admin views, adds, changes, (de)activates, erases and invites members. Giving roles, changing an
+ * e-mail address and erasing need a recent login.
  */
 #[Group('functional')]
 final class AdminMemberEndpointsTest extends PasswordLoginTestCase
@@ -125,6 +125,20 @@ final class AdminMemberEndpointsTest extends PasswordLoginTestCase
         self::assertResponseStatusCodeSame(403);
         self::assertSame('urn:buurtpreventie:problem:reauthentication_required', self::json($client)['type'] ?? null);
         self::assertSame([Role::Walker], $piet->roles());
+    }
+
+    #[Test]
+    public function it_refuses_a_new_e_mail_address_in_a_session_that_is_not_recent(): void
+    {
+        $client = self::client();
+        self::actingAs($client, Role::Admin);
+        $piet = self::piet();
+
+        $client->jsonRequest('PATCH', self::path($piet, ''), ['email' => 'piet.j@example.org']);
+
+        self::assertResponseStatusCodeSame(403);
+        self::assertSame('urn:buurtpreventie:problem:reauthentication_required', self::json($client)['type'] ?? null);
+        self::assertSame('piet@example.org', $piet->email()?->value);
     }
 
     #[Test]

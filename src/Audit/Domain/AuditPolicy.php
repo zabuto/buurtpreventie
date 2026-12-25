@@ -8,8 +8,8 @@ use App\Shared\Domain\Actor;
 use App\Shared\Domain\Role;
 
 /**
- * The audit log is append-only: the one change is part of erasing a member, which wipes the member's name and the
- * changed fields of every entry about the member. A coordinator reads the history of a round, the admin the whole log.
+ * The audit log is append-only: apart from pruning old entries, the one change is part of erasing a member, which wipes
+ * the member's name and the changed fields about them. A coordinator reads the history of a round, the admin the log.
  */
 final readonly class AuditPolicy
 {

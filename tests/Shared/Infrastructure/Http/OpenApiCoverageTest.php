@@ -43,6 +43,7 @@ final class OpenApiCoverageTest extends WebTestCase
                 403 => $protected,
                 404 => \str_contains($described['path'], '{'),
                 422 => $described['takesInput'],
+                429 => $protected,
             ]));
             foreach ($expected as $status) {
                 if (!OpenApiOperations::isProblem($described['responses'][$status] ?? null)) {

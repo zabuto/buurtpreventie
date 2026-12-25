@@ -13,10 +13,9 @@ use Override;
 use Symfony\Component\DependencyInjection\Attribute\When;
 
 /**
- * The hard cases of the plan, one of each: rounds around the last clock change, a last walker who withdraws, an
- * erased member in the history, a member without consent, rounds just under the minimum, at the maximum and with one
- * spot left, two members who share their full name, an association with a name at the limit of the setting and a
- * short name of two letters, and a start note and a display name that tell an AI client what to do.
+ * The hard cases: rounds around the last clock change and the walker limits, a last walker who withdraws, an erased
+ * member, a member without consent, namesakes, a very long and a very short association name, and text that tells an AI
+ * client what to do.
  */
 #[When(env: 'dev')]
 #[When(env: 'test')]

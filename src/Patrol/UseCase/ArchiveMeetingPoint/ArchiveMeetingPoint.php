@@ -9,6 +9,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 final readonly class ArchiveMeetingPoint
 {
     public function __construct(
+        #[Assert\NotBlank]
         #[Assert\Uuid]
         public string $meetingPointId,
     ) {

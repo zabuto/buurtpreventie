@@ -223,7 +223,7 @@ Open, niet nodig voor de streeftijd:
 
 - T4, en maatregel A, zodra de check de streeftijd nadert.
 - Waarom de databasetests lokaal twee keer zo lang duren als in CI (hypothese 4).
-- `ApiSecurityHeadersTest::it_sends_no_hsts_without_an_opt_in` hangt af van `HSTS_MAX_AGE` in de omgeving en faalt
-  onder `symfony php vendor/bin/phpunit` (tabel 4). Buiten deze aanvulling.
+- `ApiSecurityHeadersTest::it_sends_no_hsts_without_an_opt_in` hing af van `HSTS_MAX_AGE` in de omgeving. Opgelost:
+  `phpunit.dist.xml` zet die op 0.
 - Twee sessies in één werkmap delen ook de uitgecheckte branch; een eigen `git worktree` per sessie voorkomt dat.
   Buiten deze aanvulling.

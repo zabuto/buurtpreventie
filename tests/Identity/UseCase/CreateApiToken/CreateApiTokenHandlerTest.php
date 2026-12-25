@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Identity\UseCase\CreateApiToken;
 
+use App\Identity\Domain\ApiToken;
 use App\Identity\Domain\ApiTokensDisabled;
 use App\Identity\Domain\InvalidTokenExpiry;
 use App\Identity\Domain\TokenScope;
@@ -58,11 +59,12 @@ final class CreateApiTokenHandlerTest extends TestCase
     {
         $output = $this->handler()(new CreateApiToken('Script', ['read', 'write'], self::IN_90_DAYS, $this->memberId->toRfc4122()));
 
-        $token = $this->tokens->get(Uuid::fromString($output->id));
+        $token = $this->tokens->bySecretHash(ApiToken::hash('bpt_0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'));
+        $this->assertNotNull($token);
         $this->assertSame('bpt_0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef', $output->token);
         $this->assertSame(
-            [true, 'Script', [TokenScope::Read, TokenScope::Write]],
-            [$token->matches('bpt_0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'), $token->name(), $token->scopes()],
+            [$output->id, 'Script', [TokenScope::Read, TokenScope::Write]],
+            [$token->id()->toRfc4122(), $token->name(), $token->scopes()],
         );
         $this->assertEquals(new DateTimeImmutable(self::IN_90_DAYS), $token->expiresAt());
     }

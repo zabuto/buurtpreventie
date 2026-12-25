@@ -75,6 +75,23 @@ final class DoctrineLoginChallengeRepositoryTest extends KernelTestCase
         $this->assertSame([$open->id()], \array_map(static fn(LoginChallenge $challenge): string => $challenge->id(), $found));
     }
 
+    #[Test]
+    public function it_removes_every_challenge_of_the_member_expired_ones_included(): void
+    {
+        $memberId = Uuid::v7();
+        $this->stored($memberId);
+        $this->stored($memberId, new DateTimeImmutable('2026-11-14T10:00:00+00:00'));
+        $other = $this->stored(Uuid::v7());
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+
+        $this->repository->removeAllOf($memberId);
+        $this->entityManager->flush();
+
+        $challenges = $this->entityManager->getRepository(LoginChallenge::class);
+        $this->assertSame([0, 1], [$challenges->count(['memberId' => $memberId]), $challenges->count(['memberId' => $other->memberId()])]);
+    }
+
     private function stored(Uuid $memberId, DateTimeImmutable $createdAt = new DateTimeImmutable('2026-11-16T09:30:00+00:00')): LoginChallenge
     {
         $challenge = LoginChallenge::open(\bin2hex(\random_bytes(16)), $memberId, \str_repeat('c', 32), $createdAt);

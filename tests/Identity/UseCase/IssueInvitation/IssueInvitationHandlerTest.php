@@ -26,6 +26,7 @@ use App\Tests\Membership\Fake\InMemoryMemberRepository;
 use App\Tests\Membership\Fake\MemberFixture;
 use App\Tests\Shared\Fake\FakeAuthorization;
 use App\Tests\Shared\Fake\FixedExecutionContext;
+use App\Tests\Shared\Fake\FixedRecentAuthentication;
 use App\Tests\Shared\Fake\ImmediateTransaction;
 use App\Tests\Shared\Fake\RecordingAuditTrail;
 use App\Tests\Shared\Fake\RecordingNotifier;
@@ -125,6 +126,18 @@ final class IssueInvitationHandlerTest extends TestCase
         $this->assertEquals(new IssueInvitationOutput(null), $output);
     }
 
+    /**
+     * The mail reaches the member all the same, so an admin with a remembered session or a token can invite.
+     */
+    #[Test]
+    public function it_withholds_the_secret_without_a_recent_login_and_sends_the_mail(): void
+    {
+        $output = $this->handler(self::actor(Role::Admin), recent: false)(new IssueInvitation($this->jan->id()->toRfc4122()));
+
+        $this->assertEquals(new IssueInvitationOutput(null), $output);
+        $this->assertSame(['account.invitation'], \array_column($this->notifier->sent, 'type'));
+    }
+
     #[Test]
     public function it_invites_no_deactivated_member(): void
     {
@@ -171,7 +184,7 @@ final class IssueInvitationHandlerTest extends TestCase
         return new Actor(Uuid::v7(), [$role]);
     }
 
-    private function handler(?Actor $actor = null, ?FakeAuthorization $authorization = null): IssueInvitationHandler
+    private function handler(?Actor $actor = null, ?FakeAuthorization $authorization = null, bool $recent = true): IssueInvitationHandler
     {
         return new IssueInvitationHandler(
             new RepositoryMemberDirectory($this->members),
@@ -182,6 +195,7 @@ final class IssueInvitationHandlerTest extends TestCase
             $authorization ?? FakeAuthorization::granting(),
             new FixedExecutionContext($actor ?? self::actor(Role::Admin)),
             new CredentialPolicy(),
+            new FixedRecentAuthentication($recent),
             $this->auditTrail,
             new ImmediateTransaction(),
             new MockClock(self::NOW),

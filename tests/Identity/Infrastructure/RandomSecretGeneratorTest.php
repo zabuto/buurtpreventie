@@ -28,7 +28,7 @@ final class RandomSecretGeneratorTest extends TestCase
             new DateTimeImmutable('2026-11-15T12:00:00+00:00'),
         );
 
-        $this->assertTrue($token->matches($secret));
+        $this->assertSame(\hash('sha256', $secret, binary: true), $token->secretHash());
     }
 
     #[Test]

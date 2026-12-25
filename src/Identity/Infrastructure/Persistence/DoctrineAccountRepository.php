@@ -28,4 +28,13 @@ final readonly class DoctrineAccountRepository implements AccountRepository
     {
         $this->entityManager->persist($account);
     }
+
+    #[Override]
+    public function removeOf(Uuid $memberId): void
+    {
+        $account = $this->ofMember($memberId);
+        if (null !== $account) {
+            $this->entityManager->remove($account);
+        }
+    }
 }

@@ -2,9 +2,9 @@
 # A file in this folder is served as it is; any other request goes to a front controller.
 RewriteEngine On
 
-# Apache hands the Authorization header to PHP over FastCGI only when told to, and without it API tokens and MCP fail.
-# CGIPassAuth would do the same, but a host that does not allow AuthConfig overrides answers 500 to it. Through the
-# project root, PHP receives it as REDIRECT_HTTP_AUTHORIZATION, which Symfony reads as well.
+# Apache hands the Authorization header to PHP over FastCGI only when told to, and without it API tokens and MCP fail;
+# CGIPassAuth answers 500 on a host that does not allow AuthConfig overrides. Through the project root, PHP receives
+# the header as REDIRECT_HTTP_AUTHORIZATION, which Symfony reads as well.
 RewriteCond %{HTTP:Authorization} .+
 RewriteRule ^ - [E=HTTP_AUTHORIZATION:%0]
 

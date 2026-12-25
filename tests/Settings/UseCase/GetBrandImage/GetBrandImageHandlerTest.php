@@ -61,8 +61,8 @@ final class GetBrandImageHandlerTest extends TestCase
     }
 
     /**
-     * A previous logo stays readable only until its files go; a file the setting does not name is not served at all,
-     * so nothing uploaded and abandoned is public.
+     * A file the setting does not name is not served, even while it is stored, so nothing uploaded and abandoned is
+     * public.
      */
     #[Test]
     public function it_knows_no_file_of_an_image_the_setting_does_not_name(): void

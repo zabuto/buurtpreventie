@@ -10,6 +10,7 @@ use App\Shared\Domain\EmailAddress;
 use App\Shared\Domain\LookupKey;
 use App\Shared\Domain\NotFound;
 use App\Shared\Domain\Role;
+use Closure;
 use Override;
 use Symfony\Component\Uid\Uuid;
 
@@ -22,6 +23,12 @@ final class InMemoryMemberRepository implements MemberRepository
     public function get(Uuid $id): Member
     {
         return $this->members[$id->toRfc4122()] ?? throw NotFound::forId('member', $id);
+    }
+
+    #[Override]
+    public function getForUpdate(Uuid $id): Member
+    {
+        return $this->get($id);
     }
 
     #[Override]
@@ -105,16 +112,25 @@ final class InMemoryMemberRepository implements MemberRepository
     #[Override]
     public function search(?LookupKey $term = null): array
     {
+        return $this->matching(static fn(Member $member): string => $member->nameKey() . "\n" . $member->displayNameKey(), $term);
+    }
+
+    #[Override]
+    public function searchByDisplayName(?LookupKey $term = null): array
+    {
+        return $this->matching(static fn(Member $member): string => (string) $member->displayNameKey(), $term);
+    }
+
+    /**
+     * @param Closure(Member): string $searched
+     *
+     * @return list<Member>
+     */
+    private function matching(Closure $searched, ?LookupKey $term): array
+    {
         $found = \array_values(\array_filter(
             $this->members,
-            static fn(Member $member): bool => (
-                !$member->isErased()
-                && (
-                    null === $term
-                    || \str_contains((string) $member->nameKey(), $term->value)
-                    || \str_contains((string) $member->displayNameKey(), $term->value)
-                )
-            ),
+            static fn(Member $member): bool => !$member->isErased() && (null === $term || \str_contains($searched($member), $term->value)),
         ));
         \usort($found, static fn(Member $a, Member $b): int => \strcmp((string) $a->displayNameKey(), (string) $b->displayNameKey()));
 

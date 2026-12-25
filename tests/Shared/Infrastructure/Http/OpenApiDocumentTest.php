@@ -71,7 +71,7 @@ final class OpenApiDocumentTest extends WebTestCase
     }
 
     /**
-     * Review focus 3 keeps a value out without consent; the field itself stays, so a client reads one shape.
+     * Without consent a contact value is null; the field itself is always present, so a client reads one shape.
      *
      * @param list<string> $nullable
      */

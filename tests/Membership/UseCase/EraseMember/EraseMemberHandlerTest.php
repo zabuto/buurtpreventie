@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Tests\Membership\UseCase\EraseMember;
 
 use App\Audit\UseCase\EraseActorName\EraseActorNameHandler;
+use App\Identity\Domain\Account;
+use App\Identity\UseCase\EraseAccount\EraseAccountHandler;
 use App\Identity\UseCase\RevokeMemberApiTokens\RevokeMemberApiTokensHandler;
 use App\Membership\Domain\LastAdmin;
 use App\Membership\Domain\LastAdminGuard;
@@ -21,10 +23,14 @@ use App\Shared\Domain\ReauthenticationRequired;
 use App\Shared\Domain\Role;
 use App\Tests\Audit\Fake\RecordingAuditEntryRepository;
 use App\Tests\Identity\Fake\ApiTokenFixture;
+use App\Tests\Identity\Fake\InMemoryAccountRepository;
 use App\Tests\Identity\Fake\InMemoryApiTokenRepository;
+use App\Tests\Identity\Fake\InMemoryInvitationRepository;
+use App\Tests\Identity\Fake\InMemoryLoginChallengeRepository;
 use App\Tests\Membership\Fake\InMemoryMemberRepository;
 use App\Tests\Membership\Fake\MemberFixture;
 use App\Tests\Patrol\Domain\Round\RoundFixture;
+use App\Tests\Patrol\Fake\InMemoryBuddyMailings;
 use App\Tests\Patrol\Fake\InMemoryRoundRepository;
 use App\Tests\Shared\Fake\FakeAuthorization;
 use App\Tests\Shared\Fake\FixedRecentAuthentication;
@@ -44,6 +50,7 @@ final class EraseMemberHandlerTest extends TestCase
     private InMemoryMemberRepository $members;
     private InMemoryRoundRepository $rounds;
     private InMemoryApiTokenRepository $tokens;
+    private InMemoryAccountRepository $accounts;
     private RecordingAuditEntryRepository $auditEntries;
     private RecordingAuditTrail $auditTrail;
     private ImmediateTransaction $transaction;
@@ -55,6 +62,7 @@ final class EraseMemberHandlerTest extends TestCase
         $this->members = new InMemoryMemberRepository();
         $this->rounds = new InMemoryRoundRepository();
         $this->tokens = new InMemoryApiTokenRepository();
+        $this->accounts = new InMemoryAccountRepository();
         $this->auditEntries = new RecordingAuditEntryRepository();
         $this->auditTrail = new RecordingAuditTrail();
         $this->transaction = new ImmediateTransaction();
@@ -88,7 +96,18 @@ final class EraseMemberHandlerTest extends TestCase
 
         $this->handler()(new EraseMember($this->jan->id()->toRfc4122()));
 
-        $this->assertFalse($token->isUsableAt(new DateTimeImmutable(self::NOW)));
+        $this->assertEquals(new DateTimeImmutable(self::NOW), $token->revokedAt());
+    }
+
+    #[Test]
+    public function it_leaves_no_account_or_token_of_the_member_behind(): void
+    {
+        $this->accounts->add(Account::open($this->jan->id()));
+        ApiTokenFixture::stored($this->tokens, $this->jan->id());
+
+        $this->handler()(new EraseMember($this->jan->id()->toRfc4122()));
+
+        $this->assertSame([null, []], [$this->accounts->ofMember($this->jan->id()), $this->tokens->ofMember($this->jan->id())]);
     }
 
     #[Test]
@@ -104,7 +123,7 @@ final class EraseMemberHandlerTest extends TestCase
     {
         $this->handler()(new EraseMember($this->jan->id()->toRfc4122()));
 
-        $this->assertSame([1, 2, 2, 2], $this->transaction->depths);
+        $this->assertSame([1, 2, 2, 2, 2], $this->transaction->depths);
     }
 
     #[Test]
@@ -123,6 +142,7 @@ final class EraseMemberHandlerTest extends TestCase
                     'walker' => ['old' => $this->jan->id()->toRfc4122(), 'new' => null],
                 ]),
                 new AuditedAction('api_token.revoked', 'api_token', $token->id()),
+                new AuditedAction('account.erased', 'member', $this->jan->id()),
                 new AuditedAction('audit.actor_name_erased', 'member', $this->jan->id()),
             ],
             $this->auditTrail->recorded,
@@ -151,6 +171,7 @@ final class EraseMemberHandlerTest extends TestCase
             FakeAuthorization::granting(),
             $this->auditTrail,
             new ImmediateTransaction(),
+            new FixedRecentAuthentication(recent: true),
         );
 
         $addMember(new AddMember(email: 'jan@example.org', name: 'Jan Bakker', displayName: 'Jan B.'));
@@ -220,7 +241,6 @@ final class EraseMemberHandlerTest extends TestCase
         $clock = new MockClock(self::NOW);
 
         return new EraseMemberHandler(
-            $this->members,
             $authorization,
             $this->auditTrail,
             $this->transaction,
@@ -228,6 +248,7 @@ final class EraseMemberHandlerTest extends TestCase
             new LastAdminGuard($this->members),
             new WithdrawMemberFromUpcomingRoundsHandler(
                 $this->rounds,
+                new InMemoryBuddyMailings(),
                 $authorization,
                 $this->auditTrail,
                 new RecordingNotifier(),
@@ -235,6 +256,15 @@ final class EraseMemberHandlerTest extends TestCase
                 $clock,
             ),
             new RevokeMemberApiTokensHandler($this->tokens, $authorization, $this->auditTrail, $this->transaction, $clock),
+            new EraseAccountHandler(
+                $this->accounts,
+                $this->tokens,
+                new InMemoryInvitationRepository(),
+                new InMemoryLoginChallengeRepository(),
+                $authorization,
+                $this->auditTrail,
+                $this->transaction,
+            ),
             new EraseActorNameHandler($this->auditEntries, $authorization, $this->auditTrail, $this->transaction),
             new FixedRecentAuthentication($recent),
         );

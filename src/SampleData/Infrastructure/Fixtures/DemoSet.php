@@ -14,10 +14,9 @@ use Random\Randomizer;
 use Symfony\Component\DependencyInjection\Attribute\When;
 
 /**
- * A made-up neighbourhood watch that looks in use, with a name, colours, logo and contact of its own: twenty members,
- * rounds from three months back to six weeks ahead, mostly in the evening, more than a quarter without a buddy, a few
- * full ones, reports with now and then an incident, and a member erased after walking, so the history shows how an
- * erased member looks. A fixed seed gives the same people and pattern on every load; only the dates follow today.
+ * A made-up neighbourhood watch that looks in use, with its own branding, twenty members, rounds from three months back
+ * to six weeks ahead, and an erased member whose rounds stay in the history. A fixed seed gives the same people and
+ * pattern on every load; only the dates follow today.
  */
 #[When(env: 'dev')]
 #[When(env: 'test')]
@@ -79,7 +78,7 @@ final readonly class DemoSet implements FixtureSet
     /** Willem stopped walking; deactivation withdraws Willem from the rounds ahead. */
     private const string STOPPED = 'willem.dekker';
 
-    /** Yara moved away and asked to be erased; their rounds stay in the history under "erased member". */
+    /** Yara moved away and asked to be erased; their rounds stay in the history under "removed member". */
     private const string ERASED = 'yara.brouwer';
 
     public function __construct(

@@ -60,6 +60,24 @@ $entityManager->createQuery(\sprintf('SELECT m FROM %s m WHERE m.id = :id', Memb
 // ok: sql-built-from-strings
 $entityManager->createQuery(\sprintf('SELECT r FROM %s r WHERE EXISTS (SELECT 1 FROM %s p WHERE p.round = r)', Round::class, Participation::class));
 
+// ruleid: sql-built-from-strings
+$queryBuilder->leftJoin(Participation::class, 'p', 'WITH', 'p.memberId = ' . $id);
+
+// ruleid: sql-built-from-strings
+$queryBuilder->select('m.id', 'm.' . $field);
+
+// ruleid: sql-built-from-strings
+$queryBuilder->rightJoin("r.$relation", 'p');
+
+// ruleid: sql-built-from-strings
+$connection->iterateColumn('SELECT id FROM round WHERE id = ' . $id);
+
+// ok: sql-built-from-strings
+$queryBuilder->leftJoin(Participation::class, 'p', 'WITH', 'p.memberId = :id');
+
+// ok: sql-built-from-strings
+$connection->fetchOne('SELECT id FROM member WHERE name LIKE ?', ['%' . $name]);
+
 // ok: sql-built-from-strings
 $queryBuilder->select('COUNT(m.id)')->from(Member::class, 'm')->where($condition);
 

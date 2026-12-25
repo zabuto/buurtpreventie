@@ -10,8 +10,8 @@ namespace App\Identity\Domain;
 enum CodeAttempt
 {
     case Accepted;
-    /** The code was wrong; the challenge may take another attempt. */
+    /** The code was wrong, or the challenge takes none; it may take another attempt. */
     case Wrong;
-    /** Used, expired, out of attempts or replaced by a newer challenge: no code works any more. */
+    /** Used, expired or out of attempts: no code works any more. */
     case Ended;
 }

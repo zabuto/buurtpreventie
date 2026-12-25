@@ -38,7 +38,7 @@ final readonly class ListRoundReportsHandler
         $this->authorization->denyUnlessGranted('report.list');
 
         $period = new ListingPeriod(new DateTimeImmutable($input->from), new DateTimeImmutable($input->to));
-        $outcome = null === $input->outcome ? null : Uuid::fromString($input->outcome);
+        $outcome = \in_array($input->outcome, [null, ''], strict: true) ? null : Uuid::fromString($input->outcome);
         $reports = [];
         foreach ($this->rounds->between($period->from, $period->to) as $round) {
             $report = $round->report();

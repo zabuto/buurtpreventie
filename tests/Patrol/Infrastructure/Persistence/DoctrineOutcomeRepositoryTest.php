@@ -41,7 +41,7 @@ final class DoctrineOutcomeRepositoryTest extends KernelTestCase
     }
 
     #[Test]
-    public function it_brings_a_outcome_back_by_id(): void
+    public function it_brings_an_outcome_back_by_id(): void
     {
         $outcome = $this->stored('Café');
         $this->entityManager->clear();

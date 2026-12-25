@@ -1,6 +1,6 @@
 # Fase 3, aanvulling: Hurl in plaats van de Postman-collectie
 
-Status: goedgekeurd op 16 november 2026.
+Status: goedgekeurd op 16 november 2026. Opgeleverd in pull request #30.
 
 Bron: `postman/buurtpreventie.postman_collection.json`, `postman/local.postman_environment.json`,
 `tests/Support/PostmanRequests.php`, `tests/Shared/Infrastructure/Http/OpenApiCoverageTest.php`, `docs/testing.md`

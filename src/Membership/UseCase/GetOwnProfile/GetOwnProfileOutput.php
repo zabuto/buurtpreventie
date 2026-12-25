@@ -20,6 +20,7 @@ final readonly class GetOwnProfileOutput
         public bool $consentContactShare,
         public bool $notifyOpenRounds,
         public bool $certified,
+        public bool $mcpAllowed,
     ) {
     }
 }

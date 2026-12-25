@@ -93,7 +93,7 @@ final class RoundStatisticsHandlerTest extends TestCase
     }
 
     /**
-     * A round at 22:00 just after the clocks went back is still an evening round (review focus 2).
+     * A round at 22:00 just after the clocks went back is still an evening round.
      */
     #[Test]
     public function it_puts_a_round_in_its_local_daypart_across_the_clock_change(): void

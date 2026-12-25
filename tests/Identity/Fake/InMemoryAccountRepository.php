@@ -25,4 +25,10 @@ final class InMemoryAccountRepository implements AccountRepository
     {
         $this->accounts[$account->memberId()->toRfc4122()] = $account;
     }
+
+    #[Override]
+    public function removeOf(Uuid $memberId): void
+    {
+        unset($this->accounts[$memberId->toRfc4122()]);
+    }
 }

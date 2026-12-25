@@ -4,14 +4,30 @@ declare(strict_types=1);
 
 namespace App\Tests\Patrol\Infrastructure\Persistence\Concurrency;
 
+use App\Identity\UseCase\IssueInvitation\IssueInvitationHandler;
+use App\Identity\UseCase\RequestLoginCode\RequestLoginCodeHandler;
+use App\Membership\UseCase\ChangeMember\ChangeMemberHandler;
+use App\Membership\UseCase\ChangeMemberRoles\ChangeMemberRolesHandler;
+use App\Membership\UseCase\ChangeOwnContactDetails\ChangeOwnContactDetailsHandler;
+use App\Membership\UseCase\DeactivateMember\DeactivateMemberHandler;
+use App\Membership\UseCase\EraseMember\EraseMemberHandler;
+use App\Membership\UseCase\ResetMcpAllowed\ResetMcpAllowedHandler;
+use App\Patrol\Domain\Round\BuddyMailings;
 use App\Patrol\UseCase\CancelRound\CancelRoundHandler;
+use App\Patrol\UseCase\ChangeRound\ChangeRoundHandler;
+use App\Patrol\UseCase\DeleteRound\DeleteRoundHandler;
+use App\Patrol\UseCase\NotifyBuddyNeeded\NotifyBuddyNeededHandler;
 use App\Patrol\UseCase\ReportRoundResult\ReportRoundResultHandler;
 use App\Patrol\UseCase\SignUpForRound\SignUpForRoundHandler;
 use App\Patrol\UseCase\WithdrawFromRound\WithdrawFromRoundHandler;
+use App\Settings\Domain\SettingRepository;
+use App\Settings\UseCase\ChangeSettings\ChangeSettingsHandler;
+use App\Shared\Domain\MemberDirectory;
 use App\Shared\Infrastructure\Security\RunAs;
 
 /**
- * The round handlers that lock a round, as the container wires them, for the test and for the process it races.
+ * The handlers that lock a round, a member or the settings, as the container wires them, for the test and for the
+ * process it races.
  */
 final readonly class RoundHandlers
 {
@@ -20,6 +36,21 @@ final readonly class RoundHandlers
         public WithdrawFromRoundHandler $withdraw,
         public CancelRoundHandler $cancel,
         public ReportRoundResultHandler $report,
+        public ChangeRoundHandler $change,
+        public DeleteRoundHandler $delete,
+        public DeactivateMemberHandler $deactivate,
+        public EraseMemberHandler $erase,
+        public ChangeMemberRolesHandler $changeRoles,
+        public ChangeOwnContactDetailsHandler $changeContactDetails,
+        public ChangeSettingsHandler $changeSettings,
+        public ResetMcpAllowedHandler $resetMcpAllowed,
+        public ChangeMemberHandler $changeMember,
+        public RequestLoginCodeHandler $requestLoginCode,
+        public IssueInvitationHandler $invite,
+        public MemberDirectory $members,
+        public BuddyMailings $buddyMailings,
+        public NotifyBuddyNeededHandler $notifyBuddyNeeded,
+        public SettingRepository $settings,
         public RunAs $runAs,
     ) {
     }

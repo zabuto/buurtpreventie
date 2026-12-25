@@ -28,7 +28,12 @@ final readonly class RequestLoginCodeController
         description: 'Always, also for an unknown address: the id of the request the code belongs to.',
         content: new OA\JsonContent(ref: new Model(type: RequestLoginCodeOutput::class)),
     )]
-    public function __invoke(#[MapRequestPayload] RequestLoginCode $input): JsonResponse
+    #[OA\Response(
+        response: 429,
+        description: 'Too many requests for this address or from this connection; Retry-After says when to try again.',
+        content: new OA\MediaType(mediaType: 'application/problem+json', schema: new OA\Schema(ref: '#/components/schemas/Problem')),
+    )]
+    public function __invoke(#[MapRequestPayload(acceptFormat: 'json')] RequestLoginCode $input): JsonResponse
     {
         return new JsonResponse(($this->handler)($input), Response::HTTP_ACCEPTED);
     }

@@ -25,7 +25,8 @@ services:
   # Catches every mail the app sends in development, with a web view; nothing leaves the machine. The Symfony CLI
   # reads the SMTP port 1025 of a service named mailer and sets MAILER_DSN, and MAILER_WEB_URL for the web view.
   mailer:
-    # A fixed release, not latest, so a hijacked release reaches nobody before the cooldowns of ADR 0004 would.
+    # A fixed release instead of latest, so Dependabot's cooldown covers this image too: a hijacked release is usually
+    # withdrawn within days.
     image: axllent/mailpit:v1.35.0
     ports:
       - '1025'

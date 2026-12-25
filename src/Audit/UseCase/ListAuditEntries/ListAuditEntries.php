@@ -25,7 +25,7 @@ final readonly class ListAuditEntries
         public ?string $from = null,
         #[Assert\DateTime(format: \DATE_ATOM)]
         public ?string $to = null,
-        #[Assert\Positive]
+        #[Assert\Range(min: 1, max: 100_000)]
         public int $page = 1,
         #[Ignore]
         public bool $allEntries = false,

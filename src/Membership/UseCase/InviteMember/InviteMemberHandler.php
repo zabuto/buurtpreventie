@@ -12,8 +12,7 @@ use App\Shared\Domain\WriteAction;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Has a member invited by mail, such as a new member or one whose invitation got lost. The invitation itself, and
- * its audit entry, belong to Identity.
+ * The invitation itself, and its audit entry, belong to Identity.
  */
 #[WriteAction(authorization: 'member.invite', audit: 'account.invitation_issued')]
 final readonly class InviteMemberHandler

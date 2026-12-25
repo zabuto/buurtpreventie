@@ -41,6 +41,7 @@ final readonly class GetOwnProfileHandler
             consentContactShare: $member->consentsToContactShare(),
             notifyOpenRounds: $member->wantsOpenRoundNotifications(),
             certified: $member->isCertified(),
+            mcpAllowed: $member->isMcpAllowed(),
         );
     }
 }

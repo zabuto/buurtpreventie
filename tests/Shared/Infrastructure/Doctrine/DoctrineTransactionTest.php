@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Shared\Infrastructure\Doctrine;
 
+use App\Patrol\Domain\Catalogue\Outcome;
+use App\Patrol\Domain\Catalogue\OutcomeKind;
 use App\Shared\Infrastructure\Doctrine\DoctrineTransaction;
 use App\Tests\Database\TestDatabase;
 use Doctrine\DBAL\Connection;
@@ -186,6 +188,25 @@ final class DoctrineTransactionTest extends KernelTestCase
         });
 
         $this->assertSame(['outer operation done', ['before commit', 1]], $seen);
+    }
+
+    /**
+     * Written after the audit chain took its lock, a pending change could wait there for the lock on a round.
+     */
+    #[Test]
+    public function it_writes_what_the_operation_stored_before_it_runs_a_callback_before_commit(): void
+    {
+        $outcome = Outcome::create('Quiet round', OutcomeKind::NothingToReport);
+        $stored = null;
+
+        $this->transaction->run(function () use ($outcome, &$stored): void {
+            $this->entityManager->persist($outcome);
+            $this->transaction->beforeCommit(function () use ($outcome, &$stored): void {
+                $stored = $this->connection->fetchOne('SELECT name FROM outcome WHERE id = ?', [$outcome->id()->toBinary()]);
+            });
+        });
+
+        $this->assertSame('Quiet round', $stored);
     }
 
     #[Test]

@@ -17,6 +17,14 @@ interface MemberRepository
     public function get(Uuid $id): Member;
 
     /**
+     * Read afresh and locked for writing until the running transaction ends, so a change never lands on a member
+     * another request erased or deactivated meanwhile.
+     *
+     * @throws NotFound
+     */
+    public function getForUpdate(Uuid $id): Member;
+
+    /**
      * Writes the new member within the running transaction, so a clash with another member surfaces here.
      *
      * @throws EmailAddressTaken when another member committed the same address in the meantime
@@ -69,4 +77,11 @@ interface MemberRepository
      * @return list<Member> by display name
      */
     public function search(?LookupKey $term = null): array;
+
+    /**
+     * Like search(), on the display name only: for a reader who does not see full names, as a match on one would tell it.
+     *
+     * @return list<Member> by display name
+     */
+    public function searchByDisplayName(?LookupKey $term = null): array;
 }

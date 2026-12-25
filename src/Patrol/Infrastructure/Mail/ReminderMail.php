@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Patrol\Infrastructure\Mail;
 
+use App\Patrol\Domain\Round\RoundIdList;
 use App\Patrol\Domain\Round\RoundRepository;
 use App\Shared\Domain\Branding;
 use App\Shared\Domain\Notification;
@@ -38,9 +39,9 @@ final readonly class ReminderMail implements MailComposer
     public function compose(Notification $notification, Branding $branding): ComposedMail
     {
         $locale = $branding->language();
-        $seekingBuddy = self::ids($notification, 'seekingBuddyRoundIds');
+        $seekingBuddy = RoundIdList::parse($notification->text('seekingBuddyRoundIds'));
         $rounds = [];
-        foreach (self::ids($notification, 'roundIds') as $id) {
+        foreach (RoundIdList::parse($notification->text('roundIds')) as $id) {
             $rounds[] = [
                 ...$this->facts->of($this->rounds->get(Uuid::fromString($id)), $notification->recipientId, $locale),
                 'seekingBuddy' => \in_array($id, $seekingBuddy, strict: true),
@@ -58,13 +59,5 @@ final readonly class ReminderMail implements MailComposer
             'round/reminder',
             ['rounds' => $rounds],
         );
-    }
-
-    /**
-     * @return list<string>
-     */
-    private static function ids(Notification $notification, string $parameter): array
-    {
-        return \array_values(\array_filter(\explode(',', $notification->text($parameter))));
     }
 }

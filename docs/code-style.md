@@ -21,8 +21,9 @@ messages) follow [writing.md](writing.md); tests follow [testing.md](testing.md)
 
 `src/Kernel.php`, `public/index.php`, `config/preload.php`, `config/bundles.php` and
 `tests/bootstrap.php` stay exactly as the Symfony recipes ship them, so `composer recipes:update` applies
-cleanly, for instance on the move to Symfony 8.4 LTS. They are excluded from Mago, PHPStan and Rector,
-and the conventions below do not apply to them. Change them only through a recipe update.
+cleanly, for instance on the move to Symfony 8.4 LTS. Rector and Mago skip them, except that the Mago
+analyzer reads `src/Kernel.php`; PHPStan analyses `src/Kernel.php` and `config/bundles.php`. The conventions below
+do not apply to them. Change them only through a recipe update.
 `config/reference.php` is generated and not in Git.
 
 ## Conventions
@@ -30,9 +31,9 @@ and the conventions below do not apply to them. Change them only through a recip
 - **Final classes.** Every class is `final`; a class whose state never changes after construction is
   `final readonly`, such as everything in a use-case folder. In any other class, a property set only
   by the constructor is `readonly`, entities included (an id, a creation time, an author). A
-  Doctrine entity that a locking query refreshes, `Round` and `Participation`, has no readonly
-  property: see [gotchas.md](gotchas.md#doctrine). Rector adds `readonly` everywhere else but skips
-  entities, so a review checks those. Composition over inheritance: no
+  Doctrine entity that a locking query refreshes (`Round`, `Participation`, `Member`) has no readonly
+  property that holds an object: see [gotchas.md](gotchas.md#doctrine). Rector adds `readonly` everywhere else but
+  skips entities, so a review checks those. Composition over inheritance: no
   abstract base classes for handlers or adapters. The recipe-owned `Kernel` is the exception.
 - **Types everywhere.** Native parameter, return, property and constant types (`private const string`).
   A docblock only adds what PHP cannot express, such as `list<string>` or an array shape. `mixed`

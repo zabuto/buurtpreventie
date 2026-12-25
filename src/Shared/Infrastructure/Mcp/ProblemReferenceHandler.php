@@ -14,6 +14,7 @@ use Mcp\Schema\Content\TextContent;
 use Mcp\Schema\Result\CallToolResult;
 use Override;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
 /**
@@ -47,9 +48,7 @@ final readonly class ProblemReferenceHandler implements ReferenceHandlerInterfac
             throw $exception;
         } catch (Throwable $throwable) {
             $problem = Problem::of($throwable);
-            if (500 <= $problem->status) {
-                $this->logger->error('MCP tool {tool} failed', ['tool' => $reference->tool->name, 'exception' => $throwable]);
-            }
+            $this->log($reference->tool->name, $problem, $throwable);
 
             $body = $this->problems->body($problem->status, $problem->code, $problem->violations, self::details($problem));
 
@@ -58,6 +57,31 @@ final readonly class ProblemReferenceHandler implements ReferenceHandlerInterfac
                 isError: true,
                 structuredContent: $body,
             );
+        }
+    }
+
+    /**
+     * The server sees an answer and no exception, so a failure and a refusal are logged here. The cause is
+     * in the message, as the log takes only the values a message names.
+     */
+    private function log(string $tool, Problem $problem, Throwable $throwable): void
+    {
+        if (500 <= $problem->status) {
+            $this->logger->error('MCP tool {tool} failed: {cause}', [
+                'tool' => $tool,
+                'cause' => \sprintf(
+                    '%s "%s" at %s line %d',
+                    $throwable::class,
+                    $throwable->getMessage(),
+                    \basename($throwable->getFile()),
+                    $throwable->getLine(),
+                ),
+                'exception' => $throwable,
+            ]);
+        }
+        if (Response::HTTP_FORBIDDEN === $problem->status) {
+            $reason = '' === $throwable->getMessage() ? $problem->code : $throwable->getMessage();
+            $this->logger->notice('MCP tool {tool} refused: {reason}', ['tool' => $tool, 'reason' => $reason]);
         }
     }
 

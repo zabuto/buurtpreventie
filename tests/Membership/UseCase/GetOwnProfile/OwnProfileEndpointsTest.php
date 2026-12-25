@@ -36,6 +36,7 @@ final class OwnProfileEndpointsTest extends ApiTestCase
                 'consentContactShare' => false,
                 'notifyOpenRounds' => false,
                 'certified' => false,
+                'mcpAllowed' => false,
             ],
             self::json($client),
         );

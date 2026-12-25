@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Patrol\UseCase\WithdrawMemberFromUpcomingRounds;
 
+use App\Patrol\Domain\Round\BuddyMailings;
 use App\Patrol\Domain\Round\Round;
 use App\Patrol\Domain\Round\RoundRepository;
 use App\Patrol\Domain\Round\Withdrawal;
@@ -21,6 +22,7 @@ use Symfony\Component\Uid\Uuid;
 /**
  * Takes a member who stops walking, deactivated or erased, out of every round that has not started. A round left
  * without walkers goes; a round that drops below its minimum tells the walkers who stay, so they can find a buddy.
+ * When the member last got a mail with open rounds is forgotten too.
  */
 #[WriteAction(
     authorization: 'participation.withdraw_member_from_upcoming',
@@ -30,6 +32,7 @@ final readonly class WithdrawMemberFromUpcomingRoundsHandler
 {
     public function __construct(
         private RoundRepository $rounds,
+        private BuddyMailings $buddyMailings,
         private Authorization $authorization,
         private AuditTrail $auditTrail,
         private Notifier $notifier,
@@ -48,6 +51,7 @@ final readonly class WithdrawMemberFromUpcomingRoundsHandler
             foreach ($this->rounds->upcomingWithWalker($memberId, $now) as $round) {
                 $this->withdraw($round, $memberId, $now);
             }
+            $this->buddyMailings->forget($memberId);
         });
     }
 

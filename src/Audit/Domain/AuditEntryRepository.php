@@ -28,6 +28,16 @@ interface AuditEntryRepository
      */
     public function matching(AuditFilter $filter, int $offset, int $limit): array;
 
+    /**
+     * The next batch of the entries that match the filter, newest first. It continues at an entry instead of an offset,
+     * so an entry recorded between two batches never makes one come twice.
+     *
+     * @param AuditEntry|null $last the last entry of the batch before, null for the first batch
+     *
+     * @return list<AuditEntry>
+     */
+    public function matchingOlderThan(?AuditEntry $last, AuditFilter $filter, int $limit): array;
+
     public function countMatching(AuditFilter $filter): int;
 
     /**
@@ -37,7 +47,8 @@ interface AuditEntryRepository
     public function eraseActorName(Uuid $memberId): void;
 
     /**
-     * Wipes the changed fields of every entry about the member; their hash stays, so the chain holds.
+     * Wipes the changed fields of every entry about the member or a token of theirs, which name them; the hash of the
+     * fields stays, so the chain holds.
      */
     public function eraseChangesAbout(Uuid $memberId): void;
 
@@ -68,6 +79,12 @@ interface AuditEntryRepository
      * Counts the entries from before the chain, which have a position but no hash, up to and including $position.
      */
     public function countUnchainedThrough(int $position): int;
+
+    /**
+     * The lowest position at or below the anchor that holds an entry which does not belong there: any entry when the
+     * anchor is a pruned one, otherwise an entry with a hash or with a position below 1.
+     */
+    public function firstMisplacedThrough(ChainLink $anchor): ?int;
 
     /**
      * Removes every entry up to and including $position and moves the anchor to the last one removed, inside the

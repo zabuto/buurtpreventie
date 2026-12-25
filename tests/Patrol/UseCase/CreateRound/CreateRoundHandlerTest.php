@@ -18,6 +18,8 @@ use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\MemberProfile;
 use App\Shared\Domain\Notification;
 use App\Shared\Domain\Role;
+use App\Tests\Patrol\Domain\Round\RoundFixture;
+use App\Tests\Patrol\Fake\InMemoryBuddyMailings;
 use App\Tests\Patrol\Fake\InMemoryMeetingPointRepository;
 use App\Tests\Patrol\Fake\InMemoryRoundCommentRepository;
 use App\Tests\Patrol\Fake\InMemoryRoundRepository;
@@ -28,6 +30,7 @@ use App\Tests\Shared\Fake\FixedMemberDirectory;
 use App\Tests\Shared\Fake\ImmediateTransaction;
 use App\Tests\Shared\Fake\RecordingAuditTrail;
 use App\Tests\Shared\Fake\RecordingNotifier;
+use DateTimeImmutable;
 use Override;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -179,11 +182,35 @@ final class CreateRoundHandlerTest extends TestCase
         $output = $this->handler(directory: $this->directory(subscribers: [$this->jan, $piet]))(new CreateRound('2026-11-16T09:00:00+01:00'));
 
         $roundId = Uuid::fromString($output->id);
-        $this->assertEquals([new Notification($piet, 'round.buddy_needed', ['roundId' => $roundId->toRfc4122()])], $this->notifier->sent);
+        $this->assertEquals([new Notification($piet, 'round.buddy_needed', ['roundIds' => $roundId->toRfc4122()])], $this->notifier->sent);
         $this->assertEquals(
             new AuditedAction('round.buddy_call_sent', 'round', $roundId, ['recipients' => ['old' => null, 'new' => 1]]),
             $this->auditTrail->recorded[1] ?? null,
         );
+    }
+
+    /**
+     * The mail is the only one of the day, so it holds what else seeks a buddy, a call due later that day included.
+     */
+    #[Test]
+    public function it_lists_the_other_rounds_called_by_the_end_of_the_day_with_a_round_less_than_a_day_ahead(): void
+    {
+        $called = RoundFixture::withWalkers(Uuid::v7(), 1);
+        $called->markBuddyCallSent(new DateTimeImmutable('2026-11-14T12:00:00+00:00'));
+        $this->rounds->add($called);
+        $dueTonight = RoundFixture::withWalkers(Uuid::v7(), 1);
+        $this->rounds->add($dueTonight);
+        $piet = Uuid::v7();
+
+        $output = $this->handler(directory: $this->directory(subscribers: [$piet]))(new CreateRound('2026-11-16T09:00:00+01:00'));
+
+        $this->assertEquals(
+            [new Notification($piet, 'round.buddy_needed', [
+                'roundIds' => \implode(',', [$output->id, $called->id()->toRfc4122(), $dueTonight->id()->toRfc4122()]),
+            ])],
+            $this->notifier->sent,
+        );
+        $this->assertNotNull($dueTonight->buddyCallSentAt());
     }
 
     /**
@@ -264,7 +291,7 @@ final class CreateRoundHandlerTest extends TestCase
             new MockClock(self::NOW),
             $context ?? new FixedExecutionContext($actor ?? new Actor($this->jan, [Role::Walker])),
             $directory,
-            new BuddyCaller($directory, $this->notifier),
+            new BuddyCaller($directory, $this->notifier, new InMemoryBuddyMailings()),
             new GetStaffingDefaultsHandler(new InMemorySettingRepository()),
         );
     }

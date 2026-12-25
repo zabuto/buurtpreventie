@@ -45,6 +45,19 @@ final class GdBrandImageConverterTest extends TestCase
     }
 
     /**
+     * GD keeps such a colour apart from the alpha channel, and a resampled copy would show it as an opaque area.
+     */
+    #[Test]
+    public function it_keeps_the_transparency_of_a_png_that_names_one_colour_as_transparent(): void
+    {
+        $renditions = new GdBrandImageConverter()->convert(BrandImageKind::Logo, TestImages::pngWithTransparentColor(300, 100));
+
+        $image = \imagecreatefromstring($renditions[512]);
+        \assert(false !== $image, 'The converter writes PNG.');
+        $this->assertSame([127, 0], [self::alpha($image, 10, 10), self::alpha($image, 250, 50)]);
+    }
+
+    /**
      * @return int 127 for fully transparent, 0 for opaque
      */
     private static function alpha(GdImage $image, int $x, int $y): int

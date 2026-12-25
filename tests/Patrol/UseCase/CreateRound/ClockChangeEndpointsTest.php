@@ -11,7 +11,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
 /**
- * Review focus 2 through the API: a round planned at 22:00 around a clock change comes back at 22:00 with the offset
+ * A round planned at 22:00 around a clock change comes back at 22:00 with the offset
  * of that day, in the evening, wherever the API shows it.
  */
 #[Group('functional')]

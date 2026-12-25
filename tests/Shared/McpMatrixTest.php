@@ -13,8 +13,8 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 
 /**
- * Every tool against scope and role. The list of tools of the plan is checked against the server itself, so a new
- * tool fails here until it joins these checks.
+ * Every tool against scope and role. The expected list of tools is checked against the server itself, so a new tool
+ * fails here until it joins these checks.
  */
 #[Group('functional')]
 final class McpMatrixTest extends McpTestCase
@@ -29,7 +29,7 @@ final class McpMatrixTest extends McpTestCase
     public const array WRITE_TOOLS = ['sign_up_for_round', 'withdraw_from_round', 'create_round', 'report_round_result', 'add_round_comment'];
 
     #[Test]
-    public function it_serves_exactly_the_tools_of_the_plan(): void
+    public function it_serves_exactly_the_expected_tools(): void
     {
         $browser = self::mcpBrowser();
         self::token(self::member());

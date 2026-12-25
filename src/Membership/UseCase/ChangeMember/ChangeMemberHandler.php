@@ -4,50 +4,60 @@ declare(strict_types=1);
 
 namespace App\Membership\UseCase\ChangeMember;
 
+use App\Identity\UseCase\EndMailedLogins\EndMailedLogins;
+use App\Identity\UseCase\EndMailedLogins\EndMailedLoginsHandler;
 use App\Membership\Domain\Member;
 use App\Membership\Domain\MemberDetails;
 use App\Membership\Domain\MemberErased;
 use App\Membership\Domain\MemberRepository;
+use App\Membership\Domain\MemberSnapshot;
 use App\Membership\Domain\UniqueMemberDetails;
 use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\AuditTrail;
 use App\Shared\Domain\Authorization;
 use App\Shared\Domain\EmailAddress;
 use App\Shared\Domain\PhoneNumber;
+use App\Shared\Domain\ReauthenticationRequired;
+use App\Shared\Domain\RecentAuthentication;
 use App\Shared\Domain\Transaction;
 use App\Shared\Domain\Unchanged;
 use App\Shared\Domain\WriteAction;
 use Symfony\Component\Uid\Uuid;
 
+/**
+ * A new e-mail address needs a recent login, as the login codes of the member go to it, and ends what was mailed to
+ * the old one: its mailbox may be someone else's.
+ */
 #[WriteAction(authorization: 'member.change', audit: 'member.changed')]
 final readonly class ChangeMemberHandler
 {
-    /**
-     * Fields recorded as changed without their values, so the audit log never outlives an erasure with them.
-     */
-    private const array CONTACT_DETAILS = ['email', 'name', 'phone', 'address'];
-
     public function __construct(
         private MemberRepository $members,
         private UniqueMemberDetails $uniqueMemberDetails,
         private Authorization $authorization,
         private AuditTrail $auditTrail,
         private Transaction $transaction,
+        private EndMailedLoginsHandler $endMailedLogins,
+        private RecentAuthentication $recentAuthentication,
     ) {
     }
 
     /**
      * @throws MemberErased
+     * @throws ReauthenticationRequired for a new e-mail address without a recent login
      */
     public function __invoke(ChangeMember $input): void
     {
         $this->transaction->run(function () use ($input): void {
-            $member = $this->members->get(Uuid::fromString($input->memberId));
+            $member = $this->members->getForUpdate(Uuid::fromString($input->memberId));
             $this->authorization->denyUnlessGranted('member.change', $member);
             $details = self::details($member, $input);
+            if ($details->email->value !== $member->email()?->value && !$this->recentAuthentication->isRecent()) {
+                throw ReauthenticationRequired::forAction('member.change');
+            }
             $this->uniqueMemberDetails->ensureAvailable($details, $member->id());
 
-            $before = self::snapshot($member);
+            $before = MemberSnapshot::of($member);
             $member->change($details);
             if (!$input->certified instanceof Unchanged) {
                 $member->certify($input->certified);
@@ -58,9 +68,12 @@ final readonly class ChangeMemberHandler
             }
             $this->members->update($member);
 
-            $changes = self::changes($before, self::snapshot($member));
+            $changes = $before->changesTo(MemberSnapshot::of($member));
             if ([] !== $changes) {
                 $this->auditTrail->record(new AuditedAction('member.changed', 'member', $member->id(), $changes));
+            }
+            if (\array_key_exists('email', $changes)) {
+                ($this->endMailedLogins)(new EndMailedLogins($input->memberId));
             }
         });
     }
@@ -95,43 +108,5 @@ final readonly class ChangeMemberHandler
             null === $phone => null,
             default => PhoneNumber::fromString($phone),
         };
-    }
-
-    /**
-     * @return array<string, scalar|null>
-     */
-    private static function snapshot(Member $member): array
-    {
-        return [
-            'email' => $member->email()?->value,
-            'name' => $member->name(),
-            'displayName' => $member->displayName(),
-            'phone' => $member->phone()?->value,
-            'address' => $member->address(),
-            'certified' => $member->isCertified(),
-            'mcpAllowed' => $member->isMcpAllowed(),
-        ];
-    }
-
-    /**
-     * @param array<string, scalar|null> $before
-     * @param array<string, scalar|null> $after
-     *
-     * @return array<string, array{old: scalar|null, new: scalar|null}>
-     */
-    private static function changes(array $before, array $after): array
-    {
-        $changes = [];
-        foreach ($after as $field => $value) {
-            if (($before[$field] ?? null) === $value) {
-                continue;
-            }
-
-            $changes[$field] = \in_array($field, self::CONTACT_DETAILS, strict: true)
-                ? ['old' => null, 'new' => null]
-                : ['old' => $before[$field] ?? null, 'new' => $value];
-        }
-
-        return $changes;
     }
 }

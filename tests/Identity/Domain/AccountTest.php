@@ -44,6 +44,19 @@ final class AccountTest extends TestCase
     }
 
     /**
+     * The column holds whole seconds, so a finer moment would differ from the one the next request reads.
+     */
+    #[Test]
+    public function it_keeps_the_moment_of_a_new_password_in_whole_seconds(): void
+    {
+        $account = Account::open(Uuid::v7());
+
+        $account->changePassword('$2y$04$new', new DateTimeImmutable('2026-11-16T09:00:00.654321+00:00'));
+
+        $this->assertEquals(new DateTimeImmutable('2026-11-16T09:00:00+00:00'), $account->credentialsChangedAt());
+    }
+
+    /**
      * A renewed hash holds the same password, so devices that stay logged in keep working.
      */
     #[Test]

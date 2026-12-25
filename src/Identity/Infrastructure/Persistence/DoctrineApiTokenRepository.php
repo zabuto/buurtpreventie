@@ -60,4 +60,12 @@ final readonly class DoctrineApiTokenRepository implements ApiTokenRepository
     {
         return $this->entityManager->getRepository(ApiToken::class)->findOneBy(['secretHash' => $secretHash]);
     }
+
+    #[Override]
+    public function removeAllOf(Uuid $memberId): void
+    {
+        foreach ($this->entityManager->getRepository(ApiToken::class)->findBy(['memberId' => $memberId]) as $token) {
+            $this->entityManager->remove($token);
+        }
+    }
 }

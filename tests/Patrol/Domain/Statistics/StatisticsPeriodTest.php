@@ -47,6 +47,16 @@ final class StatisticsPeriodTest extends TestCase
     }
 
     #[Test]
+    public function it_compares_with_as_many_months_before_for_months_around_new_year(): void
+    {
+        $winter = new StatisticsPeriod(new DateTimeImmutable('2026-12-01T00:00:00+01:00'), new DateTimeImmutable('2027-03-01T00:00:00+01:00'));
+
+        $previous = $winter->previous();
+
+        $this->assertSame(['2026-09-01T00:00:00+02:00', '2026-12-01T00:00:00+01:00'], [$previous->from->format(\DATE_ATOM), $previous->to->format(\DATE_ATOM)]);
+    }
+
+    #[Test]
     public function it_compares_with_an_equally_long_period_right_before_otherwise(): void
     {
         $week = new StatisticsPeriod(new DateTimeImmutable('2026-11-16T00:00:00+01:00'), new DateTimeImmutable('2026-11-23T00:00:00+01:00'));

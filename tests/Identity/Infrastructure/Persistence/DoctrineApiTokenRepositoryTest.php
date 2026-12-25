@@ -37,7 +37,7 @@ final class DoctrineApiTokenRepositoryTest extends KernelTestCase
     }
 
     #[Test]
-    public function it_brings_a_token_back_that_matches_its_secret(): void
+    public function it_finds_a_token_by_the_hash_of_its_secret(): void
     {
         $secret = 'bpt_' . \str_repeat('0a', 32);
         $token = $this->token(Uuid::v7(), $secret);
@@ -45,9 +45,9 @@ final class DoctrineApiTokenRepositoryTest extends KernelTestCase
         $this->entityManager->flush();
         $this->entityManager->clear();
 
-        $read = $this->repository->get($token->id());
+        $read = $this->repository->bySecretHash(ApiToken::hash($secret));
 
-        $this->assertSame([true, [TokenScope::Read, TokenScope::Write]], [$read->matches($secret), $read->scopes()]);
+        $this->assertSame([$token->id()->toRfc4122(), [TokenScope::Read, TokenScope::Write]], [$read?->id()->toRfc4122(), $read?->scopes()]);
     }
 
     #[Test]
@@ -78,6 +78,25 @@ final class DoctrineApiTokenRepositoryTest extends KernelTestCase
             [$active->id()->toRfc4122(), $revoked->id()->toRfc4122()],
             \array_map(static fn(#[SensitiveParameter] ApiToken $token): string => $token->id()->toRfc4122(), $found),
         );
+    }
+
+    #[Test]
+    public function it_removes_every_token_of_the_member_revoked_ones_included(): void
+    {
+        $memberId = Uuid::v7();
+        $revoked = $this->token($memberId);
+        $revoked->revoke(new DateTimeImmutable('2026-11-15T12:00:00+00:00'));
+        $ofSomeoneElse = $this->token(Uuid::v7());
+        foreach ([$this->token($memberId), $revoked, $ofSomeoneElse] as $token) {
+            $this->repository->add($token);
+        }
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+
+        $this->repository->removeAllOf($memberId);
+        $this->entityManager->flush();
+
+        $this->assertSame([0, 1], [\count($this->repository->ofMember($memberId)), \count($this->repository->ofMember($ofSomeoneElse->memberId()))]);
     }
 
     /**

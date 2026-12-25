@@ -9,10 +9,12 @@ use App\Identity\Domain\ApiTokenRepository;
 use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\Authorization;
 use App\Shared\Domain\LocalTime;
-use App\Shared\Domain\MemberNames;
+use App\Shared\Domain\MemberDirectory;
+use App\Shared\Domain\MemberProfile;
 use App\Shared\Domain\ReadAction;
 use Psr\Clock\ClockInterface;
 use SensitiveParameter;
+use Symfony\Component\Uid\Uuid;
 
 /**
  * Lists every usable token of every member, newest first, so an admin spots one that does not belong and revokes the
@@ -23,7 +25,7 @@ final readonly class ListAllApiTokensHandler
 {
     public function __construct(
         private ApiTokenRepository $tokens,
-        private MemberNames $memberNames,
+        private MemberDirectory $members,
         private Authorization $authorization,
         private ClockInterface $clock,
     ) {
@@ -39,18 +41,23 @@ final readonly class ListAllApiTokensHandler
         $tokens = $this->tokens->usableAt($this->clock->now());
         \usort($tokens, static fn(ApiToken $a, ApiToken $b): int => $b->createdAt() <=> $a->createdAt());
 
-        return new ListAllApiTokensOutput(\array_map($this->summary(...), $tokens));
+        $profiles = $this->members->profilesOf(\array_map(static fn(#[SensitiveParameter] ApiToken $token): Uuid => $token->memberId(), $tokens));
+
+        return new ListAllApiTokensOutput(\array_map(
+            static fn(#[SensitiveParameter] ApiToken $token): array => self::summary($token, $profiles[$token->memberId()->toRfc4122()] ?? null),
+            $tokens,
+        ));
     }
 
     /**
      * @return array{id: string, memberId: string, member: string|null, name: string, scopes: list<string>, createdAt: string, expiresAt: string, lastUsedAt: string|null}
      */
-    private function summary(#[SensitiveParameter] ApiToken $token): array
+    private static function summary(#[SensitiveParameter] ApiToken $token, ?MemberProfile $member): array
     {
         return [
             'id' => $token->id()->toRfc4122(),
             'memberId' => $token->memberId()->toRfc4122(),
-            'member' => $this->memberNames->displayNameOf($token->memberId()),
+            'member' => $member?->displayName,
             'name' => $token->name(),
             'scopes' => $token->scopeValues(),
             'createdAt' => LocalTime::iso($token->createdAt()),

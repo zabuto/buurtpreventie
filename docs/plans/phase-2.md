@@ -1,6 +1,6 @@
 # Fase 2: taakplan
 
-Status: goedgekeurd op 15 november 2026.
+Status: goedgekeurd op 15 november 2026. Opgeleverd in pull request #24.
 
 Bron: `docs/plans/plan.md` (Samenvatting, API en MCP in Symfony, Domeinmodel en API-ontwerp, Auditlog, Privacy en
 AVG, Overdraagbaarheid, Fase 2, Risico's en review-focus), `docs/plans/phase-1.md` (T7 tot en met T16 en alles wat
@@ -157,6 +157,8 @@ Klaar als:
     bevestigde, telt als recent; ingelogd blijven telt nooit. `POST /auth/confirm` met het wachtwoord maakt een sessie
     recent. Nodig voor: token aanmaken, rollen wijzigen, lid wissen. Een API-token is nooit recent, dus die acties
     kunnen alleen in de browser.
+    Aanvulling, besloten op 25 december 2026: ook nodig voor een lid met een rol toevoegen, het e-mailadres van een lid
+    wijzigen en het geheim van een uitnodiging zien; uitnodigen zelf kan zonder.
 16. **Wachtwoord wijzigen vraagt het huidige wachtwoord, of een recente sessie.** In een recente sessie
     (beslissing 15, ook na inloggen met een code) zet het lid een nieuw wachtwoord zonder het oude: zo werkt
     "wachtwoord vergeten" (beslissing 10). Daarbuiten vraagt het het huidige wachtwoord.
@@ -426,6 +428,8 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code.
   - probleemcodes: `login_code_wrong` (401 met `attemptsLeft`), `login_code_ended` (onbekend, gebruikt, verlopen,
     opgebruikt, of het lid is inmiddels gedeactiveerd) en `invitation_ended`. De uitnodiging van een gedeactiveerd lid
     blijft ongebruikt;
+    afwijking, besloten op 25 december 2026: deactiveren beëindigt uitnodigingen, inlogcodes, sessies en onthouden
+    toestellen, zodat heractiveren alleen het wachtwoord teruggeeft (`EndMailedLogins`, `EndRememberedLogins`);
   - `LoginRecorder` zet de manier (`password`, `code`, `invitation`) in de auditregel. Bevestigen is geen inloggen:
     alleen een mislukte poging komt in het auditlog;
   - `RecentAuthentication` (`@upgrade-8.4`) leest het tokenattribuut `authenticated_at`, dat de authenticators zetten;
@@ -488,7 +492,8 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code.
     bereiken. Zo maken de voorbeelddata hun token nog via `CreateApiToken`, nu met 90 dagen geldigheid;
   - beslissing 18 zit in `TokenManagementGuard`, naast `TokenScopeGuard`: elk verzoek met een token onder
     `/api/v1/me/tokens` krijgt 403 `browser_only`, ook `GET` en `DELETE`. Dat volgt beslissing 17 (regels per
-    verzoek, niet in de Voters);
+    verzoek, niet in de Voters). Sinds 25 december 2026 geldt dat ook voor de tokens van elk lid onder
+    `/api/v1/admin/`;
   - `ListApiTokens` (nieuw) toont de tokens die niet ingetrokken zijn, nieuwste eerst, ook verlopen tokens, zodat het
     lid ziet waarom een script stopte. `DELETE /me/tokens/{tokenId}` antwoordt 204; een token van een ander lid
     geeft 403;
@@ -499,7 +504,8 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code.
     (`AuditEntry::isAboutAnotherMemberThan()`) blijven de actie en het soort onderwerp, niet het id en niet de
     wijzigingen;
   - `GET /me/export` is `ExportOwnData` (Membership) als JSON-bestand (`Content-Disposition: attachment`). Het roept
-    `GetOwnProfile`, `ExportOwnPatrolData` (nieuw, Patrol), `ListApiTokens` en elke pagina van `ListOwnActivity` aan.
+    `GetOwnProfile`, `GetOwnAccount` (laatste login), `ExportOwnPatrolData` (nieuw, Patrol), `ListApiTokens` en elke
+    pagina van `ListOwnActivity` aan.
     Patrol kreeg `RoundRepository::withWalker()` met een integratietest, en `byAuthor()` voor terugmeldingen en
     opmerkingen. Van een loopmaatje staat alleen de weergavenaam in de export;
   - de lees-handlers onder `/me` nemen altijd de uitvoerder en hebben geen voterattribuut: er is geen ander lid om
@@ -986,15 +992,21 @@ Gemeld, niet in deze fase opgelost:
 
 - **Berichten gaan binnen de transactie uit**; versturen na de commit staat in fase 3. In deze fase komen er
   berichten bij (inlogcode, uitnodiging), die zo ook binnen de transactie vertrekken.
+  Opgelost in fase 3: `AfterCommitNotifier`.
 - **`anonymisedAt` uit beslissing 8 van fase 1** volgt in fase 5b of 6a.
 - **Het slot op alle ledenrijen in `activeAdminsForUpdate()`** is een geaccepteerd risico (ADR 0005).
 - **De hashketen in het auditlog** (beslissing 16 van fase 1) is uitgewerkt als taak in Fase 3 van `docs/plans/plan.md`, vóór de conversie van fase 5b.
+  Opgelost in fase 3.
 - **De schakelaar die API-tokens en MCP uitzet** (plan, Datalek en Beveiligingsupdates) hoort bij de instellingen
   van fase 3; de tokenauthenticator krijgt dan een controle erop.
+  Opgelost: `integrations.api_access` (fase 3) en `integrations.mcp` (fase 4).
 - **Links in mails met de ingestelde basis-URL** (review-focus 5) volgen in fase 3 en 6; in deze fase wijst een link
   naar een vast pad van de frontend.
+  Het deel van fase 3 is gedaan (`AppUrl`).
 - **`.htaccess` met de `Authorization`-header en de sessiemap in `shared/`** volgen met de mapindeling in fase 6a.
+  De `Authorization`-header staat in `.htaccess`.
 - **`/config`, `/admin/settings` en `/media`** (fase 3), **`/stats`** (fase 4 en U5), **`/system/tick`** (fase 6a) en
   **`/admin/maintenance`** (fase 6b) horen niet bij deze fase.
+  `/config`, `/admin/settings` en `/media` zijn in fase 3 gebouwd, `/stats` in fase 4.
 - **Bewaartermijnen** van inlogregels (90 dagen) en van gebruikte of verlopen eenmalige links worden opgeruimd door de
   scheduler in fase 6a.

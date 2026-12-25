@@ -61,19 +61,37 @@ final readonly class DoctrineAuditEntryRepository implements AuditEntryRepositor
         ;
     }
 
-    /**
-     * Detached, so reading every batch of a CSV file does not keep every entry in memory.
-     */
     #[Override]
     public function matching(AuditFilter $filter, int $offset, int $limit): array
     {
+        return $this->newestFirst($this->filtered($filter)->setFirstResult($offset), $limit);
+    }
+
+    #[Override]
+    public function matchingOlderThan(?AuditEntry $last, AuditFilter $filter, int $limit): array
+    {
+        $query = $this->filtered($filter);
+        if (null !== $last) {
+            $query
+                ->andWhere('e.occurredAt < :lastAt OR (e.occurredAt = :lastAt AND e.id < :lastId)')
+                ->setParameter('lastAt', $last->occurredAt(), 'utc_datetime_immutable')
+                ->setParameter('lastId', $last->id(), 'uuid')
+            ;
+        }
+
+        return $this->newestFirst($query, $limit);
+    }
+
+    /**
+     * @return list<AuditEntry> outside the entity manager, as a file of every entry reads thousands
+     */
+    private function newestFirst(QueryBuilder $query, int $limit): array
+    {
         /** @var list<AuditEntry> $entries */
-        $entries = $this
-            ->filtered($filter)
+        $entries = $query
             ->select('e')
             ->orderBy('e.occurredAt', 'DESC')
             ->addOrderBy('e.id', 'DESC')
-            ->setFirstResult($offset)
             ->setMaxResults($limit)
             ->getQuery()
             ->getResult()
@@ -130,16 +148,18 @@ final readonly class DoctrineAuditEntryRepository implements AuditEntryRepositor
     }
 
     /**
-     * One bulk update, like erasing the name.
+     * Two bulk updates, each on an index of its own: one with both conditions may scan and lock the whole log.
      */
     #[Override]
     public function eraseChangesAbout(Uuid $memberId): void
     {
         $this->entityManager
-            ->createQuery(\sprintf(
-                "UPDATE %s e SET e.changes = NULL WHERE e.subjectType = 'member' AND e.subjectId = :member",
-                AuditEntry::class,
-            ))
+            ->createQuery(\sprintf("UPDATE %s e SET e.changes = NULL WHERE e.subjectType = 'member' AND e.subjectId = :member", AuditEntry::class))
+            ->setParameter('member', $memberId, 'uuid')
+            ->execute()
+        ;
+        $this->entityManager
+            ->createQuery(\sprintf("UPDATE %s e SET e.changes = NULL WHERE e.subjectType = 'api_token' AND e.actorId = :member", AuditEntry::class))
             ->setParameter('member', $memberId, 'uuid')
             ->execute()
         ;
@@ -223,6 +243,25 @@ final readonly class DoctrineAuditEntryRepository implements AuditEntryRepositor
             ->getQuery()
             ->getSingleScalarResult()
         ;
+    }
+
+    #[Override]
+    public function firstMisplacedThrough(ChainLink $anchor): ?int
+    {
+        $query = $this->entityManager
+            ->createQueryBuilder()
+            ->select('MIN(e.chainPosition)')
+            ->from(AuditEntry::class, 'e')
+            ->where('e.chainPosition <= :position')
+            ->setParameter('position', $anchor->position)
+        ;
+        if (!$anchor->isHashed()) {
+            $query->andWhere('e.chainHash IS NOT NULL OR e.chainPosition < 1');
+        }
+
+        $position = $query->getQuery()->getSingleScalarResult();
+
+        return null === $position ? null : (int) $position;
     }
 
     /**

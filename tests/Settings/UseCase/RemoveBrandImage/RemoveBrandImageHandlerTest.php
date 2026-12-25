@@ -6,6 +6,7 @@ namespace App\Tests\Settings\UseCase\RemoveBrandImage;
 
 use App\Settings\Domain\BrandImageKind;
 use App\Settings\Domain\Setting;
+use App\Settings\Domain\UnusedBrandImages;
 use App\Settings\UseCase\RemoveBrandImage\RemoveBrandImage;
 use App\Settings\UseCase\RemoveBrandImage\RemoveBrandImageHandler;
 use App\Shared\Domain\AccessDenied;
@@ -66,6 +67,20 @@ final class RemoveBrandImageHandlerTest extends TestCase
         $this->assertCount(2, $this->images->names());
     }
 
+    /**
+     * Another request uploads the same image between the commit and the removal of its files.
+     */
+    #[Test]
+    public function it_keeps_the_files_of_an_image_that_was_put_back_meanwhile(): void
+    {
+        $this->transaction->run(function (): void {
+            $this->handler()(new RemoveBrandImage('logo'));
+            $this->settings->add(Setting::of('brand.logo', $this->version));
+        });
+
+        $this->assertCount(2, $this->images->names());
+    }
+
     #[Test]
     public function it_records_the_version_that_went(): void
     {
@@ -105,7 +120,7 @@ final class RemoveBrandImageHandlerTest extends TestCase
     {
         return new RemoveBrandImageHandler(
             $this->settings,
-            $this->images,
+            new UnusedBrandImages($this->settings, $this->images, $this->transaction),
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
             $this->transaction,

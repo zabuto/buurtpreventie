@@ -23,10 +23,7 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Shows one round with its walkers, report and comments. Only Membership knows who is inactive, so inactive walkers
- * show as a count. A coordinator or admin, or the system itself, sees full names; the walkers of the round and
- * coordinators see the phone numbers walkers consent to share. The note of the report and the comments are for the
- * walkers of the round, analysts and coordinators only; anyone else sees the outcome without a note.
+ * Only Membership knows who is inactive, so inactive walkers show as a count.
  */
 #[ReadAction]
 final readonly class GetRoundHandler

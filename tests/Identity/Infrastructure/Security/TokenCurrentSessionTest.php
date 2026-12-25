@@ -59,7 +59,7 @@ final class TokenCurrentSessionTest extends TestCase
     }
 
     /**
-     * The device the member changed it on stays remembered; every other device loses its cookie.
+     * The device the member changed the password on stays remembered; every other device loses its cookie.
      */
     #[Test]
     public function it_renews_the_stay_logged_in_cookie_the_request_came_with(): void

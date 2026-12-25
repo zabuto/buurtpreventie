@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Architecture;
 
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -11,6 +12,7 @@ use PHPUnit\Framework\TestCase;
  * The keys of the array shapes an output describes are JSON keys as well, and Nelmio leaves them out of the OpenAPI
  * description, so OpenApiNamingTest cannot see them.
  */
+#[Group('integration')]
 final class OutputKeyNamingTest extends TestCase
 {
     private const string SOURCE = __DIR__ . '/../../src';

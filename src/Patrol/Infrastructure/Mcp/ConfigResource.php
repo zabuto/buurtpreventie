@@ -20,7 +20,7 @@ use Mcp\Capability\Attribute\McpResource;
     uri: 'buurtpreventie://config',
     name: 'config',
     title: 'Association and choices',
-    description: 'The name of the association, the minimum and maximum walkers of a new round, and the meeting points and outcomes to choose from.',
+    description: 'The name and language of the association, the minimum and maximum walkers of a new round, and the meeting points and outcomes to choose from.',
     mimeType: 'application/json',
 )]
 final readonly class ConfigResource

@@ -2,8 +2,10 @@
 {% import 'mail/_blocks.html.twig' as mail %}
 
 {% block content %}
-{{ mail.paragraph('round.buddy_needed.intro'|trans({}, 'mail', locale)) }}
+{{ mail.paragraph('round.buddy_needed.intro'|trans({rounds: rounds|length}, 'mail', locale)) }}
+{% for round in rounds %}
 {{ include('mail/round/_round.html.twig', {round: round, count: 'walkers'}) }}
+{% endfor %}
 {% set why %}{{ 'round.buddy_needed.why'|trans({}, 'mail', locale) }} <a href="{{ accountLink }}" class="bp-brand" style="color:{{ brand.color }};">{{ 'round.buddy_needed.account'|trans({}, 'mail', locale) }}</a>{% endset %}
 {{ mail.paragraph(why) }}
 {% endblock %}
