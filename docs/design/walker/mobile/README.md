@@ -64,6 +64,7 @@ without the status after the "·".
 | `round-open-spots.png` | Ronde — genoeg lopers, je kunt mee | draft | |
 | `round-just-full.png` | Ronde — net vol | draft | |
 | `round-with-others.png` | Ronde — jij en andere loper(s) | draft | |
+| `round-in-progress.png` | Ronde — nu bezig | draft | |
 | `round-alone.png` | Ronde — alleen jij | draft | |
 | `change-round.png` | Ronde wijzigen | draft | |
 | `round-full.png` | Ronde — vol | draft | |
@@ -85,6 +86,7 @@ without the status after the "·".
 | `confirm-identity.png` | Bevestig dat jij het bent | draft | |
 | `my-activity.png` | Mijn activiteit | draft | |
 | `integrations.png` | Koppelingen | draft | |
+| `new-integration.png` | Nieuwe koppeling | draft | |
 | `integration-created.png` | Koppeling gemaakt | draft | |
 | `notifications.png` | Meldingen | draft | |
 
