@@ -202,7 +202,7 @@ for every route of the app, and no row without a route.
   path of the base URL, and no name of another walker, phone number, address, e-mail address or note appears.
   `TranslationKeysTest` requires the same keys in `nl` and `en` in every translation file.
 - **Nothing leaves before the commit.** `AfterCommitDeliveryTest` runs the notifier of the app against the real
-  `DoctrineTransaction`: a mail after the commit, none after a rollback.
+  `DoctrineTransaction`: a mail after the commit and the response, none after a rollback.
 - **Images are made in the test.** `Settings\Fake\TestImages` draws PNGs and JPEGs with GD, a JPEG with a GPS location
   and a PNG with a script after its end included, so no binary file sits in `tests/`.
 - **Tampering in memory.** `Audit\Fake\TamperedEntry` copies an entry with stored values replaced, through reflection,

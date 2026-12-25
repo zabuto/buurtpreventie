@@ -18,6 +18,13 @@ use Override;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Event\TerminateEvent;
+use Symfony\Component\HttpKernel\HttpKernelInterface;
+use Symfony\Component\HttpKernel\KernelEvents;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
  * The notifier and transaction of the app as wired, on the database: a mail leaves after the commit and never for a
@@ -53,6 +60,30 @@ final class AfterCommitDeliveryTest extends KernelTestCase
         });
 
         $this->assertSame(0, $mailedDuringTheRun);
+        self::assertEmailCount(1);
+    }
+
+    /**
+     * Only a member's request for a login code sends a mail, so a wait for the mail server would tell who is one.
+     */
+    #[Test]
+    public function it_mails_once_the_response_of_a_request_has_left(): void
+    {
+        $requests = self::service(RequestStack::class);
+        $request = Request::create('/');
+        $requests->push($request);
+        self::service(Transaction::class)->run(fn() => self::service(Notifier::class)->send($this->loginCode()));
+        $requests->pop();
+        $mailedBeforeTheResponse = \count(self::getMailerMessages());
+
+        self::service(EventDispatcherInterface::class)
+            ->dispatch(
+                new TerminateEvent(self::service(HttpKernelInterface::class), $request, new Response()),
+                KernelEvents::TERMINATE,
+            )
+        ;
+
+        $this->assertSame(0, $mailedBeforeTheResponse);
         self::assertEmailCount(1);
     }
 

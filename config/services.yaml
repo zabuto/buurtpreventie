@@ -35,7 +35,8 @@ services:
         factory: ['App\Shared\Domain\AppUrl', 'fromString']
         arguments: ['%env(DEFAULT_URI)%']
 
-    # Messages leave once the change is committed (AfterCommitNotifier), each by mail (MailNotifier).
+    # Messages leave once the change is committed and the response has left (AfterCommitNotifier), each by mail
+    # (MailNotifier).
     App\Shared\Domain\Notifier: '@App\Shared\Infrastructure\Notification\AfterCommitNotifier'
 
     # Key of the hash chain in the audit log, apart from APP_SECRET so replacing that leaves the chain intact. No
