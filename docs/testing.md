@@ -125,7 +125,8 @@ One PHP process cannot wait on two connections. The test therefore runs the firs
 real handler in a transaction it keeps open, starts the second with `proc_open()` in a process of its
 own (`round-action.php`), waits until that process waits for the lock on the round, commits, and reads the
 outcome the process prints. It sees the wait in `information_schema.PROCESSLIST`: a `FOR UPDATE`
-query of another session that stays there waits for a lock. The process list needs no `PROCESS`
+query of another session on the same database that stays there waits for a lock; a run next to this one has a
+database of its own. The process list needs no `PROCESS`
 privilege for the sessions of the own user, unlike the InnoDB lock tables. When the second process
 never waits within ten seconds, or succeeds next to the first action, the test fails: without the
 lock on the round, or with a count that does not lock, a second sign-up joins next to the first and a

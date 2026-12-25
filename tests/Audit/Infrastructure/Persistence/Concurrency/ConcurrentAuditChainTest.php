@@ -186,7 +186,7 @@ final class ConcurrentAuditChainTest extends KernelTestCase
         $deadline = \microtime(true) + self::LOCK_WAIT_TIMEOUT_SECONDS;
         while (\microtime(true) < $deadline) {
             $waiting = $this->connection->fetchOne(
-                "SELECT COUNT(*) FROM information_schema.PROCESSLIST WHERE ID <> CONNECTION_ID() AND INFO LIKE '%FOR UPDATE%'",
+                "SELECT COUNT(*) FROM information_schema.PROCESSLIST WHERE DB = DATABASE() AND ID <> CONNECTION_ID() AND INFO LIKE '%FOR UPDATE%'",
             );
             $this->assertIsNumeric($waiting);
             if (0 < (int) $waiting) {
