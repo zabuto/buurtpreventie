@@ -67,13 +67,34 @@ final readonly class DoctrineAuditEntryRepository implements AuditEntryRepositor
     #[Override]
     public function matching(AuditFilter $filter, int $offset, int $limit): array
     {
+        return $this->newestFirst($this->filtered($filter)->setFirstResult($offset), $limit);
+    }
+
+    #[Override]
+    public function matchingOlderThan(?AuditEntry $last, AuditFilter $filter, int $limit): array
+    {
+        $query = $this->filtered($filter);
+        if (null !== $last) {
+            $query
+                ->andWhere('e.occurredAt < :lastAt OR (e.occurredAt = :lastAt AND e.id < :lastId)')
+                ->setParameter('lastAt', $last->occurredAt(), 'utc_datetime_immutable')
+                ->setParameter('lastId', $last->id(), 'uuid')
+            ;
+        }
+
+        return $this->newestFirst($query, $limit);
+    }
+
+    /**
+     * @return list<AuditEntry> outside the entity manager, as a file of every entry reads thousands
+     */
+    private function newestFirst(QueryBuilder $query, int $limit): array
+    {
         /** @var list<AuditEntry> $entries */
-        $entries = $this
-            ->filtered($filter)
+        $entries = $query
             ->select('e')
             ->orderBy('e.occurredAt', 'DESC')
             ->addOrderBy('e.id', 'DESC')
-            ->setFirstResult($offset)
             ->setMaxResults($limit)
             ->getQuery()
             ->getResult()

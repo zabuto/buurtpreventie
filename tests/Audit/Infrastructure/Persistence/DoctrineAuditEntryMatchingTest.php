@@ -110,6 +110,26 @@ final class DoctrineAuditEntryMatchingTest extends KernelTestCase
     }
 
     /**
+     * Entries of one second go by id, so a batch that ends within a second continues in it.
+     */
+    #[Test]
+    public function it_continues_after_an_entry_although_a_newer_one_came_in(): void
+    {
+        $oldest = $this->stored('round', Uuid::v7(), Uuid::v7(), '2026-11-13T12:00:00+00:00');
+        $first = $this->stored('round', Uuid::v7(), Uuid::v7(), '2026-11-14T12:00:00+00:00');
+        $second = $this->stored('round', Uuid::v7(), Uuid::v7(), '2026-11-14T12:00:00+00:00');
+        $this->flushAndForget();
+        $filter = new AuditFilter(action: $this->action);
+        $batch = $this->repository->matchingOlderThan(null, $filter, 1);
+        $this->stored('round', Uuid::v7(), Uuid::v7(), '2026-11-15T12:00:00+00:00');
+        $this->flushAndForget();
+
+        $next = $this->repository->matchingOlderThan($batch[0] ?? null, $filter, 10);
+
+        $this->assertSame([self::ids($second), self::ids($first, $oldest)], [self::ids(...$batch), self::ids(...$next)]);
+    }
+
+    /**
      * The CSV file reads up to 10,000 entries in batches of this query: an entry the entity manager keeps stays in
      * memory until the request ends.
      */

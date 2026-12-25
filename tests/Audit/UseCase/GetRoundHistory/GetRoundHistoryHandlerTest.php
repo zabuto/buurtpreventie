@@ -13,6 +13,7 @@ use App\Shared\Domain\Channel;
 use App\Shared\Domain\NotFound;
 use App\Tests\Audit\Fake\RecordingAuditEntryRepository;
 use App\Tests\Shared\Fake\FakeAuthorization;
+use ArrayObject;
 use DateTimeImmutable;
 use Override;
 use PHPUnit\Framework\Attributes\Test;
@@ -45,7 +46,7 @@ final class GetRoundHistoryHandlerTest extends TestCase
 
         $output = $this->handler()(new GetRoundHistory($this->round->toRfc4122()));
 
-        $this->assertSame(
+        $this->assertEquals(
             [
                 [
                     'occurredAt' => '2026-11-13T13:00:00+01:00',
@@ -54,7 +55,7 @@ final class GetRoundHistoryHandlerTest extends TestCase
                     'actorId' => $this->jan->toRfc4122(),
                     'actorName' => 'Jan B.',
                     'channel' => 'web',
-                    'changes' => [],
+                    'changes' => new ArrayObject(),
                 ],
                 [
                     'occurredAt' => '2026-11-14T13:00:00+01:00',
@@ -63,7 +64,7 @@ final class GetRoundHistoryHandlerTest extends TestCase
                     'actorId' => $this->jan->toRfc4122(),
                     'actorName' => 'Jan B.',
                     'channel' => 'web',
-                    'changes' => ['walker' => ['old' => null, 'new' => 'w']],
+                    'changes' => new ArrayObject(['walker' => ['old' => null, 'new' => 'w']]),
                 ],
             ],
             $output->entries,

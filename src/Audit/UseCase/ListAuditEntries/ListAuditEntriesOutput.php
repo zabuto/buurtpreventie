@@ -4,14 +4,17 @@ declare(strict_types=1);
 
 namespace App\Audit\UseCase\ListAuditEntries;
 
+use ArrayObject;
+
 final readonly class ListAuditEntriesOutput
 {
     private const array COLUMNS = ['occurredAt', 'action', 'actor', 'actorId', 'actorName', 'subjectType', 'subjectId', 'channel', 'changes'];
 
     /**
-     * A spreadsheet reads a cell that starts with one of these as a formula.
+     * Where a spreadsheet reads a formula: at the start of a cell, which for one that splits on semicolons is also after
+     * a semicolon or line break inside a cell of this file.
      */
-    private const string FORMULA_STARTS = "=+-@\t\r";
+    private const string FORMULA_START = '/(^|[;\n])(?=[=+\-@\t\r])/';
 
     /**
      * @param iterable<int, array{
@@ -23,7 +26,7 @@ final readonly class ListAuditEntriesOutput
      *     subjectType: string,
      *     subjectId: string,
      *     channel: string,
-     *     changes: array<string, array{old: scalar|null, new: scalar|null}>,
+     *     changes: ArrayObject<string, array{old: scalar|null, new: scalar|null}>,
      * }> $entries newest first, a list for a page and read lazily for every entry at once; actor is member,
      *      removed_member (erased, without a name) or system
      */
@@ -57,6 +60,6 @@ final readonly class ListAuditEntriesOutput
 
     private static function neutralised(string $cell): string
     {
-        return '' !== $cell && \str_contains(self::FORMULA_STARTS, $cell[0]) ? "'" . $cell : $cell;
+        return (string) \preg_replace(self::FORMULA_START, "$1'", $cell);
     }
 }

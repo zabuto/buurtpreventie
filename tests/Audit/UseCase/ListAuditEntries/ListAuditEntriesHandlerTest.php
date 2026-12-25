@@ -14,6 +14,7 @@ use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\Channel;
 use App\Tests\Audit\Fake\RecordingAuditEntryRepository;
 use App\Tests\Shared\Fake\FakeAuthorization;
+use ArrayObject;
 use DateTimeImmutable;
 use Override;
 use PHPUnit\Framework\Attributes\Test;
@@ -50,7 +51,7 @@ final class ListAuditEntriesHandlerTest extends TestCase
 
         $output = $this->handler()(new ListAuditEntries());
 
-        $this->assertSame(
+        $this->assertEquals(
             [
                 'occurredAt' => '2026-11-14T13:00:00+01:00',
                 'action' => 'member.roles_changed',
@@ -60,7 +61,7 @@ final class ListAuditEntriesHandlerTest extends TestCase
                 'subjectType' => 'member',
                 'subjectId' => $member->toRfc4122(),
                 'channel' => 'web',
-                'changes' => ['roles' => ['old' => 'walker', 'new' => 'walker,coordinator']],
+                'changes' => new ArrayObject(['roles' => ['old' => 'walker', 'new' => 'walker,coordinator']]),
             ],
             self::entries($output)[0] ?? null,
         );

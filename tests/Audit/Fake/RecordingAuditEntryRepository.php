@@ -110,6 +110,15 @@ final class RecordingAuditEntryRepository implements AuditEntryRepository
     }
 
     #[Override]
+    public function matchingOlderThan(?AuditEntry $last, AuditFilter $filter, int $limit): array
+    {
+        $entries = $this->matching($filter, 0, \PHP_INT_MAX);
+        $position = null === $last ? 0 : 1 + (int) \array_search($last, $entries, strict: true);
+
+        return \array_slice($entries, $position, $limit);
+    }
+
+    #[Override]
     public function countMatching(AuditFilter $filter): int
     {
         return \count(\array_filter($this->entries, $filter->matches(...)));

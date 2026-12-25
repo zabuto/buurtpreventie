@@ -28,6 +28,16 @@ interface AuditEntryRepository
      */
     public function matching(AuditFilter $filter, int $offset, int $limit): array;
 
+    /**
+     * The next batch of the entries that match the filter, newest first. It continues at an entry instead of an offset,
+     * so an entry recorded between two batches never makes one come twice.
+     *
+     * @param AuditEntry|null $last the last entry of the batch before, null for the first batch
+     *
+     * @return list<AuditEntry>
+     */
+    public function matchingOlderThan(?AuditEntry $last, AuditFilter $filter, int $limit): array;
+
     public function countMatching(AuditFilter $filter): int;
 
     /**

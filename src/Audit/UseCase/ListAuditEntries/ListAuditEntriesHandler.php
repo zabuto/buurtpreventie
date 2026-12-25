@@ -11,6 +11,7 @@ use App\Audit\Domain\TooManyEntries;
 use App\Shared\Domain\Authorization;
 use App\Shared\Domain\LocalTime;
 use App\Shared\Domain\ReadAction;
+use ArrayObject;
 use DateTimeImmutable;
 use Generator;
 use Psr\Clock\ClockInterface;
@@ -73,9 +74,8 @@ final readonly class ListAuditEntriesHandler
     }
 
     /**
-     * The file is read newest first in batches by offset, so an entry recorded while it streams would shift the
-     * batches and put one entry in twice. The log stores whole seconds: ending before the second of the request keeps
-     * out every entry of that second, also one recorded after the request started.
+     * The log stores whole seconds: ending before the second of the request keeps out every entry of that second, also
+     * one recorded after the request started, so the file holds the entries that were counted.
      */
     private function endingBeforeThisSecond(AuditFilter $filter): AuditFilter
     {
@@ -98,19 +98,19 @@ final readonly class ListAuditEntriesHandler
      *     subjectType: string,
      *     subjectId: string,
      *     channel: string,
-     *     changes: array<string, array{old: scalar|null, new: scalar|null}>,
+     *     changes: ArrayObject<string, array{old: scalar|null, new: scalar|null}>,
      * }>
      */
     private function everyLine(AuditFilter $filter): Generator
     {
-        $offset = 0;
+        $last = null;
         do {
-            $batch = $this->entries->matching($filter, $offset, self::BATCH_SIZE);
+            $batch = $this->entries->matchingOlderThan($last, $filter, self::BATCH_SIZE);
             foreach ($batch as $entry) {
                 yield self::line($entry);
             }
-            $offset += self::BATCH_SIZE;
-        } while (\count($batch) === self::BATCH_SIZE);
+            $last = \array_last($batch);
+        } while (null !== $last && \count($batch) === self::BATCH_SIZE);
     }
 
     /**
@@ -123,7 +123,7 @@ final readonly class ListAuditEntriesHandler
      *     subjectType: string,
      *     subjectId: string,
      *     channel: string,
-     *     changes: array<string, array{old: scalar|null, new: scalar|null}>,
+     *     changes: ArrayObject<string, array{old: scalar|null, new: scalar|null}>,
      * }
      */
     private static function line(AuditEntry $entry): array
@@ -141,7 +141,7 @@ final readonly class ListAuditEntriesHandler
             'subjectType' => $entry->subjectType(),
             'subjectId' => $entry->subjectId()->toRfc4122(),
             'channel' => $entry->channel()->value,
-            'changes' => $entry->changes(),
+            'changes' => new ArrayObject($entry->changes()),
         ];
     }
 

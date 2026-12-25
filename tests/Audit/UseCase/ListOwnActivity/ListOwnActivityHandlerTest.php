@@ -13,6 +13,7 @@ use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\Channel;
 use App\Tests\Audit\Fake\RecordingAuditEntryRepository;
 use App\Tests\Shared\Fake\FixedExecutionContext;
+use ArrayObject;
 use DateTimeImmutable;
 use Override;
 use PHPUnit\Framework\Attributes\Test;
@@ -40,14 +41,14 @@ final class ListOwnActivityHandlerTest extends TestCase
 
         $output = $this->handler()(new ListOwnActivity());
 
-        $this->assertSame(
+        $this->assertEquals(
             [[
                 'occurredAt' => '2026-11-15T22:00:00+01:00',
                 'action' => 'round.walker_joined',
                 'subjectType' => 'round',
                 'subjectId' => $round->toRfc4122(),
                 'channel' => 'web',
-                'changes' => [],
+                'changes' => new ArrayObject(),
             ]],
             $output->entries,
         );
@@ -62,7 +63,7 @@ final class ListOwnActivityHandlerTest extends TestCase
 
         $line = $output->entries[0] ?? null;
         $this->assertNotNull($line);
-        $this->assertSame(['member.roles_changed', null, []], [$line['action'], $line['subjectId'], $line['changes']]);
+        $this->assertSame(['member.roles_changed', null, []], [$line['action'], $line['subjectId'], $line['changes']->getArrayCopy()]);
     }
 
     #[Test]
@@ -72,7 +73,7 @@ final class ListOwnActivityHandlerTest extends TestCase
 
         $output = $this->handler()(new ListOwnActivity());
 
-        $this->assertSame(['consentContactShare' => ['old' => false, 'new' => true]], $output->entries[0]['changes'] ?? null);
+        $this->assertSame(['consentContactShare' => ['old' => false, 'new' => true]], ($output->entries[0]['changes'] ?? null)?->getArrayCopy());
     }
 
     #[Test]
