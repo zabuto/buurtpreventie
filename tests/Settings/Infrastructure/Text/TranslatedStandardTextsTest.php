@@ -21,8 +21,8 @@ final class TranslatedStandardTextsTest extends KernelTestCase
     {
         yield 'welcome in Dutch' => [SettingName::WelcomeTextNl, 'Welkom bij de buurtpreventie. '];
         yield 'welcome in English' => [SettingName::WelcomeTextEn, 'Welcome to the neighbourhood watch. '];
-        yield 'emergency in Dutch' => [SettingName::EmergencyTextNl, "Is er gevaar of gebeurt er nu iets ernstigs? Bel 112.\n\n"];
-        yield 'emergency in English' => [SettingName::EmergencyTextEn, "Is there danger, or is something serious happening right now? Call 112.\n\n"];
+        yield 'emergency in Dutch' => [SettingName::EmergencyTextNl, "Is er gevaar, of zie je een misdrijf of iets verdachts? Bel 112.\n\n"];
+        yield 'emergency in English' => [SettingName::EmergencyTextEn, "Is there danger, or do you see a crime or something suspicious? Call 112.\n\n"];
     }
 
     /**

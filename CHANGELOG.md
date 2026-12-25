@@ -119,6 +119,7 @@ versions follow [Semantic Versioning](https://semver.org/).
   brand colours checked for contrast in light and dark mode, contact of the coordinator, a link to a group in
   WhatsApp or Signal, sender name, welcome and emergency texts in Dutch and English with standard texts, privacy and
   accessibility pages, walkers of new rounds, days ahead of the reminder, language, and access with API tokens.
+- The standard emergency text says to call 112 for danger, a crime or something suspicious.
 - Logo and app icon: `PUT` and `DELETE /api/v1/admin/settings/images/logo` and `/icon` for the admin take a PNG or
   JPEG, checked by its content, and store every size the app uses as a fresh PNG without metadata in `UPLOAD_DIR`;
   `GET /api/v1/media/brand/{file}` serves them to anyone, cached for a year.
