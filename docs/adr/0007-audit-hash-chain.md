@@ -67,7 +67,9 @@ writes a minute at most. Requests that sign up for the same round lock that roun
 
 ## Consequences
 
-- A change, removal or insertion in the database shows, for whoever cannot read `AUDIT_SECRET`.
+- A change of a hashed value, a removal or an insertion in the database shows, for whoever cannot read `AUDIT_SECRET`.
+- **Not covered: the name of the actor.** It stays outside the hash, so that erasing a member can remove it. The id of
+  the actor is hashed, and tells who it was.
 - **Not covered: the newest entries.** Whoever can write to the database can remove the newest entries and set the
   head back to an earlier entry they know; nothing in the database shows that. The command prints the last position,
   so an admin can note it down outside the server and compare.

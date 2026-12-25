@@ -26,7 +26,8 @@ src/
     Infrastructure/   shared technical code: Doctrine types and transaction, Symfony authorization, problems,
                       the MCP plumbing, the generator
   Kernel.php
-tests/                the same folders as src/, plus Architecture/, Database/, Dependencies/ and Tools/
+tests/                the same folders as src/, plus Architecture/, Database/, Dependencies/, Hosting/, Release/,
+                      Support/ and Tools/
 plugins/buurtpreventie/  the Claude Code plugin: MCP configuration and skill, see MCP server
 .claude-plugin/       the marketplace that lists the plugin
 ```
@@ -292,7 +293,8 @@ A request with an API token carries no cookie and is not checked.
 `/api/v1/admin/`. A missing scope is a 403
 problem `insufficient_scope`. The voters then decide on the roles as for any request, so scope and role must both
 allow an action. `TokenManagementGuard` refuses every token request under `/api/v1/me/tokens` with the 403 problem
-`browser_only`, whatever its scopes: a leaked token can neither list, create nor revoke tokens.
+`browser_only`, whatever its scopes: a leaked token can neither create nor revoke tokens there. The export of a member's
+own data (`ExportOwnData`) does name their tokens, without a secret, also to a token.
 
 `TokenRateLimit` runs after `TokenScopeGuard` and holds every token request, on `/api/v1` and `/mcp` alike, to the
 limits of that token in `config/packages/rate_limiter.yaml`, keyed by the id of the token, never its secret, and counted

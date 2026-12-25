@@ -27,8 +27,9 @@ behind a one-time token, the tick (`POST /api/v1/system/tick`) behind a secret k
 - P3 Database-only attacker. Controls: the database rows (a copy or write access), not the files. Trusted for: nothing.
 - P4 Other software in the same hosting account, such as the association's website, running as the same system user
   (assumed). Controls: every file the account can read or write, `shared/` and `var/` included. Trusted for: nothing.
-- P5 Upstream maintainer of a Composer package or GitHub Action. Controls: the code of a release Dependabot proposes;
-  `dependabot-automerge.yml` merges a patch, or a minor update from 1.0 on, once CI is green. Trusted for: that release.
+- P5 Upstream maintainer of a Composer package, a GitHub Action or a service image in `compose.yaml`. Controls: the
+  code of a release Dependabot proposes; `dependabot-automerge.yml` merges a patch, or a minor update from 1.0 on, once
+  CI is green. CI does not run those images; they reach developer machines only. Trusted for: that release.
 - P6 Holder of an API token, leaked ones included. Controls: method, path, body and MCP tool arguments. Trusted for:
   what its member may do, narrowed by its scopes and, on MCP, by `mcpRoles` unless the member has `mcpAllowed`.
 - P7 AI client of a member: reads text other members typed (names, meeting points, outcomes, `startNote`,
@@ -36,7 +37,8 @@ behind a one-time token, the tick (`POST /api/v1/system/tick`) behind a secret k
 - P8 Walker: a logged-in member with the role `walker`. Controls: their own sign-ups, reports and comments on rounds
   they walk, own contact details and consent, own tokens. Trusted for: acting for themselves only.
 - P9 Analyst or coordinator. Controls: as P8. Trusted for: reading reports with notes and statistics; a coordinator also
-  for reading round history and acting for a member in a round.
+  for reading round history, full names and the phone numbers walkers share, sending any member an invitation, acting
+  for a member in a round, and reporting on, commenting on, changing, cancelling and deleting any round.
 - P10 Admin. Controls: members, roles, settings, brand images, catalogues and every token; reads the audit log. Trusted
   for: the administration of one association; not for reading secrets (token secrets, password hashes, `AUDIT_SECRET`)
   or for rewriting the audit log unseen.
@@ -74,9 +76,9 @@ behind a one-time token, the tick (`POST /api/v1/system/tick`) behind a secret k
 
 ## Not wanted
 - N1 By whoever can write to the database (P3): removing the newest audit entries and setting the chain head back,
-  emptying the changed fields of an entry so it looks erased, or changing an entry from before the chain. Reason:
-  accepted risk; the operator notes the last position elsewhere, and an emptied entry keeps its time, actor, action
-  and subject checked. Source: `docs/adr/0007-audit-hash-chain.md`.
+  emptying the changed fields of an entry so it looks erased, changing the actor's name in an entry, or changing an
+  entry from before the chain. Reason: accepted risk; the operator notes the last position elsewhere, and an entry
+  keeps its time, actor id, action and subject checked. Source: `docs/adr/0007-audit-hash-chain.md`.
 - N2 Rebuilding a fitting audit chain by whoever can read `AUDIT_SECRET` from the files.
   Reason: the chain guards against a database-only attacker, not a server-wide one. Source: ADR 0007.
 - N3 What software on the same origin can do in a path installation: receive the `__Host-` cookies and pass
@@ -181,15 +183,18 @@ behind a one-time token, the tick (`POST /api/v1/system/tick`) behind a secret k
 - invariants:
   - I24 Every entry is linked into an HMAC-SHA-256 chain keyed with `AUDIT_SECRET` as the last step of its
     transaction. Enforced: `ChainedAuditTrail::record`, `HmacChainHasher`.
-  - I25 `app:audit:verify` reports the first changed, missing, inserted or moved entry. Enforced: `ChainVerifier`.
-  - I26 A CSV cell that starts with `=`, `+`, `-`, `@`, a tab or a carriage return gets an apostrophe in front.
-    Enforced: `ListAuditEntriesOutput`.
+  - I25 `app:audit:verify` reports the first entry that is missing, inserted, moved or changed in a hashed value; the
+    actor's name is not one (N1). Enforced: `ChainVerifier`.
+  - I26 A CSV cell in which `=`, `+`, `-`, `@`, a tab or a carriage return starts a formula, at its start or after a
+    semicolon or line break, gets an apostrophe there. Enforced: `ListAuditEntriesOutput`.
 - sinks: CSV export, erasure of actor names (`EraseActorName`)
 
 ### S7 Mail
 - paths: `src/*/Infrastructure/Mail/**`, `src/Shared/Infrastructure/Mail/**`, `src/Shared/Infrastructure/Notification/**`, `templates/mail/**`, `translations/mail+intl-icu.*.yaml`
-- reached by: P8, P9, P10 (their actions send mail to others, with names and settings they typed)
-- input: round facts, setting values (name, colours, contact), login codes and invitation secrets
+- reached by: P1 (login codes), P6 and P7 (round mails, and the mail at a daily limit), P8, P9, P10 (their actions send
+  mail to others, with names and settings they typed)
+- input: round facts such as the name of a meeting point, setting values (name, colours, contact), token names, login
+  codes and invitation secrets
 - invariants:
   - I27 A round mail names no walker, phone number, address or note. Enforced: `RoundFacts`, `RoundCancelledMail`.
   - I28 Member and setting text is HTML-escaped in mail: Twig's default escaping, with no `raw` filter under
@@ -214,9 +219,9 @@ behind a one-time token, the tick (`POST /api/v1/system/tick`) behind a secret k
 - sinks: the member's AI client
 
 ### S10 Dependencies and CI
-- paths: `composer.json`, `composer.lock`, `.gitattributes`, `.github/**`, `.opengrep/**`, `tools/**`
+- paths: `composer.json`, `composer.lock`, `compose.yaml`, `.gitattributes`, `.github/**`, `.opengrep/**`, `tools/**`
 - reached by: P5
-- input: package and action versions, workflow files
+- input: package, action and image versions, workflow files
 - invariants:
   - I31 Composer installs no release under 24 hours old; Dependabot proposes none under 7 days, security fixes excepted.
     Enforced: `tests/Dependencies/ComposerCooldownTest.php`, `tests/Dependencies/DependabotCooldownTest.php`.
@@ -237,7 +242,7 @@ behind a one-time token, the tick (`POST /api/v1/system/tick`) behind a secret k
     `framework.yaml` `session.name`, `security.yaml` `remember_me.name`.
   - I37 In `prod` a request over plain HTTP gets `https_required` before the router, the firewall or a handler;
     `X-Forwarded-Proto` counts only from `SYMFONY_TRUSTED_PROXIES`. Enforced: `HttpsGuard`, `HttpsInProductionTest`.
-- sinks: the secrets in `shared/`, `var/sessions/`, `var/log/`
+- sinks: the secrets in `shared/`, `var/sessions/`, the error log of PHP, which the host puts where it wants
 
 ## Global invariants
 - G1 Every module reaches another module's data only through its use cases or a `Shared\Domain` interface, and every
