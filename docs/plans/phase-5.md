@@ -11,7 +11,7 @@ en AVG, Domeinmodel en API-ontwerp, Fase 5, Risico's en review-focus), de Open p
 `../buurtpreventie-legacy`, de code op `develop` (`d3f4b8c`), het ontwerp-canvas "Buurtpreventie v4 — schermen"
 (versie `1795010071-b82c`), de npm-registry en de repository `lit/dist` op 18 november 2026. Gecontroleerd tegen
 `develop` (`778f15a`) en de npm-registry op 19 december 2026. Bijgewerkt met de beslissingen en de code van `develop`
-(`2258031`) op 25 december 2026, en die dag vergeleken met het canvas (versie `1798225387-11c0`): vastgesteld 20 tot
+(`2258031`) op 25 december 2026, en die dag vergeleken met het canvas (versie `1798225862-24fa`): vastgesteld 20 tot
 en met 29 en de beslissingen 51 tot en met 66.
 
 ## Doel en klaar-criterium
@@ -164,7 +164,7 @@ README; `flow` is een overzicht, geen scherm.
 25. **Start heet in het canvas `Main.dc.html`**: het canvas noemt het eerste scherm altijd zo. De afbeelding blijft
     `start.png`.
 26. **Het canvas heeft alle besluiten tot en met 63, en 65**, vergeleken met de bron en met de schermen op 390 en 320 px
-    breed; 64 en 66 laten het canvas zoals het is. Prompt Q vindt geen afwijkingen. In versie `1798225387-11c0` zijn de
+    breed; 64 en 66 laten het canvas zoals het is. Prompt Q vindt geen afwijkingen. In versie `1798225862-24fa` zijn de
     20 goedgekeurde schermen op 390 px gelijk aan de afbeeldingen in de repo, en kloppen titel, status en hoogte van elk
     scherm met `docs/design/walker/mobile/README.md`.
 27. **Op Welkom kent de app de naam van het nieuwe lid niet.** Het geheim uit de link gaat pas met de knop Inloggen naar
