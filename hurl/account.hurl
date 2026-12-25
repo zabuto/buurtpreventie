@@ -23,7 +23,10 @@ header "Content-Type" contains "application/problem+json"
 jsonpath "$.type" == "urn:buurtpreventie:problem:login_code_wrong"
 jsonpath "$.attemptsLeft" == 4
 
+# The mail leaves after the response, so the newest one is not there at once.
 GET {{mailpitUrl}}/api/v1/message/latest
+[Options]
+delay: 1s
 HTTP 200
 [Captures]
 code: jsonpath "$.Text" regex /(\d{3} \d{3})/
