@@ -22,8 +22,8 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * The rounds the member acting signed up for, and the reports and comments they wrote and their last buddy mail. Of another member it gives
- * the display name of a buddy and nothing else: the export holds the member's own data.
+ * The rounds the member acting signed up for, the reports and comments they wrote, and the moment of their last buddy
+ * mail. Of another member it gives the display name of a buddy and nothing else: the export holds the member's own data.
  */
 #[ReadAction]
 final readonly class ExportOwnPatrolDataHandler

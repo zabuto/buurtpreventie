@@ -25,7 +25,8 @@ use Symfony\Component\Uid\Uuid;
 
 /**
  * An erased member is deactivated as well: they leave every round that has not started, lose every token and
- * everything else they logged in with, and show in the audit log as "removed member", in the same transaction as the erasure.
+ * everything else they logged in with, and show in the audit log as "removed member", in the same transaction as the
+ * erasure.
  */
 #[WriteAction(authorization: 'member.erase', audit: 'member.erased')]
 final readonly class EraseMemberHandler

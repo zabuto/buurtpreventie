@@ -117,9 +117,9 @@ Values in the code that no setting changes. A new limit gets a row here.
 | Statistics and summary of the reports | A period that ends after its start and lasts at most 366 days; whole local months compare with as many months before, any other period with one just as long right before | `StatisticsPeriod` |
 | Staffing gaps | `days` from 1 to 31; without it every upcoming round | `FindStaffingGaps` |
 | Own rounds | 50 by default, at most 200 per answer (`limit`) | `ListMyRounds` |
-| Buddy call | Once per round, at the first of 5, 3 or 1 days before the start (local clock) that falls after the round was created; at once for a round created less than a day ahead | `BuddyCall::LEAD_DAYS` |
-| Buddy mail | At most one per member per local calendar day, with every round called by then or due that day that seeks a buddy and that they do not walk; it goes out when a call is due. A round called after that mail goes out the next day from 9:00 (local clock), with the calls due that day, if it has not started by then | `BuddyCaller`, `OpenCalls` |
-| Reminder | One message per active walker per local calendar day, for all their rounds of that day | `Reminders` |
+| Buddy call | Once per round: at once for a round created less than a day ahead. Planned, not built: for any other round at the first of 5, 3 or 1 days before the start (local clock) that falls after the round was created | `BuddyCall::LEAD_DAYS` |
+| Buddy mail | At most one per member per local calendar day, with every round called by then or due that day that seeks a buddy and that they do not walk; it goes out with the call for a round created less than a day ahead. Planned, not built: it also goes out when any other call is due, and a round called after that mail goes out the next day from 9:00 (local clock), with the calls due that day, if it has not started by then | `BuddyCaller`, `OpenCalls` |
+| Reminder | Planned, not built: nothing starts the reminders. One message per active walker per local calendar day, for all their rounds of that day | `Reminders` |
 
 ### Field lengths
 
