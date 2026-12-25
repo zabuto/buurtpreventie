@@ -144,7 +144,7 @@ What Start does and which rules it follows: [start.md](start.md).
 
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
-| `error.png` | Er ging iets mis | approved 2026-12-25 | 844 |
+| `error.png` | Hier liep iets mis | approved 2026-12-25 | 844 |
 | `error-offline.png` | Er ging iets mis — geen bereik | approved 2026-12-25 | 844 |
 | `page-not-found.png` | Pagina niet gevonden | approved 2026-12-25 | 844 |
 | `under-construction.png` | In aanbouw | approved 2026-12-25 | 844 |
@@ -156,8 +156,8 @@ Why the groups are as they are:
 
 - "Geen verbinding" and "Nieuwe versie beschikbaar" belong to Start: each is the start screen with a notice at the top.
 - "Ronde niet gevonden" and "Geen toegang" stand with the rounds, because a link to a round leads to them.
-- General holds the dead ends that can appear anywhere ("Er ging iets mis", "Pagina niet gevonden", "In aanbouw"),
-  "Hulp en spoed" and the texts of the association.
+- General holds the dead ends that can appear anywhere ("Hier liep iets mis", "Er ging iets mis", "Pagina niet
+  gevonden", "In aanbouw"), "Hulp en spoed" and the texts of the association.
 - The integration screens open from "Mijn account", but form a group of their own because they have their own flow:
   confirm, create, show the code once.
 
@@ -176,7 +176,7 @@ Six screens have an illustration, in `illustrations/` as an SVG with the name of
 
 | File | Screen | Shows |
 | --- | --- | --- |
-| `error.svg` | Er ging iets mis | a signpost with a question mark |
+| `error.svg` | Hier liep iets mis | a signpost with a question mark |
 | `error-offline.svg` | Er ging iets mis — geen bereik | a Wi-Fi sign, crossed out |
 | `page-not-found.svg` | Pagina niet gevonden | a circle with a question mark |
 | `under-construction.svg` | In aanbouw | a barrier with a traffic cone |

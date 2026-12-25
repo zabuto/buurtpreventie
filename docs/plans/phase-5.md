@@ -11,7 +11,7 @@ en AVG, Domeinmodel en API-ontwerp, Fase 5, Risico's en review-focus), de Open p
 `../buurtpreventie-legacy`, de code op `develop` (`d3f4b8c`), het ontwerp-canvas "Buurtpreventie v4 — schermen"
 (versie `1795010071-b82c`), de npm-registry en de repository `lit/dist` op 18 november 2026. Gecontroleerd tegen
 `develop` (`778f15a`) en de npm-registry op 19 december 2026. Bijgewerkt met de beslissingen en de code van `develop`
-(`2258031`) op 25 december 2026, en die dag vergeleken met het canvas (versie `1798225862-24fa`): vastgesteld 20 tot
+(`2258031`) op 25 december 2026, en die dag vergeleken met het canvas (versie `1798225951-088f`): vastgesteld 20 tot
 en met 29 en de beslissingen 51 tot en met 66.
 
 ## Doel en klaar-criterium
@@ -164,7 +164,7 @@ README; `flow` is een overzicht, geen scherm.
 25. **Start heet in het canvas `Main.dc.html`**: het canvas noemt het eerste scherm altijd zo. De afbeelding blijft
     `start.png`.
 26. **Het canvas heeft alle besluiten tot en met 63, en 65**, vergeleken met de bron en met de schermen op 390 en 320 px
-    breed; 64 en 66 laten het canvas zoals het is. Prompt Q vindt geen afwijkingen. In versie `1798225862-24fa` zijn de
+    breed; 64 en 66 laten het canvas zoals het is. Prompt Q vindt geen afwijkingen. In versie `1798225951-088f` zijn de
     20 goedgekeurde schermen op 390 px gelijk aan de afbeeldingen in de repo, en kloppen titel, status en hoogte van elk
     scherm met `docs/design/walker/mobile/README.md`.
 27. **Op Welkom kent de app de naam van het nieuwe lid niet.** Het geheim uit de link gaat pas met de knop Inloggen naar
@@ -641,8 +641,8 @@ gebruikt.
       tabbalk; de inhoud scrolt erachter. Met de tabbalk erbij is een ronde langer dan 844 px, en anders staat de
       belangrijkste actie onder de vouw. `scroll-padding-bottom` houdt een element met focus boven de twee balken
       (WCAG 2.4.11).
-    - **Doodlopende schermen**: Pagina niet gevonden, Ronde niet gevonden, Geen toegang, Er ging iets mis (ook zonder
-      bereik) en In aanbouw. Elk heeft dezelfde opbouw: de kop (`h1`), een illustratie als versiering
+    - **Doodlopende schermen**: Pagina niet gevonden, Ronde niet gevonden, Geen toegang, Hier liep iets mis, Er ging
+      iets mis (zonder bereik) en In aanbouw. Elk heeft dezelfde opbouw: de kop (`h1`), een illustratie als versiering
       (`aria-hidden`), een korte uitleg in B1 (wat er aan de hand is, dan wat de loper kan doen), één hoofdknop en
       een link naar Hulp en spoed, zonder regel of link voor 112 (beslissing 61). Een woordgrap mag hier, en alleen
       hier (`docs/writing.md`). De illustraties staan als SVG in `docs/design/walker/mobile/illustrations/`; de README
@@ -651,7 +651,7 @@ gebruikt.
       | Scherm | Hoofdknop |
       | --- | --- |
       | Pagina niet gevonden, Ronde niet gevonden, Geen toegang | "Naar Start" |
-      | Er ging iets mis | "Opnieuw proberen" |
+      | Hier liep iets mis, Er ging iets mis | "Opnieuw proberen" |
       | In aanbouw | "Terug"; zonder vorige pagina in de app naar Start |
 
       Eén component met de gedeelde opbouw en per toestand een eigen scherm; In aanbouw krijgt de naam van de pagina
@@ -665,7 +665,7 @@ gebruikt.
       | 401 van de API | Opnieuw inloggen (beslissing 17); na het inloggen de route waar de loper was |
       | 403 van de API | Geen toegang |
       | 404 van de API bij laden | Ronde niet gevonden |
-      | 5xx van de API bij laden | Er ging iets mis |
+      | 5xx van de API bij laden | Hier liep iets mis |
       | Geen bereik, met gegevens in de cache | Het scherm met de melding Geen verbinding (beslissingen 32 en 36) |
       | Geen bereik, zonder gegevens in de cache | Er ging iets mis, met een tekst die zegt dat er geen bereik is |
       | 5xx bij opslaan | Het formulier blijft staan met wat de loper invulde, met de fout bovenaan |
