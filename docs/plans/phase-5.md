@@ -11,7 +11,7 @@ en AVG, Domeinmodel en API-ontwerp, Fase 5, Risico's en review-focus), de Open p
 `../buurtpreventie-legacy`, de code op `develop` (`d3f4b8c`), het ontwerp-canvas "Buurtpreventie v4 — schermen"
 (versie `1795010071-b82c`), de npm-registry en de repository `lit/dist` op 18 november 2026. Gecontroleerd tegen
 `develop` (`778f15a`) en de npm-registry op 19 december 2026. Bijgewerkt met de beslissingen en de code van `develop`
-(`2258031`) op 25 december 2026, en die dag vergeleken met het canvas (versie `1798229837-c497`): vastgesteld 20 tot
+(`2258031`) op 25 december 2026, en die dag vergeleken met het canvas (versie `1798232119-648b`): vastgesteld 20 tot
 en met 29 en de beslissingen 51 tot en met 68.
 
 ## Doel en klaar-criterium
@@ -163,8 +163,8 @@ README; `flow` is een overzicht, geen scherm.
     rondes heeft geen bron. Zie beslissing 57.
 25. **Start heet in het canvas `Main.dc.html`**: het canvas noemt het eerste scherm altijd zo. De afbeelding blijft
     `start.png`.
-26. **Het canvas heeft alle besluiten tot en met 63, en 65 en 68**; 64, 66 en 67 laten het canvas zoals het is. In
-    versie `1798229837-c497` voldoet elk scherm aan de regels van prompt Q, op 390 en 320 px breed, op één na: op 320
+26. **Het canvas heeft alle besluiten tot en met 65, en 68**; 66 en 67 laten het canvas zoals het is. In
+    versie `1798232119-648b` voldoet elk scherm aan de regels van prompt Q, op 390 en 320 px breed, op één na: op 320
     px valt bij `new-integration` het eind van het voorbeeld in het veld Naam weg ("Bijvoorbeeld: Claude op laptop",
     regel 22). De 21 goedgekeurde schermen zijn op 390 px gelijk aan de afbeeldingen in de repo, en titel, status en
     hoogte van elk scherm kloppen met `docs/design/walker/mobile/README.md`. Op Mijn account openen de twee
@@ -896,10 +896,10 @@ de schermen van de beheerder in fase 5b.
     is een bewuste keuze. Alternatief: "Lezen en wijzigen" vooraf gekozen; dat scheelt een tik voor wie
     dat wil.
 64. **Op een smal scherm (tot 360 px) houdt "Hulp en spoed" in de bovenbalk van een ronde zijn tekst; "Terug" wordt daar
-    alleen de pijl**, met "Terug" als naam voor schermlezers. Het canvas doet het op 320 px andersom: daar blijft van
-    "Hulp en spoed" alleen het icoon over, juist tijdens een ronde. Op 390 px, en dus op de afbeelding, verandert niets.
-    De app doet dit met een media query: een container query kent Safari op iOS 15 niet. Alternatief: zoals het canvas;
-    dan moet een loper het icoon herkennen. Het canvas blijft zoals het is: de afbeeldingen zijn 390 px breed.
+    alleen de pijl**, met "Terug" als naam voor schermlezers. Het canvas doet het op 320 px ook zo; op 390 px, en
+    dus op de afbeelding, staat er "Terug". De app doet dit met een media query: een container query kent Safari op
+    iOS 15 niet. Alternatief: van "Hulp en spoed" alleen het icoon; dan moet een loper het icoon herkennen, juist
+    tijdens een ronde.
 65. **Code invullen zegt niet dat er een code gemaild is.** Onder de kop staat het getypte e-mailadres op een eigen
     regel, met daaronder "Is dit adres bij ons bekend? Dan krijg je een mail met een code van 6 cijfers." ("Is this
     address known to us? Then you will get an email with a six-digit code."). De server mailt een onbekend adres niets
