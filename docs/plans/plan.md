@@ -131,7 +131,7 @@ Taken meeliften op gewone verzoeken van lopers gebeurt bewust niet: dat zou de a
 | Functie | Tijdtrigger | E-mail (SMTP) | Andere externe dienst | Zonder die afhankelijkheid |
 | --- | --- | --- | --- | --- |
 | Herinnering de dag vooraf, met "nog geen loopmaatje" | ja | ja | — | Geen herinnering; de ronde staat wel in de app |
-| Mail over rondes die een loopmaatje zoeken | ja; direct voor een ronde die minder dan een dag vooraf gepland is | ja | — | Zonder tijdtrigger alleen de directe mail; de ronde staat wel in de app |
+| Mail over rondes die een loopmaatje zoeken | ja, op het ingestelde uur | ja | — | Geen mail; de ronde staat wel in de app |
 | Mail "je loopmaatje heeft zich afgemeld" | nee, direct | ja | — | Alleen zichtbaar in de app |
 | Uitnodiging, inlogcode | nee, direct | ja | — | De beheerder ziet de link van de uitnodiging in het beheerscherm, alleen na een recente aanmelding en voor een lid dat nog nooit inlogde, en geeft hem zelf door; zonder mail logt een lid alleen met een wachtwoord in |
 | Opruimen volgens bewaartermijnen (auditlog, routes) | ja | — | — | Beheerder ruimt op met de knop Nu opruimen; anders blijven gegevens langer staan dan de privacyverklaring belooft |
@@ -361,7 +361,7 @@ De frontend ís de PWA: dezelfde app krijgt een manifest en een service worker, 
 
 **Kalender (loopschema).** De v3-kalender toont per dag drie dagdelen naast elkaar: ochtend, middag, avond. Een dagdeel is groen als een ronde daar genoeg lopers heeft, lichtrood als die nog een loopmaatje zoekt. Na afloop kleurt het dagnummer groen (geen incidenten), rood (incident) of grijs (geen terugmelding); geel betekent dat je zelf meeloopt. v4 houdt die informatie, maar maakt hem leesbaar zonder kleur:
 
-- **Bovenaan "Zoekt een loopmaatje"**: de komende open rondes met datum, tijd en wie al loopt, plus de knop "Ik loop mee". Dit is het belangrijkste blok van de app.
+- **Bovenaan "Zoekt een loopmaatje"**: de komende open rondes met datum, tijd en wie al loopt, plus de knop "Ik loop mee". Een ronde van vandaag staat vooraan met het label "Vandaag", want die kan na de mail van die dag gepland zijn. Dit is het belangrijkste blok van de app.
 - **Per ronde een regel in tekst**: "Avond 20:00 · 2 lopers" of "Avond 21:00 · zoekt loopmaatje", met een icoon; kleur komt erbij, niet in plaats van.
 - **Na afloop**: "Gelopen, geen bijzonderheden", "Incident gemeld" of "Nog geen terugmelding"; "Niet gelopen (geen loopmaatje)" voor rondes die niet doorgingen.
 - **Eigen rondes** krijgen "Je loopt mee" en vallen op zonder geel als enige signaal.
@@ -458,7 +458,7 @@ Regels die daaruit volgen:
 - Aanmelden bij een volle ronde wordt geweigerd, ook namens; wie al aangemeld is, krijgt geen fout.
 - Meldt de laatste loper zich af, dan vervalt de ronde (zoals in v3).
 - Wordt een ronde door een afmelding weer `seeking_buddy`, dan ziet de afmelder vooraf een waarschuwing en krijgt de overgebleven loper een e-mail.
-- Zoekt een ronde een loopmaatje, dan mailt de app de lopers met `notifyOpenRounds` aan: één keer per ronde, 5, 3 of 1 dag vooraf, of direct als de ronde minder dan een dag vooraf gepland is. Een lid krijgt hooguit één mail per dag, met alle rondes waarvoor de oproep is gedaan en die nog een loopmaatje zoeken.
+- Zoekt een ronde een loopmaatje, dan krijgen de lopers met `notifyOpenRounds` aan een mail op een vast uur, hooguit één per dag (besloten op 25 december 2026). Het uur is een instelling per vereniging: een heel uur van 7:00 tot en met 20:00 (`Europe/Amsterdam`), zodat er 's nachts geen mail uitgaat, standaard 9:00. Een ronde gaat mee in de eerste mail op 5, 3 of 1 dag vooraf, of op de dag zelf, die na het plannen valt en vóór de start. De mail noemt ook de eerder gemelde rondes die nog een loopmaatje zoeken; staat er voor een lid niets nieuws in, dan krijgt dat lid geen mail. Een ronde plannen of verwijderen verstuurt zelf nooit een mail: een ronde die op het laatste moment gepland wordt, staat alleen in de app, zodat niemand zich onder druk gezet voelt.
 - De herinnering de dag ervoor zegt het erbij als de ronde nog geen loopmaatje heeft (zoals in v3).
 
 **Conventies.** Alles onder `/api/v1`, JSON, datums als ISO 8601 met tijdzone `Europe/Amsterdam`, fouten als `application/problem+json` (RFC 9457) met veldfouten van de Validator. Muterende acties nooit via `GET`. Aan- en afmelden zijn idempotent (`PUT`/`DELETE`), zodat dubbelklikken en herhalingen geen dubbele aanmeldingen geven. OpenAPI-spec op `/api/v1/docs.json`.
@@ -686,6 +686,7 @@ De repo bevat geen enkele verwijzing naar een specifieke vereniging: technische 
 | Teksten: welkom, "wat te doen bij spoed" | `Setting` (platte tekst, per taal) | neutrale standaardtekst in `nl` en `en` |
 | Privacyverklaring en toegankelijkheidsverklaring | `Setting` (URL naar een pagina van de vereniging) | leeg |
 | Minimum- en maximumaantal lopers, herinnering N dagen vooraf | `Setting` | 2, 7 en 1 |
+| Uur van de mail over open rondes (gepland, zie fase 6a) | `Setting` | 9:00 |
 | Taal | `Setting` | `nl` |
 | API-tokens aan of uit | `Setting` | aan |
 
@@ -888,6 +889,7 @@ Na fase 2 tot en met 5 staat het model dat uitgebracht wordt; de conversie volgt
 - [ ] Release-workflow: zip met `vendor/`, frontend en `.htaccess` (pad of subdomein, `Authorization`-header) bij elke GitHub Release, met SHA-256 en libsodium-handtekening; patchversies automatisch na een samengevoegde fix.
 - [ ] De zip wordt gebouwd uit `git archive` met daarna `composer install --no-dev`, zodat de `export-ignore`-regels in `.gitattributes` bepalen wat er op een server komt: geen tests, tools, documentatie, voorbeelddata of ontwikkelconfiguratie (al gebouwd, bewaakt door `tests/Release/ReleaseArchiveTest.php`). Een rooktest pakt de zip uit en controleert dat `src/SampleData/` en `tests/` ontbreken en dat `/api/v1/health` antwoordt.
 - [ ] Web-installer (eenmalig token): controle op HTTPS, PHP-versie, schrijfrechten en een map binnen een andere applicatie; daarna migraties en eerste beheerder; geen voorbeelddata.
+- [ ] Eén mail over open rondes op een vast uur, met een instelling voor dat uur, in een eigen branch vóór de scheduler (regel onder Status van een ronde): `CreateRound` verstuurt de oproep nu zelf voor een ronde die minder dan een dag vooraf gepland is, en dat vervalt.
 - [ ] Mapindeling `releases/` + `shared/`; `bin/scheduler.php` voor cron en `POST /api/v1/system/tick`, voor herinneringen, mails over open rondes en opruimen volgens bewaartermijnen, ook van regels in `buddy_mailing` ouder dan 7 dagen. Inlogregels gaan na 90 dagen weg en andere auditregels na 24 maanden, maar `pruneThrough()` verwijdert alles tot en met één regel: het taakplan kiest hoe inlogregels eerder weg kunnen terwijl de hashketen te controleren blijft.
 - [ ] Instellingen en geheimen als PHP-bestand: de installer schrijft `shared/.env.local.php`, een bestand dat een array teruggeeft. `Dotenv::bootEnv()` laadt `<dotenv_path>.local.php` als eerste en leest dan geen `.env`-bestand meer: dat scheelt werk bij elk verzoek, en een webserver die het bestand toch serveert, voert het uit en toont niets. Het bestand bevat dus elke waarde, ook de standaardwaarden uit `.env`; een wijziging gaat via de installer of Onderhoud, nooit door een `.env.local` ernaast, en `docs/admin-guide/` zegt dat. `composer dump-env` past niet: dat schrijft in de releasemap in plaats van `shared/`, zodat elke update het opnieuw vraagt, en het heeft Composer op de server nodig, wat hosting zonder SSH niet biedt.
 - [ ] HSTS (`Strict-Transport-Security: max-age=31536000`) zodra de installer HTTPS heeft gecontroleerd, zonder `includeSubDomains`: de app staat vaak op een subdomein van een domein met andere sites, die anders ook HTTPS moeten hebben.

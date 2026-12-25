@@ -516,7 +516,9 @@ Daarna `Round`, `Participation`, `RoundReport`, `Outcome`, `MeetingPoint`, `Roun
     geplande meldingen; de melding "meteen" verstuurt `CreateRound` zelf, zodat die ook zonder cron aankomt. De ronde
     onthoudt dat de melding verstuurd is, dus een loopmaatje dat zich aan- en weer afmeldt, geeft geen tweede.
     Afwijking, besloten op 25 december 2026: hooguit één mail per lid per dag, met alle rondes die een loopmaatje
-    zoeken (`BuddyCaller`); de momenten per ronde blijven gelijk;
+    zoeken (`BuddyCaller`); de momenten per ronde blijven gelijk. Later die dag besloten, nog niet gebouwd: de mail
+    gaat op een vast uur uit, standaard 9:00 en in te stellen, en `CreateRound` verstuurt zelf niets meer (`plan.md`,
+    fase 6a);
   - de analist schrijft niets; wat elk lid mag (eigen toestemming, eigen tokens) en wat een loper van de ronde mag,
     geldt voor de analist als voor ieder ander. Loopt een analist ook, dan komt de rol loper erbij: rollen tellen
     op, en elke rol geeft alleen zijn eigen rechten.
