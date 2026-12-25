@@ -282,6 +282,14 @@ versions follow [Semantic Versioning](https://semver.org/).
   the app's files.
 - `.gitattributes` leaves tests, tools, documentation, sample data and development configuration out of `git archive`,
   the base of the release zip.
+- A member who wants to hear about rounds that seek a buddy gets at most one mail per day, at an hour the admin sets
+  (`openRoundsMailHour`, 7 to 20, by default 9), with every round called so far that they do not walk. Planning a round
+  sends no mail: a round planned after the last mail before its start is only in the app. No such mail goes out until the
+  app has a scheduler.
+- The API description names how a client logs in: a browser session or an API token, and which operations take only a
+  session or need no login.
+- `GET /api/v1/me/export` also holds the last login and whether MCP is open to the member; `GET /api/v1/me` gives the
+  last of these too.
 
 ### Fixed
 
@@ -329,6 +337,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 - In the `demo` sample set the walker who withdraws from a full round had a spot in it.
 - A refusal by a rule of the app is logged as information and one by a Voter as a notice, not as a critical error.
 - Two first changes of the settings at the same moment both succeed or name the conflict.
+- Erasing a member succeeds, and leaves other requests working, when an entry is added to the audit log at the same
+  moment.
 
 ### Security
 
@@ -361,13 +371,3 @@ versions follow [Semantic Versioning](https://semver.org/).
   file (`symfony/lock`).
 - The error log of PHP holds one line per mail that the mail server accepted, with the type of the mail and the id of
   the member. `docs/operations.md` states what that does not tell.
-- A member who wants to hear about rounds that seek a buddy gets at most one mail per day, at an hour the admin sets
-  (`openRoundsMailHour`, 7 to 20, by default 9), with every round called so far that they do not walk. Planning a round
-  sends no mail: a round planned after the last mail before its start is only in the app. No such mail goes out until the
-  app has a scheduler.
-- The API description names how a client logs in: a browser session or an API token, and which operations take only a
-  session or need no login.
-- `GET /api/v1/me/export` also holds the last login and whether MCP is open to the member; `GET /api/v1/me` gives the
-  last of these too.
-- Erasing a member no longer fails, or makes another request fail, when an entry is added to the audit log at the same
-  moment.
