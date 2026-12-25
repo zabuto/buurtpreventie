@@ -16,7 +16,7 @@ Buurtpreventie v4 wordt een Symfony 7.4 LTS-backend met een echte REST-API (`/ap
 - Licentie PolyForm Noncommercial 1.0.0; README in het Engels met een korte Nederlandse samenvatting; docs in het Engels, behalve de woordenlijst en de plannen; code, API, AGENTS.md, CLAUDE.md en alle map- en bestandsnamen in het Engels.
 - Weinig afhankelijkheden, geen deprecations, tests vóór code, en overdraagbaar aan een andere ontwikkelaar (zie Overdraagbaarheid). Een beter domeinmodel gaat voor compatibiliteit met v3; data gaat over via conversie.
 
-**Fasen en stand van de MVP** (bijgewerkt op 19 december 2026; details in Implementatieplan):
+**Fasen en stand van de MVP** (bijgewerkt op 25 december 2026; details in Implementatieplan):
 
 | Fase | Inhoud | Stand |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ Buurtpreventie v4 wordt een Symfony 7.4 LTS-backend met een echte REST-API (`/ap
 | 5b | Frontend voor coördinator, analist en beheerder | open |
 | 5c | Frontend op tablet en desktop | open |
 | 6a | Conversie v3 → v4 | open |
-| 6b | Installeren en releasen | open |
+| 6b | Installeren en releasen | open; de mail over open rondes op een vast uur is klaar, in `develop`, en wacht op de scheduler |
 | 6c | Bijwerken en onderhoud, en overdracht mogelijk maken; daarmee is de MVP klaar en begint de uitrol | open |
 
 Nummering sinds 18 november 2026: de taakplannen van fase 0 tot en met 4 noemen de conversie fase 5b, installeren en
@@ -884,7 +884,7 @@ Op dezelfde basis als fase 5, eerst op een telefoon, met een eigen ontwerp- en g
 
 - [ ] Coördinator: namens een loper aan- en afmelden, elke ronde wijzigen, annuleren en verwijderen, geschiedenis van een ronde, een nieuwe uitnodiging laten sturen.
 - [ ] Analist: terugmeldingen met filter en de samenvatting (het statistiekscherm volgt in U5).
-- [ ] Beheerder: instellingen met logo, icoon en kleuren (contrastmelding in gewone taal), de schakelaars voor API-tokens en MCP, het meldadres van de gemeente, leden met rollen, (de)activeren, wissen en uitnodigen, startpunten en uitkomsten met archiveren, het auditlog.
+- [ ] Beheerder: instellingen met logo, icoon en kleuren (contrastmelding in gewone taal), de schakelaars voor API-tokens en MCP, het uur van de mail over open rondes (`openRoundsMailHour`), het meldadres van de gemeente, leden met rollen, (de)activeren, wissen en uitnodigen, startpunten en uitkomsten met archiveren, het auditlog.
 
 **Klaar als:** elk overig scherm van de oude app een tegenhanger heeft en elke schrijfactie van deze rollen via de app kan.
 
@@ -1115,7 +1115,7 @@ v4 komt in een **nieuwe repo** `zabuto/buurtpreventie`, met vanaf de eerste comm
 
 **Branches en versies in de nieuwe repo.**
 
-- **`develop`:** hier gebeurt het werk, en tot `v4.0.0` is dit de standaardbranch op GitHub. Elke taak krijgt een eigen branch `feature/<korte-naam>`, een bugfix `bugfix/<korte-naam>`, en gaat via een pull request terug, altijd als squash merge: één commit per pull request.
+- **`develop`:** hier gebeurt het werk, en tot `v4.0.0` is dit de standaardbranch op GitHub. Elke taak krijgt een eigen branch `feature/<korte-naam>`, een bugfix `bugfix/<korte-naam>`, en gaat via een pull request terug, die als draft opent en pas na akkoord automatisch samengevoegd wordt (`AGENTS.md`), altijd als squash merge: één commit per pull request.
 - **GitHub-issue:** de korte naam van de branch begint met het nummer van het issue (`bugfix/26-<korte-naam>`), en de beschrijving van de pull request bevat `Fixes #26`, die het issue bij de merge sluit. De squash commit bevat die beschrijving onder de titel.
 - **`main`:** alleen uitgebrachte versies. Een release is een merge van `develop` naar `main` (een merge commit, geen squash, zodat `main` de commits van `develop` houdt) met een tag `vX.Y.Z`; die tag start de release-workflow. `v4.0.0` is de MVP; vanaf dan is `main` de standaardbranch.
 - **Wanneer een release:** zodra de standaarden gevolgd zijn en alle checks en tests in CI groen zijn, beslist de ontwikkelaar. Tests met de hand of door een vereniging zijn geen voorwaarde.

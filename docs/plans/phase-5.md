@@ -8,9 +8,10 @@ fase 5b, tablet en desktop fase 5c (`plan.md`). De lijst van schermen met hun st
 Bron: `docs/plans/plan.md` (Architectuur, Frontend: PWA, responsive en toegankelijk, Branding en configuratie, Privacy
 en AVG, Domeinmodel en API-ontwerp, Fase 5, Risico's en review-focus), de Open punten van `docs/plans/phase-3.md` en
 `docs/plans/phase-4.md`, `docs/architecture.md`, ADR 0004 en 0006, `AGENTS.md`, de templates en routes van
-`../buurtpreventie-legacy`, de code op `develop` (`589778d`), het ontwerp-canvas "Buurtpreventie v4 — schermen"
+`../buurtpreventie-legacy`, de code op `develop` (`d3f4b8c`), het ontwerp-canvas "Buurtpreventie v4 — schermen"
 (versie `1795010071-b82c`), de npm-registry en de repository `lit/dist` op 18 november 2026. Gecontroleerd tegen
-`develop` (`abf7a83`) en de npm-registry op 19 december 2026.
+`develop` (`778f15a`) en de npm-registry op 19 december 2026. Bijgewerkt met de beslissingen en de code van `develop`
+(`2258031`) op 25 december 2026.
 
 ## Doel en klaar-criterium
 
@@ -162,7 +163,8 @@ README; `flow` is een overzicht, geen scherm.
    notitie op de pagina "Mobile" legt het uit. Een goedgekeurd scherm dat daarna verandert, gaat terug naar
    "· concept". De README in `docs/design/walker/mobile/` volgt de titel: "draft" of "approved <datum>".
 3. **Geen sessies met testlopers in deze fase** (besloten op 18 november 2026). De ontwikkelaar keurt de schermen
-   goed. Testen met lopers en hun toestellen doet de vereniging vóór livegang (plan, Frontend).
+   goed. Lopers testen op hun eigen telefoon na de eerste release, op een staging-installatie (besloten op 25
+   december 2026; plan, Testsessie na de eerste release). Geen taak in dit plan wacht daarop.
 4. **Het systeemlettertype, op elk toestel** (besloten op 18 november 2026; vastgesteld 13; ADR 0009):
    `system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`, dus San Francisco op een iPhone, Roboto op Android en
    Segoe UI op Windows. Op iOS zet `font: -apple-system-body` op `<html>` de basismaat volgens de tekstgrootte
@@ -355,7 +357,8 @@ gebruikt.
     - `acorn` controleert elk JavaScript-bestand tegen ES2021, `unsupported.js` tegen ES5.
     Geen geheimen, draait op elke pull request. Lokaal optioneel (`npm ci` in `tests/browser`), niet op de server.
 30. **Met de hand alleen als de ontwikkelaar dat wil** (besloten op 18 november 2026): een checklist in
-    `docs/testing.md` (alleen toetsenbord, VoiceOver op een iPhone, NVDA op Windows, 400 % zoom) als hulpmiddel, geen
+    `docs/testing.md` (alleen toetsenbord, VoiceOver op een iPhone, NVDA op Windows, het hoge contrast van Windows
+    met `forced-colors`, 400 % zoom) als hulpmiddel, geen
     voorwaarde voor een merge of release. Wat telt, zijn de standaarden en de tests in CI (plan, Werkwijze). Geen
     iPhone met iOS 15 (beslissing 27).
 
@@ -545,8 +548,7 @@ gebruikt.
     uit bij Mijn account → Meldingen" ("under My account → Notifications") en linkt naar
     `app/#/account/notifications`; de mails over een token zeggen "Trek het token in bij Mijn account → Koppelingen"
     ("under My account → Integrations"), zonder link; `set-password` zegt "Later instellen kan via Mijn account →
-    Mijn gegevens.". `WalkerWithdrawnMail` geeft `accountLink` mee maar de template gebruikt hem niet; die parameter
-    verdwijnt. De bestandsnaam `more` in het canvas blijft.
+    Mijn gegevens.". De bestandsnaam `more` in het canvas blijft.
     Alternatieven: een tabblad Account onderaan, en een bel voor Meldingen rechtsboven. Een tabblad Account maakt
     het rondje dubbel en de tabbalk voller voor een scherm dat de loper zelden opent. Een bel leest als een inbox met
     ongelezen berichten, met een teller; Meldingen is een schakelaar voor mails, en de app heeft geen berichten om te
@@ -738,6 +740,30 @@ gebruikt.
       zegt "bel 14 en het netnummer van je gemeente, of gebruik de app van je gemeente"; die tekst kan de app van
       de gemeente noemen, maar wordt geen link (beslissing 45).
 
+### Rondes van vandaag en de mail over open rondes
+
+48. **Een open ronde van vandaag staat op Start vooraan met het label "Vandaag"** (besloten op 25 december 2026; plan,
+    Frontend). De mail over open rondes gaat hooguit één keer per dag uit, op een vast uur; een ronde die daarna voor
+    dezelfde dag gepland wordt, staat alleen in de app. Geen nieuw veld: `GET /staffing-gaps` geeft de rondes op
+    volgorde van `startsAt`, dus een ronde van vandaag staat al vooraan, en de frontend zet het label als de dag van
+    `startsAt` in `Europe/Amsterdam` vandaag is, ook op een telefoon die op een andere tijdzone staat. De dag volgt de
+    klok, dus het label wordt opnieuw bepaald als het scherm zijn gegevens ophaalt (beslissing 36).
+49. **Meldingen zegt wat de schakelaar doet.** Dat er hooguit één mail per dag gaat, is besloten op 25 december 2026
+    (plan, Domeinmodel en API-ontwerp); de tekst op het scherm is een voorstel, dat je met het scherm goedkeurt (T2).
+    Voorstel bij `notifyOpenRounds`: "Mail mij over rondes die een loopmaatje
+    zoeken. Je krijgt hooguit één mail per dag." ("Email me about rounds that need a buddy. You get at most one email a
+    day."). Het scherm belooft geen mail bij elke nieuwe ronde en noemt geen uur: dat stelt de beheerder in, en
+    `GET /config` geeft het niet. Tot de scheduler van fase 6b er is, gaat er geen mail over open rondes uit; de tekst
+    klopt vanaf de eerste release.
+
+### Verklaring over de software
+
+50. **`ACCESSIBILITY.md` beschrijft de toegankelijkheid van de software** (besloten op 25 december 2026; plan, Fase 5),
+    los van de verklaring van de vereniging waar Mijn account naar linkt (beslissing 34). Het noemt alleen wat echt
+    getest is: de browsertests en axe-core uit beslissing 29 met hun browsers en breedtes, en een controle met de hand
+    (beslissing 30) alleen als die gedaan is. iOS 15 staat er als niet op een toestel getest (beslissing 27). Een
+    probleem melden gaat met een eigen issueformulier, `.github/ISSUE_TEMPLATE/accessibility.yml`.
+
 ## Nieuwe afhankelijkheden (goedgekeurd op 18 november 2026)
 
 Alleen voor tests in CI, in `tests/browser/package.json` met `package-lock.json`, geïnstalleerd met
@@ -798,6 +824,8 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
 - Jij geeft prompt O in de chat van het canvas: de modale schermen Ronde ging niet door en Bevestig dat jij het bent,
   Toegankelijkheidsverklaring in Mijn account, melden bij de gemeente op Hulp en spoed, de hulptekst en de fout van
   Wachtwoord instellen, en notities bij Inloggen en Start (beslissingen 34, 37, 44 en 47).
+- Jij geeft prompt P in de chat van het canvas: het label "Vandaag" op Start en de tekst op Meldingen (beslissingen
+  48 en 49).
 - `docs/design/walker/mobile/README.md`: de afspraken (2x, een maat uit de afbeelding gedeeld door twee is de maat in
   CSS-pixels) en de lijst van schermen met per scherm de status en, na goedkeuring, de hoogte in CSS-pixels.
 - Jij keurt de schermen goed (beslissing 3).
@@ -807,7 +835,7 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
 
 Een latere prompt gaat voor een eerdere. Wat H, I en J zeggen over het tabblad Account en over Hulp en spoed
 rechtsboven op elk scherm, en de regel "Later instellen kan via Account → Mijn gegevens." uit G, vervangen M en N
-(beslissingen 41, 44 en 46). Prompts A en C tot en met O zijn eenmalig; alleen B en D horen bij elke goedkeuring.
+(beslissingen 41, 44 en 46). Prompts A en C tot en met P zijn eenmalig; alleen B en D horen bij elke goedkeuring.
 
 **Prompt A** (eenmalig):
 
@@ -1154,6 +1182,19 @@ Werk in dit canvas op de pagina Mobile (390 × 844), verander niets anders dan h
    link naar handbook.dc.html of privacy.dc.html, en elke link die naar een niet-bestaand scherm gaat.
 ```
 
+**Prompt P** (eenmalig; rondes van vandaag en de mail over open rondes, beslissingen 48 en 49):
+
+```text
+Werk in dit canvas op de pagina Mobile (390 × 844), verander niets anders dan hieronder staat.
+1. Start (start): een ronde van vandaag die een loopmaatje zoekt, staat vooraan en krijgt het label "Vandaag", in de
+   stijl van de bestaande labels. Staat er geen ronde van vandaag in de lijst, maak dan van de eerste een ronde van
+   vandaag. Doe hetzelfde op Start — offline en Start — tijdens een ronde als daar een open ronde van vandaag staat.
+2. Meldingen (notifications): zet bij de schakelaar voor open rondes precies: "Mail mij over rondes die een loopmaatje
+   zoeken. Je krijgt hooguit één mail per dag." Haal elke tekst weg die een mail bij elke nieuwe ronde belooft.
+3. Zet een scherm met "· goedgekeurd <datum>" dat hierdoor verandert terug op "· concept".
+4. Noem elk scherm dat je hebt aangepast en elk scherm dat terug is op "· concept".
+```
+
 ### T3. Lit vendoren (test eerst)
 
 - `VendoredLibraryTest`, dan `tools/vendor-lit.php` en `php tools/vendor-lit.php 3.3.3`.
@@ -1181,7 +1222,8 @@ Werk in dit canvas op de pagina Mobile (390 × 844), verander niets anders dan h
   5c); aanmelden vanaf Start in één tik met ongedaan maken, waarbij de melding met Ongedaan maken blijft staan en een
   melding zonder knop verdwijnt (beslissing 37); de iOS-15-variant zonder `Origin`; axe en toetsenbord op elke
   toestand; Start opnieuw ophalen na terugkomen (beslissing 36); geen beweging bij `prefers-reduced-motion: reduce`
-  (beslissing 37).
+  (beslissing 37); het label "Vandaag" bij een vaste klok, ook met de telefoon op een andere tijdzone, en geen label bij
+  een ronde van morgen (beslissing 48).
 - App-shell, router, API-client, vertalingen, Inloggen, Code invullen en Start (beslissing 10), alleen als die drie
   goedgekeurd zijn.
 - `docs/frontend.md`: de patronen uit de proef (light DOM, eigenschappen, gebeurtenissen, formulieren, focus en
@@ -1229,10 +1271,10 @@ Werk in dit canvas op de pagina Mobile (390 × 844), verander niets anders dan h
 - Koppelingen met een vervaldatum die standaard 90 dagen vooruit staat (beslissing 39), met een browsertest op de
   standaard bij een vaste klok en op een 422 bij een datum na 365 dagen; Koppeling gemaakt met de zin over de mail
   (beslissing 40).
+- Meldingen met de tekst uit beslissing 49.
 - Account op `#/account` met de onderdelen onder `#/account/…` (beslissing 41), met een browsertest dat `#/account`
   en elk onderdeel een scherm openen. Test eerst: `BuddyNeededMail` zegt "bij Mijn account → Meldingen" en linkt
-  naar `app/#/account/notifications`, de tokenmails zeggen "bij Mijn account → Koppelingen", in `nl` en `en`;
-  `WalkerWithdrawnMail` zonder `accountLink`.
+  naar `app/#/account/notifications`, de tokenmails zeggen "bij Mijn account → Koppelingen", in `nl` en `en`.
 - De versie onderaan Mijn account (beslissing 42): `tools/write-version.php` met een test op de drie vormen (tag,
   tag met hash, geen tag), de Composer-hook, `VERSION` in `.gitignore`, `AppVersion` en `version` in `GET /config`
   alleen voor een ingelogd lid, met OpenAPI, Hurl en een test dat een anoniem verzoek het veld niet krijgt.
@@ -1260,6 +1302,8 @@ Werk in dit canvas op de pagina Mobile (390 × 844), verander niets anders dan h
 - `docs/adr/0010-lit-frontend.md` (de evaluatie), `docs/frontend.md`, `docs/architecture.md` (regel 6, de frontend,
   `actions`), `docs/testing.md` (browsertests en de optionele checklist met de hand), `docs/configuration.md`,
   `docs/glossary.md`, `docs/gotchas.md`; `CHANGELOG.md`; `AGENTS.md` (Commands: browsertests).
+- `ACCESSIBILITY.md` in het Engels met een korte Nederlandse samenvatting, een link in de README, en
+  `.github/ISSUE_TEMPLATE/accessibility.yml` (beslissing 50), zonder belofte van een antwoord of oplossing.
 
 ### T15. Plan bijwerken
 
@@ -1270,12 +1314,13 @@ Werk in dit canvas op de pagina Mobile (390 × 844), verander niets anders dan h
 
 - `composer test` zonder database, `symfony composer check`, de browsertests; uitvoer in het verslag, met elke check die
   niet draaide.
-- Push, titel en beschrijving van de pull request; openen na jouw ja; CI volgen en squash-mergen zodra alles groen is.
+- Push, titel en beschrijving van de pull request, die als draft opent; CI volgen. Na jouw akkoord gaat hij van draft af
+  en voegt auto-merge hem als squash samen zodra de verplichte checks groen zijn.
 
 ## Afspraken
 
-1. Claude commit op `feature/phase-5` in kleine commits en pusht de branch. De pull request gaat pas open na akkoord;
-   de merge volgt als squash zodra CI op de laatste commit groen is.
+1. Claude commit op `feature/phase-5` in kleine commits en pusht de branch. De pull request opent als draft; pas na jouw
+   akkoord gaat hij van draft af, en dan volgt de merge als squash zodra CI op de laatste commit groen is (`AGENTS.md`).
    - Geen `cd`, `pushd`, `-C`, `--git-dir`, `--work-tree` of `GIT_DIR=` in dezelfde aanroep als `git add` of
      `git commit`.
    - Alleen de bestanden van die commit stagen, met letterlijke paden; daarna `git show --stat HEAD`.
@@ -1298,8 +1343,8 @@ Werk in dit canvas op de pagina Mobile (390 × 844), verander niets anders dan h
 Gemeld, niet in deze fase opgelost:
 
 - **Fase 5b** bouwt het beheerscherm voor de instellingen met de contrastmelding in gewone taal (open punt van fase 3)
-  en de schakelaars voor API-tokens en MCP (open punt van fase 4) en het meldadres van de gemeente (beslissing 47), en
-  de schermen voor coördinator en analist. Uit
+  en de schakelaars voor API-tokens en MCP (open punt van fase 4) en het meldadres van de gemeente (beslissing 47),
+  het uur van de mail over open rondes (`openRoundsMailHour`), en de schermen voor coördinator en analist. Uit
   `docs/plans/phase-4-misuse-guards.md` (open punten) komen daar bij: bij de MCP-schakelaar de rollen die MCP gebruiken
   (`mcpRoles`, ook een lege lijst); in het ledenbeheer MCP per lid (`mcpAllowed`) en de knop die alle gekozen leden in
   één keer terugzet (`POST /admin/members/mcp-allowed/reset`); en het overzicht van alle actieve tokens
@@ -1307,6 +1352,8 @@ Gemeld, niet in deze fase opgelost:
   (`POST /admin/members/{id}/api-tokens/revoke`).
 - **Fase 5c** maakt de schermen responsive voor tablet en desktop, met het maandraster (`KalenderDesktop`) en het
   vinkje "Ingelogd blijven" vanaf 768 px (fase 2, beslissing 9).
+- **`GET /me` geeft `mcpAllowed`**: of MCP voor dit lid open staat. Of Koppelingen dat toont, is niet besloten.
+- **De testsessie met lopers** komt na de eerste release (beslissing 3).
 - **Opengrep scant geen JavaScript** (vastgesteld 12). Regels voor `frontend/` (bijvoorbeeld `innerHTML`,
   `unsafeHTML`, `eval`) kunnen erbij als de frontend groeit.
 - **Privacyverklaring en Handleiding voor lopers** (beslissing 34): de tekst en zijn bron, het A4 voor lopers in
