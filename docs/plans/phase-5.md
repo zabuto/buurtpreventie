@@ -831,9 +831,10 @@ De beslissingen 51 tot en met 59 zijn besloten op 25 december 2026.
     opmerkingen"; beslissing 21 noemt daarvoor geen tekst.
 55. **Een scherm Nieuwe koppeling** (`new-integration`, route `#/account/integrations/new`), want alleen een
     goedgekeurd scherm wordt gebouwd en het formulier uit beslissing 39 staat niet in het canvas. Velden: naam, rechten
-    ("Alleen lezen" of "Lezen en aanmelden", dus `read` of `read` en `write`; geen `admin` voor een loper) en
-    vervaldatum, standaard 90 dagen vooruit. De weg is Koppelingen, zo nodig Bevestig dat jij het bent, Nieuwe
-    koppeling, Koppeling gemaakt.
+    ("Alleen lezen" of "Lezen en wijzigen", dus `read` of `read` en `write`; geen `admin` voor een loper) en
+    vervaldatum, standaard 90 dagen vooruit. "Wijzigen" en niet "aanmelden", want met `write` kan een AI-app ook een
+    ronde plannen, afmelden, een resultaat melden en een opmerking toevoegen; de mail over een nieuwe koppeling gebruikt
+    hetzelfde woord. De weg is Koppelingen, zo nodig Bevestig dat jij het bent, Nieuwe koppeling, Koppeling gemaakt.
 56. **Start toont een tegel "Nog te doen" met "Resultaat melden"** als er een gelopen ronde zonder terugmelding is, uit
     `GET /me/rounds?view=to_report&limit=1`. `plan.md` noemt Terugmelden als een van de drie dingen op Start.
     Alternatief: het alleen op Mijn rondes zetten en `plan.md` aanpassen; dan vindt een loper het melden pas via het
@@ -877,8 +878,8 @@ De beslissingen 60 tot en met 66 zijn besloten op 25 december 2026, bij de contr
 62. **Een afgelaste ronde heet "Niet doorgegaan", een ronde zonder loopmaatje "Niet gelopen"** (vastgesteld 28), in
     Kalender, Mijn rondes en Afgelopen ronde. "Ronde ging niet door" zegt al dat de ronde de status "niet doorgegaan"
     krijgt. Alternatief: één naam voor beide; dan leest een loper bij noodweer dat er geen loopmaatje was.
-63. **Nieuwe koppeling begint op "Alleen lezen"**. Wie niet kiest, geeft zo het minste recht; aanmelden namens de loper
-    is een bewuste keuze. Alternatief: "Lezen en aanmelden" vooraf gekozen; dat scheelt een tik voor wie
+63. **Nieuwe koppeling begint op "Alleen lezen"**. Wie niet kiest, geeft zo het minste recht; wijzigen namens de loper
+    is een bewuste keuze. Alternatief: "Lezen en wijzigen" vooraf gekozen; dat scheelt een tik voor wie
     dat wil.
 64. **Op een smal scherm (tot 360 px) houdt "Hulp en spoed" in de bovenbalk van een ronde zijn tekst; "Terug" wordt daar
     alleen de pijl**, met "Terug" als naam voor schermlezers. Het canvas doet het op 320 px andersom: daar blijft van
@@ -1057,7 +1058,7 @@ D. Vaste teksten, letterlijk
        Toelichting staat daar alleen als Opmerkingen of Incident gekozen is.
    17. Main: onder "Je volgende ronde" staat een tegel "Nog te doen" met "Resultaat melden". my-rounds: geen
        "Dit jaar … keer gelopen". my-details: geen links naar Mijn activiteit en Koppelingen.
-   18. new-integration: Naam, een keuze tussen "Alleen lezen" en "Lezen en aanmelden" (de eerste vooraf gekozen),
+   18. new-integration: Naam, een keuze tussen "Alleen lezen" en "Lezen en wijzigen" (de eerste vooraf gekozen),
        Werkt tot, en "Koppeling maken".
    19. Het label "Vandaag" staat alleen bij een open ronde van vandaag, en die ronde staat vooraan.
    20. Nergens "Meer" of "Account" als naam van een plek; het heet Mijn account.
