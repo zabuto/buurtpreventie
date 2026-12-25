@@ -58,6 +58,7 @@ HTTP 200
 [Asserts]
 jsonpath "$.gaps" isList
 jsonpath "$.gaps[?@.signedUp != false]" not exists
+jsonpath "$.gaps[?!@.walkers]" not exists
 
 GET {{baseUrl}}/api/v1/staffing-gaps?days=32
 HTTP 422
@@ -71,6 +72,7 @@ HTTP 200
 jsonpath "$.rounds" isList
 jsonpath "$.rounds[?@.status != 'walked']" not exists
 jsonpath "$.rounds[?@.reported != false]" not exists
+jsonpath "$.rounds[?!@.walkers]" not exists
 
 GET {{baseUrl}}/api/v1/me/rounds?view=all
 HTTP 422

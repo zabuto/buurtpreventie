@@ -8,6 +8,7 @@ use App\Patrol\Domain\Round\InvalidPeriod;
 use App\Patrol\Domain\Round\ListingPeriod;
 use App\Patrol\Domain\Round\Round;
 use App\Patrol\Domain\Round\RoundRepository;
+use App\Patrol\Domain\Round\WalkerNames;
 use App\Patrol\Domain\Round\WalkerRoundQuery;
 use App\Patrol\Domain\Round\WalkerRoundView;
 use App\Shared\Domain\AccessDenied;
@@ -27,6 +28,7 @@ final readonly class ListMyRoundsHandler
 {
     public function __construct(
         private RoundRepository $rounds,
+        private WalkerNames $walkerNames,
         private ExecutionContext $executionContext,
         private ClockInterface $clock,
     ) {
@@ -60,7 +62,12 @@ final readonly class ListMyRoundsHandler
             $input->limit,
         ));
 
-        return new ListMyRoundsOutput(\array_map(static fn(Round $round): array => self::summary($round, $now), $rounds));
+        $walkers = $this->walkerNames->perRound($rounds);
+
+        return new ListMyRoundsOutput(\array_map(
+            static fn(Round $round): array => self::summary($round, $now, $walkers[$round->id()->toRfc4122()] ?? []),
+            $rounds,
+        ));
     }
 
     /**
@@ -80,6 +87,8 @@ final readonly class ListMyRoundsHandler
     }
 
     /**
+     * @param list<string> $walkers
+     *
      * @return array{
      *     id: string,
      *     startsAt: string,
@@ -91,9 +100,10 @@ final readonly class ListMyRoundsHandler
      *     openSpots: int,
      *     meetingPoint: string|null,
      *     reported: bool,
+     *     walkers: list<string>,
      * }
      */
-    private static function summary(Round $round, DateTimeImmutable $now): array
+    private static function summary(Round $round, DateTimeImmutable $now, array $walkers): array
     {
         return [
             'id' => $round->id()->toRfc4122(),
@@ -106,6 +116,7 @@ final readonly class ListMyRoundsHandler
             'openSpots' => $round->openSpots($now),
             'meetingPoint' => $round->meetingPoint()?->name(),
             'reported' => null !== $round->report(),
+            'walkers' => $walkers,
         ];
     }
 }

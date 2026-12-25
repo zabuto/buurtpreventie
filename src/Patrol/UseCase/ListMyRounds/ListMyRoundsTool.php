@@ -11,7 +11,7 @@ use Mcp\Schema\ToolAnnotations;
 
 #[McpTool(
     name: 'my_rounds',
-    description: 'The rounds of the member who owns the token: upcoming ones, walked ones that still wait for a report, or all in a period. Each round says whether it has a report.',
+    description: 'The rounds of the member who owns the token: upcoming ones, walked ones that still wait for a report, or all in a period. Each round says whether it has a report and who walks it (walkers, display names).',
     annotations: new ToolAnnotations(title: 'My rounds', readOnlyHint: true, openWorldHint: false),
 )]
 final readonly class ListMyRoundsTool

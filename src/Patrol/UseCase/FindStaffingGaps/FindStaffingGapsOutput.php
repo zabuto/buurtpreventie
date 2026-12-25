@@ -19,7 +19,9 @@ final readonly class FindStaffingGapsOutput
      *     openSpots: int,
      *     meetingPoint: string|null,
      *     signedUp: bool,
-     * }> $gaps by start; signedUp says whether the member asking walks the round
+     *     walkers: list<string>,
+     * }> $gaps by start; signedUp says whether the member asking walks the round, walkers holds the display names of the
+     *     active walkers, earliest joined first
      */
     public function __construct(
         public array $gaps,

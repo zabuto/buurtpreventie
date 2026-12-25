@@ -11,12 +11,14 @@ use App\Patrol\Domain\Round\InvalidPeriod;
 use App\Patrol\Domain\Round\Round;
 use App\Patrol\Domain\Round\RoundStart;
 use App\Patrol\Domain\Round\StaffingRule;
+use App\Patrol\Domain\Round\WalkerNames;
 use App\Patrol\UseCase\ListMyRounds\ListMyRounds;
 use App\Patrol\UseCase\ListMyRounds\ListMyRoundsHandler;
 use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\Actor;
 use App\Tests\Patrol\Fake\InMemoryRoundRepository;
 use App\Tests\Shared\Fake\FixedExecutionContext;
+use App\Tests\Shared\Fake\FixedMemberDirectory;
 use DateTimeImmutable;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -66,6 +68,7 @@ final class ListMyRoundsHandlerTest extends TestCase
                     'openSpots' => 0,
                     'meetingPoint' => null,
                     'reported' => false,
+                    'walkers' => ['Piet K.', 'Jan B.'],
                 ],
                 [
                     'id' => $later->id()->toRfc4122(),
@@ -78,6 +81,7 @@ final class ListMyRoundsHandlerTest extends TestCase
                     'openSpots' => 2,
                     'meetingPoint' => 'Speeltuin',
                     'reported' => false,
+                    'walkers' => ['Jan B.'],
                 ],
             ],
             $output->rounds,
@@ -232,6 +236,10 @@ final class ListMyRoundsHandlerTest extends TestCase
     {
         return new ListMyRoundsHandler(
             $this->rounds,
+            new WalkerNames(new FixedMemberDirectory([
+                FixedMemberDirectory::activeProfile($this->jan, 'Jan B.'),
+                FixedMemberDirectory::activeProfile($this->piet, 'Piet K.'),
+            ])),
             new FixedExecutionContext($withActor ? new Actor($this->jan, []) : null),
             new MockClock(self::NOW),
         );

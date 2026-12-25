@@ -6733,6 +6733,12 @@
                                         "type": "integer"
                                     },
                                     {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    {
                                         "type": "string"
                                     },
                                     {
@@ -6761,6 +6767,12 @@
                                     },
                                     {
                                         "type": "integer"
+                                    },
+                                    {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
                                     },
                                     {
                                         "type": "string"

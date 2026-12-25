@@ -293,6 +293,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   last of these too.
 - Lit 3.3.3 in `frontend/vendor`, brought in by `tools/vendor-lit.php`, which compares two sources and records the commit
   and SHA-256. A weekly job reports a newer release once it is 7 days old, and a new major after 14 days.
+- `GET /api/v1/staffing-gaps` and `GET /api/v1/me/rounds`, and the MCP tools `staffing_gaps` and `my_rounds`, give the
+  display names of the active walkers of each round (`walkers`).
 
 ### Fixed
 
