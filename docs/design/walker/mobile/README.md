@@ -84,9 +84,9 @@ As of 25 December 2026.
 | `round-buddy-needed.png` | Ronde — loopmaatje nodig | draft | 844 |
 | `round-open-spots.png` | Ronde — genoeg lopers, je kunt mee | draft | 844 |
 | `round-just-full.png` | Ronde — net vol | draft | 844 |
-| `round-with-others.png` | Ronde — jij en andere loper(s) | draft | 865 (scrolls) |
-| `round-in-progress.png` | Ronde — nu bezig | draft | 850 (scrolls) |
-| `round-alone.png` | Ronde — alleen jij | draft | 972 (scrolls) |
+| `round-with-others.png` | Ronde — jij en andere loper(s) | draft | 844 |
+| `round-in-progress.png` | Ronde — nu bezig | draft | 844 |
+| `round-alone.png` | Ronde — alleen jij | draft | 909 (scrolls) |
 | `round-full.png` | Ronde — vol | draft | 844 |
 
 ### Comment and withdrawal
@@ -142,10 +142,10 @@ As of 25 December 2026.
 
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
-| `error.png` | Er ging iets mis | draft | 844 |
-| `error-offline.png` | Er ging iets mis — geen bereik | draft | 844 |
-| `page-not-found.png` | Pagina niet gevonden | draft | 844 |
-| `under-construction.png` | In aanbouw | draft | 844 |
+| `error.png` | Er ging iets mis | approved 2026-12-25 | 844 |
+| `error-offline.png` | Er ging iets mis — geen bereik | approved 2026-12-25 | 844 |
+| `page-not-found.png` | Pagina niet gevonden | approved 2026-12-25 | 844 |
+| `under-construction.png` | In aanbouw | approved 2026-12-25 | 844 |
 | `help.png` | Hulp en spoed | approved 2026-12-25 | 1173 (scrolls) |
 | `privacy.png` | Privacyverklaring | later | 1255 (scrolls) |
 | `handbook.png` | Handleiding voor lopers | later | 975 (scrolls) |

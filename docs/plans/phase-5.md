@@ -641,11 +641,10 @@ gebruikt.
       (WCAG 2.4.11).
     - **Doodlopende schermen**: Pagina niet gevonden, Ronde niet gevonden, Geen toegang, Er ging iets mis (ook zonder
       bereik) en In aanbouw. Elk heeft dezelfde opbouw: de kop (`h1`), een illustratie als versiering
-      (`aria-hidden`), een korte uitleg in B1 (wat er aan de hand is, dan wat de loper kan doen), één hoofdknop, een
-      link naar Hulp en spoed en de regel "Spoed of gevaar? Bel direct 112.", met 112 als link om te bellen
-      (beslissing 61). Een woordgrap mag hier, en alleen hier (`docs/writing.md`). De illustraties staan als SVG in
-      `docs/design/walker/mobile/illustrations/`; de README daarboven zegt welke bij welk scherm hoort en hoe je ze
-      gebruikt. De hoofdknop:
+      (`aria-hidden`), een korte uitleg in B1 (wat er aan de hand is, dan wat de loper kan doen), één hoofdknop en
+      een link naar Hulp en spoed, zonder regel of link voor 112 (beslissing 61). Een woordgrap mag hier, en alleen
+      hier (`docs/writing.md`). De illustraties staan als SVG in `docs/design/walker/mobile/illustrations/`; de README
+      daarboven zegt welke bij welk scherm hoort en hoe je ze gebruikt. De hoofdknop:
 
       | Scherm | Hoofdknop |
       | --- | --- |
@@ -863,10 +862,12 @@ De beslissingen 60 tot en met 65 zijn besloten op 25 december 2026, bij de contr
     Meld het bij de gemeente", dus de link herhaalt die zin. De spoedtekst zelf blijft: die is van de vereniging, en
     zonder adres is er geen link. Alternatief: de zin uit de standaardtekst halen; dan mist een vereniging zonder adres
     hem.
-61. **In de regel "Spoed of gevaar? Bel direct 112." is 112 een link om te bellen op elk scherm waar de loper is
-    ingelogd**, met een tikvlak van 44 × 44 px: op een ronde en op de doodlopende schermen (beslissing 44).
-    Zonder inloggen blijft het gewone tekst (beslissing 44). Alternatief: overal gewone tekst en alleen de knop op Hulp
-    en spoed; dan kost bellen tijdens een ronde een scherm extra.
+61. **Een belknop voor 112 staat alleen op Hulp en spoed**, zodat niemand per ongeluk het alarmnummer belt. Een ronde
+    en de doodlopende schermen (beslissing 44) hebben geen regel over 112 en geen link om 112 te bellen. De loper opent
+    Hulp en spoed en belt daar: de link staat op elk doodlopend scherm, en tijdens een ronde in de bovenbalk (beslissing
+    46). Zonder inloggen is Hulp en spoed niet te openen; daar blijft "Spoed of gevaar? Bel direct 112." staan, als
+    gewone tekst (beslissing 44). Alternatief: 112 als link in een regel op die schermen; dat scheelt een scherm, maar
+    één verkeerde tik belt het alarmnummer.
 62. **Een afgelaste ronde heet "Niet doorgegaan", een ronde zonder loopmaatje "Niet gelopen"** (vastgesteld 28), in
     Kalender, Mijn rondes en Afgelopen ronde. "Ronde ging niet door" zegt al dat de ronde de status "niet doorgegaan"
     krijgt. Alternatief: één naam voor beide; dan leest een loper bij noodweer dat er geen loopmaatje was.
@@ -925,7 +926,8 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
   CSS-pixels) en de lijst van schermen met per scherm de status en de hoogte in CSS-pixels.
 - Jij keurt alle schermen goed (beslissing 3), ook de schermen voor inloggen die op 28 november 2026 al goedgekeurd
   waren: sinds 25 december 2026 staat elk scherm op concept, zodat je ze opnieuw bekijkt. De negen schermen onder
-  Inloggen en `help` zijn goedgekeurd op 25 december 2026; de andere volgen.
+  Inloggen en de vijf onder Algemeen (zonder `privacy` en `handbook`, die later komen) zijn goedgekeurd op 25 december
+  2026; de andere volgen.
 - Per goedgekeurd scherm: prompt B in de chat van het canvas (titels en een tabel), dan export via het menu van het
   canvas, dan prompt D in Claude Code met die tabel: de PNG's en de status in `docs/design/walker/mobile/`
   (beslissingen 1 en 2).
@@ -1018,9 +1020,9 @@ B. Navigatie
    7. Afmelden staat alleen bij een ronde die nog niet begonnen is, Resultaat melden alleen bij een ronde die begonnen is.
 
 C. Doodlopende schermen (page-not-found, not-found, no-access, error, error-offline, under-construction)
-   8. Van boven naar beneden: kop, illustratie, korte uitleg, één hoofdknop, link Hulp en spoed, "Spoed of gevaar? Bel
-      direct 112.". Hoofdknop: "Naar Start", bij error en error-offline "Opnieuw proberen", bij under-construction
-      "Terug". Een woordgrap staat alleen op deze schermen.
+   8. Van boven naar beneden: kop, illustratie, korte uitleg, één hoofdknop, link Hulp en spoed, en geen regel
+      over 112. Hoofdknop: "Naar Start", bij error en error-offline "Opnieuw proberen", bij under-construction "Terug".
+      Een woordgrap staat alleen op deze schermen.
 
 D. Vaste teksten, letterlijk
    9. more, in deze volgorde: Mijn gegevens, Meldingen, Koppelingen, Mijn activiteit, Hulp en spoed, Privacyverklaring,
@@ -1030,8 +1032,9 @@ D. Vaste teksten, letterlijk
        bijvoorbeeld “fiets lamp regen”. Geen bekende zin, niet je naam en niet je e-mailadres."
    12. report-result, add-comment, plan-round en form-error: "Schrijf geen namen, kentekens of signalementen. Zag je iets
        strafbaars? Geef het direct door aan de politie."
-   13. help: de spoedtekst met 112 en 0900-8844 als belknop, "Online melden bij de gemeente" als link naar buiten,
-       de coördinator, de groepsapp en de Handleiding voor lopers. Nergens BuitenBeter.
+   13. help: de spoedtekst met 112 en 0900-8844 als belknop (op geen ander scherm staat een link om 112 te bellen),
+       "Online melden bij de gemeente" als link naar buiten, de coördinator, de groepsapp en de Handleiding voor lopers.
+       Nergens BuitenBeter.
    14. integration-created: "Je krijgt hierover ook een mail."
    15. round-buddy-needed en round-open-spots: "Je krijgt vooraf een herinnering per mail." Nergens "de dag ervoor" of
        "de dag voor je ronde".
@@ -1054,8 +1057,8 @@ E. Toegankelijk en leesbaar
    22. Op 390 en op 320 px breed: geen tekst over een rand, niets afgekapt, niets over elkaar, geen horizontaal scrollen.
    23. Tekst minstens 4,5 : 1 contrast. Randen van velden, keuzekaarten en knoppen 3 : 1; een kaart die alleen inhoud
        groepeert en een blokje met een ronde in de kalender mogen een lichtere rand hebben, want tekst en icoon maken ze
-       herkenbaar. Hoofdknoppen 52 px hoog, andere tikvlakken minstens 44 × 44 px, ook 112 als link. Status altijd met
-       tekst en icoon.
+       herkenbaar. Hoofdknoppen 52 px hoog, andere tikvlakken minstens 44 × 44 px. Status altijd met tekst en
+       icoon.
    24. Elk veld heeft een zichtbaar label, en een fout staat als tekst bij het veld.
    25. Tekst op B1: zinnen van hooguit 20 woorden, geen vaktaal. "Browser", "update" en "AI-app" mogen.
    26. De voorbeelddata klopt binnen een scherm: dag en datum, namen, status, en geen open ronde die al voorbij is. Een link
@@ -1143,8 +1146,8 @@ Geef als antwoord:
 - Hulp en spoed in de bovenbalk van een ronde en de kaart "Je loopt nu een ronde" op Start, tijdens een ronde
   (beslissing 46), met de tests daaruit; op 320 px breed staat de tekst "Hulp en spoed" er en is "Terug" alleen de pijl,
   met een browsertest op de zichtbare tekst en op de naam van beide links (beslissing 64).
-- 112 als link om te bellen in de regel "Spoed of gevaar?" op een ronde (beslissing 61), met een browsertest dat de link
-  er ingelogd staat, met een tikvlak van 44 × 44 px, en zonder inloggen niet.
+- Geen link om 112 te bellen buiten Hulp en spoed (beslissing 61), met een browsertest dat een ronde en de doodlopende
+  schermen geen `tel:112` hebben.
 - "Niet doorgegaan" met de reden bij `cancelled` en "Niet gelopen" bij `not_walked` in Afgelopen ronde en Mijn rondes
   (beslissing 62), met een browsertest per toestand.
 
