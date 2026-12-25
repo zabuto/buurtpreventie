@@ -18,7 +18,12 @@ use Symfony\Component\Uid\Uuid;
  */
 final readonly class AccountVoter implements CacheableVoterInterface
 {
-    private const array ATTRIBUTES = ['account.set_password', 'account.request_login_code', 'account.issue_invitation'];
+    private const array ATTRIBUTES = [
+        'account.set_password',
+        'account.request_login_code',
+        'account.issue_invitation',
+        'account.end_mailed_logins',
+    ];
 
     public function __construct(
         private CredentialPolicy $policy,
@@ -62,6 +67,7 @@ final readonly class AccountVoter implements CacheableVoterInterface
 
         return match ($attribute) {
             'account.issue_invitation' => $this->policy->mayInvite($actor),
+            'account.end_mailed_logins' => $this->policy->mayEndMailedLogins($actor),
             default => $subject instanceof Uuid && $this->policy->maySetPassword($actor, $subject),
         };
     }

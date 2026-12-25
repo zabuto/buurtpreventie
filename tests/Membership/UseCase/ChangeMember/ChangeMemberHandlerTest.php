@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Membership\UseCase\ChangeMember;
 
+use App\Identity\Domain\Invitation;
+use App\Identity\UseCase\EndMailedLogins\EndMailedLoginsHandler;
 use App\Membership\Domain\DisplayNameTaken;
 use App\Membership\Domain\EmailAddressTaken;
 use App\Membership\Domain\Member;
@@ -13,6 +15,8 @@ use App\Membership\UseCase\ChangeMember\ChangeMember;
 use App\Membership\UseCase\ChangeMember\ChangeMemberHandler;
 use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\AuditedAction;
+use App\Tests\Identity\Fake\InMemoryInvitationRepository;
+use App\Tests\Identity\Fake\InMemoryLoginChallengeRepository;
 use App\Tests\Membership\Fake\InMemoryMemberRepository;
 use App\Tests\Membership\Fake\MemberFixture;
 use App\Tests\Shared\Fake\FakeAuthorization;
@@ -22,10 +26,14 @@ use DateTimeImmutable;
 use Override;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 
 final class ChangeMemberHandlerTest extends TestCase
 {
+    private const string NOW = '2026-11-15T12:00:00+00:00';
+
     private InMemoryMemberRepository $members;
+    private InMemoryInvitationRepository $invitations;
     private RecordingAuditTrail $auditTrail;
     private Member $jan;
 
@@ -33,6 +41,7 @@ final class ChangeMemberHandlerTest extends TestCase
     protected function setUp(): void
     {
         $this->members = new InMemoryMemberRepository();
+        $this->invitations = new InMemoryInvitationRepository();
         $this->auditTrail = new RecordingAuditTrail();
         $this->jan = MemberFixture::stored($this->members, 'jan@example.org', 'Jan Bakker', 'Jan B.');
     }
@@ -156,6 +165,36 @@ final class ChangeMemberHandlerTest extends TestCase
         );
     }
 
+    /**
+     * The mailbox of the old address may be someone else's, such as after a typing error.
+     */
+    #[Test]
+    public function it_ends_the_invitation_mailed_to_the_old_address(): void
+    {
+        $invitation = $this->invited();
+
+        $this->handler()($this->change(email: 'jan.bakker@example.org'));
+
+        $this->assertFalse($invitation->isOpenAt(new DateTimeImmutable(self::NOW)));
+        $this->assertEquals(
+            [
+                new AuditedAction('member.changed', 'member', $this->jan->id(), ['email' => ['old' => null, 'new' => null]]),
+                new AuditedAction('account.mailed_logins_ended', 'member', $this->jan->id()),
+            ],
+            $this->auditTrail->recorded,
+        );
+    }
+
+    #[Test]
+    public function it_leaves_the_invitation_open_when_the_address_stays(): void
+    {
+        $invitation = $this->invited();
+
+        $this->handler()($this->change(displayName: 'Jan Ba.'));
+
+        $this->assertTrue($invitation->isOpenAt(new DateTimeImmutable(self::NOW)));
+    }
+
     #[Test]
     public function it_records_nothing_when_nothing_changed(): void
     {
@@ -194,14 +233,33 @@ final class ChangeMemberHandlerTest extends TestCase
         );
     }
 
+    private function invited(): Invitation
+    {
+        $invitation = Invitation::issue($this->jan->id(), 'bpi_' . \str_repeat('a', 64), new DateTimeImmutable('2026-11-15T10:00:00+00:00'));
+        $this->invitations->add($invitation);
+
+        return $invitation;
+    }
+
     private function handler(?FakeAuthorization $authorization = null): ChangeMemberHandler
     {
+        $authorization ??= FakeAuthorization::granting();
+        $transaction = new ImmediateTransaction();
+
         return new ChangeMemberHandler(
             $this->members,
             new UniqueMemberDetails($this->members),
-            $authorization ?? FakeAuthorization::granting(),
+            $authorization,
             $this->auditTrail,
-            new ImmediateTransaction(),
+            $transaction,
+            new EndMailedLoginsHandler(
+                $this->invitations,
+                new InMemoryLoginChallengeRepository(),
+                $authorization,
+                $this->auditTrail,
+                $transaction,
+                new MockClock(self::NOW),
+            ),
         );
     }
 }

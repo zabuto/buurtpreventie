@@ -11,8 +11,9 @@ use Symfony\Component\Uid\Uuid;
 
 /**
  * Passwords and API tokens belong to the member alone. An admin sees every active token, to spot one that does not
- * belong, and revokes every token of a member, such as when deactivating or erasing them. A coordinator or admin has an
- * invitation sent; only an admin sees its link, to hand it on to a new member without mail.
+ * belong, revokes every token of a member, such as when deactivating or erasing them, and ends the logins mailed to a
+ * wrong address. A coordinator or admin has an invitation sent; only an admin sees its link, to hand it on to a new
+ * member without mail.
  */
 final readonly class CredentialPolicy
 {
@@ -44,6 +45,11 @@ final readonly class CredentialPolicy
     public function mayInvite(Actor $actor): bool
     {
         return $actor->hasRole(Role::Coordinator) || $actor->hasRole(Role::Admin);
+    }
+
+    public function mayEndMailedLogins(Actor $actor): bool
+    {
+        return $actor->hasRole(Role::Admin);
     }
 
     public function maySeeInvitationLink(Actor $actor): bool
