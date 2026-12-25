@@ -458,7 +458,7 @@ Regels die daaruit volgen:
 - Aanmelden bij een volle ronde wordt geweigerd, ook namens; wie al aangemeld is, krijgt geen fout.
 - Meldt de laatste loper zich af, dan vervalt de ronde (zoals in v3).
 - Wordt een ronde door een afmelding weer `seeking_buddy`, dan ziet de afmelder vooraf een waarschuwing en krijgt de overgebleven loper een e-mail.
-- Bij een nieuwe ronde die een loopmaatje zoekt, mailt de app de lopers met `notifyOpenRounds` aan; niet vaker dan één mail per ronde.
+- Bij een nieuwe ronde die een loopmaatje zoekt, mailt de app de lopers met `notifyOpenRounds` aan; hooguit één mail per lid per dag, met alle rondes die een loopmaatje zoeken.
 - De herinnering de dag ervoor zegt het erbij als de ronde nog geen loopmaatje heeft (zoals in v3).
 
 **Conventies.** Alles onder `/api/v1`, JSON, datums als ISO 8601 met tijdzone `Europe/Amsterdam`, fouten als `application/problem+json` (RFC 9457) met veldfouten van de Validator. Muterende acties nooit via `GET`. Aan- en afmelden zijn idempotent (`PUT`/`DELETE`), zodat dubbelklikken en herhalingen geen dubbele aanmeldingen geven. OpenAPI-spec op `/api/v1/docs.json`.

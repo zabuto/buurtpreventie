@@ -6,6 +6,7 @@ namespace App\Patrol\UseCase\CreateRound;
 
 use App\Patrol\Domain\Catalogue\MeetingPoint;
 use App\Patrol\Domain\Catalogue\MeetingPointRepository;
+use App\Patrol\Domain\Round\BuddyCall;
 use App\Patrol\Domain\Round\BuddyCaller;
 use App\Patrol\Domain\Round\MemberInactive;
 use App\Patrol\Domain\Round\Round;
@@ -66,15 +67,30 @@ final readonly class CreateRoundHandler
                 $this->comment($round, $actorId, $comment, $now);
             }
 
-            $recipients = $this->buddyCaller->callIfDue($round, $now);
-            if (null !== $recipients) {
-                $this->auditTrail->record(new AuditedAction('round.buddy_call_sent', 'round', $round->id(), [
-                    'recipients' => ['old' => null, 'new' => $recipients],
-                ]));
-            }
+            $this->callForBuddy($round, $now);
 
             return new CreateRoundOutput($round->id()->toRfc4122());
         });
+    }
+
+    /**
+     * The mail also lists the rounds called earlier. A round whose own call is due waits for the scheduler, so this
+     * change writes to no round but the new one.
+     */
+    private function callForBuddy(Round $round, DateTimeImmutable $now): void
+    {
+        if (!BuddyCall::isNeeded($round, $now)) {
+            return;
+        }
+
+        $calledEarlier = \array_filter($this->rounds->upcoming($now), static fn(Round $other): bool => null !== $other->buddyCallSentAt());
+        $rounds = [$round, ...$calledEarlier];
+        \usort($rounds, static fn(Round $a, Round $b): int => $a->startsAt() <=> $b->startsAt());
+        foreach ($this->buddyCaller->call($rounds, $now) as $called) {
+            $this->auditTrail->record(new AuditedAction('round.buddy_call_sent', 'round', $called->round->id(), [
+                'recipients' => ['old' => null, 'new' => $called->recipients],
+            ]));
+        }
     }
 
     private function plan(CreateRound $input, Uuid $firstWalker, Uuid $actorId, DateTimeImmutable $now): Round

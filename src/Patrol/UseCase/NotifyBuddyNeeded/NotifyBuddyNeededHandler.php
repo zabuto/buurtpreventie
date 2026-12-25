@@ -14,8 +14,8 @@ use App\Shared\Domain\WriteAction;
 use Psr\Clock\ClockInterface;
 
 /**
- * Sends the buddy call of every round that has not started and whose call is due. Each round remembers its call, so
- * it goes out once.
+ * Mails the walkers who want it which rounds seek a buddy, once a call is due (BuddyCaller). Each round remembers its
+ * call and each member their last mail, so a run every few minutes repeats nothing.
  */
 #[WriteAction(authorization: 'round.notify_buddy_needed', audit: 'round.buddy_call_sent')]
 final readonly class NotifyBuddyNeededHandler
@@ -36,14 +36,9 @@ final readonly class NotifyBuddyNeededHandler
 
         $this->transaction->run(function (): void {
             $now = $this->clock->now();
-            foreach ($this->rounds->upcoming($now) as $round) {
-                $recipients = $this->buddyCaller->callIfDue($round, $now);
-                if (null === $recipients) {
-                    continue;
-                }
-
-                $this->auditTrail->record(new AuditedAction('round.buddy_call_sent', 'round', $round->id(), [
-                    'recipients' => ['old' => null, 'new' => $recipients],
+            foreach ($this->buddyCaller->call($this->rounds->upcoming($now), $now) as $called) {
+                $this->auditTrail->record(new AuditedAction('round.buddy_call_sent', 'round', $called->round->id(), [
+                    'recipients' => ['old' => null, 'new' => $called->recipients],
                 ]));
             }
         });

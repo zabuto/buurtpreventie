@@ -514,7 +514,9 @@ Daarna `Round`, `Participation`, `RoundReport`, `Outcome`, `MeetingPoint`, `Roun
     is de ronde minder dan een dag vooruit aangemaakt, dan meteen. Dagen tellen in `Europe/Amsterdam`, zodat de
     melding op dezelfde kloktijd valt, ook over een wissel van zomer- en wintertijd. De scheduler verstuurt de
     geplande meldingen; de melding "meteen" verstuurt `CreateRound` zelf, zodat die ook zonder cron aankomt. De ronde
-    onthoudt dat de melding verstuurd is, dus een loopmaatje dat zich aan- en weer afmeldt, geeft geen tweede;
+    onthoudt dat de melding verstuurd is, dus een loopmaatje dat zich aan- en weer afmeldt, geeft geen tweede.
+    Afwijking, besloten op 25 december 2026: hooguit één mail per lid per dag, met alle rondes die een loopmaatje
+    zoeken (`BuddyCaller`); de momenten per ronde blijven gelijk;
   - de analist schrijft niets; wat elk lid mag (eigen toestemming, eigen tokens) en wat een loper van de ronde mag,
     geldt voor de analist als voor ieder ander. Loopt een analist ook, dan komt de rol loper erbij: rollen tellen
     op, en elke rol geeft alleen zijn eigen rechten.

@@ -12,6 +12,7 @@ use App\Membership\UseCase\ChangeOwnContactDetails\ChangeOwnContactDetailsHandle
 use App\Membership\UseCase\DeactivateMember\DeactivateMemberHandler;
 use App\Membership\UseCase\EraseMember\EraseMemberHandler;
 use App\Membership\UseCase\ResetMcpAllowed\ResetMcpAllowedHandler;
+use App\Patrol\Domain\Round\BuddyMailings;
 use App\Patrol\UseCase\CancelRound\CancelRoundHandler;
 use App\Patrol\UseCase\ChangeRound\ChangeRoundHandler;
 use App\Patrol\UseCase\DeleteRound\DeleteRoundHandler;
@@ -50,6 +51,7 @@ abstract class RoundKernel extends KernelTestCase
             self::service(RequestLoginCodeHandler::class),
             self::service(IssueInvitationHandler::class),
             self::service(MemberDirectory::class),
+            self::service(BuddyMailings::class),
             self::service(SettingRepository::class),
             self::service(RunAs::class),
         );

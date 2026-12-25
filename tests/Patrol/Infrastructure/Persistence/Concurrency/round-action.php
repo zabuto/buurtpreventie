@@ -10,6 +10,7 @@ declare(strict_types=1);
  *        php round-action.php limit-walkers|reset-mcp <any id> <admin id>
  *        php round-action.php invite <member id> <admin id>
  *        php round-action.php change-phone|request-code <member id> <member id>
+ *        php round-action.php claim-buddy-mail <member id> <member id>, which prints "claimed" or "taken"
  */
 
 use App\Identity\UseCase\IssueInvitation\IssueInvitation;
@@ -44,7 +45,7 @@ $handlers = RoundKernel::handlers();
 $role = \in_array($action, ['deactivate', 'demote', 'limit-walkers', 'reset-mcp', 'invite'], strict: true) ? Role::Admin : Role::Walker;
 
 try {
-    $handlers->runAs->member(
+    $result = $handlers->runAs->member(
         new Actor(Uuid::fromString($actorId), [$role]),
         Channel::Console,
         static fn() => match ($action) {
@@ -61,11 +62,16 @@ try {
             'request-code' => ($handlers->requestLoginCode)(
                 new RequestLoginCode($handlers->members->emailOf(Uuid::fromString($subjectId))->value ?? ''),
             ),
+            'claim-buddy-mail' => $handlers->buddyMailings->claim(Uuid::fromString($subjectId), new DateTimeImmutable('2026-11-15T21:00:00+00:00')),
             'invite' => ($handlers->invite)(new IssueInvitation($subjectId)),
             default => throw new InvalidArgumentException(\sprintf('Unknown action "%s".', $action)),
         },
     );
-    echo 'invite' === $action ? 'mailed ' . RoundKernel::firstMailedAddress() : 'done';
+    echo match (true) {
+        'invite' === $action => 'mailed ' . RoundKernel::firstMailedAddress(),
+        \is_bool($result) => $result ? 'claimed' : 'taken',
+        default => 'done',
+    };
 } catch (Throwable $exception) {
     echo new ReflectionClass($exception)->getShortName();
 }

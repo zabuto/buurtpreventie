@@ -86,6 +86,7 @@ abstract class RoundRaceTestCase extends KernelTestCase
         $members = \array_map(static fn(Uuid $id): string => $id->toBinary(), $this->memberIds);
         $this->connection->executeStatement('DELETE FROM audit_entry WHERE subject_id IN (?)', [[...$rounds, ...$members]], [ArrayParameterType::BINARY]);
         $this->connection->executeStatement('DELETE FROM round WHERE id IN (?)', [$rounds], [ArrayParameterType::BINARY]);
+        $this->connection->executeStatement('DELETE FROM buddy_mailing WHERE member_id IN (?)', [$members], [ArrayParameterType::BINARY]);
         $this->connection->executeStatement('DELETE FROM login_challenge WHERE member_id IN (?)', [$members], [ArrayParameterType::BINARY]);
         $this->connection->executeStatement('DELETE FROM invitation WHERE member_id IN (?)', [$members], [ArrayParameterType::BINARY]);
         $this->connection->executeStatement('DELETE FROM member WHERE id IN (?)', [$members], [ArrayParameterType::BINARY]);

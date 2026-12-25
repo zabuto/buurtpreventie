@@ -12,6 +12,7 @@ use App\Membership\UseCase\ChangeOwnContactDetails\ChangeOwnContactDetailsHandle
 use App\Membership\UseCase\DeactivateMember\DeactivateMemberHandler;
 use App\Membership\UseCase\EraseMember\EraseMemberHandler;
 use App\Membership\UseCase\ResetMcpAllowed\ResetMcpAllowedHandler;
+use App\Patrol\Domain\Round\BuddyMailings;
 use App\Patrol\UseCase\CancelRound\CancelRoundHandler;
 use App\Patrol\UseCase\ChangeRound\ChangeRoundHandler;
 use App\Patrol\UseCase\DeleteRound\DeleteRoundHandler;
@@ -46,6 +47,7 @@ final readonly class RoundHandlers
         public RequestLoginCodeHandler $requestLoginCode,
         public IssueInvitationHandler $invite,
         public MemberDirectory $members,
+        public BuddyMailings $buddyMailings,
         public SettingRepository $settings,
         public RunAs $runAs,
     ) {

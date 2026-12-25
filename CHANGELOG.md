@@ -359,3 +359,5 @@ versions follow [Semantic Versioning](https://semver.org/).
   file (`symfony/lock`).
 - The error log of PHP holds one line per mail that the mail server accepted, with the type of the mail and the id of
   the member. `docs/operations.md` states what that does not tell.
+- A member who wants to hear about rounds that seek a buddy gets at most one mail per day, with every such round they
+  do not walk, instead of a mail per round. A round called after that mail is in the mail of the next day.

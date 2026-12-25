@@ -118,6 +118,7 @@ Values in the code that no setting changes. A new limit gets a row here.
 | Staffing gaps | `days` from 1 to 31; without it every upcoming round | `FindStaffingGaps` |
 | Own rounds | 50 by default, at most 200 per answer (`limit`) | `ListMyRounds` |
 | Buddy call | Once per round, at the first of 5, 3 or 1 days before the start (local clock) that falls after the round was created; at once for a round created less than a day ahead | `BuddyCall::LEAD_DAYS` |
+| Buddy mail | At most one per member per local calendar day, with every round that seeks a buddy and that they do not walk; it goes out when a call is due and takes along the calls due later that day. A round called after that mail is in the mail of the next day, if it has not started by then | `BuddyCaller`, `OpenCalls` |
 | Reminder | One message per active walker per local calendar day, for all their rounds of that day | `Reminders` |
 
 ### Field lengths

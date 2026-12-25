@@ -518,7 +518,9 @@ are inline for light mode; a `prefers-color-scheme: dark` block with `!important
 mode a dark page, `#121212` behind the text, the dark primary colour for the name and links, and a white plate behind
 the logo, while the button keeps the light primary colour that white text needs. A mail about
 a round names date, time, daypart, meeting point and how many walk, never who, nor a phone number, address or note
-(`RoundFacts`); a link leads to the round in the app. A deleted round is gone when its mail is written, so
+(`RoundFacts`); a link leads to the round in the app. The mail on rounds that seek a buddy goes to a member at most once
+per local day: `BuddyCaller` claims that day in `buddy_mailing` (`BuddyMailings::claim()`), one statement per member, in
+the transaction that marks the calls. A deleted round is gone when its mail is written, so
 `round.cancelled` carries the start. The log holds one line per mail, accepted or failed; what that does and does not
 tell is in [operations.md](operations.md#mail).
 

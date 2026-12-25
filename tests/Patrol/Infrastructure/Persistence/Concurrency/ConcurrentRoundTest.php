@@ -13,6 +13,7 @@ use App\Shared\Domain\Actor;
 use App\Shared\Domain\Channel;
 use App\Shared\Domain\Role;
 use DAMA\DoctrineTestBundle\PHPUnit\SkipDatabaseRollback;
+use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Uid\Uuid;
@@ -221,5 +222,17 @@ final class ConcurrentRoundTest extends RoundRaceTestCase
         );
 
         $this->assertSame(['done', 1], [$outcome, $this->walkerCount($round)]);
+    }
+
+    #[Test]
+    public function two_buddy_mails_to_one_member_at_once_leave_one(): void
+    {
+        $member = $this->walker();
+
+        $this->connection->beginTransaction();
+        $claimed = $this->handlers->buddyMailings->claim($member, new DateTimeImmutable('2026-11-15T21:00:00+00:00'));
+        $outcome = $this->whileHoldingTheLock('claim-buddy-mail', $member, $member);
+
+        $this->assertSame([true, 'taken'], [$claimed, $outcome]);
     }
 }

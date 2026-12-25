@@ -41,7 +41,8 @@ dezelfde naam.
 | Toestemming contactgegevens | `consentContactShare` | Andere leden zien telefoon en adres alleen hiermee |
 | Certificaat | `certified` | Lid heeft een certificaat (in de legacy-app: `credited`) |
 | Melding bij open ronde | `notifyOpenRounds`, `ChangeOpenRoundNotifications` | Lid wil bericht over een ronde die een loopmaatje zoekt; alleen het lid zelf zet dit aan of uit |
-| Oproep loopmaatje | `BuddyCall`, `NotifyBuddyNeeded` | Eén bericht per ronde die nog een loopmaatje zoekt, 5, 3 of 1 dag vóór de start |
+| Oproep loopmaatje | `BuddyCall`, `NotifyBuddyNeeded` | Eén oproep per ronde die nog een loopmaatje zoekt, 5, 3 of 1 dag vóór de start |
+| Mail over open rondes | `BuddyCaller`, `BuddyMailing` | Eén mail per lid per dag met alle rondes die een loopmaatje zoeken |
 | Coördinator | `coordinator` | Rol: wijzigt rondes, handelt namens lopers |
 | Analist | `analyst` | Rol: ziet terugmeldingen en statistieken |
 | Beheerder | `admin` | Rol: leden, instellingen, onderhoud |

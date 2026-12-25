@@ -24,6 +24,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Mime\Email;
+use Symfony\Component\Uid\Uuid;
 
 /**
  * The four mails about a round. Each names the date, time, daypart and meeting point, and how many others walk, never
@@ -192,6 +193,31 @@ final class RoundMailsTest extends ApiTestCase
         self::assertStringContainsString('zondag 28 maart om 22:00, avondronde.', (string) self::sentMail()->getTextBody());
     }
 
+    #[Test]
+    public function it_lists_every_round_that_seeks_a_buddy_in_one_mail(): void
+    {
+        self::bootKernel();
+        [$anna, , $first] = self::world();
+        $second = Round::plan(
+            new RoundStart(new DateTimeImmutable('2026-11-21T09:00:00+00:00')),
+            Uuid::v7(),
+            new StaffingRule(minimumWalkers: 2, maximumWalkers: 7),
+            new DateTimeImmutable('2026-11-10T09:00:00+00:00'),
+        );
+        self::service(InMemoryRoundRepository::class)->add($second);
+
+        self::service(MailNotifier::class)->send(new Notification($anna->id(), 'round.buddy_needed', [
+            'roundIds' => $first->id()->toRfc4122() . ',' . $second->id()->toRfc4122(),
+        ]));
+
+        $mail = self::sentMail();
+        self::assertSame('2 rondes zoeken een loopmaatje', $mail->getSubject());
+        foreach (['vrijdag 20 november om 22:00', 'zaterdag 21 november om 10:00'] as $time) {
+            self::assertStringContainsString($time, (string) $mail->getTextBody());
+            self::assertStringContainsString($time, self::visibleText($mail));
+        }
+    }
+
     /**
      * The member chose these messages, so the mail says why it came and where to turn it off.
      */
@@ -234,6 +260,7 @@ final class RoundMailsTest extends ApiTestCase
 
         return new Notification($recipient->id(), $type, match ($type) {
             'round.reminder' => ['roundIds' => $id, 'seekingBuddyRoundIds' => ''],
+            'round.buddy_needed' => ['roundIds' => $id],
             'round.cancelled' => ['roundId' => $id, 'startsAt' => $round->startsAt()->format(\DATE_ATOM)],
             default => ['roundId' => $id],
         });
