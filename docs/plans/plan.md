@@ -661,7 +661,7 @@ De vereniging is verwerkingsverantwoordelijke: zij stelt de privacyverklaring, b
 - Wachtwoorden en tokens alleen gehasht opgeslagen.
 - Elk geheim maakt de app zelf, met `random_bytes` (een inlogcode met `random_int`), en niemand typt het in: API-tokens, uitnodigingen, inlogcodes en het id van hun aanvraag, het installer-token, `APP_SECRET` en de tick-sleutel. Zo kan er geen kort of zelfbedacht geheim in komen. De installer schrijft `APP_SECRET` en `TICK_SECRET` in `shared/.env.local`; Onderhoud vervangt de tick-sleutel met een knop, zonder invoerveld. Het domein weigert een geheim dat niet het gegenereerde formaat heeft.
 - Rechten via rollen en Voters, gecontroleerd met de matrixtest.
-- Opnieuw het wachtwoord invoeren bij gevoelige acties.
+- Opnieuw bevestigen met een code per mail bij gevoelige acties, tenzij het lid in de laatste 15 minuten inlogde of bevestigde (`docs/plans/phase-5.md`, beslissing 68).
 - Beperkt aantal inlogpogingen.
 - Geheimen in `shared/.env.local`, back-ups buiten de webmap.
 - Snelle beveiligingsupdates, zie Beveiligingsupdates.

@@ -12,7 +12,7 @@ en AVG, Domeinmodel en API-ontwerp, Fase 5, Risico's en review-focus), de Open p
 (versie `1795010071-b82c`), de npm-registry en de repository `lit/dist` op 18 november 2026. Gecontroleerd tegen
 `develop` (`778f15a`) en de npm-registry op 19 december 2026. Bijgewerkt met de beslissingen en de code van `develop`
 (`2258031`) op 25 december 2026, en die dag vergeleken met het canvas (versie `1798227309-4f62`): vastgesteld 20 tot
-en met 29 en de beslissingen 51 tot en met 67.
+en met 29 en de beslissingen 51 tot en met 68.
 
 ## Doel en klaar-criterium
 
@@ -138,7 +138,7 @@ README; `flow` is een overzicht, geen scherm.
     | Mijn account | `GET /config` (privacy-URL, toegankelijkheids-URL, versie), `POST /auth/logout` | **de versie** (beslissing 42) |
     | Mijn gegevens | `GET`/`PATCH /me`, `GET /me/export` | niets |
     | Mijn gegevens downloaden | `GET /me/export` | niets |
-    | Bevestig dat jij het bent | `POST /auth/confirm`, of `POST /auth/login-code` en `/verify`; bij Wachtwoord instellen daarna `PUT /me/password` | niets |
+    | Bevestig dat jij het bent | `POST /auth/login-code`, `POST /auth/confirm`, bij Wachtwoord instellen daarna `PUT /me/password`; `GET /me` | **bevestigen met een code**, en of de sessie recent is (beslissing 68) |
     | Mijn activiteit | `GET /me/activity` | niets |
     | Koppelingen | `GET`/`POST`/`DELETE /me/tokens` | **het scherm voor een nieuwe koppeling** (beslissing 55) |
     | Meldingen | `GET`/`PATCH /me` (`notifyOpenRounds`) | niets |
@@ -164,9 +164,10 @@ README; `flow` is een overzicht, geen scherm.
 25. **Start heet in het canvas `Main.dc.html`**: het canvas noemt het eerste scherm altijd zo. De afbeelding blijft
     `start.png`.
 26. **Het canvas heeft alle besluiten tot en met 63, en 65**, vergeleken met de bron en met de schermen op 390 en 320 px
-    breed; 64, 66 en 67 laten het canvas zoals het is. Prompt Q vindt geen afwijkingen. In versie `1798227309-4f62` zijn
-    de 23 goedgekeurde schermen op 390 px gelijk aan de afbeeldingen in de repo, en kloppen titel, status en hoogte van
-    elk scherm met `docs/design/walker/mobile/README.md`.
+    breed; 64, 66 en 67 laten het canvas zoals het is, en 68 staat erin sinds versie
+    `1798228727-64c1`. Prompt Q is gegeven vóór 68 en vond geen afwijkingen. In versie `1798227309-4f62` zijn de 23
+    goedgekeurde schermen op 390 px gelijk aan de afbeeldingen in de repo, en kloppen titel, status en hoogte van elk
+    scherm met `docs/design/walker/mobile/README.md`; daarna veranderde één zin op Koppelingen (beslissing 68).
 27. **Op Welkom kent de app de naam van het nieuwe lid niet.** Het geheim uit de link gaat pas met de knop Inloggen naar
     `POST /auth/invitation` (fase 2, beslissing 12), en tot dan is er geen lid bekend. `GET /config`
     geeft de welkomsttekst wel zonder inloggen. Zie beslissing 59.
@@ -629,11 +630,12 @@ gebruikt.
       waarna de loper terugkomt waar die was (besloten op 19 december 2026). De kop en `<title>` noemen de actie waarvoor
       de loper bevestigt, zodat de loper ziet dat die bij dezelfde actie is; "Bevestig dat jij het bent" is alleen de
       naam in het canvas en in dit plan (besloten op 25 december 2026). De twee acties:
-      - **Wachtwoord instellen**, vanuit Mijn gegevens (`confirm-identity`): huidig en nieuw wachtwoord op één scherm,
-        met één knop "Wachtwoord opslaan", en daarna terug naar Mijn gegevens. De app stuurt eerst `POST /auth/confirm`
-        en alleen als dat lukt `PUT /me/password`. Een fout staat bij het veld waar die over gaat.
-      - **Nieuwe koppeling**, vanuit Koppelingen: alleen het huidige wachtwoord, en daarna het formulier van beslissing
-        55. Deze versie staat nog niet in het canvas en wordt pas gebouwd als die er is en is goedgekeurd.
+      - **Wachtwoord instellen**, vanuit Mijn gegevens (`confirm-identity`): de code en het nieuwe wachtwoord op één
+        scherm, met één knop "Wachtwoord opslaan", en daarna terug naar Mijn gegevens. De app stuurt eerst de code en
+        alleen als die klopt `PUT /me/password`. Een fout staat bij het veld waar die over gaat; is alleen het
+        wachtwoord te zwak, dan blijft de bevestiging staan en vraagt de app niet om een nieuwe code.
+      - **Nieuwe koppeling**, vanuit Koppelingen (`confirm-identity-integration`): alleen de code, en daarna het
+        formulier van beslissing 55.
 
       Ook geen tabbalk zolang de loper niet is ingelogd: Inloggen, Code invullen, Welkom, Wachtwoord instellen (via
       de uitnodiging) en Browser te oud.
@@ -842,7 +844,7 @@ De beslissingen 51 tot en met 59 zijn besloten op 25 december 2026.
     ("Alleen lezen" of "Lezen en wijzigen", dus `read` of `read` en `write`; geen `admin` voor een loper) en
     vervaldatum, standaard 90 dagen vooruit. "Wijzigen" en niet "aanmelden", want met `write` kan een AI-app ook een
     ronde plannen, afmelden, een resultaat melden en een opmerking toevoegen; de mail over een nieuwe koppeling gebruikt
-    hetzelfde woord. De weg is Koppelingen, zo nodig Bevestig dat jij het bent, Nieuwe koppeling, Koppeling gemaakt.
+    hetzelfde woord. De weg is Koppelingen, zo nodig bevestigen (beslissing 68), Nieuwe koppeling, Koppeling gemaakt.
 56. **Start toont een tegel "Nog te doen" met "Resultaat melden"** als er een gelopen ronde zonder terugmelding is, uit
     `GET /me/rounds?view=to_report&limit=1`. `plan.md` noemt Terugmelden als een van de drie dingen op Start.
     Alternatief: het alleen op Mijn rondes zetten en `plan.md` aanpassen; dan vindt een loper het melden pas via het
@@ -869,8 +871,8 @@ De beslissingen 51 tot en met 59 zijn besloten op 25 december 2026.
 
 ### Uit de controle van de schermen
 
-De beslissingen 60 tot en met 67 zijn besloten op 25 december 2026, bij de controle van de schermen. 60 tot en met 63 en
-65 staan in het canvas en prompt Q controleert ze; 64 en 66 gelden alleen voor de app, en 67 gaat over
+De beslissingen 60 tot en met 68 zijn besloten op 25 december 2026, bij de controle van de schermen. 60 tot en met 63 en
+65 en 68 staan in het canvas en prompt Q controleert ze; 64 en 66 gelden alleen voor de app, en 67 gaat over
 de schermen van de beheerder in fase 5b.
 
 60. **De link om te melden bij de gemeente heet "Online melden bij de gemeente"** ("Report it to the municipality
@@ -914,6 +916,30 @@ de schermen van de beheerder in fase 5b.
     `apiAccess` en `mcpAccess` aan staan en het lid `mcpAllowed` heeft of een rol uit `mcpRoles`; `GET /admin/settings`
     en `GET /admin/members/{id}` geven die velden al, dus de API verandert niet. Alternatief: een regel op Koppelingen;
     dan krijgt elke loper een melding over een instelling die alleen de beheerder kan wijzigen.
+68. **Bevestigen gaat altijd met een code per mail** (besloten op 25 december 2026), bij Wachtwoord instellen en bij
+    Nieuwe koppeling (beslissing 44). Zo is er één manier voor elke loper, ook voor wie geen wachtwoord heeft.
+    - **De API neemt een code aan als bevestiging**: `POST /auth/confirm` krijgt naast `{password}` ook
+      `{challengeId, code}`, met het id uit `POST /auth/login-code`. De code moet van het lid van de sessie zijn; een
+      code van een ander lid is `login_code_ended`. Een foute code geeft `login_code_wrong` met `attemptsLeft`, zoals
+      bij inloggen, en laat de sessie en ingelogd blijven staan.
+    - **Niet via `POST /auth/login-code/verify`**: dat is een nieuwe login. Een foute code wist daar de cookie van
+      ingelogd blijven, en een goede code zonder `rememberMe` ook.
+    - **Het wachtwoord blijft mogelijk in `POST /auth/confirm`**, voor scripts zoals Hurl die geen mail lezen. De
+      frontend gebruikt het niet.
+    - **Alleen als het nodig is**: een sessie die in de laatste 15 minuten inlogde of bevestigde, is al recent
+      (fase 2, beslissing 15). `GET /me` geeft daarvoor `recentlyAuthenticated`, altijd `false` met een API-token. Is
+      dat `true`, dan vraagt de app geen code. Verloopt de termijn tijdens het invullen, dan geeft de API 403
+      `reauthentication_required`; de app vraagt dan alsnog een code, en wat de loper invulde blijft staan.
+    - **De code gaat weg bij het tikken op de knop**, niet bij elk openen van het scherm, want per adres gaan er
+      hooguit 3 codes per uur, inloggen meegeteld. Bij 429 zegt het scherm wanneer het weer kan.
+    - **Werkt de mail niet**, dan logt wie een wachtwoord heeft uit en weer in, en is de sessie recent. Wie geen
+      wachtwoord heeft, wacht tot de mail werkt; die kan dan ook niet inloggen.
+    - **Koppelingen** zegt in het canvas "Je bevestigt eerst met een code per mail.". De afbeelding `integrations.png`
+      heeft nog de tekst met het wachtwoord en krijgt een nieuwe export; tot dan geldt deze tekst.
+    - **Alternatief**: het wachtwoord vragen aan wie er een heeft. Dan zijn er twee versies van elk scherm en moet de
+      API vertellen of een lid een wachtwoord heeft. Het is niet veiliger, want iedereen kan ook daar de code kiezen.
+    - **Tests**: een goede code maakt de sessie recent zonder nieuwe login in het auditlog; een foute, verlopen of
+      gebruikte code en een code van een ander lid niet, en ingelogd blijven blijft dan staan.
 
 ## Nieuwe afhankelijkheden (goedgekeurd op 18 november 2026)
 
@@ -1036,7 +1062,7 @@ A. Welke schermen er zijn. Verwacht, op bestandsnaam:
    Mijn rondes: my-rounds, my-rounds-empty.
    Fouten bij een ronde: not-found, no-access.
    Mijn account: more, my-details, download-data, confirm-identity, my-activity, notifications.
-   Koppelingen: integrations, new-integration, integration-created.
+   Koppelingen: integrations, confirm-identity-integration, new-integration, integration-created.
    Algemeen: error, error-offline, page-not-found, under-construction, help. Met "· later" in de titel: privacy,
    handbook; die controleer je alleen op hun titel. flow heeft geen status. Elk ander scherm heeft "· concept", tenzij
    ik het na deze controle goedkeurde.
@@ -1050,11 +1076,12 @@ B. Navigatie
       op more en de schermen daaronder, help, page-not-found, not-found, no-access, error, error-offline en
       under-construction.
    4. Modaal: plan-round, form-error, change-round, report-result, add-comment, confirm-withdrawal,
-      confirm-withdrawal-last, round-not-walked, confirm-identity. Geen tabbalk, precies één "Annuleren" en die staat
+      confirm-withdrawal-last, round-not-walked, confirm-identity, confirm-identity-integration. Geen tabbalk, precies één "Annuleren" en die staat
       bovenaan. Onderaan de hoofdknop; alleen change-round (Ronde verwijderen), report-result (De ronde ging niet door)
-      en confirm-identity (Stuur me een code) hebben daaronder een tweede actie.
-      De kop van confirm-identity is "Wachtwoord instellen", gelijk aan de knop op my-details, met de velden Huidig
-      wachtwoord en Nieuw wachtwoord en de knop "Wachtwoord opslaan".
+      en de twee schermen confirm-identity (Stuur een nieuwe code) hebben daaronder een tweede actie.
+      De kop van confirm-identity is "Wachtwoord instellen", gelijk aan de knop op my-details, met de velden Code uit de
+      e-mail en Nieuw wachtwoord en de knop "Wachtwoord opslaan". Die van confirm-identity-integration is "Nieuwe
+      koppeling", met alleen de code en de knop "Bevestigen". Geen van beide vraagt het huidige wachtwoord.
    5. "Hulp en spoed" staat in de bovenbalk alleen op een ronde van de loper zelf, van 15 minuten vóór de start tot 4 uur
       erna.
    6. De knoppen van een ronde staan in een vaste balk direct boven de tabbalk.
@@ -1175,6 +1202,9 @@ Geef als antwoord:
   en `GetPublicConfig`, met OpenAPI, Hurl, de test dat een anoniem verzoek `null` krijgt, en `demo` met een
   verzonnen adres op `example.org`.
 
+- `POST /auth/confirm` met `{challengeId, code}` en `recentlyAuthenticated` in `GET /me` (beslissing 68), met de tests
+  daaruit, OpenAPI (`nelmio_api_doc.yaml`) en Hurl, en ADR 0006 en `docs/architecture.md` bijgewerkt.
+
 ### T9. Ronde, afmelden, opmerking en terugmelden (test eerst)
 
 - De zeven toestanden van Ronde (`round-buddy-needed`, `round-open-spots`, `round-just-full`, `round-with-others`,
@@ -1209,8 +1239,9 @@ Geef als antwoord:
 - Account (beslissing 41), Mijn gegevens, Bevestig dat jij het bent (modaal, beslissing 44), Mijn activiteit,
   Koppelingen (het geheim één keer getoond), Meldingen, Hulp en spoed met belknoppen in de spoedtekst (beslissing 45)
   en de link om te melden bij de gemeente (beslissingen 47 en 60), uitloggen; geen Lopers (beslissing 43).
-- Wachtwoord instellen vanuit Mijn gegevens (beslissing 44), met een browsertest op een fout huidig wachtwoord (geen
-  `PUT /me/password`, de fout bij dat veld), een te zwak nieuw wachtwoord (de fout bij Nieuw wachtwoord) en opslaan.
+- Bevestigen met een code per mail (beslissing 68) bij Wachtwoord instellen en Nieuwe koppeling (beslissing 44), met
+  een browsertest op een foute code (geen `PUT /me/password`, de fout bij de code), een te zwak nieuw wachtwoord (de
+  fout bij Nieuw wachtwoord, zonder nieuwe code), opslaan, en een recente sessie (geen code gevraagd, geen mail).
 - Mijn gegevens toont in het blok van het vinkje "Zo zien andere lopers jou": met het vinkje aan de weergavenaam,
   telefoon en adres, met het vinkje uit alleen de weergavenaam. Een leeg veld krijgt daar geen regel. Met een
   browsertest op het vinkje aan, uit en een leeg adres.
