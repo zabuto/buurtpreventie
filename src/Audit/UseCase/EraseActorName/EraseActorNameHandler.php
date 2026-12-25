@@ -16,6 +16,9 @@ use Symfony\Component\Uid\Uuid;
  * Shows an erased member in the log as "removed member": the name goes, and so do the changed fields of every entry
  * about the member or a token of theirs, such as the display name the member was added with; the actions stay, and so
  * does the chain.
+ *
+ * It erases as the last step of the transaction, under the lock on the head: the updates lock the entries and the gaps
+ * between them, where a transaction that holds the head may add one.
  */
 #[WriteAction(authorization: 'audit.erase_actor_name', audit: 'audit.actor_name_erased')]
 final readonly class EraseActorNameHandler
@@ -34,8 +37,11 @@ final readonly class EraseActorNameHandler
         $this->authorization->denyUnlessGranted('audit.erase_actor_name', $memberId);
 
         $this->transaction->run(function () use ($memberId): void {
-            $this->entries->eraseActorName($memberId);
-            $this->entries->eraseChangesAbout($memberId);
+            $this->transaction->beforeCommit(function () use ($memberId): void {
+                $this->entries->lockHead();
+                $this->entries->eraseActorName($memberId);
+                $this->entries->eraseChangesAbout($memberId);
+            });
             $this->auditTrail->record(new AuditedAction('audit.actor_name_erased', 'member', $memberId));
         });
     }

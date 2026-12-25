@@ -42,6 +42,9 @@ writes a minute at most. Requests that sign up for the same round lock that roun
 - **Last, so it cannot deadlock.** A transaction that held the head while it waited for a round could meet one that
   holds the round and waits for the head. Taken last, the head is never held while a transaction waits for another
   lock. It puts all writes in a row for the few milliseconds of the commit, which makes no difference at this scale.
+- **Erasing locks the head first.** Its updates lock the member's entries and the gaps next to them in the indexes, where
+  a transaction that holds the head may add one. `EraseActorNameHandler` therefore erases in `beforeCommit()` too, after
+  it locks the head, so nobody holds a lock on the entries while they wait for the head.
 - **The lock reads the committed row**, not the copy in the entity manager, which another process may have moved past.
 
 ### Erasing, pruning and old entries

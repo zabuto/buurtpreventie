@@ -28,6 +28,7 @@ final class RecordingAuditEntryRepository implements AuditEntryRepository
 
     private ChainLink $head;
     private ChainLink $anchor;
+    private bool $headIsLocked = false;
 
     public function __construct()
     {
@@ -127,12 +128,14 @@ final class RecordingAuditEntryRepository implements AuditEntryRepository
     #[Override]
     public function eraseActorName(Uuid $memberId): void
     {
+        $this->refuseWithoutTheHead();
         $this->erasedActorNames[] = $memberId;
     }
 
     #[Override]
     public function eraseChangesAbout(Uuid $memberId): void
     {
+        $this->refuseWithoutTheHead();
         $about = \array_filter(
             $this->entries,
             static fn(AuditEntry $entry): bool => match ($entry->subjectType()) {
@@ -147,7 +150,16 @@ final class RecordingAuditEntryRepository implements AuditEntryRepository
     #[Override]
     public function lockHead(): ChainLink
     {
+        $this->headIsLocked = true;
+
         return $this->head;
+    }
+
+    private function refuseWithoutTheHead(): void
+    {
+        if (!$this->headIsLocked) {
+            throw new LogicException('Erasing in the log needs the lock on the head.');
+        }
     }
 
     #[Override]
