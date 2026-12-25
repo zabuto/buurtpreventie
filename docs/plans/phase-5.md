@@ -275,7 +275,8 @@ README; `flow` is een overzicht, geen scherm.
 
 ### Ontbrekende velden
 
-Elke wijziging gaat test eerst, met OpenAPI, Hurl en de pariteitstest van de MCP-tool die dezelfde handler gebruikt.
+Elke wijziging gaat test eerst, met OpenAPI (afspraak 8), Hurl en de pariteitstest van de MCP-tool die dezelfde handler
+gebruikt.
 
 20. **`/staffing-gaps` krijgt `walkers`**: de `displayName` van elke actieve loper ("Avond · Joost"). Ook in
     `staffing_gaps` via MCP; een weergavenaam is geen contactgegeven. Het ontwerp toont soms alleen een voornaam
@@ -1288,6 +1289,9 @@ Werk in dit canvas op de pagina Mobile (390 × 844), verander niets anders dan h
 6. Database, server en Mailpit start de ontwikkelaar. Draait er één niet, dan meldt Claude welke en draait de tests
    die hem nodig hebben niet. Voorbeelddata in de dev-database alleen na vragen.
 7. Na elke taak wordt de tabel "Fasen en stand" in `docs/plans/plan.md` bijgewerkt.
+8. Na elke wijziging aan een route, invoer of uitvoer van de API draait Claude `symfony composer openapi`. De app
+   serveert het gebouwde `src/Maintenance/Infrastructure/ApiDescription/openapi.json`; dat gaat mee in dezelfde commit.
+   Zonder nieuwe build faalt `CommittedDescriptionTest`.
 
 ## Open punten
 
