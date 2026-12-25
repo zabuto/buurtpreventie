@@ -414,7 +414,7 @@ Oudere toestellen test CI: browsertests in Chromium, WebKit en Firefox, en de co
 **Testen.**
 
 - Automatisch: axe-core op elk scherm in CI (Playwright, alleen in CI, niet nodig op de server), met de tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` en `wcag22aa`. De contrastregel blijft aan, omdat beheerders de kleuren zelf instellen.
-- Handmatig per release: één ronde met alleen toetsenbord, met VoiceOver op een iPhone, met NVDA op Windows en met het hoge contrast van Windows (`forced-colors`); checklist in `docs/testing.md`.
+- Handmatig, als de ontwikkelaar dat wil: één ronde met alleen toetsenbord, met VoiceOver op een iPhone, met NVDA op Windows en met het hoge contrast van Windows (`forced-colors`); checklist in `docs/testing.md`. Geen voorwaarde voor een release; `ACCESSIBILITY.md` noemt alleen wat echt getest is.
 - Twee verklaringen: de vereniging heeft er een over haar eigen installatie, waar de app naar linkt (`accessibilityUrl`), en de repository heeft `ACCESSIBILITY.md` over de software. De vereniging kan die van de software als basis gebruiken.
 
 ## Domeinmodel en API-ontwerp
@@ -909,7 +909,7 @@ Na fase 2 tot en met 5 staat het model dat uitgebracht wordt; de conversie volgt
 
 ### Testsessie na de eerste release
 
-Tot en met de eerste release test alleen de ontwikkelaar, met de automatische en handmatige controles uit Frontend; geen fase wacht op een test door anderen. Daarna volgt een testsessie op een staging-installatie van die release, met verzonnen gegevens die vooraf in de app zijn ingevoerd:
+Tot en met de eerste release test alleen de ontwikkelaar, met de controles uit Frontend; geen fase wacht op een test door anderen. Daarna volgt een testsessie op een staging-installatie van die release, met verzonnen gegevens die vooraf in de app zijn ingevoerd:
 
 - Drie lopers, onder wie de minst ervaren en liefst iemand die een hulpmiddel gebruikt, zoals een schermlezer of vergroting. Zij doen op hun eigen telefoon drie opdrachten zonder hulp: meld je aan bij een ronde die een loopmaatje zoekt, meld je weer af, geef door dat je niets bijzonders zag.
 - Een webbeheerder zonder dev-achtergrond doet met alleen `docs/admin-guide/` een update en een terugzetting.
