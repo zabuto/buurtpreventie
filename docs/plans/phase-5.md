@@ -11,7 +11,7 @@ en AVG, Domeinmodel en API-ontwerp, Fase 5, Risico's en review-focus), de Open p
 `../buurtpreventie-legacy`, de code op `develop` (`d3f4b8c`), het ontwerp-canvas "Buurtpreventie v4 — schermen"
 (versie `1795010071-b82c`), de npm-registry en de repository `lit/dist` op 18 november 2026. Gecontroleerd tegen
 `develop` (`778f15a`) en de npm-registry op 19 december 2026. Bijgewerkt met de beslissingen en de code van `develop`
-(`2258031`) op 25 december 2026, en die dag vergeleken met het canvas (versie `1798228873-3583`): vastgesteld 20 tot
+(`2258031`) op 25 december 2026, en die dag vergeleken met het canvas (versie `1798229837-c497`): vastgesteld 20 tot
 en met 29 en de beslissingen 51 tot en met 68.
 
 ## Doel en klaar-criterium
@@ -88,7 +88,7 @@ README; `flow` is een overzicht, geen scherm.
     fase; `OpenApiCoverageTest` houdt spec, router en Hurl al gelijk.
 11. **Dependabot heeft geen npm-ecosysteem** in `.github/dependabot.yml`; `dependabot-automerge.yml` werkt per
     update-soort, niet per ecosysteem, en past dus ook op npm. Node 26 staat lokaal, niet op de server.
-12. **De Opengrep-regels** in `.opengrep/rules/` gaan over PHP en YAML; JavaScript scant niemand.
+12. **De Opengrep-regels** in `.opengrep/rules/` gaan over PHP, Twig en YAML; JavaScript scant niemand.
 
 ### In het ontwerp
 
@@ -163,11 +163,13 @@ README; `flow` is een overzicht, geen scherm.
     rondes heeft geen bron. Zie beslissing 57.
 25. **Start heet in het canvas `Main.dc.html`**: het canvas noemt het eerste scherm altijd zo. De afbeelding blijft
     `start.png`.
-26. **Het canvas heeft alle besluiten tot en met 63, en 65**, vergeleken met de bron en met de schermen op 390 en 320 px
-    breed; 64, 66 en 67 laten het canvas zoals het is, en 68 staat erin sinds versie
-    `1798228727-64c1`. Prompt Q is gegeven vóór 68 en vond geen afwijkingen. In versie `1798228873-3583` zijn de 21
+26. **Het canvas heeft alle besluiten tot en met 63, en 65 en 68**; 64, 66 en 67 laten het canvas zoals het is. In
+    versie `1798229837-c497` voldoet elk scherm aan de regels van prompt Q, op 390 en 320 px breed, zijn de 21
     goedgekeurde schermen op 390 px gelijk aan de afbeeldingen in de repo, en kloppen titel, status en hoogte van elk
-    scherm met `docs/design/walker/mobile/README.md`. Koppelingen (beslissing 68) en Pagina niet gevonden (de tekst in
+    scherm met `docs/design/walker/mobile/README.md`. De controle vond twee afwijkingen, die in deze versie opgelost
+    zijn: op Mijn account gingen de twee verklaringen naar In aanbouw in plaats van naar het adres van de vereniging
+    (beslissing 34), en in `flow` hingen Mijn activiteit, Koppelingen en In aanbouw aan het verkeerde scherm
+    (beslissingen 34 en 41). Koppelingen (beslissing 68) en Pagina niet gevonden (de tekst in
     twee alinea's) veranderden na hun goedkeuring en zijn weer concept.
 27. **Op Welkom kent de app de naam van het nieuwe lid niet.** Het geheim uit de link gaat pas met de knop Inloggen naar
     `POST /auth/invitation` (fase 2, beslissing 12), en tot dan is er geen lid bekend. `GET /config`
@@ -976,14 +978,16 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
 - De status in de titels van het canvas (beslissing 2): gedaan op 18 november 2026, alle schermen "· concept".
 - De besluiten tot en met 63 in het canvas, met de nieuwe schermen `round-in-progress` en `new-integration`: gedaan op
   25 december 2026.
-- De controle van elk scherm tegen dit plan met prompt Q: gedaan op 25 december 2026, zonder afwijkingen. Na een grotere
-  wijziging geef je Q opnieuw; een afwijking los je op vóór de goedkeuring.
+- De controle van elk scherm tegen dit plan met prompt Q: gedaan op 25 december 2026, ook na beslissing 68;
+  de afwijkingen zijn opgelost (vastgesteld 26). Na een grotere wijziging geef je Q opnieuw; een afwijking los je op
+  vóór de goedkeuring.
 - `docs/design/walker/mobile/README.md`: de afspraken (2x, een maat uit de afbeelding gedeeld door twee is de maat in
   CSS-pixels) en de lijst van schermen met per scherm de status en de hoogte in CSS-pixels.
 - Jij keurt alle schermen goed (beslissing 3), ook de schermen voor inloggen die op 28 november 2026 al goedgekeurd
-  waren: sinds 25 december 2026 staat elk scherm op concept, zodat je ze opnieuw bekijkt. De negen schermen onder
-  Inloggen, de zes onder Start, de drie onder Koppelingen en de vijf onder Algemeen (zonder `privacy` en `handbook`,
-  die later komen) zijn goedgekeurd op 25 december 2026; de andere volgen.
+  waren: sinds 25 december 2026 staat elk scherm op concept, zodat je ze opnieuw bekijkt. Op die dag zijn 21
+  schermen goedgekeurd: de negen onder Inloggen, de zes onder Start, `new-integration`, `integration-created`, `error`,
+  `error-offline`, `under-construction` en `help`. De andere volgen, ook `integrations` en `page-not-found`, die na
+  hun goedkeuring veranderden; `privacy` en `handbook` komen later.
 - Per goedgekeurd scherm: prompt B in de chat van het canvas (titels en een tabel), dan export via het menu van het
   canvas, dan prompt D in Claude Code met die tabel: de PNG's en de status in `docs/design/walker/mobile/`
   (beslissingen 1 en 2).
