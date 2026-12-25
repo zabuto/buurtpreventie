@@ -350,11 +350,6 @@ final class Round
         return $this->cancellation;
     }
 
-    public function buddyCallDueAt(): DateTimeImmutable
-    {
-        return BuddyCall::dueAt($this->createdAt, $this->startsAt);
-    }
-
     public function buddyCallSentAt(): ?DateTimeImmutable
     {
         return $this->buddyCallSentAt;

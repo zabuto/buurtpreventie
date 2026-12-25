@@ -11,7 +11,7 @@ declare(strict_types=1);
  *        php round-action.php invite <member id> <admin id>
  *        php round-action.php change-phone|request-code <member id> <member id>
  *        php round-action.php call-buddies <member id> <member id>
- *        php round-action.php claim-buddy-mail <member id> <member id>, which prints "claimed" or "taken"
+ *        php round-action.php claim-buddy-mail-day <any id> <any id>, which prints "claimed" or "taken"
  */
 
 use App\Identity\UseCase\IssueInvitation\IssueInvitation;
@@ -29,6 +29,7 @@ use App\Patrol\UseCase\SignUpForRound\SignUpForRound;
 use App\Settings\UseCase\ChangeSettings\ChangeSettings;
 use App\Shared\Domain\Actor;
 use App\Shared\Domain\Channel;
+use App\Shared\Domain\LocalDay;
 use App\Shared\Domain\Role;
 use App\Tests\Patrol\Infrastructure\Persistence\Concurrency\RoundKernel;
 use Symfony\Component\Uid\Uuid;
@@ -64,7 +65,7 @@ try {
             'request-code' => ($handlers->requestLoginCode)(
                 new RequestLoginCode($handlers->members->emailOf(Uuid::fromString($subjectId))->value ?? ''),
             ),
-            'claim-buddy-mail' => $handlers->buddyMailings->claim(Uuid::fromString($subjectId), new DateTimeImmutable('2026-11-15T21:00:00+00:00')),
+            'claim-buddy-mail-day' => $handlers->buddyMailDays->claim(LocalDay::of(new DateTimeImmutable(RoundKernel::BUDDY_MAIL_AT))),
             'call-buddies' => $handlers->runAs->system(Channel::Console, static fn() => ($handlers->notifyBuddyNeeded)(new NotifyBuddyNeeded())),
             'invite' => ($handlers->invite)(new IssueInvitation($subjectId)),
             default => throw new InvalidArgumentException(\sprintf('Unknown action "%s".', $action)),

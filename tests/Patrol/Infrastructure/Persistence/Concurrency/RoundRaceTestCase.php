@@ -86,7 +86,7 @@ abstract class RoundRaceTestCase extends KernelTestCase
         $members = \array_map(static fn(Uuid $id): string => $id->toBinary(), $this->memberIds);
         $this->connection->executeStatement('DELETE FROM audit_entry WHERE subject_id IN (?)', [[...$rounds, ...$members]], [ArrayParameterType::BINARY]);
         $this->connection->executeStatement('DELETE FROM round WHERE id IN (?)', [$rounds], [ArrayParameterType::BINARY]);
-        $this->connection->executeStatement('DELETE FROM buddy_mailing WHERE member_id IN (?)', [$members], [ArrayParameterType::BINARY]);
+        $this->connection->executeStatement('DELETE FROM buddy_mail_day');
         $this->connection->executeStatement('DELETE FROM login_challenge WHERE member_id IN (?)', [$members], [ArrayParameterType::BINARY]);
         $this->connection->executeStatement('DELETE FROM invitation WHERE member_id IN (?)', [$members], [ArrayParameterType::BINARY]);
         $this->connection->executeStatement('DELETE FROM member WHERE id IN (?)', [$members], [ArrayParameterType::BINARY]);
@@ -217,13 +217,13 @@ abstract class RoundRaceTestCase extends KernelTestCase
         return $member->id();
     }
 
-    final protected function round(Uuid $owner, int $maximumWalkers): Uuid
+    final protected function round(Uuid $owner, int $maximumWalkers, string $startsAt = '+1 day', string $createdAt = 'now'): Uuid
     {
         $round = Round::plan(
-            new RoundStart(new DateTimeImmutable('+1 day')),
+            new RoundStart(new DateTimeImmutable($startsAt)),
             $owner,
             new StaffingRule(minimumWalkers: 2, maximumWalkers: $maximumWalkers),
-            new DateTimeImmutable(),
+            new DateTimeImmutable($createdAt),
         );
         $this->entityManager->persist($round);
         $this->entityManager->flush();

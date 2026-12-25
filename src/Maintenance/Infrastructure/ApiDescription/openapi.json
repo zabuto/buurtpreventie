@@ -5714,6 +5714,19 @@
                         "maximum": 7,
                         "minimum": 1
                     },
+                    "openRoundsMailHour": {
+                        "title": "The hour, on the clock of Europe/Amsterdam, of the one mail a day about rounds that seek a buddy.",
+                        "oneOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "maximum": 20,
+                        "minimum": 7
+                    },
                     "language": {
                         "oneOf": [
                             {
@@ -6269,12 +6282,6 @@
                                 "type": "string"
                             }
                         }
-                    },
-                    "lastBuddyMailAt": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
                     }
                 },
                 "type": "object"
@@ -6947,6 +6954,7 @@
                     "minimumWalkers",
                     "maximumWalkers",
                     "reminderDaysAhead",
+                    "openRoundsMailHour",
                     "language",
                     "apiAccess",
                     "mcpAccess",
@@ -7045,6 +7053,9 @@
                         "type": "integer"
                     },
                     "reminderDaysAhead": {
+                        "type": "integer"
+                    },
+                    "openRoundsMailHour": {
                         "type": "integer"
                     },
                     "language": {

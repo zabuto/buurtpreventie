@@ -36,12 +36,14 @@ interface RoundRepository
     public function upcoming(DateTimeImmutable $now): array;
 
     /**
-     * Like upcoming(), with every round whose buddy call can go out today locked for writing until the running
-     * transaction ends and read as it stands, so two runs at once make a call once.
+     * Like upcoming(), with every round whose buddy call goes out now locked for writing until the running
+     * transaction ends and read as it stands, so a sign-up or a deletion waits for the call.
+     *
+     * @param int $mailHour the hour of the daily mail on the local clock
      *
      * @return list<Round>
      */
-    public function upcomingForBuddyCall(DateTimeImmutable $now): array;
+    public function upcomingForBuddyCall(int $mailHour, DateTimeImmutable $now): array;
 
     public function countUpcomingAt(MeetingPoint $meetingPoint, DateTimeImmutable $now): int;
 

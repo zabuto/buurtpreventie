@@ -8,12 +8,15 @@ use App\Patrol\Domain\Round\BuddyCaller;
 use App\Patrol\Domain\Round\Round;
 use App\Patrol\UseCase\NotifyBuddyNeeded\NotifyBuddyNeeded;
 use App\Patrol\UseCase\NotifyBuddyNeeded\NotifyBuddyNeededHandler;
+use App\Settings\Domain\Setting;
+use App\Settings\UseCase\GetOpenRoundsMailHour\GetOpenRoundsMailHourHandler;
 use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\Notification;
 use App\Tests\Patrol\Domain\Round\RoundFixture;
-use App\Tests\Patrol\Fake\InMemoryBuddyMailings;
+use App\Tests\Patrol\Fake\InMemoryBuddyMailDays;
 use App\Tests\Patrol\Fake\InMemoryRoundRepository;
+use App\Tests\Settings\Fake\InMemorySettingRepository;
 use App\Tests\Shared\Fake\FakeAuthorization;
 use App\Tests\Shared\Fake\FixedMemberDirectory;
 use App\Tests\Shared\Fake\ImmediateTransaction;
@@ -28,14 +31,17 @@ use Symfony\Component\Uid\Uuid;
 
 /**
  * The round of RoundFixture starts on 20 November at 22:00 local time and was created on 10 November, so its buddy
- * call is due five days ahead: 15 November at 21:00 in UTC.
+ * call is due five days ahead, on 15 November at 9:00: 8:00 in UTC.
  */
 final class NotifyBuddyNeededHandlerTest extends TestCase
 {
-    private const string DUE = '2026-11-15T21:00:00+00:00';
-    private const string BEFORE_DUE = '2026-11-15T20:59:59+00:00';
+    private const string DUE = '2026-11-15T08:00:00+00:00';
+    private const string NEXT_DAY = '2026-11-16T08:00:00+00:00';
+    private const string BEFORE_DUE = '2026-11-15T07:59:59+00:00';
 
     private InMemoryRoundRepository $rounds;
+    private InMemoryBuddyMailDays $mailDays;
+    private InMemorySettingRepository $settings;
     private RecordingAuditTrail $auditTrail;
     private RecordingNotifier $notifier;
     private Uuid $jan;
@@ -45,6 +51,8 @@ final class NotifyBuddyNeededHandlerTest extends TestCase
     protected function setUp(): void
     {
         $this->rounds = new InMemoryRoundRepository();
+        $this->mailDays = new InMemoryBuddyMailDays();
+        $this->settings = new InMemorySettingRepository();
         $this->auditTrail = new RecordingAuditTrail();
         $this->notifier = new RecordingNotifier();
         $this->jan = Uuid::v7();
@@ -58,10 +66,7 @@ final class NotifyBuddyNeededHandlerTest extends TestCase
 
         $this->handler([$this->jan, $this->piet])(new NotifyBuddyNeeded());
 
-        $this->assertEquals(
-            [new Notification($this->piet, 'round.buddy_needed', ['roundIds' => $round->id()->toRfc4122()])],
-            $this->notifier->sent,
-        );
+        $this->assertEquals([$this->mail($round)], $this->notifier->sent);
     }
 
     #[Test]
@@ -94,6 +99,62 @@ final class NotifyBuddyNeededHandlerTest extends TestCase
         $this->handler([$this->piet])(new NotifyBuddyNeeded());
 
         $this->assertSame([[], []], [$this->notifier->sent, $this->auditTrail->recorded]);
+    }
+
+    /**
+     * A round that lost its buddy in the evening is due at once, and without the hour everyone would get its mail at night.
+     */
+    #[Test]
+    public function it_waits_for_the_hour_of_the_day_with_a_round_due_since_an_earlier_day(): void
+    {
+        $round = $this->round(RoundFixture::withWalkers($this->jan, 1));
+
+        $this->handler([$this->piet], now: '2026-11-16T07:59:59+00:00')(new NotifyBuddyNeeded());
+        $early = $this->notifier->sent;
+        $this->handler([$this->piet], now: self::NEXT_DAY)(new NotifyBuddyNeeded());
+
+        $this->assertEquals([[], [$this->mail($round)]], [$early, $this->notifier->sent]);
+    }
+
+    #[Test]
+    public function it_mails_from_the_hour_the_association_set(): void
+    {
+        $this->settings->add(Setting::of('patrol.open_rounds_mail_hour', '18'));
+        $round = $this->round(RoundFixture::withWalkers($this->jan, 1));
+
+        $this->handler([$this->piet], now: '2026-11-15T16:59:59+00:00')(new NotifyBuddyNeeded());
+        $early = $this->notifier->sent;
+        $this->handler([$this->piet], now: '2026-11-15T17:00:00+00:00')(new NotifyBuddyNeeded());
+
+        $this->assertEquals([[], [$this->mail($round)]], [$early, $this->notifier->sent]);
+    }
+
+    #[Test]
+    public function it_mails_when_the_first_run_of_the_day_is_late(): void
+    {
+        $round = $this->round(RoundFixture::withWalkers($this->jan, 1));
+
+        $this->handler([$this->piet], now: '2026-11-15T13:20:00+00:00')(new NotifyBuddyNeeded());
+
+        $this->assertEquals([$this->mail($round)], $this->notifier->sent);
+    }
+
+    /**
+     * The first run from the hour on is the turn of the day, also when it mails nothing. A round that seeks a buddy
+     * later that day waits for the next one, whether a buddy left or the admin moved the hour.
+     */
+    #[Test]
+    public function it_keeps_a_round_that_comes_up_after_the_turn_of_the_day_for_the_next_day(): void
+    {
+        $this->handler([$this->piet])(new NotifyBuddyNeeded());
+        $round = $this->round(RoundFixture::withWalkers($this->jan, 1));
+
+        $this->handler([$this->piet], now: '2026-11-15T21:00:00+00:00')(new NotifyBuddyNeeded());
+        $evening = [$this->notifier->sent, $round->buddyCallSentAt()];
+        $this->handler([$this->piet], now: self::NEXT_DAY)(new NotifyBuddyNeeded());
+
+        $this->assertSame([[], null], $evening);
+        $this->assertEquals([$this->mail($round)], $this->notifier->sent);
     }
 
     #[Test]
@@ -134,6 +195,11 @@ final class NotifyBuddyNeededHandlerTest extends TestCase
         return $round;
     }
 
+    private function mail(Round $round): Notification
+    {
+        return new Notification($this->piet, 'round.buddy_needed', ['roundIds' => $round->id()->toRfc4122()]);
+    }
+
     /**
      * @param list<Uuid> $subscribers
      */
@@ -141,7 +207,9 @@ final class NotifyBuddyNeededHandlerTest extends TestCase
     {
         return new NotifyBuddyNeededHandler(
             $this->rounds,
-            new BuddyCaller(new FixedMemberDirectory(openRoundSubscribers: $subscribers), $this->notifier, new InMemoryBuddyMailings()),
+            new BuddyCaller(new FixedMemberDirectory(openRoundSubscribers: $subscribers), $this->notifier),
+            $this->mailDays,
+            new GetOpenRoundsMailHourHandler($this->settings),
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
             new ImmediateTransaction(),

@@ -13,8 +13,9 @@ use App\Membership\UseCase\DeactivateMember\DeactivateMemberHandler;
 use App\Membership\UseCase\EraseMember\EraseMemberHandler;
 use App\Membership\UseCase\ResetMcpAllowed\ResetMcpAllowedHandler;
 use App\Patrol\Domain\Round\BuddyCaller;
-use App\Patrol\Domain\Round\BuddyMailings;
+use App\Patrol\Domain\Round\BuddyMailDays;
 use App\Patrol\Domain\Round\RoundRepository;
+use App\Patrol\Infrastructure\Persistence\DoctrineBuddyMailDays;
 use App\Patrol\UseCase\CancelRound\CancelRoundHandler;
 use App\Patrol\UseCase\ChangeRound\ChangeRoundHandler;
 use App\Patrol\UseCase\DeleteRound\DeleteRoundHandler;
@@ -24,13 +25,16 @@ use App\Patrol\UseCase\SignUpForRound\SignUpForRoundHandler;
 use App\Patrol\UseCase\WithdrawFromRound\WithdrawFromRoundHandler;
 use App\Settings\Domain\SettingRepository;
 use App\Settings\UseCase\ChangeSettings\ChangeSettingsHandler;
+use App\Settings\UseCase\GetOpenRoundsMailHour\GetOpenRoundsMailHourHandler;
 use App\Shared\Domain\AuditTrail;
 use App\Shared\Domain\Authorization;
 use App\Shared\Domain\MemberDirectory;
+use App\Shared\Domain\Notifier;
 use App\Shared\Domain\Transaction;
 use App\Shared\Infrastructure\Security\RunAs;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
-use Symfony\Component\Clock\ClockInterface;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Mime\Email;
 
 /**
@@ -39,6 +43,9 @@ use Symfony\Component\Mime\Email;
  */
 abstract class RoundKernel extends KernelTestCase
 {
+    /** 9:00 local time, the default hour of the mail on open rounds. */
+    public const string BUDDY_MAIL_AT = '2026-11-15T08:00:00+00:00';
+
     public static function handlers(): RoundHandlers
     {
         return new RoundHandlers(
@@ -58,7 +65,7 @@ abstract class RoundKernel extends KernelTestCase
             self::service(RequestLoginCodeHandler::class),
             self::service(IssueInvitationHandler::class),
             self::service(MemberDirectory::class),
-            self::service(BuddyMailings::class),
+            self::buddyMailDays(),
             self::notifyBuddyNeeded(),
             self::service(SettingRepository::class),
             self::service(RunAs::class),
@@ -66,18 +73,26 @@ abstract class RoundKernel extends KernelTestCase
     }
 
     /**
-     * Built by hand: the container drops a handler that no entry point calls.
+     * Built by hand: the container drops what no entry point reaches, and the mail goes out from a set hour of
+     * the day on, whatever the hour at which the tests run.
      */
     private static function notifyBuddyNeeded(): NotifyBuddyNeededHandler
     {
         return new NotifyBuddyNeededHandler(
             self::service(RoundRepository::class),
-            self::service(BuddyCaller::class),
+            new BuddyCaller(self::service(MemberDirectory::class), self::service(Notifier::class)),
+            self::buddyMailDays(),
+            new GetOpenRoundsMailHourHandler(self::service(SettingRepository::class)),
             self::service(Authorization::class),
             self::service(AuditTrail::class),
             self::service(Transaction::class),
-            self::service(ClockInterface::class),
+            new MockClock(self::BUDDY_MAIL_AT),
         );
+    }
+
+    private static function buddyMailDays(): BuddyMailDays
+    {
+        return new DoctrineBuddyMailDays(self::service(EntityManagerInterface::class)->getConnection());
     }
 
     public static function firstMailedAddress(): ?string

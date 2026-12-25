@@ -34,6 +34,7 @@ enum SettingName: string
     case MinimumWalkers = 'patrol.minimum_walkers';
     case MaximumWalkers = 'patrol.maximum_walkers';
     case ReminderDaysAhead = 'patrol.reminder_days_ahead';
+    case OpenRoundsMailHour = 'patrol.open_rounds_mail_hour';
     case Language = 'app.language';
     case ApiAccess = 'integrations.api_access';
     case McpAccess = 'integrations.mcp';

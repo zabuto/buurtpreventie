@@ -88,10 +88,10 @@ final readonly class DoctrineRoundRepository implements RoundRepository
      * A plain read picks the rounds; the locking read refreshes them in place and misses one deleted meanwhile.
      */
     #[Override]
-    public function upcomingForBuddyCall(DateTimeImmutable $now): array
+    public function upcomingForBuddyCall(int $mailHour, DateTimeImmutable $now): array
     {
         $rounds = $this->upcoming($now);
-        $toCall = \array_values(\array_filter($rounds, static fn(Round $round): bool => BuddyCall::isNeededToday($round, $now)));
+        $toCall = \array_values(\array_filter($rounds, static fn(Round $round): bool => BuddyCall::isNeeded($round, $mailHour, $now)));
         $locked = $this->lockedForUpdate(\array_map(static fn(Round $round): string => $round->id()->toBinary(), $toCall));
 
         return \array_values(\array_filter(

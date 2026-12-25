@@ -31,6 +31,7 @@ final class ChangeSettingsEndpointTest extends ApiTestCase
             'primaryColor' => '#0B4F6C',
             'contactName' => null,
             'reminderDaysAhead' => 2,
+            'openRoundsMailHour' => 18,
             'apiAccess' => false,
             'mcpAccess' => true,
             'mcpRoles' => ['walker', 'analyst', 'walker'],
@@ -42,12 +43,13 @@ final class ChangeSettingsEndpointTest extends ApiTestCase
         /** @var array<string, mixed> $settings */
         $settings = self::json($client);
         self::assertSame(
-            ['Buurtpreventie Oost', '#0b4f6c', null, 2, false, true, ['analyst', 'walker'], 'Buurtpreventie'],
+            ['Buurtpreventie Oost', '#0b4f6c', null, 2, 18, false, true, ['analyst', 'walker'], 'Buurtpreventie'],
             [
                 $settings['associationName'],
                 $settings['primaryColor'],
                 $settings['contactName'],
                 $settings['reminderDaysAhead'],
+                $settings['openRoundsMailHour'],
                 $settings['apiAccess'],
                 $settings['mcpAccess'],
                 $settings['mcpRoles'],
@@ -86,6 +88,7 @@ final class ChangeSettingsEndpointTest extends ApiTestCase
         yield 'e-mail address without domain' => [['contactEmail' => 'anna'], 'contactEmail'];
         yield 'privacy page over http' => [['privacyUrl' => 'http://example.org/privacy'], 'privacyUrl'];
         yield 'reminder too far ahead' => [['reminderDaysAhead' => 8], 'reminderDaysAhead'];
+        yield 'mail on open rounds at night' => [['openRoundsMailHour' => 21], 'openRoundsMailHour'];
         yield 'language without texts' => [['language' => 'de'], 'language'];
         yield 'text for a switch' => [['apiAccess' => 'off'], 'apiAccess'];
         yield 'role for MCP that does not exist' => [['mcpRoles' => ['walker', 'member']], 'mcpRoles[1]'];

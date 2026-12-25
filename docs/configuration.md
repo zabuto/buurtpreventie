@@ -56,6 +56,7 @@ admin sets it, also when it equals the default, and null removes it again.
 | `privacyUrl`, `accessibilityUrl` | An https address of a page of the association | none |
 | `minimumWalkers`, `maximumWalkers` | 1 to 20 and 1 to 50, the maximum at least the minimum; for new rounds only | 2 and 7 |
 | `reminderDaysAhead` | 1 to 7: the reminder covers the rounds of the local calendar day this many days ahead; a round signed up for later than that gets none | 1 |
+| `openRoundsMailHour` | 7 to 20: the hour (local clock) from which the one mail of the day about rounds that seek a buddy goes out | 9 |
 | `language` | `nl` or `en` | `nl` |
 | `apiAccess` | `true` or `false`: whether API tokens give access. `false` refuses every token from its next request (an empty 401, logged as `tokens_disabled`) and a new token (409 `api_tokens_disabled`); members still list and revoke their tokens | `true` |
 | `mcpAccess` | `true` or `false`: whether the MCP server at `/mcp` answers. With `true`, what the tools give (rounds, display names of walkers, outcomes, counts) reaches the provider of the AI client each member picks; name that in the privacy statement of the association (`privacyUrl`) before switching it on. `false` answers every request there with 404 from its next request, and `mcp:server` does not start; API tokens keep working on REST. With `apiAccess` `false` the MCP server refuses every token (401) | `false` |
@@ -117,8 +118,8 @@ Values in the code that no setting changes. A new limit gets a row here.
 | Statistics and summary of the reports | A period that ends after its start and lasts at most 366 days; whole local months compare with as many months before, any other period with one just as long right before | `StatisticsPeriod` |
 | Staffing gaps | `days` from 1 to 31; without it every upcoming round | `FindStaffingGaps` |
 | Own rounds | 50 by default, at most 200 per answer (`limit`) | `ListMyRounds` |
-| Buddy call | Once per round: at once for a round created less than a day ahead. Planned, not built: for any other round at the first of 5, 3 or 1 days before the start (local clock) that falls after the round was created | `BuddyCall::LEAD_DAYS` |
-| Buddy mail | At most one per member per local calendar day, with every round called by then or due that day that seeks a buddy and that they do not walk; it goes out with the call for a round created less than a day ahead. Planned, not built: it also goes out when any other call is due, and a round called after that mail goes out the next day from 9:00 (local clock), with the calls due that day, if it has not started by then | `BuddyCaller`, `OpenCalls` |
+| Buddy call | Once per round: in the first daily mail on 5, 3, 1 or 0 days before the start (local clock) that falls after the round was created and before it starts. A round without one gets no call; the app shows it | `BuddyCall::LEAD_DAYS` |
+| Buddy mail | Planned, not built: nothing starts it. At most one per member per local calendar day, from the hour in `openRoundsMailHour`, with every round called so far that seeks a buddy and that they do not walk, and only when one of them is new. A round that comes up later that day waits for the next one | `BuddyCaller`, `BuddyMailDays` |
 | Reminder | Planned, not built: nothing starts the reminders. One message per active walker per local calendar day, for all their rounds of that day | `Reminders` |
 
 ### Field lengths

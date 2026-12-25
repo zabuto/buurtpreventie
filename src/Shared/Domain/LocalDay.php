@@ -36,6 +36,19 @@ final readonly class LocalDay
         return new self($this->localMidnight->modify('+1 day'));
     }
 
+    public function daysBefore(int $days): self
+    {
+        return new self($this->localMidnight->modify(\sprintf('-%d days', $days)));
+    }
+
+    /**
+     * @param int $hour a whole hour on the local clock
+     */
+    public function at(int $hour): DateTimeImmutable
+    {
+        return $this->localMidnight->setTime($hour, 0)->setTimezone(new DateTimeZone('UTC'));
+    }
+
     public function startsAt(): DateTimeImmutable
     {
         return $this->localMidnight->setTimezone(new DateTimeZone('UTC'));
