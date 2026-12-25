@@ -42,13 +42,13 @@ interface AuditEntryRepository
 
     /**
      * Wipes the name of the member from every entry the member made; the id stays, so the actions stay attributed
-     * to one "removed member".
+     * to one "removed member". Called after lockHead(), so it never waits for a transaction that adds an entry.
      */
     public function eraseActorName(Uuid $memberId): void;
 
     /**
      * Wipes the changed fields of every entry about the member or a token of theirs, which name them; the hash of the
-     * fields stays, so the chain holds.
+     * fields stays, so the chain holds. Called after lockHead(), as eraseActorName() is.
      */
     public function eraseChangesAbout(Uuid $memberId): void;
 
