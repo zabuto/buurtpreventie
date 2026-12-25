@@ -126,7 +126,7 @@ What Start does and which rules it follows: [start.md](start.md).
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
 | `more.png` | Mijn account | draft | 844 |
-| `my-details.png` | Mijn gegevens | draft | 1218 (scrolls) |
+| `my-details.png` | Mijn gegevens | draft | 1193 (scrolls) |
 | `download-data.png` | Mijn gegevens downloaden | draft | 844 |
 | `confirm-identity.png` | Bevestig dat jij het bent | draft | 844 |
 | `my-activity.png` | Mijn activiteit | draft | 850 (scrolls) |
