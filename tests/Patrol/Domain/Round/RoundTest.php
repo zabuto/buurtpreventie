@@ -208,6 +208,33 @@ final class RoundTest extends TestCase
         $this->assertSame('2026-11-21T21:00:00+00:00', $round->startsAt()->format(\DATE_ATOM));
     }
 
+    /**
+     * @return iterable<string, array{string, bool}>
+     */
+    public static function newStarts(): iterable
+    {
+        yield 'another day' => ['2026-11-21T22:00:00+01:00', false];
+        yield 'after midnight, on the same UTC day' => ['2026-11-21T00:30:00+01:00', false];
+        yield 'another time on the same day' => ['2026-11-20T23:30:00+01:00', true];
+    }
+
+    /**
+     * The reminder names the day, and each walker gets one per round.
+     */
+    #[DataProvider('newStarts')]
+    #[Test]
+    public function it_has_its_walkers_reminded_for_another_day(string $newStart, bool $staysReminded): void
+    {
+        $round = RoundFixture::withWalkers($this->firstWalker, 2);
+        foreach ($round->participationsToRemind() as $participation) {
+            $participation->markReminded(new DateTimeImmutable('2026-11-19T09:00:00+00:00'));
+        }
+
+        $round->change(new RoundStart(new DateTimeImmutable($newStart)), new DateTimeImmutable('2026-11-19T10:00:00+00:00'));
+
+        $this->assertCount($staysReminded ? 0 : 2, $round->participationsToRemind());
+    }
+
     #[Test]
     public function it_changes_its_meeting_point_and_start_note(): void
     {

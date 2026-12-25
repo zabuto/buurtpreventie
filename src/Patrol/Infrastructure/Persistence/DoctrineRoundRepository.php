@@ -14,6 +14,7 @@ use App\Patrol\Domain\Round\WalkerRoundQuery;
 use App\Patrol\Domain\Round\WalkerRoundView;
 use App\Shared\Domain\NotFound;
 use DateTimeImmutable;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query;
@@ -64,7 +65,7 @@ final readonly class DoctrineRoundRepository implements RoundRepository
     {
         /** @var list<Round> */
         return $this->entityManager
-            ->createQuery(\sprintf(self::WITH_WHAT_A_LIST_READS . ' WHERE r.startsAt >= :from AND r.startsAt < :to ORDER BY r.startsAt', Round::class))
+            ->createQuery(\sprintf(self::WITH_WHAT_A_LIST_READS . ' WHERE r.startsAt >= :from AND r.startsAt < :to ORDER BY r.startsAt, r.id', Round::class))
             ->setParameter('from', $from, 'utc_datetime_immutable')
             ->setParameter('to', $to, 'utc_datetime_immutable')
             ->getResult()
@@ -76,7 +77,7 @@ final readonly class DoctrineRoundRepository implements RoundRepository
     {
         /** @var list<Round> */
         return $this->entityManager
-            ->createQuery(\sprintf(self::WITH_WHAT_A_LIST_READS . ' WHERE r.startsAt > :now ORDER BY r.startsAt', Round::class))
+            ->createQuery(\sprintf(self::WITH_WHAT_A_LIST_READS . ' WHERE r.startsAt > :now ORDER BY r.startsAt, r.id', Round::class))
             ->setParameter('now', $now, 'utc_datetime_immutable')
             ->getResult()
         ;
@@ -142,7 +143,7 @@ final readonly class DoctrineRoundRepository implements RoundRepository
         /** @var list<Round> */
         return $this->entityManager
             ->createQuery(\sprintf(
-                self::WITH_WHAT_A_LIST_READS . ' WHERE EXISTS (SELECT 1 FROM %s w WHERE w.round = r AND w.memberId = :member) ORDER BY r.startsAt',
+                self::WITH_WHAT_A_LIST_READS . ' WHERE EXISTS (SELECT 1 FROM %s w WHERE w.round = r AND w.memberId = :member) ORDER BY r.startsAt, r.id',
                 Round::class,
                 Participation::class,
             ))
@@ -161,6 +162,7 @@ final readonly class DoctrineRoundRepository implements RoundRepository
             ->andWhere(\sprintf('EXISTS (SELECT 1 FROM %s p WHERE p.round = r AND p.memberId = :member)', Participation::class))
             ->setParameter('member', $query->memberId, 'uuid')
             ->orderBy('r.startsAt', $query->newestFirst ? 'DESC' : 'ASC')
+            ->addOrderBy('r.id', $query->newestFirst ? 'DESC' : 'ASC')
             ->setMaxResults($query->limit)
         ;
         if (null !== $query->period) {
@@ -177,8 +179,30 @@ final readonly class DoctrineRoundRepository implements RoundRepository
             WalkerRoundView::All => $rounds,
         };
 
-        /** @var list<Round> */
-        return $rounds->getQuery()->getResult();
+        /** @var list<Round> $found */
+        $found = $rounds->getQuery()->getResult();
+        $this->loadWhatAListReads($found);
+
+        return $found;
+    }
+
+    /**
+     * A query of its own, as the limit of forWalker() would count joined rows instead of rounds. The entity manager
+     * holds the rounds already and fills in what this query reads.
+     *
+     * @param list<Round> $rounds
+     */
+    private function loadWhatAListReads(array $rounds): void
+    {
+        if ([] === $rounds) {
+            return;
+        }
+
+        $this->entityManager
+            ->createQuery(\sprintf(self::WITH_WHAT_A_LIST_READS . ' WHERE r.id IN (:rounds)', Round::class))
+            ->setParameter('rounds', \array_map(static fn(Round $round): string => $round->id()->toBinary(), $rounds), ArrayParameterType::BINARY)
+            ->getResult()
+        ;
     }
 
     /**

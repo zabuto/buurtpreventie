@@ -321,15 +321,15 @@ final class DoctrineRoundRepositoryTest extends KernelTestCase
     }
 
     /**
-     * @return iterable<string, array{string, list<array{int, string, string}>}>
+     * @return iterable<string, array{string, list<array{int, string, string}>, int}>
      */
     public static function listsByNumberOfRounds(): iterable
     {
         $one = [[2, 'Rustig 1', 'Speeltuin 1']];
         $three = [...$one, [2, 'Rustig 2', 'Speeltuin 2'], [2, 'Rustig 3', 'Speeltuin 3']];
-        foreach (['between', 'upcoming', 'withWalker'] as $list) {
-            yield $list . ' with one round' => [$list, $one];
-            yield $list . ' with three rounds' => [$list, $three];
+        foreach (['between' => 1, 'upcoming' => 1, 'withWalker' => 1, 'forWalker' => 2] as $list => $queries) {
+            yield $list . ' with one round' => [$list, $one, $queries];
+            yield $list . ' with three rounds' => [$list, $three, $queries];
         }
     }
 
@@ -341,8 +341,11 @@ final class DoctrineRoundRepositoryTest extends KernelTestCase
      */
     #[DataProvider('listsByNumberOfRounds')]
     #[Test]
-    public function it_reads_the_walkers_report_and_meeting_point_of_every_round_it_finds_in_one_query(string $list, array $expected): void
-    {
+    public function it_reads_the_walkers_report_and_meeting_point_of_every_round_in_a_fixed_number_of_queries(
+        string $list,
+        array $expected,
+        int $queryCount,
+    ): void {
         $member = Uuid::v7();
         foreach (\array_keys($expected) as $i) {
             $this->repository->add($this->reportedRound($i + 1, $member));
@@ -357,6 +360,9 @@ final class DoctrineRoundRepositoryTest extends KernelTestCase
         $found = match ($list) {
             'between' => $this->repository->between(new DateTimeImmutable('2041-03-01T00:00:00+00:00'), new DateTimeImmutable('2041-03-04T00:00:00+00:00')),
             'upcoming' => $this->repository->upcoming(new DateTimeImmutable('2041-03-01T00:00:00+00:00')),
+            'forWalker' => $this->repository->forWalker(
+                new WalkerRoundQuery($member, WalkerRoundView::All, new DateTimeImmutable('2041-03-01T00:00:00+00:00'), null, false, 10),
+            ),
             default => $this->repository->withWalker($member),
         };
         $read = \array_map(static fn(Round $round): array => [
@@ -365,7 +371,7 @@ final class DoctrineRoundRepositoryTest extends KernelTestCase
             $round->meetingPoint()?->name(),
         ], $found);
 
-        $this->assertSame([$expected, 1], [$read, \count($queries->getData()['default'] ?? [])]);
+        $this->assertSame([$expected, $queryCount], [$read, \count($queries->getData()['default'] ?? [])]);
     }
 
     private function storeAndReadBack(Round $round): Round

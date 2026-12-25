@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Patrol\Domain\Round;
 
+use App\Shared\Domain\LocalTime;
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
@@ -118,5 +119,21 @@ final class Participation
     public function markReminded(DateTimeImmutable $now): void
     {
         $this->remindedAt = $now;
+    }
+
+    /**
+     * A reminder names the day of the round, so a round on another local day has its walkers reminded for that day.
+     *
+     * @param iterable<self> $participations
+     */
+    public static function forgetRemindersOfAnotherDay(iterable $participations, DateTimeImmutable $previousStart, DateTimeImmutable $newStart): void
+    {
+        if (LocalTime::of($previousStart)->format('Y-m-d') === LocalTime::of($newStart)->format('Y-m-d')) {
+            return;
+        }
+
+        foreach ($participations as $participation) {
+            $participation->remindedAt = null;
+        }
     }
 }
