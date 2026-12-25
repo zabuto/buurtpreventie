@@ -11,8 +11,8 @@ en AVG, Domeinmodel en API-ontwerp, Fase 5, Risico's en review-focus), de Open p
 `../buurtpreventie-legacy`, de code op `develop` (`d3f4b8c`), het ontwerp-canvas "Buurtpreventie v4 — schermen"
 (versie `1795010071-b82c`), de npm-registry en de repository `lit/dist` op 18 november 2026. Gecontroleerd tegen
 `develop` (`778f15a`) en de npm-registry op 19 december 2026. Bijgewerkt met de beslissingen en de code van `develop`
-(`2258031`) op 25 december 2026, en die dag vergeleken met het canvas (versie `1798192265-1e18`): vastgesteld 20 tot
-en met 27 en de beslissingen 51 tot en met 59.
+(`2258031`) op 25 december 2026, en die dag vergeleken met het canvas (versie `1798210488-0181`): vastgesteld 20 tot
+en met 29, de beslissingen 51 tot en met 59 en de voorstellen 60 tot en met 63, die op akkoord wachten.
 
 ## Doel en klaar-criterium
 
@@ -154,22 +154,24 @@ README; `flow` is een overzicht, geen scherm.
 21. **De Voters kennen alleen rol en deelname, niet de toestand van een ronde.** Of een ronde begonnen, vol of al
     gemeld is, bewaakt `Round` zelf: afmelden, aanmelden, wijzigen en verwijderen kan alleen vóór de start, melden
     alleen na de start van een ronde met genoeg lopers en zonder terugmelding, "ging niet door" alleen na de start
-    en zonder terugmelding. Het canvas toont Afmelden bij een ronde die "Nu bezig" is; de API weigert dat. Zie
-    beslissing 52.
+    en zonder terugmelding. Zie beslissing 52.
 22. **De herinnering is instelbaar van 1 tot en met 7 dagen vooraf** (`reminderDaysAhead`), en `GET /config` geeft het
     aantal niet. "Je krijgt de dag ervoor een herinnering" klopt dus niet bij elke vereniging. Zie beslissing 53.
 23. **De uitkomsten zijn een lijst van de beheerder** (`GET /outcomes`: `name` en `kind`), zonder uitlegregel, en een
-    toelichting bij `nothing_to_report` bewaart de API niet (`OutcomeKind::keepsNote`). Het canvas heeft drie vaste
-    keuzes met uitleg en altijd een veld Toelichting. Zie beslissing 54.
+    toelichting bij `nothing_to_report` bewaart de API niet (`OutcomeKind::keepsNote`). Zie beslissing 54.
 24. **`GET /me/rounds?view=all` beslaat hooguit 93 dagen** (`ListingPeriod`), dus "Dit jaar 14 keer gelopen" op Mijn
     rondes heeft geen bron. Zie beslissing 57.
 25. **Start heet in het canvas `Main.dc.html`**: het canvas noemt het eerste scherm altijd zo. De afbeelding blijft
     `start.png`.
-26. **Niet elk besluit staat in het canvas**: onder meer de modale schermen Ronde ging niet door en Bevestig dat jij
-    het bent, melden bij de gemeente, het label "Vandaag" en de tekst op Meldingen ontbreken. Prompt O noemt ze alle.
+26. **Het canvas heeft alle besluiten tot en met 59**, gecontroleerd met prompt Q. Wat afwijkt, staat in prompt R.
 27. **Op Welkom kent de app de naam van het nieuwe lid niet.** Het geheim uit de link gaat pas met de knop Inloggen naar
-    `POST /auth/invitation` (fase 2, beslissing 12), en tot dan is er geen lid bekend. Het canvas toont "Welkom, Mila".
-    `GET /config` geeft de welkomsttekst wel zonder inloggen. Zie beslissing 59.
+    `POST /auth/invitation` (fase 2, beslissing 12), en tot dan is er geen lid bekend. `GET /config`
+    geeft de welkomsttekst wel zonder inloggen. Zie beslissing 59.
+28. **Een ronde die niet gelopen is, heeft twee toestanden**: `not_walked` (geen loopmaatje) en `cancelled` (begonnen en
+    afgelast, met een reden die elk lid ziet). Het canvas noemt beide "Niet gelopen". Zie voorstel 62.
+29. **Zes soorten mail gaan altijd**, naast de uitnodiging en wat een lid ook instelt: de herinnering, een loper die
+    zich afmeldt waardoor er te weinig lopers zijn, een ronde die uit de planning is, de inlogcode, een nieuwe koppeling
+    en een koppeling boven de daggrens. Meldingen noemt ze onder "Deze krijg je altijd".
 
 ## Voorgestelde beslissingen
 
@@ -480,7 +482,7 @@ gebruikt.
     - **Zonder inloggen geen link naar een scherm in aanbouw**: In aanbouw heeft een link naar Hulp en spoed, en die
       werkt pas na inloggen (beslissing 44). Op de schermen zonder inloggen staat "Privacyverklaring" er dus alleen
       als `privacyUrl` is ingesteld, en de Handleiding in deze fase niet. Staat zo'n link in een goedgekeurd scherm
-      zonder inloggen, dan laat de app hem weg; het canvas zegt dat in een notitie (prompt O). Alternatief: een eigen
+      zonder inloggen, dan laat de app hem weg; het canvas zegt dat in een notitie. Alternatief: een eigen
       versie van In aanbouw zonder inloggen, met de twee regels onderaan uit beslissing 44; dat is een scherm meer
       om goed te keuren voor een link die verdwijnt zodra de tekst er is.
     - **Tests**: met `privacyUrl` en `accessibilityUrl` wijzen de links daarheen, zonder naar `#/privacy` en
@@ -685,7 +687,7 @@ gebruikt.
       iets mis, en tabbalk op de schermen van een ronde; "Annuleren" op de modale schermen; de hoofdknoppen uit de
       tabel; de schermen zonder inloggen en de vaste balk van een ronde; de bovenbalk, de tabbalk met drie
       tabbladen en Hulp en spoed tijdens een ronde; de modale schermen Ronde ging niet door en Bevestig dat jij het
-      bent (prompt O). Een scherm dat daardoor verandert, gaat in het canvas naar "· concept" en in
+      bent. Een scherm dat daardoor verandert, gaat in het canvas naar "· concept" en in
       `docs/design/walker/mobile/README.md` naar "draft".
     - **Alternatieven**: geen tabbalk op een scherm met "Terug", en "Terug" als hoofdknop op elk foutscherm. Zonder
       tabbalk ziet de loper niet in welk deel van de app die is, en een ronde uit een mail heeft geen vorige pagina in
@@ -791,7 +793,7 @@ gebruikt.
 
 ### Uit de vergelijking van plan, code en canvas
 
-De beslissingen 51 tot en met 59 zijn besloten op 25 december 2026. Prompt P zet ze in het canvas.
+De beslissingen 51 tot en met 59 zijn besloten op 25 december 2026.
 
 51. **`/me/rounds` krijgt ook `walkers`** (vastgesteld 20): dezelfde weergavenamen als in beslissing 20, ook in de
     MCP-tool op dezelfde handler. De proef heeft het veld nodig voor "Je volgende ronde" op Start, dus het zit in T4.
@@ -849,6 +851,27 @@ De beslissingen 51 tot en met 59 zijn besloten op 25 december 2026. Prompt P zet
       dag in de weg. De naam in de link of een extra verzoek; dat geeft de naam prijs aan wie de link heeft, voor
       alleen een begroeting.
 
+### Voorstellen uit de controle van de schermen, wachten op akkoord
+
+Uit de controle met prompt Q op 25 december 2026. Prompt R zet ze in het canvas (punt 18 tot en met 21) en prompt Q
+controleert ze; een voorstel dat afvalt, gaat uit beide.
+
+60. **De link om te melden bij de gemeente heet "Online melden bij de gemeente"** ("Report it to the municipality
+    online"; wijzigt de tekst in beslissing 47). De standaardtekst erboven begint al met "Iets kapot of vies op straat?
+    Meld het bij de gemeente", dus de link herhaalt die zin. De spoedtekst zelf blijft: die is van de vereniging, en
+    zonder adres is er geen link. Alternatief: de zin uit de standaardtekst halen; dan mist een vereniging zonder adres
+    hem.
+61. **In de regel "Spoed of gevaar? Bel direct 112." is 112 een link om te bellen op elk scherm waar de loper is
+    ingelogd**, met een tikvlak van 44 × 44 px. Nu is dat zo op de doodlopende schermen, en juist op een ronde niet.
+    Zonder inloggen blijft het gewone tekst (beslissing 44). Alternatief: overal gewone tekst en alleen de knop op Hulp
+    en spoed; dan kost bellen tijdens een ronde een scherm extra.
+62. **Een afgelaste ronde heet "Niet doorgegaan", een ronde zonder loopmaatje "Niet gelopen"** (vastgesteld 28), in
+    Kalender, Mijn rondes en Afgelopen ronde. "Ronde ging niet door" zegt al dat de ronde de status "niet doorgegaan"
+    krijgt. Alternatief: één naam voor beide; dan leest een loper bij noodweer dat er geen loopmaatje was.
+63. **Nieuwe koppeling begint op "Alleen lezen"**. Wie niet kiest, geeft zo het minste recht; aanmelden namens de loper
+    is een bewuste keuze. Alternatief: "Lezen en aanmelden" vooraf gekozen, zoals nu in het canvas; dat scheelt een tik
+    voor wie dat wil.
+
 ## Nieuwe afhankelijkheden (goedgekeurd op 18 november 2026)
 
 Alleen voor tests in CI, in `tests/browser/package.json` met `package-lock.json`, geïnstalleerd met
@@ -881,12 +904,9 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
 ### T2. Ontwerp goedkeuren
 
 - De status in de titels van het canvas (beslissing 2): gedaan op 18 november 2026, alle schermen "· concept".
-- De eerdere wijzigingen in het canvas (beslissingen 4, 34, 41, 43, 44 en 46, en fase 2 beslissingen 9 en 34): gedaan,
-  op de punten in prompt O na.
-- Jij geeft prompt O in de chat van het canvas: alles wat al besloten is en nog niet in het canvas staat (beslissingen
-  23, 34, 37, 38, 39, 41, 42, 44 en 47 tot en met 49). Elk scherm gaat daarbij terug naar "· concept".
-- Jij geeft prompt P in de chat van het canvas: de beslissingen 52 tot en met 57 en 59, met de nieuwe
-  schermen `round-in-progress` en `new-integration`.
+- De besluiten tot en met 59 in het canvas, met de nieuwe schermen `round-in-progress` en `new-integration`: gedaan op
+  25 december 2026. Elk scherm staat op "· concept".
+- Jij geeft prompt R in de chat van het canvas: de afwijkingen uit de controle, en de voorstellen 60 tot en met 63.
 - Jij geeft prompt Q in de chat van het canvas: de controle van elk scherm tegen dit plan, zonder iets te veranderen.
   Een afwijking los je op vóór de goedkeuring; na een grotere wijziging geef je Q opnieuw.
 - `docs/design/walker/mobile/README.md`: de afspraken (2x, een maat uit de afbeelding gedeeld door twee is de maat in
@@ -897,8 +917,11 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
   canvas, dan prompt D in Claude Code met die tabel: de PNG's en de status in `docs/design/walker/mobile/`
   (beslissingen 1 en 2).
 
-De volgorde is O, P, Q; O en P zijn eenmalig. B en D horen bij elke goedkeuring, Q gaat eraan vooraf. Een eenmalige
+De volgorde is R, Q; R is eenmalig. B en D horen bij elke goedkeuring, Q gaat eraan vooraf. Een eenmalige
 prompt die in het canvas verwerkt is, gaat uit dit plan; de overige houden hun letter.
+
+Het canvas is een voorbeeld, geen werkende app. Een link naar een ronde gaat naar het scherm met dezelfde toestand, ook
+als de datum of de namen daar anders zijn: een eigen scherm per ronde voegt niets toe aan wat gebouwd wordt.
 
 **Prompt B** (bij elke goedkeuring; vul de namen en de datum in):
 
@@ -940,97 +963,72 @@ Werk op feature/phase-5.
 4. Commit: "Add the approved <bestand> and <bestand> screens".
 ```
 
-**Prompt O** (eenmalig; alles wat besloten is en nog niet in het canvas staat):
+**Prompt R** (eenmalig; de afwijkingen uit prompt Q, en de voorstellen 60 tot en met 63 in punt 18 tot en met 21):
 
 ```text
 Werk in dit canvas op de pagina Mobile (390 × 844), verander niets anders dan hieronder staat. Start is Main.dc.html.
-1. Modale schermen: round-not-walked, confirm-withdrawal, confirm-withdrawal-last, add-comment en confirm-identity
-   krijgen de opbouw van Ronde plannen: een bovenbalk met links "Annuleren" en rechts het rondje met initialen, dan de
-   kop, de inhoud en onderaan alleen de hoofdknop. Geen tabbalk, geen tweede knop om te sluiten ("Terug", "Annuleren",
-   "Nee, ik loop mee", "Nee, ik blijf aangemeld"). Op confirm-identity blijft "Stuur me een code" onder de hoofdknop.
-2. Mijn account (more): de lijst is, in deze volgorde: Mijn gegevens, Meldingen, Koppelingen, Mijn activiteit, Hulp en
-   spoed, Privacyverklaring, Toegankelijkheidsverklaring, Uitloggen. Toegankelijkheidsverklaring linkt naar
-   under-construction.dc.html. Handleiding voor lopers gaat eruit. Onderaan staat "Versie v4.0.0".
-3. my-activity en integrations: de link terug linksboven heet "Mijn account" en gaat naar more.dc.html.
-4. Hulp en spoed (help):
-   - haal het blok over BuitenBeter weg, in beide varianten, met de tweak die ertussen wisselt;
-   - zet onder de spoedtekst de link "Iets kapot of vies op straat? Meld het bij de gemeente.", met een icoon voor een
-     link naar buiten, en een notitie: "Alleen als de vereniging een adres instelt waar de gemeente meldingen aanneemt.
-     Opent in een nieuw tabblad.";
-   - de laatste alinea van de spoedtekst wordt: "Deel wat je in de buurt ziet in de groepsapp van de buurt. De app van de
-     buurtpreventie is daar niet voor.";
-   - bij de coördinator staan de naam, een knop om te bellen en een knop om te mailen, en daaronder een link naar de
-     groepsapp. Notitie: "Elk van deze staat er alleen als de vereniging het heeft ingevuld.";
-   - zet onderaan een link "Handleiding voor lopers" naar under-construction.dc.html.
-5. Wachtwoord instellen (set-password en set-password-error): de hulptekst onder "Nieuw wachtwoord" is precies:
-   Minstens 15 tekens. Kies een paar woorden die niet bij elkaar horen, bijvoorbeeld “fiets lamp regen”. Geen bekende zin, niet je naam en niet je e-mailadres.
-   De fout op set-password-error blijft: "Dit wachtwoord is te makkelijk te raden. Kies andere woorden."
-6. De hint bij een notitie: zet op report-result (onder Toelichting), add-comment, plan-round en form-error (onder
-   Opmerking) precies: "Schrijf geen namen, kentekens of signalementen. Zag je iets strafbaars? Geef het direct door aan
-   de politie." Op report-result vervangt die de zin die er staat.
-7. Start (Main): de ronde van maandag 16 november is vandaag en krijgt het label "Vandaag", in de stijl van de bestaande
-   labels. Doe hetzelfde op start-offline, no-connection en update-available. Op start-during-round is het donderdag 19
-   november: zet daar de open rondes op ma 23 november, 20:00 en di 24 november, 19:30, zonder label.
-8. Meldingen (notifications): bij de schakelaar voor open rondes staat precies: "Mail mij over rondes die een loopmaatje
-   zoeken. Je krijgt hooguit één mail per dag." De zin "Dan kun je meteen meelopen." gaat weg.
-9. round-alone: vervang "Lopers die meldingen aan hebben, krijgen bericht dat deze ronde een loopmaatje zoekt." door
-   "Andere lopers zien in de app dat deze ronde een loopmaatje zoekt."
-10. Koppeling gemaakt (integration-created): "werkt tot 14 februari 2027", 90 dagen na 16 november 2026.
-11. Afgelopen ronde (round-past):
-   - bij "Gelopen, geen bijzonderheden" staat alleen "Niets bijzonders.", zonder toelichting;
-   - bij "Incident gemeld" staat onder de tekst "Gemeld door jou op 9 november, 21:12 · via een AI-app", met de laatste
-     woorden als label in de stijl van de bestaande labels. Notitie: "Het label staat er alleen als een AI-app de
-     terugmelding of opmerking maakte.";
-   - de zin onderaan wordt: "Alleen de lopers van deze ronde, de coördinator en de analist zien de toelichting."
-12. Inloggen (login), alleen een notitie: "De link Privacyverklaring staat er alleen als de vereniging een
-   privacyverklaring heeft ingesteld. Zonder inloggen staat er geen link naar een scherm in aanbouw." Verander het
-   scherm zelf niet.
-13. Start (Main), een notitie: "Een melding met een knop (Ongedaan maken, Vernieuwen) blijft staan tot de loper iets
-   anders doet of naar een ander scherm gaat. Alleen een melding zonder knop verdwijnt vanzelf."
-14. Zet in de titel van privacy en handbook "· later" in plaats van "· concept".
-15. Zet elk ander scherm op de pagina Mobile op "· concept", ook een scherm dat niet verandert: overal waar nu
-   "· goedgekeurd <datum>" staat. Ik keur daarna elk scherm opnieuw goed.
-16. Noem per punt welke schermen je hebt aangepast, elk scherm dat van "· goedgekeurd" naar "· concept" ging, en elk punt
-   dat niet lukte.
+1. Randen: geef elke knop met een rand, elk veld, elke keuzekaart en elk gestippeld vakje "+" in de kalender de randkleur
+   #7A818C (minstens 3 : 1 op wit, #F6F7F9 en #EEF0F3). Een gekozen keuzekaart houdt de accentkleur. Een kaart die alleen
+   inhoud groepeert, houdt zijn lichte rand.
+2. Tikvlakken van minstens 44 px hoog, zonder dat de tekst groter wordt: de link op de datum van een open ronde (Main,
+   no-connection, update-available, start-during-round) en de link Privacyverklaring (login, login-error,
+   session-expired).
+3. login, login-error en session-expired: de link Privacyverklaring gaat naar https://example.org/privacy, in een nieuw
+   tabblad.
+4. under-construction: "Hulp en spoed" in de uitleg wordt gewone tekst; de link eronder blijft.
+5. report-result: de ronde is "Do 12 november, 20:00 · jij en Joost". "Annuleren" gaat naar my-rounds.
+6. round-in-progress: "Terug" gaat naar start-during-round.
+7. round-alone is een ronde die nog dagen weg is: haal "Begint over 10 minuten" weg, en "Hulp en spoed" uit de bovenbalk.
+   "Afmelden" linkt naar confirm-withdrawal-last.
+8. calendar: "Maatje nodig" op ma 16 en di 17 gaat naar round-buddy-needed.
+9. calendar-past: za 14 november krijgt de uitkomst "Gelopen, met opmerkingen", met het grijze blokje en de tekstballon uit
+   de uitleg.
+10. my-rounds: elke uitkomst heeft tekst en icoon, met dezelfde iconen als in de uitleg van calendar-past. "Niets
+   bijzonders" wordt "Gelopen, geen bijzonderheden".
+11. round-past:
+   - bij elke uitkomst waarbij gelopen is, staat "Gemeld door jou op 9 november, 21:12", ook bij "Gelopen, geen
+     bijzonderheden". "via een AI-app" blijft alleen bij "Incident gemeld";
+   - de zin "Alleen de lopers van deze ronde, de coördinator en de analist zien de toelichting." staat er alleen bij
+     "Gelopen, met opmerkingen" en "Incident gemeld".
+12. my-activity: de lijst wordt, in deze volgorde:
+   "Je meldde je aan voor donderdag 19 november, 20:00" (Vandaag, 09:12)
+   "Je logde in met een code" (Vandaag, 09:10)
+   "Je wijzigde je telefoonnummer" (12 november, 18:02)
+   "Je plaatste een opmerking bij donderdag 12 november" (10 november, 19:30)
+   "Je meldde het resultaat van maandag 9 november" (9 november, 21:12)
+13. notifications: onder "Deze krijg je altijd" komen twee regels bij: "Een bericht als een ronde van jou niet doorgaat."
+   en "Een bericht over je koppelingen, bijvoorbeeld als er een nieuwe is."
+14. Teksten:
+   - integrations, de koppeling die er al is: "Claude op tablet", "Alleen lezen · verloopt 3 januari 2027 · laatst
+     gebruikt gisteren". In de uitleg: "Met een koppeling kan een AI-app of een eigen programma namens jou rondes
+     bekijken of je aanmelden.";
+   - integration-created: "Plak hem nu in je AI-app of programma.";
+   - download-data: vervang de zinnen over JSON en de teksteditor door "Je kunt het bestand bewaren of op een computer
+     openen. Je gegevens staan erin als gewone tekst.";
+   - browser-unsupported: het adres wordt buurtpreventie.example.org, ook in wat de knop kopieert;
+   - more: de lijst heet voor schermlezers "Mijn account" in plaats van "Account".
+15. Op 320 px breed valt niets over een rand en wordt niets afgekapt: more ("Toegankelijkheidsverklaring" mag afbreken),
+   my-details (het e-mailadres, en het blok Wachtwoord en Downloaden), my-activity (de lijst), calendar-list (de
+   dagkaarten, ook op 390) en update-available (de sluitknop van de melding). Een kaart is zo hoog als zijn inhoud.
+16. Maak elk scherm op de pagina zo hoog als zijn inhoud op 390 px, en minstens 844, zodat een export niets afkapt. Een
+   vaste balk staat onderaan het scherm. Schuif de rijen, koppen en notities eronder mee, zodat niets overlapt.
+17. flow: haal "handleiding" weg onder Mijn account als die daar staat; In aanbouw noemt "privacy, toegankelijkheid,
+   handleiding". Voeg toe: "Ronde, nu bezig" (naast "Ronde, jij en andere loper(s)", met "na de ronde" vanaf daar) en
+   "Nieuwe koppeling" (na "Bevestig dat jij het bent").
+18. help: de link onder de spoedtekst heet "Online melden bij de gemeente". De spoedtekst zelf blijft.
+19. Op elk scherm waar de loper is ingelogd en "Spoed of gevaar? Bel direct 112." staat, is 112 een link om te bellen
+   (tel:112) met een tikvlak van 44 × 44 px: de schermen van een ronde en de doodlopende schermen. Op de schermen zonder
+   inloggen blijft het gewone tekst.
+20. "Niet doorgegaan": in round-past heet de uitkomst met de reden "Noodweer" voortaan "Niet doorgegaan". Voeg in de tweak
+   een uitkomst "Niet gelopen" toe, met de tekst "Er was geen loopmaatje." en zonder kopje "Waarom niet". Zet
+   "Niet doorgegaan" in de uitleg van calendar-past, met een eigen icoon; wo 11 november, 21:00 blijft "Niet gelopen".
+21. new-integration: "Alleen lezen" is vooraf gekozen in plaats van "Lezen en aanmelden".
+22. Elk scherm dat je verandert, houdt "· concept" in de titel.
+23. Noem per punt welke schermen je hebt aangepast en elk punt dat niet lukte, en geef een lijst van elk scherm met de
+   nieuwe hoogte als die meer is dan 844.
 ```
 
-**Prompt P** (eenmalig, na prompt O; beslissingen 52 tot en met 57 en 59):
-
-```text
-Werk in dit canvas op de pagina Mobile (390 × 844), verander niets anders dan hieronder staat. Start is Main.dc.html.
-1. round-with-others wordt de ronde vóór de start: zonder "Nu bezig", zonder "Hulp en spoed" in de
-   bovenbalk en zonder "Resultaat melden"; Afmelden blijft. Verplaats de notitie over Hulp en spoed naar het nieuwe
-   scherm hieronder.
-2. Voeg ernaast toe: round-in-progress.dc.html, titel "Ronde — nu bezig · concept". Gelijk aan
-   round-with-others zoals het was: "Nu bezig, gestart om 20:00" en "Hulp en spoed" in de bovenbalk, met in de vaste balk
-   alleen "Resultaat melden", zonder Afmelden en zonder de zin erover. De kaart op start-during-round linkt hiernaartoe.
-   Zet er een notitie bij: "Loopt de loper alleen, dan staat hier 'Ronde ging niet door' in plaats van Resultaat melden."
-3. round-buddy-needed en round-open-spots: "Je krijgt vooraf een herinnering per mail." Meldingen:
-   "Een herinnering vóór je ronde."
-4. Resultaat melden (report-result): toon Toelichting, met de hint en de tip over inspreken, alleen als
-   Opmerkingen of Incident gekozen is. Zet een notitie: "De namen van de keuzes stelt de vereniging in."
-5. Gebruik voor een ronde met opmerkingen overal "Gelopen, met opmerkingen": in my-rounds, als regel in de
-   uitleg van calendar-past, en als vierde uitkomst in de tweak van round-past.
-6. Voeg toe tussen integrations en integration-created: new-integration.dc.html, titel "Nieuwe koppeling ·
-   concept". Links boven terug naar Koppelingen, tabbalk zonder gemarkeerd tabblad. Velden: Naam ("Bijvoorbeeld: Claude
-   op laptop"), Wat mag de koppeling? (keuze: "Alleen lezen" of "Lezen en aanmelden") en Werkt tot (datum, ingevuld met
-   14 februari 2027, met de hulptekst "Hooguit een jaar vooruit."). Hoofdknop "Koppeling maken", naar
-   integration-created. De knop op integrations gaat naar confirm-identity, met een notitie dat Nieuwe koppeling daarna
-   komt.
-7. Start (Main): zet onder "Je volgende ronde" een kaart "Nog resultaat melden" met "Do 12 november, 20:00 ·
-   jij en Joost", als link naar report-result.dc.html. Zet een notitie: "Alleen als er een gelopen ronde zonder
-   terugmelding is."
-8. my-rounds: haal "Dit jaar 14 keer gelopen" weg. my-details: haal de links naar Mijn activiteit en
-   Koppelingen weg.
-9. Welkom (welcome): de kop wordt "Welkom", zonder naam. Vervang de alinea "Je bent uitgenodigd voor …" door: "Welkom
-   bij de buurtpreventie. Hier zie je welke rondes nog een loopmaatje zoeken. Loop je mee? Meld je dan aan bij een
-   ronde." De zin over de uitnodiging, de knop en de regels onderaan blijven. Zet een notitie: "Deze tekst stelt de
-   vereniging in: platte tekst, zonder links of belknoppen. De app kent de naam pas na het inloggen."
-10. Elk scherm dat je toevoegt of verandert, heeft "· concept" in de titel.
-11. Noem per punt welke schermen je hebt aangepast en elk scherm waarvan de inhoud nu hoger is dan 844 px.
-```
-
-**Prompt Q** (controle, na O en P en vóór een goedkeuring; verandert niets):
+**Prompt Q** (controle, na R en vóór een goedkeuring; verandert niets):
 
 ```text
 Controleer elk scherm op de pagina Mobile tegen de regels hieronder. Verander niets: geen scherm, geen titel, geen
@@ -1046,8 +1044,9 @@ A. Welke schermen er zijn. Verwacht, op bestandsnaam:
    Mijn account: more, my-details, download-data, confirm-identity, my-activity, integrations, new-integration,
    integration-created, notifications.
    Algemeen: no-connection, update-available, error, error-offline, page-not-found, not-found, no-access,
-   under-construction, help. Met "· later" in de titel: privacy, handbook. Elk ander scherm heeft "· concept", tenzij ik
-   het na deze controle goedkeurde.
+   under-construction, help. Met "· later" in de titel: privacy, handbook; die controleer
+   je alleen op hun titel. flow heeft geen status. Elk ander scherm heeft "· concept", tenzij ik het na deze controle
+   goedkeurde.
 
 B. Navigatie
    1. Zonder inloggen (de negen schermen onder Inloggen): geen bovenbalk, geen tabbalk, geen belknop en geen link om te
@@ -1079,16 +1078,19 @@ D. Vaste teksten, letterlijk
        bijvoorbeeld “fiets lamp regen”. Geen bekende zin, niet je naam en niet je e-mailadres."
    12. report-result, add-comment, plan-round en form-error: "Schrijf geen namen, kentekens of signalementen. Zag je iets
        strafbaars? Geef het direct door aan de politie."
-   13. help: de spoedtekst met 112 en 0900-8844 als belknop, "Iets kapot of vies op straat? Meld het bij de gemeente." als
-       link naar buiten, de coördinator, de groepsapp en de Handleiding voor lopers. Nergens BuitenBeter.
+   13. help: de spoedtekst met 112 en 0900-8844 als belknop, "Online melden bij de gemeente" als link naar buiten,
+       de coördinator, de groepsapp en de Handleiding voor lopers. Nergens BuitenBeter.
    14. integration-created: "Je krijgt hierover ook een mail."
    15. round-buddy-needed en round-open-spots: "Je krijgt vooraf een herinnering per mail." Nergens "de dag ervoor" of
        "de dag voor je ronde".
-   16. Een ronde met opmerkingen heet overal "Gelopen, met opmerkingen". Toelichting staat op report-result alleen als
-       Opmerkingen of Incident gekozen is.
+   16. De uitkomst van een ronde heet overal "Gelopen, geen bijzonderheden", "Gelopen, met opmerkingen", "Incident
+       gemeld", "Nog geen terugmelding", "Niet gelopen" (geen loopmaatje) of "Niet doorgegaan" (afgelast, met een reden).
+       In een blokje van de kalender mag het korter. De keuzes op report-result stelt de vereniging in;
+       Toelichting staat daar alleen als Opmerkingen of Incident gekozen is.
    17. Main: onder "Je volgende ronde" staat een kaart "Nog resultaat melden". my-rounds: geen "Dit jaar … keer gelopen".
        my-details: geen links naar Mijn activiteit en Koppelingen.
-   18. new-integration: Naam, een keuze tussen "Alleen lezen" en "Lezen en aanmelden", Werkt tot, en "Koppeling maken".
+   18. new-integration: Naam, een keuze tussen "Alleen lezen" en "Lezen en aanmelden" (de eerste vooraf gekozen),
+       Werkt tot, en "Koppeling maken".
    19. Het label "Vandaag" staat alleen bij een open ronde van vandaag, en die ronde staat vooraan.
    20. Nergens "Meer" of "Account" als naam van een plek; het heet Mijn account.
    21. welcome: de kop is "Welkom", zonder naam, met daaronder "Welkom bij de buurtpreventie. Hier zie je welke rondes
@@ -1096,19 +1098,22 @@ D. Vaste teksten, letterlijk
 
 E. Toegankelijk en leesbaar
    22. Op 390 en op 320 px breed: geen tekst over een rand, niets afgekapt, niets over elkaar, geen horizontaal scrollen.
-   23. Tekst minstens 4,5 : 1 contrast, randen van velden en knoppen 3 : 1. Hoofdknoppen 52 px hoog, andere tikvlakken
-       minstens 44 × 44 px. Status altijd met tekst en icoon.
+   23. Tekst minstens 4,5 : 1 contrast. Randen van velden, keuzekaarten en knoppen 3 : 1; een kaart die alleen inhoud
+       groepeert, mag een lichtere rand hebben. Hoofdknoppen 52 px hoog, andere tikvlakken minstens 44 × 44 px, ook 112
+       als link. Status altijd met tekst en icoon.
    24. Elk veld heeft een zichtbaar label, en een fout staat als tekst bij het veld.
-   25. Tekst op B1: zinnen van hooguit 20 woorden, geen vaktaal.
-   26. De voorbeelddata klopt binnen een scherm en tussen gelinkte schermen: dag en datum, namen, status, en geen open
-       ronde die al voorbij is.
+   25. Tekst op B1: zinnen van hooguit 20 woorden, geen vaktaal. "Browser", "update" en "AI-app" mogen.
+   26. De voorbeelddata klopt binnen een scherm: dag en datum, namen, status, en geen open ronde die al voorbij is. Een link
+       naar een ronde gaat naar een scherm met dezelfde toestand; een andere datum of andere namen zijn daar goed. Een
+       afgelopen ronde gaat altijd naar round-past; de uitkomst kies je daar met de tweak.
    27. Elke link gaat naar een scherm dat bestaat.
 
 Geef als antwoord:
 1. Een tabel met alleen de afwijkingen: | Bestand | Regel | Wat er staat | Wat het moet zijn |.
 2. Elk verwacht scherm dat ontbreekt, elk scherm dat niet in de lijst staat, en elk scherm met een andere status in de
    titel dan verwacht.
-3. Per scherm de volle hoogte in CSS-pixels als die meer is dan 844.
+3. Per scherm de volle hoogte in CSS-pixels als die meer is dan 844, en elk scherm waarvan het kader lager is dan zijn
+   inhoud.
 4. De schermen zonder afwijking, op één regel: die kan ik goedkeuren.
 5. Wat je niet kon controleren, met de reden.
 ```
@@ -1172,7 +1177,7 @@ Geef als antwoord:
   waarschuwing als de ronde daardoor een loopmaatje zoekt, en zonder ongedaan maken als de laatste loper zich afmeldt),
   Opmerking toevoegen met de hint (beslissing 23).
 - Het label "via een AI-app" bij terugmelding en opmerking in Ronde (beslissing 38), met een browsertest op de
-  terugmelding via `mcp` uit `demo`; het ontwerp staat op `round-past` (prompt O).
+  terugmelding via `mcp` uit `demo`; het ontwerp staat op `round-past`.
 - De knoppen van een ronde volgen `actions` (beslissing 52), met browsertests vóór en na de start, ook voor een loper die
   alleen op de ronde staat; de tekst over de herinnering zonder aantal dagen (beslissing 53).
 - Resultaat melden met de uitkomsten uit `GET /outcomes` en Toelichting alleen bij `remarks` en `incident` (beslissing
