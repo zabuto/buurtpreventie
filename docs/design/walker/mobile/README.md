@@ -10,7 +10,8 @@ access to the canvas. Only a screen with status "approved" is built.
   `mobile`, `tablet`, `desktop`.
 - **Names:** each screen has two names. The canvas file is English (`login.dc.html`) and gives the image its name
   here (`login.png`). The canvas title is Dutch ("Inloggen", as the walker reads it) and is what the export names
-  the PNG ("Inloggen · goedgekeurd 18 nov@2x.png"), so every export is renamed to the Image column below.
+  the PNG ("Inloggen · goedgekeurd 18 nov@2x.png"), so every export is renamed to the Image column below. One file
+  name differs: the canvas calls its first screen `Main.dc.html`, and its image is `start.png`.
 - **Format:** PNG, exported from the canvas at **2x**: a screen 390 px wide is 780 px in the image. A size taken from
   the image divided by two is the size in CSS pixels (a button 104 px high in the image is 52 px in the code).
 - **Font:** Inter in the canvas and so in every image; the app uses the system font
