@@ -209,6 +209,7 @@ installation, is in [the user guide](user-guide/mcp.md).
 | `symfony composer test` | All tests, the database tests included |
 | `composer test:unit` | Only the in-memory unit tests |
 | `composer check` | Everything CI checks except the security scan: Composer, security advisories, container, deprecations, code style, Rector, PHPStan with the architecture rules, tests |
+| `composer openapi` | Builds the API description the app serves, after a change to a route, input or output |
 | `composer fix` | Applies Rector, Mago lint fixes and Mago formatting |
 
 What each check does: [testing.md](testing.md).

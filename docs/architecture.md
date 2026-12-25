@@ -147,7 +147,7 @@ endpoint (the answer, and that `POST` is refused).
 5. Set the route and method in the controller, and name, description and annotations of the tool. Delete the
    controller or tool when the use case has no such entry point. A tool gets a test of its own with a parity test
    against the controller; `tests/Shared/McpToolGuardTest.php` fails without one.
-6. Run `composer check`. An architecture error names the rule and links to the section below.
+6. Run `composer openapi` when a route, input or output changed, then `composer check`. An architecture error names the rule and links to the section below.
 7. Update `docs/` and `CHANGELOG.md`.
 
 ## Shared building blocks
@@ -767,15 +767,24 @@ installer, nothing else.
 The frontend calls only endpoints listed in the OpenAPI spec. This contract test arrives with the
 frontend in phase 5.
 
-The spec on `/api/v1/docs.json` comes from NelmioApiDocBundle: paths, path parameters, request bodies
+The app serves the spec on `/api/v1/docs.json` from a built file,
+`src/Maintenance/Infrastructure/ApiDescription/openapi.json` (`GetApiDescription`). `composer openapi` builds it with
+NelmioApiDocBundle, a development dependency: an installation has neither the bundle nor swagger-php. PHP skips an
+attribute whose class is missing, so controllers and outputs carry theirs in production without harm; any other use of
+the library in `src/` breaks this rule. An app in a folder of its host adds that folder as the server.
+
+The build reads paths, path parameters, request bodies
 (`#[MapRequestPayload]`) and query parameters (`#[MapQueryString]`) from the controllers. The routes the firewall
 answers (`/auth/login`, `/auth/login-code/verify`, `/auth/invitation`, `/auth/confirm`, `/auth/logout`) and the
 `Problem` schema are written out in `config/packages/nelmio_api_doc.yaml`. Every controller names its successful answer
 with `#[OA\Response]`: 200, 201 or 202 with the `…Output` class as a Nelmio `Model`, or 204 without a body.
-`Shared\Infrastructure\Http\ProblemResponsesProcessor` gives every operation its problem answers: 401 and 403 off the
+`ProblemResponsesProcessor` in `tools/OpenApi/` gives every operation its problem answers: 401 and 403 off the
 public paths, 404 with an id in the path, 409 for a change, 422 with a body or query parameters. It is a swagger-php
 processor rather than a describer, because Nelmio adds bodies and query parameters in processors of its own, after
 every describer. An answer a controller documents itself, such as the 404 of a repeated withdrawal, stays.
 
-**Why.** `OpenApiCoverageTest` holds the spec to the router and to the Hurl files in `hurl/`, so neither drifts from the
+**Why.** `CommittedDescriptionTest` fails when the built file differs from what the code gives, so a change to a route,
+input or output reaches the spec. `OpenApiCoverageTest` holds the spec to the router and to the Hurl files in `hurl/`, so neither drifts from the
 API, and the public paths of the processor to the access control of `security.yaml`, as the firewall reads it.
+
+**Fix.** Run `composer openapi` and commit the file. Code that needs the library belongs in `tools/`.

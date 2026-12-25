@@ -46,6 +46,22 @@ final class OpenApiDocumentTest extends WebTestCase
     }
 
     /**
+     * Shared hosting without a subdomain runs the app in a folder; the paths in the description start at the root.
+     */
+    #[Test]
+    public function it_names_the_folder_the_app_runs_in_as_the_server(): void
+    {
+        $client = self::createClient();
+
+        $client->request('GET', '/buurt/index.php/api/v1/docs.json', server: [
+            'SCRIPT_NAME' => '/buurt/index.php',
+            'SCRIPT_FILENAME' => '/srv/buurt/index.php',
+        ]);
+
+        self::assertSame([['url' => 'http://localhost/buurt/index.php']], self::document($client)['servers'] ?? null);
+    }
+
+    /**
      * @return iterable<string, array{string, string, list<string>}>
      */
     public static function contactDetailLists(): iterable

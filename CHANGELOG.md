@@ -155,7 +155,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Opengrep rules against queries outside a repository, query builder parts built from strings, predictable random
   functions and broken hashes, and byte-wise case changes.
 - ADR 0005 on the database approach; fixed limits in `docs/configuration.md`.
-- OpenAPI description of the API at `GET /api/v1/docs.json` (NelmioApiDocBundle), public, in JSON only and as OpenAPI 3.1.
+- OpenAPI description of the API at `GET /api/v1/docs.json`, public, in JSON only and as OpenAPI 3.1. `composer openapi`
+  builds the file the app serves, so an installation runs without NelmioApiDocBundle and swagger-php.
 - API errors as `application/problem+json` with a title in Dutch or English (`Accept-Language`), also for an unknown
   address or a wrong method, field errors for invalid input, and no internal detail.
 - Personal API tokens in `Authorization: Bearer`: looked up by hash on every request, refused at once when revoked,
