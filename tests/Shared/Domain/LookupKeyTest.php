@@ -78,6 +78,17 @@ final class LookupKeyTest extends TestCase
         $this->assertSame('søren', $key->value);
     }
 
+    /**
+     * The column of the key is as long as that of the name, and a Hangul syllable decomposes into up to three letters.
+     */
+    #[Test]
+    public function it_makes_a_key_no_longer_than_a_name_in_hangul(): void
+    {
+        $key = LookupKey::fromName('한글');
+
+        $this->assertSame('한글', $key->value);
+    }
+
     #[Test]
     public function it_refuses_invalid_utf8(): void
     {
