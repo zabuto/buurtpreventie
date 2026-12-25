@@ -41,7 +41,7 @@ final class ArchitectureRulesTest extends TestCase
         yield 'controller documented with OpenAPI attributes' => ['Alpha/UseCase/DescribeThing/DescribeThingController.php', []];
         yield 'controller using the OpenAPI library beyond its attributes' => [
             'Alpha/UseCase/ListThings/ListThingsController.php',
-            ['controllerUsesOnlyItsOwnUseCaseAndHttp'],
+            ['controllerUsesOnlyItsOwnUseCaseAndHttp', 'openApiLibraryStaysOutOfTheRelease'],
         ];
         yield 'tool depending on HTTP' => ['Alpha/UseCase/DoThing/DoThingTool.php', ['toolUsesOnlyItsOwnUseCaseAndMcp']];
         yield 'output exposing a domain object' => ['Alpha/UseCase/DoThing/DoThingOutput.php', ['outputExposesNoDomainObjects']];

@@ -71,6 +71,18 @@ final class ReleaseArchiveTest extends TestCase
         self::assertSame([], $shipped);
     }
 
+    /**
+     * The app serves the built description; the bundle that builds it is a development dependency.
+     */
+    #[Test]
+    public function the_release_holds_the_api_description_without_what_builds_it(): void
+    {
+        $paths = self::archivedPaths();
+
+        self::assertContains('src/Maintenance/Infrastructure/ApiDescription/openapi.json', $paths);
+        self::assertNotContains('config/packages/nelmio_api_doc.yaml', $paths);
+    }
+
     #[Test]
     public function the_release_holds_the_entry_points_of_the_app(): void
     {

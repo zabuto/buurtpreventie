@@ -215,6 +215,23 @@ final readonly class ArchitectureRules
         ;
     }
 
+    #[TestRule]
+    public function openApiLibraryStaysOutOfTheRelease(): BuildStep
+    {
+        return PHPat::rule()
+            ->classes(Selector::classname('/^App\\\\(?!Tests\\\\|Tools\\\\)/', regex: true))
+            ->shouldNot()
+            ->dependOn()
+            ->classes(Selector::classname('/^(Nelmio\\\\ApiDocBundle\\\\(?!Attribute\\\\)|OpenApi\\\\(?!Attributes\\\\))/', regex: true))
+            ->because(
+                'A production installation lacks the library: PHP skips an attribute whose class is missing, but any'
+                    . ' other use fails there. '
+                    . self::DOCS
+                    . 'rule-6-frontend-and-openapi',
+            )
+        ;
+    }
+
     /**
      * @return list<string>
      */

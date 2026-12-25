@@ -139,7 +139,10 @@ the log before and after itself.
 `mago format` would not change it, and runs PHPStan at level max with the architecture rules on it. A mistake in the templates thus breaks a test, not
 the next use case. What the templates contain is unit-tested in memory in `UseCaseTemplatesTest`.
 
-`OpenApiCoverageTest` reads `/api/v1/docs.json` on the regular test kernel: every route under `/api/v1` is in it with
+`CommittedDescriptionTest` builds the API description from the code and compares it with the committed `openapi.json`;
+it fails until `composer openapi` has run and the file is committed. An update of `nelmio/api-doc-bundle` or
+`zircote/swagger-php` that writes the description differently fails it too, so such a pull request waits for a new
+build. `OpenApiCoverageTest` reads `/api/v1/docs.json` on the regular test kernel: every route under `/api/v1` is in it with
 its method and nothing else is; every operation names its successful answer (204 without a body, any other with a
 schema for each media type) and the problem answers it can give (401 and 403 off the public
 paths, 404 with an id in the path, 422 with a body or query parameters); and every request in `hurl/`
