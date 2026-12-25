@@ -15,7 +15,7 @@ The plan lives in docs/plans/plan.md and is leading. Read it before every phase.
   with US spelling for code vocabulary, no narrative, Dutch user texts at B1.
 - Code follows docs/code-style.md: final (readonly) classes, native types, named arguments for
   literal flags, early return; composer check enforces the rest. Symfony recipe files
-  (src/Kernel.php, public/index.php, config/preload.php, tests/bootstrap.php) stay as shipped.
+  (src/Kernel.php, public/index.php, config/preload.php, config/bundles.php, tests/bootstrap.php) stay as shipped.
 
 ## Structure
 
@@ -36,7 +36,7 @@ The plan lives in docs/plans/plan.md and is leading. Read it before every phase.
 - Tests first, all green; PHPStan, PHPat and Mago clean; no new deprecations.
   Tests follow Arrange-Act-Assert, check one behaviour each, carry #[Test] with a snake_case
   sentence (it_… for the class under test), never depend on another test, and stay in memory
-  unless grouped integration or functional (docs/testing.md).
+  unless grouped integration, functional or database (docs/testing.md).
 - While working, run only the tests a change touches, plus the cross-cutting ones it reaches: HttpMatrixTest
   for a route or Voter, the OpenAPI tests for an endpoint, ArchitectureRulesTest and ModuleStructureTest for a
   new class or folder.
@@ -89,9 +89,9 @@ The plan lives in docs/plans/plan.md and is leading. Read it before every phase.
 - Test: composer test (all; database tests skip), symfony composer test (all, with the database),
   composer test:unit (in-memory unit tests only), composer test:coverage (coverage per class in
   var/coverage/coverage.txt; needs pcov or Xdebug)
-- All CI checks: composer check (validate, audit, container lint, deprecations, Mago format,
-  lint and analyze, Rector dry run, PHPStan level max with PHPat, PHPUnit). The Opengrep security
-  scan runs only in CI (docs/testing.md).
+- The CI job "Checks": composer check (validate, audit, container lint, deprecations, Mago format,
+  lint and analyze, Rector dry run, PHPStan level max with PHPat, PHPUnit). The database jobs and the
+  Opengrep security scan are CI jobs of their own (docs/testing.md).
 - API description: composer openapi builds src/Maintenance/Infrastructure/ApiDescription/openapi.json, which the app
   serves; run it after a change to a route, input or output and commit the file.
 - Fix style: composer fix (Rector, then Mago lint fixes and Mago format).

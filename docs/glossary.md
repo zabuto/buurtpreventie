@@ -11,7 +11,7 @@ dezelfde naam.
 | Ledenbeheer | `Membership` | Leden, rollen, toestemming, certificaat |
 | Inloggen | `Identity` | Accounts, inlogcodes, uitnodigingen, wachtwoorden, API-tokens |
 | Auditlog | `Audit` | Wie deed wat, wanneer en via welk kanaal |
-| Instellingen | `Settings` | Huisstijl, contact, teksten, lopers per ronde, herinnering, taal en de schakelaar voor API-tokens per vereniging |
+| Instellingen | `Settings` | Huisstijl, contact, teksten, lopers per ronde, herinnering, taal en de schakelaars voor API-tokens en MCP per vereniging |
 | Onderhoud | `Maintenance` | Gezondheidscheck, herinneringen, updates, installer, legacy-import |
 | Voorbeelddata | `SampleData` | Verzonnen leden, rondes en terugmeldingen: `app:fixtures:load demo`, `test` of `edge` |
 

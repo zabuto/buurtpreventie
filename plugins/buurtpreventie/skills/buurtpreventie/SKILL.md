@@ -84,9 +84,9 @@ that the member checks it before using it.
 
 ## What this server does not do
 
-No deleting, no member management, no settings, no contact details (phone, address, e-mail), no notes of reports and
-no comments, and no figures per walker such as who walks least. Point the member to the app for these; do not try to
-work around it.
+No tools for deleting or cancelling, no member management, no settings, no contact details (phone, address,
+e-mail), no notes of reports and no comments, and no figures per walker such as who walks least. Point the member
+to the app for these; do not try to work around it.
 
 ## Errors
 

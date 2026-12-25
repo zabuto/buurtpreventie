@@ -34,11 +34,13 @@ behind a one-time token, the tick (`POST /api/v1/system/tick`) behind a secret k
   what its member may do, narrowed by its scopes and, on MCP, by `mcpRoles` unless the member has `mcpAllowed`.
 - P7 AI client of a member: reads text other members typed (names, meeting points, outcomes, `startNote`,
   `cancelReason`) and may follow instructions in it. Controls: tool calls with the member's token. Trusted for: as P6.
-- P8 Walker: a logged-in member with the role `walker`. Controls: their own sign-ups, reports and comments on rounds
-  they walk, own contact details and consent, own tokens. Trusted for: acting for themselves only.
+- P8 Walker: a logged-in member with the role `walker`. Controls: their own sign-ups, new rounds, reports and
+  comments on rounds they walk, cancelling such a round, changing or deleting one they walk alone, own contact details
+  and consent, own tokens. Trusted for: acting for themselves only.
 - P9 Analyst or coordinator. Controls: as P8. Trusted for: reading reports with notes and statistics; a coordinator also
   for reading round history, full names and the phone numbers walkers share, sending any member an invitation, acting
-  for a member in a round, and reporting on, commenting on, changing, cancelling and deleting any round.
+  for a member in a round, and reporting on, commenting on, changing,
+  cancelling and deleting any round, and removing any report or comment.
 - P10 Admin. Controls: members, roles, settings, brand images, catalogues and every token; reads the audit log. Trusted
   for: the administration of one association; not for reading secrets (token secrets, password hashes, `AUDIT_SECRET`)
   or for rewriting the audit log unseen.
@@ -170,7 +172,8 @@ behind a one-time token, the tick (`POST /api/v1/system/tick`) behind a secret k
 - input: setting values, uploaded logo and icon bytes, the file name in `/api/v1/media/brand/{file}`
 - invariants:
   - I21 A brand image name becomes a file only when it fits `<kind>-<size>-<version>.png` with a known size and the
-    version a setting names. Enforced: `BrandImageFile::fromName`, `GetBrandImageHandler`.
+    version a setting names, or that of the default icon while none is
+    uploaded. Enforced: `BrandImageFile::fromName`, `GetBrandImageHandler`.
   - I22 An upload is taken only as PNG or JPEG by its content, at most 2 MB and 2048 by 2048 pixels, and redrawn as PNG.
     Enforced: `BrandImageKind`, `GdBrandImageConverter`.
   - I23 `GET /api/v1/config` gives the contact and group link to members only. Enforced: `GetPublicConfigHandler`.

@@ -21,8 +21,9 @@ messages) follow [writing.md](writing.md); tests follow [testing.md](testing.md)
 
 `src/Kernel.php`, `public/index.php`, `config/preload.php`, `config/bundles.php` and
 `tests/bootstrap.php` stay exactly as the Symfony recipes ship them, so `composer recipes:update` applies
-cleanly, for instance on the move to Symfony 8.4 LTS. They are excluded from Mago, PHPStan and Rector,
-and the conventions below do not apply to them. Change them only through a recipe update.
+cleanly, for instance on the move to Symfony 8.4 LTS. Rector and Mago skip them, except that the Mago
+analyzer reads `src/Kernel.php`; PHPStan analyses `src/Kernel.php` and `config/bundles.php`. The conventions below
+do not apply to them. Change them only through a recipe update.
 `config/reference.php` is generated and not in Git.
 
 ## Conventions

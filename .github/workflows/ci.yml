@@ -140,7 +140,7 @@ jobs:
         run: composer install --no-interaction --no-progress --prefer-dist
 
       # The console runs in dev, where the committed .env holds no APP_SECRET, and remember_me refuses to start
-      # without one; a fresh secret per run, as the installer writes one per installation. The sample data write audit
+      # without one; a fresh secret per run, as every installation has its own. The sample data write audit
       # entries, which need AUDIT_SECRET for the same reason.
       - name: Generate APP_SECRET and AUDIT_SECRET
         run: |
@@ -238,7 +238,7 @@ jobs:
       - name: Run the rule tests
         run: opengrep test .opengrep/rules
 
-      # Folders that do not exist yet, such as templates/, join the scan once they appear.
+      # A missing folder is left out, so it does not fail the scan.
       - name: Scan the code
         run: |
           targets=()

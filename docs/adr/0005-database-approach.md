@@ -53,9 +53,9 @@ The modules meet only through use cases or interfaces in `Shared\Domain`
 ### Search keys from PHP
 
 - **`LookupKey` builds the key of a name in PHP**: decomposed (`Normalizer::FORM_D`), combining marks
-  removed, punctuation and whitespace runs turned into one space, trimmed and lower-cased with
-  `mb_strtolower`. A letter that does not decompose (`ø`, `ł`, `æ`, `ß`) stays, so "Søren" does not
-  find "Soren". Invalid UTF-8 is refused. The key is the same on both databases.
+  removed, punctuation and whitespace runs turned into one space, composed (`FORM_C`, so a key is never longer than
+  its column), trimmed and lower-cased with `mb_strtolower`. A letter that does not decompose (`ø`, `ł`, `æ`, `ß`)
+  stays, so "Søren" does not find "Soren". Invalid UTF-8 is refused. The key is the same on both databases.
 - **The key has a column of its own** with `utf8mb4_bin` and an index; the name as typed sits next to
   it and is what the app shows.
 - **`EmailAddress`** trims and lower-cases and keeps accents: with and without an accent are two
