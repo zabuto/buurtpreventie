@@ -53,7 +53,7 @@ final class MeetingPointInUseGuardTest extends TestCase
 
     #[DoesNotPerformAssertions]
     #[Test]
-    public function it_lets_go_of_a_meeting_point_where_only_started_rounds_began(): void
+    public function it_lets_go_of_a_meeting_point_where_no_upcoming_round_starts(): void
     {
         $this->roundAt(self::NOW);
 

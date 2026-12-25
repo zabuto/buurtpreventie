@@ -14,7 +14,7 @@ use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * The password of an account, invitations, and asking for a login code, which anyone may: nobody is logged in yet.
+ * The password of an account, invitations, ending mailed logins and asking for a login code, which anyone may: nobody is logged in yet.
  */
 final readonly class AccountVoter implements CacheableVoterInterface
 {

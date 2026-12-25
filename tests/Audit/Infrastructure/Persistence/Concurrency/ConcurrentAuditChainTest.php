@@ -32,8 +32,8 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Two sign-ups at once, where the second must wait for the lock on the head rather than link to the same entry as the
- * first. The rows are committed for real, so the test empties the log before and after itself.
+ * Two sign-ups at once, where the second waits for a lock: the head is locked last, so they neither link to one entry
+ * nor deadlock. The rows are committed for real, so the test empties the log before and after itself.
  */
 #[Group('database')]
 #[SkipDatabaseRollback]

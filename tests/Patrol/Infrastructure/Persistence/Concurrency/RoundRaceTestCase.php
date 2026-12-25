@@ -152,7 +152,7 @@ abstract class RoundRaceTestCase extends KernelTestCase
     }
 
     /**
-     * The process list shows the sessions of its own user without the PROCESS privilege that the InnoDB lock tables
+     * The process list shows a user's own sessions without the PROCESS privilege that the InnoDB lock tables
      * need. A locking read that stays in it waits for the lock; without a lock it ends long before the next look.
      */
     private function aTransactionWaitsForALock(): bool

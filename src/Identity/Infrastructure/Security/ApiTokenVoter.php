@@ -14,9 +14,6 @@ use Symfony\Component\Security\Core\Authorization\Voter\CacheableVoterInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Uid\Uuid;
 
-/**
- * API tokens.
- */
 final readonly class ApiTokenVoter implements CacheableVoterInterface
 {
     private const array ATTRIBUTES = ['api_token.create', 'api_token.revoke', 'api_token.revoke_all', 'api_token.list_all'];
