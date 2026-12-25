@@ -965,6 +965,15 @@ prompt die in het canvas verwerkt is, gaat uit dit plan; de overige houden hun l
 Het canvas is een voorbeeld, geen werkende app. Een link naar een ronde gaat naar het scherm met dezelfde toestand, ook
 als de datum of de namen daar anders zijn: een eigen scherm per ronde voegt niets toe aan wat gebouwd wordt.
 
+Wat Claude Code met het canvas kan:
+
+- **Lezen en wijzigen** kan altijd, zolang de verbinding met claude.ai werkt. Claude leest het canvas opnieuw vóór elke
+  controle of wijziging: jij en de chat van het canvas wijzigen het ook, dus een eerdere kopie telt niet.
+- **Jouw wijzigingen ziet Claude niet vanzelf.** Meld ze, of stuur een opmerking in het canvas naar Claude; die komt
+  alleen aan zolang de sessie loopt.
+- **Eén tegelijk:** geef een wijziging aan Claude Code of aan de chat van het canvas, niet aan allebei.
+- **PNG's exporteren kan Claude Code niet**, en de chat van het canvas ook niet: dat doe jij.
+
 **Prompt B** (bij elke goedkeuring; vul de namen en de datum in):
 
 ```text
@@ -980,7 +989,7 @@ Deze schermen zijn goedgekeurd op <datum>: <bestand>, <bestand>, ...
 4. Noem elk scherm uit de lijst dat je niet vindt, en elk ander scherm dat al "· goedgekeurd" heeft.
 ```
 
-De chat kan geen PNG maken. Jij exporteert de schermen daarna via het menu van het canvas (Share, Export) als PNG op
+Jij exporteert de schermen daarna via het menu van het canvas (Share, Export) als PNG op
 2x, over de volle hoogte; de export krijgt de titel als naam ("Inloggen · goedgekeurd 19 nov@2x.png").
 
 **Prompt D** (in Claude Code, na elke export na prompt B; plak de tabel uit prompt B en vul de datum in). Jij zet
@@ -998,11 +1007,12 @@ Werk op feature/phase-5.
 1. Verplaats elk scherm uit shared/ naar docs/design/walker/mobile/: "<titel> · goedgekeurd <datum>*.png" wordt
    <bestand>.png. Ontbreekt een bestand of zijn er meer kandidaten, stop en meld het.
 2. Controleer elke afbeelding: 780 px breed en precies 2 × de hoogte uit de tabel hierboven, niet uit de README. Een
-   scherm dat scrolt is hoger dan 844 (844 wordt 1688, 920 wordt 1840). Wijkt iets af: niet committen, melden.
+   scherm dat scrolt is hoger dan 844 (844 wordt 1688, 920 wordt 1840). Lees daarna het scherm live uit het canvas en
+   vergelijk tekst, titel en hoogte met de afbeelding. Wijkt iets af: niet committen, melden.
 3. Werk docs/design/walker/mobile/README.md bij: per scherm de status "approved <JJJJ-MM-DD>" en de hoogte uit de
    tabel; is die hoger dan 844, dan komt "(scrolls)" erachter (`920 (scrolls)`). Een
    scherm zonder rij krijgt er een in zijn groep; noem het.
-4. Commit: "Add the approved <bestand> and <bestand> screens".
+4. Commit: "docs(design): add the approved <bestand> and <bestand> screens".
 ```
 
 **Prompt Q** (controle, vóór een goedkeuring; verandert niets):
