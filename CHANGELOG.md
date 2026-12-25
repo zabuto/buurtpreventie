@@ -361,11 +361,13 @@ versions follow [Semantic Versioning](https://semver.org/).
   file (`symfony/lock`).
 - The error log of PHP holds one line per mail that the mail server accepted, with the type of the mail and the id of
   the member. `docs/operations.md` states what that does not tell.
-- A member who wants to hear about rounds that seek a buddy gets at most one mail per day, with every round called by
-  then that they do not walk, instead of a mail per round. A round called after that mail is in the mail of the next day.
+- A member who wants to hear about rounds that seek a buddy gets at most one mail per day, at an hour the admin sets
+  (`openRoundsMailHour`, 7 to 20, by default 9), with every round called so far that they do not walk. Planning a round
+  sends no mail: a round planned after the last mail before its start is only in the app. No such mail goes out until the
+  app has a scheduler.
 - The API description names how a client logs in: a browser session or an API token, and which operations take only a
   session or need no login.
-- `GET /api/v1/me/export` also holds the last login, the last mail about open rounds and whether MCP is open to the
-  member; `GET /api/v1/me` gives the last of these too.
+- `GET /api/v1/me/export` also holds the last login and whether MCP is open to the member; `GET /api/v1/me` gives the
+  last of these too.
 - Erasing a member no longer fails, or makes another request fail, when an entry is added to the audit log at the same
   moment.

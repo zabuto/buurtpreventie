@@ -46,7 +46,7 @@ final class InMemoryRoundRepository implements RoundRepository
     }
 
     #[Override]
-    public function upcomingForBuddyCall(DateTimeImmutable $now): array
+    public function upcomingForBuddyCall(int $mailHour, DateTimeImmutable $now): array
     {
         return $this->upcoming($now);
     }

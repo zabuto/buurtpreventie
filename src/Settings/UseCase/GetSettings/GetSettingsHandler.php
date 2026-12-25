@@ -62,6 +62,7 @@ final readonly class GetSettingsHandler
             minimumWalkers: $number(SettingName::MinimumWalkers),
             maximumWalkers: $number(SettingName::MaximumWalkers),
             reminderDaysAhead: $number(SettingName::ReminderDaysAhead),
+            openRoundsMailHour: $number(SettingName::OpenRoundsMailHour),
             language: (string) $value(SettingName::Language),
             apiAccess: $isOn(SettingName::ApiAccess),
             mcpAccess: $isOn(SettingName::McpAccess),

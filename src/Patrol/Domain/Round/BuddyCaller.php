@@ -11,9 +11,8 @@ use DateTimeImmutable;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Mails the active walkers who want it which rounds seek a buddy: one mail with every such round they do not walk, at
- * most once per local calendar day. A mail goes out only when it holds a round new to the member: one whose call is
- * due, or one called after their mail of an earlier day. The caller holds the rounds locked
+ * Mails the active walkers who want it which rounds seek a buddy: one mail with every round called so far that they do
+ * not walk, and only when one of them is new. The caller holds the rounds locked
  * (RoundRepository::upcomingForBuddyCall()).
  */
 final readonly class BuddyCaller
@@ -21,68 +20,55 @@ final readonly class BuddyCaller
     public function __construct(
         private MemberDirectory $members,
         private Notifier $notifier,
-        private BuddyMailings $mailings,
     ) {
     }
 
     /**
      * @param list<Round> $rounds
+     * @param int $mailHour the hour of the daily mail on the local clock
      *
-     * @return list<CalledRound> the rounds whose call was made, and those a member read of for the first time
+     * @return list<CalledRound> the rounds whose call was made
      */
-    public function call(array $rounds, DateTimeImmutable $now): array
+    public function call(array $rounds, int $mailHour, DateTimeImmutable $now): array
     {
-        $calls = OpenCalls::at($now, $rounds);
-        if ([] === $calls->rounds) {
+        $new = \array_values(\array_filter($rounds, static fn(Round $round): bool => BuddyCall::isNeeded($round, $mailHour, $now)));
+        if ([] === $new) {
             return [];
         }
 
-        $subscribers = $this->members->openRoundSubscribers();
-        \usort($subscribers, static fn(Uuid $a, Uuid $b): int => \strcmp($a->toRfc4122(), $b->toRfc4122()));
-        $lastSentAt = $this->mailings->lastSentAt($subscribers);
-        if (\array_any($subscribers, static fn(Uuid $id): bool => [] !== $calls->newTo($id, $lastSentAt[$id->toRfc4122()] ?? null))) {
-            $calls = OpenCalls::ofTheDay($now, $rounds);
-        }
-
-        $recipients = $this->mail($calls, $subscribers, $lastSentAt, $now);
-        foreach ($calls->due as $round) {
+        foreach ($new as $round) {
             $round->markBuddyCallSent($now);
-            $recipients[$round->id()->toRfc4122()] ??= 0;
         }
+        $open = \array_values(\array_filter($rounds, static fn(Round $round): bool => BuddyCall::isOpen($round, $now)));
 
-        $called = [];
-        foreach ($calls->rounds as $round) {
-            $count = $recipients[$round->id()->toRfc4122()] ?? null;
-            if (null !== $count) {
-                $called[] = new CalledRound($round, $count);
-            }
-        }
-
-        return $called;
-    }
-
-    /**
-     * @param list<Uuid> $subscribers
-     * @param array<string, DateTimeImmutable> $lastSentAt
-     *
-     * @return array<string, int> the number of members a round was new to, by its id
-     */
-    private function mail(OpenCalls $calls, array $subscribers, array $lastSentAt, DateTimeImmutable $now): array
-    {
         $recipients = [];
-        foreach ($subscribers as $memberId) {
-            $new = $calls->newTo($memberId, $lastSentAt[$memberId->toRfc4122()] ?? null);
-            if ([] === $new || !$this->mailings->claim($memberId, $now)) {
+        foreach ($this->members->openRoundSubscribers() as $memberId) {
+            if ([] === self::toJoin($new, $memberId)) {
                 continue;
             }
 
-            $this->notifier->send(new Notification($memberId, 'round.buddy_needed', ['roundIds' => RoundIdList::of($calls->toJoinFor($memberId))]));
-            foreach ($new as $round) {
-                $id = $round->id()->toRfc4122();
-                $recipients[$id] = ($recipients[$id] ?? 0) + 1;
-            }
+            $this->notifier->send(new Notification($memberId, 'round.buddy_needed', ['roundIds' => RoundIdList::of(self::toJoin($open, $memberId))]));
+            $recipients[] = $memberId;
         }
 
-        return $recipients;
+        return \array_map(static fn(Round $round): CalledRound => self::called($round, $recipients), $new);
+    }
+
+    /**
+     * @param list<Round> $rounds
+     *
+     * @return list<Round> the rounds the member does not walk
+     */
+    private static function toJoin(array $rounds, Uuid $memberId): array
+    {
+        return \array_values(\array_filter($rounds, static fn(Round $round): bool => !$round->isSignedUp($memberId)));
+    }
+
+    /**
+     * @param list<Uuid> $recipients everyone who got a mail
+     */
+    private static function called(Round $round, array $recipients): CalledRound
+    {
+        return new CalledRound($round, \count(\array_filter($recipients, static fn(Uuid $memberId): bool => !$round->isSignedUp($memberId))));
     }
 }

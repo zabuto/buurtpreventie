@@ -12,6 +12,7 @@ use App\Patrol\UseCase\ReportRoundResult\ReportRoundResultOutput;
 use App\Patrol\UseCase\WithdrawFromRound\WithdrawFromRound;
 use App\Shared\Domain\Actor;
 use App\Shared\Domain\Channel;
+use App\Shared\Domain\LocalDay;
 use App\Shared\Domain\Role;
 use DAMA\DoctrineTestBundle\PHPUnit\SkipDatabaseRollback;
 use DateTimeImmutable;
@@ -226,25 +227,25 @@ final class ConcurrentRoundTest extends RoundRaceTestCase
     }
 
     #[Test]
-    public function two_buddy_mails_to_one_member_at_once_leave_one(): void
+    public function two_claims_of_the_buddy_mail_of_one_day_at_once_leave_one(): void
     {
         $member = $this->walker();
 
         $this->connection->beginTransaction();
-        $claimed = $this->handlers->buddyMailings->claim($member, new DateTimeImmutable('2026-11-15T21:00:00+00:00'));
-        $outcome = $this->whileHoldingTheLock('claim-buddy-mail', $member, $member);
+        $claimed = $this->handlers->buddyMailDays->claim(LocalDay::of(new DateTimeImmutable(RoundKernel::BUDDY_MAIL_AT)));
+        $outcome = $this->whileHoldingTheLock('claim-buddy-mail-day', $member, $member);
 
         $this->assertSame([true, 'taken'], [$claimed, $outcome]);
     }
 
     /**
-     * A second call would move the moment of the first and send its mail once more the next day.
+     * A second call would send every subscriber the same mail twice.
      */
     #[Test]
     public function two_runs_at_once_make_the_buddy_call_of_a_round_once(): void
     {
         $walker = $this->walker();
-        $round = $this->round($walker, maximumWalkers: 3);
+        $round = $this->roundDueForTheBuddyMail($walker);
 
         $this->connection->beginTransaction();
         $this->handlers->runAs->system(Channel::Console, fn() => ($this->handlers->notifyBuddyNeeded)(new NotifyBuddyNeeded()));
@@ -254,5 +255,30 @@ final class ConcurrentRoundTest extends RoundRaceTestCase
             ['done', 1],
             [$outcome, $this->numberOf("SELECT COUNT(*) FROM audit_entry WHERE action = 'round.buddy_call_sent' AND subject_id = ?", $round)],
         );
+    }
+
+    /**
+     * Without the lock the mail would name a round that is gone. The deletion is a statement of its own, as the round
+     * is due for the fixed clock of the mail and started long ago for the handlers.
+     */
+    #[Test]
+    public function a_round_deleted_while_the_buddy_call_starts_gets_no_call(): void
+    {
+        $walker = $this->walker();
+        $round = $this->roundDueForTheBuddyMail($walker);
+
+        $this->connection->beginTransaction();
+        $this->connection->executeStatement('DELETE FROM round WHERE id = ?', [$round->toBinary()]);
+        $outcome = $this->whileHoldingTheLock('call-buddies', $walker, $walker);
+
+        $this->assertSame(
+            ['done', 0],
+            [$outcome, $this->numberOf("SELECT COUNT(*) FROM audit_entry WHERE action = 'round.buddy_call_sent' AND subject_id = ?", $round)],
+        );
+    }
+
+    private function roundDueForTheBuddyMail(Uuid $walker): Uuid
+    {
+        return $this->round($walker, maximumWalkers: 3, startsAt: '2026-11-20T21:00:00+00:00', createdAt: '2026-11-10T09:00:00+00:00');
     }
 }

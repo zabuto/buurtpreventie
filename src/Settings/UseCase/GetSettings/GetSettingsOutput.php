@@ -38,6 +38,7 @@ final readonly class GetSettingsOutput
         public int $minimumWalkers,
         public int $maximumWalkers,
         public int $reminderDaysAhead,
+        public int $openRoundsMailHour,
         public string $language,
         public bool $apiAccess,
         public bool $mcpAccess,

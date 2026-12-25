@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Patrol\UseCase\ExportOwnPatrolData;
 
-use App\Patrol\Domain\Round\BuddyMailings;
 use App\Patrol\Domain\Round\Round;
 use App\Patrol\Domain\Round\RoundComment;
 use App\Patrol\Domain\Round\RoundCommentRepository;
@@ -22,8 +21,7 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * The rounds the member acting signed up for, the reports and comments they wrote, and the moment of their last buddy
- * mail. Of another member it gives the display name of a buddy and nothing else: the export holds the member's own data.
+ * The rounds the member acting signed up for and the reports and comments they wrote. Of another member it gives the display name of a buddy and nothing else: the export holds the member's own data.
  */
 #[ReadAction]
 final readonly class ExportOwnPatrolDataHandler
@@ -32,7 +30,6 @@ final readonly class ExportOwnPatrolDataHandler
         private RoundRepository $rounds,
         private RoundReportRepository $reports,
         private RoundCommentRepository $comments,
-        private BuddyMailings $buddyMailings,
         private MemberDirectory $memberDirectory,
         private ExecutionContext $executionContext,
         private ClockInterface $clock,
@@ -60,7 +57,6 @@ final readonly class ExportOwnPatrolDataHandler
             \array_map(static fn(Round $round): array => self::round($round, $memberId, $profiles, $now), $rounds),
             \array_map(self::report(...), $this->reports->byAuthor($memberId)),
             \array_map(self::comment(...), $this->comments->byAuthor($memberId)),
-            LocalTime::iso($this->buddyMailings->lastSentAt([$memberId])[$memberId->toRfc4122()] ?? null),
         );
     }
 

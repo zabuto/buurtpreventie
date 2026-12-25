@@ -42,7 +42,7 @@ Klaar als:
    `round.reminder`, `round.buddy_needed`, `round.walker_withdrawn` en `round.cancelled` (van `DeleteRound`). Een
    `Notification` draagt alleen een type, een lid-id en ids als parameters; de tekst bepaalt de notifier.
 3. **Elke `send()` staat binnen `Transaction::run()`**: in `IssueInvitation`, `RequestLoginCode`, `DeleteRound`,
-   `WithdrawFromRound`, `WithdrawMemberFromUpcomingRounds`, `SendReminders` en via `BuddyCaller` in `CreateRound` en
+   `WithdrawFromRound`, `WithdrawMemberFromUpcomingRounds`, `SendReminders` en via `BuddyCaller` in
    `NotifyBuddyNeeded`. Een mailfout draait zo de wijziging terug, en een teruggedraaide wijziging kan al een mail
    verstuurd hebben.
 4. **`DoctrineTransaction` kent geen moment na de commit.** Hij nest met een teller en `wrapInTransaction()`; de

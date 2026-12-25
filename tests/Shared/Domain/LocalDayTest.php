@@ -54,6 +54,25 @@ final class LocalDayTest extends TestCase
     }
 
     /**
+     * @return iterable<string, array{int, string}>
+     */
+    public static function daysBeforeTheClockChange(): iterable
+    {
+        yield 'the day itself, in winter time' => [0, '2026-10-25T08:00:00+00:00'];
+        yield 'the day before, in summer time' => [1, '2026-10-24T07:00:00+00:00'];
+        yield 'five days before' => [5, '2026-10-20T07:00:00+00:00'];
+    }
+
+    #[DataProvider('daysBeforeTheClockChange')]
+    #[Test]
+    public function it_gives_an_hour_of_an_earlier_day_on_the_local_clock(int $days, string $expected): void
+    {
+        $day = LocalDay::of(new DateTimeImmutable('2026-10-25T18:00:00+00:00'));
+
+        $this->assertSame($expected, $day->daysBefore($days)->at(9)->format(\DATE_ATOM));
+    }
+
+    /**
      * @return iterable<string, array{string, bool}>
      */
     public static function instantsAroundTheDay(): iterable

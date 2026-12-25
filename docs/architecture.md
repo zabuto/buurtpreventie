@@ -330,8 +330,9 @@ token expires within 365 days and its secret is only in the answer to `POST`. Th
 `GET /me/tokens` (`ListApiTokens`) lists the tokens not revoked, and `DELETE /me/tokens/{id}` (`RevokeApiToken`) revokes
 one. `GET /me/activity` (`ListOwnActivity`) gives the member's own audit entries, 50 a page; of an entry about another
 member, such as a role an admin gave, it keeps the action but not who it was about or what changed. `GET /me/export`
-(`ExportOwnData`) gathers profile, last login (`GetOwnAccount`), rounds, reports and comments (`ExportOwnPatrolData`), tokens, the last mail about
-open rounds and every activity entry through the use cases of each module, and of another member it holds a buddy's display name only.
+(`ExportOwnData`) gathers profile, last login (`GetOwnAccount`), rounds, reports and comments
+(`ExportOwnPatrolData`), tokens and every activity entry through the use cases of each module, and of another member it
+holds a buddy's display name only.
 
 **Naming.** Every JSON key, in a body, an answer or a problem, and every query parameter is camelCase
 (`walkerCount`, `existingId`, `allEntries`). Codes and enum values are snake_case (`round_is_full`, `seeking_buddy`,
@@ -483,8 +484,8 @@ accent marks borders and focus at 3:1 (WCAG 1.4.11), each against the fixed back
 422 problem `insufficient_contrast` with the measured and the required ratio. `ChangeSettings` records one
 `setting.changed` entry with old and new per changed name, except contact details, the group link and texts, recorded
 without a value (`SettingName::isAuditedWithValue()`). Other modules read a setting through a use case of Settings:
-`GetReminderLeadTime` for `SendReminders`, `GetStaffingDefaults` for `CreateRound`,
-`GetApiTokenAccess` for the token authenticator, `GetMcpAccess` for the
+`GetReminderLeadTime` for `SendReminders`, `GetOpenRoundsMailHour` for `NotifyBuddyNeeded`,
+`GetStaffingDefaults` for `CreateRound`, `GetApiTokenAccess` for the token authenticator, `GetMcpAccess` for the
 MCP server.
 
 `GET` and `PATCH /admin/settings` (`GetSettings`, `ChangeSettings`) read and change every setting but
@@ -519,9 +520,10 @@ are inline for light mode; a `prefers-color-scheme: dark` block with `!important
 mode a dark page, `#121212` behind the text, the dark primary colour for the name and links, and a white plate behind
 the logo, while the button keeps the light primary colour that white text needs. A mail about
 a round names date, time, daypart, meeting point and how many walk, never who, nor a phone number, address or note
-(`RoundFacts`); a link leads to the round in the app. The mail on rounds that seek a buddy goes to a member at most once
-per local day: `BuddyCaller` claims that day in `buddy_mailing` (`BuddyMailings::claim()`), one statement per member, in
-the transaction that marks the calls. A deleted round is gone when its mail is written, so
+(`RoundFacts`); a link leads to the round in the app. The mail on rounds that seek a buddy goes out once
+per local day: the first run of `NotifyBuddyNeeded` from the set hour on claims that day in `buddy_mail_day`
+(`BuddyMailDays::claim()`), in the transaction that marks the calls, also when there is nothing to mail. The table holds
+days only, no member. A deleted round is gone when its mail is written, so
 `round.cancelled` carries the start. The log holds one line per mail, accepted or failed; what that does and does not
 tell is in [operations.md](operations.md#mail).
 

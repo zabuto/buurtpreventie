@@ -149,6 +149,7 @@ final readonly class Settings
             SettingName::MinimumWalkers => (string) StaffingDefaults::MINIMUM,
             SettingName::MaximumWalkers => (string) StaffingDefaults::MAXIMUM,
             SettingName::ReminderDaysAhead, SettingName::ApiAccess => '1',
+            SettingName::OpenRoundsMailHour => '9',
             SettingName::Language => 'nl',
             SettingName::McpAccess => '0',
             SettingName::McpRoles => 'admin,analyst,coordinator,walker',
