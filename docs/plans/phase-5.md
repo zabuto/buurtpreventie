@@ -11,8 +11,8 @@ en AVG, Domeinmodel en API-ontwerp, Fase 5, Risico's en review-focus), de Open p
 `../buurtpreventie-legacy`, de code op `develop` (`d3f4b8c`), het ontwerp-canvas "Buurtpreventie v4 — schermen"
 (versie `1795010071-b82c`), de npm-registry en de repository `lit/dist` op 18 november 2026. Gecontroleerd tegen
 `develop` (`778f15a`) en de npm-registry op 19 december 2026. Bijgewerkt met de beslissingen en de code van `develop`
-(`2258031`) op 25 december 2026, en die dag vergeleken met het canvas (versie `1798218424-155e`): vastgesteld 20 tot
-en met 29 en de beslissingen 51 tot en met 64.
+(`2258031`) op 25 december 2026, en die dag vergeleken met het canvas (versie `1798219453-2d21`): vastgesteld 20 tot
+en met 29 en de beslissingen 51 tot en met 65.
 
 ## Doel en klaar-criterium
 
@@ -853,8 +853,8 @@ De beslissingen 51 tot en met 59 zijn besloten op 25 december 2026.
 
 ### Uit de controle van de schermen
 
-De beslissingen 60 tot en met 64 zijn besloten op 25 december 2026, na de controle met prompt Q. 60 tot en met 63 staan
-in het canvas en prompt Q controleert ze; 64 geldt alleen voor de app.
+De beslissingen 60 tot en met 65 zijn besloten op 25 december 2026, bij de controle van de schermen. 60 tot en met 63 en
+65 staan in het canvas en prompt Q controleert ze; 64 geldt alleen voor de app.
 
 60. **De link om te melden bij de gemeente heet "Online melden bij de gemeente"** ("Report it to the municipality
     online"; wijzigt de tekst in beslissing 47). De standaardtekst erboven begint al met "Iets kapot of vies op straat?
@@ -876,6 +876,12 @@ in het canvas en prompt Q controleert ze; 64 geldt alleen voor de app.
     "Hulp en spoed" alleen het icoon over, juist tijdens een ronde. Op 390 px, en dus op de afbeelding, verandert niets.
     De app doet dit met een media query: een container query kent Safari op iOS 15 niet. Alternatief: zoals het canvas;
     dan moet een loper het icoon herkennen. Het canvas blijft zoals het is: de afbeeldingen zijn 390 px breed.
+65. **Code invullen zegt niet dat er een code gemaild is.** Onder de kop staat het getypte e-mailadres op een eigen
+    regel, met daaronder "Is dit adres bij ons bekend? Dan krijg je een mail met een code van 6 cijfers." ("Is this
+    address known to us? Then you will get an email with a six-digit code."). De server mailt een onbekend adres niets
+    en zegt dat ook niet (`plan.md`, WCAG 2.2 niveau AA), dus "Er is een code gemaild" klopt dan niet: wie een typefout
+    maakt, blijft wachten. De tekst is in elke toestand hetzelfde. Alternatief: "Er is een code gemaild"; dat verraadt
+    ook niets, maar is niet altijd waar.
 
 ## Nieuwe afhankelijkheden (goedgekeurd op 18 november 2026)
 
@@ -1034,6 +1040,8 @@ D. Vaste teksten, letterlijk
    20. Nergens "Meer" of "Account" als naam van een plek; het heet Mijn account.
    21. welcome: de kop is "Welkom", zonder naam, met daaronder "Welkom bij de buurtpreventie. Hier zie je welke rondes
        nog een loopmaatje zoeken. Loop je mee? Meld je dan aan bij een ronde."
+   28. login-code en login-code-error: het e-mailadres op een eigen regel, met daaronder "Is dit adres bij ons bekend?
+       Dan krijg je een mail met een code van 6 cijfers.". Nergens dat er een code gemaild is.
 
 E. Toegankelijk en leesbaar
    22. Op 390 en op 320 px breed: geen tekst over een rand, niets afgekapt, niets over elkaar, geen horizontaal scrollen.
@@ -1089,7 +1097,9 @@ Geef als antwoord:
   toestand; Start opnieuw ophalen na terugkomen (beslissing 36); geen beweging bij `prefers-reduced-motion: reduce`
   (beslissing 37); het label "Vandaag" bij een vaste klok, ook met de telefoon op een andere tijdzone, en geen label bij
   een ronde van morgen (beslissing 48); de kaart "Nog resultaat melden" alleen bij een gelopen ronde zonder terugmelding
-  (beslissing 56).
+  (beslissing 56); een mislukte inlog met één melding boven beide velden, het e-mailadres nog ingevuld en het
+  wachtwoord leeg, en Code invullen met dezelfde tekst voor een bekend en een onbekend adres, ook na een verkeerde code
+  (`plan.md`, WCAG 2.2 niveau AA, en beslissing 65).
 - App-shell, router, API-client, vertalingen, Inloggen, Code invullen en Start (beslissing 10), alleen als die drie
   goedgekeurd zijn.
 - `docs/frontend.md`: de patronen uit de proef (light DOM, eigenschappen, gebeurtenissen, formulieren, focus en
