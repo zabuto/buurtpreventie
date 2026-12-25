@@ -723,9 +723,8 @@ gebruikt.
       4 uur erna. Een ronde heeft geen eindtijd; 15 minuten ervoor is als de lopers bij het startpunt verzamelen, en
       4 uur erna is ruim langer dan een ronde duurt, zodat een vergeten terugmelding de knop niet blijft tonen.
     - **Op het scherm van die ronde** staat "Hulp en spoed" (icoon en tekst) in de bovenbalk, links van het rondje
-      met initialen, als link naar `#/help`; op elk scherm van een ronde op dezelfde plek (WCAG 3.2.6). Onder
-      360 px breed toont de knop alleen het icoon, met "Hulp en spoed" als naam voor schermlezers; anders past de
-      bovenbalk niet naast de naam van de groep. Buiten het venster, of voor een loper die niet op de ronde staat,
+      met initialen, als link naar `#/help`; op elk scherm van een ronde op dezelfde plek (WCAG 3.2.6). Op
+      een smal scherm houdt de knop zijn tekst en wordt "Terug" alleen de pijl (beslissing 64). Buiten het venster, of voor een loper die niet op de ronde staat,
       is er geen knop. Niet in de vaste balk van de ronde: daar staat Afmelden, en een spoedknop ernaast is snel
       per ongeluk aangetikt.
     - **Op Start** staat tijdens een ronde bovenaan een kaart "Je loopt nu een ronde" met tijd en startpunt, als
@@ -737,7 +736,8 @@ gebruikt.
       en wordt opnieuw berekend als de app weer zichtbaar wordt (`visibilitychange`) en elke minuut zolang het scherm open is.
     - **Tests**: browsertests met een vaste klok: 16 minuten vóór de start geen knop en geen kaart, 15 minuten
       ervoor wel, 4 uur na de start niet meer; niet na een terugmelding, niet bij een afgelaste ronde en niet voor
-      een loper die niet op de ronde staat; onder 360 px alleen het icoon met de naam voor schermlezers.
+      een loper die niet op de ronde staat; op 320 px breed staat de tekst "Hulp en spoed" er
+      (beslissing 64).
     - **Alternatieven**: Hulp en spoed op elk scherm rechtsboven, een tabblad Hulp onderaan, of een duur per ronde.
       Een knop of tabblad op elk scherm staat er ook als hij niet nodig is, en een tabblad is een deel van de app,
       geen noodknop. Een duur per ronde is preciezer, maar vraagt een schemawijziging, een extra veld in Ronde
