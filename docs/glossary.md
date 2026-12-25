@@ -12,7 +12,7 @@ dezelfde naam.
 | Inloggen | `Identity` | Accounts, inlogcodes, uitnodigingen, wachtwoorden, API-tokens |
 | Auditlog | `Audit` | Wie deed wat, wanneer en via welk kanaal |
 | Instellingen | `Settings` | Huisstijl, contact, teksten, lopers per ronde, herinnering, taal en de schakelaars voor API-tokens en MCP per vereniging |
-| Onderhoud | `Maintenance` | Gezondheidscheck, herinneringen, updates, installer, legacy-import |
+| Onderhoud | `Maintenance` | Gezondheidscheck en API-beschrijving. Gepland: updates, installer, legacy-import |
 | Voorbeelddata | `SampleData` | Verzonnen leden, rondes en terugmeldingen: `app:fixtures:load demo`, `test` of `edge` |
 
 ## Domein
@@ -79,7 +79,7 @@ dezelfde naam.
 | Statistieken | `RoundStatistics`, `round_statistics`, `RoundTally` | Hoe de rondes van een periode gingen, per maand, weekdag of dagdeel, naast de periode ervoor; nooit per loper |
 | Loopmaatje gezocht | `FindStaffingGaps`, `staffing_gaps` | Komende rondes die nog lopers nodig hebben |
 | API-token | `ApiToken` | Persoonlijke sleutel voor scripts en MCP, met scopes `read`, `write` en `admin`; alleen de hash wordt bewaard |
-| Tijdtrigger, tick | `app:scheduler:run`, `POST /api/v1/system/tick` | Start taken op een vast moment |
+| Tijdtrigger, tick | `app:scheduler:run`, `POST /api/v1/system/tick` | Gepland, nog niet gebouwd: start taken op een vast moment |
 | Gezondheidscheck | `CheckHealth`, `GET /api/v1/health` | Antwoordt `ok` als de app draait |
 
 ## Code

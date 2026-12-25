@@ -2,8 +2,8 @@
 
 Buurtpreventie is a modular monolith: one Symfony app with three entry points (REST, MCP and the
 console) that all call the same use cases. A rule such as "at least two walkers" therefore lives
-in the code once and holds for the browser, an AI client and a console command alike. The frontend lives apart in
-`frontend/` and talks only to `/api/v1`.
+in the code once and holds for the browser, an AI client and a console command alike. The frontend, planned
+and not built, lives apart in `frontend/` and talks only to `/api/v1`.
 
 The reasons for this structure are in [ADR 0001](adr/0001-modular-monolith-with-use-case-folders.md).
 Dutch domain terms and their code names are in [glossary.md](glossary.md).
@@ -787,6 +787,8 @@ Only classes in `<Module>\Infrastructure\Mail` and `Maintenance\Infrastructure\I
 
 **Why.** Screens live in `frontend/` and use only the API. The backend renders e-mails and the one-off
 installer, nothing else.
+
+The frontend and the installer are planned, not built.
 
 **Fix.** Return the data through a use case and build the screen in `frontend/`.
 

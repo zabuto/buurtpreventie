@@ -11,7 +11,7 @@ contact, texts) live in the database; the admin reads them with `GET /api/v1/adm
 | `.env` | yes | Defaults without secrets |
 | `.env.dev`, `.env.test` | yes | Defaults per environment, for development and tests only |
 | `.env.local` | no | Settings and secrets of this machine or server |
-| `shared/.env.local` | no | Settings and secrets of an installation on a server (phase 6) |
+| `shared/.env.local` | no | Planned, not built: settings and secrets of an installation on a server, kept across releases. Until then a server has `.env.local` |
 
 Symfony reads `.env`, then `.env.local` (not in `test`), then `.env.dev` or `.env.test` for the environment; a later
 value wins. Real secrets live only in `.env.local` or
