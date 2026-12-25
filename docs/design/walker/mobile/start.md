@@ -7,8 +7,8 @@ Start is the first screen for a signed-in walker. It shows what is waiting for t
 
 ## Fixed text and data
 
-- **Fixed:** "Je volgende ronde", "Daarna nog", "Mijn rondes", "Nog te doen", "Resultaat melden", "Loopmaatje nodig",
-  "Vandaag" and "Ik loop mee".
+- **Fixed:** "Je volgende ronde", "Daarna nog", "Daarna heb je nog geen ronde gepland.", "Mijn rondes", "Nog te doen",
+  "Resultaat melden", "Loopmaatje nodig", "Vandaag" and "Ik loop mee".
 - **From the data:** the walker's name, the name of the neighbourhood, dates, times, the daypart ("Avond") and the names
   of the other walkers. The values in the image are examples.
 - **Greeting:** follows the hour in `Europe/Amsterdam`: "Goedemorgen" from 6:00, "Goedemiddag" from 12:00,
@@ -23,8 +23,9 @@ Start is the first screen for a signed-in walker. It shows what is waiting for t
 | Nog te doen | the walker has a walked round without a report | "Resultaat melden", which opens that screen |
 | Loopmaatje nodig | rounds in the next 7 days need a walker | a card per round, earliest first |
 
-- **Je volgende ronde** has two tap areas: the round itself, and a bottom row that opens Mijn rondes. The row says
-  "Daarna nog 1 ronde" or "Daarna nog 2 rondes", and is absent when there are no other rounds.
+- **Je volgende ronde** has the round itself as a tap area, and a bottom row about the rounds after it:
+  - With more rounds, the row says "Daarna nog 1 ronde" or "Daarna nog 2 rondes" and links to Mijn rondes.
+  - Without more rounds, it says "Daarna heb je nog geen ronde gepland." in grey, without a link.
 - **Loopmaatje nodig** has a number next to its heading: the number of cards. A round of today carries "Vandaag". A
   round the walker is already on has no card, because "Ik loop mee" does nothing there.
 - **The date or the arrow** on a card opens the round.
@@ -41,6 +42,9 @@ Start is the first screen for a signed-in walker. It shows what is waiting for t
 
 ## Variants
 
-`start-during-round`, `start-empty`, `start-offline`, `no-connection` and `update-available` are screens of their own.
-Their layout differs from `start.png`, and each is built only once approved; the [list of screens](README.md#start) has
-their status.
+`start-during-round`, `start-empty`, `start-offline`, `no-connection` and `update-available` have the same layout as
+Start. Each is built only once approved; the [list of screens](README.md#start) has their status. Two things differ:
+
+- **During a round** the tile is called "Je ronde hierna", because the walker is on a round at that moment.
+- **Offline** nothing between the top bar and the tab bar can be tapped: no arrows and no link to Mijn rondes. "Ik loop
+  mee" is grey, with "Kan weer zodra je bereik hebt." below it.

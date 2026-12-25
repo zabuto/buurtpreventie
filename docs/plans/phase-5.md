@@ -934,8 +934,8 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
   CSS-pixels) en de lijst van schermen met per scherm de status en de hoogte in CSS-pixels.
 - Jij keurt alle schermen goed (beslissing 3), ook de schermen voor inloggen die op 28 november 2026 al goedgekeurd
   waren: sinds 25 december 2026 staat elk scherm op concept, zodat je ze opnieuw bekijkt. De negen schermen onder
-  Inloggen, `start` en de vijf onder Algemeen (zonder `privacy` en `handbook`, die later komen) zijn goedgekeurd op 25
-  december 2026; de andere volgen.
+  Inloggen, `start`, `start-during-round` en de vijf onder Algemeen (zonder `privacy` en `handbook`, die later komen)
+  zijn goedgekeurd op 25 december 2026; de andere volgen.
 - Per goedgekeurd scherm: prompt B in de chat van het canvas (titels en een tabel), dan export via het menu van het
   canvas, dan prompt D in Claude Code met die tabel: de PNG's en de status in `docs/design/walker/mobile/`
   (beslissingen 1 en 2).
