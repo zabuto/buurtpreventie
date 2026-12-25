@@ -36,6 +36,23 @@ final class ConcurrentMemberTest extends RoundRaceTestCase
     }
 
     #[Test]
+    public function a_reset_of_mcp_while_a_picked_member_is_erased_records_no_change_of_that_member(): void
+    {
+        $member = $this->walker();
+        $this->connection->executeStatement('UPDATE member SET mcp_allowed = 1 WHERE id = ?', [$member->toBinary()]);
+        $this->startAfresh();
+
+        $this->connection->beginTransaction();
+        $this->asAdmin(Uuid::v7(), fn() => ($this->handlers->erase)(new EraseMember($member->toRfc4122())));
+        $outcome = $this->whileHoldingTheLock('reset-mcp', $member, Uuid::v7());
+
+        $this->assertSame(
+            ['done', 0],
+            [$outcome, $this->numberOf("SELECT COUNT(*) FROM audit_entry WHERE subject_id = ? AND action = 'member.changed'", $member)],
+        );
+    }
+
+    #[Test]
     public function two_admins_taking_each_others_role_at_once_leave_one_admin(): void
     {
         $first = $this->member(Role::Admin);
