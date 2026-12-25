@@ -12,7 +12,7 @@ en AVG, Domeinmodel en API-ontwerp, Fase 5, Risico's en review-focus), de Open p
 (versie `1795010071-b82c`), de npm-registry en de repository `lit/dist` op 18 november 2026. Gecontroleerd tegen
 `develop` (`778f15a`) en de npm-registry op 19 december 2026. Bijgewerkt met de beslissingen en de code van `develop`
 (`2258031`) op 25 december 2026, en die dag vergeleken met het canvas (versie `1798226527-35b4`): vastgesteld 20 tot
-en met 29 en de beslissingen 51 tot en met 66.
+en met 29 en de beslissingen 51 tot en met 67.
 
 ## Doel en klaar-criterium
 
@@ -140,7 +140,7 @@ README; `flow` is een overzicht, geen scherm.
     | Mijn gegevens downloaden | `GET /me/export` | niets |
     | Bevestig dat jij het bent | `POST /auth/confirm`, of `POST /auth/login-code` en `/verify` | niets |
     | Mijn activiteit | `GET /me/activity` | niets |
-    | Koppelingen | `GET`/`POST`/`DELETE /me/tokens` | **het scherm voor een nieuwe koppeling** (beslissing 55) |
+    | Koppelingen | `GET`/`POST`/`DELETE /me/tokens` | **het scherm voor een nieuwe koppeling** (beslissing 55), **of MCP voor het lid open staat** (beslissing 67) |
     | Meldingen | `GET`/`PATCH /me` (`notifyOpenRounds`) | niets |
     | Hulp en spoed | `GET /config` (spoedtekst, contact, groep, meldadres) | **het meldadres van de gemeente** (beslissing 47) |
     | Privacyverklaring | `GET /config` (`privacyUrl`, de link naar buiten; zonder dat het scherm in aanbouw, beslissing 34) | de tekst in de app, later |
@@ -860,8 +860,9 @@ De beslissingen 51 tot en met 59 zijn besloten op 25 december 2026.
 
 ### Uit de controle van de schermen
 
-De beslissingen 60 tot en met 66 zijn besloten op 25 december 2026, bij de controle van de schermen. 60 tot en met 63 en
-65 staan in het canvas en prompt Q controleert ze; 64 en 66 gelden alleen voor de app.
+De beslissingen 60 tot en met 67 zijn besloten op 25 december 2026, bij de controle van de schermen. 60 tot en met 63 en
+65 staan in het canvas en prompt Q controleert ze; 64 en 66 gelden alleen voor de app. 67 komt in het canvas met een
+nieuwe goedkeuring en export van `integrations`.
 
 60. **De link om te melden bij de gemeente heet "Online melden bij de gemeente"** ("Report it to the municipality
     online"; wijzigt de tekst in beslissing 47). De standaardtekst erboven begint al met "Iets kapot of vies op straat?
@@ -898,6 +899,19 @@ De beslissingen 60 tot en met 66 zijn besloten op 25 december 2026, bij de contr
     instelling: hij staat er ook als `GET /config` niet laadt. Het canvas en de afbeelding van `help` blijven zoals ze
     zijn. Alternatief: alleen een knop als de tekst 112 noemt; dan verdwijnt die met één wijziging van de tekst. Of
     112 verplicht maken in de instelling; dan mislukt het opslaan van een tekst die verder klopt.
+67. **Koppelingen toont of AI-apps voor de loper aan staan** (besloten op 25 december 2026), in één regel met een icoon,
+    boven de lijst van koppelingen. Aan: "AI-apps staan voor jou aan." ("AI apps are on for you."). Uit: "AI-apps staan
+    voor jou uit. Je koppeling werkt niet in een AI-app. Vraag het je coördinator." ("AI apps are off for you. Your
+    connection does not work in an AI app. Ask your coordinator."). "Nieuwe koppeling maken" blijft in beide gevallen
+    staan: een koppeling werkt ook voor een ander programma.
+    - **API:** `GET /me/tokens` krijgt `mcpAvailable`. Dat is waar als API-tokens en `mcpAccess` aan staan en het lid
+      `mcpAllowed` heeft of een rol uit `mcpRoles`. `mcpAllowed` uit `GET /me` is daarvoor niet genoeg: dat zegt alleen
+      of de beheerder dit lid koos, en staat standaard uit terwijl MCP voor de rol van het lid open kan staan.
+    - **Eén regel in de code:** `ApiTokenAuthenticator` en `ListApiTokensHandler` gebruiken dezelfde klasse voor de
+      rollen op MCP, zodat het scherm en de server niet uiteenlopen.
+    - **Canvas:** `integrations` toont de toestand aan. De toestand uit krijgt geen eigen scherm: alleen het icoon en de
+      tekst van die regel verschillen.
+    - **Alternatief:** de regel alleen tonen als AI-apps uit staan; dan weet een loper zonder regel niet of het werkt.
 
 ## Nieuwe afhankelijkheden (goedgekeurd op 18 november 2026)
 
@@ -1065,6 +1079,7 @@ D. Vaste teksten, letterlijk
        nog een loopmaatje zoeken. Loop je mee? Meld je dan aan bij een ronde."
    28. login-code en login-code-error: het e-mailadres op een eigen regel, met daaronder "Is dit adres bij ons bekend?
        Dan krijg je een mail met een code van 6 cijfers.". Nergens dat er een code gemaild is.
+   29. integrations: boven de lijst van koppelingen staat met een icoon "AI-apps staan voor jou aan."
 
 E. Toegankelijk en leesbaar
    22. Op 390 en op 320 px breed: geen tekst over een rand, niets afgekapt, niets over elkaar, geen horizontaal scrollen.
@@ -1185,6 +1200,9 @@ Geef als antwoord:
 - Nieuwe koppeling op `#/account/integrations/new` (beslissing 55), met "Alleen lezen" vooraf gekozen (beslissing 63)
   en een vervaldatum die standaard 90 dagen vooruit staat (beslissing 39), met een browsertest op beide standaarden bij
   een vaste klok en op een 422 bij een datum na 365 dagen; Koppeling gemaakt met de zin over de mail (beslissing 40).
+- Koppelingen toont of AI-apps aan staan (beslissing 67). Test eerst: `mcpAvailable` in `GET /me/tokens` met MCP uit,
+  API-tokens uit, een rol uit `mcpRoles`, een lege `mcpRoles` en een lid met `mcpAllowed`, met OpenAPI en Hurl; daarna
+  een browsertest op beide teksten.
 - Meldingen met de teksten uit de beslissingen 49 en 53 en de mails die altijd gaan (vastgesteld 29).
 - Account op `#/account` met de onderdelen onder `#/account/…` (beslissing 41), met een browsertest dat `#/account`
   en elk onderdeel een scherm openen. Test eerst: `BuddyNeededMail` zegt "bij Mijn account → Meldingen" en linkt
@@ -1266,7 +1284,6 @@ Gemeld, niet in deze fase opgelost:
   (`POST /admin/members/{id}/api-tokens/revoke`).
 - **Fase 5c** maakt de schermen responsive voor tablet en desktop, met het maandraster (`calendar-desktop`) en het
   vinkje "Ingelogd blijven" vanaf 768 px (fase 2, beslissing 9).
-- **`GET /me` geeft `mcpAllowed`**: of MCP voor dit lid open staat. Of Koppelingen dat toont, is niet besloten.
 - **De testsessie met lopers** komt na de eerste release (beslissing 3).
 - **Opengrep scant geen JavaScript** (vastgesteld 12). Regels voor `frontend/` (bijvoorbeeld `innerHTML`,
   `unsafeHTML`, `eval`) kunnen erbij als de frontend groeit.
