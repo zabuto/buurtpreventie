@@ -315,5 +315,7 @@ versions follow [Semantic Versioning](https://semver.org/).
   sent, as that crossed the network unencrypted.
 - Symfony components on 7.4.27, which fixes the advisories of December 2026, among them a critical UriSigner bypass in
   `symfony/psr-http-message-bridge`.
+- Twig on 3.32.1, which fixes four advisories of December 2026 in its sandbox and in the automatic escaping of blocks
+  and macros.
 - No version that `composer.json` allows carries a known critical vulnerability: PHP 8.4.29 or later, and a floor in
   `conflict` for `symfony/psr-http-message-bridge` (7.4.27) and `twig/twig` (3.26).
