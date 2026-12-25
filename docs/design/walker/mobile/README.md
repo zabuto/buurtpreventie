@@ -146,7 +146,7 @@ As of 25 December 2026.
 | `error-offline.png` | Er ging iets mis — geen bereik | draft | 844 |
 | `page-not-found.png` | Pagina niet gevonden | draft | 844 |
 | `under-construction.png` | In aanbouw | draft | 844 |
-| `help.png` | Hulp en spoed | draft | 1173 (scrolls) |
+| `help.png` | Hulp en spoed | approved 2026-12-25 | 1173 (scrolls) |
 | `privacy.png` | Privacyverklaring | later | 1255 (scrolls) |
 | `handbook.png` | Handleiding voor lopers | later | 975 (scrolls) |
 
