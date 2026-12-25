@@ -36,15 +36,15 @@ without the status after the "·".
 
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
-| `login.png` | Inloggen | draft | |
-| `login-error.png` | Inloggen — fout | draft | |
-| `session-expired.png` | Opnieuw inloggen | draft | |
-| `login-code.png` | Code invullen | draft | |
-| `login-code-error.png` | Code invullen — fout | draft | |
-| `welcome.png` | Welkom (uitnodiging) | draft | |
-| `set-password.png` | Wachtwoord instellen (mag) | draft | |
-| `set-password-error.png` | Wachtwoord instellen — fout | draft | |
-| `browser-unsupported.png` | Browser te oud | draft | |
+| `login.png` | Inloggen | approved 2026-12-25 | 844 |
+| `login-error.png` | Inloggen — fout | approved 2026-12-25 | 844 |
+| `session-expired.png` | Opnieuw inloggen | approved 2026-12-25 | 848 (scrolls) |
+| `login-code.png` | Code invullen | approved 2026-12-25 | 844 |
+| `login-code-error.png` | Code invullen — fout | approved 2026-12-25 | 844 |
+| `welcome.png` | Welkom (uitnodiging) | approved 2026-12-25 | 844 |
+| `set-password.png` | Wachtwoord instellen (mag) | approved 2026-12-25 | 933 (scrolls) |
+| `set-password-error.png` | Wachtwoord instellen — fout | approved 2026-12-25 | 985 (scrolls) |
+| `browser-unsupported.png` | Browser te oud | approved 2026-12-25 | 844 |
 
 ### Rounds
 

@@ -916,13 +916,14 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
 
 - De status in de titels van het canvas (beslissing 2): gedaan op 18 november 2026, alle schermen "· concept".
 - De besluiten tot en met 63 in het canvas, met de nieuwe schermen `round-in-progress` en `new-integration`: gedaan op
-  25 december 2026. Elk scherm staat op "· concept".
+  25 december 2026.
 - De controle van elk scherm tegen dit plan met prompt Q: gedaan op 25 december 2026, zonder afwijkingen. Na een grotere
   wijziging geef je Q opnieuw; een afwijking los je op vóór de goedkeuring.
 - `docs/design/walker/mobile/README.md`: de afspraken (2x, een maat uit de afbeelding gedeeld door twee is de maat in
   CSS-pixels) en de lijst van schermen met per scherm de status en, na goedkeuring, de hoogte in CSS-pixels.
 - Jij keurt alle schermen goed (beslissing 3), ook de schermen voor inloggen die op 28 november 2026 al goedgekeurd
-  waren: sinds 25 december 2026 staat elk scherm op concept, zodat je ze samen opnieuw bekijkt.
+  waren: sinds 25 december 2026 staat elk scherm op concept, zodat je ze opnieuw bekijkt. De negen schermen onder
+  Inloggen zijn goedgekeurd op 25 december 2026; de andere groepen volgen.
 - Per goedgekeurd scherm: prompt B in de chat van het canvas (titels en een tabel), dan export via het menu van het
   canvas, dan prompt D in Claude Code met die tabel: de PNG's en de status in `docs/design/walker/mobile/`
   (beslissingen 1 en 2).
