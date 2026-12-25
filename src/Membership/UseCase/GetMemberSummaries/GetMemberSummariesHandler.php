@@ -14,7 +14,7 @@ use App\Shared\Domain\Role;
 
 /**
  * Only a coordinator or admin, or the system itself, sees the full name: walkers tell each other apart by display name
- * and need no more. Phone number and address show only for a member who consents to share them, to everyone alike; the
+ * and need no more, so a search matches the full name only for who sees it. Phone number and address show only for a member who consents to share them, to everyone alike; the
  * e-mail address never does, the admin has it elsewhere.
  */
 #[ReadAction]
@@ -34,10 +34,9 @@ final readonly class GetMemberSummariesHandler
         $actor = $this->executionContext->actor();
         $withFullNames = null === $actor || $actor->hasRole(Role::Coordinator) || $actor->hasRole(Role::Admin);
 
-        $active = \array_filter(
-            $this->members->search(LookupKey::forSearch($input->search ?? '')),
-            static fn(Member $member): bool => $member->isActive(),
-        );
+        $term = LookupKey::forSearch($input->search ?? '');
+        $found = $withFullNames ? $this->members->search($term) : $this->members->searchByDisplayName($term);
+        $active = \array_filter($found, static fn(Member $member): bool => $member->isActive());
 
         return new GetMemberSummariesOutput(\array_values(\array_map(
             static fn(Member $member): array => self::summary($member, $withFullNames),

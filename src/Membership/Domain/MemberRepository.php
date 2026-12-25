@@ -77,4 +77,11 @@ interface MemberRepository
      * @return list<Member> by display name
      */
     public function search(?LookupKey $term = null): array;
+
+    /**
+     * Like search(), on the display name only: for a reader who does not see full names, as a match on one would tell it.
+     *
+     * @return list<Member> by display name
+     */
+    public function searchByDisplayName(?LookupKey $term = null): array;
 }

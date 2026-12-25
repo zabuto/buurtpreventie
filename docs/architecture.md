@@ -393,7 +393,7 @@ rounds of the period, and never per walker. `GET /rounds/{id}/history` (`GetRoun
 not know is not found.
 
 **Members.** `GET /members` (`GetMemberSummaries`) lists the active members by display name for every member; a
-coordinator or admin sees the full name as well. Phone number and address show only for a member who consents to share
+coordinator or admin sees the full name as well, and only their `search` matches on it. Phone number and address show only for a member who consents to share
 them, to everyone alike, and the e-mail address never does. The shape stays the same for every reader: `name`,
 `phone` and `address` are always there, null for what the reader may not see or what the member left empty, and the
 walkers in `GET /rounds/{id}` always carry `name` and `phone` too;

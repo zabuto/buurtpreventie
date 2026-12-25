@@ -115,12 +115,27 @@ final readonly class DoctrineMemberRepository implements MemberRepository
         return $this->isTaken('m.displayNameKey = :value', $displayName->value, $except);
     }
 
+    #[Override]
+    public function search(?LookupKey $term = null): array
+    {
+        return $this->matching("m.nameKey LIKE :term ESCAPE '!' OR m.displayNameKey LIKE :term ESCAPE '!'", $term);
+    }
+
+    #[Override]
+    public function searchByDisplayName(?LookupKey $term = null): array
+    {
+        return $this->matching("m.displayNameKey LIKE :term ESCAPE '!'", $term);
+    }
+
     /**
      * The term is escaped for LIKE with "!", so a "%" or "_" in it matches only itself; a backslash is no escape
      * character then. The lookup key already turns both into a space; the escape keeps that a property of this query.
+     *
+     * @param literal-string $condition
+     *
+     * @return list<Member>
      */
-    #[Override]
-    public function search(?LookupKey $term = null): array
+    private function matching(string $condition, ?LookupKey $term): array
     {
         $query = $this->entityManager
             ->createQueryBuilder()
@@ -133,7 +148,7 @@ final readonly class DoctrineMemberRepository implements MemberRepository
 
         if (null !== $term) {
             $query
-                ->andWhere("m.nameKey LIKE :term ESCAPE '!' OR m.displayNameKey LIKE :term ESCAPE '!'")
+                ->andWhere($condition)
                 ->setParameter('term', '%' . \str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $term->value) . '%')
             ;
         }

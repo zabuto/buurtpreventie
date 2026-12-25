@@ -297,6 +297,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 - A mail whose message lacks a parameter it needs is not sent but logged:
   an invitation link without its secret, a login code valid for 0 minutes, a reminder without rounds.
 - A member search without a letter or digit, such as `-` while a double name is typed, lists every member.
+- `GET /api/v1/members` searches the full name only for a coordinator or admin, who see it; for anyone else it searches
+  the display name.
 - The MCP tool `withdraw_from_round` says that every walker who stays gets an e-mail when the round drops below its
   minimum, as the app sends it.
 - A `DEFAULT_URI` with a user name or password is an error, as the configuration describes.

@@ -197,14 +197,20 @@ final class DoctrineMemberRepositoryTest extends KernelTestCase
     }
 
     #[Test]
-    public function it_finds_a_member_by_part_of_the_display_name(): void
+    public function it_finds_a_member_by_part_of_the_display_name_and_leaves_the_full_name_out_when_asked(): void
     {
         $jan = $this->stored('jan', 'Johannes Bakker', 'Jantje B.');
         $this->entityManager->clear();
+        $displayName = LookupKey::fromName('tje b ' . $this->suffix);
 
-        $found = $this->repository->search(LookupKey::fromName('tje b ' . $this->suffix));
+        $found = [
+            $this->ownIdsOf($this->repository->search($displayName), $jan),
+            $this->ownIdsOf($this->repository->searchByDisplayName($displayName), $jan),
+            $this->ownIdsOf($this->repository->searchByDisplayName(LookupKey::fromName('bakker ' . $this->suffix)), $jan),
+        ];
 
-        $this->assertSame([$jan->id()->toRfc4122()], $this->ownIdsOf($found, $jan));
+        $id = $jan->id()->toRfc4122();
+        $this->assertSame([[$id], [$id], []], $found);
     }
 
     /**
