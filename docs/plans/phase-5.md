@@ -626,8 +626,11 @@ gebruikt.
       Ronde ging niet door, Opmerking toevoegen en Bevestig dat jij het bent. Die sluiten met één "Annuleren",
       bovenaan op de plek van "Terug"; onderaan staat alleen de hoofdknop. Ronde ging niet door is net als Afmelden
       bevestigen een bevestiging (beslissing 27), en Bevestig dat jij het bent is een stap vóór een gevoelige actie,
-      waarna de loper terugkomt waar die was (besloten op 19 december 2026). Ook geen tabbalk zolang de loper niet is
-      ingelogd: Inloggen, Code invullen, Welkom, Wachtwoord instellen en Browser te oud.
+      waarna de loper terugkomt waar die was (besloten op 19 december 2026). De kop en `<title>` van die stap noemen de
+      actie waarvoor de loper bevestigt, "Wachtwoord instellen" of "Nieuwe koppeling", zodat de loper ziet dat die bij
+      dezelfde actie is; "Bevestig dat jij het bent" is alleen de naam in het canvas en in dit plan (besloten op 25
+      december 2026). Het is één component met de actie als eigenschap; het canvas toont de versie voor het wachtwoord. Ook geen tabbalk zolang de loper niet is ingelogd: Inloggen, Code invullen, Welkom,
+      Wachtwoord instellen en Browser te oud.
     - **Bovenbalk**: rechtsboven het rondje met initialen naar Mijn account (beslissing 41), op elk scherm waar de
       loper is ingelogd. Hulp en spoed staat in de bovenbalk alleen tijdens een ronde (beslissing 46), en verder in
       de lijst van Mijn account en op de doodlopende schermen.
@@ -1044,6 +1047,7 @@ B. Navigatie
       confirm-withdrawal-last, round-not-walked, confirm-identity. Geen tabbalk, precies één "Annuleren" en die staat
       bovenaan. Onderaan de hoofdknop; alleen change-round (Ronde verwijderen), report-result (De ronde ging niet door)
       en confirm-identity (Stuur me een code) hebben daaronder een tweede actie.
+      De kop van confirm-identity is "Wachtwoord instellen", gelijk aan de knop op my-details.
    5. "Hulp en spoed" staat in de bovenbalk alleen op een ronde van de loper zelf, van 15 minuten vóór de start tot 4 uur
       erna.
    6. De knoppen van een ronde staan in een vaste balk direct boven de tabbalk.
