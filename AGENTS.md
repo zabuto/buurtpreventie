@@ -67,6 +67,10 @@ The plan lives in docs/plans/plan.md and is leading. Read it before every phase.
   with the pull request title and description as its message. That title is a Conventional Commit, `type(scope): summary` in
   English, the scope a module in lower case and optional (`feat(identity): reject guessable passwords`,
   `docs: add phase 0 task plan`); the workflow pull-request-title.yml checks it.
+- A pull request into develop opens as a draft, without auto-merge; review comments become new commits on its branch.
+  Off draft means approved: only the maintainer marks it ready, or tells an agent to merge it. Then turn on auto-merge
+  (gh pr merge <number> --squash --auto), which waits for the required checks and not for a review.
+  Dependabot is the exception: dependabot-automerge.yml decides which of its updates merge by themselves.
 - A branch for a GitHub issue starts its short name with the issue number, as GitHub names it
   (feature/26-<short-name>, bugfix/26-<short-name>, hotfix/26-<short-name>). Its pull request description carries
   "Fixes #26", which closes the issue on the merge. The squash commit holds that description under the title.
@@ -74,8 +78,9 @@ The plan lives in docs/plans/plan.md and is leading. Read it before every phase.
   squash, so main keeps the commits of develop) with a tag vX.Y.Z. Urgent fixes go through hotfix/<short-name> from main, back into main and develop.
 - ../buurtpreventie-legacy is the old repository (MIT): read only, never change it.
 - Per phase, first write a task plan in docs/plans/phase-<n>.md and wait for approval.
-- Ask first before: adding a dependency, an irreversible schema change, git push,
-  or a release.
+- Ask first before: adding a dependency, an irreversible schema change, a push to a pull request that is off draft,
+  or a release. Pushing a working branch and opening its draft pull request need no question; never force-push, and
+  never push to develop or main.
 
 ## Commands
 
