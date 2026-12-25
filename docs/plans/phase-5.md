@@ -748,13 +748,12 @@ gebruikt.
     volgorde van `startsAt`, dus een ronde van vandaag staat al vooraan, en de frontend zet het label als de dag van
     `startsAt` in `Europe/Amsterdam` vandaag is, ook op een telefoon die op een andere tijdzone staat. De dag volgt de
     klok, dus het label wordt opnieuw bepaald als het scherm zijn gegevens ophaalt (beslissing 36).
-49. **Meldingen zegt wat de schakelaar doet.** Dat er hooguit één mail per dag gaat, is besloten op 25 december 2026
-    (plan, Domeinmodel en API-ontwerp); de tekst op het scherm is een voorstel, dat je met het scherm goedkeurt (T2).
-    Voorstel bij `notifyOpenRounds`: "Mail mij over rondes die een loopmaatje
-    zoeken. Je krijgt hooguit één mail per dag." ("Email me about rounds that need a buddy. You get at most one email a
-    day."). Het scherm belooft geen mail bij elke nieuwe ronde en noemt geen uur: dat stelt de beheerder in, en
-    `GET /config` geeft het niet. Tot de scheduler van fase 6b er is, gaat er geen mail over open rondes uit; de tekst
-    klopt vanaf de eerste release.
+49. **Meldingen zegt wat de schakelaar doet: hooguit één mail per dag** (besloten op 25 december 2026, met de
+    Nederlandse tekst; plan, Domeinmodel en API-ontwerp). Bij `notifyOpenRounds` staat: "Mail mij over rondes die een
+    loopmaatje zoeken. Je krijgt hooguit één mail per dag." ("Email me about rounds that need a buddy. You get at most
+    one email a day."). Het scherm belooft geen mail bij elke nieuwe ronde en noemt geen uur: dat stelt de beheerder
+    in, en `GET /config` geeft het niet. Tot de scheduler van fase 6b er is, gaat er geen mail over open rondes uit; de
+    tekst klopt vanaf de eerste release.
 
 ### Verklaring over de software
 
