@@ -39,6 +39,7 @@ These are not stored in files and must be set again on a fork or a recreated rep
 | `weekly.yml`, audit job | Monday 05:00 UTC and by hand | `composer audit` on `develop`; opens an issue on an advisory |
 | `weekly.yml`, look-ahead job | Same | Newest Symfony 8 on PHP 8.5, all checks; opens an issue on failure. Blocks nothing. Its checkout moves the release-line conflicts to `<8.0 \|\| >=9.0` and imports the logout routes through `security.route_loader`, which 7.4 lacks |
 | `weekly.yml`, Opengrep major job | Same | Opens an issue once a new Opengrep major is 14 days old, or when the check fails |
+| `weekly.yml`, vendored libraries job | Same | Opens an issue once a newer Lit is 7 days old, another one once a new major is 14 days old, or when a check fails |
 | `dependabot-automerge.yml` | Dependabot pull requests | Merges patch and minor updates once CI is green, except minor updates of packages below 1.0 |
 
 The weekly jobs open one issue per kind and add a comment to that issue on a later failure. Actions
@@ -207,6 +208,26 @@ an issue and `composer update` prints a warning. To move to it:
 3. On a branch, change `tools/opengrep-major` and let the security scan run.
 4. Fix rules or findings, and merge through a pull request once the scan has run with the version that `select`
    picks on the day of the merge.
+
+## Lit
+
+The frontend has no build step, so its one library sits in the repository: `frontend/vendor/lit-core.min.js`, the
+bundle from `lit/dist`, which no package registry has. `frontend/vendor/vendor.json` records its version, commit,
+source, SHA-256 and release date; `VendoredLibraryTest` fails when the file differs from that hash.
+
+`php tools/vendor-lit.php <version>` is the only way in. It refuses:
+
+- a version outside major 3, or one that npm published less than 7 days ago;
+- a release without a tag in `lit/dist`;
+- a bundle whose bytes differ between GitHub, at the commit of the tag, and jsDelivr;
+- a bundle that holds another version of `lit-html`.
+
+The commits of `lit/dist` are unsigned. Two sources catch tampering on the way or at the CDN; against a hijacked
+repository only the cooldown helps, as for Composer packages.
+
+The weekly job opens an issue for a newer release. To update, run the tool on a branch and merge through a pull request.
+For a new major, first read its upgrade guide and the list of supported browsers, then change the major in
+`tools/Lit/VendorLitCommand.php`.
 
 ## Common passwords
 

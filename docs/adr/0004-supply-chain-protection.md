@@ -32,6 +32,9 @@ Noncommercial code base (see [ADR 0003](0003-polyform-noncommercial-licence.md))
   of the Opengrep release workflow and the commit of the version's tag. Never `install.sh` or PyPI.
 - **A new Opengrep major never arrives automatically.** Once it is 14 days old, the weekly workflow
   opens an issue and `composer update` prints a warning; moving to it takes a pull request.
+- **Lit sits in the repository**, brought in by `tools/vendor-lit.php`: the same bytes from GitHub and jsDelivr,
+  after the same cooldown. No package registry has the bundle, so a weekly job reports a newer release instead of
+  Dependabot.
 
 ## Consequences
 

@@ -49,6 +49,7 @@ final class ReleaseArchiveTest extends TestCase
                 'composer.json',
                 'composer.lock',
                 'config',
+                'frontend',
                 'index.php',
                 'migrations',
                 'public',

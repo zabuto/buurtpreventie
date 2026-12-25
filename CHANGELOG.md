@@ -291,6 +291,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   session or need no login.
 - `GET /api/v1/me/export` also holds the last login and whether MCP is open to the member; `GET /api/v1/me` gives the
   last of these too.
+- Lit 3.3.3 in `frontend/vendor`, brought in by `tools/vendor-lit.php`, which compares two sources and records the commit
+  and SHA-256. A weekly job reports a newer release once it is 7 days old, and a new major after 14 days.
 
 ### Fixed
 
