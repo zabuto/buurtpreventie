@@ -161,9 +161,10 @@ Why the groups are as they are:
 - The integration screens open from "Mijn account", but form a group of their own because they have their own flow:
   confirm, create, show the code once.
 
-"Privacyverklaring" and "Handleiding voor lopers" are designs for later. In the app, "Privacyverklaring" opens the
-association's own page when the settings give its address; otherwise, and for "Handleiding voor lopers", the link opens
-"In aanbouw". A screen without signing in shows no link to "In aanbouw", as that screen links to "Hulp en spoed",
+"Privacyverklaring" and "Handleiding voor lopers" are designs for later. In the app, "Privacyverklaring" and
+"Toegankelijkheidsverklaring" open the association's own pages; without an address in the settings, the link is not
+there. "Handleiding voor lopers" opens "In aanbouw", which shows the name of the page it stands in for; the name in the
+image is an example. A screen without signing in shows no link to "In aanbouw", as that screen links to "Hulp en spoed",
 which needs a signed-in member.
 
 "Geen verbinding" and "Nieuwe versie beschikbaar" appear as a notice that slides down below the top bar; with reduced

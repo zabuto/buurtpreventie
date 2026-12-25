@@ -426,7 +426,7 @@ Bij inloggen met een code per mail geldt dit ook. Is de code verkeerd, verlopen 
 
 - Automatisch: axe-core op elk scherm in CI (Playwright in Chromium, WebKit en Firefox, alleen in CI, niet nodig op de server), met de tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` en `wcag22aa`. De contrastregel blijft aan, omdat beheerders de kleuren zelf instellen.
 - Handmatig, als de ontwikkelaar dat wil: één ronde met alleen toetsenbord, met VoiceOver op een iPhone, met NVDA op Windows en met het hoge contrast van Windows (`forced-colors`); checklist in `docs/testing.md`. Geen voorwaarde voor een release; `ACCESSIBILITY.md` noemt alleen wat echt getest is.
-- Twee verklaringen: de vereniging heeft er een over haar eigen installatie, waar Mijn account naar linkt (`accessibilityUrl`; zonder die URL toont de app een scherm in aanbouw, `docs/plans/phase-5.md`, beslissing 34), en de repository heeft `ACCESSIBILITY.md` over de software. De vereniging kan die van de software als basis gebruiken.
+- Twee verklaringen: de vereniging heeft er een over haar eigen installatie, waar Mijn account naar linkt (`accessibilityUrl`; zonder die URL staat de link er niet, `docs/plans/phase-5.md`, beslissing 34), en de repository heeft `ACCESSIBILITY.md` over de software. De vereniging kan die van de software als basis gebruiken.
 
 ## Domeinmodel en API-ontwerp
 

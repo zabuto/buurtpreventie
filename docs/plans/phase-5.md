@@ -143,8 +143,8 @@ README; `flow` is een overzicht, geen scherm.
     | Koppelingen | `GET`/`POST`/`DELETE /me/tokens` | **het scherm voor een nieuwe koppeling** (beslissing 55) |
     | Meldingen | `GET`/`PATCH /me` (`notifyOpenRounds`) | niets |
     | Hulp en spoed | `GET /config` (spoedtekst, contact, groep, meldadres) | **het meldadres van de gemeente** (beslissing 47) |
-    | Privacyverklaring | `GET /config` (`privacyUrl`, de link naar buiten; zonder dat het scherm in aanbouw, beslissing 34) | de tekst in de app, later |
-    | Toegankelijkheidsverklaring | `GET /config` (`accessibilityUrl`, de link naar buiten; zonder dat het scherm in aanbouw, beslissing 34) | niets |
+    | Privacyverklaring | `GET /config` (`privacyUrl`, de link naar buiten; zonder dat geen link, beslissing 34) | de tekst in de app, later |
+    | Toegankelijkheidsverklaring | `GET /config` (`accessibilityUrl`, de link naar buiten; zonder dat geen link, beslissing 34) | niets |
     | Handleiding voor lopers | geen in deze fase (beslissing 34) | de tekst: geen endpoint, `docs/user-guide/` heeft alleen `mcp.md` |
 
 ### In code en canvas, op 25 december 2026
@@ -467,31 +467,31 @@ gebruikt.
 
 ### Schermen in aanbouw
 
-34. **Privacyverklaring, Toegankelijkheidsverklaring en Handleiding voor lopers zijn in deze fase een scherm "in
-    aanbouw"** (besloten op 18 november 2026; de toegankelijkheidsverklaring en de schermen zonder inloggen op 19
-    december 2026), want hun tekst heeft nog geen bron. Het ontwerp in het canvas (`privacy`, `handbook`) is de maat
-    voor de fase die de tekst levert. De routes `#/privacy`, `#/accessibility` en `#/handbook` bestaan en tonen het
-    scherm `under-construction`: de titel van het scherm, een korte uitleg in B1 uit de vertalingen (nl
-    en en) en een weg terug, zodat elke link op een werkend scherm uitkomt. Geen kapotte link: de browsertests volgen
-    elke link naar `#/…` op elk scherm en falen als een link op Pagina niet gevonden uitkomt (beslissing 44).
-    - **Waar de links staan**: Privacyverklaring op Inloggen (alleen met `privacyUrl`, zie hieronder) en in Mijn
-      account, Toegankelijkheidsverklaring in Mijn account (beslissing 41), de Handleiding op Hulp en spoed.
-    - **Naar de verklaring van de vereniging**: "Privacyverklaring" opent `privacyUrl` en "Toegankelijkheidsverklaring"
-      `accessibilityUrl` uit `/config` als de beheerder die instelde (alleen `https`, door `ChangeSettings`
-      gecontroleerd), in een nieuw tabblad met `rel="noopener"`, zodat de app open blijft; alleen zonder die URL gaat
-      de link naar `#/privacy` of `#/accessibility`. Wie in Mijn gegevens persoonsgegevens invult, moet de
-      privacyverklaring kunnen lezen (AVG, artikel 13); een scherm in aanbouw volstaat daarvoor alleen zolang er geen
-      verklaring is ingesteld.
+34. **Privacyverklaring en Toegankelijkheidsverklaring staan er alleen als de beheerder het adres invulde; Handleiding
+    voor lopers is in deze fase een scherm "in aanbouw"** (besloten op 18 november 2026, zonder inloggen op 19 december
+    2026, de link weg zonder adres op 25 december 2026).
+    - **De twee verklaringen**: "Privacyverklaring" opent `privacyUrl` en "Toegankelijkheidsverklaring"
+      `accessibilityUrl` uit `/config` (alleen `https`, door `ChangeSettings` gecontroleerd), in een nieuw tabblad met
+      `rel="noopener"`, zodat de app open blijft. Is het adres leeg, dan staat de link er niet: de app heeft geen eigen
+      tekst, dus "in aanbouw" zou iets beloven wat niet komt zolang de beheerder niets invult. De routes `#/privacy` en
+      `#/accessibility` bestaan niet.
+    - **Waar ze staan**: Privacyverklaring op Inloggen en in Mijn account, Toegankelijkheidsverklaring in Mijn account
+      (beslissing 41). Een notitie in het canvas zegt bij beide schermen wanneer de link er staat.
+    - **AVG**: de vereniging informeert haar lopers over hun privacy (artikel 13). Hoe ze dat doet, is aan haar;
+      `privacyUrl` is één manier, dus de app waarschuwt niet als die leeg is.
+    - **Handleiding voor lopers**: de link staat op Hulp en spoed en gaat naar `#/handbook`, het scherm
+      `under-construction`, want de tekst heeft nog geen bron. Dat scherm toont de naam van de pagina, een korte uitleg
+      in B1 uit de vertalingen (nl en en) en een weg terug. "Privacyverklaring" in de afbeelding is een voorbeeld van
+      zo'n naam. Het ontwerp in het canvas (`privacy`, `handbook`) is de maat voor de fase die de tekst levert.
     - **Zonder inloggen geen link naar een scherm in aanbouw**: In aanbouw heeft een link naar Hulp en spoed, en die
-      werkt pas na inloggen (beslissing 44). Op de schermen zonder inloggen staat "Privacyverklaring" er dus alleen
-      als `privacyUrl` is ingesteld, en de Handleiding in deze fase niet. Staat zo'n link in een goedgekeurd scherm
-      zonder inloggen, dan laat de app hem weg; het canvas zegt dat in een notitie. Alternatief: een eigen
-      versie van In aanbouw zonder inloggen, met de twee regels onderaan uit beslissing 44; dat is een scherm meer
-      om goed te keuren voor een link die verdwijnt zodra de tekst er is.
-    - **Tests**: met `privacyUrl` en `accessibilityUrl` wijzen de links daarheen, zonder naar `#/privacy` en
-      `#/accessibility`; zonder inloggen en zonder `privacyUrl` staat er geen link Privacyverklaring, en zonder
-      inloggen nergens een link naar `#/handbook`. Wie zonder inloggen `#/privacy`, `#/accessibility` of
-      `#/handbook` opent, komt op Inloggen en daarna op die route (beslissing 44); ook daarvoor een browsertest.
+      werkt pas na inloggen (beslissing 44).
+    - **Geen kapotte link**: de browsertests volgen elke link naar `#/…` op elk scherm en falen als een link op Pagina
+      niet gevonden uitkomt (beslissing 44).
+    - **Alternatief**: de link laten staan en zonder adres In aanbouw tonen; dan leest de loper dat er iets komt,
+      terwijl alleen een instelling leeg is.
+    - **Tests**: met `privacyUrl` en `accessibilityUrl` wijzen de links daarheen; is één van de twee leeg, dan
+      ontbreekt alleen die link, in Mijn account en op Inloggen. Zonder inloggen staat er nergens een link naar `#/handbook`; wie
+      die route dan opent, komt op Inloggen en daarna op die route (beslissing 44).
 
 ### Zoekmachines
 
@@ -619,7 +619,7 @@ gebruikt.
       daaronder (een ronde, de onderdelen van Mijn account) en op elk doodlopend scherm, zolang de loper is ingelogd.
       Actief is het tabblad van de route. Een ronde (`#/rounds/<id>`) opent vanuit Start, Kalender en Mijn rondes;
       daar is het tabblad actief waar de loper vandaan kwam. Op een doodlopend scherm geldt hetzelfde. Mijn account
-      en alles daaronder (In aanbouw vanuit Mijn account ook) hebben geen tabblad; daar is geen tabblad actief. Is de
+      en alles daaronder (In aanbouw vanuit Hulp en spoed ook) hebben geen tabblad; daar is geen tabblad actief. Is de
       herkomst onbekend (een link uit een mail, de app net geopend), dan is geen tabblad actief en draagt geen
       tabblad `aria-current`; een gok zou de loper een plek tonen waar die niet was.
     - **Geen tabbalk** op een modaal scherm: Ronde plannen, Ronde wijzigen, Resultaat melden, Afmelden bevestigen,
@@ -682,7 +682,7 @@ gebruikt.
       [GOV.UK, Page not found pages](https://design-system.service.gov.uk/patterns/page-not-found-pages) en
       [GOV.UK, WCAG 2.2](https://design-system.service.gov.uk/accessibility/WCAG-2.2).
     - **Tests**: een browsertest per regel uit de tabel van de router, met de focus op de `h1` en de juiste
-      `<title>`; een ronde vanuit Kalender heeft Kalender actief, Mijn account en In aanbouw vanuit Mijn account
+      `<title>`; een ronde vanuit Kalender heeft Kalender actief, Mijn account en In aanbouw vanuit Hulp en spoed
       geen tabblad, een ronde of doodlopend scherm uit een mail geen tabblad; een modaal scherm en een scherm zonder inloggen hebben
       geen tabbalk; een scherm zonder inloggen heeft de twee regels onderaan; de knoppen van een ronde staan op
       844 px hoog in beeld; een route na het inloggen buiten `#/` opent Start.
@@ -1056,7 +1056,8 @@ C. Doodlopende schermen (page-not-found, not-found, no-access, error, error-offl
 
 D. Vaste teksten, letterlijk
    9. more, in deze volgorde: Mijn gegevens, Meldingen, Koppelingen, Mijn activiteit, Hulp en spoed, Privacyverklaring,
-      Toegankelijkheidsverklaring, Uitloggen, en onderaan de versie. Geen Lopers, geen Handleiding.
+      Toegankelijkheidsverklaring, Uitloggen, en onderaan de versie. Geen Lopers, geen Handleiding. Een notitie ernaast
+      zegt dat de twee verklaringen er alleen staan als de beheerder het adres heeft ingevuld.
    10. notifications: "Mail mij over rondes die een loopmaatje zoeken. Je krijgt hooguit één mail per dag."
    11. set-password en set-password-error: "Minstens 15 tekens. Kies een paar woorden die niet bij elkaar horen,
        bijvoorbeeld “fiets lamp regen”. Geen bekende zin, niet je naam en niet je e-mailadres."
@@ -1215,7 +1216,7 @@ Geef als antwoord:
 - De versie onderaan Mijn account (beslissing 42): `tools/write-version.php` met een test op de drie vormen (tag,
   tag met hash, geen tag), de Composer-hook, `VERSION` in `.gitignore`, `AppVersion` en `version` in `GET /config`
   alleen voor een ingelogd lid, met OpenAPI, Hurl en een test dat een anoniem verzoek het veld niet krijgt.
-- Privacyverklaring en Toegankelijkheidsverklaring (naar `privacyUrl` en `accessibilityUrl`, anders in aanbouw) en
+- Privacyverklaring en Toegankelijkheidsverklaring (naar `privacyUrl` en `accessibilityUrl`, anders geen link) en
   Handleiding voor lopers (in aanbouw); zonder inloggen geen link naar een scherm in aanbouw (beslissing 34).
 
 ### T12. PWA (test eerst)
@@ -1229,8 +1230,8 @@ Geef als antwoord:
 ### T13. Geen kapotte links en foutschermen
 
 - De browsertests uit beslissing 34: elke link naar `#/…` op elk scherm komt uit op een route van de router, en
-  "Privacyverklaring" en "Toegankelijkheidsverklaring" gaan naar hun URL als die is ingesteld en anders naar
-  `#/privacy` en `#/accessibility`; zonder inloggen staat er geen link naar een scherm in aanbouw.
+  "Privacyverklaring" en "Toegankelijkheidsverklaring" gaan naar hun URL als die is ingesteld en
+  ontbreken anders; zonder inloggen staat er geen link naar een scherm in aanbouw.
 - Tabbalk, doodlopende schermen en de router bij een fout (beslissing 44), met de tests daaruit; alleen de schermen
   die goedgekeurd zijn.
 
