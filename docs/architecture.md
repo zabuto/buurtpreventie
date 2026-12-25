@@ -247,10 +247,10 @@ address within an hour, give 429 with `Retry-After`; a successful login clears t
 `POST /api/v1/auth/logout` ends the session and clears its cookie. Login and logout take `POST` only.
 
 **Login code.** `POST /api/v1/auth/login-code` (`RequestLoginCode`) takes `{email}` and always answers 202 with a
-`challengeId`, which the browser keeps. An active member gets a six-digit code by mail and loses every earlier open
-challenge; any other address gets a challenge that no code opens, so neither answer nor attempts tell whether the
-address belongs to a member. `LoginCodeRequestThrottle` allows 3 requests per address and 10 per IP address in an
-hour, then 429 with `Retry-After`. `POST /api/v1/auth/login-code/verify` takes `{challengeId, code}`; spaces and
+`challengeId`, which the browser keeps. An active member gets a six-digit code by mail; any other address gets a
+challenge that no code opens, and so does an earlier challenge of the member, so neither answer nor attempts tell
+whether the address belongs to a member. `LoginCodeRequestThrottle` allows 3 requests per address and 10 per IP address
+(per /64 network for IPv6) in an hour, then 429 with `Retry-After`. `POST /api/v1/auth/login-code/verify` takes `{challengeId, code}`; spaces and
 hyphens in the code do not count. `LoginCodeCheck` stores the attempt before it answers: a wrong code is the 401
 problem `login_code_wrong` with `attemptsLeft`, a challenge that is unknown, used, older than 60 minutes, past 5
 attempts or of a member deactivated since is `login_code_ended`. Only an HMAC of challenge id and code is stored.

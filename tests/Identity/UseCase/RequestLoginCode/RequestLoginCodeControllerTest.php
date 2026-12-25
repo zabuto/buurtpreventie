@@ -90,6 +90,40 @@ final class RequestLoginCodeControllerTest extends ApiTestCase
     }
 
     /**
+     * An IPv6 client picks any address inside its own /64 network.
+     */
+    #[Test]
+    public function it_counts_the_addresses_of_one_ipv6_network_together(): void
+    {
+        $client = self::client();
+        for ($request = 1; $request <= 10; ++$request) {
+            self::requestCode($client, \sprintf('lid%d@example.org', $request), ip: \sprintf('2001:db8:0:1::%d', $request));
+            self::assertResponseStatusCodeSame(202, \sprintf('request %d', $request));
+        }
+
+        self::requestCode($client, 'jan@example.org', ip: '2001:db8:0:1::11');
+        self::assertResponseStatusCodeSame(429);
+
+        self::requestCode($client, 'jan@example.org', ip: '2001:db8:0:2::1');
+        self::assertResponseStatusCodeSame(202);
+    }
+
+    /**
+     * The address in a form body would escape the count per address, which reads JSON.
+     */
+    #[Test]
+    public function it_refuses_a_request_that_is_not_json(): void
+    {
+        $client = self::client();
+        MemberFixture::stored(self::service(InMemoryMemberRepository::class), 'jan@example.org', 'Jan Bakker', 'Jan B.');
+
+        $client->request('POST', '/api/v1/auth/login-code', ['email' => 'jan@example.org']);
+
+        self::assertResponseStatusCodeSame(415);
+        self::assertSame([], self::service(RecordingNotifier::class)->sent);
+    }
+
+    /**
      * Every request of a test shares one kernel, so the counted requests carry over.
      */
     private static function client(): KernelBrowser

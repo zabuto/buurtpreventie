@@ -21,7 +21,7 @@ use App\Shared\Domain\WriteAction;
 use Psr\Clock\ClockInterface;
 
 /**
- * Mails an active member a login code and ends the member's earlier requests. An unknown address or inactive member
+ * Mails an active member a login code and disarms the member's earlier requests. An unknown address or inactive member
  * gets a challenge too, which no code opens, so the answer never tells whether an address belongs to a member.
  */
 #[WriteAction(authorization: 'account.request_login_code', audit: 'account.login_code_requested')]
@@ -55,7 +55,7 @@ final readonly class RequestLoginCodeHandler
             $memberId = $challenge->memberId();
             if (null !== $memberId) {
                 foreach ($this->challenges->openOfMember($memberId, $now) as $earlier) {
-                    $earlier->end($now);
+                    $earlier->disarm();
                 }
             }
 

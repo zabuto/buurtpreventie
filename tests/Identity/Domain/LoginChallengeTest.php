@@ -89,13 +89,16 @@ final class LoginChallengeTest extends TestCase
     }
 
     #[Test]
-    public function it_takes_no_code_once_a_newer_challenge_replaced_it(): void
+    public function it_answers_the_right_code_like_a_wrong_one_once_it_is_disarmed(): void
     {
         $challenge = self::challenge();
 
-        $challenge->end(self::at('+2 minutes'));
+        $challenge->disarm();
 
-        $this->assertSame(CodeAttempt::Ended, $challenge->attempt(self::RIGHT, self::at('+3 minutes')));
+        $this->assertSame(
+            [CodeAttempt::Wrong, 4, null],
+            [$challenge->attempt(self::RIGHT, self::at('+3 minutes')), $challenge->attemptsLeft(), $challenge->memberId()],
+        );
     }
 
     #[Test]

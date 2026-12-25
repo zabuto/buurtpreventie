@@ -8,6 +8,7 @@ use App\Identity\UseCase\RequestLoginCode\RequestLoginCodeController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\Exception\JsonException;
+use Symfony\Component\HttpFoundation\IpUtils;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
@@ -15,8 +16,8 @@ use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 
 /**
- * Holds requests for a login code to 3 per hour per address and 10 per hour per IP address, so nobody floods a
- * member's mailbox or tries addresses in bulk. Every request counts, whether the address belongs to a member or not,
+ * Holds requests for a login code to 3 per hour per address and 10 per hour per IP address, or per /64 network for
+ * IPv6, where one client has them all, so nobody floods a member's mailbox or tries addresses in bulk. Every request counts, whether the address belongs to a member or not,
  * so the limit does not tell either. The address is counted by a hash, so the cache holds no address.
  */
 #[AsEventListener(event: KernelEvents::REQUEST, priority: 7)]
@@ -40,7 +41,7 @@ final readonly class LoginCodeRequestThrottle
             return;
         }
 
-        foreach ([$this->perIp->create($request->getClientIp()), $this->perAddress->create(self::addressKey($request))] as $limiter) {
+        foreach ([$this->perIp->create(self::networkOf($request)), $this->perAddress->create(self::addressKey($request))] as $limiter) {
             $limit = $limiter->consume();
             if (!$limit->isAccepted()) {
                 $wait = \max(1, (int) \ceil((float) $limit->getRetryAfter()->format('U.u') - \microtime(true)));
@@ -48,6 +49,13 @@ final readonly class LoginCodeRequestThrottle
                 throw new TooManyRequestsHttpException($wait, 'Too many requests for a login code.');
             }
         }
+    }
+
+    private static function networkOf(Request $request): ?string
+    {
+        $ip = $request->getClientIp();
+
+        return null === $ip ? null : IpUtils::anonymize($ip, 0, 8);
     }
 
     private static function addressKey(Request $request): string
