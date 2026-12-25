@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Identity\UseCase\CreateApiToken;
 
 use App\Identity\Domain\TokenScope;
+use Symfony\Component\Serializer\Attribute\Ignore;
 use Symfony\Component\Validator\Constraints as Assert;
 
 final readonly class CreateApiToken
@@ -23,7 +24,8 @@ final readonly class CreateApiToken
         #[Assert\NotBlank]
         #[Assert\DateTime(format: \DATE_ATOM)]
         public string $expiresAt,
-        /** Empty for the member acting. */
+        /** Empty for the member acting; a request body cannot name another member. */
+        #[Ignore]
         #[Assert\NotBlank(allowNull: true)]
         #[Assert\Uuid]
         public ?string $memberId = null,

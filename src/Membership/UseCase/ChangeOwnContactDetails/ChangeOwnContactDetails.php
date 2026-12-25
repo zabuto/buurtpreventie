@@ -26,7 +26,8 @@ final readonly class ChangeOwnContactDetails implements GroupSequenceProviderInt
         public string|Unchanged|null $address = Unchanged::Field,
         public bool|Unchanged $consentContactShare = Unchanged::Field,
         public bool|Unchanged $notifyOpenRounds = Unchanged::Field,
-        /** Empty for the member acting. */
+        /** Empty for the member acting; a request body cannot name another member. */
+        #[Ignore]
         #[Assert\NotBlank(allowNull: true)]
         #[Assert\Uuid]
         public ?string $memberId = null,

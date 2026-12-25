@@ -21,6 +21,7 @@ final readonly class ChangeRound implements GroupSequenceProviderInterface
      * @param string|Unchanged $startsAt ISO 8601 with offset
      */
     public function __construct(
+        #[Ignore]
         #[Assert\NotBlank]
         #[Assert\Uuid]
         public string $roundId,

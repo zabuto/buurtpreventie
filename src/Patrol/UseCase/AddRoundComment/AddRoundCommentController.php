@@ -32,7 +32,9 @@ final readonly class AddRoundCommentController
     )]
     public function __invoke(
         string $roundId,
-        #[MapRequestPayload(serializationContext: ['default_constructor_arguments' => [AddRoundComment::class => ['roundId' => '']]])]
+        #[MapRequestPayload(serializationContext: [
+            'default_constructor_arguments' => [AddRoundComment::class => ['roundId' => '00000000-0000-7000-8000-000000000000']],
+        ])]
         AddRoundComment $input,
     ): JsonResponse {
         return new JsonResponse(($this->handler)(new AddRoundComment($roundId, $input->text)), Response::HTTP_CREATED);
