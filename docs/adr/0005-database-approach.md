@@ -25,8 +25,8 @@ The modules meet only through use cases or interfaces in `Shared\Domain`
 
 ### Two databases, one schema
 
-- **One set of migrations** for MariaDB 10.11 and MySQL 8.4. Migrations are generated locally on
-  MariaDB and checked by hand. CI runs them from an empty database on both, then
+- **One set of migrations** for MariaDB 10.11 and 11.8 and MySQL 8.4. Migrations are generated locally on
+  MariaDB and checked by hand. CI runs them from an empty database on each, then
   `doctrine:schema:validate`, every `down()` and up again, and the database tests. Migrations only
   add, and each has a working `down()`.
 - **`utf8mb4` with `utf8mb4_unicode_ci`** as the default table options and `charset: utf8mb4` on the
@@ -98,6 +98,8 @@ The modules meet only through use cases or interfaces in `Shared\Domain`
   plain `SELECT` of a transaction. A plain count after an earlier read misses the walker another
   transaction committed in the meantime; a locking read always sees the latest commit. The query
   refreshes walkers the entity manager loaded earlier (`Query::HINT_REFRESH`).
+- **MariaDB keeps that behaviour from 11.6.2 on**, where `innodb_snapshot_isolation` is on by default and
+  makes such a locking read fail with error 1020: `SnapshotIsolationOff` turns it off per connection.
 - **A second sign-up of the same member is a successful no-op**, backed by a unique key on round and
   member.
 - **The last active admin is guarded with a lock on the admins.** `activeAdminsForUpdate()` reads the

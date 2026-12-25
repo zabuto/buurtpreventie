@@ -73,7 +73,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   # Shared hosting offers either database, and Doctrine does not make them alike: generated SQL, collations and
-  # locking can differ. Every migration, the schema and the database tests run on both.
+  # locking can differ, and so can versions. Every migration, the schema and the database tests run on each.
   database:
     name: Database (${{ matrix.database.name }})
     runs-on: ubuntu-latest
@@ -84,6 +84,10 @@ jobs:
           - name: MariaDB 10.11
             image: mariadb:10.11
             server-version: 10.11.0-MariaDB
+          # On by default from 11.6.2: innodb_snapshot_isolation, which the app turns off.
+          - name: MariaDB 11.8
+            image: mariadb:11.8
+            server-version: 11.8.0-MariaDB
           - name: MySQL 8.4
             image: mysql:8.4
             server-version: 8.4.0
