@@ -10,6 +10,7 @@ declare(strict_types=1);
  *        php round-action.php limit-walkers|reset-mcp <any id> <admin id>
  *        php round-action.php invite <member id> <admin id>
  *        php round-action.php change-phone|request-code <member id> <member id>
+ *        php round-action.php call-buddies <member id> <member id>
  *        php round-action.php claim-buddy-mail <member id> <member id>, which prints "claimed" or "taken"
  */
 
@@ -22,6 +23,7 @@ use App\Membership\UseCase\ResetMcpAllowed\ResetMcpAllowed;
 use App\Patrol\UseCase\CancelRound\CancelRound;
 use App\Patrol\UseCase\ChangeRound\ChangeRound;
 use App\Patrol\UseCase\DeleteRound\DeleteRound;
+use App\Patrol\UseCase\NotifyBuddyNeeded\NotifyBuddyNeeded;
 use App\Patrol\UseCase\ReportRoundResult\ReportRoundResult;
 use App\Patrol\UseCase\SignUpForRound\SignUpForRound;
 use App\Settings\UseCase\ChangeSettings\ChangeSettings;
@@ -48,7 +50,7 @@ try {
     $result = $handlers->runAs->member(
         new Actor(Uuid::fromString($actorId), [$role]),
         Channel::Console,
-        static fn() => match ($action) {
+        static fn(): mixed => match ($action) {
             'sign-up' => ($handlers->signUp)(new SignUpForRound($subjectId)),
             'cancel' => ($handlers->cancel)(new CancelRound($subjectId)),
             'report' => ($handlers->report)(new ReportRoundResult($subjectId, $outcomeId)),
@@ -63,6 +65,7 @@ try {
                 new RequestLoginCode($handlers->members->emailOf(Uuid::fromString($subjectId))->value ?? ''),
             ),
             'claim-buddy-mail' => $handlers->buddyMailings->claim(Uuid::fromString($subjectId), new DateTimeImmutable('2026-11-15T21:00:00+00:00')),
+            'call-buddies' => $handlers->runAs->system(Channel::Console, static fn() => ($handlers->notifyBuddyNeeded)(new NotifyBuddyNeeded())),
             'invite' => ($handlers->invite)(new IssueInvitation($subjectId)),
             default => throw new InvalidArgumentException(\sprintf('Unknown action "%s".', $action)),
         },

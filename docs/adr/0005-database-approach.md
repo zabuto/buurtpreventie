@@ -91,6 +91,9 @@ The modules meet only through use cases or interfaces in `Shared\Domain`
   rounds with a plain read and then reads them with all their walkers in one locking query, so a buddy who signs up
   meanwhile keeps the round and a round whose other walker leaves goes. That query takes a round before its walkers,
   the order of `getForUpdate()`, so the two cannot deadlock.
+- **A buddy call locks the rounds it can go out for** (`upcomingForBuddyCall()`), in the same order, and then the
+  mail of the day of each member in the order of their ids (`BuddyMailings::claim()`). A second run at the same moment
+  waits, finds the calls made and mails nothing.
 - **A write to a member locks the member first** (`MemberRepository::getForUpdate()`), so nothing lands
   on a member another request erased. Planning a round and signing up lock the member before the round
   (`MemberDirectory::isActiveUntilCommit()`), the order of a deactivation, so nobody signs up while being

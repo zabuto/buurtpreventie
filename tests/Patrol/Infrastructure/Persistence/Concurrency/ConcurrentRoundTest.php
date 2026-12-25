@@ -6,6 +6,7 @@ namespace App\Tests\Patrol\Infrastructure\Persistence\Concurrency;
 
 use App\Membership\UseCase\DeactivateMember\DeactivateMember;
 use App\Patrol\UseCase\CancelRound\CancelRound;
+use App\Patrol\UseCase\NotifyBuddyNeeded\NotifyBuddyNeeded;
 use App\Patrol\UseCase\ReportRoundResult\ReportRoundResult;
 use App\Patrol\UseCase\ReportRoundResult\ReportRoundResultOutput;
 use App\Patrol\UseCase\WithdrawFromRound\WithdrawFromRound;
@@ -234,5 +235,24 @@ final class ConcurrentRoundTest extends RoundRaceTestCase
         $outcome = $this->whileHoldingTheLock('claim-buddy-mail', $member, $member);
 
         $this->assertSame([true, 'taken'], [$claimed, $outcome]);
+    }
+
+    /**
+     * A second call would move the moment of the first and send its mail once more the next day.
+     */
+    #[Test]
+    public function two_runs_at_once_make_the_buddy_call_of_a_round_once(): void
+    {
+        $walker = $this->walker();
+        $round = $this->round($walker, maximumWalkers: 3);
+
+        $this->connection->beginTransaction();
+        $this->handlers->runAs->system(Channel::Console, fn() => ($this->handlers->notifyBuddyNeeded)(new NotifyBuddyNeeded()));
+        $outcome = $this->whileHoldingTheLock('call-buddies', $walker, $walker);
+
+        $this->assertSame(
+            ['done', 1],
+            [$outcome, $this->numberOf("SELECT COUNT(*) FROM audit_entry WHERE action = 'round.buddy_call_sent' AND subject_id = ?", $round)],
+        );
     }
 }

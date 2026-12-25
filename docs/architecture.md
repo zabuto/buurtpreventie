@@ -266,7 +266,7 @@ ones; only an admin inviting a member who never logged in gets the secret back.
 **Every browser login** answers 204, records `account.logged_in` or `account.login_failed` with the method
 (`password`, `code`, `invitation`), and counts in Symfony's login throttling. `"rememberMe": true` in the body sets
 the cookie `__Host-buurtpreventie_remember` for 90 days, signed with `MemberUser::$credentialsVersion`, the moment of
-the member's last new password. A new password ends every remembered device and every session, because `MemberUser` is
+the member's last new password or deactivation. Either one ends every remembered device and every session, because `MemberUser` is
 the same user
 only while that version is; the session that set it stays (`CurrentSession`), and so does its cookie. A login without
 an e-mail address is the 422 problem `invalid_input` with a field error. A login stamps the token with `authenticated_at`, which makes
@@ -330,8 +330,8 @@ token expires within 365 days and its secret is only in the answer to `POST`. Th
 `GET /me/tokens` (`ListApiTokens`) lists the tokens not revoked, and `DELETE /me/tokens/{id}` (`RevokeApiToken`) revokes
 one. `GET /me/activity` (`ListOwnActivity`) gives the member's own audit entries, 50 a page; of an entry about another
 member, such as a role an admin gave, it keeps the action but not who it was about or what changed. `GET /me/export`
-(`ExportOwnData`) gathers profile, last login (`GetOwnAccount`), rounds, reports and comments (`ExportOwnPatrolData`), tokens and every activity entry
-through the use cases of each module, and of another member it holds a buddy's display name only.
+(`ExportOwnData`) gathers profile, last login (`GetOwnAccount`), rounds, reports and comments (`ExportOwnPatrolData`), tokens, the last mail about
+open rounds and every activity entry through the use cases of each module, and of another member it holds a buddy's display name only.
 
 **Naming.** Every JSON key, in a body, an answer or a problem, and every query parameter is camelCase
 (`walkerCount`, `existingId`, `allEntries`). Codes and enum values are snake_case (`round_is_full`, `seeking_buddy`,

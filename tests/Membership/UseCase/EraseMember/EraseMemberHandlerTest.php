@@ -30,6 +30,7 @@ use App\Tests\Identity\Fake\InMemoryLoginChallengeRepository;
 use App\Tests\Membership\Fake\InMemoryMemberRepository;
 use App\Tests\Membership\Fake\MemberFixture;
 use App\Tests\Patrol\Domain\Round\RoundFixture;
+use App\Tests\Patrol\Fake\InMemoryBuddyMailings;
 use App\Tests\Patrol\Fake\InMemoryRoundRepository;
 use App\Tests\Shared\Fake\FakeAuthorization;
 use App\Tests\Shared\Fake\FixedRecentAuthentication;
@@ -247,6 +248,7 @@ final class EraseMemberHandlerTest extends TestCase
             new LastAdminGuard($this->members),
             new WithdrawMemberFromUpcomingRoundsHandler(
                 $this->rounds,
+                new InMemoryBuddyMailings(),
                 $authorization,
                 $this->auditTrail,
                 new RecordingNotifier(),

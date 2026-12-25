@@ -23,4 +23,6 @@ interface BuddyMailings
      * @return bool whether the member had none on that day
      */
     public function claim(Uuid $memberId, DateTimeImmutable $now): bool;
+
+    public function forget(Uuid $memberId): void;
 }

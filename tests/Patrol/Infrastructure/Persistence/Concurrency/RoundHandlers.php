@@ -16,6 +16,7 @@ use App\Patrol\Domain\Round\BuddyMailings;
 use App\Patrol\UseCase\CancelRound\CancelRoundHandler;
 use App\Patrol\UseCase\ChangeRound\ChangeRoundHandler;
 use App\Patrol\UseCase\DeleteRound\DeleteRoundHandler;
+use App\Patrol\UseCase\NotifyBuddyNeeded\NotifyBuddyNeededHandler;
 use App\Patrol\UseCase\ReportRoundResult\ReportRoundResultHandler;
 use App\Patrol\UseCase\SignUpForRound\SignUpForRoundHandler;
 use App\Patrol\UseCase\WithdrawFromRound\WithdrawFromRoundHandler;
@@ -48,6 +49,7 @@ final readonly class RoundHandlers
         public IssueInvitationHandler $invite,
         public MemberDirectory $members,
         public BuddyMailings $buddyMailings,
+        public NotifyBuddyNeededHandler $notifyBuddyNeeded,
         public SettingRepository $settings,
         public RunAs $runAs,
     ) {

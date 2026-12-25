@@ -118,7 +118,7 @@ Values in the code that no setting changes. A new limit gets a row here.
 | Staffing gaps | `days` from 1 to 31; without it every upcoming round | `FindStaffingGaps` |
 | Own rounds | 50 by default, at most 200 per answer (`limit`) | `ListMyRounds` |
 | Buddy call | Once per round, at the first of 5, 3 or 1 days before the start (local clock) that falls after the round was created; at once for a round created less than a day ahead | `BuddyCall::LEAD_DAYS` |
-| Buddy mail | At most one per member per local calendar day, with every round that seeks a buddy and that they do not walk; it goes out when a call is due and takes along the calls due later that day. A round called after that mail is in the mail of the next day, if it has not started by then | `BuddyCaller`, `OpenCalls` |
+| Buddy mail | At most one per member per local calendar day, with every round called by then or due that day that seeks a buddy and that they do not walk; it goes out when a call is due. A round called after that mail goes out the next day from 9:00 (local clock), with the calls due that day, if it has not started by then | `BuddyCaller`, `OpenCalls` |
 | Reminder | One message per active walker per local calendar day, for all their rounds of that day | `Reminders` |
 
 ### Field lengths
@@ -155,7 +155,7 @@ The input of a use case refuses a longer value; the column holds at least as muc
 | Locks of the limits above | One file per limit and key in `var/lock/<env>/`, so requests at the same moment each count. The PHP user writes there, on a disk that supports `flock()`; the files stay behind, empty and without an address in their name | `config/packages/lock.yaml` |
 | MCP sessions | Only for a client of the handshake era: the negotiated revision, one hour, in `var/cache/<env>/mcp-sessions/` | `config/packages/mcp.yaml` |
 | Invitation | `bpi_` and 64 hexadecimal characters, stored as SHA-256; 48 hours, once; a new invitation ends the earlier ones | `Invitation` |
-| Stay logged in | Cookie `__Host-buurtpreventie_remember` for 90 days: `Secure`, `HttpOnly`, `SameSite=Lax`, path `/`, no domain; ends with a new password | `config/packages/security.yaml` |
+| Stay logged in | Cookie `__Host-buurtpreventie_remember` for 90 days: `Secure`, `HttpOnly`, `SameSite=Lax`, path `/`, no domain; ends with a new password or a deactivation | `config/packages/security.yaml` |
 | Recent login | 15 minutes after a login or confirmation; needed for a new password, a new API token, adding a member with a role, changing the e-mail address of a member, changing roles, erasing a member and seeing the secret of an invitation. A console command run as a member counts as recent | `TokenRecentAuthentication`, `RunAs` |
 | Own activity | 50 entries per page, newest first | `ListOwnActivityHandler::PAGE_SIZE` |
 | Audit log of the admin | 50 entries per page, newest first; as CSV every matching entry, at most 10,000, read 500 at a time | `ListAuditEntriesHandler` |

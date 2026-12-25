@@ -148,16 +148,19 @@ final readonly class DoctrineAuditEntryRepository implements AuditEntryRepositor
     }
 
     /**
-     * One bulk update, like erasing the name.
+     * Two bulk updates, each on an index of its own: one with both conditions may scan and lock the whole log.
      */
     #[Override]
     public function eraseChangesAbout(Uuid $memberId): void
     {
+        $this->eraseChangesWhere("e.subjectType = 'member' AND e.subjectId = :member", $memberId);
+        $this->eraseChangesWhere("e.subjectType = 'api_token' AND e.actorId = :member", $memberId);
+    }
+
+    private function eraseChangesWhere(string $condition, Uuid $memberId): void
+    {
         $this->entityManager
-            ->createQuery(\sprintf(
-                "UPDATE %s e SET e.changes = NULL WHERE (e.subjectType = 'member' AND e.subjectId = :member) OR (e.subjectType = 'api_token' AND e.actorId = :member)",
-                AuditEntry::class,
-            ))
+            ->createQuery(\sprintf('UPDATE %s e SET e.changes = NULL WHERE %s', AuditEntry::class, $condition))
             ->setParameter('member', $memberId, 'uuid')
             ->execute()
         ;

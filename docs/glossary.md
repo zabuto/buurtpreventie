@@ -42,7 +42,7 @@ dezelfde naam.
 | Certificaat | `certified` | Lid heeft een certificaat (in de legacy-app: `credited`) |
 | Melding bij open ronde | `notifyOpenRounds`, `ChangeOpenRoundNotifications` | Lid wil bericht over een ronde die een loopmaatje zoekt; alleen het lid zelf zet dit aan of uit |
 | Oproep loopmaatje | `BuddyCall`, `NotifyBuddyNeeded` | Eén oproep per ronde die nog een loopmaatje zoekt, 5, 3 of 1 dag vóór de start |
-| Mail over open rondes | `BuddyCaller`, `BuddyMailing` | Eén mail per lid per dag met alle rondes die een loopmaatje zoeken |
+| Mail over open rondes | `BuddyCaller`, `BuddyMailing` | Hooguit één mail per lid per dag, met alle rondes waarvoor de oproep is gedaan en die een loopmaatje zoeken |
 | Coördinator | `coordinator` | Rol: wijzigt rondes, handelt namens lopers |
 | Analist | `analyst` | Rol: ziet terugmeldingen en statistieken |
 | Beheerder | `admin` | Rol: leden, instellingen, onderhoud |
@@ -79,7 +79,7 @@ dezelfde naam.
 | Statistieken | `RoundStatistics`, `round_statistics`, `RoundTally` | Hoe de rondes van een periode gingen, per maand, weekdag of dagdeel, naast de periode ervoor; nooit per loper |
 | Loopmaatje gezocht | `FindStaffingGaps`, `staffing_gaps` | Komende rondes die nog lopers nodig hebben |
 | API-token | `ApiToken` | Persoonlijke sleutel voor scripts en MCP, met scopes `read`, `write` en `admin`; alleen de hash wordt bewaard |
-| Tijdtrigger, tick | `app:scheduler:run`, `POST /api/v1/system/tick` | Gepland, nog niet gebouwd: start taken op een vast moment |
+| Tijdtrigger, tick | `app:scheduler:run`, `POST /api/v1/system/tick` | Gepland, niet gebouwd: start taken op een vast moment |
 | Gezondheidscheck | `CheckHealth`, `GET /api/v1/health` | Antwoordt `ok` als de app draait |
 
 ## Code

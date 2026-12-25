@@ -12,18 +12,25 @@ use App\Membership\UseCase\ChangeOwnContactDetails\ChangeOwnContactDetailsHandle
 use App\Membership\UseCase\DeactivateMember\DeactivateMemberHandler;
 use App\Membership\UseCase\EraseMember\EraseMemberHandler;
 use App\Membership\UseCase\ResetMcpAllowed\ResetMcpAllowedHandler;
+use App\Patrol\Domain\Round\BuddyCaller;
 use App\Patrol\Domain\Round\BuddyMailings;
+use App\Patrol\Domain\Round\RoundRepository;
 use App\Patrol\UseCase\CancelRound\CancelRoundHandler;
 use App\Patrol\UseCase\ChangeRound\ChangeRoundHandler;
 use App\Patrol\UseCase\DeleteRound\DeleteRoundHandler;
+use App\Patrol\UseCase\NotifyBuddyNeeded\NotifyBuddyNeededHandler;
 use App\Patrol\UseCase\ReportRoundResult\ReportRoundResultHandler;
 use App\Patrol\UseCase\SignUpForRound\SignUpForRoundHandler;
 use App\Patrol\UseCase\WithdrawFromRound\WithdrawFromRoundHandler;
 use App\Settings\Domain\SettingRepository;
 use App\Settings\UseCase\ChangeSettings\ChangeSettingsHandler;
+use App\Shared\Domain\AuditTrail;
+use App\Shared\Domain\Authorization;
 use App\Shared\Domain\MemberDirectory;
+use App\Shared\Domain\Transaction;
 use App\Shared\Infrastructure\Security\RunAs;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\Mime\Email;
 
 /**
@@ -52,8 +59,24 @@ abstract class RoundKernel extends KernelTestCase
             self::service(IssueInvitationHandler::class),
             self::service(MemberDirectory::class),
             self::service(BuddyMailings::class),
+            self::notifyBuddyNeeded(),
             self::service(SettingRepository::class),
             self::service(RunAs::class),
+        );
+    }
+
+    /**
+     * Built by hand: the container drops a handler that no entry point calls.
+     */
+    private static function notifyBuddyNeeded(): NotifyBuddyNeededHandler
+    {
+        return new NotifyBuddyNeededHandler(
+            self::service(RoundRepository::class),
+            self::service(BuddyCaller::class),
+            self::service(Authorization::class),
+            self::service(AuditTrail::class),
+            self::service(Transaction::class),
+            self::service(ClockInterface::class),
         );
     }
 

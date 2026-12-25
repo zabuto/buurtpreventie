@@ -13,7 +13,8 @@ use Symfony\Component\Uid\Uuid;
 /**
  * Mails the active walkers who want it which rounds seek a buddy: one mail with every such round they do not walk, at
  * most once per local calendar day. A mail goes out only when it holds a round new to the member: one whose call is
- * due, or one called after their mail of an earlier day.
+ * due, or one called after their mail of an earlier day. The caller holds the rounds locked
+ * (RoundRepository::upcomingForBuddyCall()).
  */
 final readonly class BuddyCaller
 {
@@ -31,12 +32,19 @@ final readonly class BuddyCaller
      */
     public function call(array $rounds, DateTimeImmutable $now): array
     {
-        $calls = OpenCalls::among($rounds, $now);
+        $calls = OpenCalls::at($now, $rounds);
         if ([] === $calls->rounds) {
             return [];
         }
 
-        $recipients = $this->mail($calls, $now);
+        $subscribers = $this->members->openRoundSubscribers();
+        \usort($subscribers, static fn(Uuid $a, Uuid $b): int => \strcmp($a->toRfc4122(), $b->toRfc4122()));
+        $lastSentAt = $this->mailings->lastSentAt($subscribers);
+        if (\array_any($subscribers, static fn(Uuid $id): bool => [] !== $calls->newTo($id, $lastSentAt[$id->toRfc4122()] ?? null))) {
+            $calls = OpenCalls::ofTheDay($now, $rounds);
+        }
+
+        $recipients = $this->mail($calls, $subscribers, $lastSentAt, $now);
         foreach ($calls->due as $round) {
             $round->markBuddyCallSent($now);
             $recipients[$round->id()->toRfc4122()] ??= 0;
@@ -54,14 +62,13 @@ final readonly class BuddyCaller
     }
 
     /**
+     * @param list<Uuid> $subscribers
+     * @param array<string, DateTimeImmutable> $lastSentAt
+     *
      * @return array<string, int> the number of members a round was new to, by its id
      */
-    private function mail(OpenCalls $calls, DateTimeImmutable $now): array
+    private function mail(OpenCalls $calls, array $subscribers, array $lastSentAt, DateTimeImmutable $now): array
     {
-        $subscribers = $this->members->openRoundSubscribers();
-        \usort($subscribers, static fn(Uuid $a, Uuid $b): int => \strcmp($a->toRfc4122(), $b->toRfc4122()));
-        $lastSentAt = $this->mailings->lastSentAt($subscribers);
-
         $recipients = [];
         foreach ($subscribers as $memberId) {
             $new = $calls->newTo($memberId, $lastSentAt[$memberId->toRfc4122()] ?? null);

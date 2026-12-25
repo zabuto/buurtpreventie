@@ -14,8 +14,8 @@ use App\Shared\Domain\Role;
 
 /**
  * Only a coordinator or admin, or the system itself, sees the full name: walkers tell each other apart by display name
- * and need no more, so a search matches the full name only for who sees it. Phone number and address show only for a member who consents to share them, to everyone alike; the
- * e-mail address never does, the admin has it elsewhere.
+ * and need no more, so a search matches the full name only for who sees it. Phone number and address show only for a
+ * member who consents to share them, to everyone alike; the e-mail address never does, the admin has it elsewhere.
  */
 #[ReadAction]
 final readonly class GetMemberSummariesHandler

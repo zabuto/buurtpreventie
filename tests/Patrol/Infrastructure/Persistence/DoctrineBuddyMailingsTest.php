@@ -71,4 +71,16 @@ final class DoctrineBuddyMailingsTest extends KernelTestCase
 
         $this->assertEquals([$mailed->toRfc4122() => new DateTimeImmutable(self::FIRST)], $moments);
     }
+
+    #[Test]
+    public function it_forgets_the_mail_of_one_member(): void
+    {
+        [$gone, $kept] = [Uuid::v7(), Uuid::v7()];
+        $this->mailings->claim($gone, new DateTimeImmutable(self::FIRST));
+        $this->mailings->claim($kept, new DateTimeImmutable(self::FIRST));
+
+        $this->mailings->forget($gone);
+
+        $this->assertSame([$kept->toRfc4122()], \array_keys($this->mailings->lastSentAt([$gone, $kept])));
+    }
 }

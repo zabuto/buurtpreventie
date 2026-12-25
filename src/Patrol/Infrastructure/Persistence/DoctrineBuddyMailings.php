@@ -60,4 +60,10 @@ final readonly class DoctrineBuddyMailings implements BuddyMailings
 
         return $affected > 0;
     }
+
+    #[Override]
+    public function forget(Uuid $memberId): void
+    {
+        $this->entityManager->getConnection()->executeStatement('DELETE FROM buddy_mailing WHERE member_id = ?', [$memberId], ['uuid']);
+    }
 }

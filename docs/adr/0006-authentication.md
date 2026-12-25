@@ -66,8 +66,9 @@ the token storage, with the member and the channel.
   sets. A check on `Origin` alone would either lock those devices out or leave them unprotected.
 - **Session cookie `__Host-buurtpreventie_session`**: `Secure`, `HttpOnly`, `SameSite=Lax`, a new id at login. The
   `__Host-` prefix makes the browser refuse the cookie from any other host, a sibling subdomain included.
-- **Stay logged in for 90 days** with Symfony's `remember_me`, signed over the member and the moment the password
-  last changed: a new password ends every remembered device and every other session.
+- **Stay logged in for 90 days** with Symfony's `remember_me`, signed over the member and the moment of the last
+  new password or deactivation: either one ends every remembered device, and every session but the one that set the
+  password.
 - **Rate limits** with `symfony/rate-limiter`: 5 failed logins per address and IP address in 15 minutes, 30 per IP
   address in an hour, 3 code requests per address and 10 per IP address (for IPv6 per /64 network) in an hour; then 429
   with `Retry-After`. `symfony/lock` makes requests at the same moment each count; it locks a file, so it needs no

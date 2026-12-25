@@ -74,8 +74,8 @@ final readonly class CreateRoundHandler
     }
 
     /**
-     * The mail also lists the rounds called earlier. A round whose own call is due waits for the scheduler, so this
-     * change writes to no round but the new one.
+     * The mail is the only one a member gets that day, so it takes along the rounds called earlier and the calls due
+     * by the end of the day.
      */
     private function callForBuddy(Round $round, DateTimeImmutable $now): void
     {
@@ -83,8 +83,8 @@ final readonly class CreateRoundHandler
             return;
         }
 
-        $calledEarlier = \array_filter($this->rounds->upcoming($now), static fn(Round $other): bool => null !== $other->buddyCallSentAt());
-        $rounds = [$round, ...$calledEarlier];
+        $others = \array_filter($this->rounds->upcomingForBuddyCall($now), static fn(Round $other): bool => $other !== $round);
+        $rounds = [$round, ...$others];
         \usort($rounds, static fn(Round $a, Round $b): int => $a->startsAt() <=> $b->startsAt());
         foreach ($this->buddyCaller->call($rounds, $now) as $called) {
             $this->auditTrail->record(new AuditedAction('round.buddy_call_sent', 'round', $called->round->id(), [

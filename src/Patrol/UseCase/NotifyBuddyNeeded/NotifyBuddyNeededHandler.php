@@ -36,7 +36,7 @@ final readonly class NotifyBuddyNeededHandler
 
         $this->transaction->run(function (): void {
             $now = $this->clock->now();
-            foreach ($this->buddyCaller->call($this->rounds->upcoming($now), $now) as $called) {
+            foreach ($this->buddyCaller->call($this->rounds->upcomingForBuddyCall($now), $now) as $called) {
                 $this->auditTrail->record(new AuditedAction('round.buddy_call_sent', 'round', $called->round->id(), [
                     'recipients' => ['old' => null, 'new' => $called->recipients],
                 ]));

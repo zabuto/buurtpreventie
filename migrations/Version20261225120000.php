@@ -17,7 +17,7 @@ final class Version20261225120000 extends AbstractMigration
     public function up(Schema $schema): void
     {
         $this->addSql(
-            'CREATE TABLE buddy_mailing (member_id BINARY(16) NOT NULL, last_sent_at DATETIME NOT NULL, PRIMARY KEY (member_id)) DEFAULT CHARACTER SET utf8mb4',
+            'CREATE TABLE buddy_mailing (member_id BINARY(16) NOT NULL, last_sent_at DATETIME NOT NULL, PRIMARY KEY (member_id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci`',
         );
     }
 

@@ -6269,6 +6269,12 @@
                                 "type": "string"
                             }
                         }
+                    },
+                    "lastBuddyMailAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 },
                 "type": "object"

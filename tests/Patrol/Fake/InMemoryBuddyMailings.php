@@ -38,4 +38,10 @@ final class InMemoryBuddyMailings implements BuddyMailings
 
         return true;
     }
+
+    #[Override]
+    public function forget(Uuid $memberId): void
+    {
+        unset($this->lastSentAt[$memberId->toRfc4122()]);
+    }
 }

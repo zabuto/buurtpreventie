@@ -84,7 +84,7 @@ final class BuddyCallerTest extends TestCase
     }
 
     #[Test]
-    public function it_lists_a_round_called_on_an_earlier_day_that_still_seeks_a_buddy(): void
+    public function it_lists_a_round_called_on_an_earlier_day_that_seeks_a_buddy(): void
     {
         $earlier = $this->round('2026-11-20T21:00:00+00:00');
         $this->caller()->call([$earlier], new DateTimeImmutable(self::DUE));
@@ -125,6 +125,58 @@ final class BuddyCallerTest extends TestCase
         $this->assertEquals([[new CalledRound($late, 0)], 2], [$sameDay, $sentThatDay]);
         $this->assertEquals([new CalledRound($late, 2)], $nextDay);
         $this->assertEquals([$this->mail($this->jan, $late, $first), $this->mail($this->piet, $late, $first)], \array_slice($this->notifier->sent, 2));
+    }
+
+    /**
+     * At 08:59 local time nothing goes out, at 09:00 it does: a mail for a call of the day before wakes nobody.
+     */
+    #[Test]
+    public function it_waits_until_nine_in_the_morning_with_a_round_called_after_the_mail_of_the_day_before(): void
+    {
+        $caller = $this->caller();
+        $late = $this->missedOnTheDayOfTheMail($caller);
+
+        $caller->call([$late], new DateTimeImmutable('2026-11-16T07:59:59+00:00'));
+        $sentBeforeNine = \count($this->notifier->sent);
+        $caller->call([$late], new DateTimeImmutable('2026-11-16T08:00:00+00:00'));
+
+        $this->assertSame([2, 4], [$sentBeforeNine, \count($this->notifier->sent)]);
+    }
+
+    /**
+     * The member gets no second mail that day, so a call due that evening would reach them a day late.
+     */
+    #[Test]
+    public function it_takes_the_calls_of_the_day_along_with_a_round_called_after_the_mail_of_the_day_before(): void
+    {
+        $caller = $this->caller();
+        $late = $this->missedOnTheDayOfTheMail($caller);
+        $dueTonight = $this->round('2026-11-21T18:00:00+00:00');
+
+        $called = $caller->call([$late, $dueTonight], new DateTimeImmutable(self::NEXT_DAY));
+
+        $this->assertEquals(
+            [$this->mail($this->jan, $late, $dueTonight), $this->mail($this->piet, $late, $dueTonight)],
+            \array_slice($this->notifier->sent, 2),
+        );
+        $this->assertEquals([new CalledRound($late, 2), new CalledRound($dueTonight, 2)], $called);
+    }
+
+    /**
+     * Everyone had their mail, so the calls of that evening keep their own moment.
+     */
+    #[Test]
+    public function it_leaves_a_round_called_after_the_mail_alone_for_the_rest_of_that_day(): void
+    {
+        $caller = $this->caller();
+        $caller->call([$this->round('2026-11-20T09:00:00+00:00')], new DateTimeImmutable('2026-11-15T09:00:00+00:00'));
+        $late = $this->round('2026-11-16T08:00:00+00:00', createdAt: '2026-11-15T10:00:00+00:00');
+        $caller->call([$late], new DateTimeImmutable('2026-11-15T10:00:00+00:00'));
+        $dueTonight = $this->round('2026-11-20T21:00:00+00:00');
+
+        $called = $caller->call([$late, $dueTonight], new DateTimeImmutable('2026-11-15T10:15:00+00:00'));
+
+        $this->assertSame([[], null], [$called, $dueTonight->buddyCallSentAt()]);
     }
 
     /**
@@ -179,6 +231,18 @@ final class BuddyCallerTest extends TestCase
         $this->caller([$this->piet, $this->jan])->call([$this->round('2026-11-20T21:00:00+00:00')], new DateTimeImmutable(self::DUE));
 
         $this->assertSame([$this->jan->toRfc4122(), $this->piet->toRfc4122()], $this->mailings->claimed);
+    }
+
+    /**
+     * A round planned an hour after Jan and Piet got the mail of 15 November.
+     */
+    private function missedOnTheDayOfTheMail(BuddyCaller $caller): Round
+    {
+        $caller->call([$this->round('2026-11-20T21:00:00+00:00')], new DateTimeImmutable(self::DUE));
+        $late = $this->round('2026-11-16T20:00:00+00:00', createdAt: '2026-11-15T22:00:00+00:00');
+        $caller->call([$late], new DateTimeImmutable('2026-11-15T22:00:00+00:00'));
+
+        return $late;
     }
 
     private function round(string $startsAt, ?Uuid $walker = null, string $createdAt = '2026-11-10T09:00:00+00:00'): Round

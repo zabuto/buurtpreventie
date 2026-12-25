@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Patrol\Infrastructure\Persistence;
 
 use App\Patrol\Domain\Catalogue\MeetingPoint;
+use App\Patrol\Domain\Round\BuddyCall;
 use App\Patrol\Domain\Round\Participation;
 use App\Patrol\Domain\Round\Round;
 use App\Patrol\Domain\Round\RoundComment;
@@ -83,6 +84,22 @@ final readonly class DoctrineRoundRepository implements RoundRepository
         ;
     }
 
+    /**
+     * A plain read picks the rounds; the locking read refreshes them in place and misses one deleted meanwhile.
+     */
+    #[Override]
+    public function upcomingForBuddyCall(DateTimeImmutable $now): array
+    {
+        $rounds = $this->upcoming($now);
+        $toCall = \array_values(\array_filter($rounds, static fn(Round $round): bool => BuddyCall::isNeededToday($round, $now)));
+        $locked = $this->lockedForUpdate(\array_map(static fn(Round $round): string => $round->id()->toBinary(), $toCall));
+
+        return \array_values(\array_filter(
+            $rounds,
+            static fn(Round $round): bool => !\in_array($round, $toCall, strict: true) || \in_array($round, $locked, strict: true),
+        ));
+    }
+
     #[Override]
     public function countUpcomingAt(MeetingPoint $meetingPoint, DateTimeImmutable $now): int
     {
@@ -125,23 +142,31 @@ final readonly class DoctrineRoundRepository implements RoundRepository
             ->setParameter('now', $now, 'utc_datetime_immutable')
             ->getSingleColumnResult()
         ;
+        return \array_values(\array_filter(
+            $this->lockedForUpdate($ids),
+            static fn(Round $round): bool => !$round->hasStarted($now) && $round->isSignedUp($memberId),
+        ));
+    }
+
+    /**
+     * @param list<string> $ids in binary
+     *
+     * @return list<Round>
+     */
+    private function lockedForUpdate(array $ids): array
+    {
         if ([] === $ids) {
             return [];
         }
 
-        /** @var list<Round> $rounds */
-        $rounds = $this->entityManager
+        /** @var list<Round> */
+        return $this->entityManager
             ->createQuery(\sprintf('SELECT r, p FROM %s r LEFT JOIN r.participations p WHERE r.id IN (:rounds) ORDER BY r.startsAt, r.id', Round::class))
             ->setParameter('rounds', $ids, ArrayParameterType::BINARY)
             ->setLockMode(LockMode::PESSIMISTIC_WRITE)
             ->setHint(Query::HINT_REFRESH, true)
             ->getResult()
         ;
-
-        return \array_values(\array_filter(
-            $rounds,
-            static fn(Round $round): bool => !$round->hasStarted($now) && $round->isSignedUp($memberId),
-        ));
     }
 
     /**
