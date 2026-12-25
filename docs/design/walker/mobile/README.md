@@ -56,10 +56,10 @@ As of 25 December 2026.
 | --- | --- | --- | --- |
 | `start.png` | Start | approved 2026-12-25 | 844 |
 | `start-during-round.png` | Start — tijdens een ronde | approved 2026-12-25 | 844 |
-| `start-empty.png` | Start — geen loopmaatje nodig | draft | 844 |
-| `start-offline.png` | Start — offline | draft | 844 |
-| `no-connection.png` | Geen verbinding | draft | 844 |
-| `update-available.png` | Nieuwe versie beschikbaar | draft | 844 |
+| `start-empty.png` | Start — geen loopmaatje nodig | approved 2026-12-25 | 844 |
+| `start-offline.png` | Start — offline | approved 2026-12-25 | 844 |
+| `no-connection.png` | Geen verbinding | approved 2026-12-25 | 844 |
+| `update-available.png` | Nieuwe versie beschikbaar | approved 2026-12-25 | 844 |
 
 What Start does and which rules it follows: [start.md](start.md).
 
