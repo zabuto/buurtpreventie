@@ -301,11 +301,11 @@ Welke codestructuur het ook wordt: het project moet over te dragen zijn aan een 
    Is de oorspronkelijke ontwikkelaar onbereikbaar, dan kan een beheerder in Onderhoud zelf een andere updatebron en sleutel instellen: alleen na opnieuw inloggen, met een duidelijke waarschuwing, en vastgelegd in het auditlog. `docs/operations.md` beschrijft beide routes.
 3. **Geheimen nooit in de repo;** wel een lijst welke geheimen er zijn en waar ze staan.
 
-**Toets:** vóór de overstap volgt iemand zonder voorkennis (een andere ontwikkelaar, of Claude Code in een lege map) `docs/getting-started.md` en voegt één kleine functie toe. Wat onduidelijk blijkt, wordt herschreven.
+**Toets:** vóór de overstap volgt Claude Code in een lege map, zonder voorkennis, `docs/getting-started.md` en voegt één kleine functie toe. Wat onduidelijk blijkt, wordt herschreven.
 
 ## Voorbeelddata (fixtures)
 
-Het project krijgt verzonnen voorbeelddata die altijd actueel ogen: alle datums worden bij het laden berekend vanaf vandaag, zodat de kalender nooit leeg of verouderd is. Ze dienen voor lokale ontwikkeling, tests, schermafbeeldingen in de handleidingen en de gebruikerstest.
+Het project krijgt verzonnen voorbeelddata die altijd actueel ogen: alle datums worden bij het laden berekend vanaf vandaag, zodat de kalender nooit leeg of verouderd is. Ze dienen voor lokale ontwikkeling, tests en schermafbeeldingen in de handleidingen.
 
 **Wat erin zit (set `demo`).**
 
@@ -318,7 +318,7 @@ Het project krijgt verzonnen voorbeelddata die altijd actueel ogen: alle datums 
 
 | Set | Voor | Inhoud |
 | --- | --- | --- |
-| `demo` | Ontwikkelen, schermafbeeldingen, gebruikerstest | Zie hierboven |
+| `demo` | Ontwikkelen, schermafbeeldingen | Zie hierboven |
 | `test` | Automatische tests | Minimaal; elke test bouwt zelf wat hij nodig heeft |
 | `edge` | Lastige gevallen | Ronde rond de zomer-/wintertijdwissel, laatste loper die zich afmeldt, verwijderd lid in de historie, lid zonder toestemming, ronde net onder het minimum, ronde op het maximum, twee leden met dezelfde naam en een eigen weergavenaam |
 | `v3` | Test van de conversie | Een kleine, verzonnen v3-database, nooit echte data |
@@ -394,10 +394,7 @@ Eenvoud in gebruik:
 - **Hulp van de coördinator:** een nieuwe uitnodiging laten sturen, zonder de link zelf te zien, en een loper die het zelf niet lukt namens die loper aan- of afmelden; dat staat als "namens" in het auditlog.
 - **Handleiding voor lopers:** één A4 met schermafbeeldingen in `docs/user-guide/`, en dezelfde uitleg in de app onder "Hoe werkt het?".
 
-Testen met echte lopers en toestellen:
-
-- Op een iPhone met iOS 15 (bv. iPhone 7) en een goedkope Android-telefoon, bij elke release.
-- Vóór livegang een gebruikerstest met drie lopers, onder wie de minst ervaren, met drie opdrachten: meld je aan bij een ronde die een loopmaatje zoekt, meld je weer af, geef door dat je niets bijzonders zag.
+Testen op echte toestellen: bij elke release op een iPhone met iOS 15 (bv. iPhone 7) en een goedkope Android-telefoon. Lopers testen pas na de eerste release (zie Testsessie na de eerste release).
 
 **WCAG 2.2 niveau AA.** Een vereniging is daar wettelijk niet altijd toe verplicht, maar lopers zijn vaak ouder of op straat met één hand bezig. De punten die in deze app het meest uitmaken:
 
@@ -418,7 +415,6 @@ Testen met echte lopers en toestellen:
 
 - Automatisch: axe-core op elk scherm in CI (Playwright, alleen in CI, niet nodig op de server), met de tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` en `wcag22aa`. De contrastregel blijft aan, omdat beheerders de kleuren zelf instellen.
 - Handmatig per release: één ronde met alleen toetsenbord, met VoiceOver op een iPhone, met NVDA op Windows en met het hoge contrast van Windows (`forced-colors`); checklist in `docs/testing.md`.
-- In fase 5: twee echte lopers doen aanmelden en terugmelden op hun eigen telefoon, met voorbeelddata. Liefst is een van hen iemand die een hulpmiddel gebruikt, zoals een schermlezer of vergroting.
 - Twee verklaringen: de vereniging heeft er een over haar eigen installatie, waar de app naar linkt (`accessibilityUrl`), en de repository heeft `ACCESSIBILITY.md` over de software. De vereniging kan die van de software als basis gebruiken.
 
 ## Domeinmodel en API-ontwerp
@@ -752,7 +748,7 @@ Alleen als CI rood blijft, moet de ontwikkelaar zelf iets doen; de beheerder mer
 - Hosts die PHP niet laten schrijven in de app-map: dan dezelfde stappen handmatig, via FTP volgens de handleiding.
 - Een lek zonder patch: de beheerder kan MCP en API-tokens met één schakelaar uitzetten tot de fix er is.
 
-**Handleiding voor de beheerder** in `docs/admin-guide/`, in gewone taal en met schermafbeeldingen: bijwerken, terugzetten, back-up terugzetten, PHP-versie wijzigen in gangbare hostingpanelen, en wat te doen bij een beveiligingsmelding. In fase 6b loopt een webbeheerder zonder dev-achtergrond hem zelf door; wat onduidelijk is, wordt herschreven.
+**Handleiding voor de beheerder** in `docs/admin-guide/`, in gewone taal en met schermafbeeldingen: bijwerken, terugzetten, back-up terugzetten, PHP-versie wijzigen in gangbare hostingpanelen, en wat te doen bij een beveiligingsmelding. Een webbeheerder zonder dev-achtergrond loopt hem door in de testsessie na de eerste release; wat onduidelijk is, wordt herschreven.
 
 ## Overstap naar Symfony 8.4 LTS
 
@@ -861,7 +857,7 @@ Fase 3, 4 en 5 hangen alleen van de API af; MCP (fase 4) gaat vóór de frontend
 
 ### Fase 5 — Frontend
 
-**Eerst ontwerp.** Vóór de Lit-proef komen er schetsen op telefoonformaat van de vijf belangrijkste schermen: Zoekt een loopmaatje, ronde (aan- en afmelden), terugmelden, Mijn rondes en inloggen. Twee lopers, onder wie een minder ervaren loper, kijken ernaar; pas daarna wordt er gebouwd.
+**Eerst ontwerp.** Vóór de Lit-proef komen er schetsen op telefoonformaat van de vijf belangrijkste schermen: Zoekt een loopmaatje, ronde (aan- en afmelden), terugmelden, Mijn rondes en inloggen. Na akkoord op de schetsen wordt er gebouwd.
 
 - [ ] `frontend/`: buildless app (ES-modules, gevendorde Lit-bundel, geen importmap), die alleen `/api/v1` aanroept. Begin met een proef van één scherm (inloggen en "Zoekt een loopmaatje") om Lit te leren kennen, met de gebruikte patronen in docs/frontend.md.
 - [ ] Schermen: inloggen/wachtwoord, kalender, ronde (aan-/afmelden), gelopen rondes + terugmelding, account/toestemming/tokens, leden, analyse, beheer.
@@ -869,7 +865,7 @@ Fase 3, 4 en 5 hangen alleen van de API af; MCP (fase 4) gaat vóór de frontend
 - [ ] `ACCESSIBILITY.md` in het Engels met een korte Nederlandse samenvatting, met een link in de README: het doel (WCAG 2.2 AA), hoe het getest is en op welke toestellen, wat nog niet werkt en hoe het dan wel kan, en hoe je een probleem meldt. Alleen wat echt getest is, dus pas als de schermen er zijn, en zonder belofte van een antwoord of oplossing (`.github/CONTRIBUTING.md`). Daarbij een eigen issueformulier, `.github/ISSUE_TEMPLATE/accessibility.yml`, dat vraagt naar toestel, browser, hulpmiddel en wat er niet lukt. Elke release loopt de lijst met bekende beperkingen na.
 - [ ] Beveiligingsheaders voor de statische frontend via `.htaccess`: CSP `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`, en `Permissions-Policy: camera=(), microphone=(), geolocation=()`. Geen inline scripts of stijlen, dus ook geen `'unsafe-inline'`.
 
-**Klaar als:** elk scherm van de oude app een tegenhanger heeft en een loper op een telefoon in drie tikken kan aanmelden, ook op een iPhone met iOS 15, en de minst ervaren testloper dat zonder hulp doet. De evaluatie van Lit staat in een ADR.
+**Klaar als:** elk scherm van de oude app een tegenhanger heeft en een loper op een telefoon in drie tikken kan aanmelden, ook op een iPhone met iOS 15. De evaluatie van Lit staat in een ADR.
 
 **Ter goedkeuring in het taakplan:** Renovate om de versies van gevendorde bibliotheken (Lit, later Leaflet) te volgen, met dezelfde cooldown; Dependabot ziet gevendorde bestanden niet. Alleen zelf gedraaid in GitHub Actions, nooit de gehoste app van Mend, omdat die schrijfrechten op de repo krijgt (ADR 0004).
 
@@ -909,7 +905,16 @@ Na fase 2 tot en met 5 staat het model dat uitgebracht wordt; de conversie volgt
 - [ ] Overdracht: updatebron en vertrouwde sleutels zijn te wijzigen via een ondertekende overdrachtsrelease, en met de hand in Onderhoud.
 - [ ] `docs/admin-guide/` in gewone taal: installeren, bijwerken, terugzetten, back-up terugzetten, PHP-versie, cron, testmail, datalek.
 
-**Klaar als:** een webbeheerder zonder dev-achtergrond met alleen `docs/admin-guide/` een update én een terugzetting uitvoert op de proefinstallatie, een overdrachtsrelease naar een proef-fork werkt, en de overdrachtstoets uit Overdraagbaarheid is gedaan. Daarmee is de MVP klaar.
+**Klaar als:** een update én een terugzetting op de proefinstallatie lukken met alleen de stappen uit `docs/admin-guide/`, een overdrachtsrelease naar een proef-fork werkt, en de overdrachtstoets uit Overdraagbaarheid is gedaan. Daarmee is de MVP klaar.
+
+### Testsessie na de eerste release
+
+Tot en met de eerste release test alleen de ontwikkelaar, met de automatische controles en op eigen toestellen; geen fase wacht op een test door anderen. Daarna volgt een testsessie op een staging-installatie van die release, met verzonnen gegevens die vooraf in de app zijn ingevoerd:
+
+- Drie lopers, onder wie de minst ervaren en liefst iemand die een hulpmiddel gebruikt, zoals een schermlezer of vergroting. Zij doen op hun eigen telefoon drie opdrachten zonder hulp: meld je aan bij een ronde die een loopmaatje zoekt, meld je weer af, geef door dat je niets bijzonders zag.
+- Een webbeheerder zonder dev-achtergrond doet met alleen `docs/admin-guide/` een update en een terugzetting.
+
+Wat niet lukt of onduidelijk is, wordt een issue voor een volgende release.
 
 ### Uitbreidingen na de MVP (U1–U11)
 
@@ -1065,7 +1070,7 @@ Een opt-in-functie achter een feature flag: standaard uit, de beheerder zet hem 
 Een vereniging die nu op v3 draait, blijft dat doen tot de MVP klaar is (fase 0 tot en met 3, 5, 5b en 6a/6b). De overstap is per vereniging een apart project, buiten deze repo; de ontwikkeling van v4 wacht er niet op. De stappen in het kort:
 
 1. **Voorbereiden:** subdomein en certificaat, PHP 8.4, cron, een mailadres voor de app.
-2. **Installeren en oefenen:** web-installer, cronregel, testmail; een generale repetitie van de conversie op een kopie van de database, eerst met `--dry-run`, en de kopie daarna wissen; testen met de coördinator en een paar lopers.
+2. **Installeren en oefenen:** web-installer, cronregel, testmail; een generale repetitie van de conversie op een kopie van de database, eerst met `--dry-run`, en de kopie daarna wissen; testen met de coördinator en een paar lopers (zie Testsessie na de eerste release).
 3. **Overstappen:** v3 alleen-lezen, laatste conversie, oude URL's doorverwijzen, korte parallelle periode.
 
 `docs/admin-guide/` beschrijft deze stappen voor een webbeheerder.
