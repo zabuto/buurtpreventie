@@ -307,6 +307,24 @@ versions follow [Semantic Versioning](https://semver.org/).
 - The statistics, the lists of rounds and reports, the reminders, the call for a buddy, the staffing gaps and the
   export of a member's patrol data read their rounds with walkers, report and meeting point in one query, instead of
   two or more queries per round.
+- A round that moves to another day reminds its walkers of the new date, also when the reminder for the old date went
+  out.
+- Leaving every upcoming round, changing or deleting a round, and changing a member lock the row first, so each
+  decides on the walkers and the member as they are at that moment.
+- The app runs on MariaDB 11.6.2 and later, where a locking read refuses a row that changed since the transaction
+  began; CI tests MariaDB 11.8 too.
+- A session stays logged in after its member sets a password, and "stay logged in" survives a mistyped confirmation.
+- An e-mail address the mailer cannot use is refused with a field error, for a member and as contact address.
+- An empty id, date or choice, a null in a list of choices and a page number out of range get a field error (422).
+- A logo or icon keeps the transparent colour of a PNG without an alpha channel.
+- Two changes of the settings at once are checked one after the other, and a brand image that is uploaded a second time
+  while its old version is removed keeps its files.
+- A name in a script such as Hangul, up to the longest allowed, can be stored and found.
+- `mcp:server` answers every call with current data instead of what it read at its first call.
+- The API description leaves the id in the path out of the request body, tells a whole number from a decimal one and
+  names every refusal of an operation.
+- In the `demo` sample set the walker who withdraws from a full round had a spot in it.
+- A refusal by a rule of the app is logged as information, not as a critical error.
 
 ### Security
 
@@ -324,3 +342,12 @@ versions follow [Semantic Versioning](https://semver.org/).
   certificate also names the commit of the version's tag.
 - The security scan picks only an immutable Opengrep release, so a binary replaced on a release older than 7 days
   never runs without its cooldown.
+- `app:audit:verify` also checks the entries before the start of the chain: after pruning none may stand there, and
+  before it only entries from before the chain.
+- Mail goes out after the response where the web server allows it (PHP-FPM and LiteSpeed), and a request for a login
+  code gets the same answers for every address. Its limit counts an IPv6 network as one address.
+- A new e-mail address for a member ends the login codes and invitations that went to the old one.
+- The limits of an API token count every message of an MCP batch, and an MCP subscription ends at once.
+- `mcp:server` asks the scope `read` for resources and prompts, as `/mcp` does.
+- The CSV file of the audit log neutralises a formula after a semicolon or line break inside a cell too.
+- In `prod` a refused login or API token reaches the error log of PHP.
