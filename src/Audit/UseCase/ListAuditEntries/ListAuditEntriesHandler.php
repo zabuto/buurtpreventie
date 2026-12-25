@@ -109,7 +109,7 @@ final readonly class ListAuditEntriesHandler
             foreach ($batch as $entry) {
                 yield self::line($entry);
             }
-            $last = \array_last($batch);
+            $last = $batch[\count($batch) - 1] ?? null;
         } while (null !== $last && \count($batch) === self::BATCH_SIZE);
     }
 

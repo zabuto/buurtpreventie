@@ -320,7 +320,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 - The API description leaves the id in the path out of the request body, tells a whole number from a decimal one and
   names every refusal of an operation.
 - In the `demo` sample set the walker who withdraws from a full round had a spot in it.
-- A refusal by a rule of the app is logged as information, not as a critical error.
+- A refusal by a rule of the app is logged as information and one by a Voter as a notice, not as a critical error.
+- Two first changes of the settings at the same moment both succeed or name the conflict.
 
 ### Security
 
@@ -342,8 +343,9 @@ versions follow [Semantic Versioning](https://semver.org/).
   before it only entries from before the chain.
 - Mail goes out after the response where the web server allows it (PHP-FPM and LiteSpeed), and a request for a login
   code gets the same answers for every address. Its limit counts an IPv6 network as one address.
-- A new e-mail address for a member ends the login codes and invitations that went to the old one.
+- A new e-mail address for a member ends the login codes and invitations that went to the old one, also when one is
+  asked for at the same moment.
 - The limits of an API token count every message of an MCP batch, and an MCP subscription ends at once.
 - `mcp:server` asks the scope `read` for resources and prompts, as `/mcp` does.
 - The CSV file of the audit log neutralises a formula after a semicolon or line break inside a cell too.
-- In `prod` a refused login or API token reaches the error log of PHP.
+- In `prod` a refused login, API token or action reaches the error log of PHP, each message on one line.

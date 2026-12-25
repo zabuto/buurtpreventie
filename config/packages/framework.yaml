@@ -18,11 +18,12 @@ framework:
         stateless_token_ids: [api]
         check_header: true
 
-    # A refusal by a rule of the app is an answer, not a failure: without a level Symfony logs it as critical.
+    # A refusal by a rule of the app is an answer, not a failure: without a level Symfony logs it as critical. A refusal
+    # by a Voter reaches the log of production, which starts at notice.
     exceptions:
         App\Shared\Domain\RuleViolation: { log_level: info }
         App\Shared\Domain\NotFound: { log_level: info }
-        App\Shared\Domain\AccessDenied: { log_level: info }
+        App\Shared\Domain\AccessDenied: { log_level: notice }
         App\Shared\Domain\ReauthenticationRequired: { log_level: info }
 
     #esi: true

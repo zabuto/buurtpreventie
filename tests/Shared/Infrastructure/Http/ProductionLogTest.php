@@ -46,4 +46,17 @@ final class ProductionLogTest extends KernelTestCase
         self::assertSame(401, $response->getStatusCode());
         self::assertStringContainsString('[notice]', (string) \file_get_contents($this->log));
     }
+
+    /**
+     * The router puts the page a request came from into its message.
+     */
+    #[Test]
+    public function it_writes_a_line_break_a_client_sent_as_text(): void
+    {
+        $kernel = self::bootKernel(['environment' => 'prod', 'debug' => true]);
+
+        $kernel->handle(Request::create('https://buurtpreventie.example.org/nothing-here', server: ['HTTP_REFERER' => "a\n[notice] b"]));
+
+        self::assertStringContainsString('a\n[notice] b', (string) \file_get_contents($this->log));
+    }
 }

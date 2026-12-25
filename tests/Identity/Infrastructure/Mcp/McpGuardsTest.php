@@ -76,6 +76,22 @@ final class McpGuardsTest extends McpTestCase
     }
 
     /**
+     * The server refuses such a body unread, so it counts as one call and its messages are not counted.
+     */
+    #[Test]
+    public function it_counts_a_body_larger_than_the_server_takes_as_one_call(): void
+    {
+        $browser = self::mcpBrowser();
+        self::token(self::member());
+        self::post($browser, content: '[' . \implode(',', \array_fill(0, 61, self::LIST_TOOLS)) . \str_repeat(' ', 4 * 1024 * 1024) . ']');
+        self::assertResponseStatusCodeSame(413);
+
+        self::post($browser);
+
+        self::assertResponseIsSuccessful();
+    }
+
+    /**
      * The server announces no changes, so an open stream would only keep a PHP process busy.
      */
     #[Test]

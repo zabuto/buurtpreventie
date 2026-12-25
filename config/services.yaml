@@ -85,7 +85,7 @@ when@prod:
         # output the lines go to the error log of PHP.
         logger:
             class: Symfony\Component\HttpKernel\Log\Logger
-            arguments: ['notice', null, null, '@request_stack']
+            arguments: ['notice', null, '@App\Shared\Infrastructure\Log\SingleLineFormat', '@request_stack']
 
 when@test:
     services:
