@@ -415,6 +415,10 @@ Oudere toestellen test CI: browsertests in Chromium, WebKit en Firefox, en de co
 | Contrast | Tekst 4,5 : 1, knoppen en randen 3 : 1; brandingkleuren worden bij opslaan gecontroleerd, ook in donkere modus |
 | Taal | `lang="nl"` of `"en"` op de pagina, afhankelijk van de instelling |
 
+Uitzondering: mislukt inloggen met e-mailadres en wachtwoord. Dan staat er één melding boven beide velden: "E-mailadres of wachtwoord klopt niet. Probeer het opnieuw." De melding zegt niet welk veld fout was. Anders kan iemand uitproberen welke e-mailadressen een account hebben. Beide velden krijgen `aria-invalid="true"` en verwijzen met `aria-describedby` naar die ene melding. De melding heeft `role="alert"`. Na een mislukte poging blijft het e-mailadres staan en is het wachtwoordveld leeg. De server doet hetzelfde (`docs/plans/phase-2.md`, T5): een fout wachtwoord, een onbekend adres en een gedeactiveerd lid geven dezelfde 401, en de tijd verraadt niets. Zo geven scherm en server samen niets prijs.
+
+Bij inloggen met een code per mail geldt dit ook. Is de code verkeerd, verlopen of al gebruikt, dan zegt de melding alleen iets over de code en niets over het e-mailadres. Na het aanvragen staat er altijd hetzelfde scherm, ook als het adres onbekend is. De server geeft dan ook hetzelfde antwoord (`docs/plans/phase-2.md`, beslissing 10 en T6).
+
 **Valkuil bij Lit.** Lit gebruikt standaard shadow DOM; `aria-labelledby` en `<label for>` werken niet over die grens heen. Formuliercomponenten renderen daarom in de light DOM, of houden label en invoerveld in dezelfde component.
 
 **Testen.**
