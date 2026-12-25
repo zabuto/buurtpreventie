@@ -162,7 +162,7 @@
         }
     },
     "require-dev": {
-        "carthage-software/mago": "^1.67",
+        "carthage-software/mago": "^1.69.1",
         "dama/doctrine-test-bundle": "^8.8",
         "doctrine/data-fixtures": "^2.2",
         "phpat/phpat": "^0.12.5",
