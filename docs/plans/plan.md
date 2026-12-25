@@ -758,7 +758,7 @@ Alleen als CI rood blijft, moet de ontwikkelaar zelf iets doen; de beheerder mer
 - **Dagelijkse controle** (via cron of tick): nieuwste release op GitHub, en de geïnstalleerde pakketten tegen de Packagist-adviezen. Bij een beveiligingsupdate: rode melding in beheer en een e-mail aan de beheerders.
 - **Status in één oogopslag:** versie, PHP-versie en einddatum, laatste back-up, open adviezen, een test of de `Authorization`-header werkt, welke tijdtrigger actief is met de laatste run, en de laatste verzonden mail met een knop "Testmail sturen".
 - **Bijwerken in één klik:** handtekening controleren → database-back-up (downloadbaar) → nieuwe versie uitpakken naast de oude in `releases/<versie>/` → migraties → root-`.htaccess` naar de nieuwe map → gezondheidscheck. Mislukt een stap, dan zet de app zelf de vorige map en de back-up terug.
-- **Terugzetten** naar de vorige versie blijft beschikbaar tot de volgende update. Daarom zijn migraties in patchversies altijd terugdraaibaar: alleen toevoegen, nooit kolommen weggooien.
+- **Terugzetten** naar de vorige versie blijft beschikbaar tot de volgende update. Daarom zijn migraties vanaf de eerste release altijd terugdraaibaar: alleen toevoegen, nooit tabellen of kolommen weggooien (ADR 0005). Vóór de eerste release mag dat wel, want dan heeft nog geen installatie gegevens.
 - **Data staat buiten de releases**, in `shared/`: instellingen en geheimen (`.env.local.php`), uploads, back-ups en logs. Een update raakt die nooit. Elke release leest `.env.local.php` uit `shared/` via de `dotenv_path`-optie van Symfony Runtime (fase 6b); cache staat per release, logs in `shared/`.
 - Alleen beheerders mogen bijwerken, en ze bevestigen eerst met een code per mail, tenzij ze in de laatste 15 minuten inlogden of bevestigden.
 
@@ -945,6 +945,7 @@ Na fase 2 tot en met 5c staat het model dat uitgebracht wordt; de conversie volg
 - [ ] Updater: handtekening controleren, back-up, nieuwe release naast de oude, migraties, omzetten, gezondheidscheck, automatisch terugzetten bij een fout; knop Terugzetten.
 - [ ] Overdracht mogelijk maken: updatebron en vertrouwde sleutels zijn te wijzigen via een ondertekende overdrachtsrelease, en met de hand in Onderhoud. Een echte overdracht is optioneel en nu niet aan de orde.
 - [ ] `docs/admin-guide/` in gewone taal: installeren, bijwerken, terugzetten, back-up terugzetten, PHP-versie, cron, testmail, datalek.
+- [ ] `docs/privacy/`: een voorstel voor de privacyverklaring en voor de toegankelijkheidsverklaring, en een sjabloon voor het verwerkingsregister, volgens Privacy en AVG. De vereniging past ze aan en zet de verklaringen op haar eigen pagina.
 
 **Klaar als:** een update én een terugzetting op de proefinstallatie lukken met alleen de stappen uit `docs/admin-guide/`, en een test laat zien dat updatebron en sleutel via een overdrachtsrelease en via Onderhoud te wijzigen zijn. Een overdrachtsrelease naar een echte fork en de toets uit Overdraagbaarheid zijn optioneel. Daarmee is de MVP klaar.
 

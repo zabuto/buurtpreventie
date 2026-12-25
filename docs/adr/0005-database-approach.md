@@ -27,8 +27,10 @@ The modules meet only through use cases or interfaces in `Shared\Domain`
 
 - **One set of migrations** for MariaDB 10.11 and 11.8 and MySQL 8.4. Migrations are generated locally on
   MariaDB and checked by hand. CI runs them from an empty database on each, then
-  `doctrine:schema:validate`, every `down()` and up again, and the database tests. Migrations only
-  add, and each has a working `down()`.
+  `doctrine:schema:validate`, every `down()` and up again, and the database tests. Each has a working
+  `down()`. From the first release on, migrations only add, so an installation can go back to its
+  previous version. Before the first release a migration may also drop a table or a column, as no
+  installation has data to keep.
 - **`utf8mb4` with `utf8mb4_unicode_ci`** as the default table options and `charset: utf8mb4` on the
   connection. Without it, MySQL picks `utf8mb4_0900_ai_ci` and MariaDB `utf8mb4_general_ci`.
 - **No JSON columns.** MariaDB stores `JSON` as `LONGTEXT` with a check, MySQL has a type of its own,
