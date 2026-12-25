@@ -1,0 +1,19 @@
+{
+    "name": "buurtpreventie-browser-tests",
+    "private": true,
+    "type": "module",
+    "license": "PolyForm-Noncommercial-1.0.0",
+    "engines": {
+        "node": ">=22"
+    },
+    "scripts": {
+        "test": "node --test syntax.test.js && playwright test",
+        "test:syntax": "node --test syntax.test.js",
+        "test:chromium": "npm run test:syntax && playwright test --project='chromium*'"
+    },
+    "devDependencies": {
+        "@axe-core/playwright": "4.14.1",
+        "@playwright/test": "1.66.1",
+        "acorn": "8.19.2"
+    }
+}

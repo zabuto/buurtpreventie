@@ -295,6 +295,11 @@ versions follow [Semantic Versioning](https://semver.org/).
   and SHA-256. A weekly job reports a newer release once it is 7 days old, and a new major after 14 days.
 - `GET /api/v1/staffing-gaps` and `GET /api/v1/me/rounds`, and the MCP tools `staffing_gaps` and `my_rounds`, give the
   display names of the active walkers of each round (`walkers`).
+- The base of the frontend in `frontend/`, served on `/app/`: the settings, colours and language of the association,
+  dark mode, a page for an unknown address and for a failure, a notice for browsers that are too old, and security
+  headers with a strict Content-Security-Policy.
+- Browser tests in Chromium, WebKit and Firefox (`tests/browser/`, CI job "Browser") with axe-core for WCAG 2.2 A and AA.
+- `robots.txt` and `X-Robots-Tag` keep search engines out of the app and the API.
 
 ### Fixed
 

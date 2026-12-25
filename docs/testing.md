@@ -15,7 +15,9 @@
 | `tests/Database/` | The PHPUnit extension that builds the test database before the database tests |
 | `tests/Dependencies/` | Every Symfony component in `composer.json` and `composer.lock` is on the release line in `extra.symfony.require` (7.4 LTS); the Dependabot and Composer cooldowns stay at their minimums without exemptions |
 | `tests/Tools/` | The development tools in `tools/`, such as the Opengrep version choice |
-| `tests/Hosting/` | The front controller in the project root, which `.htaccess` uses where the project sits in the web root |
+| `tests/Frontend/` | What the source of `frontend/` may hold: nothing Safari 15.0 lacks, no inline code, the security headers, the endpoints of the API description, a size limit, and the vendored library as it was released |
+| `tests/browser/` | The browser tests, on Node and Playwright; see [Browser tests](#browser-tests) |
+| `tests/Hosting/` | The front controller in the project root, which `.htaccess` uses where the project sits in the web root, and `robots.txt` |
 | `tests/Release/` | What `git archive` puts in the release: only the files the app runs on, without tests, tools or sample data |
 
 ## Kinds of tests
@@ -200,6 +202,42 @@ for every route of the app, and no row without a route.
   and `#[ReadAction]`, the attribute of every write action has rows in the matrix, the test of every
   write handler has a test starting with `it_records_`, and the matrix asks every voter in `src/`.
 
+## Browser tests
+
+`tests/browser/` tests the frontend in the three independent engines: Chromium, WebKit (Safari, and every browser on an
+iPhone) and Firefox. The CI job "Browser" runs all of them on every pull request.
+
+| Folder | Runs | For |
+| --- | --- | --- |
+| `specs/behaviour/` | once per engine, at 390 px | What a walker does, partly against the real API |
+| `specs/appearance/` | per engine at 320, 360 and 390 px, light and dark | axe-core (WCAG 2.2 A and AA, contrast included), and no sideways scroll, also with text at 200% |
+| `syntax.test.js` | in Node | Every script is ES2021, the notice for old browsers ES5 |
+
+- **Every test fails** on an error in the console, an uncaught error and anything the Content-Security-Policy refuses
+  (`support/test.js`).
+- **The app runs for real.** `serve.js` empties the database `buurtpreventie_browser`, runs the migrations, loads the
+  sample data set `test`, and starts the app in `prod` on PHP's built-in server. `server.php` serves `frontend/` with
+  the headers of `frontend/.htaccess`. HTTPS stands in front, with a certificate made for the run, because a browser
+  refuses the session cookie without it. The development database stays untouched.
+- **Mocked answers** (`mockApi()`) give a screen a state the sample data do not have, such as a failure of the API.
+- **An address per test.** The app counts failed logins per IP address, so each test sends its own in
+  `X-Forwarded-For`.
+- **Safari on iOS 15** runs nowhere in CI. `syntax.test.js` and `FrontendSourceTest` refuse what it lacks, and the
+  header `X-Test-Browser: ios-15` makes `serve.js` leave out the headers it does not send.
+
+Locally, with the database and Mailpit running, `npm ci --ignore-scripts` and `npx playwright install chromium` in
+`tests/browser` once, then `symfony run npm run test:chromium` there.
+
+### By hand
+
+Optional, and no condition for a merge or a release: the standards and the tests in CI count. Worth a look after a
+change to the navigation or a form:
+
+- the keyboard alone: Tab, Shift+Tab, Enter and the space bar;
+- VoiceOver on an iPhone, NVDA on Windows;
+- the contrast themes of Windows (`forced-colors`);
+- 400% zoom.
+
 ## Mail, images and the audit chain
 
 - **Every message has a mail.** `MailNotifierTest` holds every notification type in `src/` against the composers, and
@@ -260,7 +298,8 @@ A test passes or fails for one reason only, every time:
 ## Checks
 
 `composer check` runs what the CI job "Checks" runs, in the order below. The database jobs (see
-[Sample data in CI](#sample-data-in-ci)) and the [security scan](#security-scan) are CI jobs of their own.
+[Sample data in CI](#sample-data-in-ci)), the [browser tests](#browser-tests) and the [security scan](#security-scan)
+are CI jobs of their own.
 
 | Check | Fails on |
 | --- | --- |
