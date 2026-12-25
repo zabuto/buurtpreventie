@@ -14,6 +14,15 @@ rules:
       - pattern: $REQUEST->getContent(...)
       - pattern: $REQUEST->toArray(...)
       - pattern: $REQUEST->getPayload()->get(...)
+      - patterns:
+          - pattern-either:
+              - pattern: $REQUEST->query->$GETTER(...)
+              - pattern: $REQUEST->request->$GETTER(...)
+              - pattern: $REQUEST->attributes->$GETTER(...)
+              - pattern: $REQUEST->getPayload()->$GETTER(...)
+          - metavariable-regex:
+              metavariable: $GETTER
+              regex: ^(all|getString|filter)$
       - pattern: $FILE->getClientOriginalName()
       - pattern: $FILE->getClientOriginalExtension()
       - pattern: $_GET

@@ -20,7 +20,28 @@ rules:
           - pattern-not: $DB->$METHOD(sprintf("...", $A::class, $B::class), ...)
           - metavariable-regex:
               metavariable: $METHOD
-              regex: ^(executeQuery|executeStatement|executeCacheQuery|executeUpdate|query|exec|prepare|fetchAssociative|fetchNumeric|fetchOne|fetchAllAssociative|fetchAllNumeric|fetchAllKeyValue|fetchFirstColumn|iterateAssociative|iterateNumeric|createQuery|createNativeQuery|where|andWhere|orWhere|having|andHaving|orHaving|orderBy|addOrderBy|select|addSelect|from|join|innerJoin|leftJoin|groupBy|addGroupBy|set)$
+              regex: ^(executeQuery|executeStatement|executeCacheQuery|executeUpdate|query|exec|prepare|fetchAssociative|fetchNumeric|fetchOne|fetchAllAssociative|fetchAllAssociativeIndexed|fetchAllNumeric|fetchAllKeyValue|fetchFirstColumn|iterateAssociative|iterateAssociativeIndexed|iterateNumeric|iterateKeyValue|iterateColumn|createQuery|createNativeQuery|where|andWhere|orWhere|having|andHaving|orHaving|orderBy|addOrderBy|select|addSelect|from|join|innerJoin|leftJoin|rightJoin|groupBy|addGroupBy|set)$
+      # Every argument of these query builder parts ends up in the query text, the join condition included.
+      - patterns:
+          - pattern-either:
+              - pattern: $DB->$METHOD($A, "..." . $VALUE, ...)
+              - pattern: $DB->$METHOD($A, $VALUE . "...", ...)
+              - pattern: $DB->$METHOD($A, "...$VALUE...", ...)
+              - pattern: $DB->$METHOD($A, sprintf(...), ...)
+              - pattern: $DB->$METHOD($A, \sprintf(...), ...)
+              - pattern: $DB->$METHOD($A, $B, "..." . $VALUE, ...)
+              - pattern: $DB->$METHOD($A, $B, $VALUE . "...", ...)
+              - pattern: $DB->$METHOD($A, $B, "...$VALUE...", ...)
+              - pattern: $DB->$METHOD($A, $B, sprintf(...), ...)
+              - pattern: $DB->$METHOD($A, $B, \sprintf(...), ...)
+              - pattern: $DB->$METHOD($A, $B, $C, "..." . $VALUE, ...)
+              - pattern: $DB->$METHOD($A, $B, $C, $VALUE . "...", ...)
+              - pattern: $DB->$METHOD($A, $B, $C, "...$VALUE...", ...)
+              - pattern: $DB->$METHOD($A, $B, $C, sprintf(...), ...)
+              - pattern: $DB->$METHOD($A, $B, $C, \sprintf(...), ...)
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: ^(select|addSelect|from|join|innerJoin|leftJoin|rightJoin|where|andWhere|orWhere|having|andHaving|orHaving|orderBy|addOrderBy|groupBy|addGroupBy)$
       # The query builder's set() takes the SQL expression as its second argument; the set() of a response's
       # headers takes a header value.
       - patterns:
