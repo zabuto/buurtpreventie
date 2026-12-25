@@ -12,7 +12,7 @@ use App\Identity\UseCase\ListAllApiTokens\ListAllApiTokensHandler;
 use App\Shared\Domain\AccessDenied;
 use App\Tests\Identity\Fake\InMemoryApiTokenRepository;
 use App\Tests\Shared\Fake\FakeAuthorization;
-use App\Tests\Shared\Fake\FixedMemberNames;
+use App\Tests\Shared\Fake\FixedMemberDirectory;
 use DateTimeImmutable;
 use Override;
 use PHPUnit\Framework\Attributes\Test;
@@ -31,6 +31,7 @@ final class ListAllApiTokensHandlerTest extends TestCase
     private InMemoryApiTokenRepository $tokens;
     private Uuid $janId;
     private Uuid $pietId;
+    private FixedMemberDirectory $members;
 
     #[Override]
     protected function setUp(): void
@@ -38,6 +39,10 @@ final class ListAllApiTokensHandlerTest extends TestCase
         $this->tokens = new InMemoryApiTokenRepository();
         $this->janId = Uuid::v7();
         $this->pietId = Uuid::v7();
+        $this->members = new FixedMemberDirectory([
+            FixedMemberDirectory::activeProfile($this->janId, 'Jan B.'),
+            FixedMemberDirectory::activeProfile($this->pietId, 'Piet K.'),
+        ]);
     }
 
     #[Test]
@@ -109,7 +114,7 @@ final class ListAllApiTokensHandlerTest extends TestCase
     {
         return new ListAllApiTokensHandler(
             $this->tokens,
-            new FixedMemberNames([$this->janId->toRfc4122() => 'Jan B.', $this->pietId->toRfc4122() => 'Piet K.']),
+            $this->members,
             $authorization ?? FakeAuthorization::granting(),
             new MockClock(self::NOW),
         );

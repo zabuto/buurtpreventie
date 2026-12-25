@@ -10,7 +10,6 @@ use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
-use Symfony\Component\BrowserKit\Cookie;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpKernel\Kernel;
 
@@ -127,10 +126,5 @@ final class RememberMeTest extends PasswordLoginTestCase
     private static function endSession(KernelBrowser $client): void
     {
         $client->getCookieJar()->expire('MOCKSESSID');
-    }
-
-    private static function rememberMeCookie(KernelBrowser $client): ?Cookie
-    {
-        return $client->getCookieJar()->get('__Host-buurtpreventie_remember', '/', 'localhost');
     }
 }

@@ -37,7 +37,7 @@ final class DoctrineApiTokenRepositoryTest extends KernelTestCase
     }
 
     #[Test]
-    public function it_brings_a_token_back_that_matches_its_secret(): void
+    public function it_finds_a_token_by_the_hash_of_its_secret(): void
     {
         $secret = 'bpt_' . \str_repeat('0a', 32);
         $token = $this->token(Uuid::v7(), $secret);
@@ -45,9 +45,9 @@ final class DoctrineApiTokenRepositoryTest extends KernelTestCase
         $this->entityManager->flush();
         $this->entityManager->clear();
 
-        $read = $this->repository->get($token->id());
+        $read = $this->repository->bySecretHash(ApiToken::hash($secret));
 
-        $this->assertSame([true, [TokenScope::Read, TokenScope::Write]], [$read->matches($secret), $read->scopes()]);
+        $this->assertSame([$token->id()->toRfc4122(), [TokenScope::Read, TokenScope::Write]], [$read?->id()->toRfc4122(), $read?->scopes()]);
     }
 
     #[Test]

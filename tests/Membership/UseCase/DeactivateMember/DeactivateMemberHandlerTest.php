@@ -82,7 +82,7 @@ final class DeactivateMemberHandlerTest extends TestCase
 
         $this->handler()(new DeactivateMember($this->jan->id()->toRfc4122()));
 
-        $this->assertFalse($token->isUsableAt(new DateTimeImmutable(self::NOW)));
+        $this->assertEquals(new DateTimeImmutable(self::NOW), $token->revokedAt());
     }
 
     #[Test]

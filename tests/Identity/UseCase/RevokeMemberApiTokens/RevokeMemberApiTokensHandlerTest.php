@@ -45,11 +45,8 @@ final class RevokeMemberApiTokensHandlerTest extends TestCase
 
         $this->handler()(new RevokeMemberApiTokens($this->memberId->toRfc4122()));
 
-        $this->assertSame([false, false, true], [
-            $first->isUsableAt(new DateTimeImmutable(self::NOW)),
-            $second->isUsableAt(new DateTimeImmutable(self::NOW)),
-            $other->isUsableAt(new DateTimeImmutable(self::NOW)),
-        ]);
+        $now = new DateTimeImmutable(self::NOW);
+        $this->assertEquals([$now, $now, null], [$first->revokedAt(), $second->revokedAt(), $other->revokedAt()]);
     }
 
     #[Test]

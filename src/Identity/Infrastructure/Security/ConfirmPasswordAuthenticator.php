@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Identity\Infrastructure\Security;
 
-use App\Identity\Domain\PasswordHasher;
 use App\Shared\Infrastructure\Security\MemberUser;
 use Override;
 use SensitiveParameter;
@@ -23,7 +22,7 @@ use Symfony\Component\Security\Http\Authenticator\Passport\Passport;
 /**
  * Makes the session of the member recent again with the password on POST /api/v1/auth/confirm, before a sensitive
  * action. Only the member of the session confirms: the address is not asked, so this proves nothing about anyone
- * else. A refusal leaves the session as it was. A confirmation is no login, so only a failure reaches the audit log.
+ * else. A refusal leaves the session as it was, and RefusedConfirmation the cookie of "stay logged in". A confirmation is no login, so only a failure reaches the audit log.
  */
 final class ConfirmPasswordAuthenticator extends AbstractAuthenticator
 {
@@ -44,7 +43,7 @@ final class ConfirmPasswordAuthenticator extends AbstractAuthenticator
     }
 
     /**
-     * @throws LoginRefused unauthorized without a session, login_failed for a password too long to hash
+     * @throws LoginRefused without a session
      */
     #[Override]
     public function authenticate(Request $request): Passport
@@ -54,16 +53,11 @@ final class ConfirmPasswordAuthenticator extends AbstractAuthenticator
             throw new LoginRefused('no_session', problem: 'unauthorized');
         }
 
-        $password = LoginPayload::of($request)->text('password');
-        if (\strlen($password) > PasswordHasher::MAX_PASSWORD_BYTES) {
-            throw new LoginRefused('password_too_long', $member->memberId);
-        }
-
         return new Passport(
             new UserBadge($member->getUserIdentifier(), $this->users->loadUserByIdentifier(...)),
             new CustomCredentials(
                 fn(#[SensitiveParameter] mixed $password, UserInterface $user): bool => $this->check->password($user, $password),
-                $password,
+                LoginPayload::of($request)->text('password'),
             ),
         );
     }

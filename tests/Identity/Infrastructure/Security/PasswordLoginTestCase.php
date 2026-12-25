@@ -13,6 +13,7 @@ use App\Tests\Membership\Fake\MemberFixture;
 use App\Tests\Support\ApiTestCase;
 use SensitiveParameter;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Component\BrowserKit\Cookie;
 
 /**
  * An endpoint test with a member with a password in the fakes of the running kernel, and a client that logs in with
@@ -84,5 +85,10 @@ abstract class PasswordLoginTestCase extends ApiTestCase
         self::assertNotNull($account);
 
         return $account;
+    }
+
+    protected static function rememberMeCookie(KernelBrowser $client): ?Cookie
+    {
+        return $client->getCookieJar()->get('__Host-buurtpreventie_remember', '/', 'localhost');
     }
 }

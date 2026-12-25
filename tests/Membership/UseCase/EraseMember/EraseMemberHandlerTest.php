@@ -88,7 +88,7 @@ final class EraseMemberHandlerTest extends TestCase
 
         $this->handler()(new EraseMember($this->jan->id()->toRfc4122()));
 
-        $this->assertFalse($token->isUsableAt(new DateTimeImmutable(self::NOW)));
+        $this->assertEquals(new DateTimeImmutable(self::NOW), $token->revokedAt());
     }
 
     #[Test]

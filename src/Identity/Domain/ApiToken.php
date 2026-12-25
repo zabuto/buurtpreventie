@@ -178,16 +178,6 @@ final class ApiToken
         };
     }
 
-    public function matches(#[SensitiveParameter] string $secret): bool
-    {
-        return \hash_equals($this->secretHash, self::hash($secret));
-    }
-
-    public function isUsableAt(DateTimeImmutable $now): bool
-    {
-        return null === $this->revokedAt && $now < $this->expiresAt;
-    }
-
     /**
      * @return bool false when the token was already revoked
      */
