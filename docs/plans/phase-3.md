@@ -754,7 +754,8 @@ Gemeld, niet in deze fase opgelost:
 - **`AUDIT_SECRET` vervangen** (bijvoorbeeld na een lek van `shared/.env.local`) vraagt een sleutel-id per regel of
   een nieuw anker met de oude sleutel; dat volgt als het nodig blijkt, uiterlijk met Onderhoud in fase 6b.
 - **Bewaartermijnen** als instelling en het opruimen zelf (auditlog, inlogregels, eenmalige links) horen bij de
-  scheduler in fase 6a; `pruneThrough()` staat klaar.
+  scheduler in fase 6a. `pruneThrough()` staat klaar voor één termijn: het verwijdert alles tot en met één regel. De
+  kortere termijn van inlogregels vraagt een eigen oplossing in fase 6a.
 - **De laatste mailfout** voor Onderhoud bewaren hoort bij fase 6b.
 - **`integrations.mcp`** is in fase 4 gebouwd.
 - **Een voorstel voor de standaardteksten** van privacy- en toegankelijkheidsverklaring, en het verwerkingsregister,
