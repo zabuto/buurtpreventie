@@ -12,7 +12,7 @@ en AVG, Domeinmodel en API-ontwerp, Fase 5, Risico's en review-focus), de Open p
 (versie `1795010071-b82c`), de npm-registry en de repository `lit/dist` op 18 november 2026. Gecontroleerd tegen
 `develop` (`778f15a`) en de npm-registry op 19 december 2026. Bijgewerkt met de beslissingen en de code van `develop`
 (`2258031`) op 25 december 2026, en die dag vergeleken met het canvas (versie `1798192265-1e18`): vastgesteld 20 tot
-en met 26 en de beslissingen 51 tot en met 58.
+en met 27 en de beslissingen 51 tot en met 59.
 
 ## Doel en klaar-criterium
 
@@ -122,7 +122,7 @@ README; `flow` is een overzicht, geen scherm.
     | Scherm | Endpoints | Ontbreekt |
     | --- | --- | --- |
     | Inloggen, Code invullen | `GET /config`, `POST /auth/login`, `POST /auth/login-code`, `POST /auth/login-code/verify`, `GET /me` (ingelogd of niet) | niets |
-    | Welkom, Wachtwoord instellen | `POST /auth/invitation`, `PUT /me/password` | niets |
+    | Welkom, Wachtwoord instellen | `GET /config` (welkomsttekst, beslissing 59), `POST /auth/invitation`, `PUT /me/password` | niets |
     | Browser te oud | geen | niets |
     | Start, Start offline, Start tijdens een ronde | `GET /me` (naam), `GET /me/rounds?view=upcoming&limit=1`, `GET /me/rounds?view=all&from=&to=` (een ronde die nu loopt, beslissing 46), `GET /staffing-gaps?days=7`, `PUT` en `DELETE /rounds/{id}/walkers/me` | **wie al loopt** (beslissing 20), ook in `/me/rounds` (beslissing 51) |
     | Kalender (Week en Lijst) | `GET /rounds?from=&to=` | **wie al loopt (Lijst) en de uitkomst van een afgelopen ronde** (beslissing 21) |
@@ -167,6 +167,9 @@ README; `flow` is een overzicht, geen scherm.
     `start.png`.
 26. **Niet elk besluit staat in het canvas**: onder meer de modale schermen Ronde ging niet door en Bevestig dat jij
     het bent, melden bij de gemeente, het label "Vandaag" en de tekst op Meldingen ontbreken. Prompt O noemt ze alle.
+27. **Op Welkom kent de app de naam van het nieuwe lid niet.** Het geheim uit de link gaat pas met de knop Inloggen naar
+    `POST /auth/invitation` (fase 2, beslissing 12), en tot dan is er geen lid bekend. Het canvas toont "Welkom, Mila".
+    `GET /config` geeft de welkomsttekst wel zonder inloggen. Zie beslissing 59.
 
 ## Voorgestelde beslissingen
 
@@ -463,7 +466,7 @@ gebruikt.
     aanbouw"** (besloten op 18 november 2026; de toegankelijkheidsverklaring en de schermen zonder inloggen op 19
     december 2026), want hun tekst heeft nog geen bron. Het ontwerp in het canvas (`privacy`, `handbook`) is de maat
     voor de fase die de tekst levert. De routes `#/privacy`, `#/accessibility` en `#/handbook` bestaan en tonen het
-    goedgekeurde scherm `under-construction`: de titel van het scherm, een korte uitleg in B1 uit de vertalingen (nl
+    scherm `under-construction`: de titel van het scherm, een korte uitleg in B1 uit de vertalingen (nl
     en en) en een weg terug, zodat elke link op een werkend scherm uitkomt. Geen kapotte link: de browsertests volgen
     elke link naar `#/…` op elk scherm en falen als een link op Pagina niet gevonden uitkomt (beslissing 44).
     - **Waar de links staan**: Privacyverklaring op Inloggen (alleen met `privacyUrl`, zie hieronder) en in Mijn
@@ -788,7 +791,7 @@ gebruikt.
 
 ### Uit de vergelijking van plan, code en canvas
 
-De beslissingen 51 tot en met 58 zijn besloten op 25 december 2026. Prompt P zet ze in het canvas.
+De beslissingen 51 tot en met 59 zijn besloten op 25 december 2026. Prompt P zet ze in het canvas.
 
 51. **`/me/rounds` krijgt ook `walkers`** (vastgesteld 20): dezelfde weergavenamen als in beslissing 20, ook in de
     MCP-tool op dezelfde handler. De proef heeft het veld nodig voor "Je volgende ronde" op Start, dus het zit in T4.
@@ -831,6 +834,20 @@ De beslissingen 51 tot en met 58 zijn besloten op 25 december 2026. Prompt P zet
 58. **Onder een notitieveld staat alleen de hint, niet ook de hele spoedtekst** (wijzigt beslissing 23). De
     standaardtekst is vier alinea's en gaat ook over de gemeente en de groepsapp; onder een klein veld leest niemand
     hem, en de hint verdwijnt erin. Hulp en spoed blijft de plek van de spoedtekst.
+59. **Welkom toont de welkomsttekst van de vereniging** (`welcomeText` uit `GET /config`, zonder eigen tekst de
+    standaardtekst), op de plek van de vaste uitleg over de loopgroep.
+    - **Opbouw**: de kop "Welkom", zonder naam (vastgesteld 27), de welkomsttekst, de vaste zin dat de uitnodiging één
+      keer en twee dagen werkt, de knop Inloggen en de twee regels onderaan (beslissing 44).
+    - **Platte tekst**: een lege regel begint een alinea. De app toont hem als tekst, nooit als HTML, en maakt geen
+      link of belknop van een adres of nummer: zonder inloggen staat er geen belknop op het scherm.
+    - **Lengte**: een tekst mag 2000 tekens zijn. Dan scrolt het scherm en staat Inloggen onder de vouw; de
+      standaardtekst past op 844 px. De app kapt niets af.
+    - **Goedkeuring**: het scherm is weer concept en wordt opnieuw goedgekeurd.
+    - **Tests**: een browsertest met de standaardtekst, met een eigen tekst van twee alinea's met HTML-tekens en een
+      telefoonnummer, en met 2000 tekens op 320 px breed.
+    - **Alternatieven**: de vaste tekst houden; dan doet de instelling niets. De tekst op Start; daar staat hij elke
+      dag in de weg. De naam in de link of een extra verzoek; dat geeft de naam prijs aan wie de link heeft, voor
+      alleen een begroeting.
 
 ## Nieuwe afhankelijkheden (goedgekeurd op 18 november 2026)
 
@@ -867,14 +884,15 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
 - De eerdere wijzigingen in het canvas (beslissingen 4, 34, 41, 43, 44 en 46, en fase 2 beslissingen 9 en 34): gedaan,
   op de punten in prompt O na.
 - Jij geeft prompt O in de chat van het canvas: alles wat al besloten is en nog niet in het canvas staat (beslissingen
-  23, 34, 37, 38, 39, 41, 42, 44 en 47 tot en met 49).
-- Jij geeft prompt P in de chat van het canvas: de beslissingen 52 tot en met 57, met de nieuwe schermen
-  `round-in-progress` en `new-integration`.
+  23, 34, 37, 38, 39, 41, 42, 44 en 47 tot en met 49). Elk scherm gaat daarbij terug naar "· concept".
+- Jij geeft prompt P in de chat van het canvas: de beslissingen 52 tot en met 57 en 59, met de nieuwe
+  schermen `round-in-progress` en `new-integration`.
 - Jij geeft prompt Q in de chat van het canvas: de controle van elk scherm tegen dit plan, zonder iets te veranderen.
   Een afwijking los je op vóór de goedkeuring; na een grotere wijziging geef je Q opnieuw.
 - `docs/design/walker/mobile/README.md`: de afspraken (2x, een maat uit de afbeelding gedeeld door twee is de maat in
   CSS-pixels) en de lijst van schermen met per scherm de status en, na goedkeuring, de hoogte in CSS-pixels.
-- Jij keurt de schermen goed (beslissing 3).
+- Jij keurt alle schermen goed (beslissing 3), ook de schermen voor inloggen die op 28 november 2026 al goedgekeurd
+  waren: sinds 25 december 2026 staat elk scherm op concept, zodat je ze samen opnieuw bekijkt.
 - Per goedgekeurd scherm: prompt B in de chat van het canvas (titels en een tabel), dan export via het menu van het
   canvas, dan prompt D in Claude Code met die tabel: de PNG's en de status in `docs/design/walker/mobile/`
   (beslissingen 1 en 2).
@@ -970,12 +988,13 @@ Werk in dit canvas op de pagina Mobile (390 × 844), verander niets anders dan h
 13. Start (Main), een notitie: "Een melding met een knop (Ongedaan maken, Vernieuwen) blijft staan tot de loper iets
    anders doet of naar een ander scherm gaat. Alleen een melding zonder knop verdwijnt vanzelf."
 14. Zet in de titel van privacy en handbook "· later" in plaats van "· concept".
-15. Zet een scherm met "· goedgekeurd <datum>" dat door dit alles verandert terug op "· concept"; een notitie erbij
-   verandert het scherm niet.
-16. Noem per punt welke schermen je hebt aangepast, elk scherm dat terug is op "· concept", en elk punt dat niet lukte.
+15. Zet elk ander scherm op de pagina Mobile op "· concept", ook een scherm dat niet verandert: overal waar nu
+   "· goedgekeurd <datum>" staat. Ik keur daarna elk scherm opnieuw goed.
+16. Noem per punt welke schermen je hebt aangepast, elk scherm dat van "· goedgekeurd" naar "· concept" ging, en elk punt
+   dat niet lukte.
 ```
 
-**Prompt P** (eenmalig, na prompt O; beslissingen 52 tot en met 57):
+**Prompt P** (eenmalig, na prompt O; beslissingen 52 tot en met 57 en 59):
 
 ```text
 Werk in dit canvas op de pagina Mobile (390 × 844), verander niets anders dan hieronder staat. Start is Main.dc.html.
@@ -1003,8 +1022,12 @@ Werk in dit canvas op de pagina Mobile (390 × 844), verander niets anders dan h
    terugmelding is."
 8. my-rounds: haal "Dit jaar 14 keer gelopen" weg. my-details: haal de links naar Mijn activiteit en
    Koppelingen weg.
-9. Zet een scherm met "· goedgekeurd <datum>" dat hierdoor verandert terug op "· concept".
-10. Noem per punt welke schermen je hebt aangepast en elk scherm waarvan de inhoud nu hoger is dan 844 px.
+9. Welkom (welcome): de kop wordt "Welkom", zonder naam. Vervang de alinea "Je bent uitgenodigd voor …" door: "Welkom
+   bij de buurtpreventie. Hier zie je welke rondes nog een loopmaatje zoeken. Loop je mee? Meld je dan aan bij een
+   ronde." De zin over de uitnodiging, de knop en de regels onderaan blijven. Zet een notitie: "Deze tekst stelt de
+   vereniging in: platte tekst, zonder links of belknoppen. De app kent de naam pas na het inloggen."
+10. Elk scherm dat je toevoegt of verandert, heeft "· concept" in de titel.
+11. Noem per punt welke schermen je hebt aangepast en elk scherm waarvan de inhoud nu hoger is dan 844 px.
 ```
 
 **Prompt Q** (controle, na O en P en vóór een goedkeuring; verandert niets):
@@ -1023,7 +1046,8 @@ A. Welke schermen er zijn. Verwacht, op bestandsnaam:
    Mijn account: more, my-details, download-data, confirm-identity, my-activity, integrations, new-integration,
    integration-created, notifications.
    Algemeen: no-connection, update-available, error, error-offline, page-not-found, not-found, no-access,
-   under-construction, help. Met "· later" in de titel: privacy, handbook.
+   under-construction, help. Met "· later" in de titel: privacy, handbook. Elk ander scherm heeft "· concept", tenzij ik
+   het na deze controle goedkeurde.
 
 B. Navigatie
    1. Zonder inloggen (de negen schermen onder Inloggen): geen bovenbalk, geen tabbalk, geen belknop en geen link om te
@@ -1067,20 +1091,23 @@ D. Vaste teksten, letterlijk
    18. new-integration: Naam, een keuze tussen "Alleen lezen" en "Lezen en aanmelden", Werkt tot, en "Koppeling maken".
    19. Het label "Vandaag" staat alleen bij een open ronde van vandaag, en die ronde staat vooraan.
    20. Nergens "Meer" of "Account" als naam van een plek; het heet Mijn account.
+   21. welcome: de kop is "Welkom", zonder naam, met daaronder "Welkom bij de buurtpreventie. Hier zie je welke rondes
+       nog een loopmaatje zoeken. Loop je mee? Meld je dan aan bij een ronde."
 
 E. Toegankelijk en leesbaar
-   21. Op 390 en op 320 px breed: geen tekst over een rand, niets afgekapt, niets over elkaar, geen horizontaal scrollen.
-   22. Tekst minstens 4,5 : 1 contrast, randen van velden en knoppen 3 : 1. Hoofdknoppen 52 px hoog, andere tikvlakken
+   22. Op 390 en op 320 px breed: geen tekst over een rand, niets afgekapt, niets over elkaar, geen horizontaal scrollen.
+   23. Tekst minstens 4,5 : 1 contrast, randen van velden en knoppen 3 : 1. Hoofdknoppen 52 px hoog, andere tikvlakken
        minstens 44 × 44 px. Status altijd met tekst en icoon.
-   23. Elk veld heeft een zichtbaar label, en een fout staat als tekst bij het veld.
-   24. Tekst op B1: zinnen van hooguit 20 woorden, geen vaktaal.
-   25. De voorbeelddata klopt binnen een scherm en tussen gelinkte schermen: dag en datum, namen, status, en geen open
+   24. Elk veld heeft een zichtbaar label, en een fout staat als tekst bij het veld.
+   25. Tekst op B1: zinnen van hooguit 20 woorden, geen vaktaal.
+   26. De voorbeelddata klopt binnen een scherm en tussen gelinkte schermen: dag en datum, namen, status, en geen open
        ronde die al voorbij is.
-   26. Elke link gaat naar een scherm dat bestaat.
+   27. Elke link gaat naar een scherm dat bestaat.
 
 Geef als antwoord:
 1. Een tabel met alleen de afwijkingen: | Bestand | Regel | Wat er staat | Wat het moet zijn |.
-2. Elk verwacht scherm dat ontbreekt en elk scherm dat niet in de lijst staat.
+2. Elk verwacht scherm dat ontbreekt, elk scherm dat niet in de lijst staat, en elk scherm met een andere status in de
+   titel dan verwacht.
 3. Per scherm de volle hoogte in CSS-pixels als die meer is dan 844.
 4. De schermen zonder afwijking, op één regel: die kan ik goedkeuren.
 5. Wat je niet kon controleren, met de reden.
@@ -1161,7 +1188,8 @@ Geef als antwoord:
 ### T11. Welkom en Account (test eerst)
 
 - Welkom en Wachtwoord instellen via de uitnodigingslink, met de melding bij 422 `password_too_weak`
-  (`docs/plans/phase-2-guessable-passwords.md`) op `set-password-error`.
+  (`docs/plans/phase-2-guessable-passwords.md`) op `set-password-error`. Welkom toont de welkomsttekst en geen naam, met
+  de tests uit beslissing 59.
 - Account (beslissing 41), Mijn gegevens, Bevestig dat jij het bent (modaal, beslissing 44), Mijn activiteit,
   Koppelingen (het geheim één keer getoond), Meldingen, Hulp en spoed met belknoppen in de spoedtekst (beslissing 45)
   en de link om te melden bij de gemeente (beslissing 47), uitloggen; geen Lopers (beslissing 43).
@@ -1249,9 +1277,6 @@ Gemeld, niet in deze fase opgelost:
   (`POST /admin/members/{id}/api-tokens/revoke`).
 - **Fase 5c** maakt de schermen responsive voor tablet en desktop, met het maandraster (`KalenderDesktop`) en het
   vinkje "Ingelogd blijven" vanaf 768 px (fase 2, beslissing 9).
-- **De welkomsttekst staat op geen enkel scherm** (beslissing nodig vóór T11). De beheerder kan hem instellen en
-  `GET /config` geeft hem, maar het goedgekeurde scherm Welkom heeft een vaste tekst. Tonen op Welkom maakt dat scherm
-  weer concept; niet tonen maakt de instelling zinloos.
 - **`GET /me` geeft `mcpAllowed`**: of MCP voor dit lid open staat. Of Koppelingen dat toont, is niet besloten.
 - **De testsessie met lopers** komt na de eerste release (beslissing 3).
 - **Opengrep scant geen JavaScript** (vastgesteld 12). Regels voor `frontend/` (bijvoorbeeld `innerHTML`,
