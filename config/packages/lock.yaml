@@ -1,0 +1,4 @@
+framework:
+    # Files, as the counts of rate_limiter.yaml are; every PHP process of the app needs the same folder. Outside
+    # var/cache/, so clearing the cache never takes a lock from a request that holds it.
+    lock: 'flock://%kernel.project_dir%/var/lock/%kernel.environment%'

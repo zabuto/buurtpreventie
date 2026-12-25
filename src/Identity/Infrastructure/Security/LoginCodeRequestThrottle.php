@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Identity\Infrastructure\Security;
 
 use App\Identity\UseCase\RequestLoginCode\RequestLoginCodeController;
+use SensitiveParameter;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\Exception\JsonException;
@@ -18,7 +19,8 @@ use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 /**
  * Holds requests for a login code to 3 per hour per address and 10 per hour per IP address, or per /64 network for
  * IPv6, where one client has them all, so nobody floods a member's mailbox or tries addresses in bulk. Every request
- * counts, for a member or not, by a hash of the address, so neither the limit nor the cache tells an address.
+ * counts, for a member or not. The keys are keyed hashes, so neither the cache nor the name of a lock file tells an
+ * address or an IP address.
  */
 #[AsEventListener(event: KernelEvents::REQUEST, priority: 7)]
 final readonly class LoginCodeRequestThrottle
@@ -28,6 +30,9 @@ final readonly class LoginCodeRequestThrottle
         private RateLimiterFactoryInterface $perAddress,
         #[Autowire(service: 'limiter.login_code_per_ip')]
         private RateLimiterFactoryInterface $perIp,
+        #[Autowire(param: 'kernel.secret')]
+        #[SensitiveParameter]
+        private string $secret,
     ) {
     }
 
@@ -41,7 +46,10 @@ final readonly class LoginCodeRequestThrottle
             return;
         }
 
-        foreach ([$this->perIp->create(self::networkOf($request)), $this->perAddress->create(self::addressKey($request))] as $limiter) {
+        foreach ([
+            $this->perIp->create($this->keyOf(self::networkOf($request))),
+            $this->perAddress->create($this->keyOf(self::addressOf($request))),
+        ] as $limiter) {
             $limit = $limiter->consume();
             if (!$limit->isAccepted()) {
                 $wait = \max(1, (int) \ceil((float) $limit->getRetryAfter()->format('U.u') - \microtime(true)));
@@ -51,14 +59,19 @@ final readonly class LoginCodeRequestThrottle
         }
     }
 
-    private static function networkOf(Request $request): ?string
+    private function keyOf(string $value): string
+    {
+        return \hash_hmac('sha256', $value, $this->secret);
+    }
+
+    private static function networkOf(Request $request): string
     {
         $ip = $request->getClientIp();
 
-        return null === $ip ? null : IpUtils::anonymize($ip, 0, 8);
+        return null === $ip ? '' : IpUtils::anonymize($ip, 0, 8);
     }
 
-    private static function addressKey(Request $request): string
+    private static function addressOf(Request $request): string
     {
         try {
             $email = $request->toArray()['email'] ?? '';
@@ -66,6 +79,6 @@ final readonly class LoginCodeRequestThrottle
             $email = '';
         }
 
-        return \hash('sha256', \mb_strtolower(\trim(\is_string($email) ? $email : '')));
+        return \mb_strtolower(\trim(\is_string($email) ? $email : ''));
     }
 }

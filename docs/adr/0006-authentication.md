@@ -70,7 +70,8 @@ the token storage, with the member and the channel.
   last changed: a new password ends every remembered device and every other session.
 - **Rate limits** with `symfony/rate-limiter`: 5 failed logins per address and IP address in 15 minutes, 30 per IP
   address in an hour, 3 code requests per address and 10 per IP address (for IPv6 per /64 network) in an hour; then 429
-  with `Retry-After`.
+  with `Retry-After`. `symfony/lock` makes requests at the same moment each count; it locks a file, so it needs no
+  service a shared host may lack.
 - **Login entries** in the audit log, with the IP address shortened.
 
 ### Recent login

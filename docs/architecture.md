@@ -302,7 +302,7 @@ own data (`ExportOwnData`) does name their tokens, without a secret, also to a t
 
 `TokenRateLimit` runs after `TokenScopeGuard` and holds every token request, on `/api/v1` and `/mcp` alike, to the
 limits of that token in `config/packages/rate_limiter.yaml`, keyed by the id of the token, never its secret, and counted
-in files in `cache.token_requests`: 60 reads a minute and 2000 a day (`token_reads_per_minute`, `token_reads_per_day`),
+in files in `cache.token_requests`, under a lock (`config/packages/lock.yaml`): 60 reads a minute and 2000 a day (`token_reads_per_minute`, `token_reads_per_day`),
 20 writes an hour (`token_writes_per_hour`). A `GET` or `HEAD` is a read, any other method a write, and every request to
 `/mcp` a read; a tool call that writes counts toward the write limit too, in `ScopedReferenceHandler`. Above a limit the
 429 problem `too_many_requests` with `Retry-After`; a tool call above the write limit is a tool error with the same

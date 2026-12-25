@@ -131,6 +131,9 @@ never waits within ten seconds, or succeeds next to the first action, the test f
 lock on the round, or with a count that does not lock, a second sign-up joins next to the first and a
 round ends both cancelled and reported.
 
+`RateLimitLockTest` holds the lock of every rate limit while a second process (`consume-limits.php`) takes a request
+from each, and proves that it waits.
+
 `ConcurrentAuditChainTest` uses the same order for the audit chain: two sign-ups for different rounds take
 consecutive positions in an intact chain, as the second waits for the lock on the head; and a sign-up that waits for
 the round held by the first finishes without a deadlock, as the first takes the head only as its last step. It empties

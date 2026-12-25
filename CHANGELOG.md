@@ -355,5 +355,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 - The CSV file of the audit log neutralises a formula after a semicolon or line break inside a cell too.
 - In `prod` a refused login, API token or action reaches the error log of PHP, each message on one line, and so does
   the cause of an MCP tool that fails.
+- Requests at the same moment each count toward the limits on logins, login codes and API tokens, through a lock on a
+  file (`symfony/lock`).
 - The error log of PHP holds one line per mail that the mail server accepted, with the type of the mail and the id of
   the member. `docs/operations.md` states what that does not tell.
