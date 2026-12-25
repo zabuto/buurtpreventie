@@ -12,7 +12,7 @@ en AVG, Domeinmodel en API-ontwerp, Fase 5, Risico's en review-focus), de Open p
 (versie `1795010071-b82c`), de npm-registry en de repository `lit/dist` op 18 november 2026. Gecontroleerd tegen
 `develop` (`778f15a`) en de npm-registry op 19 december 2026. Bijgewerkt met de beslissingen en de code van `develop`
 (`2258031`) op 25 december 2026, en die dag vergeleken met het canvas (versie `1798210488-0181`): vastgesteld 20 tot
-en met 29, de beslissingen 51 tot en met 59 en de voorstellen 60 tot en met 63, die op akkoord wachten.
+en met 29 en de beslissingen 51 tot en met 63.
 
 ## Doel en klaar-criterium
 
@@ -168,7 +168,7 @@ README; `flow` is een overzicht, geen scherm.
     `POST /auth/invitation` (fase 2, beslissing 12), en tot dan is er geen lid bekend. `GET /config`
     geeft de welkomsttekst wel zonder inloggen. Zie beslissing 59.
 28. **Een ronde die niet gelopen is, heeft twee toestanden**: `not_walked` (geen loopmaatje) en `cancelled` (begonnen en
-    afgelast, met een reden die elk lid ziet). Het canvas noemt beide "Niet gelopen". Zie voorstel 62.
+    afgelast, met een reden die elk lid ziet). Zie beslissing 62.
 29. **Zes soorten mail gaan altijd**, naast de uitnodiging en wat een lid ook instelt: de herinnering, een loper die
     zich afmeldt waardoor er te weinig lopers zijn, een ronde die uit de planning is, de inlogcode, een nieuwe koppeling
     en een koppeling boven de daggrens. Meldingen noemt ze onder "Deze krijg je altijd".
@@ -641,8 +641,8 @@ gebruikt.
     - **Doodlopende schermen**: Pagina niet gevonden, Ronde niet gevonden, Geen toegang, Er ging iets mis (ook zonder
       bereik) en In aanbouw. Elk heeft dezelfde opbouw: de kop (`h1`), een illustratie als versiering
       (`aria-hidden`), een korte uitleg in B1 (wat er aan de hand is, dan wat de loper kan doen), één hoofdknop, een
-      link naar Hulp en spoed en de regel "Spoed of gevaar? Bel direct 112.". Een woordgrap mag hier, en alleen
-      hier (`docs/writing.md`). De hoofdknop:
+      link naar Hulp en spoed en de regel "Spoed of gevaar? Bel direct 112.", met 112 als link om te bellen
+      (beslissing 61). Een woordgrap mag hier, en alleen hier (`docs/writing.md`). De hoofdknop:
 
       | Scherm | Hoofdknop |
       | --- | --- |
@@ -755,10 +755,9 @@ gebruikt.
       `ChangeSettings`; `GET /config` geeft `publicSpaceReportUrl` alleen aan een ingelogd lid, naast `contact` en
       `group`, en anders `null`. De voorbeelddata `demo` vullen een verzonnen adres op `example.org`. Het
       beheerscherm volgt in fase 5b.
-    - **Scherm**: op Hulp en spoed, onder de spoedtekst, de link "Iets kapot of vies op straat? Meld het bij de
-      gemeente." ("Something broken or dirty in the street? Report it to the municipality."), met een icoon voor een
-      link naar buiten, in een nieuw tabblad met `rel="noopener"`. De tekst noemt geen dienst: die kiest de
-      vereniging met het adres.
+    - **Scherm**: op Hulp en spoed, onder de spoedtekst, de link "Online melden bij de gemeente" ("Report it to the
+      municipality online", beslissing 60), met een icoon voor een link naar buiten, in een nieuw tabblad met
+      `rel="noopener"`. De tekst noemt geen dienst: die kiest de vereniging met het adres.
     - **Privacy**: de link draagt geen gegevens (geen plek, ronde of tekst) en de app stuurt zelf niets naar de
       gemeente; `Referrer-Policy: no-referrer` (beslissing 31) houdt ook het adres van de app buiten het verzoek.
     - **Waarom in deze fase**: Hulp en spoed is concept, dus de link gaat mee in dezelfde goedkeuring.
@@ -851,10 +850,10 @@ De beslissingen 51 tot en met 59 zijn besloten op 25 december 2026.
       dag in de weg. De naam in de link of een extra verzoek; dat geeft de naam prijs aan wie de link heeft, voor
       alleen een begroeting.
 
-### Voorstellen uit de controle van de schermen, wachten op akkoord
+### Uit de controle van de schermen
 
-Uit de controle met prompt Q op 25 december 2026. Prompt R zet ze in het canvas (punt 18 tot en met 21) en prompt Q
-controleert ze; een voorstel dat afvalt, gaat uit beide.
+De beslissingen 60 tot en met 63 zijn besloten op 25 december 2026, na de controle met prompt Q. Prompt R zet ze in het
+canvas (punt 18 tot en met 21) en prompt Q controleert ze.
 
 60. **De link om te melden bij de gemeente heet "Online melden bij de gemeente"** ("Report it to the municipality
     online"; wijzigt de tekst in beslissing 47). De standaardtekst erboven begint al met "Iets kapot of vies op straat?
@@ -862,15 +861,15 @@ controleert ze; een voorstel dat afvalt, gaat uit beide.
     zonder adres is er geen link. Alternatief: de zin uit de standaardtekst halen; dan mist een vereniging zonder adres
     hem.
 61. **In de regel "Spoed of gevaar? Bel direct 112." is 112 een link om te bellen op elk scherm waar de loper is
-    ingelogd**, met een tikvlak van 44 × 44 px. Nu is dat zo op de doodlopende schermen, en juist op een ronde niet.
+    ingelogd**, met een tikvlak van 44 × 44 px: op een ronde en op de doodlopende schermen (beslissing 44).
     Zonder inloggen blijft het gewone tekst (beslissing 44). Alternatief: overal gewone tekst en alleen de knop op Hulp
     en spoed; dan kost bellen tijdens een ronde een scherm extra.
 62. **Een afgelaste ronde heet "Niet doorgegaan", een ronde zonder loopmaatje "Niet gelopen"** (vastgesteld 28), in
     Kalender, Mijn rondes en Afgelopen ronde. "Ronde ging niet door" zegt al dat de ronde de status "niet doorgegaan"
     krijgt. Alternatief: één naam voor beide; dan leest een loper bij noodweer dat er geen loopmaatje was.
 63. **Nieuwe koppeling begint op "Alleen lezen"**. Wie niet kiest, geeft zo het minste recht; aanmelden namens de loper
-    is een bewuste keuze. Alternatief: "Lezen en aanmelden" vooraf gekozen, zoals nu in het canvas; dat scheelt een tik
-    voor wie dat wil.
+    is een bewuste keuze. Alternatief: "Lezen en aanmelden" vooraf gekozen; dat scheelt een tik voor wie
+    dat wil.
 
 ## Nieuwe afhankelijkheden (goedgekeurd op 18 november 2026)
 
@@ -906,7 +905,7 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
 - De status in de titels van het canvas (beslissing 2): gedaan op 18 november 2026, alle schermen "· concept".
 - De besluiten tot en met 59 in het canvas, met de nieuwe schermen `round-in-progress` en `new-integration`: gedaan op
   25 december 2026. Elk scherm staat op "· concept".
-- Jij geeft prompt R in de chat van het canvas: de afwijkingen uit de controle, en de voorstellen 60 tot en met 63.
+- Jij geeft prompt R in de chat van het canvas: de afwijkingen uit de controle, en de beslissingen 60 tot en met 63.
 - Jij geeft prompt Q in de chat van het canvas: de controle van elk scherm tegen dit plan, zonder iets te veranderen.
   Een afwijking los je op vóór de goedkeuring; na een grotere wijziging geef je Q opnieuw.
 - `docs/design/walker/mobile/README.md`: de afspraken (2x, een maat uit de afbeelding gedeeld door twee is de maat in
@@ -963,7 +962,7 @@ Werk op feature/phase-5.
 4. Commit: "Add the approved <bestand> and <bestand> screens".
 ```
 
-**Prompt R** (eenmalig; de afwijkingen uit prompt Q, en de voorstellen 60 tot en met 63 in punt 18 tot en met 21):
+**Prompt R** (eenmalig; de afwijkingen uit prompt Q, en de beslissingen 60 tot en met 63 in punt 18 tot en met 21):
 
 ```text
 Werk in dit canvas op de pagina Mobile (390 × 844), verander niets anders dan hieronder staat. Start is Main.dc.html.
@@ -1184,11 +1183,16 @@ Geef als antwoord:
   54), met ongedaan maken, Ronde ging niet door (modaal, beslissing 44), Mijn rondes.
 - Hulp en spoed in de bovenbalk van een ronde en de kaart "Je loopt nu een ronde" op Start, tijdens een ronde
   (beslissing 46), met de tests daaruit.
+- 112 als link om te bellen in de regel "Spoed of gevaar?" op een ronde (beslissing 61), met een browsertest dat de link
+  er ingelogd staat, met een tikvlak van 44 × 44 px, en zonder inloggen niet.
+- "Niet doorgegaan" met de reden bij `cancelled` en "Niet gelopen" bij `not_walked` in Afgelopen ronde en Mijn rondes
+  (beslissing 62), met een browsertest per toestand.
 
 ### T10. Kalender en ronde plannen (test eerst)
 
-- De wissel Week en Lijst (beslissing 5), de week met dagdelen, de lijst per dag, vorige en volgende week, `calendar-list` en `calendar-past`; Ronde plannen vanuit de
-  kalender en vanuit een leeg dagdeel; Ronde wijzigen en verwijderen.
+- De wissel Week en Lijst (beslissing 5), de week met dagdelen, de lijst per dag, vorige en volgende week,
+  `calendar-list` en `calendar-past` met de namen uit beslissing 62; Ronde plannen vanuit de kalender en vanuit een leeg
+  dagdeel; Ronde wijzigen en verwijderen.
 
 ### T11. Welkom en Account (test eerst)
 
@@ -1197,11 +1201,11 @@ Geef als antwoord:
   de tests uit beslissing 59.
 - Account (beslissing 41), Mijn gegevens, Bevestig dat jij het bent (modaal, beslissing 44), Mijn activiteit,
   Koppelingen (het geheim één keer getoond), Meldingen, Hulp en spoed met belknoppen in de spoedtekst (beslissing 45)
-  en de link om te melden bij de gemeente (beslissing 47), uitloggen; geen Lopers (beslissing 43).
-- Nieuwe koppeling op `#/account/integrations/new` (beslissing 55), met een vervaldatum die standaard 90 dagen vooruit
-  staat (beslissing 39), met een browsertest op de standaard bij een vaste klok en op een 422 bij een datum na 365
-  dagen; Koppeling gemaakt met de zin over de mail (beslissing 40).
-- Meldingen met de teksten uit de beslissingen 49 en 53.
+  en de link om te melden bij de gemeente (beslissingen 47 en 60), uitloggen; geen Lopers (beslissing 43).
+- Nieuwe koppeling op `#/account/integrations/new` (beslissing 55), met "Alleen lezen" vooraf gekozen (beslissing 63)
+  en een vervaldatum die standaard 90 dagen vooruit staat (beslissing 39), met een browsertest op beide standaarden bij
+  een vaste klok en op een 422 bij een datum na 365 dagen; Koppeling gemaakt met de zin over de mail (beslissing 40).
+- Meldingen met de teksten uit de beslissingen 49 en 53 en de mails die altijd gaan (vastgesteld 29).
 - Account op `#/account` met de onderdelen onder `#/account/…` (beslissing 41), met een browsertest dat `#/account`
   en elk onderdeel een scherm openen. Test eerst: `BuddyNeededMail` zegt "bij Mijn account → Meldingen" en linkt
   naar `app/#/account/notifications`, de tokenmails zeggen "bij Mijn account → Koppelingen", in `nl` en `en`.

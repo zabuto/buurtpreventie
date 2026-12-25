@@ -56,7 +56,7 @@ dezelfde naam.
 | Bezet | `staffed` | Status: minimum gehaald |
 | Gelopen | `walked` | Status: voorbij en minimum gehaald |
 | Niet gelopen | `not_walked` | Status: voorbij zonder loopmaatje |
-| Geannuleerd | `cancelled` | Status: begonnen maar niet gelopen, zoals bij een no-show of overmacht |
+| Niet doorgegaan | `cancelled` | Status: geannuleerd, begonnen maar niet gelopen, zoals bij een no-show of overmacht |
 | Auditregel | `AuditEntry` | Eén regel in het auditlog |
 | Kanaal | channel: `web`, `api`, `mcp`, `cron`, `console` | Hoe een actie binnenkwam; `console` voor console-commando's en voorbeelddata |
 | Systeem | `ROLE_SYSTEM`, `RunAs::system()` | Uitvoerder zonder lid, voor geplande taken, de eerste beheerder en voorbeelddata; een auditregel zonder lid |
