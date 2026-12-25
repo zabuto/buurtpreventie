@@ -153,14 +153,13 @@ final readonly class DoctrineAuditEntryRepository implements AuditEntryRepositor
     #[Override]
     public function eraseChangesAbout(Uuid $memberId): void
     {
-        $this->eraseChangesWhere("e.subjectType = 'member' AND e.subjectId = :member", $memberId);
-        $this->eraseChangesWhere("e.subjectType = 'api_token' AND e.actorId = :member", $memberId);
-    }
-
-    private function eraseChangesWhere(string $condition, Uuid $memberId): void
-    {
         $this->entityManager
-            ->createQuery(\sprintf('UPDATE %s e SET e.changes = NULL WHERE %s', AuditEntry::class, $condition))
+            ->createQuery(\sprintf("UPDATE %s e SET e.changes = NULL WHERE e.subjectType = 'member' AND e.subjectId = :member", AuditEntry::class))
+            ->setParameter('member', $memberId, 'uuid')
+            ->execute()
+        ;
+        $this->entityManager
+            ->createQuery(\sprintf("UPDATE %s e SET e.changes = NULL WHERE e.subjectType = 'api_token' AND e.actorId = :member", AuditEntry::class))
             ->setParameter('member', $memberId, 'uuid')
             ->execute()
         ;
