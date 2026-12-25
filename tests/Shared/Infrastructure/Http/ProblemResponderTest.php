@@ -6,6 +6,7 @@ namespace App\Tests\Shared\Infrastructure\Http;
 
 use App\Tests\Support\ApiTestCase;
 use App\Tests\Support\Probe\ProblemProbeController;
+use App\Tests\Support\RecordingLogger;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -29,6 +30,34 @@ final class ProblemResponderTest extends ApiTestCase
             ['type' => 'urn:buurtpreventie:problem:round_is_full', 'title' => 'Deze ronde is vol.', 'status' => 409],
             self::json($client),
         );
+    }
+
+    /**
+     * @return iterable<string, array{string, int}>
+     */
+    public static function refusals(): iterable
+    {
+        yield 'a conflict' => ['conflict', 409];
+        yield 'an invalid value' => ['invalid', 422];
+        yield 'an unknown item' => ['not-found', 404];
+        yield 'a refusal by the voters' => ['denied', 403];
+    }
+
+    /**
+     * Symfony logs an exception it does not know as critical, with its trace, which buries the real failures.
+     */
+    #[DataProvider('refusals')]
+    #[Test]
+    public function it_logs_a_refusal_as_information_only(string $probe, int $status): void
+    {
+        $client = self::createClient();
+        self::actingAs($client);
+
+        $client->request('GET', '/api/v1/_probe/' . $probe);
+
+        self::assertResponseStatusCodeSame($status);
+        $levels = \array_column(self::service(RecordingLogger::class)->records, 'level');
+        self::assertSame([], \array_values(\array_intersect($levels, ['error', 'critical', 'alert', 'emergency'])));
     }
 
     #[Test]

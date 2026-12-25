@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Shared;
 
+use App\Shared\Domain\WriteAction;
 use Mcp\Capability\Attribute\McpTool;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -45,6 +46,23 @@ final class McpToolGuardTest extends TestCase
 
         $this->assertCount(1, $attributes, $tool . ' needs #[McpTool] to reach the server.');
         $this->assertIsBool($attributes[0]->newInstance()->annotations?->readOnlyHint, $tool . ' needs a readOnlyHint: it decides the scope a token needs.');
+    }
+
+    /**
+     * The hint decides the scope, so a changing tool that claims to read would open it to a token that may only read.
+     *
+     * @param class-string $tool
+     */
+    #[DataProvider('tools')]
+    #[Test]
+    public function a_tool_only_reads_when_its_handler_does(string $tool): void
+    {
+        $handler = \substr($tool, 0, -\strlen('Tool')) . 'Handler';
+        \assert(\class_exists($handler), 'A tool calls the handler in its own folder.');
+
+        $readOnly = new ReflectionClass($tool)->getAttributes(McpTool::class)[0]->newInstance()->annotations?->readOnlyHint;
+
+        $this->assertSame([] === new ReflectionClass($handler)->getAttributes(WriteAction::class), $readOnly);
     }
 
     /**

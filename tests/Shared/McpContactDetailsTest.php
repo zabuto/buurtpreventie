@@ -61,10 +61,13 @@ final class McpContactDetailsTest extends McpTestCase
     private static function answers(): array
     {
         $browser = self::mcpBrowser();
-        self::token(self::member(Role::Walker, Role::Coordinator, Role::Analyst));
+        $member = self::member(Role::Walker, Role::Coordinator, Role::Analyst);
+        self::token($member);
         self::service(InMemorySettingRepository::class)->add(Setting::of('contact.phone', '06 9876 5432'));
         self::service(InMemorySettingRepository::class)->add(Setting::of('contact.email', 'coordinator@example.org'));
         $arguments = self::toolArguments();
+        self::round('2026-11-20T20:00:00+00:00', $member, self::walker('Anna D.'));
+        self::round('2026-11-21T20:00:00+00:00', self::walker('Els M.'));
         $client = self::connect($browser);
 
         $answers = ['get_round' => self::text($client->callTool('get_round', $arguments))];
@@ -72,14 +75,18 @@ final class McpContactDetailsTest extends McpTestCase
         foreach ([...McpMatrixTest::MEMBER_TOOLS, ...McpMatrixTest::ANALYSIS_TOOLS, ...McpMatrixTest::WRITE_TOOLS] as $tool) {
             $answers[$tool] = self::text($client->callTool($tool, $arguments));
         }
+        self::assertStringContainsString('2026-11-20', $answers['my_rounds']);
+        self::assertStringContainsString('2026-11-21', $answers['staffing_gaps']);
 
         foreach ($client->readResource('buurtpreventie://config')->contents as $content) {
-            $answers['resource'] = $content instanceof TextResourceContents ? $content->text : '';
+            $answers['resource'] = ($answers['resource'] ?? '') . ($content instanceof TextResourceContents ? $content->text : '');
         }
 
         foreach (['monthly_report' => ['month' => '2026-11'], 'plan_week' => []] as $prompt => $promptArguments) {
             foreach ($client->getPrompt($prompt, $promptArguments)->messages as $message) {
-                $answers[$prompt] = $message->content instanceof TextContent && \is_string($message->content->text) ? $message->content->text : '';
+                $answers[$prompt] =
+                    ($answers[$prompt] ?? '')
+                    . ($message->content instanceof TextContent && \is_string($message->content->text) ? $message->content->text : '');
             }
         }
 

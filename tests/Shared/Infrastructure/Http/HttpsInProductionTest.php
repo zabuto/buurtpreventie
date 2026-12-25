@@ -73,10 +73,24 @@ final class HttpsInProductionTest extends KernelTestCase
         self::assertSame(200, $response->getStatusCode());
     }
 
-    private static function handle(string $method, string $uri): Response
+    /**
+     * Only a trusted proxy may say that the client came over HTTPS, and the app trusts none by default.
+     */
+    #[Test]
+    public function a_production_installation_ignores_a_client_that_claims_https(): void
+    {
+        $response = self::handle('GET', 'http://buurtpreventie.example.org/api/v1/health', ['HTTP_X_FORWARDED_PROTO' => 'https']);
+
+        self::assertSame(403, $response->getStatusCode());
+    }
+
+    /**
+     * @param array<string, string> $headers
+     */
+    private static function handle(string $method, string $uri, array $headers = []): Response
     {
         $kernel = self::bootKernel(['environment' => 'prod', 'debug' => true]);
 
-        return $kernel->handle(Request::create($uri, $method, server: ['HTTP_ACCEPT_LANGUAGE' => 'en-us']));
+        return $kernel->handle(Request::create($uri, $method, server: ['HTTP_ACCEPT_LANGUAGE' => 'en-us', ...$headers]));
     }
 }

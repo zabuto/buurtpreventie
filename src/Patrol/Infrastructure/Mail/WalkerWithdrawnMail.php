@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Patrol\Infrastructure\Mail;
 
 use App\Patrol\Domain\Round\RoundRepository;
-use App\Shared\Domain\AppUrl;
 use App\Shared\Domain\Branding;
 use App\Shared\Domain\Notification;
 use App\Shared\Infrastructure\Mail\ComposedMail;
@@ -22,7 +21,6 @@ final readonly class WalkerWithdrawnMail implements MailComposer
         private RoundFacts $facts,
         private MailRenderer $renderer,
         private TranslatorInterface $translator,
-        private AppUrl $appUrl,
     ) {
     }
 
@@ -46,7 +44,7 @@ final readonly class WalkerWithdrawnMail implements MailComposer
             $branding,
             $this->translator->trans('round.walker_withdrawn.subject', ['date' => $round['date']], 'mail', $locale),
             'round/walker_withdrawn',
-            ['round' => $round, 'accountLink' => $this->appUrl->to('app/#/account')],
+            ['round' => $round],
         );
     }
 }
