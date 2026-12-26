@@ -294,7 +294,8 @@ README; `flow` is een overzicht, geen scherm.
       index.html          geen inline script of stijl
       .htaccess           beveiligingsheaders (beslissing 31)
       app.css
-      unsupported.js      ES5, alleen voor te oude browsers (beslissing 28)
+      syntax-check.js     de nieuwste syntaxis van de app (beslissing 28)
+      unsupported.js      ES5, meldt een te oude browser (beslissing 28)
       sw.js               service worker (na de proef)
       js/main.js, js/api.js, js/router.js, js/i18n.js, js/session.js
       js/screens/<scherm>.js, js/components/<component>.js
@@ -403,7 +404,7 @@ gebruikt.
       scrollen op 320 px en met tekst op 200 %; een `aria-live`-melding na elke actie; `lang` op `<html>`;
     - een iOS-15-verzoek nagespeeld: zonder `Origin` en `Sec-Fetch-Site`, en toch aangemeld (vastgesteld 4);
     - elke CSP-overtreding (`securitypolicyviolation`) en elke consolefout faalt de test;
-    - `acorn` controleert elk JavaScript-bestand tegen ES2021, `unsupported.js` tegen ES5.
+    - `acorn` controleert elk JavaScript-bestand tegen ES2021, `unsupported.js` en `load-failure.js` tegen ES5.
     Geen geheimen, draait op elke pull request. Lokaal optioneel (`npm ci` in `tests/browser`), niet op de server.
 30. **Met de hand alleen als de ontwikkelaar dat wil** (besloten op 18 november 2026): een checklist in
     `docs/testing.md` (alleen toetsenbord, VoiceOver op een iPhone, NVDA op Windows, het hoge contrast van Windows

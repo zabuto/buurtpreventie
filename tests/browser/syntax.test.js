@@ -13,6 +13,12 @@ test('the frontend has scripts to check', () => {
     assert.ok(scripts.includes(path.join('js', 'main.js')));
 });
 
+test('syntax-check.js stops a browser that does not read ES2021', () => {
+    const source = readFileSync(path.join(frontend, 'syntax-check.js'), 'utf8');
+
+    assert.throws(() => parse(source, { ecmaVersion: 2020, sourceType: 'script' }), SyntaxError);
+});
+
 for (const script of scripts) {
     const isNotice = ['load-failure.js', 'unsupported.js'].includes(script);
 

@@ -9,7 +9,8 @@ supported browser is Safari 15.0, so the scripts are ES2021.
 | File | Holds |
 |---|---|
 | `index.html` | The page with `<bp-app>`, the notice without JavaScript and the text for a failure without texts |
-| `load-failure.js`, `unsupported.js` | The notices for an app that cannot load and a browser that knows no modules, both ES5 |
+| `load-failure.js`, `unsupported.js` | The notices for an app that cannot load and a browser too old for it, both ES5 |
+| `syntax-check.js` | One line of ES2021: a browser that cannot read it gets `unsupported.js` instead of an empty page |
 | `app.css` | All styles; colours are variables, sizes are in rem |
 | `js/api.js` | The only file that calls the API, with every endpoint in one table |
 | `js/router.js` | The table of pages behind the `#` of the address |
@@ -70,6 +71,7 @@ reason) or `NoConnection`.
 | A failure while fetching, with nothing on the screen | A page of its own with "Opnieuw proberen" (`failure`) |
 | A failure while fetching, with data on the screen | The data, with a message below the top bar (`problem`) |
 | A change that fails | The same message, which also says what still holds: "Je loopt nog niet mee met de ronde." |
+| A change without a connection | The same message, as an `alert`, because it answers a tap; a message that comes without a tap is a `status` |
 | A change the API refuses (404, 409) | The message of the API, and fresh data |
 | A file of the app that does not arrive | "De app kan niet laden", from `index.html` |
 | A form that fails | The message in the form, with what was filled in |

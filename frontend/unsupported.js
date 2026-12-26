@@ -1,7 +1,11 @@
-// For a browser too old for the app, which is why this file is ES5 and stands alone. Only a browser that does not know
-// modules runs it.
+// For a browser too old for the app, which is why this file is ES5 and stands alone. Every browser runs it, after
+// syntax-check.js. When that file did not arrive, load-failure.js has told so, and nothing is known about the browser.
 (function () {
     'use strict';
+
+    if (window.readsTheApp || !document.getElementById('load-failure').hidden) {
+        return;
+    }
 
     function getJson(address, done) {
         var request = new XMLHttpRequest();

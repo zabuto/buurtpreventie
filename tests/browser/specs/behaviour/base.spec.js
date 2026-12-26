@@ -51,37 +51,41 @@ for (const [colorScheme, color] of [['light', 'rgb(122, 31, 92)'], ['dark', 'rgb
     });
 }
 
-test.describe('in a browser that knows no modules', () => {
-    test.beforeEach(async ({ page }) => {
-        // The page as such a browser reads it: the module is unknown to it, and the notice has no reason to be skipped.
-        await page.route('**/app/', async (route) => {
-            const answer = await route.fetch();
-            const html = (await answer.text()).replace(/<script type="module".*?<\/script>/s, '').replace(' nomodule', '');
-            await route.fulfill({ response: answer, body: html });
+// No engine in CI is this old. In such a browser every file with newer syntax fails to parse, and one that knows no
+// modules skips the app altogether.
+for (const knowsModules of [true, false]) {
+    test.describe(`in a browser too old for the app that knows ${knowsModules ? 'modules' : 'no modules'}`, () => {
+        test.use({ allowedErrors: ['SyntaxError'] });
+
+        test.beforeEach(async ({ page }) => {
+            const contentType = 'text/javascript; charset=UTF-8';
+            await page.route('**/app/syntax-check.js', (route) => route.fulfill({ contentType, body: 'too new for it' }));
+            await page.route('**/app/js/main.js', (route) => route.fulfill({ contentType, body: knowsModules ? 'too new for it' : '' }));
+        });
+
+        test('the page says how to go on, with the address to copy', async ({ page }) => {
+            await mockApi(page, {});
+
+            await page.goto('/app/');
+
+            await expect(page.getByRole('heading', { level: 1, name: 'Update nodig' })).toBeVisible();
+            await expect(page.getByText('Example', { exact: true })).toBeVisible();
+            await expect(page.getByText('De app kan niet laden.')).toBeHidden();
+            const copy = page.getByRole('button', { name: /localhost:18443\/app\// });
+            await copy.click();
+            await expect(copy).toContainText('Gekopieerd');
+            await expect(page.getByRole('contentinfo')).toContainText('Spoed of gevaar? Bel direct 112.');
+        });
+
+        test('the page speaks Dutch when the settings do not arrive', async ({ page }) => {
+            await mockApi(page, { 'GET /config': [500, {}] });
+
+            await page.goto('/app/');
+
+            await expect(page.getByRole('heading', { level: 1, name: 'Update nodig' })).toBeVisible();
         });
     });
-
-    test('the page says how to go on, with the address to copy', async ({ page }) => {
-        await mockApi(page, {});
-
-        await page.goto('/app/');
-
-        await expect(page.getByRole('heading', { level: 1, name: 'Update nodig' })).toBeVisible();
-        await expect(page.getByText('Example', { exact: true })).toBeVisible();
-        const copy = page.getByRole('button', { name: /localhost:18443\/app\// });
-        await copy.click();
-        await expect(copy).toContainText('Gekopieerd');
-        await expect(page.getByRole('contentinfo')).toContainText('Spoed of gevaar? Bel direct 112.');
-    });
-
-    test('the page speaks Dutch when the settings do not arrive', async ({ page }) => {
-        await mockApi(page, { 'GET /config': [500, {}] });
-
-        await page.goto('/app/');
-
-        await expect(page.getByRole('heading', { level: 1, name: 'Update nodig' })).toBeVisible();
-    });
-});
+}
 
 test.describe('when a file of the app does not arrive', () => {
     test.use({ allowedErrors: ['Failed to load resource', 'NetworkError', 'Loading', 'Cross-Origin', 'uncaught'] });
@@ -97,6 +101,18 @@ test.describe('when a file of the app does not arrive', () => {
             await expect(page.locator('h1')).toHaveCount(0);
         });
     }
+
+    // The file is missing for want of a connection, which says nothing about the age of the browser.
+    test('the page asks for no update when the check of the browser does not arrive', async ({ page }) => {
+        await mockApi(page, { 'GET /me': [401, {}] });
+        await page.route('**/app/syntax-check.js', (route) => route.abort());
+
+        await page.goto('/app/');
+
+        await expect(page.getByText('De app kan niet laden.')).toBeVisible();
+        await expect(page.getByRole('heading', { level: 1, name: 'Inloggen' })).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'Update nodig' })).toHaveCount(0);
+    });
 });
 
 test.describe('without JavaScript', () => {
