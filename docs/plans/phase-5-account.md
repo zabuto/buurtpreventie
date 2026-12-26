@@ -3,7 +3,7 @@
 Status: op 26 december 2026 afgesplitst van `docs/plans/phase-5.md`, dat op 18 november 2026 goedgekeurd is. Nog niet
 begonnen; begint na de merge van deel 1.
 
-Bron: `docs/plans/phase-5.md`. De feiten (vastgesteld 1 tot en met 29), de beslissingen (1 tot en met 73) en de
+Bron: `docs/plans/phase-5.md`. De feiten (vastgesteld 1 tot en met 29), de beslissingen (1 tot en met 74) en de
 afspraken staan daar en gelden ook hier; een beslissing zonder bestandsnaam hieronder staat daar. De taken houden hun
 nummer.
 
@@ -30,7 +30,7 @@ Status en hoogte per scherm: `docs/design/walker/mobile/README.md`.
 | Sign-in | `welcome`, `set-password`, `set-password-error` | goedgekeurd |
 | Account | alle acht | goedgekeurd |
 | Integrations | alle vier | goedgekeurd |
-| General | `help` | concept: veranderde na de goedkeuring (beslissing 69) |
+| General | `help` | concept: veranderde na de goedkeuring (beslissingen 69 en 74) |
 
 De bouw kan beginnen zonder `help`; dat scherm volgt na de goedkeuring.
 
@@ -46,7 +46,19 @@ Branch: `feature/phase-5-account` vanaf `develop`.
 - Account (beslissing 41), Mijn gegevens, Wachtwoord instellen (via Mijn gegevens) en Nieuwe koppeling — bevestigen
   (modaal, beslissing 44; `docs/design/walker/mobile/confirm-identity.md`), Mijn activiteit (beslissing 70),
   Koppelingen (het geheim één keer getoond), Meldingen, Hulp en spoed met belknoppen in de spoedtekst (beslissing 45)
-  en de link om te melden bij de gemeente (beslissingen 47 en 60), uitloggen; geen Lopers (beslissing 43).
+  en de rijen van Contact en melden (beslissing 74), uitloggen; geen Lopers (beslissing 43).
+- Contact en melden (beslissing 74), eerst de API en dan het scherm:
+  - domeintests op de regels van een rij en van de lijst: nul, vijf en zes rijen, `http`, een gebruikersnaam in het
+    adres, `14 099`, `112`, een lege naam, en een naam en toelichting op en over de grens;
+  - `contactLinks` in `ChangeSettings`, `GetSettings` en `GetPublicConfig`, in de plaats van `groupUrl` en
+    `publicSpaceReportUrl`, met OpenAPI, Hurl, de test dat een anoniem verzoek `null` krijgt en de test dat de
+    auditregel geen waarde heeft;
+  - de standaard-spoedtekst in `nl` en `en` met twee alinea's, en `demo` met de drie rijen uit het canvas, met adressen
+    op `example.org` en een verzonnen nummer;
+  - browsertests: de rijen in volgorde, een webadres in een nieuw tabblad, een nummer als `tel:`, een rij zonder
+    toelichting, geen blok zonder rijen, opmaak in een naam blijft tekst, en vijf lange rijen op 320 px;
+  - `docs/configuration.md`, `docs/architecture.md`, `docs/glossary.md` (Groepslink en Meldadres van de gemeente worden
+    Contact en melden, `ContactLink`) en `CHANGELOG.md`.
 - Bevestigen met een code per mail (beslissing 68) bij Wachtwoord instellen en Nieuwe koppeling (beslissing 44), met
   een browsertest op een foute code (geen `PUT /me/password`, de fout bij de code), een te zwak nieuw wachtwoord (de
   fout bij Nieuw wachtwoord, zonder nieuwe code), opslaan, en een recente sessie (geen code gevraagd, geen mail).

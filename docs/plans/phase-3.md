@@ -114,9 +114,9 @@ Klaar als:
    naam, telefoonnummer en e-mailadres daar is een persoonsgegeven op internet. `GET /config` geeft `contact` met
    vaste sleutels, `null` zonder sessie of token (zoals T23 van fase 2). Het plan noemt "contact coördinator op elke
    pagina": dat zijn de pagina's na inloggen, en het inlogscherm toont de spoedtekst.
-4a. **Een link naar de groep van de vereniging in WhatsApp of Signal** (besloten op 16 november 2026), voor de
-    buurtsignalen die het plan bewust buiten de app houdt (Spoedmeldingen). Eén instelling `community.group_url`,
-    leeg of een uitnodigingslink:
+4a. **Een link naar de groep van de vereniging in WhatsApp of Signal** (besloten op 16 november 2026; vervangen door
+    `docs/plans/phase-5.md`, beslissing 74, die in fase 5, deel 2, gebouwd wordt), voor de buurtsignalen die het plan
+    bewust buiten de app houdt (Spoedmeldingen). Eén instelling `community.group_url`, leeg of een uitnodigingslink:
     - alleen `https://chat.whatsapp.com/<code>` of `https://signal.group/#<code>`; een andere host of `http` geeft
       een veldfout. `/config` geeft de link met `service` (`whatsapp` of `signal`, afgeleid uit de host), zodat de
       frontend het juiste woord en icoon toont;

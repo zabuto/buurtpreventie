@@ -699,8 +699,8 @@ De repo bevat geen enkele verwijzing naar een specifieke vereniging: technische 
 | Logo en app-icoon (de favicon komt uit het icoon) | `Setting` + upload naar `UPLOAD_DIR` (`shared/uploads/brand/`), geserveerd via `GET /media/brand/{bestand}` | geen logo (de naam als tekst); een icoon dat de app zelf tekent |
 | Kleurthema, of eigen kleuren (primair en accent, voor licht en donker) | `Setting` → CSS custom properties | thema Blauw; contrast van eigen kleuren gecontroleerd bij opslaan, tegen de lichte pagina (`#f6f7f9`) en een donkere kaart (`#1c2026`) |
 | Afzendernaam van de e-mail | `Setting`; het afzenderadres blijft `MAILER_FROM` | de naam van de vereniging |
-| Contact coördinator (naam, e-mail, telefoon) en de groepslink (WhatsApp of Signal) | `Setting`, alleen voor ingelogde leden in `/config` | leeg |
-| Adres waar de gemeente meldingen over de openbare ruimte aanneemt, zoals BuitenBeter, Fixi of een eigen formulier (besloten op 19 december 2026, in de plaats van een vaste link naar BuitenBeter; de instelling is er, de link op Hulp en spoed volgt in fase 5, deel 2, `docs/plans/phase-5.md` beslissing 47) | `Setting` (URL), alleen voor ingelogde leden in `/config` | leeg (geen link) |
+| Contact coördinator (naam, e-mail, telefoon) | `Setting`, alleen voor ingelogde leden in `/config` | leeg |
+| Rijen onder "Contact en melden" op Hulp en spoed: naam, link (`https` of telefoonnummer) en korte toelichting, hooguit vijf, zoals een WhatsApp-groep, BuitenBeter of 14 met het netnummer (besloten op 26 december 2026, `docs/plans/phase-5.md` beslissing 74). Komt in fase 5, deel 2, in de plaats van de twee losse instellingen voor de groepslink en het meldadres van de gemeente | `Setting` (lijst), alleen voor ingelogde leden in `/config` | leeg (geen blok) |
 | Teksten: welkom, "wat te doen bij spoed" | `Setting` (platte tekst, per taal) | neutrale standaardtekst in `nl` en `en` |
 | Privacyverklaring en toegankelijkheidsverklaring | `Setting` (URL naar een pagina van de vereniging) | leeg |
 | Minimum- en maximumaantal lopers, herinnering N dagen vooraf | `Setting` | 2, 7 en 1 |
@@ -715,8 +715,8 @@ Afwijkingen in fase 3 (`docs/plans/phase-3.md`, beslissingen 2, 3, 5, 6, 8 en 17
 privacy- en toegankelijkheidsverklaring zijn een URL; vertalingen overschrijven per vereniging valt af; twee uploads
 (logo en icoon) in plaats van drie; het afzenderadres is geen instelling, alleen de afzendernaam.
 
-Het meldadres van de gemeente is alleen een link: de app stuurt zelf niets naar de gemeente of haar dienst, en de link
-draagt geen gegevens (geen plek, ronde of tekst). Daarom staat die dienst niet in de tabel "Privacy per externe
+De rijen van Contact en melden zijn alleen links: de app stuurt zelf niets naar de gemeente, haar dienst of de groep, en
+de link draagt geen gegevens (geen plek, ronde of tekst). Daarom staan die diensten niet in de tabel "Privacy per externe
 dienst".
 
 Hoe het doorwerkt:
@@ -911,7 +911,7 @@ Op dezelfde basis als fase 5, eerst op een telefoon, met een eigen ontwerp- en g
 
 - [ ] Coördinator: namens een loper aan- en afmelden, elke ronde wijzigen, annuleren en verwijderen, geschiedenis van een ronde, een nieuwe uitnodiging laten sturen.
 - [ ] Analist: terugmeldingen met filter en de samenvatting (het statistiekscherm volgt in U5).
-- [ ] Beheerder: instellingen met logo, icoon en kleurthema of eigen kleuren (contrastmelding in gewone taal, zie `docs/design/themes.md`), de schakelaars voor API-tokens en MCP, MCP per rol (`mcpRoles`) en per lid (`mcpAllowed`, ook voor alle gekozen leden in één keer terug te zetten), per lid zien of AI-apps aan staan, het overzicht van alle API-tokens met intrekken per lid, het uur van de mail over open rondes (`openRoundsMailHour`), het meldadres van de gemeente, leden met rollen, (de)activeren, wissen en uitnodigen, startpunten en uitkomsten met archiveren, het auditlog.
+- [ ] Beheerder: instellingen met logo, icoon en kleurthema of eigen kleuren (contrastmelding in gewone taal, zie `docs/design/themes.md`), de schakelaars voor API-tokens en MCP, MCP per rol (`mcpRoles`) en per lid (`mcpAllowed`, ook voor alle gekozen leden in één keer terug te zetten), per lid zien of AI-apps aan staan, het overzicht van alle API-tokens met intrekken per lid, het uur van de mail over open rondes (`openRoundsMailHour`), de rijen van Contact en melden, leden met rollen, (de)activeren, wissen en uitnodigen, startpunten en uitkomsten met archiveren, het auditlog.
 - [ ] Een logo of icoon als SVG kiezen: de browser van de beheerder maakt er een PNG van en stuurt alleen die op.
   - De server blijft SVG weigeren. Een SVG kan scripts bevatten, en die zouden draaien op het adres van de app als iemand het bestand rechtstreeks opent.
   - Mails en het beginscherm van een iPhone hebben toch een PNG nodig.

@@ -169,7 +169,7 @@ README; `flow` en `kleuren` zijn overzichten, geen schermen.
     | Koppelingen | `GET`/`POST`/`DELETE /me/tokens` | **het scherm voor een nieuwe koppeling** (beslissing 55) |
     | Meldingen | `GET`/`PATCH /me` (`notifyOpenRounds`) | niets |
     | App op je telefoon | geen | niets |
-    | Hulp en spoed | `GET /config` (spoedtekst, contact, groep, meldadres) | niets, sinds T8 (beslissing 47) |
+    | Hulp en spoed | `GET /config` (spoedtekst, contact, rijen van Contact en melden) | **`contactLinks`** (beslissing 74) |
     | Privacyverklaring | `GET /config` (`privacyUrl`, de link naar buiten; zonder dat geen link, beslissing 34) | de tekst in de app, later |
     | Toegankelijkheidsverklaring | `GET /config` (`accessibilityUrl`, de link naar buiten; zonder dat geen link, beslissing 34) | niets |
     | Handleiding voor lopers | geen in deze fase (beslissing 34) | de tekst: geen endpoint, `docs/user-guide/` heeft alleen `mcp.md` |
@@ -782,12 +782,11 @@ gebruikt.
     `112` in de spoedtekst blijft tekst, hoe vaak het er ook staat: bellen gaat alleen met de ene knop "Bel 112" van
     beslissing 66.
 
-    `14` zonder netnummer is geen nummer om te bellen ("bel 14 en het netnummer van je gemeente" in de
-    standaardtekst) en blijft tekst. Elk ander getal ook: een datum, een huisnummer of een privénummer in de tekst
-    wordt geen knop die je per ongeluk aantikt. De knop wordt in de DOM opgebouwd (geen `innerHTML`), met een
-    `href` van alleen `tel:` en cijfers. Alleen op schermen waar de loper is ingelogd (beslissing 44). Een browsertest
-    op de herkenning met de standaardtekst in `nl` en `en` en met getallen die tekst moeten
-    blijven, ook 112.
+    `14` zonder netnummer is geen nummer om te bellen ("bel 14 en het netnummer van je gemeente") en blijft tekst. Elk
+    ander getal ook: een datum, een huisnummer of een privénummer in de tekst wordt geen knop die je per ongeluk
+    aantikt. De knop wordt in de DOM opgebouwd (geen `innerHTML`), met een `href` van alleen `tel:` en cijfers. Alleen
+    op schermen waar de loper is ingelogd (beslissing 44). Een browsertest op de herkenning met de standaardtekst in
+    `nl` en `en` en met getallen die tekst moeten blijven, ook 112.
 
 46. **Hulp en spoed staat in de bovenbalk alleen tijdens een ronde** (besloten op 28 november 2026). Snel hulp
     nodig heeft een loper als er onderweg iets gebeurt; de rest van de tijd is een knop rechtsboven op elk scherm
@@ -824,8 +823,8 @@ gebruikt.
 ### Melden bij de gemeente
 
 47. **Hulp en spoed linkt naar de plek waar de gemeente meldingen over de openbare ruimte aanneemt, als de vereniging
-    een adres instelt** (besloten op 19 december 2026; in de plaats van de link naar BuitenBeter uit
-    `docs/plans/plan.md`, Branding en configuratie, besloten op 26 november 2026).
+    een adres instelt** (vervangen door beslissing 74; besloten op 19 december 2026, in de plaats van de link naar
+    BuitenBeter uit `docs/plans/plan.md`, Branding en configuratie, besloten op 26 november 2026).
     - **Waarom geen vaste dienst**: elke gemeente kiest haar eigen manier van melden: BuitenBeter, Fixi, een eigen
       app of een formulier op haar site. Een vaste link naar één dienst klopt alleen waar de gemeente daarop is
       aangesloten, en noemt een dienst in de code, waar het plan alles wat per vereniging verschilt in de
@@ -915,9 +914,9 @@ De beslissingen 51 tot en met 59 zijn besloten op 25 december 2026.
     derde tabblad.
 57. **Weg uit het ontwerp**: "Dit jaar 14 keer gelopen" op Mijn rondes (vastgesteld 24), en de links naar Mijn activiteit
     en Koppelingen in Mijn gegevens, die al in Mijn account staan (beslissing 41).
-58. **Onder een notitieveld staat alleen de hint, niet ook de hele spoedtekst** (wijzigt beslissing 23). De
-    standaardtekst is vier alinea's en gaat ook over de gemeente en de groepsapp; onder een klein veld leest niemand
-    hem, en de hint verdwijnt erin. Hulp en spoed blijft de plek van de spoedtekst.
+58. **Onder een notitieveld staat alleen de hint, niet ook de hele spoedtekst** (wijzigt beslissing 23). De spoedtekst
+    is langer dan het veld; onder een klein veld leest niemand hem, en de hint verdwijnt erin. Hulp en spoed blijft de
+    plek van de spoedtekst.
 59. **Welkom toont de welkomsttekst van de vereniging** (`welcomeText` uit `GET /config`, zonder eigen tekst de
     standaardtekst), op de plek van de vaste uitleg over de loopgroep.
     - **Opbouw**: de kop "Welkom", zonder naam (vastgesteld 27), de welkomsttekst, de vaste zin dat de uitnodiging één
@@ -941,10 +940,10 @@ De beslissingen 60 tot en met 69 zijn besloten op 25 december 2026, bij de contr
 de schermen van de beheerder in fase 5b.
 
 60. **De link om te melden bij de gemeente heet "Online melden bij de gemeente"** ("Report it to the municipality
-    online"; wijzigt de tekst in beslissing 47). De standaardtekst erboven begint al met "Iets kapot of vies op straat?
-    Meld het bij de gemeente", dus de link herhaalt die zin. De spoedtekst zelf blijft: die is van de vereniging, en
-    zonder adres is er geen link. Alternatief: de zin uit de standaardtekst halen; dan mist een vereniging zonder adres
-    hem.
+    online"; vervangen door beslissing 74; wijzigt de tekst in beslissing 47). De standaardtekst erboven begint al met
+    "Iets kapot of vies op straat? Meld het bij de gemeente", dus de link herhaalt die zin. De spoedtekst zelf blijft:
+    die is van de vereniging, en zonder adres is er geen link. Alternatief: de zin uit de standaardtekst halen; dan mist
+    een vereniging zonder adres hem.
 61. **Een belknop voor 112 staat alleen op Hulp en spoed**, zodat niemand per ongeluk het alarmnummer belt. Geen ander
     scherm waar de loper is ingelogd noemt 112 in een tekst van de app: een ronde en de doodlopende schermen (beslissing
     44) hebben alleen de link naar Hulp en spoed. Wat een loper zelf in een notitie schrijft, blijft staan. De
@@ -1072,6 +1071,41 @@ de schermen van de beheerder in fase 5b.
       doodlopend scherm de hoofdknop (beslissing 44).
     - **Alternatief**: een tip of knop om te installeren op Welkom of Start. Op Welkom gaat het op een iPhone mis, en op
       Start komt er een melding bij.
+74. **De beheerder stelt de rijen onder "Contact en melden" op Hulp en spoed zelf in** (besloten op 26 december 2026;
+    vervangt de beslissingen 47 en 60, en de groepslink uit `docs/plans/phase-3.md`, beslissing 4a). Elke vereniging
+    heeft andere plekken om iets te delen of te melden: een groep in WhatsApp of Signal, BuitenBeter of een andere app
+    van de gemeente, of een telefoonnummer.
+    - **Een rij** heeft drie velden, als platte tekst:
+
+      | Veld | Regel | Voorbeeld |
+      | --- | --- | --- |
+      | `name` | verplicht, hooguit 40 tekens | "WhatsApp-groep van de buurt" |
+      | `link` | verplicht: een `https`-adres of een telefoonnummer | `https://example.org/melden`, `14 0123` |
+      | `explanation` | mag leeg, hooguit 100 tekens | "Deel hier wat je in de buurt ziet." |
+
+    - **Hooguit vijf rijen**, in de volgorde die de beheerder kiest, zodat het scherm kort blijft. Standaard zijn er
+      geen; dan staat het blok met zijn kop er niet.
+    - **Een webadres** volgt de regel van `privacyUrl`: alleen `https`, met een host en zonder gebruikersnaam.
+    - **Een telefoonnummer** heeft minstens vijf cijfers, want `14` met een netnummer van drie cijfers is er vijf.
+      `PhoneNumber` vraagt er zes en past hier dus niet. `112` is geen rij en krijgt een eigen foutmelding: de enige
+      belknop daarvoor is die van beslissing 66.
+    - **Instelling**: één case in `SettingName`, `community.contact_links`, als JSON in de bestaande kolom. `groupUrl`
+      en `publicSpaceReportUrl` vervallen, met `GroupLink`, `GroupService` en `InvalidGroupLink`. Zonder migratie: er
+      is geen release, en `Settings` slaat een opgeslagen naam over die het niet kent.
+    - **API**: `GET` en `PATCH /admin/settings` krijgen `contactLinks`, altijd de hele lijst; een fout noemt de rij en
+      het veld. `GET /config` geeft `contactLinks` alleen aan een ingelogd lid en anders `null`, want wie de link van
+      een groep heeft, kan meedoen en ziet de telefoonnummers van de leden. Om dezelfde reden noemt het auditlog alleen
+      dát de lijst wijzigde, zonder waarde.
+    - **Scherm**: een rij is één link over de hele breedte, met de naam, daaronder de toelichting en rechts een icoon
+      dat uit de link volgt. Een webadres opent in een nieuw tabblad met `rel="noopener"`, en een schermlezer hoort dat.
+      Een telefoonnummer wordt `tel:` met alleen de cijfers en een plus vooraan. Alles komt als tekst in de DOM.
+    - **De standaard-spoedtekst** houdt twee alinea's: 112 en 0900-8844. De alinea's over de gemeente en de groepsapp
+      gaan eruit, want daar zijn de rijen voor. Een eigen spoedtekst van een vereniging blijft zoals die is.
+    - **Privacy**: de app stuurt zelf niets naar deze plekken, en een link draagt geen gegevens over de loper of de ronde.
+    - **Beheer**: fase 5b maakt het scherm, met de drie voorbeelden uit het canvas als hulptekst. Zonder rijen leest een
+      loper nergens hoe die iets bij de gemeente meldt; het scherm zegt dat tegen de beheerder.
+    - **Alternatieven**: losse instellingen voor de groep en de gemeente houden; dan past een derde plek er niet bij. Of
+      alles in de spoedtekst; dan wordt het rode blok lang en is een webadres geen link.
 
 ## Nieuwe afhankelijkheden (goedgekeurd op 18 november 2026)
 
@@ -1254,8 +1288,9 @@ D. Vaste teksten, letterlijk
    12. report-result, add-comment, plan-round en form-error: "Schrijf geen namen, kentekens of signalementen. Zag je iets
        strafbaars? Geef het direct door aan de politie."
    13. help: de spoedtekst met precies één knop "Bel 112" en 0900-8844 als belknop (geen ander ingelogd scherm noemt
-       112, behalve in een notitie van een loper), "Online melden bij de gemeente" als link naar buiten, de coördinator,
-       de groepsapp en de Handleiding voor lopers. Nergens BuitenBeter.
+       112, behalve in een notitie van een loper), onder "Contact en melden" drie voorbeeldrijen met naam, link en
+       toelichting (twee naar buiten, één om te bellen), en de coördinator. BuitenBeter staat alleen in een
+       voorbeeldrij.
    14. integration-created: "Je krijgt hierover ook een mail."
    15. round-buddy-needed en round-open-spots: "Je krijgt vooraf een herinnering per mail." Nergens "de dag ervoor" of
        "de dag voor je ronde".
@@ -1500,7 +1535,7 @@ T12 en T13 in [phase-5-offline.md](phase-5-offline.md).
 Gemeld, niet in deze fase opgelost:
 
 - **Fase 5b** bouwt het beheerscherm voor de instellingen met de contrastmelding in gewone taal (open punt van fase 3)
-  en de schakelaars voor API-tokens en MCP (open punt van fase 4) en het meldadres van de gemeente (beslissing 47),
+  en de schakelaars voor API-tokens en MCP (open punt van fase 4) en de rijen van Contact en melden (beslissing 74),
   het uur van de mail over open rondes (`openRoundsMailHour`), en de schermen voor coördinator en analist. Uit
   `docs/plans/phase-4-misuse-guards.md` (open punten) komen daar bij: bij de MCP-schakelaar de rollen die MCP gebruiken
   (`mcpRoles`, ook een lege lijst); in het ledenbeheer MCP per lid (`mcpAllowed`), of AI-apps voor een lid aan staan
