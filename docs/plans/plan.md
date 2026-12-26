@@ -27,7 +27,7 @@ Buurtpreventie v4 wordt een Symfony 7.4 LTS-backend met een echte REST-API (`/ap
 | 4 | MCP-server | klaar, in `develop` |
 | 5 | Frontend voor de loper, mobiel (Lit, PWA, WCAG 2.2 AA), in vier delen | bezig |
 | 5, deel 1 | Basis en proef met Lit: inloggen, Start, doodlopende schermen, velden in de API, kleurthema's (`docs/plans/phase-5.md`) | klaar, in `develop` |
-| 5, deel 2 | Welkom en account, met Koppelingen en Spoed en contact (`docs/plans/phase-5-account.md`) | open; het ontwerp is goedgekeurd, op Mijn account en Spoed en contact na |
+| 5, deel 2 | Welkom en account, met Koppelingen en Spoed en contact (`docs/plans/phase-5-account.md`) | open; het ontwerp is goedgekeurd, op Spoed en contact na |
 | 5, deel 3 | Rondes, resultaat en kalender (`docs/plans/phase-5-rounds.md`) | open; bijna alle schermen wachten op goedkeuring |
 | 5, deel 4 | Offline en afronding (`docs/plans/phase-5-offline.md`) | open; het ontwerp is goedgekeurd |
 | 5b | Frontend voor coördinator, analist en beheerder | open |
@@ -351,7 +351,7 @@ De frontend ís de PWA: dezelfde app krijgt een manifest en een service worker, 
 
 | Onderdeel | Wat de loper merkt | Fase of uitbreiding |
 | --- | --- | --- |
-| Installeerbaar | Eigen naam, icoon en kleur van de vereniging op het beginscherm, opent zonder browserbalk; de uitleg staat bij Mijn account, onder App op je telefoon (`docs/plans/phase-5.md`, beslissing 73) | 5 |
+| Installeerbaar | Eigen naam, icoon en kleur van de vereniging op het beginscherm, opent zonder browserbalk; de uitleg staat bij Mijn account, onder App op de telefoon (`docs/plans/phase-5.md`, beslissing 73) | 5 |
 | App-shell in cache | Opent direct, ook bij slecht bereik | 5 |
 | Offline lezen | Laatst opgehaalde rondes en eigen aanmeldingen zichtbaar, met duidelijke melding "offline" | 5 |
 | Offline terugmelden | Terugmelding gaat in een wachtrij en wordt verstuurd zodra er bereik is | U6 |
@@ -891,7 +891,7 @@ Fase 3, 4 en 5 hangen alleen van de API af; MCP (fase 4) gaat vóór de frontend
 - [x] `frontend/`: buildless app (ES-modules, gevendorde Lit-bundel, geen importmap), die alleen `/api/v1` aanroept. Begin met een proef (inloggen en "Zoekt een loopmaatje") om Lit te leren kennen, met de gebruikte patronen in docs/frontend.md.
 - [x] Deel 1: inloggen, code, start (ook tijdens een ronde) en de doodlopende schermen; axe-core in CI.
 - [x] Deel 1: de ADR over Lit (`docs/adr/0010-lit-frontend.md`).
-- [ ] Deel 2: uitnodiging en wachtwoord instellen, mijn gegevens, meldingen, weergave (licht of donker, tekstgrootte), app op je telefoon (uitleg om te installeren), koppelingen (tokens), activiteit, spoed en contact, een link naar de handleiding (geen ledenlijst voor de loper, fase 5 beslissing 43).
+- [ ] Deel 2: uitnodiging en wachtwoord instellen, mijn gegevens, meldingen, weergave (licht of donker, tekstgrootte), app op de telefoon (uitleg om te installeren), koppelingen (tokens), activiteit, spoed en contact, een link naar de handleiding (geen ledenlijst voor de loper, fase 5 beslissing 43).
 - [ ] Deel 3: ronde (aan-/afmelden, plannen, wijzigen, opmerking, niet doorgegaan), terugmelden, mijn rondes, kalender (week met dagdelen, en een lijst).
 - [ ] Deel 4: PWA met service worker en offline lezen; geen kapotte links.
 - [ ] Alle delen: mobiel eerst en WCAG 2.2 AA (zie Frontend).

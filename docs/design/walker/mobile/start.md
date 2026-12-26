@@ -40,7 +40,7 @@ Start is the first screen for a signed-in walker. It shows what is waiting for t
 - Tap areas are at least 44 px and buttons are 52 px high. At 320 px wide, the button on a card stands below the text.
 - Start does not mention 112. Calling goes through "Spoed en contact" only.
 - Start has no tip to install the app, on purpose: it would be one more message above the rounds. The explanation is
-  under Mijn account, on [App op je telefoon](README.md#account).
+  under Mijn account, on [App op de telefoon](README.md#account).
 
 ## Variants
 

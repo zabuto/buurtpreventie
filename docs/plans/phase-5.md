@@ -168,7 +168,7 @@ README; `flow` en `kleuren` zijn overzichten, geen schermen.
     | Mijn activiteit | `GET /me/activity` | **de datum van een ronde** (beslissing 70) |
     | Koppelingen | `GET`/`POST`/`DELETE /me/tokens` | **het scherm voor een nieuwe koppeling** (beslissing 55) |
     | Meldingen | `GET`/`PATCH /me` (`notifyOpenRounds`) | niets |
-    | App op je telefoon | geen | niets |
+    | App op de telefoon | geen | niets |
     | Spoed en contact | `GET /config` (spoedtekst, contact, rijen van Contact en melden) | **`contactLinks`** (beslissing 74) |
     | Privacyverklaring | `GET /config` (`privacyUrl`, de link naar buiten; zonder dat geen link, beslissing 34) | de tekst in de app, later |
     | Toegankelijkheidsverklaring | `GET /config` (`accessibilityUrl`, de link naar buiten; zonder dat geen link, beslissing 34) | niets |
@@ -205,9 +205,9 @@ README; `flow` en `kleuren` zijn overzichten, geen schermen.
     kreeg `notifications` een kader van 866 px, zo hoog als zijn inhoud, en een nieuwe export; die is vergeleken met
     versie `1798312551-d990`. Ook `not-found` en `no-access` zijn die dag goedgekeurd, samen 33 schermen; hun
     afbeeldingen zijn gelijk aan versie `1798313240-274b`. In versie `1798318669-2809` heet Hulp en spoed "Spoed en
-    contact" en is `my-account` weer concept (beslissing 75), dus 32 schermen zijn goedgekeurd. Titel, status en hoogte
-    van elk scherm kloppen met de README. De zes doodlopende schermen zijn goedgekeurd met de oude naam op hun
-    afbeelding.
+    contact" en was `my-account` weer concept (beslissing 75). Daarna zijn `my-account`, `install-app` en de zes
+    doodlopende schermen opnieuw goedgekeurd, elk met een nieuwe export, samen 33 schermen. Die 16 afbeeldingen zijn in
+    tekst en maat gelijk aan versie `1798320220-e080`, en titel, status en hoogte van elk scherm kloppen met de README.
 27. **Op Welkom kent de app de naam van het nieuwe lid niet.** Het geheim uit de link gaat pas met de knop Inloggen naar
     `POST /auth/invitation` (fase 2, beslissing 12), en tot dan is er geen lid bekend. `GET /config`
     geeft de welkomsttekst wel zonder inloggen. Zie beslissing 59.
@@ -629,24 +629,24 @@ gebruikt.
     november 2026, rechtsboven op 28 november 2026). Rechtsboven in de bovenbalk van elk scherm waar de loper is
     ingelogd staat een rondje met de initialen van de loper, als link naar `#/account`, met "Mijn account" als naam
     voor schermlezers en een tikvlak van minstens 44 × 44 px. Het scherm heet "Mijn account" en heeft twee groepen met
-    een kop (besloten op 26 december 2026): INSTELLINGEN met Mijn gegevens, Meldingen, Weergave (beslissing 72),
-    App op je telefoon (beslissing 73) en Koppelingen, en INFORMATIE met Spoed en contact,
-    Handleiding voor lopers (beslissing 75), Mijn activiteit, Privacyverklaring en Toegankelijkheidsverklaring
-    (beslissing 34). Uitloggen staat los daaronder, met onderaan de versie van de app (beslissing 42); geen Lopers
-    (beslissing 43). De navigatie onderaan heeft geen tabblad voor Mijn account (beslissing 44). De onderdelen staan
-    onder `#/account/…`: `#/account/details`, `#/account/notifications`, `#/account/display`, `#/account/install-app`,
-    `#/account/integrations`, `#/account/activity`. Zo opent de link `app/#/account` in een mail die al verstuurd is het
-    scherm dat de mail noemt, zonder doorverwijzing. De mails en schermen wijzen het pad met de naam van het scherm: de
-    mail over een ronde die een loopmaatje zoekt (`BuddyNeededMail`) zegt "Zet het dan uit bij Mijn account → Meldingen"
-    ("under My account → Notifications") en linkt naar `app/#/account/notifications`; de mails over een token zeggen
-    "Trek het token in bij Mijn account → Koppelingen" ("under My account → Integrations"), zonder link; `set-password`
-    zegt "Later instellen kan via Mijn account → Mijn gegevens.". In het canvas heet het bestand `my-account`.
-    Alternatieven: een tabblad Account onderaan, en een bel voor Meldingen rechtsboven. Een tabblad Account maakt
-    het rondje dubbel en de tabbalk voller voor een scherm dat de loper zelden opent. Een bel leest als een inbox met
-    ongelezen berichten, met een teller; Meldingen is een schakelaar voor mails, en de app heeft geen berichten om te
-    lezen tot pushmeldingen (U4). Een apart scherm Instellingen zet dezelfde rijen een tik dieper en laat Mijn account
-    bijna leeg achter. Een pad als "rechtsboven bij je initialen → Meldingen" is concreter, maar te lang
-    voor een mail en klopt niet meer zodra de bovenbalk verandert; de naam "Mijn account" staat als kop op het scherm.
+    een kop (besloten op 26 december 2026): INSTELLINGEN met Mijn gegevens, Meldingen, Weergave (beslissing 72)
+    en Koppelingen, en INFORMATIE met Spoed en contact, Handleiding voor lopers (beslissing 75), App op de telefoon
+    (beslissing 73), Mijn activiteit, Privacyverklaring en Toegankelijkheidsverklaring (beslissing 34). Uitloggen staat
+    los daaronder, met onderaan de versie van de app (beslissing 42); geen Lopers (beslissing 43). De navigatie onderaan
+    heeft geen tabblad voor Mijn account (beslissing 44). De onderdelen staan onder `#/account/…`: `#/account/details`,
+    `#/account/notifications`, `#/account/display`, `#/account/install-app`, `#/account/integrations`,
+    `#/account/activity`. Zo opent de link `app/#/account` in een mail die al verstuurd is het scherm dat de mail noemt,
+    zonder doorverwijzing. De mails en schermen wijzen het pad met de naam van het scherm: de mail over een ronde die
+    een loopmaatje zoekt (`BuddyNeededMail`) zegt "Zet het dan uit bij Mijn account → Meldingen" ("under My account →
+    Notifications") en linkt naar `app/#/account/notifications`; de mails over een token zeggen "Trek het token in bij
+    Mijn account → Koppelingen" ("under My account → Integrations"), zonder link; `set-password` zegt "Later instellen
+    kan via Mijn account → Mijn gegevens.". In het canvas heet het bestand `my-account`. Alternatieven: een tabblad
+    Account onderaan, en een bel voor Meldingen rechtsboven. Een tabblad Account maakt het rondje dubbel en de tabbalk
+    voller voor een scherm dat de loper zelden opent. Een bel leest als een inbox met ongelezen berichten, met een
+    teller; Meldingen is een schakelaar voor mails, en de app heeft geen berichten om te lezen tot pushmeldingen (U4).
+    Een apart scherm Instellingen zet dezelfde rijen een tik dieper en laat Mijn account bijna leeg achter. Een pad als
+    "rechtsboven bij je initialen → Meldingen" is concreter, maar te lang voor een mail en klopt niet meer zodra de
+    bovenbalk verandert; de naam "Mijn account" staat als kop op het scherm.
 42. **De versie onderaan Mijn account komt uit de git-tag** (besloten op 26 november 2026). Een getagde commit op
     `main` heet naar zijn tag (`v4.0.0`); elke andere build naar de nieuwste releasetag met de korte hash van de
     commit als build-metadata (`v4.0.0+74466b0`), en vóór de eerste tag `v0.0.0+<hash>`. De nieuwste tag in de hele
@@ -1056,8 +1056,9 @@ de schermen van de beheerder in fase 5b.
       bij het account; dan geldt de keuze op elk toestel, maar pas na het inloggen, en is er een veld in `Member` en
       `PATCH /me` nodig.
     - **Alternatief**: alleen de telefoon volgen, zonder scherm.
-73. **De uitleg om de app op het beginscherm te zetten staat bij Mijn account, op het scherm App op je telefoon**
-    (`install-app`, besloten op 26 december 2026). De teksten en stappen staan in
+73. **De uitleg om de app op het beginscherm te zetten staat bij Mijn account, op het scherm App op de telefoon**
+    (`install-app`, besloten op 26 december 2026; die dag ook hernoemd van "App op je telefoon" en verplaatst van
+    INSTELLINGEN naar INFORMATIE). De teksten en stappen staan in
     `docs/design/walker/mobile/README.md`, onder Account.
     - **Eerst inloggen, dan installeren.** Op een iPhone deelt een app op het beginscherm het inloggen niet met Safari, en
       de uitnodigingslink werkt één keer. Wie installeert vóór het inloggen, opent dus een app zonder sessie. Daarom
@@ -1163,8 +1164,8 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
 - `docs/design/walker/mobile/README.md`: de afspraken (2x, een maat uit de afbeelding gedeeld door twee is de maat in
   CSS-pixels) en de lijst van schermen met per scherm de status en de hoogte in CSS-pixels.
 - Jij keurt alle schermen goed (beslissing 3), ook de schermen voor inloggen die op 28 november 2026 al goedgekeurd
-  waren: sinds 25 december 2026 staat elk scherm op concept, zodat je ze opnieuw bekijkt. Goedgekeurd zijn 32 schermen:
-  de negen onder Inloggen, de zes onder Start, zeven van de acht onder Account, de vier onder Koppelingen en de zes
+  waren: sinds 25 december 2026 staat elk scherm op concept, zodat je ze opnieuw bekijkt. Goedgekeurd zijn 33 schermen:
+  de negen onder Inloggen, de zes onder Start, de acht onder Account, de vier onder Koppelingen en de zes
   doodlopende schermen (beslissing 44). Op 26 december 2026 kregen `set-password` en `set-password-error` een nieuwe
   hulptekst en een nieuwe goedkeuring: "Kies drie of vier losse woorden die niet bij elkaar horen", zonder voorbeeld,
   want een voorbeeld wordt overgenomen. `confirm-identity` heeft dezelfde tekst. Daarna is "drie of vier" veranderd in
@@ -1173,8 +1174,9 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
   rand om "Intrekken") en `my-account` (twee groepen en de rij Weergave, beslissing 41) terug naar concept, en kwam
   `display` erbij (beslissing 72). Die vijf, `welcome` (de tip, beslissing 73), `notifications`, `install-app`
   (beslissing 73), `not-found` en `no-access` zijn die dag goedgekeurd, en elk goedgekeurd scherm kreeg een export in
-  licht en in donker. De andere volgen, ook `help` en `my-account`, die na hun goedkeuring veranderden (beslissingen 69,
-  74 en 75); `handbook` komt later.
+  licht en in donker. Later die dag zijn `my-account`, `install-app` (beslissing 73) en de zes doodlopende schermen
+  (beslissing 75) opnieuw goedgekeurd, met een nieuwe export. De andere volgen, ook `help`, dat na zijn goedkeuring
+  veranderde (beslissingen 69, 74 en 75); `handbook` komt later.
 - Per goedgekeurd scherm: prompt B in de chat van het canvas (titels en een tabel), dan export via het menu van het
   canvas, dan prompt D in Claude Code met die tabel: de PNG's en de status in `docs/design/walker/mobile/`
   (beslissingen 1 en 2).
@@ -1294,8 +1296,8 @@ C. Doodlopende schermen (page-not-found, not-found, no-access, error, error-offl
       Een woordgrap staat alleen op deze schermen.
 
 D. Vaste teksten, letterlijk
-   9. my-account, in deze volgorde: de kop INSTELLINGEN met Mijn gegevens, Meldingen, Weergave, App op je
-      telefoon, Koppelingen; de kop INFORMATIE met Spoed en contact, Handleiding voor lopers, Mijn
+   9. my-account, in deze volgorde: de kop INSTELLINGEN met Mijn gegevens, Meldingen, Weergave,
+      Koppelingen; de kop INFORMATIE met Spoed en contact, Handleiding voor lopers, App op de telefoon, Mijn
       activiteit, Privacyverklaring, Toegankelijkheidsverklaring; los daaronder Uitloggen, en onderaan de versie. Geen
       Lopers.
       Een notitie ernaast zegt dat de twee verklaringen er alleen staan als de beheerder het adres heeft ingevuld.

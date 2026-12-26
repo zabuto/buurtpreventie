@@ -142,14 +142,14 @@ What Start does and which rules it follows: [start.md](start.md).
 
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
-| `my-account.png` | Mijn account | draft | 1026 (scrolls) |
+| `my-account.png` | Mijn account | approved 2026-12-26 | 1026 (scrolls) |
 | `my-details.png` | Mijn gegevens | approved 2026-12-25 | 1215 (scrolls) |
 | `download-data.png` | Mijn gegevens downloaden | approved 2026-12-25 | 844 |
 | `confirm-identity.png` | Wachtwoord instellen (via Mijn gegevens) | approved 2026-12-26 | 844 |
 | `my-activity.png` | Mijn activiteit | approved 2026-12-26 | 850 (scrolls) |
 | `notifications.png` | Meldingen | approved 2026-12-26 | 866 (scrolls) |
 | `display.png` | Weergave | approved 2026-12-26 | 915 (scrolls) |
-| `install-app.png` | App op je telefoon | approved 2026-12-26 | 844 |
+| `install-app.png` | App op de telefoon | approved 2026-12-26 | 844 |
 
 What setting a password from Mijn gegevens does and which rules it follows: [confirm-identity.md](confirm-identity.md).
 It also holds the hint for a new password, which is the same on the three screens that set one. The lines of Mijn
@@ -157,8 +157,8 @@ activiteit, in Dutch and English: [my-activity.md](my-activity.md).
 
 **Mijn account** has two groups with a heading, and "Uitloggen" on its own below them, above the version:
 
-- INSTELLINGEN: Mijn gegevens, Meldingen, Weergave, App op je telefoon, Koppelingen.
-- INFORMATIE: Spoed en contact, Handleiding voor lopers, Mijn activiteit, Privacyverklaring,
+- INSTELLINGEN: Mijn gegevens, Meldingen, Weergave, Koppelingen.
+- INFORMATIE: Spoed en contact, Handleiding voor lopers, App op de telefoon, Mijn activiteit, Privacyverklaring,
   Toegankelijkheidsverklaring.
 
 A setting that is added later goes in the first group.
@@ -177,7 +177,7 @@ to save it:
 - The app keeps the choice on the device only, also after logging out. Another phone starts with its own settings.
 - In the app the choice holds for every screen. In the canvas only the screen itself and its example text change.
 
-**App op je telefoon** opens from Mijn account and explains how to put the app on the home screen. It starts with: "Zet
+**App op de telefoon** opens from Mijn account and explains how to put the app on the home screen. It starts with: "Zet
 deze app op het beginscherm van je telefoon. Dan open je hem met één tik, net als een gewone app. Je hoeft niets te
 downloaden." Below it is a choice between iPhone and Android, with the phone the app recognises chosen, and the steps for
 that phone:
@@ -206,10 +206,10 @@ in the look of the status "good". The image shows the steps for the iPhone.
 
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
-| `error.png` | Hier liep iets mis | approved 2026-12-25 | 844 |
-| `error-offline.png` | Er ging iets mis — geen bereik | approved 2026-12-25 | 844 |
-| `page-not-found.png` | Pagina niet gevonden | approved 2026-12-25 | 844 |
-| `under-construction.png` | In aanbouw | approved 2026-12-25 | 844 |
+| `error.png` | Hier liep iets mis | approved 2026-12-26 | 844 |
+| `error-offline.png` | Er ging iets mis — geen bereik | approved 2026-12-26 | 844 |
+| `page-not-found.png` | Pagina niet gevonden | approved 2026-12-26 | 844 |
+| `under-construction.png` | In aanbouw | approved 2026-12-26 | 844 |
 | `help.png` | Spoed en contact | draft | 1086 (scrolls) |
 | `handbook.png` | Handleiding voor lopers | later | 999 (scrolls) |
 
@@ -226,13 +226,10 @@ Why the groups are as they are:
 the page it stands in for; the name in the image is an example. A screen without signing in shows no link to "In
 aanbouw", as that screen links to "Spoed en contact", which needs a signed-in member.
 
-"Spoed en contact" is the name of the screen `help` in every link and text. The images of the six dead ends, from
-`error.png` to `under-construction.png` and with `not-found.png` and `no-access.png`, read "Hulp en spoed" there; the
-canvas reads "Spoed en contact".
-
-"Spoed en contact" has three blocks: "Spoed of gevaar", "Contact en melden" and "Coördinator". The button "Bellen" is
-there only with a phone number of the coordinator in the settings, "Mailen" only with an e-mail address. With only an
-e-mail address, the text above the buttons says "Mail de coördinator" and not "Bel of mail de coördinator".
+"Spoed en contact" is the name of the screen `help` in every link and text. It has three blocks: "Spoed of gevaar",
+"Contact en melden" and "Coördinator". The button "Bellen" is there only with a phone number of the coordinator in the
+settings, "Mailen" only with an e-mail address. With only an e-mail address, the text above the buttons says "Mail de
+coördinator" and not "Bel of mail de coördinator".
 
 "Privacyverklaring" and "Toegankelijkheidsverklaring" have no screen in the app: each link opens a page of the
 association in a new tab, and is there only with an address in the settings.

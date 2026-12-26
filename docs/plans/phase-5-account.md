@@ -28,12 +28,11 @@ Status en hoogte per scherm: `docs/design/walker/mobile/README.md`.
 | Groep daar | Schermen | Ontwerp |
 | --- | --- | --- |
 | Sign-in | `welcome`, `set-password`, `set-password-error` | goedgekeurd |
-| Account | alle, behalve `my-account` | goedgekeurd |
-| Account | `my-account` | concept: veranderde na de goedkeuring (beslissing 75) |
+| Account | alle acht | goedgekeurd |
 | Integrations | alle vier | goedgekeurd |
 | General | `help` | concept: veranderde na de goedkeuring (beslissingen 69, 74 en 75) |
 
-De bouw kan beginnen zonder `help` en `my-account`; die schermen volgen na de goedkeuring.
+De bouw kan beginnen zonder `help`; dat scherm volgt na de goedkeuring.
 
 ## Taken
 
@@ -92,7 +91,7 @@ Branch: `feature/phase-5-account` vanaf `develop`.
     groot scrolt geen scherm horizontaal op 320 px, ook met tekst op 200 %;
   - de keuze staat in `localStorage` en blijft staan na uitloggen, met een browsertest; `docs/frontend.md` en I41 in
     `docs/threat-model.md` noemen het nieuwe veld.
-- App op je telefoon op `#/account/install-app` (beslissing 73), met een browsertest op de vooraf gekozen telefoon bij
+- App op de telefoon op `#/account/install-app` (beslissing 73), met een browsertest op de vooraf gekozen telefoon bij
   een iPhone en bij Android, op het wisselen, en op "Je gebruikt de app al." in de geïnstalleerde app; de tip op
   Welkom, en geen tip op Start.
 - Elk scherm onder de drie tabbladen en Mijn account heeft een link terug (beslissing 73), met een browsertest die
