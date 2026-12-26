@@ -47,8 +47,9 @@ admin sets it, also when it equals the default, and null removes it again.
 | --- | --- | --- |
 | `associationName` | Text, at most 100 characters | Buurtpreventie |
 | `associationShortName` | Text under the icon on a home screen, at most 30 characters | Buurtpreventie |
-| `primaryColor`, `accentColor` | `#rrggbb`; at least 4.5:1 and 3:1 against `#f6f7f9`, the light page | `#1f5f8b`, `#c2410c` |
-| `primaryDarkColor`, `accentDarkColor` | `#rrggbb`; at least 4.5:1 and 3:1 against `#121212`, a card in dark mode | `#8cc4e8`, `#fb923c` |
+| `colorTheme` | `blue`, `teal`, `green`, `purple`, `grey` or `custom`; see [Colour theme](#colour-theme) | `blue` |
+| `primaryColor`, `accentColor` | `#rrggbb`; at least 4.5:1 and 3:1 against `#f6f7f9`, the light page | those of the theme |
+| `primaryDarkColor`, `accentDarkColor` | `#rrggbb`; at least 4.5:1 and 3:1 against `#121212`, a card in dark mode | those of the theme |
 | `contactName`, `contactEmail`, `contactPhone` | The coordinator members can reach: at most 100 characters, an e-mail address, a phone number | none |
 | `groupUrl` | An invitation to a group in WhatsApp (`https://chat.whatsapp.com/…`) or Signal (`https://signal.group/#…`); `GET /api/v1/config` gives it to a logged-in member only | none |
 | `publicSpaceReportUrl` | An https address where the municipality takes reports about public space, such as litter or a broken street lamp; `GET /api/v1/config` gives it to a logged-in member only | none |
@@ -66,6 +67,24 @@ admin sets it, also when it equals the default, and null removes it again.
 A colour is checked against the other colours and a minimum against the maximum as one set, so a refused value
 leaves every value of the patch unstored. The audit log names each setting that changed with its old and new value,
 except contact details, the group link and texts, which it names without a value.
+
+### Colour theme
+
+A theme sets the colours for light and dark mode in one choice, each with enough contrast; the device of the member
+decides which mode shows. The `GET` gives the four colours that count, whatever the theme.
+
+| Theme | `primaryColor` | `accentColor` | `primaryDarkColor` | `accentDarkColor` |
+| --- | --- | --- | --- | --- |
+| `blue` | `#1d4ed8` | `#1e3a8a` | `#93b4fc` | `#dbe5ff` |
+| `teal` | `#05668d` | `#03314b` | `#7cc4e0` | `#d8eef7` |
+| `green` | `#3f6b2f` | `#1b2e1f` | `#a3cc8c` | `#eef5e6` |
+| `purple` | `#6e2c82` | `#2a0e33` | `#cfa6dc` | `#f4e9f7` |
+| `grey` | `#2e2e33` | `#111114` | `#d4d4d9` | `#ffffff` |
+
+- **Own colours**: a patch with one of the four colours makes the theme `custom`. A colour left open is that of `blue`.
+- **Back to a theme**: a patch with `colorTheme`, or with null for the default, removes the own colours. The audit log
+  keeps their values.
+- A patch with a theme other than `custom` and a colour is refused: 422 `invalid_setting`, with the colour in `setting`.
 
 ### MCP per member and API tokens
 
@@ -93,8 +112,8 @@ puts the default back with `DELETE`. What a file is follows from its content alo
 | `too_large`, `not_square`, `too_small` | at most 2048 × 2048 pixels, any proportion | square, from 512 × 512 to 2048 × 2048 pixels |
 | Stored as | PNG within 512 × 512 (screen) and within 512 × 128 (mail) | PNG of 512, 192, 180 (Apple) and 32 (favicon) pixels |
 
-Without an uploaded icon the app draws its own: a white house on the default primary colour. Without a logo the
-frontend shows the name of the association. `GET /api/v1/config` and the web app manifest give the paths of both.
+Without an uploaded icon the app draws its own: a white house on the primary colour of the association. Without a logo
+the frontend shows the name of the association. `GET /api/v1/config` and the web app manifest give the paths of both.
 
 Every size is drawn afresh with GD, so only the pixels stay: no metadata such as the place a photo was taken, and
 nothing hidden after the image. A JPEG keeps the orientation of its pixels; GD ignores the rotation a phone notes

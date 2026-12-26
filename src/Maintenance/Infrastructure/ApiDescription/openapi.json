@@ -5533,6 +5533,26 @@
                         ],
                         "maxLength": 30
                     },
+                    "colorTheme": {
+                        "title": "The colours for light and dark mode in one choice. A colour below makes it custom; another theme takes the place\nof those colours, and refuses them in the same patch.",
+                        "oneOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "enum": [
+                            "blue",
+                            "teal",
+                            "green",
+                            "purple",
+                            "grey",
+                            "custom",
+                            null
+                        ]
+                    },
                     "primaryColor": {
                         "title": "Text, links and buttons in light mode: at least 4.5:1 against #f6f7f9.",
                         "oneOf": [
@@ -7188,6 +7208,7 @@
                 "required": [
                     "associationName",
                     "associationShortName",
+                    "colorTheme",
                     "primaryColor",
                     "accentColor",
                     "primaryDarkColor",
@@ -7208,6 +7229,17 @@
                     },
                     "associationShortName": {
                         "type": "string"
+                    },
+                    "colorTheme": {
+                        "type": "string",
+                        "enum": [
+                            "blue",
+                            "teal",
+                            "green",
+                            "purple",
+                            "grey",
+                            "custom"
+                        ]
                     },
                     "primaryColor": {
                         "type": "string"

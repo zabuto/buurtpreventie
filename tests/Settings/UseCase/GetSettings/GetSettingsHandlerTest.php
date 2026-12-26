@@ -34,10 +34,11 @@ final class GetSettingsHandlerTest extends TestCase
             new GetSettingsOutput(
                 associationName: 'Buurtpreventie Oost',
                 associationShortName: 'Buurtpreventie',
-                primaryColor: '#1f5f8b',
-                accentColor: '#c2410c',
-                primaryDarkColor: '#8cc4e8',
-                accentDarkColor: '#fb923c',
+                colorTheme: 'blue',
+                primaryColor: '#1d4ed8',
+                accentColor: '#1e3a8a',
+                primaryDarkColor: '#93b4fc',
+                accentDarkColor: '#dbe5ff',
                 contactName: null,
                 contactEmail: null,
                 contactPhone: '06 1234 5678',
@@ -60,6 +61,7 @@ final class GetSettingsHandlerTest extends TestCase
                 mcpRoles: ['admin', 'analyst', 'coordinator', 'walker'],
                 defaults: [
                     'associationShortName',
+                    'colorTheme',
                     'primaryColor',
                     'accentColor',
                     'primaryDarkColor',

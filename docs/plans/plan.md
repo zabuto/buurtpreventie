@@ -692,7 +692,7 @@ De repo bevat geen enkele verwijzing naar een specifieke vereniging: technische 
 | Database, mail, geheime sleutels, basis-URL | `.env.local` | `DATABASE_URL`, `MAILER_DSN`, `MAILER_FROM`, `APP_SECRET`, `AUDIT_SECRET`, `DEFAULT_URI`, `UPLOAD_DIR`, `HSTS_MAX_AGE`; vanaf fase 6b `TICK_SECRET` |
 | Naam vereniging, korte naam | `Setting` | "Buurtpreventie" |
 | Logo en app-icoon (de favicon komt uit het icoon) | `Setting` + upload naar `UPLOAD_DIR` (`shared/uploads/brand/`), geserveerd via `GET /media/brand/{bestand}` | geen logo (de naam als tekst); een icoon dat de app zelf tekent |
-| Kleuren (primair en accent, voor licht en donker) | `Setting` → CSS custom properties | contrast gecontroleerd bij opslaan, tegen de lichte pagina (`#f6f7f9`) en `#121212` |
+| Kleurthema, of eigen kleuren (primair en accent, voor licht en donker) | `Setting` → CSS custom properties | thema Blauw; contrast van eigen kleuren gecontroleerd bij opslaan, tegen de lichte pagina (`#f6f7f9`) en `#121212` |
 | Afzendernaam van de e-mail | `Setting`; het afzenderadres blijft `MAILER_FROM` | de naam van de vereniging |
 | Contact coördinator (naam, e-mail, telefoon) en de groepslink (WhatsApp of Signal) | `Setting`, alleen voor ingelogde leden in `/config` | leeg |
 | Adres waar de gemeente meldingen over de openbare ruimte aanneemt, zoals BuitenBeter, Fixi of een eigen formulier (besloten op 19 december 2026, in de plaats van een vaste link naar BuitenBeter; gepland in fase 5, op Hulp en spoed, `docs/plans/phase-5.md` beslissing 47) | `Setting` (URL), alleen voor ingelogde leden in `/config` | leeg (geen link) |
@@ -898,7 +898,7 @@ Op dezelfde basis als fase 5, eerst op een telefoon, met een eigen ontwerp- en g
 
 - [ ] Coördinator: namens een loper aan- en afmelden, elke ronde wijzigen, annuleren en verwijderen, geschiedenis van een ronde, een nieuwe uitnodiging laten sturen.
 - [ ] Analist: terugmeldingen met filter en de samenvatting (het statistiekscherm volgt in U5).
-- [ ] Beheerder: instellingen met logo, icoon en kleuren (contrastmelding in gewone taal), de schakelaars voor API-tokens en MCP, MCP per rol (`mcpRoles`) en per lid (`mcpAllowed`, ook voor alle gekozen leden in één keer terug te zetten), per lid zien of AI-apps aan staan, het overzicht van alle API-tokens met intrekken per lid, het uur van de mail over open rondes (`openRoundsMailHour`), het meldadres van de gemeente, leden met rollen, (de)activeren, wissen en uitnodigen, startpunten en uitkomsten met archiveren, het auditlog.
+- [ ] Beheerder: instellingen met logo, icoon en kleurthema of eigen kleuren (contrastmelding in gewone taal, zie `docs/design/themes.md`), de schakelaars voor API-tokens en MCP, MCP per rol (`mcpRoles`) en per lid (`mcpAllowed`, ook voor alle gekozen leden in één keer terug te zetten), per lid zien of AI-apps aan staan, het overzicht van alle API-tokens met intrekken per lid, het uur van de mail over open rondes (`openRoundsMailHour`), het meldadres van de gemeente, leden met rollen, (de)activeren, wissen en uitnodigen, startpunten en uitkomsten met archiveren, het auditlog.
 
 **Klaar als:** elk overig scherm van de oude app een tegenhanger heeft en elke schrijfactie van deze rollen via de app kan.
 

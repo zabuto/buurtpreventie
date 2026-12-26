@@ -39,11 +39,6 @@ final readonly class BrandPalette
         self::require(SettingName::AccentDarkColor, $accentDark, $dark, self::GRAPHICS);
     }
 
-    public static function default(): self
-    {
-        return new self(Color::fromHex('#1f5f8b'), Color::fromHex('#c2410c'), Color::fromHex('#8cc4e8'), Color::fromHex('#fb923c'));
-    }
-
     private static function require(SettingName $setting, Color $color, Color $background, float $required): void
     {
         $ratio = $color->contrastWith($background);

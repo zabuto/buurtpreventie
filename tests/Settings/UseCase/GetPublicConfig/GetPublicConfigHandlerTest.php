@@ -49,7 +49,7 @@ final class GetPublicConfigHandlerTest extends TestCase
             [
                 'Eastside Watch',
                 'Buurtpreventie',
-                ['#0b4f6c', '#c2410c', '#8cc4e8', '#fb923c'],
+                ['#0b4f6c', '#1e3a8a', '#93b4fc', '#dbe5ff'],
                 'en',
                 'Welcome, walkers.',
                 'Standard text.emergency.en',
@@ -139,10 +139,10 @@ final class GetPublicConfigHandlerTest extends TestCase
             [
                 null,
                 [
-                    ['size' => 512, 'url' => '/buurtpreventie/api/v1/media/brand/icon-512-defa017000000001.png'],
-                    ['size' => 192, 'url' => '/buurtpreventie/api/v1/media/brand/icon-192-defa017000000001.png'],
-                    ['size' => 180, 'url' => '/buurtpreventie/api/v1/media/brand/icon-180-defa017000000001.png'],
-                    ['size' => 32, 'url' => '/buurtpreventie/api/v1/media/brand/icon-32-defa017000000001.png'],
+                    ['size' => 512, 'url' => '/buurtpreventie/api/v1/media/brand/icon-512-defa0170020b4f6c.png'],
+                    ['size' => 192, 'url' => '/buurtpreventie/api/v1/media/brand/icon-192-defa0170020b4f6c.png'],
+                    ['size' => 180, 'url' => '/buurtpreventie/api/v1/media/brand/icon-180-defa0170020b4f6c.png'],
+                    ['size' => 32, 'url' => '/buurtpreventie/api/v1/media/brand/icon-32-defa0170020b4f6c.png'],
                 ],
             ],
             [$config->logoUrl, $config->icons],

@@ -20,6 +20,7 @@ GET {{baseUrl}}/api/v1/admin/settings
 HTTP 200
 [Asserts]
 jsonpath "$.associationName" exists
+jsonpath "$.colorTheme" exists
 jsonpath "$.primaryColor" exists
 jsonpath "$.minimumWalkers" exists
 jsonpath "$.apiAccess" exists

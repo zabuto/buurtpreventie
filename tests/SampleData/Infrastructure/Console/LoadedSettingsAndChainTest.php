@@ -67,10 +67,7 @@ final class LoadedSettingsAndChainTest extends KernelTestCase
             [
                 'association.name' => 'Buurtpreventie Voorbeeldwijk',
                 'association.short_name' => 'Voorbeeldwijk',
-                'brand.accent' => '#1e3a8a',
-                'brand.accent_dark' => '#dbe5ff',
-                'brand.primary' => '#1d4ed8',
-                'brand.primary_dark' => '#93b4fc',
+                'brand.theme' => 'blue',
                 'community.public_space_report_url' => 'https://example.org/melden',
                 'contact.name' => 'Fatima el Amrani',
                 'logo uploaded' => true,
@@ -80,10 +77,7 @@ final class LoadedSettingsAndChainTest extends KernelTestCase
                 ...\array_intersect_key($settings, \array_flip([
                     'association.name',
                     'association.short_name',
-                    'brand.primary',
-                    'brand.accent',
-                    'brand.primary_dark',
-                    'brand.accent_dark',
+                    'brand.theme',
                     'contact.name',
                     'community.public_space_report_url',
                 ])),

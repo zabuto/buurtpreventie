@@ -50,12 +50,15 @@ final class GetWebManifestHandlerTest extends TestCase
     }
 
     #[Test]
-    public function it_gives_the_default_icon_while_none_is_uploaded(): void
+    public function it_gives_the_default_icon_in_the_colour_of_the_theme_while_none_is_uploaded(): void
     {
-        $manifest = new GetWebManifestHandler(new InMemorySettingRepository(), AppUrl::fromString('https://buurt.example.org'))(new GetWebManifest());
+        $settings = new InMemorySettingRepository();
+        $settings->add(Setting::of('brand.theme', 'purple'));
+
+        $manifest = new GetWebManifestHandler($settings, AppUrl::fromString('https://buurt.example.org'))(new GetWebManifest());
 
         $this->assertSame(
-            ['/api/v1/media/brand/icon-192-defa017000000001.png', '/api/v1/media/brand/icon-512-defa017000000001.png', '/app/'],
+            ['/api/v1/media/brand/icon-192-defa0170026e2c82.png', '/api/v1/media/brand/icon-512-defa0170026e2c82.png', '/app/'],
             [$manifest->icons[0]['src'], $manifest->icons[1]['src'], $manifest->startUrl],
         );
     }

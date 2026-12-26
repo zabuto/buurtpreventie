@@ -63,6 +63,7 @@ dezelfde naam.
 | Systeem | `ROLE_SYSTEM`, `RunAs::system()` | Uitvoerder zonder lid, voor geplande taken, de eerste beheerder en voorbeelddata; een auditregel zonder lid |
 | Instelling | `Setting`, `SettingName` | Waarde die een vereniging zelf instelt; `SettingName` is de lijst van alle instellingen, met standaard en regels |
 | Huisstijl | `BrandPalette`, `Branding`, `BrandImageKind` | Naam, kleuren, logo en app-icoon van de vereniging, in de app, het manifest en elke e-mail |
+| Kleurthema | `ColorTheme` | Kleuren voor licht en donker in één keuze: blauw, blauwgroen, groen, paars, grijs of eigen kleuren |
 | Contrast | `Color::contrastWith()`, `InsufficientContrast` | Verhouding tussen een kleur en de achtergrond (WCAG): 4,5 : 1 voor tekst, 3 : 1 voor randen en focus |
 | Groepslink | `community.group_url`, `GroupLink` | Uitnodiging voor de groep van de vereniging in WhatsApp of Signal; alleen voor ingelogde leden |
 | Meldadres van de gemeente | `community.public_space_report_url` | Webadres waar de gemeente meldingen over de openbare ruimte aanneemt; alleen voor ingelogde leden |

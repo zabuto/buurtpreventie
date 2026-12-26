@@ -24,11 +24,8 @@ final readonly class DemoSet implements FixtureSet
 {
     private const int SEED = 20_261_115;
 
-    /** The blues of the screen designs (docs/design/), which have no dark mode: the last two are lighter ones for that. */
-    private const string PRIMARY = '#1d4ed8';
-    private const string ACCENT = '#1e3a8a';
-    private const string PRIMARY_DARK = '#93b4fc';
-    private const string ACCENT_DARK = '#dbe5ff';
+    /** The colour of the screen designs (docs/design/), and the primary colour of the theme "blue". */
+    private const string LOGO_COLOR = '#1d4ed8';
 
     /**
      * The coordinator, who walks too: name, display name and e-mail address. A display name is the first name, with
@@ -147,16 +144,13 @@ final readonly class DemoSet implements FixtureSet
         $this->settings->change($admin, $at, new ChangeSettings(
             associationName: 'Buurtpreventie Voorbeeldwijk',
             associationShortName: 'Voorbeeldwijk',
-            primaryColor: self::PRIMARY,
-            accentColor: self::ACCENT,
-            primaryDarkColor: self::PRIMARY_DARK,
-            accentDarkColor: self::ACCENT_DARK,
+            colorTheme: 'blue',
             contactName: $name,
             contactEmail: $address . '@example.org',
             contactPhone: self::COORDINATOR_PHONE,
             publicSpaceReportUrl: 'https://example.org/melden',
         ));
-        $brand = new SampleBrand(self::PRIMARY);
+        $brand = new SampleBrand(self::LOGO_COLOR);
         $this->settings->upload($admin, $at, 'logo', $brand->logo());
         $this->settings->upload($admin, $at, 'icon', $brand->icon());
     }

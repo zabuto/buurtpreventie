@@ -488,18 +488,20 @@ Entries from before the chain have a position but no hash, and are counted apart
 still remove the newest entries and set the head back to an earlier one they know; the command shows the last
 position, so an admin can note it down elsewhere.
 
-**Settings.** `SettingName` is the one catalogue of what an association sets itself, with each type, default and
-rule; a setting is a row of name and text (`Setting`), so a new one needs no migration, and a stored name outside the
+**Settings.** `SettingName` is the one catalogue of what an association sets itself, with each type, default and rule;
+a setting is a row of name and text (`Setting`), so a new one needs no migration, and a stored name outside the
 catalogue counts for nothing. `Settings::with()` checks a change against the whole set, such as a maximum below the
-minimum. The colours follow `BrandPalette`: the primary colour carries text, links and buttons, so it needs 4.5:1, the
-accent marks borders and focus at 3:1 (WCAG 1.4.11), each against the page or a card, whichever gives less contrast in
-its mode: the light page `#f6f7f9` (`LIGHT_PAGE`) and a dark card `#121212` (`DARK_BACKGROUND`). A test compares both
-with `frontend/app.css`; a weaker colour is the 422 problem `insufficient_contrast` with the measured and the required
-ratio. `ChangeSettings` records one `setting.changed` entry with old and new per changed name, except contact details,
-the group link and texts, recorded without a value (`SettingName::isAuditedWithValue()`). Other modules read a setting
-through a use case of Settings: `GetReminderLeadTime` for `SendReminders`, `GetOpenRoundsMailHour` for
-`NotifyBuddyNeeded`, `GetStaffingDefaults` for `CreateRound`, `GetApiTokenAccess` for the token authenticator,
-`GetMcpAccess` for the MCP server.
+minimum. `ColorTheme` holds the colours of each theme; the setting stores its name, so a corrected theme reaches every
+association with an update. A colour of the association itself makes the theme `custom`, and any other theme removes
+those colours, so the stored colours always count. The colours follow `BrandPalette`: the primary colour carries text,
+links and buttons, so it needs 4.5:1, the accent marks borders and focus at 3:1 (WCAG 1.4.11), each against the page
+or a card, whichever gives less contrast in its mode: the light page `#f6f7f9` (`LIGHT_PAGE`) and a dark card
+`#121212` (`DARK_BACKGROUND`). A test compares both with `frontend/app.css`; a weaker colour is the 422 problem
+`insufficient_contrast` with the measured and the required ratio. `ChangeSettings` records one `setting.changed` entry
+with old and new per changed name, except contact details, the group link and texts, recorded without a value
+(`SettingName::isAuditedWithValue()`). Other modules read a setting through a use case of Settings:
+`GetReminderLeadTime` for `SendReminders`, `GetOpenRoundsMailHour` for `NotifyBuddyNeeded`, `GetStaffingDefaults` for
+`CreateRound`, `GetApiTokenAccess` for the token authenticator, `GetMcpAccess` for the MCP server.
 
 `GET` and `PATCH /admin/settings` (`GetSettings`, `ChangeSettings`) read and change every setting but
 the images, `PUT` and `DELETE /admin/settings/images/{logo|icon}` (`ChangeBrandImage`, `RemoveBrandImage`) the
@@ -507,10 +509,10 @@ images, all for the admin (`settings.view`, `settings.change`). `BrandImages` st
 the setting names its version, and `UnusedBrandImages` removes the previous files through `Transaction::afterCommit()`, unless the
 setting names them once more by then, so a reader always finds the files the setting names; a file it cannot remove then is logged and left, as the change is stored. A
 stored file it cannot read is an error, never an empty image under a name that browsers keep for a year. `GET /media/brand/{file}` (`GetBrandImage`) is public: `BrandImageFile`
-reads kind, size and version from the name, and anything outside that pattern, or a version no setting names, is
-not found before a path is made; while no icon is uploaded, the version `BrandImageKind::defaultVersion()` names the
-neutral icon `DefaultBrandIcon` draws. The answer keeps `Cache-Control: public` for a logged-in member too, through
-the header Symfony reads to leave the cache headers of a session alone.
+reads kind, size and version from the name, and anything outside that pattern, or a version no setting names, is not
+found before a path is made; while no icon is uploaded, the version `BrandImageKind::defaultVersion()` names the icon
+`DefaultBrandIcon` draws in the primary colour, which that version ends in. The answer keeps `Cache-Control: public`
+for a logged-in member too, through the header Symfony reads to leave the cache headers of a session alone.
 
 `GET /config` (`GetPublicConfig`) gives the frontend name, colours, logo and icons, texts in the language of the
 association and the staffing defaults, to anyone; `contact`, `group` and `publicSpaceReportUrl` keep their keys with

@@ -39,7 +39,13 @@ final class ChangeSettingsHandlerTest extends TestCase
         $this->handler()(new ChangeSettings(associationName: ' Buurtpreventie Oost ', primaryColor: '#0B4F6C', reminderDaysAhead: 3, apiAccess: false));
 
         $this->assertSame(
-            ['association.name' => 'Buurtpreventie Oost', 'brand.primary' => '#0b4f6c', 'patrol.reminder_days_ahead' => '3', 'integrations.api_access' => '0'],
+            [
+                'association.name' => 'Buurtpreventie Oost',
+                'brand.theme' => 'custom',
+                'brand.primary' => '#0b4f6c',
+                'patrol.reminder_days_ahead' => '3',
+                'integrations.api_access' => '0',
+            ],
             $this->stored(),
         );
     }
@@ -77,6 +83,26 @@ final class ChangeSettingsHandlerTest extends TestCase
 
         $this->assertInstanceOf(InsufficientContrast::class, $refusal);
         $this->assertSame([[], []], [$this->stored(), $this->auditTrail->recorded]);
+    }
+
+    #[Test]
+    public function it_records_the_colours_a_theme_replaces(): void
+    {
+        $this->settings->add(Setting::of('brand.primary', '#0b4f6c'));
+
+        $this->handler()(new ChangeSettings(colorTheme: 'grey'));
+
+        $this->assertSame(['brand.theme' => 'grey'], $this->stored());
+        $this->assertSame(
+            [[
+                'brand.theme' => ['old' => 'custom', 'new' => 'grey'],
+                'brand.primary' => ['old' => '#0b4f6c', 'new' => '#2e2e33'],
+                'brand.accent' => ['old' => '#1e3a8a', 'new' => '#111114'],
+                'brand.primary_dark' => ['old' => '#93b4fc', 'new' => '#d4d4d9'],
+                'brand.accent_dark' => ['old' => '#dbe5ff', 'new' => '#ffffff'],
+            ]],
+            \array_map(static fn(AuditedAction $action): array => $action->changes, $this->auditTrail->recorded),
+        );
     }
 
     #[Test]

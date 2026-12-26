@@ -1,11 +1,11 @@
 # Colour themes for an association
 
-Status: **draft, for review**. The themes are not built.
+Status: **approved on 26 December 2026**. The API has the themes; [In the app](#in-the-app) lists what is not built.
 
 An association picks a ready-made theme, or sets the four colours itself. A theme always holds a light and a dark set,
 so one choice covers both modes.
 
-## Advice
+## In short
 
 1. **Offer five themes**: Blue, Teal, Green, Purple and Grey, with Blue as the default.
 2. **Keep the manual colours** as a sixth choice, "Own colours", with the contrast check the API has.
@@ -29,8 +29,7 @@ The primary colour is for links, buttons and the active tab. The accent is for t
 the status colours (orange, teal, red) are the same in every theme.
 
 - **Blue** is the colour of the screen designs.
-- **Teal** is almost the default the app has (`#1f5f8b`). It leans to blue on purpose: a greener one has the hue of
-  "goed".
+- **Teal** leans to blue on purpose: a greener one has the hue of "goed".
 - **Grey** suits an association whose logo clashes with every colour.
 
 ### Which are high contrast or low stimulation
@@ -87,8 +86,8 @@ donker."
   That is why each theme has a lighter version for dark mode.
 - **Own colours**: the admin fills in the light colour, and the app proposes a dark one that meets the contrast. The
   admin can change it. That saves choosing four colours.
-- **The logo is the weak spot.** A dark logo with a transparent background is hardly visible on a dark page. The
-  simplest answer is a white plate behind the logo in dark mode; a second logo for dark mode is more work for the admin.
+- **The logo gets a white plate in dark mode.** A dark logo with a transparent background is hardly visible on a dark
+  page, and a second logo for dark mode is more work for the admin.
 
 ## Own colours: the check for the admin
 
@@ -174,19 +173,15 @@ All five pass AA in both modes. Two accents miss AAA: Royal Cobalt (4.54 light, 
 light). Carbon & Snow is the neutral one, and the values under [High contrast](#high-contrast) come from it. The other
 four add a colour, which the theme of the association brings already.
 
-## How it could work in the app
+## In the app
 
-- A new setting `colorTheme`: `blue`, `teal`, `green`, `purple`, `grey` or `custom`. The four colour settings
-  count only with `custom`.
-- **Store the name, not the colours.** A correction of a theme then reaches every association with an update.
-- `GET /api/v1/config` keeps giving four colours, so the app and the mails need no change. The icon the
-  app draws for an association without its own has the default primary colour; it should take the colour of the theme.
-- One test builds every theme and checks each pair in the table above, so a theme that fails cannot ship.
-- An association that has set its own colours becomes `custom` and sees no change.
+- **The setting `colorTheme`** in the API is `blue`, `teal`, `green`, `purple`, `grey` or `custom`; how it works
+  together with the four colours is in [configuration.md](../configuration.md#colour-theme).
+- **The setting stores the name, not the colours**, so a correction of a theme reaches every association with an update.
+- **A test holds every theme to the contrast above**, on the page, on a card and on the grey areas, in light and dark.
 
-## To decide
+Not built:
 
-1. Are these the five themes, and are the Dutch names right?
-2. Does Blue become the default for an association that sets nothing?
-3. Is a white plate behind the logo in dark mode good enough?
-4. When: the setting in the API can come first; the screen to pick a theme belongs with the settings of the admin.
+- The screen where the admin picks a theme, with the help for own colours. It belongs with the settings of the admin.
+- The white plate behind the logo in dark mode.
+- The high contrast that follows the device.

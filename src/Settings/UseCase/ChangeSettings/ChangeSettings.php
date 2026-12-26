@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Settings\UseCase\ChangeSettings;
 
+use App\Settings\Domain\ColorTheme;
 use App\Settings\Domain\SettingName;
 use App\Shared\Domain\Role;
 use App\Shared\Domain\Unchanged;
@@ -30,6 +31,13 @@ final readonly class ChangeSettings implements GroupSequenceProviderInterface
         #[Assert\NotBlank(allowNull: true, groups: ['associationShortName'])]
         #[Assert\Length(max: 30, groups: ['associationShortName'])]
         public string|Unchanged|null $associationShortName = Unchanged::Field,
+        /**
+         * The colours for light and dark mode in one choice. A colour below makes it custom; another theme takes the place
+         * of those colours, and refuses them in the same patch.
+         */
+        #[OA\Property(enum: ['blue', 'teal', 'green', 'purple', 'grey', 'custom'])]
+        #[Assert\Choice(callback: [ColorTheme::class, 'values'], groups: ['colorTheme'])]
+        public string|Unchanged|null $colorTheme = Unchanged::Field,
         /** Text, links and buttons in light mode: at least 4.5:1 against #f6f7f9. */
         #[Assert\Regex(self::COLOR, message: 'This value should be a colour such as #1f5f8b.', groups: ['primaryColor'])]
         public string|Unchanged|null $primaryColor = Unchanged::Field,
@@ -152,6 +160,7 @@ final readonly class ChangeSettings implements GroupSequenceProviderInterface
         return [
             'associationName' => $this->associationName,
             'associationShortName' => $this->associationShortName,
+            'colorTheme' => $this->colorTheme,
             'primaryColor' => $this->primaryColor,
             'accentColor' => $this->accentColor,
             'primaryDarkColor' => $this->primaryDarkColor,

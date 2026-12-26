@@ -37,10 +37,11 @@ final class SettingsTest extends TestCase
             [
                 'association.name' => 'Buurtpreventie',
                 'association.short_name' => 'Buurtpreventie',
-                'brand.primary' => '#1f5f8b',
-                'brand.accent' => '#c2410c',
-                'brand.primary_dark' => '#8cc4e8',
-                'brand.accent_dark' => '#fb923c',
+                'brand.theme' => 'blue',
+                'brand.primary' => '#1d4ed8',
+                'brand.accent' => '#1e3a8a',
+                'brand.primary_dark' => '#93b4fc',
+                'brand.accent_dark' => '#dbe5ff',
                 'brand.logo' => null,
                 'brand.icon' => null,
                 'contact.name' => null,
@@ -74,7 +75,7 @@ final class SettingsTest extends TestCase
     public static function tidied(): iterable
     {
         yield 'name without outer whitespace' => [SettingName::AssociationName, "  Buurtpreventie Oost \n", 'Buurtpreventie Oost'];
-        yield 'colour in lower case' => [SettingName::PrimaryColor, '#0B4F6C', '#0b4f6c'];
+        yield 'theme' => [SettingName::ColorTheme, 'green', 'green'];
         yield 'e-mail address in lower case' => [SettingName::ContactEmail, 'Coordinator@Example.org', 'coordinator@example.org'];
         yield 'phone number with single spaces' => [SettingName::ContactPhone, ' 06  1234   5678 ', '06 1234 5678'];
         yield 'text with Unix line ends' => [SettingName::WelcomeTextNl, "Welkom.\r\n\r\nLoop mee. ", "Welkom.\n\nLoop mee."];
@@ -111,6 +112,7 @@ final class SettingsTest extends TestCase
     {
         yield 'empty name' => [SettingName::AssociationName, '  ', InvalidSetting::class];
         yield 'empty text' => [SettingName::EmergencyTextEn, "\n", InvalidSetting::class];
+        yield 'theme that does not exist' => [SettingName::ColorTheme, 'pink', InvalidSetting::class];
         yield 'colour in another notation' => [SettingName::AccentColor, 'orange', InvalidColor::class];
         yield 'colour without enough contrast' => [SettingName::PrimaryColor, '#777777', InsufficientContrast::class];
         yield 'e-mail address without a domain' => [SettingName::ContactEmail, 'coordinator', InvalidEmailAddress::class];
@@ -188,6 +190,90 @@ final class SettingsTest extends TestCase
     }
 
     #[Test]
+    public function it_gives_the_colours_of_the_chosen_theme(): void
+    {
+        $settings = Settings::fromStored([])->with(['brand.theme' => 'green']);
+
+        $this->assertSame(['green', '#3f6b2f', '#1b2e1f', '#a3cc8c', '#eef5e6'], self::colorsOf($settings));
+    }
+
+    #[Test]
+    public function it_takes_a_colour_of_the_association_as_a_choice_for_custom_colours(): void
+    {
+        $settings = Settings::fromStored(['brand.theme' => 'green'])->with(['brand.primary' => '#0B4F6C']);
+
+        $this->assertSame(['custom', '#0b4f6c', '#1e3a8a', '#93b4fc', '#dbe5ff'], self::colorsOf($settings));
+    }
+
+    /**
+     * Colours stored without a theme come from before the themes; the association keeps its look.
+     */
+    #[Test]
+    public function it_reads_stored_colours_without_a_theme_as_custom(): void
+    {
+        $settings = Settings::fromStored(['brand.primary' => '#0b4f6c']);
+
+        $this->assertSame(['custom', false], [$settings->value(SettingName::ColorTheme), $settings->isDefault(SettingName::ColorTheme)]);
+    }
+
+    /**
+     * @return iterable<string, array{?string, string}>
+     */
+    public static function themesWithColoursOfTheirOwn(): iterable
+    {
+        yield 'another theme' => ['purple', 'purple'];
+        yield 'the default' => [null, 'blue'];
+    }
+
+    /**
+     * A colour left behind would count for nothing, unseen by the admin and by the audit log.
+     */
+    #[Test]
+    #[DataProvider('themesWithColoursOfTheirOwn')]
+    public function it_drops_the_colours_of_the_association_for_a_theme(?string $theme, string $expected): void
+    {
+        $settings = Settings::fromStored(['brand.theme' => 'custom', 'brand.primary' => '#0b4f6c', 'brand.accent_dark' => '#fb923c'])
+            ->with(['brand.theme' => $theme])
+        ;
+
+        $this->assertSame([$expected, null === $theme ? [] : ['brand.theme' => $theme]], [$settings->value(SettingName::ColorTheme), $settings->stored()]);
+    }
+
+    #[Test]
+    public function it_keeps_the_colours_of_the_association_when_custom_is_chosen_with_them(): void
+    {
+        $settings = Settings::fromStored(['brand.theme' => 'grey'])->with(['brand.primary' => '#0b4f6c', 'brand.theme' => 'custom']);
+
+        $this->assertSame(['brand.theme' => 'custom', 'brand.primary' => '#0b4f6c'], $settings->stored());
+    }
+
+    /**
+     * @return iterable<string, array{?string}>
+     */
+    public static function themesWithoutColours(): iterable
+    {
+        yield 'a theme' => ['teal'];
+        yield 'the default' => [null];
+    }
+
+    #[Test]
+    #[DataProvider('themesWithoutColours')]
+    public function it_refuses_a_colour_next_to_a_theme_that_brings_its_own(?string $theme): void
+    {
+        $this->expectException(InvalidSetting::class);
+
+        Settings::fromStored([])->with(['brand.theme' => $theme, 'brand.primary' => '#0b4f6c']);
+    }
+
+    #[Test]
+    public function it_takes_a_theme_that_empties_the_colours_in_the_same_change(): void
+    {
+        $settings = Settings::fromStored(['brand.primary' => '#0b4f6c'])->with(['brand.primary' => null, 'brand.theme' => 'teal']);
+
+        $this->assertSame(['brand.theme' => 'teal'], $settings->stored());
+    }
+
+    #[Test]
     public function it_goes_back_to_the_default_for_null(): void
     {
         $settings = Settings::fromStored(['association.name' => 'Buurtpreventie Oost', 'contact.name' => 'Anna'])
@@ -238,5 +324,19 @@ final class SettingsTest extends TestCase
         $after = $before->with(['association.name' => 'Buurtpreventie West', 'patrol.minimum_walkers' => 3, 'app.language' => 'nl']);
 
         $this->assertSame([SettingName::AssociationName], $after->differencesFrom($before));
+    }
+
+    /**
+     * @return list<?string>
+     */
+    private static function colorsOf(Settings $settings): array
+    {
+        return [
+            $settings->value(SettingName::ColorTheme),
+            $settings->value(SettingName::PrimaryColor),
+            $settings->value(SettingName::AccentColor),
+            $settings->value(SettingName::PrimaryDarkColor),
+            $settings->value(SettingName::AccentDarkColor),
+        ];
     }
 }

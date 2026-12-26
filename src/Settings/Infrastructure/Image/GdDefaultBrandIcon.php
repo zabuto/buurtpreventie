@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Settings\Infrastructure\Image;
 
 use App\Settings\Domain\BrandImageKind;
-use App\Settings\Domain\BrandPalette;
+use App\Settings\Domain\Color;
 use App\Settings\Domain\DefaultBrandIcon;
 use GdImage;
 use Override;
 
 /**
- * A white house on the default primary colour, filling the square, so a phone can cut it to any shape. The house
+ * A white house on the primary colour, filling the square, so a phone can cut it to any shape. The house
  * stays inside the middle 80 %, the part a round mask always shows. Drawn at 512 pixels and scaled down by the
  * converter, which smooths the edges GD draws without antialiasing.
  */
@@ -25,15 +25,15 @@ final readonly class GdDefaultBrandIcon implements DefaultBrandIcon
     }
 
     #[Override]
-    public function png(int $size): string
+    public function png(int $size, Color $primary): string
     {
-        return $this->converter->convert(BrandImageKind::Icon, $this->drawing())[$size];
+        return $this->converter->convert(BrandImageKind::Icon, $this->drawing($primary))[$size];
     }
 
-    private function drawing(): string
+    private function drawing(Color $primary): string
     {
         $image = \imagecreatetruecolor(self::SIZE, self::SIZE);
-        $background = self::color($image, BrandPalette::default()->primary->hex);
+        $background = self::color($image, $primary->hex);
         $house = self::color($image, '#ffffff');
 
         \imagefilledrectangle($image, 0, 0, self::SIZE - 1, self::SIZE - 1, $background);

@@ -25,10 +25,10 @@
     --notice: #16191d;
     --under-way: #2dd4bf;
     --on-notice: #ffffff;
-    --primary: var(--primary-in-light, #1f5f8b);
-    --primary-strong: var(--primary-strong-in-light, #133953);
+    --primary: var(--primary-in-light, #1d4ed8);
+    --primary-strong: var(--primary-strong-in-light, #112f82);
     --on-primary: #ffffff;
-    --accent: var(--accent-in-light, #c2410c);
+    --accent: var(--accent-in-light, #1e3a8a);
 }
 
 /* The surface is #121212, the background the colours of the association are checked against, and the page is darker. */
@@ -54,10 +54,10 @@
         --notice: #f2f3f5;
         --under-way: #0e7a6f;
         --on-notice: #16191d;
-        --primary: var(--primary-in-dark, #8cc4e8);
+        --primary: var(--primary-in-dark, #93b4fc);
         --primary-strong: var(--text);
         --on-primary: #121212;
-        --accent: var(--accent-in-dark, #fb923c);
+        --accent: var(--accent-in-dark, #dbe5ff);
     }
 }
 

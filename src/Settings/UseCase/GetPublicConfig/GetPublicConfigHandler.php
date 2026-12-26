@@ -85,7 +85,7 @@ final readonly class GetPublicConfigHandler
      */
     private function icons(Settings $settings): array
     {
-        $version = $settings->value(SettingName::Icon) ?? (string) BrandImageKind::Icon->defaultVersion();
+        $version = $settings->iconVersion();
 
         return \array_map(
             fn(Rendition $rendition): array => [

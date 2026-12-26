@@ -53,6 +53,7 @@ final readonly class SettingValue
         }
 
         return match ($name) {
+            SettingName::ColorTheme => ColorTheme::fromSetting($value)->value,
             SettingName::PrimaryColor, SettingName::AccentColor, SettingName::PrimaryDarkColor, SettingName::AccentDarkColor => Color::fromHex($value)->hex,
             SettingName::ContactEmail => EmailAddress::fromString($value)->value,
             SettingName::ContactPhone => PhoneNumber::fromString($value)->value,

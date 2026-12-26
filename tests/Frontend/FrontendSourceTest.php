@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Frontend;
 
 use App\Settings\Domain\BrandPalette;
+use App\Settings\Domain\ColorTheme;
 use App\Tests\Support\FrontendFiles;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -59,6 +60,20 @@ final class FrontendSourceTest extends TestCase
         [$light, $dark] = \explode('@media (prefers-color-scheme: dark)', $css, limit: 2) + ['', ''];
 
         $this->assertSame([BrandPalette::LIGHT_PAGE, BrandPalette::DARK_BACKGROUND], [self::variable('page', $light), self::variable('surface', $dark)]);
+    }
+
+    /**
+     * The style sheet has the colours of its own until the settings of the association arrive. With others than the
+     * default theme, the app would change colour on every visit.
+     */
+    #[Test]
+    public function the_style_sheet_starts_in_the_colours_of_the_default_theme(): void
+    {
+        $css = FrontendFiles::withExtension('css')['app.css'] ?? '';
+        \preg_match_all('/var\(--(primary|accent)-in-(light|dark), (#[0-9a-f]{6})\)/', $css, $fallbacks);
+
+        $theme = ColorTheme::DEFAULT->palette();
+        $this->assertSame([$theme->primary->hex, $theme->accent->hex, $theme->primaryDark->hex, $theme->accentDark->hex], $fallbacks[3]);
     }
 
     #[Test]

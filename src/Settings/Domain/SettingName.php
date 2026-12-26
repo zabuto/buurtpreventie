@@ -14,6 +14,7 @@ enum SettingName: string
 {
     case AssociationName = 'association.name';
     case AssociationShortName = 'association.short_name';
+    case ColorTheme = 'brand.theme';
     case PrimaryColor = 'brand.primary';
     case AccentColor = 'brand.accent';
     case PrimaryDarkColor = 'brand.primary_dark';
@@ -54,6 +55,14 @@ enum SettingName: string
     public function field(): string
     {
         return \lcfirst($this->name);
+    }
+
+    /**
+     * Whether it is a colour of the association itself, which counts with the theme for custom colours only.
+     */
+    public function isColor(): bool
+    {
+        return \in_array($this, [self::PrimaryColor, self::AccentColor, self::PrimaryDarkColor, self::AccentDarkColor], strict: true);
     }
 
     /**

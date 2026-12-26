@@ -1000,6 +1000,17 @@ de schermen van de beheerder in fase 5b.
       zoals bij `MemberDirectory`. De eerste stap van T11, test eerst.
     - **Alternatieven**: de app haalt elke ronde apart op, dat zijn tot 50 verzoeken per pagina; of het auditlog bewaart
       de datum bij elke regel, maar dan houden bestaande regels geen datum en klopt die niet meer als de ronde wijzigt.
+71. **Een vereniging kiest een kleurthema of stelt zelf kleuren in** (besloten op 26 december 2026). De thema's zijn
+    Blauw (de standaard, de kleur van het ontwerp), Blauwgroen, Groen, Paars en Grijs; de onderbouwing en de
+    contrasten staan in [themes.md](../design/themes.md). Elk thema heeft kleuren voor licht en donker, en het toestel
+    van de loper bepaalt welke er te zien zijn.
+    - **Nu in de API**: de instelling `colorTheme`, met `custom` voor eigen kleuren. De vier kleuren in `GET /config`
+      blijven, dus de app en de mails veranderen niet. Het icoon dat de app zelf tekent, krijgt de kleur van de
+      vereniging.
+    - **Eigen kleuren en een thema gaan niet samen**: een eigen kleur maakt het thema `custom`, en een ander thema haalt
+      de eigen kleuren weg. Anders blijven er kleuren staan die niemand ziet. Het auditlog bewaart de oude waarden.
+    - **Later**: een wit vlak achter het logo in donkere modus (akkoord), en in fase 5b het scherm om een thema te
+      kiezen, met hulp bij het contrast van eigen kleuren.
 
 ## Nieuwe afhankelijkheden (goedgekeurd op 18 november 2026)
 

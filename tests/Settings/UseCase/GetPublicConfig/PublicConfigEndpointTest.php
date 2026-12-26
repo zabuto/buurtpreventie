@@ -110,8 +110,8 @@ final class PublicConfigEndpointTest extends ApiTestCase
                 '/buurtpreventie/app/',
                 '/buurtpreventie/app/',
                 [
-                    ['src' => '/buurtpreventie/api/v1/media/brand/icon-192-defa017000000001.png', 'sizes' => '192x192', 'type' => 'image/png'],
-                    ['src' => '/buurtpreventie/api/v1/media/brand/icon-512-defa017000000001.png', 'sizes' => '512x512', 'type' => 'image/png'],
+                    ['src' => '/buurtpreventie/api/v1/media/brand/icon-192-defa0170021d4ed8.png', 'sizes' => '192x192', 'type' => 'image/png'],
+                    ['src' => '/buurtpreventie/api/v1/media/brand/icon-512-defa0170021d4ed8.png', 'sizes' => '512x512', 'type' => 'image/png'],
                 ],
             ],
             [$manifest['name'] ?? null, $manifest['start_url'] ?? null, $manifest['scope'] ?? null, $manifest['icons'] ?? null],

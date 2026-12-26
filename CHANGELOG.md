@@ -121,13 +121,17 @@ versions follow [Semantic Versioning](https://semver.org/).
   brand colours checked for contrast in light and dark mode, contact of the coordinator, a link to a group in
   WhatsApp or Signal, sender name, welcome and emergency texts in Dutch and English with standard texts, privacy and
   accessibility pages, walkers of new rounds, days ahead of the reminder, language, and access with API tokens.
+- A colour theme for the association: `colorTheme` in the settings is `blue` (the default), `teal`, `green`, `purple`,
+  `grey` or `custom`. Each theme has colours with enough contrast for light and dark mode. Colours of the association
+  itself make it `custom`; another theme removes them.
 - The standard emergency text says to call 112 for danger, a crime or something suspicious.
 - Logo and app icon: `PUT` and `DELETE /api/v1/admin/settings/images/logo` and `/icon` for the admin take a PNG or
   JPEG, checked by its content, and store every size the app uses as a fresh PNG without metadata in `UPLOAD_DIR`;
   `GET /api/v1/media/brand/{file}` serves them to anyone, cached for a year.
 - `GET /api/v1/config` for the frontend, public: name, colours, logo and icons, texts in the language of the
   association and the staffing defaults; the contact of the coordinator and the group link only for a member logged in. `GET /api/v1/manifest.webmanifest` lets a phone install the app under the name, colour and icon of the
-  association, started under the path of `DEFAULT_URI`. Without an uploaded icon the app draws a neutral one.
+  association, started under the path of `DEFAULT_URI`. Without an uploaded icon the app draws one
+  in the primary colour.
 - Every message is a mail in HTML and text, in Dutch or English as the association sets it, with its name, colour
   and logo: login code, invitation, reminder, a round that seeks a buddy, a walker who withdrew and a cancelled
   round. A mail names no member, phone number, address or note; replies go to the contact address of the

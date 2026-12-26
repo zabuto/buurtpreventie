@@ -20,6 +20,8 @@ final readonly class GetSettingsOutput
     public function __construct(
         public string $associationName,
         public string $associationShortName,
+        #[OA\Property(enum: ['blue', 'teal', 'green', 'purple', 'grey', 'custom'])]
+        public string $colorTheme,
         public string $primaryColor,
         public string $accentColor,
         public string $primaryDarkColor,

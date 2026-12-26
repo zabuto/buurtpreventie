@@ -8,6 +8,7 @@ use App\Settings\Domain\BrandImageFile;
 use App\Settings\Domain\BrandImages;
 use App\Settings\Domain\DefaultBrandIcon;
 use App\Settings\Domain\SettingRepository;
+use App\Settings\Domain\Settings;
 use App\Shared\Domain\NotFound;
 use App\Shared\Domain\ReadAction;
 
@@ -32,9 +33,11 @@ final readonly class GetBrandImageHandler
     public function __invoke(GetBrandImage $input): GetBrandImageOutput
     {
         $file = BrandImageFile::fromName($input->file) ?? throw new NotFound('No brand image by this name.');
-        $uploaded = $this->settings->find($file->kind->setting()->value)?->value();
-        if (null === $uploaded && $file->version === $file->kind->defaultVersion()) {
-            return new GetBrandImageOutput($this->defaultIcon->png($file->size));
+        $settings = Settings::of($this->settings->all());
+        $uploaded = $settings->value($file->kind->setting());
+        $primary = $settings->palette()->primary;
+        if (null === $uploaded && $file->version === $file->kind->defaultVersion($primary)) {
+            return new GetBrandImageOutput($this->defaultIcon->png($file->size, $primary));
         }
 
         if ($file->version !== $uploaded) {

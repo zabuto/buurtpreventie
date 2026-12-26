@@ -22,17 +22,6 @@ final class BrandPaletteTest extends TestCase
     private const string PRIMARY_DARK = '#8cc4e8';
     private const string ACCENT_DARK = '#fb923c';
 
-    #[Test]
-    public function it_accepts_the_default_palette(): void
-    {
-        $palette = BrandPalette::default();
-
-        $this->assertSame(
-            [self::PRIMARY, self::ACCENT, self::PRIMARY_DARK, self::ACCENT_DARK],
-            [$palette->primary->hex, $palette->accent->hex, $palette->primaryDark->hex, $palette->accentDark->hex],
-        );
-    }
-
     /**
      * @return iterable<string, array{string, string}>
      */
