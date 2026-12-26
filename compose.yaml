@@ -27,7 +27,7 @@ services:
   mailer:
     # A fixed release instead of latest, so Dependabot's cooldown covers this image too: a hijacked release is usually
     # withdrawn within days.
-    image: axllent/mailpit:v1.35.0
+    image: axllent/mailpit:v1.35.1
     ports:
       - '1025'
       - '8025'
