@@ -1,127 +1,518 @@
-# Fase 5, deel 2: welkom en account
+---
+status: in-progress
+branch: feature/phase-5-account
+---
 
-Status: op 26 december 2026 afgesplitst van `docs/plans/phase-5.md`, dat op 18 november 2026 goedgekeurd is. Nog niet
-begonnen; deel 1 zit in `develop`.
+# Fase 5, deel 2: welkom en account (T11)
 
-Bron: `docs/plans/phase-5.md`. De feiten (vastgesteld 1 tot en met 29), de beslissingen (1 tot en met 76) en de
-afspraken staan daar en gelden ook hier; een beslissing zonder bestandsnaam hieronder staat daar. De taken houden hun
-nummer.
+Een nieuw lid komt met de uitnodiging binnen, en een loper beheert gegevens, meldingen, weergave, taal en koppelingen
+en vindt Spoed en contact.
 
-## Doel en klaar-criterium
+## Stand
 
-Een nieuw lid komt met de uitnodiging binnen, en een loper beheert de eigen gegevens, meldingen, weergave en
-koppelingen en vindt Spoed en contact.
+| Fase | Stappen klaar | Stand |
+| --- | --- | --- |
+| 1. API: Contact en melden | 0 van 5 | open |
+| 2. API: teksten en versie in `GET /config` | 0 van 6 | open |
+| 3. API: de taal van een lid en Mijn activiteit | 0 van 6 | open |
+| 4. Basis van de schermen en Mijn account | 0 van 8 | open |
+| 5. Spoed en contact | 0 van 5 | open |
+| 6. Welkom en Wachtwoord instellen | 0 van 4 | open |
+| 7. Mijn gegevens en bevestigen met een code | 2 van 7 | bezig: de API is klaar |
+| 8. Koppelingen | 0 van 5 | open |
+| 9. Meldingen, Weergave en Taal | 0 van 6 | open |
+| 10. Mijn activiteit en App op de telefoon | 0 van 3 | open |
+| 11. Opleveren | 0 van 5 | open |
 
-Klaar als:
+- **Per**: 26 december 2026, `ebe9738`, schone werkmap.
+- **Gestopt bij**: nog niet begonnen aan fase 1. De twee stappen die klaar zijn, zitten in `develop`.
+- **Volgende**: fase 1, de domeintests op de rijen van Contact en melden.
+- **Wacht op een mens**: niets.
+- **Let op**: de app haalt `GET /config` één keer op, vóór het inloggen. Wat alleen een lid krijgt (`contact`,
+  `contactLinks`, `version`), is er dan niet. Fase 4 lost dat op (Ontwerp, punt 1).
 
-- elk scherm hieronder goedgekeurd en gebouwd is;
-- geen link naar `#/account`, een onderdeel daarvan, `#/help` of `#/welcome/<geheim>` nog op In aanbouw uitkomt;
-  alleen de Handleiding voor lopers doet dat (beslissing 34);
-- axe-core op elk scherm en elke toestand van dit deel geen overtreding vindt en de hoofdtaken met alleen het
-  toetsenbord lukken, in de job "Browser" (beslissing 29);
-- `symfony composer check` groen is en de pull request naar `develop` groen en gemergd is.
+## Doel
 
-## Schermen
+1. Elk scherm in de tabel hieronder is gebouwd zoals de goedgekeurde afbeelding.
+2. De API geeft wat die schermen nodig hebben: `contactLinks`, één welkomst- en één spoedtekst met hun taal, de taal van
+   een lid en de versie van de app.
 
-Status en hoogte per scherm: `docs/design/walker/mobile/README.md`.
-
-| Groep daar | Schermen | Ontwerp |
+| Groep in `docs/design/walker/mobile/README.md` | Schermen | Ontwerp |
 | --- | --- | --- |
 | Sign-in | `welcome`, `set-password`, `set-password-error` | goedgekeurd |
 | Account | alle negen | goedgekeurd |
 | Integrations | alle vier | goedgekeurd |
 | General | `help` | goedgekeurd |
 
-Elk scherm van dit deel is goedgekeurd.
+Bronnen: `docs/plans/phase-5.md` voor de feiten (vastgesteld 1 tot en met 29), de beslissingen (1 tot en met 76) en de
+afspraken; een beslissing zonder bestandsnaam hieronder staat daar. `docs/design/walker/mobile/` voor de afbeeldingen,
+de teksten in de README, `confirm-identity.md` en `my-activity.md`. Dit plan heet in andere documenten T11.
 
-## Taken
+**Buiten dit deel**: rondes en kalender (`docs/plans/phase-5-rounds.md`), offline (`docs/plans/phase-5-offline.md`), het
+beheerscherm voor deze instellingen (fase 5b) en de Handleiding voor lopers, die In aanbouw blijft (beslissing 34).
 
-Branch: `feature/phase-5-account` vanaf `develop`.
+## Open vragen
 
-### T11. Welkom en Account (test eerst)
+Geen. Wat het plan openliet, is ingevuld onder Ontwerp.
 
-- Welkom en Wachtwoord instellen via de uitnodigingslink, met de melding bij 422 `password_too_weak`
-  (`docs/plans/phase-2-guessable-passwords.md`) op `set-password-error`. Welkom toont de welkomsttekst en geen naam,
-  met de tests uit beslissing 59.
-- Account (beslissing 41), Mijn gegevens, Wachtwoord instellen (via Mijn gegevens) en Nieuwe koppeling — bevestigen
-  (modaal, beslissing 44; `docs/design/walker/mobile/confirm-identity.md`), Mijn activiteit (beslissing 70),
-  Koppelingen (het geheim één keer getoond), Meldingen, Spoed en contact met belknoppen in de spoedtekst (beslissing 45)
-  en de rijen van Contact en melden (beslissing 74), uitloggen; geen Lopers (beslissing 43).
-- De naam Spoed en contact, in het Engels "SOS and contact" (beslissing 75), in de app. Eerst in de tests
-  (`router.spec.js` en `login-states.spec.js` in `tests/browser/specs/behaviour/`), dan `page.help` en
-  `under_construction.text` in `frontend/i18n/nl.json` en `en.json`, en het commentaar in
+## Klaar als
+
+1. Elk scherm uit de tabel gebouwd is.
+2. Geen link naar `#/account`, een onderdeel daarvan, `#/help` of `#/welcome/<geheim>` op In aanbouw uitkomt; alleen de
+   Handleiding voor lopers doet dat (beslissing 34).
+3. axe-core op elk scherm en elke toestand van dit deel geen overtreding vindt en de hoofdtaken met alleen het
+   toetsenbord lukken, in de job "Browser" (beslissing 29).
+4. Elke controle onder Controles groen is.
+5. CI groen is op de laatste commit van de pull request naar `develop`. De merge volgt na akkoord van de beheerder van
+   de repo.
+
+## Regels en risico's
+
+1. Spoed en contact heeft altijd precies één `tel:112`, ook als `GET /config` mislukt (beslissing 66).
+2. Tekst van de vereniging of van een loper komt als tekst in de DOM, nooit als HTML (beslissingen 59, 74 en 76).
+3. Een anoniem verzoek krijgt `contact`, `contactLinks` en `version` niet, met een test per veld (beslissingen 42 en
+   74).
+4. Het auditlog noemt van een contactrij, een welkomst- of een spoedtekst alleen dát die wijzigde.
+5. Het geheim van een koppeling en dat van een uitnodiging staan nooit in een log, in `localStorage` of in een adres dat
+   de app zelf maakt. Een koppeling toont haar geheim één keer.
+6. Elke schrijfactie heeft een auditregel, een Voter en een rij in de matrixtest (`AGENTS.md`).
+7. Een kwetsbaarheid die nog openstaat, komt alleen in het eindverslag aan de gebruiker, nooit in de repo, een commit of
+   de pull request.
+8. Een test wordt niet afgezwakt, overgeslagen of weggehaald om groen te worden.
+
+| Risico | Gevolg | Maatregel |
+| --- | --- | --- |
+| De vorm van `GET /config` verandert twee keer | De bestaande app of MCP gaat stuk | Elke fase die hem wijzigt, past ook `ConfigResource`, de frontend, Hurl en OpenAPI aan en eindigt groen |
+| Een browsertest faalt soms | Een goede fase stopt | Eén keer opnieuw draaien, daarna pas herstellen |
+| Hooguit 3 inlogcodes per adres per uur | `account.hurl` geeft 429 bij de vierde keer | `cache.login_attempts` legen vóór Hurl (Controles) |
+
+## Ontwerp
+
+Punten 1 tot en met 7 vullen in wat de beslissingen openlaten (26 december 2026). Ze komen in het eindverslag terug.
+
+1. **Volgorde bij het starten.** De app kiest eerst de taal van het toestel: `navigator.language` in het Nederlands is
+   `nl`, al het andere `en`. Ze zet die als `lang` op `<html>`, laadt de teksten en haalt dan `GET /config` en `GET /me`
+   op. Heeft het lid een andere taal, dan laadt ze de teksten opnieuw. Zodra iemand is ingelogd, ook na het inloggen
+   zelf, haalt ze `GET /config` opnieuw op, in de taal van het lid. Reden: `api.js` stuurt `lang` van `<html>` als
+   `Accept-Language`, en dat is bij het starten `nl`, ook op een Engelse telefoon.
+2. **De taal van de standaardtekst** in `GET /config` is die van het verzoek (`Accept-Language`, via
+   `AcceptLanguageLocale`), en zonder die header de basistaal van de vereniging. De controller geeft de taal mee in
+   `GetPublicConfig`, zodat de handler niets van HTTP weet.
+3. **De vorm van de twee teksten**: `welcomeText` en `emergencyText` worden een lijst van `{language, text}`. Een lege
+   regel blijft in `text` staan; de app maakt de alinea's.
+4. **Een geldige taalcode** is twee kleine letters waarvan `Locale::getDisplayLanguage()` een naam kent. `ext-intl` is
+   al verplicht, dus er komt geen pakket bij.
+5. **De taal bij de eerste keer inloggen** bewaart de app zelf: geeft `GET /me` `language: null`, dan stuurt ze één keer
+   `PATCH /me` met de taal die ze toont. Die wijziging heeft een eigen auditregel, `member.language_changed`, zoals
+   `member.consent_changed` bij hetzelfde verzoek. Mislukt het, dan merkt de loper niets en probeert de app het bij de
+   volgende start.
+6. **De regel op Mijn activiteit** daarvoor is "Taal ingesteld op Nederlands" of "Taal ingesteld op Engels" ("Language
+   set to Dutch", "Language set to English"), en komt in `my-activity.md`.
+7. **De taal van een mail**: elke mail leest de taal al uit `Branding::language()`. `MailNotifier` geeft daarom de
+   branding in de taal van de ontvanger door, en de mails zelf veranderen niet.
+8. **Elke route van dit deel staat vanaf fase 4 in `router.js`**. Een scherm dat er nog niet is, opent In aanbouw, dus
+   geen link is ooit stuk.
+
+| Route | Scherm | Fase |
+| --- | --- | --- |
+| `#/account` | `my-account` | 4 |
+| `#/help` | `help` | 5 |
+| `#/welcome/<geheim>` | `welcome`, `set-password`, `set-password-error` | 6 |
+| `#/account/details` | `my-details`, `confirm-identity`, `download-data` | 7 |
+| `#/account/integrations`, `#/account/integrations/new` | `integrations`, `confirm-identity-integration`, `new-integration`, `integration-created` | 8 |
+| `#/account/notifications`, `#/account/display`, `#/account/language` | `notifications`, `display`, `language` | 9 |
+| `#/account/activity`, `#/account/install-app` | `my-activity`, `install-app` | 10 |
+
+## Stappen
+
+Elke stap begint met de test. "Met API" betekent: OpenAPI (`symfony composer openapi`), Hurl en
+`docs/configuration.md` of `docs/architecture.md` bijgewerkt in dezelfde fase.
+
+### Fase 1: API: Contact en melden
+
+Hangt af van: niets.
+
+- [ ] Domeintests op de regels van een rij en van de lijst (beslissing 74): nul, vijf en zes rijen, `http`, een
+  gebruikersnaam in het adres, `14 099`, `112`, een lege naam, en een naam en toelichting op en over de grens.
+- [ ] `contactLinks` in `ChangeSettings`, `GetSettings` en `GetPublicConfig`, in de plaats van `groupUrl` en
+  `publicSpaceReportUrl`, met API, de test dat een anoniem verzoek `null` krijgt en de test dat de auditregel geen
+  waarde heeft. `GroupLink`, `GroupService` en `InvalidGroupLink` gaan weg.
+- [ ] De standaard-spoedtekst in `nl` en `en` met twee alinea's (beslissing 74).
+- [ ] `demo` met de drie rijen uit het canvas, met adressen op `example.org` en een verzonnen nummer.
+- [ ] `docs/glossary.md` (Groepslink en Meldadres van de gemeente worden Contact en melden, `ContactLink`) en
+  `CHANGELOG.md`.
+
+**Acceptatie**: de geraakte tests, `tests/Architecture` en `HttpMatrixTest` groen, Hurl groen, en
+`grep -rE "groupUrl|publicSpaceReportUrl|GroupLink" src tests frontend hurl` vindt niets.
+
+### Fase 2: API: teksten en versie in `GET /config`
+
+Hangt af van: fase 1.
+
+- [ ] Eén instelling voor de welkomsttekst en één voor de spoedtekst, in plaats van een per taal (beslissing 76), met
+  API.
+- [ ] De tekst in delen lezen: tests op een eigen tekst zonder code, met één en met meer codes, op `[eng]`, dat tekst
+  blijft, en op een lege tekst na een code (Ontwerp, punten 3 en 4).
+- [ ] `GET /config` geeft beide teksten in delen met hun taal, en bij een leeg veld de standaardtekst in de taal van het
+  verzoek (Ontwerp, punt 2): tests met `Accept-Language` `nl`, `en` en zonder die header.
+- [ ] `tools/write-version.php` met een test op de drie vormen (tag, tag met hash, geen tag), de Composer-hook, en
+  `VERSION` in `.gitignore` (beslissing 42).
+- [ ] `AppVersion` en `version` in `GET /config`, alleen voor een ingelogd lid, met API en een test dat een anoniem
+  verzoek het veld niet krijgt.
+- [ ] `docs/configuration.md`, `docs/architecture.md` en `CHANGELOG.md`.
+
+**Acceptatie**: de geraakte tests groen, Hurl groen, en `grep -rE "(welcome|emergency)Text(Nl|En)" src tests hurl` vindt
+niets.
+
+### Fase 3: API: de taal van een lid en Mijn activiteit
+
+Hangt af van: fase 2.
+
+- [ ] Een taal in `Member`, leeg tot de eerste keer inloggen, met een migratie die een kolom toevoegt, op de drie
+  databases in CI.
+- [ ] De taal in `GET` en `PATCH /me` met de auditregel `member.language_changed`, een Voter en een rij in de matrix, en
+  in `GET /me/export`, met API.
+- [ ] Elke mail in de taal van de ontvanger, en in die van de vereniging als het lid er geen heeft, met een test op
+  allebei (Ontwerp, punt 7).
+- [ ] `roundStartsAt` per regel in `GET /me/activity` (beslissing 70), `null` bij een verwijderde ronde en bij een regel
+  die niet over een ronde gaat, met API. Audit leest de tijden in één keer via een interface in `Shared\Domain` die
+  Patrol invult, zoals `MemberDirectory`. `my-activity.md` noemt het veld dan als bestaand.
+- [ ] De taal van een lid verdwijnt bij het wissen van dat lid, met een test.
+- [ ] De regel in `docs/design/walker/mobile/my-activity.md` (Ontwerp, punt 6), `docs/architecture.md`,
+  `docs/glossary.md` en `CHANGELOG.md`.
+
+**Acceptatie**: de geraakte tests met de database, `HttpMatrixTest` en Hurl groen, na de migratie van de
+dev-database.
+
+### Fase 4: Basis van de schermen en Mijn account
+
+Hangt af van: fase 2 en 3. Deze fase zet het patroon neer voor elk scherm erna.
+
+- [ ] De volgorde bij het starten (Ontwerp, punt 1), met browsertests op een telefoon in het Nederlands, Engels en een
+  andere taal, zonder en met inloggen, op `lang` van de pagina, en op `GET /config` na het inloggen.
+- [ ] De taal bij de eerste keer inloggen bewaren (Ontwerp, punt 5), met een browsertest dat een telefoon in een andere
+  taal een bewaarde keuze niet wijzigt.
+- [ ] Elke route uit de tabel onder Ontwerp in `router.js`, met een browsertest die elke route langsgaat: elk scherm
+  onder de drie tabbladen en Mijn account heeft een link terug (beslissing 73), en geen link komt op Pagina niet
+  gevonden uit.
+- [ ] Mijn account op `#/account` (beslissing 41): de twee groepen, uitloggen, geen Lopers (beslissing 43) en de versie
+  onderaan (beslissing 42).
+- [ ] Privacyverklaring en Toegankelijkheidsverklaring naar `privacyUrl` en `accessibilityUrl`, anders geen link, en
+  Handleiding voor lopers in aanbouw; zonder inloggen geen link naar een scherm in aanbouw (beslissing 34).
+- [ ] De naam Spoed en contact, in het Engels "SOS and contact" (beslissing 75): eerst `router.spec.js` en
+  `login-states.spec.js`, dan `page.help` en `under_construction.text` in `nl.json` en `en.json`, en het commentaar in
   `frontend/js/screens/dead-end.js`.
-- Het blok Coördinator (beslissing 75), met een browsertest op elk van de vier gevallen: nummer en e-mailadres, alleen
-  een e-mailadres, alleen een nummer, en geen van beide.
-- Contact en melden (beslissing 74), eerst de API en dan het scherm:
-  - domeintests op de regels van een rij en van de lijst: nul, vijf en zes rijen, `http`, een gebruikersnaam in het
-    adres, `14 099`, `112`, een lege naam, en een naam en toelichting op en over de grens;
-  - `contactLinks` in `ChangeSettings`, `GetSettings` en `GetPublicConfig`, in de plaats van `groupUrl` en
-    `publicSpaceReportUrl`, met OpenAPI, Hurl, de test dat een anoniem verzoek `null` krijgt en de test dat de
-    auditregel geen waarde heeft;
-  - de standaard-spoedtekst in `nl` en `en` met twee alinea's, en `demo` met de drie rijen uit het canvas, met adressen
-    op `example.org` en een verzonnen nummer;
-  - browsertests: de rijen in volgorde, een webadres in een nieuw tabblad, een nummer als `tel:`, een rij zonder
-    toelichting, geen blok zonder rijen, opmaak in een naam blijft tekst, en vijf lange rijen op 320 px;
-  - `docs/configuration.md`, `docs/architecture.md`, `docs/glossary.md` (Groepslink en Meldadres van de gemeente worden
-    Contact en melden, `ContactLink`) en `CHANGELOG.md`.
-- Bevestigen met een code per mail (beslissing 68) bij Wachtwoord instellen en Nieuwe koppeling (beslissing 44), met
-  een browsertest op een foute code (geen `PUT /me/password`, de fout bij de code), een te zwak nieuw wachtwoord (de
-  fout bij Nieuw wachtwoord, zonder nieuwe code), opslaan, en een recente sessie (geen code gevraagd, geen mail).
-- Mijn gegevens toont in het blok van het vinkje "Zo zien andere lopers jou": met het vinkje aan de weergavenaam,
-  telefoon en adres, met het vinkje uit alleen de weergavenaam. Een leeg veld krijgt daar geen regel. Met een
-  browsertest op het vinkje aan, uit en een leeg adres.
-- De bestandsnaam van `GET /me/export` met datum en tijd van de download (`plan.md`, Rechten van leden), in plaats van
-  `buurtpreventie-export.json` in `src/Membership/UseCase/ExportOwnData/ExportOwnDataController.php:32`. De tijd is
-  die van `exportedAt`. Test eerst: `Content-Disposition` bij een vaste klok, in `ExportOwnDataControllerTest.php:48`.
-- De knop "Bel 112" op Spoed en contact (beslissing 66), met een browsertest op precies één `tel:112`: met de
-  standaardtekst, met een tekst zonder 112, met een tekst die 112 twee keer noemt en als `GET /config` mislukt.
-- Nieuwe koppeling op `#/account/integrations/new` (beslissing 55), met "Alleen lezen" vooraf gekozen (beslissing 63)
-  en een vervaldatum die standaard 90 dagen vooruit staat (beslissing 39), met een browsertest op beide standaarden
-  bij een vaste klok en op een 422 bij een datum na 365 dagen; Koppeling gemaakt met de zin over de mail (beslissing
-  40).
-- Meldingen met de teksten uit de beslissingen 49 en 53 en de mails die altijd gaan (vastgesteld 29).
-- Weergave op `#/account/display` (beslissing 72):
-  - licht of donker overstemt `prefers-color-scheme` in `app.css`, ook in `color-scheme`, en staat er vóór de eerste
-    weergave, zodat de app niet eerst in de andere kleuren verschijnt. Een los script, want de
-    Content-Security-Policy weigert script in de pagina;
-  - de tekstgrootte zet de basismaat op `<html>`; alle maten zijn in `rem` en groeien mee;
-  - op een iPhone volgt de app de tekstgrootte van de telefoon met `font: -apple-system-body` (beslissing 4). Dat
-    staat niet in `app.css`, en "Zoals mijn telefoon" belooft het;
-  - browsertests: elke keuze werkt meteen en geldt na herladen, "Zoals mijn telefoon" volgt de browser, en met Extra
-    groot scrolt geen scherm horizontaal op 320 px, ook met tekst op 200 %;
-  - de keuze staat in `localStorage` en blijft staan na uitloggen, met een browsertest; `docs/frontend.md` en I41 in
-    `docs/threat-model.md` noemen het nieuwe veld.
-- Taal op `#/account/language` (beslissing 76), eerst de API en dan het scherm:
-  - een taal in `Member`, leeg tot de eerste keer inloggen, met een migratie, in `GET` en `PATCH /me` met een
-    auditregel en in `GET /me/export`, met OpenAPI en Hurl;
-  - elke mail in de taal van de ontvanger, en in die van de vereniging als het lid er geen heeft, met een test op
-    allebei;
-  - één instelling voor de welkomsttekst en één voor de spoedtekst, in plaats van een per taal, met OpenAPI en Hurl;
-  - `GET /config` geeft beide teksten in delen met hun taal: tests op een eigen tekst zonder code, met één en met meer
-    codes, op `[eng]`, dat tekst blijft, en op een leeg veld, met de standaardtekst in de taal van de loper;
-  - browsertests: een telefoon in het Nederlands, Engels en een andere taal, ook zonder inloggen; een keuze werkt meteen
-    en geldt na herladen; een telefoon in een andere taal wijzigt een bewaarde keuze niet; `lang` op de pagina, op elke
-    alinea van een eigen welkomst- en spoedtekst en op de rijen van Contact en melden, die in elke taal hetzelfde
-    blijven; en een tekst met HTML erin, die als tekst in beeld komt;
-  - `docs/configuration.md`, `docs/architecture.md`, `docs/frontend.md` en `CHANGELOG.md`.
-- App op de telefoon op `#/account/install-app` (beslissing 73), met een browsertest op de vooraf gekozen telefoon bij
-  een iPhone en bij Android, op het wisselen, en op "Je gebruikt de app al." in de geïnstalleerde app; de tip op
-  Welkom, en geen tip op Start.
-- Elk scherm onder de drie tabbladen en Mijn account heeft een link terug (beslissing 73), met een browsertest die
-  elke route van de router langsgaat.
-- Account op `#/account` met de onderdelen onder `#/account/…` (beslissing 41), met een browsertest dat `#/account`
-  en elk onderdeel een scherm openen. Test eerst: `BuddyNeededMail` zegt "bij Mijn account → Meldingen" en linkt
-  naar `app/#/account/notifications`, de tokenmails zeggen "bij Mijn account → Koppelingen", in `nl` en `en`.
-- De versie onderaan Mijn account (beslissing 42): `tools/write-version.php` met een test op de drie vormen (tag,
-  tag met hash, geen tag), de Composer-hook, `VERSION` in `.gitignore`, `AppVersion` en `version` in `GET /config`
-  alleen voor een ingelogd lid, met OpenAPI, Hurl en een test dat een anoniem verzoek het veld niet krijgt.
-- Privacyverklaring en Toegankelijkheidsverklaring (naar `privacyUrl` en `accessibilityUrl`, anders geen link) en
-  Handleiding voor lopers (in aanbouw); zonder inloggen geen link naar een scherm in aanbouw (beslissing 34).
+- [ ] `BuddyNeededMail` zegt "bij Mijn account → Meldingen" en linkt naar `app/#/account/notifications`, de tokenmails
+  zeggen "bij Mijn account → Koppelingen", in `nl` en `en`, test eerst.
+- [ ] `docs/frontend.md` en `CHANGELOG.md`.
 
-### Opleveren
+**Acceptatie**: de browsertests in Chromium, `tests/Frontend` en de tests van de mails groen, en
+`grep -rE "Hulp en spoed|Help and emergencies" frontend tests/browser` vindt niets.
 
-- `docs/`, `CHANGELOG.md` en `docs/threat-model.md` bijwerken waar dit deel ze raakt, de tabel onder Schermen in
-  `docs/plans/phase-5.md`, en in `docs/plans/plan.md` de tabel "Fasen en stand".
-- `composer test` zonder database, `symfony composer check` en de browsertests, met elke controle die niet draaide in
-  het verslag. Daarna een pull request die als draft opent.
+### Fase 5: Spoed en contact
+
+Hangt af van: fase 1, 2 en 4.
+
+- [ ] De spoedtekst in alinea's met hun `lang`, met een belknop voor 0900-nummers en `14` met een netnummer (beslissing
+  45), en een tekst met HTML erin die als tekst in beeld komt.
+- [ ] De knop "Bel 112" (beslissing 66), met een browsertest op precies één `tel:112`: met de standaardtekst, een tekst
+  zonder 112, een tekst die 112 twee keer noemt, een tekst in twee talen, en als `GET /config` mislukt.
+- [ ] De rijen van Contact en melden (beslissing 74), met browsertests: de volgorde, een webadres in een nieuw tabblad,
+  een nummer als `tel:`, een rij zonder toelichting, geen blok zonder rijen, opmaak in een naam blijft tekst, de `lang`
+  van de vereniging, en vijf lange rijen op 320 px.
+- [ ] Het blok Coördinator (beslissing 75), met een browsertest op elk van de vier gevallen.
+- [ ] De uiterlijktests (`specs/appearance/`) voor het scherm, met en zonder rijen en coördinator.
+
+**Acceptatie**: de browsertests in Chromium groen, en de afbeelding naast het scherm gelegd (Uitvoeren, Opdracht per
+fase).
+
+### Fase 6: Welkom en Wachtwoord instellen
+
+Hangt af van: fase 2 en 4.
+
+- [ ] Welkom met de welkomsttekst en geen naam, de tip over de app op het beginscherm (beslissing 73) en de tests uit
+  beslissing 59, ook met `lang` per alinea. Geen tip op Start.
+- [ ] Inloggen met de uitnodiging: het geheim gaat pas met de knop naar de server en verdwijnt daarna uit het adres
+  (`replacePage()`), met een browsertest op een gebruikte en een verlopen link.
+- [ ] Wachtwoord instellen (mag), met de melding bij 422 `password_too_weak` op `set-password-error`
+  (`docs/plans/phase-2-guessable-passwords.md`).
+- [ ] De uiterlijktests voor de drie schermen.
+
+**Acceptatie**: de browsertests in Chromium groen, met de hele weg van uitnodiging naar Start tegen de echte API, en
+de afbeeldingen naast de schermen gelegd.
+
+### Fase 7: Mijn gegevens en bevestigen met een code
+
+Hangt af van: fase 4.
+
+- [x] `POST /auth/confirm` neemt een code aan (beslissing 68; `ConfirmationAuthenticator`, `ConfirmationByCodeTest`).
+- [x] `recentlyAuthenticated` in `GET /me` (`GetOwnProfileOutput`, `GetOwnProfileHandlerTest`).
+- [ ] Mijn gegevens met "Zo zien andere lopers jou" in het blok van het vinkje: met het vinkje aan de weergavenaam,
+  telefoon en adres, met het vinkje uit alleen de weergavenaam. Een leeg veld krijgt daar geen regel. Een browsertest
+  op het vinkje aan, uit en een leeg adres.
+- [ ] Het deel dat om een code vraagt, als één component voor deze fase en fase 8 (beslissing 44).
+- [ ] Wachtwoord instellen (`docs/design/walker/mobile/confirm-identity.md`), met een browsertest per rij van de tabel
+  "What happens", waaronder een foute code (geen `PUT /me/password`), een te zwak wachtwoord (geen nieuwe code) en een
+  recente sessie (geen code gevraagd, geen mail).
+- [ ] Mijn gegevens downloaden, met de bestandsnaam van `GET /me/export` op datum en tijd van `exportedAt` (`plan.md`,
+  Rechten van leden), in plaats van `buurtpreventie-export.json` in `ExportOwnDataController`. Test eerst:
+  `Content-Disposition` bij een vaste klok, in `ExportOwnDataControllerTest`.
+- [ ] De uiterlijktests voor de drie schermen.
+
+**Acceptatie**: de browsertests in Chromium en `tests/Membership` groen, Hurl groen, en de afbeeldingen naast de
+schermen gelegd.
+
+### Fase 8: Koppelingen
+
+Hangt af van: fase 7.
+
+- [ ] Koppelingen: de lijst en intrekken, met "Je bevestigt eerst met een code per mail." (beslissing 68).
+- [ ] Bevestigen met alleen de code (`confirm-identity-integration`), en niet bij een recente sessie.
+- [ ] Nieuwe koppeling op `#/account/integrations/new` (beslissing 55), met "Alleen lezen" vooraf gekozen (beslissing
+  63) en een vervaldatum die standaard 90 dagen vooruit staat (beslissing 39), met een browsertest op beide standaarden
+  bij een vaste klok en op een 422 bij een datum na 365 dagen.
+- [ ] Koppeling gemaakt: het geheim één keer getoond, en de zin over de mail (beslissing 40). Een browsertest dat het
+  geheim weg is na herladen en na de terugknop.
+- [ ] De uiterlijktests voor de vier schermen.
+
+**Acceptatie**: de browsertests in Chromium groen, en de afbeeldingen naast de schermen gelegd.
+
+### Fase 9: Meldingen, Weergave en Taal
+
+Hangt af van: fase 3 en 4.
+
+- [ ] Meldingen met de teksten uit de beslissingen 49 en 53 en de mails die altijd gaan (vastgesteld 29).
+- [ ] Weergave (beslissing 72): licht of donker overstemt `prefers-color-scheme` in `app.css`, ook in `color-scheme`, en
+  staat er vóór de eerste weergave. Een los script, want de Content-Security-Policy weigert script in de pagina.
+- [ ] De tekstgrootte zet de basismaat op `<html>`, met alle maten in `rem`. Op een iPhone volgt de app de tekstgrootte
+  van de telefoon met `font: -apple-system-body` (beslissing 4), want "Zoals mijn telefoon" belooft het.
+- [ ] Browsertests bij Weergave: elke keuze werkt meteen, geldt na herladen en blijft na uitloggen (`localStorage`),
+  "Zoals mijn telefoon" volgt de browser, en met Extra groot scrolt geen scherm horizontaal op 320 px, ook met tekst op
+  200%. `docs/frontend.md` en I41 in `docs/threat-model.md` noemen het nieuwe veld.
+- [ ] Taal (beslissing 76), met de teksten uit de README van het ontwerp en browsertests: een keuze werkt meteen, ook in
+  de link terug en de tabbalk, en geldt na herladen; de rijen van Contact en melden blijven gelijk.
+- [ ] De uiterlijktests voor de drie schermen.
+
+**Acceptatie**: de browsertests in Chromium en `tests/Frontend` groen, en de afbeeldingen naast de schermen gelegd.
+
+### Fase 10: Mijn activiteit en App op de telefoon
+
+Hangt af van: fase 3 en 4.
+
+- [ ] Mijn activiteit met de teksten uit `my-activity.md` in `nl.json` en `en.json`, en een test dat elke actie die op
+  naam van een lid in het auditlog komt een eigen tekst heeft (beslissing 70).
+- [ ] App op de telefoon (beslissing 73), met een browsertest op de vooraf gekozen telefoon bij een iPhone en bij
+  Android, op het wisselen, en op "Je gebruikt de app al." in de geïnstalleerde app.
+- [ ] De uiterlijktests voor de twee schermen.
+
+**Acceptatie**: de browsertests in Chromium en `tests/Frontend` groen, en de afbeeldingen naast de schermen gelegd.
+
+### Fase 11: Opleveren
+
+Hangt af van: elke fase die klaar is. Blijft er een fase open, dan beschrijft deze fase alleen wat er is.
+
+- [ ] Elke link naar een route van dit deel opent een gebouwd scherm, met een browsertest (Klaar als, punt 2).
+- [ ] De hoofdtaken met alleen het toetsenbord, met een browsertest: van uitnodiging naar Start, een wachtwoord
+  instellen, een koppeling maken, de taal kiezen.
+- [ ] `docs/`, `CHANGELOG.md`, `docs/glossary.md` en `docs/threat-model.md` opnieuw gelezen tegen de code en bijgewerkt.
+- [ ] De tabel onder Schermen in `docs/plans/phase-5.md` en "Fasen en stand" in `docs/plans/plan.md`.
+- [ ] `composer test` zonder database, elke controle onder Controles, en CI groen op de pull request.
+
+**Acceptatie**: Klaar als, punten 1 tot en met 5.
+
+## Uitvoeren
+
+### Wat een mens doet
+
+| Wat | Blokkeert | Hoe |
+| --- | --- | --- |
+| Database, Mailpit en de Symfony-server starten | ja, voor browsertests en Hurl | Staan ze uit, dan meldt de sessie welke |
+| De pull request van draft halen en mergen | nee | Alleen de beheerder van de repo |
+| Een nieuw pakket | nee, geen stap vraagt erom | Alleen als een stap niet zonder kan, zie Zonder toezicht |
+| VoiceOver en een echte iPhone | nee | Met de hand, en geen voorwaarde (`docs/testing.md`, By hand) |
+
+### Controles
+
+Alles vanuit de root van de repo en buiten de sandbox: die blokkeert `.env` en het netwerk. Alle commando's zijn op 26
+december 2026 gedraaid. Elke run van PHPUnit krijgt een eigen database, en de browsertests hebben er ook een.
+
+**Tijdens een stap**: de geraakte tests, met `symfony php vendor/bin/phpunit <map of bestand>`, en één bestand met
+`vendor/bin/mago lint <bestand>`. Na een wijziging aan een route, invoer of uitvoer eerst `symfony composer openapi`.
+Browsertests: `cd tests/browser && symfony run npx playwright test --project='chromium behaviour' <bestand>`.
+
+**Aan het eind van een fase**, naast elkaar in één aanroep:
+
+```sh
+mkdir -p var/check
+symfony console cache:warmup --env=dev && symfony console cache:warmup --env=test
+part() { name=$1; shift; ( "$@" > "var/check/$name.log" 2>&1; echo "$name: exit $?" ) & }
+part composer sh -c 'symfony composer validate --strict && symfony composer audit'
+part container sh -c 'symfony console lint:container && symfony console lint:yaml config && symfony composer deprecations'
+part mago-format vendor/bin/mago format --dry-run
+part mago-lint vendor/bin/mago lint --minimum-fail-level warning
+part mago-analyze vendor/bin/mago analyze --minimum-fail-level error
+part rector symfony php vendor/bin/rector process --dry-run
+part phpstan symfony php vendor/bin/phpstan analyse --no-progress
+part phpunit-modules symfony php vendor/bin/phpunit tests/Patrol tests/Identity tests/Membership tests/Audit
+part phpunit-shared symfony php vendor/bin/phpunit tests/Shared
+part phpunit-settings symfony php vendor/bin/phpunit tests/Settings
+part phpunit-maintenance symfony php vendor/bin/phpunit tests/Maintenance
+part phpunit-sample-sets symfony php vendor/bin/phpunit --exclude-filter LoadFixturesCommandTest tests/SampleData
+part phpunit-fixtures-1 symfony php vendor/bin/phpunit --filter 'same_people|within_its_limits' tests/SampleData
+part phpunit-fixtures-2 symfony php vendor/bin/phpunit --filter LoadFixturesCommandTest \
+  --exclude-filter 'same_people|within_its_limits' tests/SampleData
+part phpunit-rest symfony php vendor/bin/phpunit tests/Architecture tests/Database tests/Dependencies tests/Frontend \
+  tests/Hosting tests/Release tests/Support tests/Workflows tests/Tools
+wait
+```
+
+Dit zijn samen de onderdelen van `symfony composer check`. Daarna, niet tegelijk ermee, als de fase `frontend/`,
+`tests/browser/` of de API raakt: `cd tests/browser && symfony run npm run test:chromium`.
+
+**Hurl**, alleen door de sessie die de fasen aanstuurt, want Hurl draait tegen de dev-database:
+
+```sh
+symfony console doctrine:migrations:migrate --no-interaction
+symfony console app:fixtures:load demo
+symfony console cache:pool:clear cache.login_attempts
+hurl --test --variables-file hurl/local.variables --insecure --proxy http://127.0.0.1:7080 \
+  --header 'Sec-Fetch-Site: same-origin' --header 'Accept-Language: nl' \
+  --variable "mailpitUrl=$(symfony var:export MAILER_WEB_URL)" \
+  --variable "inAWeek=$(php -r 'echo gmdate("Y-m-d\TH:i:s\Z", time() + 7 * 86400);')" \
+  --variable "aMonthAgo=$(php -r 'echo gmdate("Y-m-d\TH:i:s\Z", time() - 30 * 86400);')" \
+  hurl/*.hurl
+```
+
+**Alleen in CI**: Firefox, de drie databases, Opengrep. WebKit draait ook lokaal, met `--project='webkit*'`. Lees CI met
+`gh pr checks <nummer>`.
+
+**Vooraf nodig**: `git rev-list --count HEAD..origin/develop` geeft 0, `curl -sk https://127.0.0.1:8001/api/v1/health`
+geeft 200 (poort uit `symfony server:status`), en `docker ps` toont `buurtpreventie-database-1` en
+`buurtpreventie-mailer-1`.
+
+### Modellen
+
+| Fase | Model | Omdat | Beslissingen |
+| --- | --- | --- | --- |
+| 1 | `opus` | de regels van een nieuw waardeobject, en wat een anoniem verzoek ziet | 66, 69, 74 |
+| 2 | `opus` | de vorm van `GET /config`, en wat een anoniem verzoek ziet | 42, 59, 76 |
+| 3 | `opus` | `Member`, een migratie, het auditlog en elke mail | 70, 76 |
+| 4 | `opus` | de volgorde bij het starten en het patroon voor elk scherm erna | 34, 41, 42, 43, 44, 73, 75, 76 |
+| 5 | `opus` | de enige plek om 112 te bellen; een fout is hier gevaarlijk | 45, 61, 66, 69, 74, 75, 76 |
+| 6 | `opus` | inloggen met een geheim uit een link | 34, 44, 59, 73, 76 |
+| 7 | `opus` | bevestigen met een code vóór een nieuw wachtwoord | 44, 57, 68 |
+| 8 | `opus` | een geheim dat één keer in beeld komt | 39, 40, 44, 55, 63, 67, 68 |
+| 9 | `sonnet` | schermen volgens het patroon, bewezen door browsertests | 4, 49, 53, 71, 72, 76 |
+| 10 | `sonnet` | schermen volgens het patroon, met vaste teksten | 70, 73 |
+| 11 | `sonnet` | documenten en controles, daarna leest `opus` alles na | 29, 34 |
+
+### Opdracht per fase
+
+Eén opdracht voor elke fase, met het nummer ingevuld:
+
+```
+Lees /Users/anke.heijnen/Sites/buurtpreventie/docs/plans/phase-5-account.md en voer fase <n> uit, en niets anders. Lees
+ook AGENTS.md, en uit docs/plans/phase-5.md alleen de beslissingen die onder Modellen bij fase <n> staan.
+
+- Het plan is het goedgekeurde ontwerp: begin geen ontwerp- of planworkflow. Beslissingen, regels en de volgorde van de
+  stappen staan vast. Namen en aantallen haal je uit de code als die afwijkt van het plan.
+- Controleer eerst de vinkjes van deze fase tegen de code.
+- Test eerst, volgens anke:writing-tests. Schrijf de code volgens anke:code-elegance en binnen de grenzen van Mago.
+- Een scherm bouw je naar de afbeelding in docs/design/walker/mobile/ en dark/. Maak aan het eind met Playwright een
+  schermafbeelding op 390 px, licht en donker, bekijk die naast de goedgekeurde en herstel de verschillen. De
+  schermafbeeldingen blijven buiten de repo.
+- Laat het plan iets open, kies dan wat het dichtst bij het plan en de afbeelding ligt en het makkelijkst terug te
+  draaien is. Zet elke keuze, en elke tekst die in geen goedgekeurd scherm of document staat, in de bijlage "Keuzes en
+  teksten" van dit plan.
+- Is er een beslissing nodig die alleen de gebruiker kan nemen, laat dan dat deel weg, zet het in die bijlage en ga
+  verder met de rest.
+- Raak de dev-database niet aan, draai geen Hurl, push niet en gebruik gh niet: dat doet de sessie die je aanstuurt.
+  Werk de bestanden in hurl/ wel bij.
+- Start of stop geen services, lees geen .env.local, en verander niets aan het canvas.
+- Een geweigerd commando omzeil je niet: meld het.
+- Draai aan het eind de controles uit "Controles" en commit pas als ze groen zijn, volgens anke:commit-message. Kleine
+  commits mogen; geen commit hoort bij twee fasen.
+- Vink de stappen af met hun bewijs en herschrijf Stand, in de laatste commit van de fase.
+- Meld kort: de commits, elke controle met de uitslag, de keuzes, en wat er openbleef.
+```
+
+### Opdracht voor de review
+
+`opus`, want fase 9 tot en met 11 hebben geen andere lezer op een sterk model.
+
+```
+Lees /Users/anke.heijnen/Sites/buurtpreventie/docs/plans/phase-5-account.md. Review de branch feature/phase-5-account
+tegen origin/develop met php-team:php-code-review, langs Regels en risico's, Ontwerp en Klaar als, en de beslissingen
+onder Modellen. Kijk het scherpst naar: het bevestigen met een code, het geheim van een uitnodiging en van een
+koppeling, wat een anoniem verzoek uit GET /config krijgt, tekst die als HTML in de DOM komt, en de knop voor 112.
+Verander niets en vraag niets. Meld elke bevinding met bestand, regel, wat er misgaat en hoe zeker je bent. Een
+kwetsbaarheid meld je alleen hier, niet in een bestand.
+```
+
+### Zonder toezicht
+
+Unattended: yes
+
+Dat geldt zolang de database, Mailpit en de Symfony-server draaien en de laptop aan de stroom staat en open is.
+
+Een fase die niet lukt, stopt de nacht niet; dat wijkt af van de gewone regel om bij de eerste fout te stoppen. Alleen
+die fase en wat ervan afhangt, wachten.
+
+```
+Bouw vannacht fase 5, deel 2 van buurtpreventie, zonder toezicht. Ik slaap: stel nooit een vraag en wacht nergens op.
+
+Lees /Users/anke.heijnen/Sites/buurtpreventie/docs/plans/phase-5-account.md. Jij stuurt aan; subagents bouwen.
+
+IK GEEF TOESTEMMING VOOR
+- De dev-database buurtpreventie migreren en opnieuw vullen met app:fixtures:load demo, zo vaak als nodig, en Hurl
+  tegen de draaiende app.
+- Migraties maken en draaien die een stap nodig heeft, zolang er geen gegevens door verloren gaan.
+- Installeren wat een stap of controle nodig heeft: composer install, npm ci --ignore-scripts, browsers van Playwright.
+  Een nieuw pakket alleen als een stap echt niet zonder kan, volgens de regels in docs/plans/phase-5.md onder Nieuwe
+  afhankelijkheden, in een eigen commit en genoemd in het verslag.
+- Committen en pushen naar feature/phase-5-account.
+- Eén pull request naar develop openen, als draft, en de beschrijving bijhouden.
+
+NOOIT
+De pull request van draft halen, auto-merge aanzetten of mergen. Force-pushen, of pushen naar develop of main. Services
+starten of stoppen. Het canvas wijzigen of de opmerkingen daar lezen. .env.local lezen. Aan deel 3 of 4 beginnen.
+
+ZO GA JE TE WERK
+1. Controleer alles onder "Vooraf nodig" en draai elke controle één keer. Is een service uit of wordt een commando
+   geweigerd, ga dan door met wat wel kan en noteer het.
+2. Voor elke fase met een open stap, op volgorde en nooit twee tegelijk: start een subagent op het model uit "Modellen"
+   met de tekst van "Opdracht per fase". Controleer daarna zelf: de acceptatie, de commits op de branch, geen commit
+   voor twee fasen en een schone werkmap. Draai na fase 1, 2, 3 en 7 ook Hurl. Push als alles groen is.
+3. Lukt iets niet: draai het één keer opnieuw. Nog rood: laat dezelfde subagent het één keer herstellen. Nog rood:
+   bewaar werk dat niet gecommit is als patch in de scratchpad, draai een migratie van die fase terug in de
+   dev-database, zet de commits van de fase terug met git revert, en controleer dat alles groen is. Schrijf in Stand
+   waarom, sla de fasen over die ervan afhangen en ga door met de volgende. Bouw nooit verder op rood.
+4. Open na de eerste push de pull request als draft. Lees CI na fase 3, 6, 8 en 11, en niet na elke push, want een
+   nieuwe push breekt de vorige run af. Herstel wat faalt.
+5. Pauzeert auto mode een commando om iets op te zoeken, stuur het dan één keer opnieuw. Een echte weigering omzeil je
+   niet.
+6. Na de laatste fase die kan: start de review als subagent op opus. Controleer elke bevinding zelf en herstel wat
+   klopt, met een test. Draai daarna alle controles nog een keer en lees CI.
+7. Laat de werkmap schoon achter en alles wat groen is gepusht.
+
+VERSLAG, kort, in het Nederlands, in deze volgorde
+1. Wat klaar is en wat niet, per fase, met de commits en de pull request.
+2. Elke controle met de uitslag, en wat niet gedraaid is.
+3. Keuzes die gemaakt zijn: wat, waarom, het alternatief en waar je het verandert. Ook Ontwerp, punten 1 tot en met 7.
+4. Open keuzes voor mij, elk met je advies.
+5. Keuzes uit het plan die je wilt bespreken, nu het gebouwd is.
+6. Teksten die in geen goedgekeurd scherm of document staan, in het Nederlands en Engels.
+7. Kwetsbaarheden die nog openstaan, alleen hier.
+```
+
+Stopt de sessie halverwege, bijvoorbeeld door een gebruikslimiet, dan gaat dezelfde opdracht verder waar Stand is.
+
+## Bijlagen
+
+### Keuzes en teksten
+
+Elke fase voegt hier een regel toe per keuze die het plan openliet, per tekst die in geen goedgekeurd scherm of document
+staat, en per beslissing die op de gebruiker wacht.
+
+| Fase | Soort | Wat | Waarom, en het alternatief | Waar |
+| --- | --- | --- | --- | --- |

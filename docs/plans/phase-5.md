@@ -10,7 +10,7 @@ Op 26 december 2026 gesplitst in vier delen, elk met een eigen branch en pull re
 | Deel | Plan | Inhoud | Stand |
 | --- | --- | --- | --- |
 | 1 | dit plan (T1 tot en met T8, het begin van T9, T14 tot en met T16) | de basis, de proef met Lit, inloggen, Start, de doodlopende schermen, de velden in de API en de kleurthema's | klaar, in `develop` (pull request #100) |
-| 2 | [phase-5-account.md](phase-5-account.md) (T11) | welkom, wachtwoord instellen, Mijn account, Koppelingen, Spoed en contact | open |
+| 2 | [phase-5-account.md](phase-5-account.md) (T11, in elf fasen) | welkom, wachtwoord instellen, Mijn account, Koppelingen, Spoed en contact | open |
 | 3 | [phase-5-rounds.md](phase-5-rounds.md) (T9 en T10) | ronde, afmelden, opmerking, resultaat, Mijn rondes, kalender, ronde plannen | open |
 | 4 | [phase-5-offline.md](phase-5-offline.md) (T12 en T13) | offline, nieuwe versie, geen kapotte links, `ACCESSIBILITY.md` | open |
 
@@ -88,8 +88,8 @@ README; `flow` en `kleuren` zijn overzichten, geen schermen.
 
 ### In de code
 
-1. **`frontend/` bestaat nog niet**; `public/` heeft alleen `index.php`, `.htaccess` en `bundles/`. De release-workflow van
-   fase 6b kopieert `frontend/` naar `public/app/` (plan, Architectuur).
+1. **`frontend/` staat naast `public/`**, en `public/app` is een symlink ernaartoe (beslissing 15). De release-workflow
+   van fase 6b kopieert `frontend/` naar `public/app/` (plan, Architectuur).
 2. **De e-mails linken al naar hash-routes**: `app/#/rounds/<id>`, `app/#/account` en `app/#/welcome/<geheim>`
    (`RoundFacts`, `BuddyNeededMail`, `WalkerWithdrawnMail`, `InvitationMail`). De router moet die drie dus kennen;
    `#/account` opent het scherm Mijn account (beslissing 41). De mails over een nieuw token en over de daggrens van een token
@@ -110,10 +110,10 @@ README; `flow` en `kleuren` zijn overzichten, geen schermen.
 9. **Een loper mag een eigen ronde wijzigen en verwijderen zolang er niemand anders op staat** (`RoundPolicy::mayChange`);
    annuleren mag elke loper van een begonnen ronde. "Ronde wijzigen" en "Ronde ging niet door" vragen dus geen nieuwe
    rechten.
-10. **Regel 6 van `docs/architecture.md`** (de frontend roept alleen endpoints uit de OpenAPI-spec aan) wacht op deze
-    fase; `OpenApiCoverageTest` houdt spec, router en Hurl al gelijk.
-11. **Dependabot heeft geen npm-ecosysteem** in `.github/dependabot.yml`; `dependabot-automerge.yml` werkt per
-    update-soort, niet per ecosysteem, en past dus ook op npm. Node 26 staat lokaal, niet op de server.
+10. **Regel 6 van `docs/architecture.md`** (de frontend roept alleen endpoints uit de OpenAPI-spec aan) bewaakt
+    `FrontendApiContractTest`; `OpenApiCoverageTest` houdt spec, router en Hurl gelijk.
+11. **Dependabot volgt npm in `/tests/browser`** (beslissing 13); `dependabot-automerge.yml` werkt per update-soort, niet
+    per ecosysteem, en past dus ook op npm. Node 26 staat lokaal, niet op de server.
 12. **De Opengrep-regels** in `.opengrep/rules/` gaan over PHP, Twig en YAML; JavaScript scant niemand.
 
 ### In het ontwerp
@@ -150,23 +150,23 @@ README; `flow` en `kleuren` zijn overzichten, geen schermen.
     | Inloggen, Code invullen | `GET /config`, `POST /auth/login`, `POST /auth/login-code`, `POST /auth/login-code/verify`, `GET /me` (ingelogd of niet) | niets |
     | Welkom, Wachtwoord instellen | `GET /config` (welkomsttekst, beslissing 59), `POST /auth/invitation`, `PUT /me/password` | niets |
     | Browser te oud | geen | niets |
-    | Start, Start offline, Start tijdens een ronde | `GET /me` (naam), `GET /me/rounds?view=upcoming` (de eerste ronde, en het aantal voor "Daarna nog … rondes"), `GET /me/rounds?view=all&from=&to=` (een ronde die nu loopt, beslissing 46), `GET /staffing-gaps?days=7`, `PUT` en `DELETE /rounds/{id}/walkers/me` | **wie al loopt** (beslissing 20), ook in `/me/rounds` (beslissing 51) |
+    | Start, Start offline, Start tijdens een ronde | `GET /me` (naam), `GET /me/rounds?view=upcoming` (de eerste ronde, en het aantal voor "Daarna nog … rondes"), `GET /me/rounds?view=all&from=&to=` (een ronde die nu loopt, beslissing 46), `GET /staffing-gaps?days=7`, `PUT` en `DELETE /rounds/{id}/walkers/me` | niets, sinds T4 (beslissingen 20 en 51) |
     | Kalender (Week en Lijst) | `GET /rounds?from=&to=` | niets, sinds T8 (beslissing 21) |
     | Ronde plannen | `POST /rounds`, `GET /meeting-points`, `GET /config` | niets |
     | Afgelopen ronde | `GET /rounds/{id}` (`report.outcomeKind`, vastgesteld 7) | niets, sinds T8 (beslissing 38) |
     | Ronde (loopmaatje nodig, genoeg lopers, net vol, met anderen, alleen, vol) | `GET /rounds/{id}`, `PUT`/`DELETE /rounds/{id}/walkers/me` | niets, sinds T8 (beslissingen 22 en 38) |
     | Ronde wijzigen | `PATCH`/`DELETE /rounds/{id}`, `GET /meeting-points` | idem |
-    | Opmerking toevoegen | `POST /rounds/{id}/comments`, `DELETE /comments/{id}` | **de hint** (beslissing 23) |
+    | Opmerking toevoegen | `POST /rounds/{id}/comments`, `DELETE /comments/{id}` | niets; de hint is een vaste tekst (beslissing 23) |
     | Afmelden bevestigen | `DELETE /rounds/{id}/walkers/me` | niets |
-    | Resultaat melden | `GET /outcomes`, `POST /rounds/{id}/reports`, `DELETE /reports/{id}` (ongedaan maken) | de hint |
+    | Resultaat melden | `GET /outcomes`, `POST /rounds/{id}/reports`, `DELETE /reports/{id}` (ongedaan maken) | niets; de hint is een vaste tekst (beslissing 23) |
     | Ronde ging niet door | `POST /rounds/{id}/cancellation` | niets |
     | Mijn rondes | `GET /me/rounds?view=upcoming\|to_report\|all` | niets, sinds T8 (beslissingen 21 en 51) |
     | Mijn account | `GET /config` (privacy-URL, toegankelijkheids-URL, versie), `POST /auth/logout` | **de versie** (beslissing 42) |
     | Mijn gegevens | `GET`/`PATCH /me`, `GET /me/export` | niets |
-    | Mijn gegevens downloaden | `GET /me/export` | niets |
+    | Mijn gegevens downloaden | `GET /me/export` | **datum en tijd in de bestandsnaam** (`plan.md`, Rechten van leden) |
     | Wachtwoord instellen (via Mijn gegevens) en Nieuwe koppeling — bevestigen | `POST /auth/login-code`, `POST /auth/confirm`, bij Wachtwoord instellen daarna `PUT /me/password`; `GET /me` | niets, sinds T8 (beslissing 68) |
     | Mijn activiteit | `GET /me/activity` | **de datum van een ronde** (beslissing 70) |
-    | Koppelingen | `GET`/`POST`/`DELETE /me/tokens` | **het scherm voor een nieuwe koppeling** (beslissing 55) |
+    | Koppelingen | `GET`/`POST`/`DELETE /me/tokens` | niets |
     | Meldingen | `GET`/`PATCH /me` (`notifyOpenRounds`) | niets |
     | Taal | `GET`/`PATCH /me` | **de taal van een lid** (beslissing 76) |
     | App op de telefoon | geen | niets |
@@ -352,7 +352,8 @@ README; `flow` en `kleuren` zijn overzichten, geen schermen.
     `csrf_protection_controller.js` dat doet (vastgesteld 4). Een problem+json wordt een fout met `code` en
     veldfouten; een 401 gaat naar inloggen en wist de cache van de service worker, en na het inloggen komt de loper
     op de route waar die was (beslissing 44).
-18. **Vertalingen** in `frontend/i18n/nl.json` en `en.json`; de taal komt uit `/config` en staat in `lang` op `<html>`.
+18. **Vertalingen** in `frontend/i18n/nl.json` en `en.json`; de taal is die van de loper (beslissing 76) en staat in
+    `lang` op `<html>`.
     `TranslationKeysTest` controleert ook deze twee bestanden.
 19. **Kleuren via CSSOM** (`document.documentElement.style.setProperty`), wat de CSP toestaat; donkere modus kiest de
     donkere varianten met `prefers-color-scheme`. Systeemlettertype, 18 px basis, `rem` overal.
@@ -509,7 +510,7 @@ gebruikt.
       Zonder deze velden heeft `start-offline` geen begroeting, geen kleuren en geen "jij en Daan", en mist
       `error-offline` de bovenbalk van de vereniging.
       - De app kiest de velden bij naam en bewaart nooit het hele antwoord, zodat een nieuw veld in `/me` of `/config`
-        er niet vanzelf bij komt. E-mailadres, telefoon, adres, toestemming, `contact` en `group` blijven eruit.
+        er niet vanzelf bij komt. E-mailadres, telefoon, adres, toestemming, `contact` en `contactLinks` blijven eruit.
       - Het logo staat in de cache van de service worker; zonder service worker (iOS 15) toont de bovenbalk alleen de
         naam.
       - Elk geslaagd antwoord van `/me` en `/config` ververst de velden. Uitloggen en elke 401 wissen ze, met het logo
@@ -665,8 +666,8 @@ gebruikt.
       `post-autoload-dump`, dus daar kan de versie een paar commits achterlopen tot de volgende `composer install`.
     - **`AppVersion`** leest `VERSION`; zonder bestand is de versie `unknown`, nooit een fout.
     - **Alleen voor een ingelogd lid**: `GET /config` geeft `version` in het deel dat alleen een ingelogd lid krijgt,
-      naast `contact` en `group`. Een openbaar versienummer zegt een aanvaller precies welke bekende kwetsbaarheid
-      een installatie die nog niet bijwerkte heeft.
+      naast `contact` en `contactLinks`. Een openbaar versienummer zegt een aanvaller precies welke bekende
+      kwetsbaarheid een installatie die nog niet bijwerkte heeft.
 43. **De loper heeft geen scherm Lopers** (besloten op 26 november 2026): Mijn account heeft er geen rij voor
     (beslissing 41). Wie met je meeloopt staat met naam en telefoon (bij toestemming) bij de ronde (vastgesteld 8), en
     de coördinator staat bij Spoed en contact; voor die twee momenten heeft een loper de lijst niet nodig. Zo ziet een
@@ -709,11 +710,12 @@ gebruikt.
     - **Bovenbalk**: rechtsboven het rondje met initialen naar Mijn account (beslissing 41), op elk scherm waar de
       loper is ingelogd. Spoed en contact staat in de bovenbalk alleen tijdens een ronde (beslissing 46), en verder in
       de lijst van Mijn account en op de doodlopende schermen.
-    - **Zonder inloggen** is er geen bovenbalk en geen Spoed en contact: contact en groep krijgt alleen een ingelogd lid
-      (beslissing 42). Elk scherm zonder inloggen heeft onderaan, op dezelfde plek en in deze volgorde, "Lukt het
-      niet? Vraag het je coördinator." en "Spoed of gevaar? Bel direct 112.", als gewone tekst: zonder inloggen staat
-      er geen belknop op het scherm, ook niet voor 112. Een belknop is snel per ongeluk aangetikt, en wie een scherm
-      zonder inloggen opent, is nog geen lid van wie we weten wie het is; de belknop is er voor een ingelogde loper.
+    - **Zonder inloggen** is er geen bovenbalk en geen Spoed en contact: `contact` en `contactLinks` krijgt alleen een
+      ingelogd lid (beslissingen 42 en 74). Elk scherm zonder inloggen heeft onderaan, op dezelfde plek en in deze
+      volgorde, "Lukt het niet? Vraag het je coördinator." en "Spoed of gevaar? Bel direct 112.", als gewone tekst:
+      zonder inloggen staat er geen belknop op het scherm, ook niet voor 112. Een belknop is snel per ongeluk aangetikt,
+      en wie een scherm zonder inloggen opent, is nog geen lid van wie we weten wie het is; de belknop is er voor een
+      ingelogde loper.
     - **Knoppen van een ronde** (onder meer Resultaat melden en Afmelden) staan in een vaste balk direct boven de
       tabbalk; de inhoud scrolt erachter. Met de tabbalk erbij is een ronde langer dan 844 px, en anders staat de
       belangrijkste actie onder de vouw. `scroll-padding-bottom` houdt een element met focus boven de twee balken
@@ -1031,7 +1033,7 @@ de schermen van de beheerder in fase 5b.
     - **De API krijgt de datum van een ronde** (akkoord op 26 december 2026): `GET /me/activity` geeft van een ronde
       alleen het id. Daar komt een veld `roundStartsAt` per regel bij, `null` bij een verwijderde ronde en bij een regel die niet
       over een ronde gaat. Audit leest de tijden in één keer via een interface in `Shared\Domain` die Patrol invult,
-      zoals bij `MemberDirectory`. De eerste stap van T11, test eerst.
+      zoals bij `MemberDirectory`. Dat gebeurt in T11, test eerst.
     - **Alternatieven**: de app haalt elke ronde apart op, dat zijn tot 50 verzoeken per pagina; of het auditlog bewaart
       de datum bij elke regel, maar dan houden bestaande regels geen datum en klopt die niet meer als de ronde wijzigt.
 71. **Een vereniging kiest een kleurthema of stelt zelf kleuren in** (besloten op 26 december 2026). De thema's zijn
