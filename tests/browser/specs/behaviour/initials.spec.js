@@ -1,6 +1,6 @@
 import { CONFIG, expect, mockApi, test } from '../../support/test.js';
 
-const TEXT = { light: 'rgb(22, 25, 29)', dark: 'rgb(242, 243, 245)' };
+const TEXT = { light: 'rgb(22, 25, 29)', dark: 'rgb(232, 234, 237)' };
 
 /** The circle with the initials in the top bar, for an association with these colours. */
 async function openWithColors(page, colorScheme, colors) {
@@ -14,9 +14,9 @@ async function openWithColors(page, colorScheme, colors) {
     return page.getByRole('link', { name: 'Mijn account, MV' });
 }
 
-for (const [colorScheme, accent, tint] of [
-    ['light', 'rgb(30, 58, 138)', 'rgb(29, 78, 216)'],
-    ['dark', 'rgb(219, 229, 255)', 'rgb(147, 180, 252)'],
+for (const [colorScheme, accent, tint, strength] of [
+    ['light', 'rgb(30, 58, 138)', 'rgb(29, 78, 216)', '0.1'],
+    ['dark', 'rgb(219, 229, 255)', 'rgb(147, 180, 252)', '0.2'],
 ]) {
     test(`the initials have the accent on a tint of the primary colour in ${colorScheme} mode`, async ({ page }) => {
         const initials = await openWithColors(page, colorScheme, {});
@@ -27,7 +27,7 @@ for (const [colorScheme, accent, tint] of [
 
             return { backgroundColor, opacity };
         });
-        expect(circle).toEqual({ backgroundColor: tint, opacity: '0.1' });
+        expect(circle).toEqual({ backgroundColor: tint, opacity: strength });
     });
 }
 
@@ -35,7 +35,7 @@ for (const [colorScheme, accent, tint] of [
 // side of that limit, worked out by hand with the WCAG formula.
 for (const [colorScheme, setting, readable, tooWeak] of [
     ['light', 'accentColor', ['#6b6b6b', 'rgb(107, 107, 107)'], '#6c6c6c'],
-    ['dark', 'accentDarkColor', ['#898989', 'rgb(137, 137, 137)'], '#888888'],
+    ['dark', 'accentDarkColor', ['#a8a8a8', 'rgb(168, 168, 168)'], '#a7a7a7'],
 ]) {
     test(`the initials keep an own accent that is just readable in ${colorScheme} mode`, async ({ page }) => {
         const initials = await openWithColors(page, colorScheme, { [setting]: readable[0] });

@@ -44,10 +44,10 @@ final readonly class ChangeSettings implements GroupSequenceProviderInterface
         /** Borders and focus in light mode: at least 3:1 against #f6f7f9. */
         #[Assert\Regex(self::COLOR, message: 'This value should be a colour such as #1f5f8b.', groups: ['accentColor'])]
         public string|Unchanged|null $accentColor = Unchanged::Field,
-        /** Text, links and buttons in dark mode: at least 4.5:1 against #121212. */
+        /** Text, links and buttons in dark mode: at least 4.5:1 against #1c2026. */
         #[Assert\Regex(self::COLOR, message: 'This value should be a colour such as #1f5f8b.', groups: ['primaryDarkColor'])]
         public string|Unchanged|null $primaryDarkColor = Unchanged::Field,
-        /** Borders and focus in dark mode: at least 3:1 against #121212. */
+        /** Borders and focus in dark mode: at least 3:1 against #1c2026. */
         #[Assert\Regex(self::COLOR, message: 'This value should be a colour such as #1f5f8b.', groups: ['accentDarkColor'])]
         public string|Unchanged|null $accentDarkColor = Unchanged::Field,
         #[Assert\NotBlank(allowNull: true, groups: ['contactName'])]

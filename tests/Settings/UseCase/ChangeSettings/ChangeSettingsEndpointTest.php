@@ -163,13 +163,13 @@ final class ChangeSettingsEndpointTest extends ApiTestCase
         $client = self::createClient();
         self::actingAs($client, Role::Admin);
 
-        $client->jsonRequest('PATCH', '/api/v1/admin/settings', ['associationName' => 'Buurtpreventie Oost', 'primaryDarkColor' => '#7c7c7c']);
+        $client->jsonRequest('PATCH', '/api/v1/admin/settings', ['associationName' => 'Buurtpreventie Oost', 'primaryDarkColor' => '#868686']);
 
         self::assertResponseStatusCodeSame(422);
         /** @var array<string, mixed> $problem */
         $problem = self::json($client);
         self::assertSame(
-            ['urn:buurtpreventie:problem:insufficient_contrast', 'brand.primary_dark', 4.48, 4.5],
+            ['urn:buurtpreventie:problem:insufficient_contrast', 'brand.primary_dark', 4.49, 4.5],
             [$problem['type'], $problem['setting'], $problem['ratio'], $problem['required']],
         );
         self::assertSame([], self::service(InMemorySettingRepository::class)->all());

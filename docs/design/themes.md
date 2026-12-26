@@ -26,8 +26,9 @@ so one choice covers both modes.
 | Grey | Grijs | `#2e2e33` | `#111114` | `#d4d4d9` | `#ffffff` |
 
 The primary colour is for links, buttons and the active tab. The accent is for the focus ring and for the initials in
-the top bar, which stand on the primary colour at 10%. Backgrounds, text and the status colours (orange, teal, red) are
-the same in every theme.
+the top bar, which stand on the primary colour at 10% in light mode and 20% in dark mode. Backgrounds, text and the
+status colours (orange, teal, red) are the same in every theme; the
+[design of the screens](walker/mobile/README.md#colours-and-themes) lists them for both modes.
 
 - **Blue** is the colour of the screen designs.
 - **Teal** leans to blue on purpose: a greener one has the hue of "goed".
@@ -35,19 +36,21 @@ the same in every theme.
 
 ### Which are high contrast or low stimulation
 
-No theme is a full high-contrast or low-stimulation theme. The theme colours of two come close, so an association can
-take them into account. "High contrast" means 7:1 or more for links and button text, the level of AAA. For "low
-stimulation" WCAG has no norm; the column shows how strong the colour is, from 0 (grey) up (OKLCH chroma × 100).
+No theme is a full high-contrast or low-stimulation theme. The theme colours of Grey come close, and those of Purple in
+light mode, so an association can take them into account. "High contrast" means 7:1 or more for links and button text,
+the level of AAA. For "low stimulation" WCAG has no norm; the column shows how strong the colour is, from 0 (grey) up
+(OKLCH chroma × 100).
 
 | Theme | High contrast, light | High contrast, dark | Strength of the colour, light / dark | Low stimulation |
 | --- | --- | --- | --- | --- |
-| Blue | No (5.86) | Yes (7.25) | 22 / 11 | No, the brightest of the five |
-| Teal | No (5.58) | Yes (7.72) | 10 / 8 | Fairly calm |
-| Green | No (5.48) | Yes (8.25) | 10 / 10 | Fairly calm |
-| Purple | **Yes** (7.84) | **Yes** (7.23) | 15 / 9 | No |
-| Grey | **Yes** (11.83) | **Yes** (10.14) | 1 / 1 | **Calmest**: no colour besides the statuses |
+| Blue | No (5.86) | No (6.90) | 22 / 11 | No, the brightest of the five |
+| Teal | No (5.58) | Yes (7.34) | 10 / 8 | Fairly calm |
+| Green | No (5.48) | Yes (7.85) | 10 / 10 | Fairly calm |
+| Purple | **Yes** (7.84) | No (6.87) | 15 / 9 | No |
+| Grey | **Yes** (11.83) | **Yes** (9.64) | 1 / 1 | **Calmest**: no colour besides the statuses |
 
-- **For high contrast: Purple or Grey.** This is about links and buttons. The grey text (6.48) and the status texts
+- **For high contrast: Grey.** Purple reaches 7:1 in light mode, and in dark mode everywhere but on the grey areas.
+  This is about links and buttons. The grey text (6.48) and the status texts
   (from 5.74) are the same in every theme and meet AA, not AAA. Full AAA comes with the
   [high contrast](#high-contrast) of the device.
 - **For low stimulation: Grey.** It is calm in colour, not in contrast: its buttons are almost black. A walker who finds
@@ -61,13 +64,13 @@ ratio, rounded down.
 | Theme | Light: link on the page / on grey | Light: button text | Light: focus ring | Dark: link on a card / on grey | Dark: button text | Dark: focus ring |
 | --- | --- | --- | --- | --- | --- | --- |
 | Needed | 4.5 | 4.5 | 3 | 4.5 | 4.5 | 3 |
-| Blue | 6.25 / 5.86 | 6.70 | 9.66 | 9.07 / 7.25 | 9.07 | 14.86 |
-| Teal | 5.95 / 5.58 | 6.37 | 12.68 | 9.66 / 7.72 | 9.66 | 15.60 |
-| Green | 5.83 / 5.48 | 6.25 | 13.44 | 10.32 / 8.25 | 10.32 | 16.80 |
-| Purple | 8.35 / 7.84 | 8.95 | 16.20 | 9.04 / 7.23 | 9.04 | 15.91 |
-| Grey | 12.60 / 11.83 | 13.50 | 17.58 | 12.68 / 10.14 | 12.68 | 18.73 |
+| Blue | 6.25 / 5.86 | 6.70 | 9.66 | 7.92 / 6.90 | 8.93 | 11.30 |
+| Teal | 5.95 / 5.58 | 6.37 | 12.68 | 8.43 / 7.34 | 9.50 | 11.86 |
+| Green | 5.83 / 5.48 | 6.25 | 13.44 | 9.01 / 7.85 | 10.16 | 12.78 |
+| Purple | 8.35 / 7.84 | 8.95 | 16.20 | 7.89 / 6.87 | 8.90 | 12.10 |
+| Grey | 12.60 / 11.83 | 13.50 | 17.58 | 11.07 / 9.64 | 12.48 | 14.24 |
 
-The initials have at least 8.87 in light mode and 12.60 in dark mode.
+The initials have at least 8.87 in light mode and 8.52 in dark mode.
 
 Start, the calendar page and the login page pass axe in all five themes, light and dark.
 
@@ -89,6 +92,8 @@ donker."
   That is why each theme has a lighter version for dark mode.
 - **Own colours**: the admin fills in the light colour, and the app proposes a dark one that meets the contrast. The
   admin can change it. That saves choosing four colours.
+- **Dark grey, not black.** The page is `#121418` and a card `#1c2026`, so a card stands out from the page without a
+  bright border. An own colour for dark mode is checked against the card, the lighter of the two.
 - **The logo gets a white plate in dark mode.** A dark logo with a transparent background is hardly visible on a dark
   page, and a second logo for dark mode is more work for the admin.
 

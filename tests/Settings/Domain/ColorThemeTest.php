@@ -48,7 +48,7 @@ final class ColorThemeTest extends TestCase
     }
 
     /**
-     * The grey areas of the app (#eef0f3 and #24272c) give a colour less contrast than the page and the card that a
+     * The grey areas of the app (#eef0f3 and #262b32) give a colour less contrast than the page and the card that a
      * colour of the association itself is checked against, so a theme is held to them as well.
      */
     #[Test]
@@ -59,9 +59,9 @@ final class ColorThemeTest extends TestCase
 
         $lowest = [
             'text in light mode' => self::lowestContrast($palette->primary, '#f6f7f9', '#eef0f3', '#ffffff'),
-            'text in dark mode' => self::lowestContrast($palette->primaryDark, '#08090a', '#121212', '#24272c'),
+            'text in dark mode' => self::lowestContrast($palette->primaryDark, '#121418', '#1c2026', '#262b32'),
             'focus in light mode' => self::lowestContrast($palette->accent, '#f6f7f9', '#eef0f3', '#ffffff'),
-            'focus in dark mode' => self::lowestContrast($palette->accentDark, '#08090a', '#121212', '#24272c'),
+            'focus in dark mode' => self::lowestContrast($palette->accentDark, '#121418', '#1c2026', '#262b32'),
         ];
 
         $this->assertGreaterThanOrEqual(4.5, $lowest['text in light mode'], 'text in light mode');

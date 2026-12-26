@@ -1011,6 +1011,9 @@ de schermen van de beheerder in fase 5b.
       de eigen kleuren weg. Anders blijven er kleuren staan die niemand ziet. Het auditlog bewaart de oude waarden.
     - **Het logo staat in donkere modus op een wit vlak**, zoals in de mails: een donker logo met een doorzichtige
       achtergrond valt anders weg.
+    - **De donkere kleuren zijn die van het canvas**, goedgekeurd op 26 december 2026: pagina `#121418`, kaart
+      `#1c2026`. Een eigen kleur voor donker wordt getoetst tegen die kaart, en dat is strenger dan de eerdere `#121212`.
+      De mails houden `#121212`: wat op de kaart genoeg contrast heeft, heeft dat daar ook.
     - **Later**: in fase 5b het scherm om een thema te
       kiezen, met hulp bij het contrast van eigen kleuren.
 
@@ -1312,8 +1315,8 @@ betekent de drie schermen opnieuw bouwen zonder winst die de proef laat zien. Dr
    Gebouwd bij T8.
 2. **Het contrast van de hoofdkleur** wordt getoetst tegen wit, terwijl het ontwerp links in die kleur ook op de grijze
    pagina (`#F6F7F9`) zet. Een kleur die net 4,5 haalt op wit, haalt daar 4,19. Voorstel: `BrandPalette` toetst tegen de
-   kleur van de pagina. Gebouwd bij T8, alleen voor de lichte kleuren: donker is het vlak (`#121212`) lichter dan de
-   pagina en dus al de strengste achtergrond.
+   kleur van de pagina. Gebouwd bij T8, alleen voor de lichte kleuren: donker is het vlak (`#121212`, sinds de
+   kleuren van beslissing 71 `#1c2026`) lichter dan de pagina en dus al de strengste achtergrond.
 3. **De melding zonder internet** is `role="status"` in beslissing 44 en `role="alert"` in het canvas. Gebouwd is
    `alert`, omdat de melding antwoord geeft op een tik van de loper. Voorstel: `alert` na een actie, `status` als het
    bereik uit zichzelf wegvalt. De tweede melding komt met het offline lezen in T12.

@@ -496,7 +496,7 @@ association with an update. A colour of the association itself makes the theme `
 those colours, so the stored colours always count. The colours follow `BrandPalette`: the primary colour carries text,
 links and buttons, so it needs 4.5:1, the accent marks borders and focus at 3:1 (WCAG 1.4.11), each against the page
 or a card, whichever gives less contrast in its mode: the light page `#f6f7f9` (`LIGHT_PAGE`) and a dark card
-`#121212` (`DARK_BACKGROUND`). A test compares both with `frontend/app.css`; a weaker colour is the 422 problem
+`#1c2026` (`DARK_BACKGROUND`). A test compares both with `frontend/app.css`; a weaker colour is the 422 problem
 `insufficient_contrast` with the measured and the required ratio. `ChangeSettings` records one `setting.changed` entry
 with old and new per changed name, except contact details, the group link and texts, recorded without a value
 (`SettingName::isAuditedWithValue()`). Other modules read a setting through a use case of Settings:

@@ -1,8 +1,8 @@
 const COLOR = /^#[0-9a-f]{6}$/i;
 
 /** The top bar in each mode and the strength of the tint on it, as in app.css. */
-const SURFACE = { light: '#ffffff', dark: '#121212' };
-const TINT = 0.1;
+const SURFACE = { light: '#ffffff', dark: '#1c2026' };
+const TINT = { light: 0.1, dark: 0.2 };
 
 /** What WCAG asks of text. */
 const READABLE = 4.5;
@@ -23,9 +23,10 @@ function luminance(rgb) {
 }
 
 /** Whether text in the accent can be read on the tint of the primary colour. */
-function isReadable(accent, primary, surface) {
-    const below = channels(surface);
-    const tint = luminance(channels(primary).map((channel, index) => channel * TINT + below[index] * (1 - TINT)));
+function isReadable(mode, accent, primary) {
+    const strength = TINT[mode];
+    const below = channels(SURFACE[mode]);
+    const tint = luminance(channels(primary).map((channel, index) => channel * strength + below[index] * (1 - strength)));
     const text = luminance(channels(accent));
 
     return (Math.max(text, tint) + 0.05) / (Math.min(text, tint) + 0.05) >= READABLE;
@@ -33,7 +34,7 @@ function isReadable(accent, primary, surface) {
 
 /** The API asks 3:1 of an accent, enough for a focus ring and too little for the initials in the top bar. */
 function applyInitials(mode, accent, primary) {
-    if (COLOR.test(accent) && COLOR.test(primary) && !isReadable(accent, primary, SURFACE[mode])) {
+    if (COLOR.test(accent) && COLOR.test(primary) && !isReadable(mode, accent, primary)) {
         document.documentElement.style.setProperty(`--initials-in-${mode}`, 'var(--text)');
     }
 }

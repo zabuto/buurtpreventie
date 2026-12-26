@@ -309,7 +309,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Setting `publicSpaceReportUrl`: the https address where the municipality takes reports about public space, empty by
   default. `GET /api/v1/config` gives it to a logged-in member only.
 - The light brand colours are checked against the colour of the page, `#f6f7f9`, instead of white, because links stand on
-  the page too.
+  the page too; the dark ones against a card in dark mode, `#1c2026`, instead of `#121212`.
 - The base of the frontend in `frontend/`, served on `/app/`: the settings, colours and language of the association,
   dark mode, a page for an unknown address and for a failure, a notice for browsers that are too old, and security
   headers with a strict Content-Security-Policy.
@@ -321,6 +321,7 @@ versions follow [Semantic Versioning](https://semver.org/).
   hours after the start.
 - A wide logo of the association keeps its height in the app: up to 220 pixels wide on the pages for logging in and 96
   in the top bar (70 on a screen narrower than 360 pixels), beside the name.
+- Dark mode has a dark grey page with lighter cards instead of near-black ones, so a card stands out from the page.
 - In dark mode the logo of the association stands on a white plate, so a dark logo with a clear background
   stays visible.
 - The focus ring on the notice at the bottom stands out in light and dark mode, whatever the accent colour of the

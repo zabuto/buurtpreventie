@@ -95,6 +95,16 @@ test('rounds that need a walker are counted and shown, but not the one the walke
     await expect(open(page).getByRole('link', { name: /17 nov/ })).toHaveAttribute('href', `#/rounds/${other.id}`);
 });
 
+// The green area is dark in dark mode, too close to the card to show its edge.
+for (const [colorScheme, edge] of [['light', /^rgba\(0, 0, 0, 0\)/], ['dark', /^rgb\(46, 110, 102\)/]]) {
+    test(`the tick of a week without open rounds has ${colorScheme === 'dark' ? 'an edge' : 'no edge'} in ${colorScheme} mode`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme });
+        await openStart(page);
+
+        await expect(open(page).locator('.round-check')).toHaveCSS('box-shadow', edge);
+    });
+}
+
 test('without a round that needs a walker Start offers to plan one', async ({ page }) => {
     await openStart(page);
 

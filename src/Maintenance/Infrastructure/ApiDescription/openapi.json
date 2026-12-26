@@ -5576,7 +5576,7 @@
                         ]
                     },
                     "primaryDarkColor": {
-                        "title": "Text, links and buttons in dark mode: at least 4.5:1 against #121212.",
+                        "title": "Text, links and buttons in dark mode: at least 4.5:1 against #1c2026.",
                         "oneOf": [
                             {
                                 "type": "string"
@@ -5587,7 +5587,7 @@
                         ]
                     },
                     "accentDarkColor": {
-                        "title": "Borders and focus in dark mode: at least 3:1 against #121212.",
+                        "title": "Borders and focus in dark mode: at least 3:1 against #1c2026.",
                         "oneOf": [
                             {
                                 "type": "string"

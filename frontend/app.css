@@ -22,40 +22,46 @@
     --error-field: #b42318;
     --ok-faint: #e3f1ef;
     --ok-text: #0e5a53;
+    --ok-edge: transparent;
     --notice: #16191d;
     --on-notice: #ffffff;
+    --notice-tint: 0.14;
     --primary: var(--primary-in-light, #1d4ed8);
     --on-primary: #ffffff;
     --accent: var(--accent-in-light, #1e3a8a);
     --initials: var(--initials-in-light, var(--accent));
+    --tint: 0.1;
 }
 
-/* The surface is #121212, the background the colours of the association are checked against, and the page is darker. */
+/* The colours of the association are checked against the surface, as the page behind it is darker. */
 @media (prefers-color-scheme: dark) {
     :root {
-        --page: #08090a;
-        --surface: #121212;
-        --text: #f2f3f5;
+        --page: #121418;
+        --surface: #1c2026;
+        --text: #e8eaed;
         --muted: #b4bac4;
-        --line: #3a3f47;
-        --faint: #24272c;
-        --field-border: #8a919c;
+        --line: #343a42;
+        --faint: #262b32;
+        --field-border: #939ba6;
         --orange-line: #8a5a1e;
         --orange: #f0a04b;
-        --orange-faint: #3d2a12;
-        --orange-text: #ffc27a;
-        --error-faint: #3a1512;
+        --orange-faint: #3a2810;
+        --orange-text: #f6c48a;
+        --error-faint: #3a1614;
         --error-line: #b5544a;
         --error-text: #ffb4ab;
-        --error-field: #ff8a7d;
-        --ok-faint: #12302d;
-        --ok-text: #8adacf;
-        --notice: #f2f3f5;
+        --error-field: #f97066;
+        --ok-faint: #0f2e2b;
+        --ok-text: #8fd9cf;
+        --ok-edge: #2e6e66;
+        --notice: #e8eaed;
         --on-notice: #16191d;
+        --notice-tint: 0.1;
         --primary: var(--primary-in-dark, #93b4fc);
-        --on-primary: #121212;
+        --on-primary: #121418;
         --accent: var(--accent-in-dark, #dbe5ff);
         --initials: var(--initials-in-dark, var(--accent));
+        --tint: 0.2;
     }
 }
 
@@ -559,7 +565,7 @@ button {
     left: 0;
     background: var(--primary);
     content: '';
-    opacity: 0.1;
+    opacity: var(--tint);
 }
 
 .avatar span {
@@ -700,7 +706,7 @@ button {
     border-radius: 50%;
     background: currentColor;
     content: '';
-    opacity: 0.14;
+    opacity: var(--notice-tint);
 }
 
 .round-under-way-text {
@@ -937,6 +943,7 @@ button {
     height: 2.4444rem;
     border-radius: 50%;
     background: var(--ok-faint);
+    box-shadow: inset 0 0 0 2px var(--ok-edge);
     color: var(--ok-text);
 }
 
