@@ -166,6 +166,7 @@ to save it:
 - "Zoals mijn telefoon" follows `prefers-color-scheme` and says which one that is: "Nu: licht" or "Nu: donker".
 - An example text shows the chosen size: 18, 21 or 24 pixels, so "Groot" is about 115% and "Extra groot" about 135%.
 - The app always follows the text size and the zoom of the phone. "Groot" and "Extra groot" come on top of that.
+- The app keeps the choice on the device only, also after logging out. Another phone starts with its own settings.
 - In the app the choice holds for every screen. In the canvas only the screen itself and its example text change.
 
 ### Integrations

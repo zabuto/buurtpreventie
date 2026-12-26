@@ -1024,10 +1024,11 @@ de schermen van de beheerder in fase 5b.
     - **De app volgt altijd ook de tekstgrootte en het inzoomen van de telefoon**; Groot en Extra groot komen daar
       bovenop, met ongeveer 115% en 135%.
     - **De donkere kleuren** zijn die van beslissing 71.
-    - **Open vraag: waar de app de keuze bewaart.** Voorstel: alleen op het toestel (`localStorage`). Dan is er geen
-      veld in de API nodig, werkt de keuze ook op Inloggen en zonder bereik, en volgt een andere telefoon zijn eigen
-      instelling. De keuze zegt niets over de loper en kan na uitloggen blijven staan. Alternatief: bij het account; dan
-      geldt de keuze op elk toestel, maar pas na het inloggen, en is er een veld in `Member` en `PATCH /me` nodig.
+    - **De app bewaart de keuze alleen op het toestel** (`localStorage`). Er is geen veld in de API nodig, de keuze
+      werkt ook op Inloggen en zonder bereik, en een andere telefoon volgt zijn eigen instelling. De keuze zegt niets
+      over de loper en blijft staan na uitloggen. Nadeel: een loper stelt het op elk toestel opnieuw in. Alternatief:
+      bij het account; dan geldt de keuze op elk toestel, maar pas na het inloggen, en is er een veld in `Member` en
+      `PATCH /me` nodig.
     - **Alternatief**: alleen de telefoon volgen, zonder scherm.
 
 ## Nieuwe afhankelijkheden (goedgekeurd op 18 november 2026)
@@ -1436,7 +1437,7 @@ betekent de drie schermen opnieuw bouwen zonder winst die de proef laat zien. Dr
   en een vervaldatum die standaard 90 dagen vooruit staat (beslissing 39), met een browsertest op beide standaarden bij
   een vaste klok en op een 422 bij een datum na 365 dagen; Koppeling gemaakt met de zin over de mail (beslissing 40).
 - Meldingen met de teksten uit de beslissingen 49 en 53 en de mails die altijd gaan (vastgesteld 29).
-- Weergave op `#/account/display` (beslissing 72), na jouw antwoord op de open vraag daar:
+- Weergave op `#/account/display` (beslissing 72):
   - licht of donker overstemt `prefers-color-scheme` in `app.css`, ook in `color-scheme`, en staat er vóór de eerste
     weergave, zodat de app niet eerst in de andere kleuren verschijnt. Een los script, want de
     Content-Security-Policy weigert script in de pagina;
@@ -1445,7 +1446,8 @@ betekent de drie schermen opnieuw bouwen zonder winst die de proef laat zien. Dr
     niet in `app.css`, en "Zoals mijn telefoon" belooft het;
   - browsertests: elke keuze werkt meteen en geldt na herladen, "Zoals mijn telefoon" volgt de browser, en met Extra
     groot scrolt geen scherm horizontaal op 320 px, ook met tekst op 200 %;
-  - bij opslag op het toestel: `docs/frontend.md` en I41 in `docs/threat-model.md` noemen het nieuwe veld.
+  - de keuze staat in `localStorage` en blijft staan na uitloggen, met een browsertest; `docs/frontend.md` en I41 in
+    `docs/threat-model.md` noemen het nieuwe veld.
 - Account op `#/account` met de onderdelen onder `#/account/…` (beslissing 41), met een browsertest dat `#/account`
   en elk onderdeel een scherm openen. Test eerst: `BuddyNeededMail` zegt "bij Mijn account → Meldingen" en linkt
   naar `app/#/account/notifications`, de tokenmails zeggen "bij Mijn account → Koppelingen", in `nl` en `en`.
