@@ -55,10 +55,9 @@ settings, and older and less experienced walkers often turn it up.
 - **Room around text:** no fixed widths around text, buttons that grow in height, labels that may wrap to two lines.
   No text has to fit exactly on one line; where a design suggests it, such as the calendar blocks, the text stays
   short and may wrap.
-- **Checks** (phase 5 plan, decision 29; planned with the frontend): the browser tests run in Chromium, WebKit
-  and Firefox at 320, 360 and 390 px, fail on horizontal scrolling at 320 px (WCAG 1.4.10) and on text cut off at
-  200 % (WCAG 1.4.4). There are no screenshot comparisons against the design images: the fonts differ by design, so
-  such a comparison fails on every line break.
+- **Checks**: the browser tests run in Chromium, WebKit and Firefox at 320, 360 and 390 px, fail on
+  horizontal scrolling at 320 px (WCAG 1.4.10) and on text cut off at 200 % (WCAG 1.4.4). There are no screenshot
+  comparisons against the design images: the fonts differ by design, so such a comparison fails on every line break.
 - **Fonts in CI:** none are installed. The default sans-serif on the Ubuntu runners is DejaVu Sans, wider than every
   font above, which makes an overflow test there stricter than on a phone. A stand-in such as Liberation Sans for
   Android and Windows, or Inter for Apple, was rejected: it needs a font download or a fontconfig alias, and still

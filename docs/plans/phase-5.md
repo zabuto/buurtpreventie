@@ -12,7 +12,7 @@ en AVG, Domeinmodel en API-ontwerp, Fase 5, Risico's en review-focus), de Open p
 (versie `1795010071-b82c`), de npm-registry en de repository `lit/dist` op 18 november 2026. Gecontroleerd tegen
 `develop` (`778f15a`) en de npm-registry op 19 december 2026. Bijgewerkt met de beslissingen en de code van `develop`
 (`2258031`) op 25 december 2026, en die dag vergeleken met het canvas (versie `1798236651-1e46`): vastgesteld 20 tot
-en met 29 en de beslissingen 51 tot en met 69.
+en met 29 en de beslissingen 51 tot en met 69. Op 26 december 2026 vergeleken met versie `1798245713-9904`.
 
 ## Doel en klaar-criterium
 
@@ -54,6 +54,17 @@ het canvas, de status (beslissing 2) en de hoogte. Een nieuw scherm of een nieuw
 met status "draft", in hetzelfde werk dat het aan het canvas toevoegt.
 Dit plan noemt schermen bij hun bestandsnaam (`start`, `login-code-error`). Endpoints en ontbrekende velden per scherm staan bij
 vastgesteld 19.
+
+De README zegt wat goedgekeurd is, deze tabel wat gebouwd is:
+
+| Taak | Schermen | Gebouwd |
+| --- | --- | --- |
+| T5 | `browser-unsupported` | ja |
+| T6 | `login`, `login-error`, `session-expired`, `login-code`, `login-code-error`, `start`, `start-empty`, `no-connection`, `error`, `error-offline`, `page-not-found`, `under-construction` | ja |
+| T9 | `start-during-round`, de schermen onder Round, Comment and withdrawal, Result, My rounds en Errors with a round | nee |
+| T10 | de schermen onder Calendar en Planning a round | nee |
+| T11 | `welcome`, `set-password`, `set-password-error`, `help`, de schermen onder Account en Integrations | nee |
+| T12 | `start-offline`, `update-available` | nee |
 
 `calendar-desktop` (pagina "Desktop", in het canvas "· later (fase 5c)") hoort bij fase 5c en staat niet in die
 README; `flow` is een overzicht, geen scherm.
@@ -138,7 +149,7 @@ README; `flow` is een overzicht, geen scherm.
     | Mijn account | `GET /config` (privacy-URL, toegankelijkheids-URL, versie), `POST /auth/logout` | **de versie** (beslissing 42) |
     | Mijn gegevens | `GET`/`PATCH /me`, `GET /me/export` | niets |
     | Mijn gegevens downloaden | `GET /me/export` | niets |
-    | Bevestig dat jij het bent | `POST /auth/login-code`, `POST /auth/confirm`, bij Wachtwoord instellen daarna `PUT /me/password`; `GET /me` | **bevestigen met een code**, en of de sessie recent is (beslissing 68) |
+    | Wachtwoord instellen (via Mijn gegevens) en Nieuwe koppeling — bevestigen | `POST /auth/login-code`, `POST /auth/confirm`, bij Wachtwoord instellen daarna `PUT /me/password`; `GET /me` | niets, sinds T8 (beslissing 68) |
     | Mijn activiteit | `GET /me/activity` | niets |
     | Koppelingen | `GET`/`POST`/`DELETE /me/tokens` | **het scherm voor een nieuwe koppeling** (beslissing 55) |
     | Meldingen | `GET`/`PATCH /me` (`notifyOpenRounds`) | niets |
@@ -169,7 +180,9 @@ README; `flow` is een overzicht, geen scherm.
     scherm kloppen met `docs/design/walker/mobile/README.md`. `my-account`, `my-details` en `download-data` zijn
     vergeleken met versie `1798237606-7246`: tekst, titel en hoogte kloppen. Hulp en spoed (beslissing 69) veranderde na
     de goedkeuring en is weer concept, zonder afbeelding in de repo. Op Mijn account openen de twee verklaringen het
-    adres van de vereniging (beslissing 34), en `flow` volgt de lijst van Mijn account (beslissing 41).
+    adres van de vereniging (beslissing 34), en `flow` volgt de lijst van Mijn account (beslissing 41). Op 26 december
+    2026 zijn alle 27 goedgekeurde schermen vergeleken met versie `1798245713-9904`: de afbeeldingen zijn gelijk aan het
+    canvas, en titel, status en hoogte van elk scherm kloppen met de README.
 27. **Op Welkom kent de app de naam van het nieuwe lid niet.** Het geheim uit de link gaat pas met de knop Inloggen naar
     `POST /auth/invitation` (fase 2, beslissing 12), en tot dan is er geen lid bekend. `GET /config`
     geeft de welkomsttekst wel zonder inloggen. Zie beslissing 59.
@@ -337,7 +350,7 @@ gebruikt.
     | Oude app (`templates/`) | Nieuw scherm |
     | --- | --- |
     | `security/login*`, `security/reset`, `security/token` | Inloggen, Code invullen, Welkom |
-    | `security/account`, `password-change`, `permitted-change` | Mijn gegevens, Wachtwoord instellen, Bevestig dat jij het bent |
+    | `security/account`, `password-change`, `permitted-change` | Mijn gegevens, Wachtwoord instellen, Wachtwoord instellen (via Mijn gegevens) |
     | `page/home` | Start |
     | `walk/calendar`, `calendar-day`, `calender-new-round` | Kalender, Ronde plannen |
     | `walk/detail`, `round/detail` | Ronde (zeven toestanden), Afgelopen ronde, Ronde wijzigen |
@@ -639,16 +652,16 @@ gebruikt.
       herkomst onbekend (een link uit een mail, de app net geopend), dan is geen tabblad actief en draagt geen
       tabblad `aria-current`; een gok zou de loper een plek tonen waar die niet was.
     - **Geen tabbalk** op een modaal scherm: Ronde plannen, Ronde wijzigen, Resultaat melden, Afmelden bevestigen,
-      Ronde ging niet door, Opmerking toevoegen en Bevestig dat jij het bent. Die sluiten met één "Annuleren",
+      Ronde ging niet door, Opmerking toevoegen en de twee schermen die om een code vragen. Die sluiten met één "Annuleren",
       bovenaan op de plek van "Terug"; onderaan staat alleen de hoofdknop. Ronde ging niet door is net als Afmelden
-      bevestigen een bevestiging (beslissing 27), en Bevestig dat jij het bent is een stap vóór een gevoelige actie,
-      waarna de loper terugkomt waar die was (besloten op 19 december 2026). De kop en `<title>` noemen de actie waarvoor
-      de loper bevestigt, zodat de loper ziet dat die bij dezelfde actie is; "Bevestig dat jij het bent" is alleen de
-      naam in het canvas en in dit plan (besloten op 25 december 2026). De twee acties:
+      bevestigen een bevestiging (beslissing 27), en een code vragen is een stap bij een gevoelige actie, waarna de loper
+      terugkomt waar die was (besloten op 19 december 2026). De kop en `<title>` noemen de actie waarvoor de loper
+      bevestigt, zodat de loper ziet dat die bij dezelfde actie is (besloten op 25 december 2026). De twee acties:
       - **Wachtwoord instellen**, vanuit Mijn gegevens (`confirm-identity`): de code en het nieuwe wachtwoord op één
         scherm, met één knop "Wachtwoord opslaan", en daarna terug naar Mijn gegevens. De app stuurt eerst de code en
         alleen als die klopt `PUT /me/password`. Een fout staat bij het veld waar die over gaat; is alleen het
-        wachtwoord te zwak, dan blijft de bevestiging staan en vraagt de app niet om een nieuwe code.
+        wachtwoord te zwak, dan blijft de bevestiging staan en vraagt de app niet om een nieuwe code. Wat het scherm
+        verder doet, staat in `docs/design/walker/mobile/confirm-identity.md`.
       - **Nieuwe koppeling**, vanuit Koppelingen (`confirm-identity-integration`): alleen de code, en daarna het
         formulier van beslissing 55.
 
@@ -717,8 +730,8 @@ gebruikt.
     - **Canvas**: tabbalk zonder actief tabblad op Pagina niet gevonden, Ronde niet gevonden, Geen toegang en Er ging
       iets mis, en tabbalk op de schermen van een ronde; "Annuleren" op de modale schermen; de hoofdknoppen uit de
       tabel; de schermen zonder inloggen en de vaste balk van een ronde; de bovenbalk, de tabbalk met drie
-      tabbladen en Hulp en spoed tijdens een ronde; de modale schermen Ronde ging niet door en Bevestig dat jij het
-      bent. Een scherm dat daardoor verandert, gaat in het canvas naar "· concept" en in
+      tabbladen en Hulp en spoed tijdens een ronde; de modale schermen Ronde ging niet door en de twee
+      die om een code vragen. Een scherm dat daardoor verandert, gaat in het canvas naar "· concept" en in
       `docs/design/walker/mobile/README.md` naar "draft".
     - **Alternatieven**: geen tabbalk op een scherm met "Terug", en "Terug" als hoofdknop op elk foutscherm. Zonder
       tabbalk ziet de loper niet in welk deel van de app die is, en een ronde uit een mail heeft geen vorige pagina in
@@ -1009,9 +1022,12 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
 - `docs/design/walker/mobile/README.md`: de afspraken (2x, een maat uit de afbeelding gedeeld door twee is de maat in
   CSS-pixels) en de lijst van schermen met per scherm de status en de hoogte in CSS-pixels.
 - Jij keurt alle schermen goed (beslissing 3), ook de schermen voor inloggen die op 28 november 2026 al goedgekeurd
-  waren: sinds 25 december 2026 staat elk scherm op concept, zodat je ze opnieuw bekijkt. Goedgekeurd zijn 26
+  waren: sinds 25 december 2026 staat elk scherm op concept, zodat je ze opnieuw bekijkt. Goedgekeurd zijn 27
   schermen: de negen onder Inloggen, de zes onder Start, de vier onder Koppelingen, `my-account`,
-  `my-details`, `download-data`, `error`, `error-offline`, `page-not-found` en `under-construction`. De andere
+  `my-details`, `download-data`, `confirm-identity`, `error`, `error-offline`, `page-not-found` en
+  `under-construction`. Op 26 december 2026 kregen `set-password` en `set-password-error` een nieuwe hulptekst en een
+  nieuwe goedkeuring: "Kies drie of vier losse woorden die niet bij elkaar horen", zonder voorbeeld, want een
+  voorbeeld wordt overgenomen. `confirm-identity` heeft dezelfde tekst. De andere
   volgen, ook `help`, dat na zijn goedkeuring veranderde (beslissing 69); `privacy` en `handbook` komen later.
 - Per goedgekeurd scherm: prompt B in de chat van het canvas (titels en een tabel), dan export via het menu van het
   canvas, dan prompt D in Claude Code met die tabel: de PNG's en de status in `docs/design/walker/mobile/`
@@ -1128,8 +1144,8 @@ D. Vaste teksten, letterlijk
       Privacyverklaring, Toegankelijkheidsverklaring, Uitloggen, en onderaan de versie. Geen Lopers, geen Handleiding.
       Een notitie ernaast zegt dat de twee verklaringen er alleen staan als de beheerder het adres heeft ingevuld.
    10. notifications: "Mail mij over rondes die een loopmaatje zoeken. Je krijgt hooguit één mail per dag."
-   11. set-password en set-password-error: "Minstens 15 tekens. Kies een paar woorden die niet bij elkaar horen,
-       bijvoorbeeld “fiets lamp regen”. Geen bekende zin, niet je naam en niet je e-mailadres."
+   11. set-password, set-password-error en confirm-identity: "Minstens 15 tekens. Kies drie of vier losse woorden die
+       niet bij elkaar horen. Geen bekende zin, niet je naam en niet je e-mailadres."
    12. report-result, add-comment, plan-round en form-error: "Schrijf geen namen, kentekens of signalementen. Zag je iets
        strafbaars? Geef het direct door aan de politie."
    13. help: de spoedtekst met precies één knop "Bel 112" en 0900-8844 als belknop (geen ander ingelogd scherm noemt
@@ -1289,7 +1305,9 @@ betekent de drie schermen opnieuw bouwen zonder winst die de proef laat zien. Dr
   verzonnen adres op `example.org`.
 
 - `POST /auth/confirm` met `{challengeId, code}` en `recentlyAuthenticated` in `GET /me` (beslissing 68), met de tests
-  daaruit, OpenAPI (`nelmio_api_doc.yaml`) en Hurl, en ADR 0006 en `docs/architecture.md` bijgewerkt.
+  daaruit, OpenAPI (`nelmio_api_doc.yaml`) en Hurl, en ADR 0006 en `docs/architecture.md` bijgewerkt. **Klaar op 26
+  december 2026**, op verzoek vóór de rest van T8. De export (`GET /me/export`) geeft `recentlyAuthenticated` niet:
+  dat zegt iets over de sessie, niet over het lid.
 
 ### T9. Ronde, afmelden, opmerking en terugmelden (test eerst)
 
@@ -1322,8 +1340,9 @@ betekent de drie schermen opnieuw bouwen zonder winst die de proef laat zien. Dr
 - Welkom en Wachtwoord instellen via de uitnodigingslink, met de melding bij 422 `password_too_weak`
   (`docs/plans/phase-2-guessable-passwords.md`) op `set-password-error`. Welkom toont de welkomsttekst en geen naam, met
   de tests uit beslissing 59.
-- Account (beslissing 41), Mijn gegevens, Bevestig dat jij het bent (modaal, beslissing 44), Mijn activiteit,
-  Koppelingen (het geheim één keer getoond), Meldingen, Hulp en spoed met belknoppen in de spoedtekst (beslissing 45)
+- Account (beslissing 41), Mijn gegevens, Wachtwoord instellen (via Mijn gegevens) en Nieuwe koppeling — bevestigen
+  (modaal, beslissing 44; `docs/design/walker/mobile/confirm-identity.md`), Mijn activiteit, Koppelingen (het geheim
+  één keer getoond), Meldingen, Hulp en spoed met belknoppen in de spoedtekst (beslissing 45)
   en de link om te melden bij de gemeente (beslissingen 47 en 60), uitloggen; geen Lopers (beslissing 43).
 - Bevestigen met een code per mail (beslissing 68) bij Wachtwoord instellen en Nieuwe koppeling (beslissing 44), met
   een browsertest op een foute code (geen `PUT /me/password`, de fout bij de code), een te zwak nieuw wachtwoord (de

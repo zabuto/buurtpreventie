@@ -169,8 +169,9 @@ Klaar als:
     adres. De bewaartermijn van 90 dagen voor deze regels hoort bij het opruimen in fase 6a.
 15. **Opnieuw bevestigen bij gevoelige acties**, achter een kleine interface `Shared\Domain\RecentAuthentication`
     (`@upgrade-8.4`, sudo mode). Een sessie die in de laatste 15 minuten met wachtwoord, code of uitnodiging inlogde of
-    bevestigde, telt als recent; ingelogd blijven telt nooit. `POST /auth/confirm` met het wachtwoord maakt een sessie
-    recent. Nodig voor: token aanmaken, rollen wijzigen, lid wissen. Een API-token is nooit recent, dus die acties
+    bevestigde, telt als recent; ingelogd blijven telt nooit. `POST /auth/confirm` met een code per mail of het
+    wachtwoord maakt een sessie recent (de code sinds 26 december 2026, `docs/plans/phase-5.md`, beslissing 68). Nodig
+    voor: token aanmaken, rollen wijzigen, lid wissen. Een API-token is nooit recent, dus die acties
     kunnen alleen in de browser.
     Aanvulling, besloten op 25 december 2026: ook nodig voor een lid met een rol toevoegen, het e-mailadres van een lid
     wijzigen en het geheim van een uitnodiging zien; uitnodigen zelf kan zonder.
@@ -187,13 +188,13 @@ Klaar als:
       externe dienst;
     - niet met de naam of het deel vóór de @ van het e-mailadres van het lid erin; een deel korter dan 4 tekens telt
       niet mee, anders weigert "Jan" ook "januari";
-    - minstens "medium" volgens Symfony's `PasswordStrength`, als extra vangnet; "fiets lamp regen" mag.
+    - minstens "medium" volgens Symfony's `PasswordStrength`, als extra vangnet; een wachtzin van losse woorden mag.
 
     Lijst, naam en e-mailadres worden vergeleken zonder hoofdletters en spaties. Elke weigering geeft 422 met één
     code, `password_too_weak` ("Dit wachtwoord is te makkelijk te raden. Kies andere woorden."): welke regel het was,
-    blijft buiten het antwoord. De hulptekst bij het veld is "Minstens 15 tekens. Kies een paar woorden die niet bij
-    elkaar horen, bijvoorbeeld “fiets lamp regen”. Geen bekende zin, niet je naam en niet je e-mailadres." (het
-    e-mailadres erbij op 19 december 2026, `docs/plans/phase-5.md`, T2). Een controle op uitgelekte
+    blijft buiten het antwoord. De hulptekst bij het veld is "Minstens 15 tekens. Kies drie of vier losse woorden die
+    niet bij elkaar horen. Geen bekende zin, niet je naam en niet je e-mailadres." (vastgesteld op 26 december 2026,
+    `docs/plans/phase-5.md`, T2). Een controle op uitgelekte
     wachtwoorden (`NotCompromisedPassword` met Have I Been Pwned, of een andere dienst na onderzoek) komt er later,
     alleen als instelling per vereniging, standaard uit (`plan.md`, Privacy per externe dienst).
 
@@ -440,7 +441,7 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code.
   - `LoginCodeRequestThrottle` begrenst code-aanvragen op 3 per uur per adres (geteld op een hash, zodat de cache
     geen adres bevat) en 10 per uur per IP-adres, met 429 en `Retry-After`. Elke aanvraag telt, met of zonder lid;
   - inloggen met een code, met een uitnodiging en opnieuw bevestigen zijn authenticators op de firewall `browser`
-    (`LoginCodeAuthenticator`, `InvitationAuthenticator`, `ConfirmPasswordAuthenticator`), met `LoginCodeCheck`,
+    (`LoginCodeAuthenticator`, `InvitationAuthenticator`, `ConfirmationAuthenticator`), met `LoginCodeCheck`,
     `InvitationCheck` en `PasswordCheck`, geen use cases (zoals beslissing 4). De `login_throttling` van Symfony telt
     ook hun mislukte pogingen, per aanvraag-id of uitnodiging en IP-adres, en in de 30 per uur per IP-adres;
   - probleemcodes: `login_code_wrong` (401 met `attemptsLeft`), `login_code_ended` (onbekend, gebruikt, verlopen,
@@ -465,8 +466,8 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code.
   - een inlog zonder e-mailadres geeft 422 `invalid_input` met een veldfout op `email`: Symfony neemt geen lege
     gebruikersnaam;
   - **afwijking van beslissing 16, goedgekeurd op 16 november 2026**: `SetPassword` vraagt nooit het huidige wachtwoord, maar eist een recente sessie
-    (anders 403 `reauthentication_required`, `Shared\Domain\ReauthenticationRequired`). Het huidige wachtwoord gaat
-    via `POST /auth/confirm`, achter de login throttling en met een auditregel bij falen; een controle in
+    (anders 403 `reauthentication_required`, `Shared\Domain\ReauthenticationRequired`). Het huidige wachtwoord of
+    een code gaat via `POST /auth/confirm`, achter de login throttling en met een auditregel bij falen; een controle in
     `SetPassword` zelf zou een onbegrensde manier zijn om wachtwoorden te raden. `memberId` is optioneel (beslissing 22);
   - `MailNotifier` stuurt `account.login_code` en `account.invitation` als platte tekst in het Nederlands, uit
     `translations/mail.nl.yaml` (een Engelse versie staat klaar). Platte tekst kent geen grote letters: de code staat
