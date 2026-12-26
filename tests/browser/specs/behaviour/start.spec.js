@@ -174,6 +174,48 @@ test('the notice of a sign-up goes when the walker opens another page', async ({
     await expect(page.getByRole('button', { name: 'Ongedaan maken' })).toHaveCount(0);
 });
 
+/** What a tap in the middle of the link would reach at the first moment of the animation of the bar. */
+function reachedAtStartOf(bar, link) {
+    return bar.evaluate((element, target) => {
+        const [slide] = element.getAnimations();
+        slide.currentTime = 0;
+        const { x, y, width, height } = target.getBoundingClientRect();
+
+        return target.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+    }, link);
+}
+
+/** Holds every animation at its start, as it would be over before the test looks. */
+function keepAnimations(page) {
+    return page.addInitScript(() => {
+        document.addEventListener('animationstart', (event) => event.target.getAnimations().forEach((animation) => animation.pause()), true);
+    });
+}
+
+test('a notice that slides in never takes a tap meant for a tab', async ({ page }) => {
+    await keepAnimations(page);
+    const wanted = gap('2026-11-16T19:00:00Z', ['Peter']);
+    await openStart(page, { gaps: [wanted] }, MONDAY_EVENING, { [`PUT /rounds/${wanted.id}/walkers/me`]: [204] });
+    await page.getByRole('button', { name: /Ik loop mee/ }).click();
+    await expect(page.getByRole('button', { name: 'Ongedaan maken' })).toBeVisible();
+
+    const tab = await page.getByRole('link', { name: 'Kalender' }).elementHandle();
+
+    expect(await reachedAtStartOf(page.locator('.notice'), tab)).toBe(true);
+});
+
+test('a problem that slides in never takes a tap meant for the account', async ({ page }) => {
+    await keepAnimations(page);
+    const wanted = gap('2026-11-16T19:00:00Z', ['Peter']);
+    await openStart(page, { gaps: [wanted] }, MONDAY_EVENING, { [`PUT /rounds/${wanted.id}/walkers/me`]: 'no connection' });
+    await page.getByRole('button', { name: /Ik loop mee/ }).click();
+    await expect(page.locator('.problem-bar')).toBeVisible();
+
+    const account = await page.getByRole('link', { name: /Mijn account/ }).elementHandle();
+
+    expect(await reachedAtStartOf(page.locator('.problem-bar'), account)).toBe(true);
+});
+
 test('tapping "Ik loop mee" twice signs up once', async ({ page }) => {
     const wanted = gap('2026-11-16T19:00:00Z', ['Peter']);
     const calls = await openStart(page, { gaps: [wanted] }, MONDAY_EVENING, { [`PUT /rounds/${wanted.id}/walkers/me`]: [204] });

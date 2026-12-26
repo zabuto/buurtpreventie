@@ -469,7 +469,10 @@ button {
 
 /* Top bar */
 
+/* Above the problem, which slides in from behind this bar: over it, the problem would take a tap meant for the account. */
 .top-bar {
+    position: relative;
+    z-index: 2;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -579,7 +582,10 @@ button {
     bottom: 0;
 }
 
+/* The notice slides in from behind the tabs: over them, it would take a tap meant for a tab. */
 .tabs {
+    position: relative;
+    z-index: 1;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     padding: 0.3333rem 0.4444rem;
