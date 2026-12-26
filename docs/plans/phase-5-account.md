@@ -1,0 +1,96 @@
+# Fase 5, deel 2: welkom en account
+
+Status: op 26 december 2026 afgesplitst van `docs/plans/phase-5.md`, dat op 18 november 2026 goedgekeurd is. Nog niet
+begonnen; begint na de merge van deel 1.
+
+Bron: `docs/plans/phase-5.md`. De feiten (vastgesteld 1 tot en met 29), de beslissingen (1 tot en met 73) en de
+afspraken staan daar en gelden ook hier; een beslissing zonder bestandsnaam hieronder staat daar. De taken houden hun
+nummer.
+
+## Doel en klaar-criterium
+
+Een nieuw lid komt met de uitnodiging binnen, en een loper beheert de eigen gegevens, meldingen, weergave en
+koppelingen en vindt Hulp en spoed.
+
+Klaar als:
+
+- elk scherm hieronder goedgekeurd en gebouwd is;
+- geen link naar `#/account`, een onderdeel daarvan, `#/help` of `#/welcome/<geheim>` nog op In aanbouw uitkomt;
+  alleen de Handleiding voor lopers doet dat (beslissing 34);
+- axe-core op elk scherm en elke toestand van dit deel geen overtreding vindt en de hoofdtaken met alleen het
+  toetsenbord lukken, in de job "Browser" (beslissing 29);
+- `symfony composer check` groen is en de pull request naar `develop` groen en gemergd is.
+
+## Schermen
+
+Status en hoogte per scherm: `docs/design/walker/mobile/README.md`.
+
+| Groep daar | Schermen | Ontwerp |
+| --- | --- | --- |
+| Sign-in | `welcome`, `set-password`, `set-password-error` | goedgekeurd |
+| Account | alle acht | goedgekeurd |
+| Integrations | alle vier | goedgekeurd |
+| General | `help` | concept: veranderde na de goedkeuring (beslissing 69) |
+
+De bouw kan beginnen zonder `help`; dat scherm volgt na de goedkeuring.
+
+## Taken
+
+Branch: `feature/phase-5-account` vanaf `develop`.
+
+### T11. Welkom en Account (test eerst)
+
+- Welkom en Wachtwoord instellen via de uitnodigingslink, met de melding bij 422 `password_too_weak`
+  (`docs/plans/phase-2-guessable-passwords.md`) op `set-password-error`. Welkom toont de welkomsttekst en geen naam,
+  met de tests uit beslissing 59.
+- Account (beslissing 41), Mijn gegevens, Wachtwoord instellen (via Mijn gegevens) en Nieuwe koppeling — bevestigen
+  (modaal, beslissing 44; `docs/design/walker/mobile/confirm-identity.md`), Mijn activiteit (beslissing 70),
+  Koppelingen (het geheim één keer getoond), Meldingen, Hulp en spoed met belknoppen in de spoedtekst (beslissing 45)
+  en de link om te melden bij de gemeente (beslissingen 47 en 60), uitloggen; geen Lopers (beslissing 43).
+- Bevestigen met een code per mail (beslissing 68) bij Wachtwoord instellen en Nieuwe koppeling (beslissing 44), met
+  een browsertest op een foute code (geen `PUT /me/password`, de fout bij de code), een te zwak nieuw wachtwoord (de
+  fout bij Nieuw wachtwoord, zonder nieuwe code), opslaan, en een recente sessie (geen code gevraagd, geen mail).
+- Mijn gegevens toont in het blok van het vinkje "Zo zien andere lopers jou": met het vinkje aan de weergavenaam,
+  telefoon en adres, met het vinkje uit alleen de weergavenaam. Een leeg veld krijgt daar geen regel. Met een
+  browsertest op het vinkje aan, uit en een leeg adres.
+- De bestandsnaam van `GET /me/export` met datum en tijd van de download (`plan.md`, Rechten van leden), in plaats van
+  `buurtpreventie-export.json` in `src/Membership/UseCase/ExportOwnData/ExportOwnDataController.php:32`. De tijd is
+  die van `exportedAt`. Test eerst: `Content-Disposition` bij een vaste klok, in `ExportOwnDataControllerTest.php:48`.
+- De knop "Bel 112" op Hulp en spoed (beslissing 66), met een browsertest op precies één `tel:112`: met de
+  standaardtekst, met een tekst zonder 112, met een tekst die 112 twee keer noemt en als `GET /config` mislukt.
+- Nieuwe koppeling op `#/account/integrations/new` (beslissing 55), met "Alleen lezen" vooraf gekozen (beslissing 63)
+  en een vervaldatum die standaard 90 dagen vooruit staat (beslissing 39), met een browsertest op beide standaarden
+  bij een vaste klok en op een 422 bij een datum na 365 dagen; Koppeling gemaakt met de zin over de mail (beslissing
+  40).
+- Meldingen met de teksten uit de beslissingen 49 en 53 en de mails die altijd gaan (vastgesteld 29).
+- Weergave op `#/account/display` (beslissing 72):
+  - licht of donker overstemt `prefers-color-scheme` in `app.css`, ook in `color-scheme`, en staat er vóór de eerste
+    weergave, zodat de app niet eerst in de andere kleuren verschijnt. Een los script, want de
+    Content-Security-Policy weigert script in de pagina;
+  - de tekstgrootte zet de basismaat op `<html>`; alle maten zijn in `rem` en groeien mee;
+  - op een iPhone volgt de app de tekstgrootte van de telefoon met `font: -apple-system-body` (beslissing 4). Dat
+    staat niet in `app.css`, en "Zoals mijn telefoon" belooft het;
+  - browsertests: elke keuze werkt meteen en geldt na herladen, "Zoals mijn telefoon" volgt de browser, en met Extra
+    groot scrolt geen scherm horizontaal op 320 px, ook met tekst op 200 %;
+  - de keuze staat in `localStorage` en blijft staan na uitloggen, met een browsertest; `docs/frontend.md` en I41 in
+    `docs/threat-model.md` noemen het nieuwe veld.
+- App op je telefoon op `#/account/install-app` (beslissing 73), met een browsertest op de vooraf gekozen telefoon bij
+  een iPhone en bij Android, op het wisselen, en op "Je gebruikt de app al." in de geïnstalleerde app; de tip op
+  Welkom, en geen tip op Start.
+- Elk scherm onder de drie tabbladen en Mijn account heeft een link terug (beslissing 73), met een browsertest die
+  elke route van de router langsgaat.
+- Account op `#/account` met de onderdelen onder `#/account/…` (beslissing 41), met een browsertest dat `#/account`
+  en elk onderdeel een scherm openen. Test eerst: `BuddyNeededMail` zegt "bij Mijn account → Meldingen" en linkt
+  naar `app/#/account/notifications`, de tokenmails zeggen "bij Mijn account → Koppelingen", in `nl` en `en`.
+- De versie onderaan Mijn account (beslissing 42): `tools/write-version.php` met een test op de drie vormen (tag,
+  tag met hash, geen tag), de Composer-hook, `VERSION` in `.gitignore`, `AppVersion` en `version` in `GET /config`
+  alleen voor een ingelogd lid, met OpenAPI, Hurl en een test dat een anoniem verzoek het veld niet krijgt.
+- Privacyverklaring en Toegankelijkheidsverklaring (naar `privacyUrl` en `accessibilityUrl`, anders geen link) en
+  Handleiding voor lopers (in aanbouw); zonder inloggen geen link naar een scherm in aanbouw (beslissing 34).
+
+### Opleveren
+
+- `docs/`, `CHANGELOG.md` en `docs/threat-model.md` bijwerken waar dit deel ze raakt, de tabel onder Schermen in
+  `docs/plans/phase-5.md`, en in `docs/plans/plan.md` de tabel "Fasen en stand".
+- `composer test` zonder database, `symfony composer check` en de browsertests, met elke controle die niet draaide in
+  het verslag. Daarna een pull request die als draft opent.

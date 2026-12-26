@@ -97,7 +97,8 @@ Klaar als:
    - Alleen in de browser, niet met een API-token (besloten op 25 december 2026).
    - Niet via MCP: beheer blijft buiten MCP (plan, MCP-server). Het scherm hoort bij fase 5b.
 6. **Standaard 90 dagen in het scherm Koppelingen**, met 365 als maximum zoals nu. Dat is een keuze van de frontend
-   (vastgesteld 5) en staat in `docs/plans/phase-5.md` (beslissing 39, T11); de API verandert niet.
+   (vastgesteld 5) en staat in `docs/plans/phase-5.md` (beslissing 39) en `docs/plans/phase-5-account.md` (T11); de API
+   verandert niet.
 7. **`monthly_report` vraagt om een concept:** bovenaan een regel dat het een concept is dat de lezer controleert
    voordat het gebruikt wordt, de periode en de tools waar de getallen uit komen, en geen getal dat geen tool gaf. Het
    model rekent niet zelf bij; ontbreekt iets, dan zegt het dat.

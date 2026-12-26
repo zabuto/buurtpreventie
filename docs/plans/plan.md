@@ -25,7 +25,11 @@ Buurtpreventie v4 wordt een Symfony 7.4 LTS-backend met een echte REST-API (`/ap
 | 2 | REST-API v1 met inloggen en API-tokens | klaar, in `develop` |
 | 3 | Branding en configuratie | klaar, in `develop` |
 | 4 | MCP-server | klaar, in `develop` |
-| 5 | Frontend voor de loper, mobiel (Lit, PWA, WCAG 2.2 AA) | bezig op `feature/phase-5`: de Lit-proef (T3 tot en met T7) is klaar en goedgekeurd: Lit staat vast in `frontend/vendor` (T3), de API geeft wie er loopt (T4), de basis van `frontend/` met de browsertests staat (T5), Inloggen, Code invullen en Start werken (T6) en de evaluatie raadt aan verder te gaan met Lit (T7); de velden die de API nog miste voor de andere schermen zijn klaar (T8), op de versie na, die bij T11 komt; van T9 zijn een kleinere `app.js` en de kaart op Start tijdens een ronde klaar; de andere schermen van T9 wachten op goedkeuring; de schermen goedkeuren (T2) loopt ernaast; goedkeuring per scherm in `docs/design/walker/mobile/README.md`, wat gebouwd is in `docs/plans/phase-5.md` |
+| 5 | Frontend voor de loper, mobiel (Lit, PWA, WCAG 2.2 AA), in vier delen | bezig |
+| 5, deel 1 | Basis en proef met Lit: inloggen, Start, doodlopende schermen, velden in de API, kleurthema's (`docs/plans/phase-5.md`) | gebouwd op `feature/phase-5`; de ADR over Lit en de merge volgen nog |
+| 5, deel 2 | Welkom en account, met Koppelingen en Hulp en spoed (`docs/plans/phase-5-account.md`) | open; het ontwerp is goedgekeurd, op Hulp en spoed na |
+| 5, deel 3 | Rondes, resultaat en kalender (`docs/plans/phase-5-rounds.md`) | open; bijna alle schermen wachten op goedkeuring |
+| 5, deel 4 | Offline en afronding (`docs/plans/phase-5-offline.md`) | open; het ontwerp is goedgekeurd |
 | 5b | Frontend voor coördinator, analist en beheerder | open |
 | 5c | Frontend op tablet en desktop | open |
 | 6a | Conversie v3 → v4 | open |
@@ -208,7 +212,7 @@ De applicatielaag is het hart: een regel als "minimaal twee lopers" of "alleen e
 
 **Waarom buildless.** Geen Node-toolchain bij installeren of bijwerken, net als in je andere projecten. Lit draait als één gevendord bestand (lit-core.min.js) via relatieve imports, zonder importmap; de release-workflow kopieert `frontend/` naar `public/app/`.
 
-**Lit, met een evaluatiemoment.** Lit is de keuze voor v4, ook al heeft de ontwikkelaar er nog weinig ervaring mee. Fase 5 begint daarom met een proef van één scherm. Na fase 5 legt een korte ADR vast hoe het bevalt. Blijkt Lit lastig, dan kan een latere versie overstappen, bijvoorbeeld naar Preact met htm, zonder gevolgen voor API, MCP of backend: de frontend staat volledig los.
+**Lit, met een evaluatiemoment.** Lit is de keuze voor v4, ook al heeft de ontwikkelaar er nog weinig ervaring mee. Fase 5 begint daarom met een proef van één scherm. Aan het eind van het eerste deel van fase 5 legt een korte ADR vast hoe het bevalt. Blijkt Lit lastig, dan kan een latere versie overstappen, bijvoorbeeld naar Preact met htm, zonder gevolgen voor API, MCP of backend: de frontend staat volledig los.
 
 ## Codestructuur
 
@@ -288,7 +292,7 @@ Welke codestructuur het ook wordt: het project moet over te dragen zijn aan een 
 **Code en kennis.**
 
 1. **`docs/architecture.md`** legt de gekozen structuur uit met één volledig uitgewerkt voorbeeld, plus een recept "nieuwe functie toevoegen" in een paar stappen.
-2. **Beslisnotities (ADR's)** in `docs/adr/` voor elke grote keuze: structuur, Symfony 7.4 LTS en de route naar 8.4 LTS, licentie, afhankelijkheden, database, inloggen, auditketen, MCP en lettertype; de buildless frontend met Lit volgt aan het eind van fase 5 (ADR 0010). Een opvolger begrijpt waarom, en kan een keuze bewust herzien.
+2. **Beslisnotities (ADR's)** in `docs/adr/` voor elke grote keuze: structuur, Symfony 7.4 LTS en de route naar 8.4 LTS, licentie, afhankelijkheden, database, inloggen, auditketen, MCP en lettertype; de buildless frontend met Lit volgt aan het eind van het eerste deel van fase 5 (ADR 0010). Een opvolger begrijpt waarom, en kan een keuze bewust herzien.
 3. **Generators of sjablonen** voor terugkerende code, zodat nieuwe code vanzelf het patroon volgt (bij de huidige structuur: `symfony console app:make:use-case`).
 4. **Bewaking die uitlegt:** architectuurregels en CI-controles zeggen in hun foutmelding waarom ze bestaan en waar de uitleg staat.
 5. **Vaste namen en `docs/glossary.md`**, zodat Nederlandse begrippen en codenamen eenduidig gekoppeld zijn.
@@ -363,7 +367,7 @@ De frontend ís de PWA: dezelfde app krijgt een manifest en een service worker, 
 
 - Mobiel eerst; bruikbaar vanaf 320 px breed en bij 400% zoom zonder horizontaal scrollen.
 - De kalender wordt op een telefoon een lijst per dag; het maandraster alleen op brede schermen. Zeven kolommen op 360 px zijn niet te lezen of aan te tikken.
-- Tikdoelen minstens 24 × 24 px (WCAG-minimum), knoppen voor de hoofdacties 44 × 44 px.
+- Tikdoelen minstens 44 × 44 px (WCAG vraagt 24), knoppen voor de hoofdacties 52 px hoog.
 - Volgt systeeminstellingen: donkere modus en minder beweging.
 
 **Kalender (loopschema).** De v3-kalender toont per dag drie dagdelen naast elkaar: ochtend, middag, avond. Een dagdeel is groen als een ronde daar genoeg lopers heeft, lichtrood als die nog een loopmaatje zoekt. Na afloop kleurt het dagnummer groen (geen incidenten), rood (incident) of grijs (geen terugmelding); geel betekent dat je zelf meeloopt. v4 houdt die informatie, maar maakt hem leesbaar zonder kleur:
@@ -650,7 +654,7 @@ De vereniging is verwerkingsverantwoordelijke: zij stelt de privacyverklaring en
 **Rechten van leden.**
 
 - **Inzage en export:** Account → "Mijn gegevens downloaden" (`GET /api/v1/me/export`, JSON).
-  - In fase 5 (`docs/plans/phase-5.md`, T11) krijgt de bestandsnaam datum en tijd van de download in `Europe/Amsterdam`, zodat je bij twee downloads ziet welke de nieuwste is: `buurtpreventie-gegevens-JJJJ-MM-DD-UUMM.json`, bijvoorbeeld `buurtpreventie-gegevens-2026-12-25-2047.json`.
+  - In fase 5 (`docs/plans/phase-5-account.md`, T11) krijgt de bestandsnaam datum en tijd van de download in `Europe/Amsterdam`, zodat je bij twee downloads ziet welke de nieuwste is: `buurtpreventie-gegevens-JJJJ-MM-DD-UUMM.json`, bijvoorbeeld `buurtpreventie-gegevens-2026-12-25-2047.json`.
   - De API geeft die naam dan mee in de header `Content-Disposition` (`attachment; filename="..."`).
   - De naam staat niet op het scherm. Daar staat alleen: "Je krijgt een JSON-bestand. Dat open je op een computer met een programma voor tekst, zoals Kladblok."
 - **Correctie:** zelf onder Account, anders via de beheerder.
@@ -695,7 +699,7 @@ De repo bevat geen enkele verwijzing naar een specifieke vereniging: technische 
 | Kleurthema, of eigen kleuren (primair en accent, voor licht en donker) | `Setting` → CSS custom properties | thema Blauw; contrast van eigen kleuren gecontroleerd bij opslaan, tegen de lichte pagina (`#f6f7f9`) en een donkere kaart (`#1c2026`) |
 | Afzendernaam van de e-mail | `Setting`; het afzenderadres blijft `MAILER_FROM` | de naam van de vereniging |
 | Contact coördinator (naam, e-mail, telefoon) en de groepslink (WhatsApp of Signal) | `Setting`, alleen voor ingelogde leden in `/config` | leeg |
-| Adres waar de gemeente meldingen over de openbare ruimte aanneemt, zoals BuitenBeter, Fixi of een eigen formulier (besloten op 19 december 2026, in de plaats van een vaste link naar BuitenBeter; gepland in fase 5, op Hulp en spoed, `docs/plans/phase-5.md` beslissing 47) | `Setting` (URL), alleen voor ingelogde leden in `/config` | leeg (geen link) |
+| Adres waar de gemeente meldingen over de openbare ruimte aanneemt, zoals BuitenBeter, Fixi of een eigen formulier (besloten op 19 december 2026, in de plaats van een vaste link naar BuitenBeter; de instelling is er, de link op Hulp en spoed volgt in fase 5, deel 2, `docs/plans/phase-5.md` beslissing 47) | `Setting` (URL), alleen voor ingelogde leden in `/config` | leeg (geen link) |
 | Teksten: welkom, "wat te doen bij spoed" | `Setting` (platte tekst, per taal) | neutrale standaardtekst in `nl` en `en` |
 | Privacyverklaring en toegankelijkheidsverklaring | `Setting` (URL naar een pagina van de vereniging) | leeg |
 | Minimum- en maximumaantal lopers, herinnering N dagen vooraf | `Setting` | 2, 7 en 1 |
@@ -881,10 +885,16 @@ Fase 3, 4 en 5 hangen alleen van de API af; MCP (fase 4) gaat vóór de frontend
 **Eerst ontwerp.** De schermen voor de loper op telefoonformaat staan in een ontwerp-canvas; het taakplan
 (`docs/plans/phase-5.md`) beschrijft hoe een scherm goedgekeurd wordt; alleen een goedgekeurd scherm wordt gebouwd. De schermen en hun status staan in `docs/design/walker/mobile/README.md`. Andere rollen en brede schermen volgen in fase 5b en 5c.
 
+**Vier delen** (besloten op 26 december 2026), elk met een eigen branch en pull request: basis en proef (`docs/plans/phase-5.md`, ook de beslissingen voor alle delen), welkom en account (`docs/plans/phase-5-account.md`), rondes, resultaat en kalender (`docs/plans/phase-5-rounds.md`), en offline en afronding (`docs/plans/phase-5-offline.md`). Account gaat vóór de rondes, omdat het ontwerp daarvan bijna helemaal goedgekeurd is.
+
 - [x] `frontend/`: buildless app (ES-modules, gevendorde Lit-bundel, geen importmap), die alleen `/api/v1` aanroept. Begin met een proef (inloggen en "Zoekt een loopmaatje") om Lit te leren kennen, met de gebruikte patronen in docs/frontend.md.
-- [ ] Schermen voor de loper op een telefoon: inloggen, code, uitnodiging, start, kalender (week met dagdelen), ronde (aan-/afmelden, plannen, wijzigen, opmerking, niet doorgegaan), terugmelden, mijn rondes, mijn gegevens, meldingen, weergave (licht of donker, tekstgrootte), app op je telefoon (uitleg om te installeren), koppelingen (tokens), activiteit, hulp en spoed (geen ledenlijst voor de loper, fase 5 beslissing 43).
-- [ ] Mobiel eerst en WCAG 2.2 AA (zie Frontend); PWA met manifest, service worker en offline lezen; axe-core in CI.
-- [ ] `ACCESSIBILITY.md` in het Engels met een korte Nederlandse samenvatting, met een link in de README: het doel (WCAG 2.2 AA), hoe het getest is en op welke toestellen, wat nog niet werkt en hoe het dan wel kan, en hoe je een probleem meldt. Alleen wat echt getest is, dus pas als de schermen er zijn, en zonder belofte van een antwoord of oplossing (`.github/CONTRIBUTING.md`). Daarbij een eigen issueformulier, `.github/ISSUE_TEMPLATE/accessibility.yml`, dat vraagt naar toestel, browser, hulpmiddel en wat er niet lukt. Elke release loopt de lijst met bekende beperkingen na.
+- [x] Deel 1: inloggen, code, start (ook tijdens een ronde) en de doodlopende schermen; axe-core in CI.
+- [ ] Deel 1: de ADR over Lit.
+- [ ] Deel 2: uitnodiging en wachtwoord instellen, mijn gegevens, meldingen, weergave (licht of donker, tekstgrootte), app op je telefoon (uitleg om te installeren), koppelingen (tokens), activiteit, hulp en spoed (geen ledenlijst voor de loper, fase 5 beslissing 43).
+- [ ] Deel 3: ronde (aan-/afmelden, plannen, wijzigen, opmerking, niet doorgegaan), terugmelden, mijn rondes, kalender (week met dagdelen, en een lijst).
+- [ ] Deel 4: PWA met service worker en offline lezen; geen kapotte links.
+- [ ] Alle delen: mobiel eerst en WCAG 2.2 AA (zie Frontend).
+- [ ] Deel 4: `ACCESSIBILITY.md` in het Engels met een korte Nederlandse samenvatting, met een link in de README: het doel (WCAG 2.2 AA), hoe het getest is en op welke toestellen, wat nog niet werkt en hoe het dan wel kan, en hoe je een probleem meldt. Alleen wat echt getest is, dus pas als de schermen er zijn, en zonder belofte van een antwoord of oplossing (`.github/CONTRIBUTING.md`). Daarbij een eigen issueformulier, `.github/ISSUE_TEMPLATE/accessibility.yml`, dat vraagt naar toestel, browser, hulpmiddel en wat er niet lukt. Elke release loopt de lijst met bekende beperkingen na.
 - [x] Beveiligingsheaders voor de statische frontend via `.htaccess`: CSP `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`, en `Permissions-Policy: camera=(), microphone=(), geolocation=()`. Geen inline scripts of stijlen, dus ook geen `'unsafe-inline'`.
 - [x] Geen zoekmachines: `robots.txt` met `Disallow: /` en `X-Robots-Tag: noindex, nofollow` op frontend en API.
 

@@ -1,9 +1,21 @@
-# Fase 5: taakplan
+# Fase 5: taakplan, deel 1: basis en proef
 
 Status: goedgekeurd op 18 november 2026, met de wekelijkse controle (beslissing 12) in plaats van Renovate en de
 nieuwe afhankelijkheden uit de tabel. Op dezelfde dag ingeperkt tot de loper op een telefoon; andere rollen worden
 fase 5b, tablet en desktop fase 5c (`plan.md`). De lijst van schermen met hun status staat in
 `docs/design/walker/mobile/README.md`.
+
+Op 26 december 2026 gesplitst in vier delen, elk met een eigen branch en pull request:
+
+| Deel | Plan | Inhoud | Stand |
+| --- | --- | --- | --- |
+| 1 | dit plan (T1 tot en met T8, het begin van T9, T14 tot en met T16) | de basis, de proef met Lit, inloggen, Start, de doodlopende schermen, de velden in de API en de kleurthema's | gebouwd in pull request #100; T14 tot en met T16 open |
+| 2 | [phase-5-account.md](phase-5-account.md) (T11) | welkom, wachtwoord instellen, Mijn account, Koppelingen, Hulp en spoed | open |
+| 3 | [phase-5-rounds.md](phase-5-rounds.md) (T9 en T10) | ronde, afmelden, opmerking, resultaat, Mijn rondes, kalender, ronde plannen | open |
+| 4 | [phase-5-offline.md](phase-5-offline.md) (T12 en T13) | offline, nieuwe versie, geen kapotte links, `ACCESSIBILITY.md` | open |
+
+Vastgesteld, de beslissingen en de afspraken staan alleen in dit plan en gelden voor alle delen. T2, de schermen
+goedkeuren, loopt naast alle delen door. "Deze fase" betekent in de beslissingen alle vier de delen.
 
 Bron: `docs/plans/plan.md` (Architectuur, Frontend: PWA, responsive en toegankelijk, Branding en configuratie, Privacy
 en AVG, Domeinmodel en API-ontwerp, Fase 5, Risico's en review-focus), de Open punten van `docs/plans/phase-3.md` en
@@ -13,7 +25,7 @@ en AVG, Domeinmodel en API-ontwerp, Fase 5, Risico's en review-focus), de Open p
 `develop` (`778f15a`) en de npm-registry op 19 december 2026. Bijgewerkt met de beslissingen en de code van `develop`
 (`2258031`) op 25 december 2026, en die dag vergeleken met het canvas (versie `1798236651-1e46`): vastgesteld 20 tot
 en met 29 en de beslissingen 51 tot en met 69. Op 26 december 2026 vergeleken met de versies
-`1798245713-9904` en `1798311003-6a35`.
+`1798245713-9904`, `1798311003-6a35`, `1798312551-d990` en `1798313240-274b` (vastgesteld 26).
 
 ## Doel en klaar-criterium
 
@@ -23,21 +35,22 @@ gegevens beheren. De frontend is een
 losse, buildless map `frontend/` met een gevendorde Lit-bundel, die alleen `/api/v1` aanroept. Eerst worden de schermen
 goedgekeurd en volgt een proef met Lit; de overige schermen pas na akkoord op de evaluatie.
 
-Klaar als:
+Klaar is deel 1 als:
 
-- elk scherm uit `docs/design/walker/mobile/README.md` behalve die met status "later" goedgekeurd is, als afbeelding
-  in die map staat en gebouwd is, en elk scherm van de oude app dat een loper gebruikt een tegenhanger heeft;
-- een loper op een telefoon in drie tikken aanmeldt (browsertest);
+- de schermen met "ja" in de tabel onder Schermen gebouwd zijn volgens hun goedgekeurde afbeelding, en elke link naar een
+  scherm van een later deel In aanbouw opent;
+- een loper zich op Start in één tik aanmeldt en dat ongedaan maakt (browsertest); `plan.md` vraagt hooguit drie tikken;
 - de eigen code niets gebruikt wat Safari 15.0 mist (beslissing 27, test);
-- axe-core op elk scherm en elke toestand in CI geen enkele overtreding vindt (WCAG 2.2 A en AA), in Chromium, WebKit
-  en Firefox, licht en donker, op 320, 360 en 390 px breed;
-- de hoofdtaken met alleen het toetsenbord lukken (test);
+- axe-core op elk gebouwd scherm en elke toestand in CI geen enkele overtreding vindt (WCAG 2.2 A en AA), in Chromium,
+  WebKit en Firefox, licht en donker, op 320, 360 en 390 px breed;
+- inloggen en aanmelden met alleen het toetsenbord lukken (test);
 - geen enkel scherm een CSP-overtreding geeft (test), en `frontend/.htaccess` de headers van beslissing 31 zet;
 - zoekmachines de app niet crawlen of indexeren (beslissing 35, test);
-- de app-shell inclusief Lit onder 100 KB gecomprimeerd blijft (test);
+- de app-shell inclusief Lit onder 100 KB gecomprimeerd blijft (test), ook in de delen hierna;
 - de evaluatie van Lit in een ADR staat;
-- `symfony composer check` groen is, `composer test` zonder database ook, en de pull request naar `develop` groen en
-  gemergd is.
+- `symfony composer check` groen is, `composer test` zonder database ook, en pull request #100 groen en gemergd is.
+
+De hele fase is klaar met deel 4.
 
 Niet in deze fase: schermen voor coördinator, analist en beheerder (fase 5b, met het beheerscherm voor de instellingen,
 de MCP-schakelaar en de contrastmelding uit de open punten van fase 3 en 4, en de beheerschermen voor MCP en tokens
@@ -53,20 +66,20 @@ alleen zo'n scherm wordt gebouwd. Alle schermen van deze fase zijn voor de loper
 De lijst van schermen staat alleen in `docs/design/walker/mobile/README.md`: per scherm de bestandsnaam, de titel in
 het canvas, de status (beslissing 2) en de hoogte. Een nieuw scherm of een nieuwe toestand krijgt daar eerst een regel
 met status "draft", in hetzelfde werk dat het aan het canvas toevoegt.
-Dit plan noemt schermen bij hun bestandsnaam (`start`, `login-code-error`). Endpoints en ontbrekende velden per scherm staan bij
-vastgesteld 19.
+Dit plan noemt schermen bij hun bestandsnaam (`start`, `login-code-error`). Endpoints en ontbrekende velden per scherm
+staan bij vastgesteld 19.
 
 De README zegt wat goedgekeurd is, deze tabel wat gebouwd is:
 
-| Taak | Schermen | Gebouwd |
-| --- | --- | --- |
-| T5 | `browser-unsupported` | ja |
-| T6 | `login`, `login-error`, `session-expired`, `login-code`, `login-code-error`, `start`, `start-empty`, `no-connection`, `error`, `error-offline`, `page-not-found`, `under-construction` | ja |
-| T9 | `start-during-round` | ja |
-| T9 | de schermen onder Round, Comment and withdrawal, Result, My rounds en Errors with a round | nee |
-| T10 | de schermen onder Calendar en Planning a round | nee |
-| T11 | `welcome`, `set-password`, `set-password-error`, `help`, de schermen onder Account en Integrations | nee |
-| T12 | `start-offline`, `update-available` | nee |
+| Deel | Taak | Schermen | Gebouwd |
+| --- | --- | --- | --- |
+| 1 | T5 | `browser-unsupported` | ja |
+| 1 | T6 | `login`, `login-error`, `session-expired`, `login-code`, `login-code-error`, `start`, `start-empty`, `no-connection`, `error`, `error-offline`, `page-not-found`, `under-construction` | ja |
+| 1 | T9 | `start-during-round` | ja |
+| 2 | T11 | `welcome`, `set-password`, `set-password-error`, `help`, de schermen onder Account en Integrations | nee |
+| 3 | T9 | de schermen onder Round, Comment and withdrawal, Result, My rounds en Errors with a round | nee |
+| 3 | T10 | de schermen onder Calendar en Planning a round | nee |
+| 4 | T12 | `start-offline`, `update-available` | nee |
 
 `calendar-desktop` (pagina "Desktop", in het canvas "🟡 … · later (fase 5c)") hoort bij fase 5c en staat niet in die
 README; `flow` en `kleuren` zijn overzichten, geen schermen.
@@ -896,7 +909,7 @@ De beslissingen 51 tot en met 59 zijn besloten op 25 december 2026.
     ronde plannen, afmelden, een resultaat melden en een opmerking toevoegen; de mail over een nieuwe koppeling gebruikt
     hetzelfde woord. De weg is Koppelingen, zo nodig bevestigen (beslissing 68), Nieuwe koppeling, Koppeling gemaakt.
 56. **Start toont een tegel "Nog te doen" met "Resultaat melden"** als er een gelopen ronde zonder terugmelding is, uit
-    `GET /me/rounds?view=to_report&limit=1`. `plan.md` noemt Terugmelden als een van de drie dingen op Start.
+    `GET /me/rounds?view=to_report&limit=2`: twee, want de ronde van de kaart (beslissing 46) valt af. `plan.md` noemt Terugmelden als een van de drie dingen op Start.
     Alternatief: het alleen op Mijn rondes zetten en `plan.md` aanpassen; dan vindt een loper het melden pas via het
     derde tabblad.
 57. **Weg uit het ontwerp**: "Dit jaar 14 keer gelopen" op Mijn rondes (vastgesteld 24), en de links naar Mijn activiteit
@@ -1426,129 +1439,41 @@ betekent de drie schermen opnieuw bouwen zonder winst die de proef laat zien. Dr
   dezelfde export geeft het kanaal van elke actie al.
 - Safari 14 kan `syntax-check.js` lezen en krijgt dus de app, al is 15.0 de ondergrens. Getest is dat niet.
 
-### T9. Ronde, afmelden, opmerking en terugmelden (test eerst)
+### T9. Ronde: de delen die bij Start horen (test eerst)
 
 - Eerst een kleinere `app.js` (T7, voorwaarde 2). Gedaan op 26 december 2026.
 - De kaart op Start tijdens een ronde (beslissing 46) en de browsertest dat de doodlopende schermen geen 112 noemen
-  (beslissing 61): gedaan op 26 december 2026. De rest van T9 wacht op goedgekeurde schermen.
-- De zeven toestanden van Ronde (`round-buddy-needed`, `round-open-spots`, `round-just-full`, `round-with-others`,
-  `round-in-progress`, `round-alone`, `round-full`), Afgelopen ronde (`round-past`), Afmelden bevestigen (met de
-  waarschuwing als de ronde daardoor een loopmaatje zoekt, en zonder ongedaan maken als de laatste loper zich afmeldt),
-  Opmerking toevoegen met de hint (beslissing 23).
-- Het label "via een AI-app" bij terugmelding en opmerking in Ronde (beslissing 38), met een browsertest op de
-  terugmelding via `mcp` uit `demo`; het ontwerp staat op `round-past`.
-- De knoppen van een ronde volgen `actions` (beslissing 52), met browsertests vóór en na de start, ook voor een loper die
-  alleen op de ronde staat; de tekst over de herinnering zonder aantal dagen (beslissing 53).
-- Resultaat melden met de uitkomsten uit `GET /outcomes` en Toelichting alleen bij `remarks` en `incident` (beslissing
-  54), met ongedaan maken, Ronde ging niet door (modaal, beslissing 44), Mijn rondes.
-- Hulp en spoed in de bovenbalk van een ronde en de kaart "Je loopt nu een ronde" op Start, tijdens een ronde
-  (beslissing 46), met de tests daaruit; op 320 px breed staat de tekst "Hulp en spoed" er en is "Terug" alleen de pijl,
-  met een browsertest op de zichtbare tekst en op de naam van beide links (beslissing 64).
-- Geen 112 buiten Hulp en spoed op een scherm waar de loper is ingelogd (beslissing 61), met een browsertest dat een
-  ronde en de doodlopende schermen geen `tel:112` hebben en 112 niet in een tekst van de app noemen.
-- "Niet doorgegaan" met de reden bij `cancelled` en "Niet gelopen" bij `not_walked` in Afgelopen ronde en Mijn rondes
-  (beslissing 62), met een browsertest per toestand.
+  (beslissing 61): gedaan op 26 december 2026.
 
-### T10. Kalender en ronde plannen (test eerst)
-
-- De wissel Week en Lijst (beslissing 5), de week met dagdelen, de lijst per dag, vorige en volgende week,
-  `calendar-list` en `calendar-past` met de namen uit beslissing 62; Ronde plannen vanuit de kalender en vanuit een leeg
-  dagdeel; Ronde wijzigen en verwijderen.
-
-### T11. Welkom en Account (test eerst)
-
-- Welkom en Wachtwoord instellen via de uitnodigingslink, met de melding bij 422 `password_too_weak`
-  (`docs/plans/phase-2-guessable-passwords.md`) op `set-password-error`. Welkom toont de welkomsttekst en geen naam, met
-  de tests uit beslissing 59.
-- Account (beslissing 41), Mijn gegevens, Wachtwoord instellen (via Mijn gegevens) en Nieuwe koppeling — bevestigen
-  (modaal, beslissing 44; `docs/design/walker/mobile/confirm-identity.md`), Mijn activiteit (beslissing 70), Koppelingen
-  (het geheim één keer getoond), Meldingen, Hulp en spoed met belknoppen in de spoedtekst (beslissing 45) en de link om
-  te melden bij de gemeente (beslissingen 47 en 60), uitloggen; geen Lopers (beslissing 43).
-- Bevestigen met een code per mail (beslissing 68) bij Wachtwoord instellen en Nieuwe koppeling (beslissing 44), met
-  een browsertest op een foute code (geen `PUT /me/password`, de fout bij de code), een te zwak nieuw wachtwoord (de
-  fout bij Nieuw wachtwoord, zonder nieuwe code), opslaan, en een recente sessie (geen code gevraagd, geen mail).
-- Mijn gegevens toont in het blok van het vinkje "Zo zien andere lopers jou": met het vinkje aan de weergavenaam,
-  telefoon en adres, met het vinkje uit alleen de weergavenaam. Een leeg veld krijgt daar geen regel. Met een
-  browsertest op het vinkje aan, uit en een leeg adres.
-- De bestandsnaam van `GET /me/export` met datum en tijd van de download (`plan.md`, Rechten van leden), in plaats van
-  `buurtpreventie-export.json` in `src/Membership/UseCase/ExportOwnData/ExportOwnDataController.php:32`. De tijd is die
-  van `exportedAt`. Test eerst: `Content-Disposition` bij een vaste klok, in `ExportOwnDataControllerTest.php:48`.
-- De knop "Bel 112" op Hulp en spoed (beslissing 66), met een browsertest op precies één `tel:112`: met de
-  standaardtekst, met een tekst zonder 112, met een tekst die 112 twee keer noemt en als `GET /config` mislukt.
-- Nieuwe koppeling op `#/account/integrations/new` (beslissing 55), met "Alleen lezen" vooraf gekozen (beslissing 63)
-  en een vervaldatum die standaard 90 dagen vooruit staat (beslissing 39), met een browsertest op beide standaarden bij
-  een vaste klok en op een 422 bij een datum na 365 dagen; Koppeling gemaakt met de zin over de mail (beslissing 40).
-- Meldingen met de teksten uit de beslissingen 49 en 53 en de mails die altijd gaan (vastgesteld 29).
-- Weergave op `#/account/display` (beslissing 72):
-  - licht of donker overstemt `prefers-color-scheme` in `app.css`, ook in `color-scheme`, en staat er vóór de eerste
-    weergave, zodat de app niet eerst in de andere kleuren verschijnt. Een los script, want de
-    Content-Security-Policy weigert script in de pagina;
-  - de tekstgrootte zet de basismaat op `<html>`; alle maten zijn in `rem` en groeien mee;
-  - op een iPhone volgt de app de tekstgrootte van de telefoon met `font: -apple-system-body` (beslissing 4). Dat staat
-    niet in `app.css`, en "Zoals mijn telefoon" belooft het;
-  - browsertests: elke keuze werkt meteen en geldt na herladen, "Zoals mijn telefoon" volgt de browser, en met Extra
-    groot scrolt geen scherm horizontaal op 320 px, ook met tekst op 200 %;
-  - de keuze staat in `localStorage` en blijft staan na uitloggen, met een browsertest; `docs/frontend.md` en I41 in
-    `docs/threat-model.md` noemen het nieuwe veld.
-- App op je telefoon op `#/account/install-app` (beslissing 73), met een browsertest op de vooraf gekozen telefoon bij een
-  iPhone en bij Android, op het wisselen, en op "Je gebruikt de app al." in de geïnstalleerde app; de tip op Welkom, en
-  geen tip op Start.
-- Elk scherm onder de drie tabbladen en Mijn account heeft een link terug (beslissing 73), met een browsertest die elke
-  route van de router langsgaat.
-- Account op `#/account` met de onderdelen onder `#/account/…` (beslissing 41), met een browsertest dat `#/account`
-  en elk onderdeel een scherm openen. Test eerst: `BuddyNeededMail` zegt "bij Mijn account → Meldingen" en linkt
-  naar `app/#/account/notifications`, de tokenmails zeggen "bij Mijn account → Koppelingen", in `nl` en `en`.
-- De versie onderaan Mijn account (beslissing 42): `tools/write-version.php` met een test op de drie vormen (tag,
-  tag met hash, geen tag), de Composer-hook, `VERSION` in `.gitignore`, `AppVersion` en `version` in `GET /config`
-  alleen voor een ingelogd lid, met OpenAPI, Hurl en een test dat een anoniem verzoek het veld niet krijgt.
-- Privacyverklaring en Toegankelijkheidsverklaring (naar `privacyUrl` en `accessibilityUrl`, anders geen link) en
-  Handleiding voor lopers (in aanbouw); zonder inloggen geen link naar een scherm in aanbouw (beslissing 34).
-
-### T12. PWA (test eerst)
-
-- Manifest-link, service worker en Start, offline (beslissing 32), met tests voor wat wel en niet in de cache komt en
-  het wissen bij uitloggen; "Nieuwe versie beschikbaar"; zonder `HTMLScriptElement.supports` (iOS 15) geen service
-  worker en zonder bereik `error-offline`.
-- Een maskable icon in het manifest (beslissing 73): `purpose` bij de iconen in `GET /manifest.webmanifest`, met
-  OpenAPI en Hurl. Android snijdt de rand van zo'n icoon weg. **Nog te kiezen**: wat er gebeurt met een icoon dat de
-  vereniging zelf uploadt en dat tot de rand loopt.
-- De initialen in `localStorage` (beslissing 32): het rondje staat er zonder bereik, en na uitloggen en na een 401
-  staan ze er niet meer.
-- De eigen naam en de huisstijl in `localStorage` en het logo in de cache (beslissing 32): `start-offline` toont ze
-  zonder bereik, er staan precies de genoemde velden in, en na uitloggen en na een 401 is alles weg.
-
-### T13. Geen kapotte links en foutschermen
-
-- De browsertests uit beslissing 34: elke link naar `#/…` op elk scherm komt uit op een route van de router, en
-  "Privacyverklaring" en "Toegankelijkheidsverklaring" gaan naar hun URL als die is ingesteld en
-  ontbreken anders; zonder inloggen staat er geen link naar een scherm in aanbouw.
-- Tabbalk, doodlopende schermen en de router bij een fout (beslissing 44), met de tests daaruit; alleen de schermen
-  die goedgekeurd zijn.
+De rest van T9, en T10, staan in [phase-5-rounds.md](phase-5-rounds.md), T11 in [phase-5-account.md](phase-5-account.md),
+T12 en T13 in [phase-5-offline.md](phase-5-offline.md).
 
 ### T14. Documentatie
 
-- `docs/adr/0010-lit-frontend.md` (de evaluatie), `docs/frontend.md`, `docs/architecture.md` (regel 6, de frontend,
-  `actions`), `docs/testing.md` (browsertests en de optionele checklist met de hand), `docs/configuration.md`,
-  `docs/glossary.md`, `docs/gotchas.md`; `CHANGELOG.md`; `AGENTS.md` (Commands: browsertests).
-- `ACCESSIBILITY.md` in het Engels met een korte Nederlandse samenvatting, een link in de README, en
-  `.github/ISSUE_TEMPLATE/accessibility.yml` (beslissing 50), zonder belofte van een antwoord of oplossing.
+- `docs/adr/0010-lit-frontend.md`: de evaluatie van T7.
+- De andere documenten over dit deel zijn bijgewerkt op 26 december 2026: `docs/frontend.md`, `docs/architecture.md`
+  (regel 6, `actions`), `docs/testing.md` (browsertests en de optionele checklist met de hand), `docs/configuration.md`,
+  `docs/operations.md`, `docs/getting-started.md`, `docs/threat-model.md`, `docs/glossary.md`, `CHANGELOG.md` en
+  `AGENTS.md`. Bij het opleveren nog één keer nalezen.
 
 ### T15. Plan bijwerken
 
-- `plan.md`: Fase 5 afvinken, de afwijkingen (kalender als week, systeemlettertype, `walkers`, `outcomeKind`, `actions`,
-  een vaste hint zonder nummers bij een notitie, en offline ook de weergavenamen van andere lopers, de eigen naam en de
-  huisstijl: beslissing 32), de endpointtabel, Fasen en stand.
+- `plan.md`: de vier delen en de tabel "Fasen en stand" staan erin sinds 26 december 2026. Nog te doen: de afwijkingen van
+  dit deel (het systeemlettertype, `walkers`, `outcomeKind` en `actions`) en de endpointtabel. De kalender als week en
+  de vaste hint bij een notitie volgen in deel 3, wat de app offline bewaart in deel 4.
 
 ### T16. Verifiëren en opleveren
 
 - `composer test` zonder database, `symfony composer check`, de browsertests; uitvoer in het verslag, met elke check die
   niet draaide.
-- Push, titel en beschrijving van de pull request, die als draft opent; CI volgen. Na jouw akkoord gaat hij van draft af
+- Push, titel en beschrijving van pull request #100, die een draft is; CI volgen. Na jouw akkoord gaat hij van draft af
   en voegt auto-merge hem als squash samen zodra de verplichte checks groen zijn.
+- Bij de merge maakt de ontwikkelaar de job "Browser" een verplichte controle op `develop` (T7, besluit 4), en die komt
+  in de tabel met instellingen in `docs/operations.md`.
 
 ## Afspraken
 
-1. Claude commit op `feature/phase-5` in kleine commits en pusht de branch. De pull request opent als draft; pas na jouw
+1. Claude commit op de branch van het deel (`feature/phase-5` voor deel 1) in kleine commits en pusht die. De pull request opent als draft; pas na jouw
    akkoord gaat hij van draft af, en dan volgt de merge als squash zodra CI op de laatste commit groen is (`AGENTS.md`).
    - Geen `cd`, `pushd`, `-C`, `--git-dir`, `--work-tree` of `GIT_DIR=` in dezelfde aanroep als `git add` of
      `git commit`.
