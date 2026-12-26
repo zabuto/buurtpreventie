@@ -1158,19 +1158,29 @@ de schermen van de beheerder in fase 5b.
       bij het startpunt of de uitkomst, en de reden van een afgelaste ronde.
     - **De knoppen Bel 112 en Bel 0900-8844** en de koppen zijn van de app en staan altijd in de taal van de loper, ook
       onder een spoedtekst in een andere taal.
-    - **Voor schermlezers** (WCAG 3.1.2) krijgt een tekst van de vereniging als `lang` de taalinstelling van de
-      vereniging, en een standaardtekst de taal van de loper. `GET /config` zegt daarvoor bij de welkomst- en de
-      spoedtekst welke taal het is. Staan er meer talen in één veld, dan klopt `lang` alleen voor de eerste, als de
-      beheerder begint met de taal van de vereniging. Een tekst van een loper krijgt geen `lang`: de app weet de taal
-      niet.
+    - **De welkomst- en de spoedtekst zijn platte tekst** (`docs/plans/phase-3.md`, beslissing 3). Een lege regel begint
+      een nieuwe alinea, een `<p>`, en één enter een nieuwe regel, met `white-space: pre-line`. Geen HTML en geen
+      `nl2br`: de app voegt de tekst als tekst in, zodat er geen script in de pagina kan komen.
+    - **Een regel met alleen een taalcode, zoals `[en]`**, geeft in die twee teksten de taal van alles eronder, tot de
+      volgende code. De beheerder kiest zelf of die hem gebruikt. De regel komt niet in beeld. Een code is een taal van
+      twee letters uit ISO 639-1; iets anders, zoals `[eng]`, blijft als tekst staan, zodat de beheerder de typefout
+      ziet. Tekst zonder code krijgt de taal van de vereniging. In fase 5b staat onder het veld een korte uitleg met een
+      voorbeeld.
+    - **Voor schermlezers** (WCAG 3.1.2) krijgt elke alinea van deze twee teksten `lang`. De server leest de codes, en
+      `GET /config` geeft elke tekst als een lijst van delen met elk een taal; een standaardtekst is één deel in de taal
+      van de loper. De andere teksten van de vereniging krijgen als `lang` de taal van de vereniging. Een tekst van een
+      loper krijgt geen `lang`: de app weet de taal niet.
+    - **Alternatief voor de code**: de app herkent de taal zelf. Dat gaat mis bij korte zinnen, juist in een spoedtekst.
     - **Alternatief**: een veld per taal, zoals in de code. Dan moet de app kiezen wat een loper leest als één veld leeg
       is, en ziet de beheerder niet in één keer wat elke loper leest.
     - **Vertalen door de browser komt er niet**, ook niet met een waarschuwing erbij (besloten op 26 december 2026). De
       Translator API werkt niet in Safari, dus op geen enkele iPhone, en niet in Firefox (nagekeken op 26 december
       2026). Een vertaaldienst van buiten krijgt gegevens van de loper, zoals het IP-adres. En een fout in een vertaalde
       spoedtekst kan gevaarlijk zijn, ook met een waarschuwing.
-    - **De instelling `language` van de vereniging** blijft voor de uitnodiging en andere mails aan een lid dat nog geen
-      taal heeft.
+    - **De instelling `language` is de basistaal van de vereniging**: de taal waarin beheerders schrijven en die de
+      meeste lopers lezen, `nl` of `en`, standaard `nl`. Ze bestaat al; in de code bepaalt ze ook de taal van de app, en
+      dat vervalt. Ze geldt voor de `lang` van teksten van de vereniging, en voor de uitnodiging en andere mails aan een
+      lid dat nog geen taal heeft.
     - **De schermen zonder inloggen** staan in de taal van de telefoon, en in het Engels als dat geen Nederlands of
       Engels is.
 
