@@ -912,6 +912,10 @@ Op dezelfde basis als fase 5, eerst op een telefoon, met een eigen ontwerp- en g
 - [ ] Coördinator: namens een loper aan- en afmelden, elke ronde wijzigen, annuleren en verwijderen, geschiedenis van een ronde, een nieuwe uitnodiging laten sturen.
 - [ ] Analist: terugmeldingen met filter en de samenvatting (het statistiekscherm volgt in U5).
 - [ ] Beheerder: instellingen met logo, icoon en kleurthema of eigen kleuren (contrastmelding in gewone taal, zie `docs/design/themes.md`), de schakelaars voor API-tokens en MCP, MCP per rol (`mcpRoles`) en per lid (`mcpAllowed`, ook voor alle gekozen leden in één keer terug te zetten), per lid zien of AI-apps aan staan, het overzicht van alle API-tokens met intrekken per lid, het uur van de mail over open rondes (`openRoundsMailHour`), de rijen van Contact en melden, leden met rollen, (de)activeren, wissen en uitnodigen, startpunten en uitkomsten met archiveren, het auditlog.
+- [ ] Beheerder: de contactgegevens van de coördinator (naam, e-mail, telefoon), die elke loper op Spoed en contact ziet (besloten op 26 december 2026).
+  - Ze staan los van het account van de coördinator. Alleen de beheerder wijzigt ze, zoals elke instelling; een coördinator die niet gebeld wil worden, vraagt de beheerder het nummer leeg te laten.
+  - Bij het telefoonnummer staat een waarschuwing: "Elke loper ziet dit nummer. Vul alleen een nummer in als de coördinator dat goed vindt."
+  - Zonder nummer staat er geen knop Bellen, zonder e-mailadres geen knop Mailen.
 - [ ] Een logo of icoon als SVG kiezen: de browser van de beheerder maakt er een PNG van en stuurt alleen die op.
   - De server blijft SVG weigeren. Een SVG kan scripts bevatten, en die zouden draaien op het adres van de app als iemand het bestand rechtstreeks opent.
   - Mails en het beginscherm van een iPhone hebben toch een PNG nodig.
