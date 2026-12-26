@@ -227,7 +227,7 @@ behind a one-time token, the tick (`POST /api/v1/system/tick`) behind a secret k
 - sinks: the member's AI client
 
 ### S10 Dependencies and CI
-- paths: `composer.json`, `composer.lock`, `compose.yaml`, `.gitattributes`, `.github/**`, `.opengrep/**`, `tools/**`
+- paths: `composer.json`, `composer.lock`, `compose.yaml`, `.gitattributes`, `.github/**`, `.opengrep/**`, `.aikido`, `tools/**`
 - reached by: P5
 - input: package, action and image versions, workflow files
 - invariants:
