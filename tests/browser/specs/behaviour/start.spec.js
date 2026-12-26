@@ -260,7 +260,8 @@ for (const [failure, answer, message] of [
 
 test('Start asks for its lists again only after more than a minute away', async ({ page }) => {
     await page.clock.install({ time: MONDAY_EVENING });
-    const calls = await mockApi(page, startAnswers());
+    const answers = [[], [gap('2026-11-16T19:00:00Z', ['Peter'])], []];
+    const calls = await mockApi(page, { ...startAnswers(), 'GET /staffing-gaps': () => ({ gaps: answers.shift() }) });
     const asked = () => calls.filter((call) => call.key === 'GET /staffing-gaps').length;
     const comeBack = () => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
     await page.goto('/app/');
@@ -271,11 +272,13 @@ test('Start asks for its lists again only after more than a minute away', async 
     expect(asked()).toBe(1);
     await page.clock.fastForward('00:31');
     await comeBack();
-    await expect.poll(asked).toBe(2);
+    await expect(open(page).getByRole('article')).toHaveCount(1);
+    expect(asked()).toBe(2);
     await page.clock.fastForward('01:01');
     await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
 
-    await expect.poll(asked).toBe(3);
+    await expect(open(page).getByRole('article')).toHaveCount(0);
+    expect(asked()).toBe(3);
 });
 
 test('Start stays as it was when it cannot fetch its lists a second time', async ({ page }) => {
