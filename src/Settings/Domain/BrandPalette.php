@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Settings\Domain;
 
 /**
- * The four brand colours, each checked against the background of its mode where the frontend gives it the least
- * contrast: the page in light mode, which is darker than the white of a card, and a card in dark mode, which is lighter
- * than the page. One colour cannot serve both: 4.5:1 against the light page needs a relative luminance below 0.17,
+ * The four brand colours. Links stand on the page and on a card, so each colour is checked against the one of the two
+ * that gives it less contrast: the page in light mode, which is darker than a white card, and a card in dark mode, which
+ * is lighter than the page. One colour cannot serve both: 4.5:1 against the light page needs a relative luminance below 0.17,
  * against #121212 at least 0.20.
  *
  * The primary colour carries text, links and buttons with text in the background colour, so it needs 4.5:1; the

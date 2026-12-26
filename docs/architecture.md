@@ -492,8 +492,8 @@ position, so an admin can note it down elsewhere.
 rule; a setting is a row of name and text (`Setting`), so a new one needs no migration, and a stored name outside the
 catalogue counts for nothing. `Settings::with()` checks a change against the whole set, such as a maximum below the
 minimum. The colours follow `BrandPalette`: the primary colour carries text, links and buttons, so it needs 4.5:1, the
-accent marks borders and focus at 3:1 (WCAG 1.4.11), each against the background of its mode that gives the least
-contrast: the light page `#f6f7f9` (`LIGHT_PAGE`) and a dark card `#121212` (`DARK_BACKGROUND`). A test compares both
+accent marks borders and focus at 3:1 (WCAG 1.4.11), each against the page or a card, whichever gives less contrast in
+its mode: the light page `#f6f7f9` (`LIGHT_PAGE`) and a dark card `#121212` (`DARK_BACKGROUND`). A test compares both
 with `frontend/app.css`; a weaker colour is the 422 problem `insufficient_contrast` with the measured and the required
 ratio. `ChangeSettings` records one `setting.changed` entry with old and new per changed name, except contact details,
 the group link and texts, recorded without a value (`SettingName::isAuditedWithValue()`). Other modules read a setting
@@ -515,8 +515,7 @@ the header Symfony reads to leave the cache headers of a session alone.
 `GET /config` (`GetPublicConfig`) gives the frontend name, colours, logo and icons, texts in the language of the
 association and the staffing defaults, to anyone; `contact`, `group` and `publicSpaceReportUrl` keep their keys with
 null unless a member is logged in, by session or token: the contact is personal data, the group invitation lets anyone
-in to see the phone numbers of its members, and the address for reports to the municipality tells where the association
-walks. `GET /manifest.webmanifest`
+in to see the phone numbers of its members, and the address for reports to the municipality is for members only. `GET /manifest.webmanifest`
 (`GetWebManifest`) is the web app manifest, in the member names of its standard. Both give every link as a path from
 `AppUrl::pathTo()`, so the start of the app and every image follow the path of the base URL.
 

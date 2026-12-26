@@ -337,7 +337,7 @@ in by itself and no file needs another, so Hurl runs them in parallel by default
 | `public.hurl` | Health, the OpenAPI description, `/config` of a visitor with contact and group empty, the app icon it names, the web app manifest |
 | `refusals.hurl` | The 401 problems of the login endpoints |
 | `account.hurl` | A login with a code from Mailpit, the own profile and its 422, a password too short, an API token created, listed without its secret, used, refused under `/me/tokens` and revoked, the admin's token list and revoke of a member's tokens, activity, export, logout, and the same code once more |
-| `rounds.hurl` | The rounds of the coming week, one round with walkers, the gaps, the own rounds to report, the 422 for an open or too long period, the 404s, and the 403s of the admin for signing up, reports and history |
+| `rounds.hurl` | The rounds of the coming week, one round with walkers, one with a report, the gaps, the own rounds to report, the 422 for an open or too long period, the 404s, and the 403s of the admin for signing up, reports and history |
 | `members.hurl` | The member list without e-mail addresses, the admin list, one member, and the 422s and 404 |
 | `meeting-points-and-outcomes.hurl` | The lists for members and the admin, the 409 for a name that is taken, the 422 for half a position, the 404 for archiving |
 | `settings.hurl` | The settings, a patch without fields, the 422 for a weak colour, an unknown MCP role and text as a logo, the 404 for an image no setting names |
@@ -351,12 +351,14 @@ hurl --test --variables-file hurl/local.variables --insecure --proxy http://127.
   --header 'Sec-Fetch-Site: same-origin' --header 'Accept-Language: nl' \
   --variable "mailpitUrl=$(symfony var:export MAILER_WEB_URL)" \
   --variable "inAWeek=$(php -r 'echo gmdate("Y-m-d\TH:i:s\Z", time() + 7 * 86400);')" \
+  --variable "aMonthAgo=$(php -r 'echo gmdate("Y-m-d\TH:i:s\Z", time() - 30 * 86400);')" \
   hurl/*.hurl
 ```
 
 - **Variables.** `hurl/local.variables` holds `baseUrl`, `email` and `password`: `https://buurtpreventie.wip` and
   `beheer@example.org` with the sample password, the first admin of every sample set. `mailpitUrl` points at Mailpit;
-  `inAWeek` ends the period of the rounds and the life of the token. Every variable is required: one that is missing
+  `inAWeek` ends the period of the rounds and the life of the token, and `aMonthAgo` starts the period of the rounds
+  behind. Every variable is required: one that is missing
   fails its file rather than skipping a step. Without Mailpit, run every file but `account.hurl`.
 - **Headers.** The app takes a changing request of the browser only from its own origin, which a browser states in
   `Sec-Fetch-Site`; without that header every changing request answers 403.

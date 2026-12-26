@@ -25,7 +25,7 @@ dezelfde naam.
 | Aanmelding | `Participation` | Een loper bij een ronde; ronde en lid samen zijn uniek |
 | Namens | `onBehalfOf` | Aanmelding door de coördinator voor een loper |
 | Terugmelding | `RoundReport` | Uitkomst en notitie van een gelopen ronde, één per ronde, door een loper of de coördinator |
-| Via een AI-app | `channel` `mcp` | De terugmelding of opmerking is via MCP gemaakt; andere kanalen toont de app niet |
+| Via een AI-app | `channel` `mcp` | De terugmelding of opmerking is via MCP gemaakt |
 | Uitkomst | `Outcome` | Soort terugmelding: `nothing_to_report`, `remarks`, `incident` |
 | Startpunt | `MeetingPoint` | Optionele plek om te verzamelen |
 | Startnotitie | `startNote` | Vrije tekst bij de start van een ronde, zoals waar je precies verzamelt |

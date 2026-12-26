@@ -121,9 +121,6 @@ final class GetPublicConfigHandlerTest extends TestCase
         $this->assertSame(['name' => 'Anna Hughes', 'email' => null, 'phone' => '06 1234 5678'], $config->contact);
     }
 
-    /**
-     * The address tells in which municipality the association walks.
-     */
     #[Test]
     public function it_gives_the_address_to_report_to_the_municipality_to_a_member_only(): void
     {

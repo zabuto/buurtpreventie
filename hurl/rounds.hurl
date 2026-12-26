@@ -1,4 +1,5 @@
-# Rounds as the admin, who reads them but walks none. Needs inAWeek: the end of the period, a week ahead.
+# Rounds as the admin, who reads them but walks none. Needs inAWeek and aMonthAgo: the end of
+# the period to come and the start of the period behind.
 
 POST {{baseUrl}}/api/v1/auth/login
 {
@@ -49,13 +50,25 @@ jsonpath "$.openSpots" exists
 jsonpath "$.daypart" exists
 # The admin walks and coordinates no rounds, so nothing is offered.
 jsonpath "$.actions" isEmpty
-# A comment stored before the channel was kept has the key with null.
-jsonpath "$.comments[?!@.channel]" not exists
 jsonpath "$.walkers[?!@.id]" not exists
 jsonpath "$.walkers[?!@.displayName]" not exists
 jsonpath "$.walkers[?!@.name]" not exists
 jsonpath "$.walkers[?!@.phone]" not exists
 jsonpath "$.walkers[0].*" count == 4
+
+# A walked round with a report: how the report came in is for every member, the note and the comments are not.
+GET {{baseUrl}}/api/v1/rounds?from={{aMonthAgo}}&to={{now}}
+HTTP 200
+[Captures]
+reportedRoundId: jsonpath "$.rounds[?@.outcomeKind != null].id" nth 0
+
+GET {{baseUrl}}/api/v1/rounds/{{reportedRoundId}}
+HTTP 200
+[Asserts]
+jsonpath "$.report.outcomeKind" isString
+jsonpath "$.report.channel" isString
+jsonpath "$.report.note" == null
+jsonpath "$.comments" isEmpty
 
 # The admin walks no rounds, so no gap is one of theirs.
 GET {{baseUrl}}/api/v1/staffing-gaps

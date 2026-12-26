@@ -71,7 +71,7 @@ reason) or `NoConnection`.
 | A failure while fetching, with nothing on the screen | A page of its own with "Opnieuw proberen" (`failure`) |
 | A failure while fetching, with data on the screen | The data, with a message below the top bar (`problem`) |
 | A change that fails | The same message, which also says what still holds: "Je loopt nog niet mee met de ronde." |
-| A change without a connection | The same message, as an `alert`, because it answers a tap; a message that comes without a tap is a `status` |
+| A change without a connection | The same message, as an `alert`, because it answers a tap |
 | A change the API refuses (404, 409) | The message of the API, and fresh data |
 | A file of the app that does not arrive | "De app kan niet laden", from `index.html` |
 | A form that fails | The message in the form, with what was filled in |
