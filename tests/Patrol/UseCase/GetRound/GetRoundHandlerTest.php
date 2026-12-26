@@ -10,6 +10,7 @@ use App\Patrol\Domain\Catalogue\Outcome;
 use App\Patrol\Domain\Catalogue\OutcomeKind;
 use App\Patrol\Domain\Round\ReportReadingPolicy;
 use App\Patrol\Domain\Round\Round;
+use App\Patrol\Domain\Round\RoundActions;
 use App\Patrol\Domain\Round\RoundComment;
 use App\Patrol\Domain\Round\RoundPolicy;
 use App\Patrol\Domain\Round\RoundStart;
@@ -95,6 +96,7 @@ final class GetRoundHandlerTest extends TestCase
                 inactiveWalkerCount: 0,
                 report: null,
                 comments: [],
+                actions: [],
             ),
             $output,
         );
@@ -366,6 +368,44 @@ final class GetRoundHandlerTest extends TestCase
         $this->assertSame(['Bij de speeltuin', ['Politie gebeld.']], [$output->report['note'], \array_column($output->comments, 'text')]);
     }
 
+    /**
+     * Every button of the frontend is there for a member, and the system has none.
+     */
+    #[Test]
+    public function it_offers_the_system_no_actions(): void
+    {
+        $round = $this->round(new RoundStart(new DateTimeImmutable(self::UPCOMING)), $this->jan);
+        $authorization = FakeAuthorization::granting();
+
+        $output = $this->handler(authorization: $authorization)(new GetRound($round->id()->toRfc4122()));
+
+        $this->assertSame([], $output->actions);
+    }
+
+    /**
+     * The voters decide on every action that the state of the round leaves open.
+     */
+    #[Test]
+    public function it_asks_whether_the_member_may_do_what_the_round_allows(): void
+    {
+        $round = $this->round(new RoundStart(new DateTimeImmutable(self::UPCOMING)), $this->jan);
+        $authorization = FakeAuthorization::granting();
+
+        $output = $this->handler(actor: new Actor($this->jan, [Role::Walker]), authorization: $authorization)(new GetRound($round->id()->toRfc4122()));
+
+        $this->assertSame(['withdraw', 'change', 'delete', 'comment'], $output->actions);
+        $this->assertEquals(
+            [
+                ['round.view', $round],
+                ['participation.withdraw', $this->jan],
+                ['round.change', $round],
+                ['round.delete', $round],
+                ['comment.add', $round],
+            ],
+            $authorization->asked,
+        );
+    }
+
     #[Test]
     public function it_refuses_an_unknown_round(): void
     {
@@ -409,13 +449,16 @@ final class GetRoundHandlerTest extends TestCase
         ?Actor $actor = null,
         ?FakeAuthorization $authorization = null,
     ): GetRoundHandler {
+        $authorization ??= FakeAuthorization::granting();
+
         return new GetRoundHandler(
             $this->rounds,
             $this->comments,
             $directory,
             new RoundPolicy(),
             new ReportReadingPolicy(),
-            $authorization ?? FakeAuthorization::granting(),
+            $authorization,
+            new RoundActions($authorization),
             new FixedExecutionContext($actor),
             new MockClock(self::NOW),
         );

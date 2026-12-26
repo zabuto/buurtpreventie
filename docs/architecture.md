@@ -360,7 +360,9 @@ otherwise the 422 problem `invalid_coordinates`.
 
 **Rounds.** `GET /rounds?from=&to=&status=` (`ListRounds`) lists the rounds that start in a period of at most 93 days,
 otherwise the 422 problem `invalid_period`; a `+` in an offset reads as a space in a query string, so a client sends
-`%2B` or `Z`. `GET /rounds/{id}` (`GetRound`) shows one round with its walkers, report and comments; `GET
+`%2B` or `Z`. `GET /rounds/{id}` (`GetRound`) shows one round with its walkers, report and comments, and in `actions`
+what the member can do with it at that moment: `RoundActions` offers a `RoundAction` when the state of the round leaves
+it open and the voters of its handler grant it, so the frontend copies no rules. `GET
 /staffing-gaps?days=` (`FindStaffingGaps`) the rounds that have not started and seek a buddy, with `days` (1 to 31)
 only those that start within that many days; `GET
 /me/rounds?view=&from=&to=&order=&limit=` (`ListMyRounds`) the rounds of the member logged in, through
@@ -368,12 +370,13 @@ only those that start within that many days; `GET
 earliest first; `to_report` the walked ones without a report, latest first, where walked is what `RoundStatus` derives
 (started, staffed, not cancelled); `all` every round, `order=asc` (the default) or `desc`. A period (`from` and `to`
 together, at most 93 days by `ListingPeriod`) narrows any view and `all` needs one, otherwise the 422 problem
-`invalid_period`; `limit` is 50 by default and at most 200. Every round in these answers has `status`, `walkerCount`, `minimumWalkers`, `maximumWalkers`,
-`openSpots` and `daypart`; in `/rounds` and `/staffing-gaps` also `signedUp`, whether the member asking walks it, so a
-client tells a round of their own that seeks a buddy from one to join. In `/staffing-gaps` and `/me/rounds` also
-`walkers`, the display names of the active walkers, earliest joined first (`WalkerNames`, one lookup per list); a
-client leaves out the member's own name, which `GET /me` gives as `displayName` and no other member has. `POST /rounds` (`CreateRound`) plans a round and answers 201 with its id; `PATCH
-/rounds/{id}` (`ChangeRound`) changes start, meeting point and start note; `DELETE
+`invalid_period`; `limit` is 50 by default and at most 200. Every round in these answers has `status`, `walkerCount`,
+`minimumWalkers`, `maximumWalkers`, `openSpots` and `daypart`; in `/rounds` and `/staffing-gaps` also `signedUp`,
+whether the member asking walks it, so a client tells a round of their own that seeks a buddy from one to join. The
+three lists also have `walkers`, the display names of the active walkers, earliest joined first (`WalkerNames`, one
+lookup per list); a client leaves out the member's own name, which `GET /me` gives as `displayName` and no other member
+has. `/rounds` and `/me/rounds` have `outcomeKind`, the kind of outcome of the report, null without one. `POST /rounds`
+(`CreateRound`) plans a round and answers 201 with its id; `PATCH /rounds/{id}` (`ChangeRound`) changes start, meeting point and start note; `DELETE
 /rounds/{id}` (`DeleteRound`) deletes a round that has not started; `POST /rounds/{id}/cancellation` (`CancelRound`)
 records that a started round was not walked, with an optional reason. A round id comes from the path only: the
 controllers fill the one in the input with `default_constructor_arguments` and replace it, so one in the body

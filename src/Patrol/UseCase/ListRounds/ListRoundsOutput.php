@@ -18,7 +18,10 @@ final readonly class ListRoundsOutput
      *     openSpots: int,
      *     meetingPoint: string|null,
      *     signedUp: bool,
-     * }> $rounds by start; signedUp says whether the member asking walks the round
+     *     outcomeKind: string|null,
+     *     walkers: list<string>,
+     * }> $rounds by start; signedUp says whether the member asking walks the round, outcomeKind is null without a
+     *     report, and walkers holds the display names of the active walkers, earliest joined first
      */
     public function __construct(
         public array $rounds,

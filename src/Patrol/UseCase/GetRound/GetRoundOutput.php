@@ -25,6 +25,7 @@ final readonly class GetRoundOutput
      * }|null $report a null authorDisplayName is an erased member; the note is null for whoever may not read it
      * @param list<array{id: string, authorId: string, authorDisplayName: string|null, text: string, postedAt: string}> $comments
      *     oldest first, empty for whoever may not read them; a null authorDisplayName is an erased member
+     * @param list<string> $actions what the reader can do with the round at this moment
      */
     public function __construct(
         public string $id,
@@ -57,6 +58,10 @@ final readonly class GetRoundOutput
         public int $inactiveWalkerCount,
         public ?array $report,
         public array $comments,
+        #[OA\Property(
+            items: new OA\Items(type: 'string', enum: ['sign_up', 'withdraw', 'change', 'delete', 'cancel', 'report', 'comment']),
+        )]
+        public array $actions,
     ) {
     }
 }

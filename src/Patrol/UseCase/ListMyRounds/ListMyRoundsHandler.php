@@ -100,6 +100,7 @@ final readonly class ListMyRoundsHandler
      *     openSpots: int,
      *     meetingPoint: string|null,
      *     reported: bool,
+     *     outcomeKind: string|null,
      *     walkers: list<string>,
      * }
      */
@@ -116,6 +117,7 @@ final readonly class ListMyRoundsHandler
             'openSpots' => $round->openSpots($now),
             'meetingPoint' => $round->meetingPoint()?->name(),
             'reported' => null !== $round->report(),
+            'outcomeKind' => $round->report()?->outcome()->kind()->value,
             'walkers' => $walkers,
         ];
     }

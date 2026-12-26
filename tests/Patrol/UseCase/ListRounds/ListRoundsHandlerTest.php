@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace App\Tests\Patrol\UseCase\ListRounds;
 
 use App\Patrol\Domain\Catalogue\MeetingPoint;
+use App\Patrol\Domain\Catalogue\Outcome;
+use App\Patrol\Domain\Catalogue\OutcomeKind;
 use App\Patrol\Domain\Round\Round;
 use App\Patrol\Domain\Round\RoundStart;
 use App\Patrol\Domain\Round\StaffingRule;
+use App\Patrol\Domain\Round\WalkerNames;
 use App\Patrol\UseCase\ListRounds\ListRounds;
 use App\Patrol\UseCase\ListRounds\ListRoundsHandler;
 use App\Shared\Domain\AccessDenied;
@@ -16,6 +19,7 @@ use App\Shared\Domain\Role;
 use App\Tests\Patrol\Fake\InMemoryRoundRepository;
 use App\Tests\Shared\Fake\FakeAuthorization;
 use App\Tests\Shared\Fake\FixedExecutionContext;
+use App\Tests\Shared\Fake\FixedMemberDirectory;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use Override;
@@ -58,6 +62,8 @@ final class ListRoundsHandlerTest extends TestCase
                     'openSpots' => 2,
                     'meetingPoint' => 'Speeltuin',
                     'signedUp' => false,
+                    'outcomeKind' => null,
+                    'walkers' => [],
                 ],
             ],
             $output->rounds,
@@ -151,6 +157,42 @@ final class ListRoundsHandlerTest extends TestCase
         $this->assertSame([false], \array_column($output->rounds, 'signedUp'));
     }
 
+    /**
+     * The fourth round is cancelled, so it has walkers and no outcome.
+     */
+    #[Test]
+    public function it_gives_the_kind_of_outcome_of_each_reported_round_and_null_without_a_report(): void
+    {
+        $now = new DateTimeImmutable(self::NOW);
+        $quiet = $this->round(new RoundStart(new DateTimeImmutable('2026-11-14T18:00:00+00:00')), walkers: 2);
+        $quiet->submitReport(Uuid::v7(), Outcome::create('Rustig', OutcomeKind::NothingToReport), null, $now);
+        $incident = $this->round(new RoundStart(new DateTimeImmutable('2026-11-14T19:00:00+00:00')), walkers: 2);
+        $incident->submitReport(Uuid::v7(), Outcome::create('Inbraak', OutcomeKind::Incident), 'Raam open.', $now);
+        $this->round(new RoundStart(new DateTimeImmutable('2026-11-14T20:00:00+00:00')), walkers: 2);
+        $this->round(new RoundStart(new DateTimeImmutable('2026-11-14T21:00:00+00:00')), walkers: 2)->cancel(null, $now);
+
+        $output = $this->handler()(new ListRounds('2026-11-14T00:00:00+01:00', '2026-11-15T00:00:00+01:00'));
+
+        $this->assertSame(['nothing_to_report', 'incident', null, null], \array_column($output->rounds, 'outcomeKind'));
+    }
+
+    #[Test]
+    public function it_gives_the_display_names_of_the_walkers_per_round(): void
+    {
+        [$jan, $piet] = [Uuid::v7(), Uuid::v7()];
+        $this->round(new RoundStart(new DateTimeImmutable('2026-11-16T20:00:00+00:00')), walkers: 1, firstWalker: $jan);
+        $both = $this->round(new RoundStart(new DateTimeImmutable('2026-11-16T21:00:00+00:00')), walkers: 1, firstWalker: $piet);
+        $both->signUp($jan, new DateTimeImmutable('2026-11-02T12:00:00+00:00'));
+        $directory = new FixedMemberDirectory([
+            FixedMemberDirectory::activeProfile($jan, 'Jan B.'),
+            FixedMemberDirectory::activeProfile($piet, 'Piet V.'),
+        ]);
+
+        $output = $this->handler(directory: $directory)(new ListRounds('2026-11-16T00:00:00+01:00', '2026-11-17T00:00:00+01:00'));
+
+        $this->assertSame([['Jan B.'], ['Piet V.', 'Jan B.']], \array_column($output->rounds, 'walkers'));
+    }
+
     #[Test]
     public function it_returns_nothing_when_access_is_denied(): void
     {
@@ -186,10 +228,14 @@ final class ListRoundsHandlerTest extends TestCase
         return $round;
     }
 
-    private function handler(?FakeAuthorization $authorization = null, ?Actor $actor = null): ListRoundsHandler
-    {
+    private function handler(
+        ?FakeAuthorization $authorization = null,
+        ?Actor $actor = null,
+        FixedMemberDirectory $directory = new FixedMemberDirectory(),
+    ): ListRoundsHandler {
         return new ListRoundsHandler(
             $this->rounds,
+            new WalkerNames($directory),
             $authorization ?? FakeAuthorization::granting(),
             new FixedExecutionContext($actor),
             new MockClock(self::NOW),

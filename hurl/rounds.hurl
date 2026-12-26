@@ -33,6 +33,7 @@ jsonpath "$.rounds[?!@.minimumWalkers]" not exists
 jsonpath "$.rounds[?!@.maximumWalkers]" not exists
 jsonpath "$.rounds[?!@.openSpots]" not exists
 jsonpath "$.rounds[?!@.daypart]" not exists
+jsonpath "$.rounds[?!@.walkers]" not exists
 
 # A round with walkers: each walker has these four keys, and the first exactly these.
 GET {{baseUrl}}/api/v1/rounds/{{roundId}}
@@ -46,6 +47,8 @@ jsonpath "$.minimumWalkers" exists
 jsonpath "$.maximumWalkers" exists
 jsonpath "$.openSpots" exists
 jsonpath "$.daypart" exists
+# The admin walks and coordinates no rounds, so nothing is offered.
+jsonpath "$.actions" isEmpty
 jsonpath "$.walkers[?!@.id]" not exists
 jsonpath "$.walkers[?!@.displayName]" not exists
 jsonpath "$.walkers[?!@.name]" not exists

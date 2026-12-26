@@ -295,8 +295,11 @@ versions follow [Semantic Versioning](https://semver.org/).
   last of these too.
 - Lit 3.3.3 in `frontend/vendor`, brought in by `tools/vendor-lit.php`, which compares two sources and records the commit
   and SHA-256. A weekly job reports a newer release once it is 7 days old, and a new major after 14 days.
-- `GET /api/v1/staffing-gaps` and `GET /api/v1/me/rounds`, and the MCP tools `staffing_gaps` and `my_rounds`, give the
-  display names of the active walkers of each round (`walkers`).
+- `GET /api/v1/rounds`, `GET /api/v1/staffing-gaps` and `GET /api/v1/me/rounds`, and the MCP tools `list_rounds`,
+  `staffing_gaps` and `my_rounds`, give the display names of the active walkers of each round (`walkers`); all but the
+  gaps also give the kind of outcome of its report (`outcomeKind`).
+- `GET /api/v1/rounds/{id}` and the MCP tool `get_round` tell what the member can do with the round at that moment
+  (`actions`), from the same voters and rules that guard each action.
 - The base of the frontend in `frontend/`, served on `/app/`: the settings, colours and language of the association,
   dark mode, a page for an unknown address and for a failure, a notice for browsers that are too old, and security
   headers with a strict Content-Security-Policy.

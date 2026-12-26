@@ -68,6 +68,7 @@ final class ListMyRoundsHandlerTest extends TestCase
                     'openSpots' => 0,
                     'meetingPoint' => null,
                     'reported' => false,
+                    'outcomeKind' => null,
                     'walkers' => ['Piet K.', 'Jan B.'],
                 ],
                 [
@@ -81,6 +82,7 @@ final class ListMyRoundsHandlerTest extends TestCase
                     'openSpots' => 2,
                     'meetingPoint' => 'Speeltuin',
                     'reported' => false,
+                    'outcomeKind' => null,
                     'walkers' => ['Jan B.'],
                 ],
             ],
@@ -181,13 +183,16 @@ final class ListMyRoundsHandlerTest extends TestCase
     }
 
     #[Test]
-    public function it_tells_which_walked_round_has_a_report(): void
+    public function it_tells_which_walked_round_has_a_report_and_what_kind_of_outcome(): void
     {
         $this->reported($this->walked('2026-11-14T20:00:00+00:00'));
 
         $output = $this->handler()(new ListMyRounds(view: 'all', from: self::FROM, to: self::TO));
 
-        $this->assertTrue($output->rounds[0]['reported'] ?? null);
+        $this->assertSame([[true, 'nothing_to_report']], \array_map(
+            static fn(array $round): array => [$round['reported'], $round['outcomeKind']],
+            $output->rounds,
+        ));
     }
 
     #[Test]

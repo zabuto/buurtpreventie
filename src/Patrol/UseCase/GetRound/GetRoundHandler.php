@@ -7,6 +7,8 @@ namespace App\Patrol\UseCase\GetRound;
 use App\Patrol\Domain\Catalogue\MeetingPoint;
 use App\Patrol\Domain\Round\ReportReadingPolicy;
 use App\Patrol\Domain\Round\Round;
+use App\Patrol\Domain\Round\RoundAction;
+use App\Patrol\Domain\Round\RoundActions;
 use App\Patrol\Domain\Round\RoundComment;
 use App\Patrol\Domain\Round\RoundCommentRepository;
 use App\Patrol\Domain\Round\RoundPolicy;
@@ -35,6 +37,7 @@ final readonly class GetRoundHandler
         private RoundPolicy $policy,
         private ReportReadingPolicy $readingPolicy,
         private Authorization $authorization,
+        private RoundActions $actions,
         private ExecutionContext $executionContext,
         private ClockInterface $clock,
     ) {
@@ -75,6 +78,10 @@ final readonly class GetRoundHandler
             inactiveWalkerCount: $round->walkerCount() - \count($walkers),
             report: null === $report ? null : self::report($report, $authors, $withNotes),
             comments: \array_map(static fn(RoundComment $comment): array => self::comment($comment, $authors), $comments),
+            actions: \array_map(
+                static fn(RoundAction $action): string => $action->value,
+                $this->actions->offeredTo($this->executionContext->actor(), $round, $now),
+            ),
         );
     }
 

@@ -6554,7 +6554,8 @@
                     "openSpots",
                     "walkers",
                     "inactiveWalkerCount",
-                    "comments"
+                    "comments",
+                    "actions"
                 ],
                 "properties": {
                     "id": {
@@ -6689,6 +6690,21 @@
                                 ]
                             }
                         }
+                    },
+                    "actions": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "sign_up",
+                                "withdraw",
+                                "change",
+                                "delete",
+                                "cancel",
+                                "report",
+                                "comment"
+                            ]
+                        }
                     }
                 },
                 "type": "object"
@@ -6786,6 +6802,12 @@
                                     },
                                     {
                                         "type": "integer"
+                                    },
+                                    {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
                                     },
                                     {
                                         "type": "string"
