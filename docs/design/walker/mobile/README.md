@@ -150,7 +150,7 @@ activiteit, in Dutch and English: [my-activity.md](my-activity.md).
 **Mijn account** has two groups with a heading, and "Uitloggen" on its own below them, above the version:
 
 - INSTELLINGEN: Mijn gegevens, Meldingen, Weergave, Koppelingen.
-- INFORMATIE: Mijn activiteit, Hulp en spoed, Privacyverklaring, Toegankelijkheidsverklaring.
+- INFORMATIE: Hulp en spoed, Mijn activiteit, Privacyverklaring, Toegankelijkheidsverklaring.
 
 A setting that is added later goes in the first group. The image has one list without "Weergave", so the screen is a
 draft until it is approved with a new export.
@@ -294,8 +294,8 @@ A round under way has no colour of its own: a walker in the colour of the text o
   `#1C2026`. The border is not grey, as that of other buttons. A filled red button is for the step that does it
   ("Afmelden" on Afmelden bevestigen) and for "Bel 112". The image of Koppelingen has the grey border, so that screen
   is a draft.
-- **The button that confirms a withdrawal** is called "Afmelden", without "Ja,": the heading above it already asks the
-  question.
+- **A button that confirms** says what happens, without "Ja,": "Afmelden" and "Ging niet door". The heading above it
+  already asks the question.
 - **A list to choose from** ("Begintijd", "Startpunt") has its own arrow, 14px from the right edge, not the one of the
   browser. The first choice at "Startpunt" is "Kies later".
 - **A full round** has the label "Vol met 7 lopers"; in the calendar it is "Vol".

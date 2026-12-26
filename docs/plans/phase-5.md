@@ -606,7 +606,7 @@ gebruikt.
     ingelogd staat een rondje met de initialen van de loper, als link naar `#/account`, met "Mijn account" als naam
     voor schermlezers en een tikvlak van minstens 44 × 44 px. Het scherm heet "Mijn account" en heeft twee groepen met
     een kop (besloten op 26 december 2026): INSTELLINGEN met Mijn gegevens, Meldingen, Weergave (beslissing 72) en
-    Koppelingen, en INFORMATIE met Mijn activiteit, Hulp en spoed, Privacyverklaring en Toegankelijkheidsverklaring
+    Koppelingen, en INFORMATIE met Hulp en spoed, Mijn activiteit, Privacyverklaring en Toegankelijkheidsverklaring
     (beslissing 34). Uitloggen staat los daaronder, met onderaan de versie van de app (beslissing 42); geen Lopers
     (beslissing 43). De navigatie onderaan heeft geen tabblad voor Mijn account (beslissing 44). De onderdelen staan
     onder `#/account/…`: `#/account/details`, `#/account/notifications`, `#/account/display`, `#/account/integrations`,
@@ -1195,7 +1195,7 @@ C. Doodlopende schermen (page-not-found, not-found, no-access, error, error-offl
 
 D. Vaste teksten, letterlijk
    9. my-account, in deze volgorde: de kop INSTELLINGEN met Mijn gegevens, Meldingen, Weergave, Koppelingen; de kop
-      INFORMATIE met Mijn activiteit, Hulp en spoed, Privacyverklaring, Toegankelijkheidsverklaring; los daaronder
+      INFORMATIE met Hulp en spoed, Mijn activiteit, Privacyverklaring, Toegankelijkheidsverklaring; los daaronder
       Uitloggen, en onderaan de versie. Geen Lopers, geen Handleiding.
       Een notitie ernaast zegt dat de twee verklaringen er alleen staan als de beheerder het adres heeft ingevuld.
    10. notifications: "Mail mij over rondes die een loopmaatje zoeken. Je krijgt hooguit één mail per dag."
