@@ -168,6 +168,7 @@ README; `flow` en `kleuren` zijn overzichten, geen schermen.
     | Mijn activiteit | `GET /me/activity` | **de datum van een ronde** (beslissing 70) |
     | Koppelingen | `GET`/`POST`/`DELETE /me/tokens` | **het scherm voor een nieuwe koppeling** (beslissing 55) |
     | Meldingen | `GET`/`PATCH /me` (`notifyOpenRounds`) | niets |
+    | Taal | `GET`/`PATCH /me` | **de taal van een lid** (beslissing 76) |
     | App op de telefoon | geen | niets |
     | Spoed en contact | `GET /config` (spoedtekst, contact, rijen van Contact en melden) | **`contactLinks`** (beslissing 74) |
     | Privacyverklaring | `GET /config` (`privacyUrl`, de link naar buiten; zonder dat geen link, beslissing 34) | de tekst in de app, later |
@@ -208,6 +209,8 @@ README; `flow` en `kleuren` zijn overzichten, geen schermen.
     contact" en was `my-account` weer concept (beslissing 75). Daarna zijn `my-account`, `install-app` en de zes
     doodlopende schermen opnieuw goedgekeurd, elk met een nieuwe export, samen 33 schermen. Die 16 afbeeldingen zijn in
     tekst en maat gelijk aan versie `1798320220-e080`, en titel, status en hoogte van elk scherm kloppen met de README.
+    In versie `1798321255-f28c` is `language` erbij gekomen en is `my-account` weer concept, door de rij Taal
+    (beslissing 76), dus 32 schermen zijn goedgekeurd; ook daar kloppen titel, status en hoogte met de README.
 27. **Op Welkom kent de app de naam van het nieuwe lid niet.** Het geheim uit de link gaat pas met de knop Inloggen naar
     `POST /auth/invitation` (fase 2, beslissing 12), en tot dan is er geen lid bekend. `GET /config`
     geeft de welkomsttekst wel zonder inloggen. Zie beslissing 59.
@@ -629,24 +632,24 @@ gebruikt.
     november 2026, rechtsboven op 28 november 2026). Rechtsboven in de bovenbalk van elk scherm waar de loper is
     ingelogd staat een rondje met de initialen van de loper, als link naar `#/account`, met "Mijn account" als naam
     voor schermlezers en een tikvlak van minstens 44 × 44 px. Het scherm heet "Mijn account" en heeft twee groepen met
-    een kop (besloten op 26 december 2026): INSTELLINGEN met Mijn gegevens, Meldingen, Weergave (beslissing 72)
-    en Koppelingen, en INFORMATIE met Spoed en contact, Handleiding voor lopers (beslissing 75), App op de telefoon
-    (beslissing 73), Mijn activiteit, Privacyverklaring en Toegankelijkheidsverklaring (beslissing 34). Uitloggen staat
-    los daaronder, met onderaan de versie van de app (beslissing 42); geen Lopers (beslissing 43). De navigatie onderaan
-    heeft geen tabblad voor Mijn account (beslissing 44). De onderdelen staan onder `#/account/…`: `#/account/details`,
-    `#/account/notifications`, `#/account/display`, `#/account/install-app`, `#/account/integrations`,
-    `#/account/activity`. Zo opent de link `app/#/account` in een mail die al verstuurd is het scherm dat de mail noemt,
-    zonder doorverwijzing. De mails en schermen wijzen het pad met de naam van het scherm: de mail over een ronde die
-    een loopmaatje zoekt (`BuddyNeededMail`) zegt "Zet het dan uit bij Mijn account → Meldingen" ("under My account →
-    Notifications") en linkt naar `app/#/account/notifications`; de mails over een token zeggen "Trek het token in bij
-    Mijn account → Koppelingen" ("under My account → Integrations"), zonder link; `set-password` zegt "Later instellen
-    kan via Mijn account → Mijn gegevens.". In het canvas heet het bestand `my-account`. Alternatieven: een tabblad
-    Account onderaan, en een bel voor Meldingen rechtsboven. Een tabblad Account maakt het rondje dubbel en de tabbalk
-    voller voor een scherm dat de loper zelden opent. Een bel leest als een inbox met ongelezen berichten, met een
-    teller; Meldingen is een schakelaar voor mails, en de app heeft geen berichten om te lezen tot pushmeldingen (U4).
-    Een apart scherm Instellingen zet dezelfde rijen een tik dieper en laat Mijn account bijna leeg achter. Een pad als
-    "rechtsboven bij je initialen → Meldingen" is concreter, maar te lang voor een mail en klopt niet meer zodra de
-    bovenbalk verandert; de naam "Mijn account" staat als kop op het scherm.
+    een kop (besloten op 26 december 2026): INSTELLINGEN met Mijn gegevens, Meldingen, Weergave (beslissing 72),
+    Taal (beslissing 76) en Koppelingen, en INFORMATIE met Spoed en contact, Handleiding voor lopers (beslissing 75),
+    App op de telefoon (beslissing 73), Mijn activiteit, Privacyverklaring en Toegankelijkheidsverklaring (beslissing
+    34). Uitloggen staat los daaronder, met onderaan de versie van de app (beslissing 42); geen Lopers (beslissing 43).
+    De navigatie onderaan heeft geen tabblad voor Mijn account (beslissing 44). De onderdelen staan onder `#/account/…`:
+    `#/account/details`, `#/account/notifications`, `#/account/display`, `#/account/language`, `#/account/install-app`,
+    `#/account/integrations`, `#/account/activity`. Zo opent de link `app/#/account` in een mail die al verstuurd is het
+    scherm dat de mail noemt, zonder doorverwijzing. De mails en schermen wijzen het pad met de naam van het scherm: de
+    mail over een ronde die een loopmaatje zoekt (`BuddyNeededMail`) zegt "Zet het dan uit bij Mijn account → Meldingen"
+    ("under My account → Notifications") en linkt naar `app/#/account/notifications`; de mails over een token zeggen
+    "Trek het token in bij Mijn account → Koppelingen" ("under My account → Integrations"), zonder link; `set-password`
+    zegt "Later instellen kan via Mijn account → Mijn gegevens.". In het canvas heet het bestand `my-account`.
+    Alternatieven: een tabblad Account onderaan, en een bel voor Meldingen rechtsboven. Een tabblad Account maakt het
+    rondje dubbel en de tabbalk voller voor een scherm dat de loper zelden opent. Een bel leest als een inbox met
+    ongelezen berichten, met een teller; Meldingen is een schakelaar voor mails, en de app heeft geen berichten om te
+    lezen tot pushmeldingen (U4). Een apart scherm Instellingen zet dezelfde rijen een tik dieper en laat Mijn account
+    bijna leeg achter. Een pad als "rechtsboven bij je initialen → Meldingen" is concreter, maar te lang voor een mail
+    en klopt niet meer zodra de bovenbalk verandert; de naam "Mijn account" staat als kop op het scherm.
 42. **De versie onderaan Mijn account komt uit de git-tag** (besloten op 26 november 2026). Een getagde commit op
     `main` heet naar zijn tag (`v4.0.0`); elke andere build naar de nieuwste releasetag met de korte hash van de
     commit als build-metadata (`v4.0.0+74466b0`), en vóór de eerste tag `v0.0.0+<hash>`. De nieuwste tag in de hele
@@ -1119,10 +1122,28 @@ de schermen van de beheerder in fase 5b.
     - **De Handleiding voor lopers staat in Mijn account**, onder INFORMATIE na Spoed en contact, en niet op het scherm
       zelf (wijzigt de beslissingen 34 en 41).
     - **Volgorde**: Spoed of gevaar, Contact en melden, Coördinator.
-    - **Coördinator**: de naam, met Bellen alleen als er een telefoonnummer is ingevuld en Mailen alleen als er een
-      e-mailadres is. De tekst volgt dat: "Bel of mail de coördinator", en met alleen een e-mailadres "Mail de
-      coördinator". Eronder staat "Niet voor spoed. Bij spoed bel je 112." **Nog te kiezen**: wat er staat met alleen
-      een telefoonnummer, en zonder allebei; het canvas toont dat niet.
+    - **Coördinator** (besloten op 26 december 2026): de naam, met Bellen alleen als er een telefoonnummer is ingevuld
+      en Mailen alleen als er een e-mailadres is. Met allebei staan de knoppen naast elkaar, onder "Bel of mail de
+      coördinator". Met één van de twee staat er één brede knop, onder "Mail de coördinator" of "Bel de coördinator".
+      Zonder allebei staat het hele blok er niet. Onder die tekst staat "Niet voor spoed. Bij spoed bel je 112."
+76. **Een loper kiest zelf de taal, Nederlands of Engels, op het scherm Taal** (`language`, in het canvas sinds 26
+    december 2026, concept), bereikbaar via Mijn account, onder INSTELLINGEN na Weergave. Wijzigt beslissing 18: daar
+    komt de taal van de app alleen uit `/config`. De teksten staan in `docs/design/walker/mobile/README.md`, onder
+    Account.
+    - **De keuze werkt meteen**, zonder knop om op te slaan, en geldt voor de app en voor de mails aan de loper.
+    - **De eerste keer** kiest de app de taal van de telefoon, en Engels als dat geen Nederlands of Engels is.
+    - **In de code** heeft een lid geen eigen taal: de app, de welkomst- en spoedtekst en elke mail volgen de instelling
+      `language` van de vereniging (`GetPublicConfigHandler`, `Branding::language()`). De server verstuurt de mails, dus
+      de keuze alleen op het toestel bewaren, zoals bij Weergave, is niet genoeg. Nodig zijn een veld in `Member` met
+      een migratie, het veld in `GET` en `PATCH /me` met een auditregel en in `GET /me/export`, en mails in de taal van
+      de ontvanger.
+    - **Nog te kiezen**:
+      - wat de instelling `language` van de vereniging dan bepaalt, zoals de uitnodiging aan een lid dat nog niets koos;
+      - in welke taal de schermen zonder inloggen staan;
+      - welke welkomst- en spoedtekst een loper ziet. De vereniging kan die in het Nederlands en in het Engels invullen,
+        en er is voor allebei een standaardtekst. Volgens het scherm blijven teksten van de vereniging in de taal waarin
+        ze zijn geschreven; dan leest een loper die Engels koos de spoedtekst in het Nederlands, ook als er een Engelse
+        is.
 
 ## Nieuwe afhankelijkheden (goedgekeurd op 18 november 2026)
 
@@ -1164,8 +1185,8 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
 - `docs/design/walker/mobile/README.md`: de afspraken (2x, een maat uit de afbeelding gedeeld door twee is de maat in
   CSS-pixels) en de lijst van schermen met per scherm de status en de hoogte in CSS-pixels.
 - Jij keurt alle schermen goed (beslissing 3), ook de schermen voor inloggen die op 28 november 2026 al goedgekeurd
-  waren: sinds 25 december 2026 staat elk scherm op concept, zodat je ze opnieuw bekijkt. Goedgekeurd zijn 33 schermen:
-  de negen onder Inloggen, de zes onder Start, de acht onder Account, de vier onder Koppelingen en de zes
+  waren: sinds 25 december 2026 staat elk scherm op concept, zodat je ze opnieuw bekijkt. Goedgekeurd zijn 32 schermen:
+  de negen onder Inloggen, de zes onder Start, zeven van de negen onder Account, de vier onder Koppelingen en de zes
   doodlopende schermen (beslissing 44). Op 26 december 2026 kregen `set-password` en `set-password-error` een nieuwe
   hulptekst en een nieuwe goedkeuring: "Kies drie of vier losse woorden die niet bij elkaar horen", zonder voorbeeld,
   want een voorbeeld wordt overgenomen. `confirm-identity` heeft dezelfde tekst. Daarna is "drie of vier" veranderd in
@@ -1175,8 +1196,9 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
   `display` erbij (beslissing 72). Die vijf, `welcome` (de tip, beslissing 73), `notifications`, `install-app`
   (beslissing 73), `not-found` en `no-access` zijn die dag goedgekeurd, en elk goedgekeurd scherm kreeg een export in
   licht en in donker. Later die dag zijn `my-account`, `install-app` (beslissing 73) en de zes doodlopende schermen
-  (beslissing 75) opnieuw goedgekeurd, met een nieuwe export. De andere volgen, ook `help`, dat na zijn goedkeuring
-  veranderde (beslissingen 69, 74 en 75); `handbook` komt later.
+  (beslissing 75) opnieuw goedgekeurd, met een nieuwe export. Daarna kwam `language` erbij (beslissing 76). De andere
+  volgen, ook `help` en `my-account`, die na hun goedkeuring veranderden (beslissingen 69, 74, 75 en 76); `handbook`
+  komt later.
 - Per goedgekeurd scherm: prompt B in de chat van het canvas (titels en een tabel), dan export via het menu van het
   canvas, dan prompt D in Claude Code met die tabel: de PNG's en de status in `docs/design/walker/mobile/`
   (beslissingen 1 en 2).
@@ -1261,7 +1283,7 @@ A. Welke schermen er zijn. Verwacht, op bestandsnaam:
    Mijn rondes: my-rounds, my-rounds-empty.
    Fouten bij een ronde: not-found, no-access.
    Mijn account: my-account, my-details, download-data, confirm-identity, my-activity, notifications, display,
-   install-app.
+   language, install-app.
    Koppelingen: integrations, confirm-identity-integration, new-integration, integration-created.
    Algemeen: error, error-offline, page-not-found, under-construction, help. Met "· later" in de titel:
    handbook; dat controleer je alleen op zijn titel. flow heeft geen status. Elk ander scherm heeft "· concept", tenzij
@@ -1296,7 +1318,7 @@ C. Doodlopende schermen (page-not-found, not-found, no-access, error, error-offl
       Een woordgrap staat alleen op deze schermen.
 
 D. Vaste teksten, letterlijk
-   9. my-account, in deze volgorde: de kop INSTELLINGEN met Mijn gegevens, Meldingen, Weergave,
+   9. my-account, in deze volgorde: de kop INSTELLINGEN met Mijn gegevens, Meldingen, Weergave, Taal,
       Koppelingen; de kop INFORMATIE met Spoed en contact, Handleiding voor lopers, App op de telefoon, Mijn
       activiteit, Privacyverklaring, Toegankelijkheidsverklaring; los daaronder Uitloggen, en onderaan de versie. Geen
       Lopers.
@@ -1309,9 +1331,9 @@ D. Vaste teksten, letterlijk
        strafbaars? Geef het direct door aan de politie."
    13. help: de spoedtekst met precies één knop "Bel 112" en 0900-8844 als belknop (geen ander ingelogd scherm noemt
        112, behalve in een notitie van een loper), onder "Contact en melden" drie voorbeeldrijen met naam, link en
-       toelichting (twee naar buiten, één om te bellen), en daaronder de coördinator met Bellen en Mailen. BuitenBeter
-       staat alleen in een voorbeeldrij. Geen link naar de Handleiding. Nergens "Hulp en spoed": het heet Spoed en
-       contact.
+       toelichting (twee naar buiten, één om te bellen), en daaronder de coördinator met Bellen en Mailen (met één van
+       de twee één brede knop, zonder allebei geen blok). BuitenBeter staat alleen in een voorbeeldrij. Geen link naar
+       de Handleiding. Nergens "Hulp en spoed": het heet Spoed en contact.
    14. integration-created: "Je krijgt hierover ook een mail."
    15. round-buddy-needed en round-open-spots: "Je krijgt vooraf een herinnering per mail." Nergens "de dag ervoor" of
        "de dag voor je ronde".

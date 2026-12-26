@@ -142,13 +142,14 @@ What Start does and which rules it follows: [start.md](start.md).
 
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
-| `my-account.png` | Mijn account | approved 2026-12-26 | 1026 (scrolls) |
+| `my-account.png` | Mijn account | draft | 1079 (scrolls) |
 | `my-details.png` | Mijn gegevens | approved 2026-12-25 | 1215 (scrolls) |
 | `download-data.png` | Mijn gegevens downloaden | approved 2026-12-25 | 844 |
 | `confirm-identity.png` | Wachtwoord instellen (via Mijn gegevens) | approved 2026-12-26 | 844 |
 | `my-activity.png` | Mijn activiteit | approved 2026-12-26 | 850 (scrolls) |
 | `notifications.png` | Meldingen | approved 2026-12-26 | 866 (scrolls) |
 | `display.png` | Weergave | approved 2026-12-26 | 915 (scrolls) |
+| `language.png` | Taal | draft | 844 |
 | `install-app.png` | App op de telefoon | approved 2026-12-26 | 844 |
 
 What setting a password from Mijn gegevens does and which rules it follows: [confirm-identity.md](confirm-identity.md).
@@ -157,7 +158,7 @@ activiteit, in Dutch and English: [my-activity.md](my-activity.md).
 
 **Mijn account** has two groups with a heading, and "Uitloggen" on its own below them, above the version:
 
-- INSTELLINGEN: Mijn gegevens, Meldingen, Weergave, Koppelingen.
+- INSTELLINGEN: Mijn gegevens, Meldingen, Weergave, Taal, Koppelingen.
 - INFORMATIE: Spoed en contact, Handleiding voor lopers, App op de telefoon, Mijn activiteit, Privacyverklaring,
   Toegankelijkheidsverklaring.
 
@@ -176,6 +177,16 @@ to save it:
 - The app always follows the text size and the zoom of the phone. "Groot" and "Extra groot" come on top of that.
 - The app keeps the choice on the device only, also after logging out. Another phone starts with its own settings.
 - In the app the choice holds for every screen. In the canvas only the screen itself and its example text change.
+
+**Taal** opens from Mijn account and has two radio buttons, "Nederlands" and "English". A choice works at once, so there
+is no button to save it. The screen itself follows the choice, the link to Mijn account and the bottom navigation
+included:
+
+| Text | Nederlands | English |
+| --- | --- | --- |
+| Heading | Taal | Language |
+| Below the heading | De taal van de app en van de mails die je krijgt. | The language of the app and of the emails you get. |
+| Below the choices | De eerste keer kiest de app de taal van je telefoon. Is dat geen Nederlands of Engels? Dan kiest de app Engels. Teksten van de vereniging blijven in de taal waarin ze zijn geschreven. | The first time, the app picks the language of your phone. Is that not Dutch or English? Then it picks English. Texts from your association stay in the language they were written in. |
 
 **App op de telefoon** opens from Mijn account and explains how to put the app on the home screen. It starts with: "Zet
 deze app op het beginscherm van je telefoon. Dan open je hem met één tik, net als een gewone app. Je hoeft niets te
@@ -227,9 +238,15 @@ the page it stands in for; the name in the image is an example. A screen without
 aanbouw", as that screen links to "Spoed en contact", which needs a signed-in member.
 
 "Spoed en contact" is the name of the screen `help` in every link and text. It has three blocks: "Spoed of gevaar",
-"Contact en melden" and "Coördinator". The button "Bellen" is there only with a phone number of the coordinator in the
-settings, "Mailen" only with an e-mail address. With only an e-mail address, the text above the buttons says "Mail de
-coördinator" and not "Bel of mail de coördinator".
+"Contact en melden" and "Coördinator". The last one follows what the settings hold of the coordinator; the image shows
+both buttons:
+
+| In the settings | Buttons | Text above them |
+| --- | --- | --- |
+| Phone number and e-mail address | "Bellen" and "Mailen", side by side | "Bel of mail de coördinator" |
+| E-mail address only | "Mailen", full width | "Mail de coördinator" |
+| Phone number only | "Bellen", full width | "Bel de coördinator" |
+| Neither | none: the block is not there | none |
 
 "Privacyverklaring" and "Toegankelijkheidsverklaring" have no screen in the app: each link opens a page of the
 association in a new tab, and is there only with an address in the settings.

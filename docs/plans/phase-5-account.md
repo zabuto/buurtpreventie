@@ -3,7 +3,7 @@
 Status: op 26 december 2026 afgesplitst van `docs/plans/phase-5.md`, dat op 18 november 2026 goedgekeurd is. Nog niet
 begonnen; deel 1 zit in `develop`.
 
-Bron: `docs/plans/phase-5.md`. De feiten (vastgesteld 1 tot en met 29), de beslissingen (1 tot en met 75) en de
+Bron: `docs/plans/phase-5.md`. De feiten (vastgesteld 1 tot en met 29), de beslissingen (1 tot en met 76) en de
 afspraken staan daar en gelden ook hier; een beslissing zonder bestandsnaam hieronder staat daar. De taken houden hun
 nummer.
 
@@ -28,11 +28,12 @@ Status en hoogte per scherm: `docs/design/walker/mobile/README.md`.
 | Groep daar | Schermen | Ontwerp |
 | --- | --- | --- |
 | Sign-in | `welcome`, `set-password`, `set-password-error` | goedgekeurd |
-| Account | alle acht | goedgekeurd |
+| Account | alle, behalve `my-account` en `language` | goedgekeurd |
+| Account | `my-account`, `language` | concept: de rij en het scherm Taal zijn nieuw (beslissing 76) |
 | Integrations | alle vier | goedgekeurd |
 | General | `help` | concept: veranderde na de goedkeuring (beslissingen 69, 74 en 75) |
 
-De bouw kan beginnen zonder `help`; dat scherm volgt na de goedkeuring.
+De bouw kan beginnen zonder `help`, `my-account` en `language`; die schermen volgen na de goedkeuring.
 
 ## Taken
 
@@ -51,7 +52,8 @@ Branch: `feature/phase-5-account` vanaf `develop`.
   (`router.spec.js` en `login-states.spec.js` in `tests/browser/specs/behaviour/`), dan `page.help` en
   `under_construction.text` in `frontend/i18n/nl.json` en `en.json`, en het commentaar in
   `frontend/js/screens/dead-end.js`.
-- Het blok Coördinator (beslissing 75), met een browsertest met nummer en e-mailadres, en met alleen een e-mailadres.
+- Het blok Coördinator (beslissing 75), met een browsertest op elk van de vier gevallen: nummer en e-mailadres, alleen
+  een e-mailadres, alleen een nummer, en geen van beide.
 - Contact en melden (beslissing 74), eerst de API en dan het scherm:
   - domeintests op de regels van een rij en van de lijst: nul, vijf en zes rijen, `http`, een gebruikersnaam in het
     adres, `14 099`, `112`, een lege naam, en een naam en toelichting op en over de grens;
@@ -91,6 +93,7 @@ Branch: `feature/phase-5-account` vanaf `develop`.
     groot scrolt geen scherm horizontaal op 320 px, ook met tekst op 200 %;
   - de keuze staat in `localStorage` en blijft staan na uitloggen, met een browsertest; `docs/frontend.md` en I41 in
     `docs/threat-model.md` noemen het nieuwe veld.
+- Taal op `#/account/language` (beslissing 76), na de goedkeuring en de keuzes die daar open staan.
 - App op de telefoon op `#/account/install-app` (beslissing 73), met een browsertest op de vooraf gekozen telefoon bij
   een iPhone en bij Android, op het wisselen, en op "Je gebruikt de app al." in de geïnstalleerde app; de tip op
   Welkom, en geen tip op Start.
