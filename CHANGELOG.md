@@ -142,7 +142,7 @@ versions follow [Semantic Versioning](https://semver.org/).
   `symfony console app:audit:verify` reports the chain intact through an entry, or the first entry that was changed,
   removed or inserted, and exits with 1 then. Erasing a member also removes the changed fields of every entry about
   that member or an API token of theirs; the chain holds. Entries from before the chain get a position and stay unchecked.
-- The `demo` sample set is the association "Buurtpreventie Voorbeeldwijk", with colours, a drawn logo and icon, and
+- The `demo` sample set is the association "Buurtpreventie Voorbeeldwijk", with the colours and logo of the screen designs, and
   the coordinator as contact, all set through the settings and uploads; `edge` has a name at the limit of 100
   characters and a short name of two letters. CI checks the audit chain after loading each set.
 - Opengrep rules `client-file-metadata`, `twig-autoescape-disabled` and `mailer-outside-notifier`, each with a rule

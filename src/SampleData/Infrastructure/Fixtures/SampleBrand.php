@@ -7,56 +7,128 @@ namespace App\SampleData\Infrastructure\Fixtures;
 use GdImage;
 
 /**
- * A made-up logo and icon, drawn with GD so no image file sits in the repository: a house in the primary colour with
- * a moon in the accent colour, for the evening rounds. The logo is wide on a transparent background, the icon square
- * and filled, as a phone cuts it to its own shape.
+ * The logo of the made-up association and its icon, drawn with GD so no image file sits in the repository: a house in
+ * white lines on the primary colour, as in the screen designs (docs/design/). The logo is a rounded square, the icon a
+ * full one, as a phone cuts it to its own shape.
  */
 final readonly class SampleBrand
 {
-    private const int ICON_SIZE = 512;
+    private const int SIZE = 512;
+
+    /** GD draws without smoothing, so the drawing is four times as large and shrinks to its size. */
+    private const int CANVAS = 4 * self::SIZE;
+
+    /** The drawing has 32 units on each side. */
+    private const int UNIT = self::CANVAS / 32;
 
     public function __construct(
         private string $primary,
-        private string $accent,
     ) {
     }
 
     public function logo(): string
     {
-        $image = \imagecreatetruecolor(960, 320);
-        \imagealphablending($image, false);
-        \imagesavealpha($image, true);
-        $transparent = (int) \imagecolorallocatealpha($image, 0, 0, 0, 127);
-        \imagefilledrectangle($image, 0, 0, 959, 319, $transparent);
+        $image = $this->canvas(isClear: true);
+        $primary = $this->primary($image);
+        self::rectangle($image, [10, 1, 22, 31], $primary);
+        self::rectangle($image, [1, 10, 31, 22], $primary);
+        foreach ([[10, 10], [22, 10], [10, 22], [22, 22]] as [$x, $y]) {
+            self::dot($image, $x, $y, 18, $primary);
+        }
 
-        $primary = self::color($image, $this->primary);
-        \imagefilledpolygon($image, [200, 40, 360, 170, 40, 170], $primary);
-        \imagefilledrectangle($image, 80, 170, 320, 290, $primary);
-        \imagefilledrectangle($image, 175, 215, 225, 290, $transparent);
-        \imagefilledellipse($image, 640, 120, 160, 160, self::color($image, $this->accent));
-        \imagefilledellipse($image, 690, 90, 150, 150, $transparent);
-        \imagefilledrectangle($image, 400, 270, 920, 290, $primary);
-
-        return self::png($image);
+        return self::png(self::house($image));
     }
 
     public function icon(): string
     {
-        $image = \imagecreatetruecolor(self::ICON_SIZE, self::ICON_SIZE);
-        $primary = self::color($image, $this->primary);
-        $white = self::color($image, '#ffffff');
-        \imagefilledrectangle($image, 0, 0, self::ICON_SIZE - 1, self::ICON_SIZE - 1, $primary);
-        \imagefilledpolygon($image, [236, 140, 376, 256, 96, 256], $white);
-        \imagefilledrectangle($image, 132, 256, 340, 392, $white);
-        \imagefilledrectangle($image, 212, 312, 260, 392, $primary);
-        \imagefilledellipse($image, 380, 150, 72, 72, self::color($image, $this->accent));
-        \imagefilledellipse($image, 402, 136, 66, 66, $primary);
-
-        return self::png($image);
+        return self::png(self::house($this->canvas(isClear: false)));
     }
 
-    private static function png(GdImage $image): string
+    /**
+     * Transparent pixels carry the primary colour too: shrinking mixes them into the edge, where black would show.
+     */
+    private function canvas(bool $isClear): GdImage
     {
+        $image = \imagecreatetruecolor(self::CANVAS, self::CANVAS);
+        \imagealphablending($image, false);
+        \imagefilledrectangle($image, 0, 0, self::CANVAS - 1, self::CANVAS - 1, $this->primary($image, $isClear));
+
+        return $image;
+    }
+
+    /**
+     * Lines of two units: the walls and roof with round corners, the door with square ones.
+     */
+    private static function house(GdImage $image): GdImage
+    {
+        $white = (int) \imagecolorallocate($image, 255, 255, 255);
+        $corners = [[9, 17.5], [16, 11], [23, 17.5], [23, 24], [9, 24]];
+        foreach ($corners as $index => [$x, $y]) {
+            self::line($image, [$x, $y], $corners[($index + 1) % \count($corners)], $white);
+            self::dot($image, $x, $y, 2, $white);
+        }
+
+        self::rectangle($image, [12.5, 18.5, 19.5, 20.5], $white);
+        self::rectangle($image, [12.5, 18.5, 14.5, 24], $white);
+        self::rectangle($image, [17.5, 18.5, 19.5, 24], $white);
+
+        return $image;
+    }
+
+    /**
+     * A line of two units as a shape, because GD cuts the ends of a thick slanting line straight.
+     *
+     * @param array{float|int, float|int} $from
+     * @param array{float|int, float|int} $to
+     */
+    private static function line(GdImage $image, array $from, array $to, int $color): void
+    {
+        [$x, $y] = $from;
+        [$endX, $endY] = $to;
+        $length = \hypot($endX - $x, $endY - $y);
+        [$aside, $down] = [($y - $endY) / $length, ($endX - $x) / $length];
+        \imagefilledpolygon(
+            $image,
+            \array_map(self::point(...), [
+                $x + $aside,
+                $y + $down,
+                $endX + $aside,
+                $endY + $down,
+                $endX - $aside,
+                $endY - $down,
+                $x - $aside,
+                $y - $down,
+            ]),
+            $color,
+        );
+    }
+
+    /**
+     * @param array{float|int, float|int, float|int, float|int} $sides left, top, right and bottom
+     */
+    private static function rectangle(GdImage $image, array $sides, int $color): void
+    {
+        [$left, $top, $right, $bottom] = $sides;
+        \imagefilledrectangle($image, self::point($left), self::point($top), self::point($right) - 1, self::point($bottom) - 1, $color);
+    }
+
+    private static function dot(GdImage $image, float $x, float $y, int $diameter, int $color): void
+    {
+        \imagefilledellipse($image, self::point($x), self::point($y), $diameter * self::UNIT, $diameter * self::UNIT, $color);
+    }
+
+    private static function point(float $units): int
+    {
+        return (int) \round($units * self::UNIT);
+    }
+
+    private static function png(GdImage $drawing): string
+    {
+        $image = \imagecreatetruecolor(self::SIZE, self::SIZE);
+        \imagealphablending($image, false);
+        \imagesavealpha($image, true);
+        \imagecopyresampled($image, $drawing, 0, 0, 0, 0, self::SIZE, self::SIZE, self::CANVAS, self::CANVAS);
+
         $stream = \fopen('php://memory', 'w+b');
         \assert(false !== $stream, 'A memory stream always opens.');
         \imagepng($image, $stream);
@@ -65,10 +137,10 @@ final readonly class SampleBrand
         return (string) \stream_get_contents($stream);
     }
 
-    private static function color(GdImage $image, string $hex): int
+    private function primary(GdImage $image, bool $isClear = false): int
     {
-        $rgb = (int) \hexdec(\ltrim($hex, '#'));
+        $rgb = (int) \hexdec(\ltrim($this->primary, '#'));
 
-        return (int) \imagecolorallocate($image, ($rgb >> 16) & 0xFF, ($rgb >> 8) & 0xFF, $rgb & 0xFF);
+        return (int) \imagecolorallocatealpha($image, ($rgb >> 16) & 0xFF, ($rgb >> 8) & 0xFF, $rgb & 0xFF, $isClear ? 127 : 0);
     }
 }

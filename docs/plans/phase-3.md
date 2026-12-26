@@ -634,9 +634,9 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code.
 - Uitgevoerd op 16 november 2026, met deze keuzes:
   - `SettingsSteps` voert `ChangeSettings` en `ChangeBrandImage` uit als de beheerder, op het moment van de tijdlijn,
     zoals `MemberSteps` en `PatrolSteps` dat voor leden en rondes doen;
-  - `demo`: naam "Buurtpreventie Voorbeeldwijk", korte naam "Voorbeeldwijk", groen en amber (`#2f6b3a`, `#a14f00`,
-    donker `#9ad3a5`, `#f0a04b`; elk boven de vereiste verhouding) en de coördinator als contact. `SampleBrand` tekent
-    met GD een huis en een maansikkel: een breed logo met transparante achtergrond en een vierkant icoon. **Ook het
+  - `demo`: naam "Buurtpreventie Voorbeeldwijk", korte naam "Voorbeeldwijk", de blauwtinten van het ontwerp (`#1d4ed8`,
+    `#1e3a8a`, donker `#93b4fc`, `#dbe5ff`; elk boven de vereiste verhouding) en de coördinator als contact.
+    `SampleBrand` tekent met GD het logo uit het ontwerp: een wit huis op een afgerond vierkant, en een vierkant icoon. **Ook het
     icoon wordt geüpload** (kleine aanvulling op het plan, dat alleen een logo noemt): anders toont het manifest het
     standaardicoon in de standaardkleur naast de eigen kleuren. Geen groepslink: een verzonnen uitnodiging wijst toch
     naar een echte dienst;

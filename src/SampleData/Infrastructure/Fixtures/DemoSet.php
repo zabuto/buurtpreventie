@@ -24,11 +24,11 @@ final readonly class DemoSet implements FixtureSet
 {
     private const int SEED = 20_261_115;
 
-    /** Green and amber, each above the contrast its role needs against the light and the dark background. */
-    private const string PRIMARY = '#2f6b3a';
-    private const string ACCENT = '#a14f00';
-    private const string PRIMARY_DARK = '#9ad3a5';
-    private const string ACCENT_DARK = '#f0a04b';
+    /** The blues of the screen designs (docs/design/), which have no dark mode: the last two are lighter ones for that. */
+    private const string PRIMARY = '#1d4ed8';
+    private const string ACCENT = '#1e3a8a';
+    private const string PRIMARY_DARK = '#93b4fc';
+    private const string ACCENT_DARK = '#dbe5ff';
 
     /**
      * The coordinator, who walks too: name, display name and e-mail address. A display name is the first name, with
@@ -156,7 +156,7 @@ final readonly class DemoSet implements FixtureSet
             contactPhone: self::COORDINATOR_PHONE,
             publicSpaceReportUrl: 'https://example.org/melden',
         ));
-        $brand = new SampleBrand(self::PRIMARY, self::ACCENT);
+        $brand = new SampleBrand(self::PRIMARY);
         $this->settings->upload($admin, $at, 'logo', $brand->logo());
         $this->settings->upload($admin, $at, 'icon', $brand->icon());
     }
