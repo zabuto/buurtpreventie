@@ -43,7 +43,7 @@ final readonly class ReportRoundResultHandler
             $this->authorization->denyUnlessGranted('report.submit', $round);
 
             $outcome = $this->outcomes->get(Uuid::fromString($input->outcomeId));
-            $report = $round->submitReport($authorId, $outcome, $input->note, $this->clock->now());
+            $report = $round->submitReport($authorId, $outcome, $input->note, $this->clock->now(), $this->executionContext->channel());
             $this->auditTrail->record(new AuditedAction('report.submitted', 'round', $round->id(), [
                 'report' => ['old' => null, 'new' => $report->id()->toRfc4122()],
                 'outcome' => ['old' => null, 'new' => $outcome->id()->toRfc4122()],

@@ -23,6 +23,12 @@ RewriteRule ^ https://%{HTTP_HOST}%1 [R=301,L,NE]
 RewriteCond %{REQUEST_FILENAME} -f
 RewriteRule ^ - [L]
 
+# The app opens on the folder app/, which the rules below would hand to PHP. Its addresses are relative, so without the
+# slash they would point one level too high; the path comes from the request line for the reason given above.
+RewriteCond %{THE_REQUEST} ^[A-Z]+\s(/[^?\s]*)
+RewriteRule ^app$ https://%{HTTP_HOST}%1/ [R=301,L,NE]
+RewriteRule ^app/$ app/index.html [L]
+
 # Through the project root: its index.php keeps the app's base path, which public/index.php would lose.
 RewriteCond %{ENV:REDIRECT_APP_BASE} !^$
 RewriteRule ^ %{ENV:REDIRECT_APP_BASE}index.php [L]

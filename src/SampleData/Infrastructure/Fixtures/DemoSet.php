@@ -154,6 +154,7 @@ final readonly class DemoSet implements FixtureSet
             contactName: $name,
             contactEmail: $address . '@example.org',
             contactPhone: self::COORDINATOR_PHONE,
+            publicSpaceReportUrl: 'https://example.org/melden',
         ));
         $brand = new SampleBrand(self::PRIMARY, self::ACCENT);
         $this->settings->upload($admin, $at, 'logo', $brand->logo());

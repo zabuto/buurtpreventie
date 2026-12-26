@@ -10,6 +10,7 @@ use App\Patrol\Domain\Round\Round;
 use App\Patrol\Domain\Round\RoundStart;
 use App\Patrol\Domain\Round\StaffingRule;
 use App\Patrol\Infrastructure\Persistence\DoctrineRoundReportRepository;
+use App\Shared\Domain\Channel;
 use App\Shared\Domain\NotFound;
 use App\Tests\Database\TestDatabase;
 use DateTimeImmutable;
@@ -48,7 +49,7 @@ final class DoctrineRoundReportRepositoryTest extends KernelTestCase
             new StaffingRule(minimumWalkers: 1, maximumWalkers: 7),
             new DateTimeImmutable('2026-11-01T12:00:00+00:00'),
         );
-        $report = $round->submitReport($firstWalker, $outcome, 'Poort stond open.', new DateTimeImmutable('2026-11-10T23:00:00+00:00'));
+        $report = $round->submitReport($firstWalker, $outcome, 'Poort stond open.', new DateTimeImmutable('2026-11-10T23:00:00+00:00'), Channel::Web);
         $this->entityManager->persist($outcome);
         $this->entityManager->persist($round);
         $this->entityManager->flush();
@@ -56,7 +57,36 @@ final class DoctrineRoundReportRepositoryTest extends KernelTestCase
 
         $read = $this->repository->get($report->id());
 
-        $this->assertSame([$round->id()->toRfc4122(), 'Poort stond open.'], [$read->round()->id()->toRfc4122(), $read->note()]);
+        $this->assertSame(
+            [$round->id()->toRfc4122(), 'Poort stond open.', Channel::Web],
+            [$read->round()->id()->toRfc4122(), $read->note(), $read->channel()],
+        );
+    }
+
+    /**
+     * The migration that added the channel cannot know how an older report came in.
+     */
+    #[Test]
+    public function it_reads_a_report_stored_without_a_channel(): void
+    {
+        $firstWalker = Uuid::v7();
+        $outcome = Outcome::create('Opmerkingen ' . Uuid::v7()->toBase58(), OutcomeKind::Remarks);
+        $round = Round::plan(
+            new RoundStart(new DateTimeImmutable('2026-11-10T21:00:00+00:00')),
+            $firstWalker,
+            new StaffingRule(minimumWalkers: 1, maximumWalkers: 7),
+            new DateTimeImmutable('2026-11-01T12:00:00+00:00'),
+        );
+        $report = $round->submitReport($firstWalker, $outcome, null, new DateTimeImmutable('2026-11-10T23:00:00+00:00'), Channel::Web);
+        $this->entityManager->persist($outcome);
+        $this->entityManager->persist($round);
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+        $this->entityManager->getConnection()->update('round_report', ['channel' => null], ['id' => $report->id()->toBinary()]);
+
+        $read = $this->repository->get($report->id());
+
+        $this->assertNull($read->channel());
     }
 
     /**
@@ -74,7 +104,7 @@ final class DoctrineRoundReportRepositoryTest extends KernelTestCase
             new StaffingRule(minimumWalkers: 1, maximumWalkers: 7),
             new DateTimeImmutable('2026-11-01T12:00:00+00:00'),
         );
-        $report = $round->submitReport($firstWalker, $outcome, null, new DateTimeImmutable('2026-11-10T23:00:00+00:00'));
+        $report = $round->submitReport($firstWalker, $outcome, null, new DateTimeImmutable('2026-11-10T23:00:00+00:00'), Channel::Web);
         $this->entityManager->persist($outcome);
         $this->entityManager->persist($round);
         $this->entityManager->flush();

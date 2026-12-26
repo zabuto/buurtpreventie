@@ -35,10 +35,16 @@ final class FakeAuthorization implements Authorization
     #[Override]
     public function denyUnlessGranted(string $action, ?object $subject = null): void
     {
-        $this->asked[] = [$action, $subject];
-
-        if (!$this->grants) {
+        if (!$this->isGranted($action, $subject)) {
             throw AccessDenied::forAction($action);
         }
+    }
+
+    #[Override]
+    public function isGranted(string $action, ?object $subject = null): bool
+    {
+        $this->asked[] = [$action, $subject];
+
+        return $this->grants;
     }
 }

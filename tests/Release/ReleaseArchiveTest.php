@@ -49,6 +49,7 @@ final class ReleaseArchiveTest extends TestCase
                 'composer.json',
                 'composer.lock',
                 'config',
+                'frontend',
                 'index.php',
                 'migrations',
                 'public',
@@ -81,6 +82,20 @@ final class ReleaseArchiveTest extends TestCase
 
         self::assertContains('src/Maintenance/Infrastructure/ApiDescription/openapi.json', $paths);
         self::assertNotContains('config/packages/nelmio_api_doc.yaml', $paths);
+    }
+
+    /**
+     * Shared hosting may refuse to follow a link, so the release carries the frontend itself and not the link that
+     * serves it during development.
+     */
+    #[Test]
+    public function the_release_holds_the_frontend_without_the_link_to_it(): void
+    {
+        $paths = self::archivedPaths();
+
+        self::assertContains('frontend/index.html', $paths);
+        self::assertContains('frontend/.htaccess', $paths);
+        self::assertNotContains('public/app', $paths);
     }
 
     #[Test]

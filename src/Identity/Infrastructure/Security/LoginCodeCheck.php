@@ -13,10 +13,12 @@ use App\Shared\Domain\Transaction;
 use App\Shared\Infrastructure\Security\MemberUser;
 use Psr\Clock\ClockInterface;
 use SensitiveParameter;
+use Symfony\Component\Uid\Uuid;
 
 /**
- * Checks a typed login code against its challenge, run by the passport of LoginCodeAuthenticator after the login
- * throttling. The attempt is stored before the refusal, so a wrong code counts even though the login fails.
+ * Checks a typed login code against its challenge, for a login (LoginCodeAuthenticator) or to confirm the member of a
+ * session (ConfirmationAuthenticator), after the login throttling. The attempt is stored before the refusal, so a
+ * wrong code counts even though the request fails.
  */
 final readonly class LoginCodeCheck
 {
@@ -39,20 +41,7 @@ final readonly class LoginCodeCheck
      */
     public function member(string $challengeId, #[SensitiveParameter] string $typedCode): MemberUser
     {
-        if (1 !== \preg_match(self::CHALLENGE_FORMAT, $challengeId)) {
-            throw new LoginRefused('unknown_challenge', problem: 'login_code_ended');
-        }
-
-        $hash = $this->codeHasher->hash($challengeId, LoginCode::typed($typedCode));
-        [$attempt, $memberId, $attemptsLeft] = $this->transaction->run(function () use ($challengeId, $hash): array {
-            $challenge = $this->challenges->forUpdate($challengeId);
-            if (null === $challenge) {
-                return [CodeAttempt::Ended, null, 0];
-            }
-
-            return [$challenge->attempt($hash, $this->clock->now()), $challenge->memberId(), $challenge->attemptsLeft()];
-        });
-
+        [$attempt, $memberId, $attemptsLeft] = $this->attempt($challengeId, $typedCode);
         $identity = null === $memberId ? null : $this->members->identity($memberId);
 
         return match (true) {
@@ -61,5 +50,46 @@ final readonly class LoginCodeCheck
             null === $identity || !$identity->active => throw new LoginRefused('member_inactive', $memberId, 'login_code_ended'),
             default => $this->users->userOf($identity),
         };
+    }
+
+    /**
+     * A challenge of another member or of an address without one ends alike and stays as it was, so a member learns
+     * nothing about an address and uses up no code of another. Every refusal names the member of the session.
+     *
+     * @throws LoginRefused login_code_wrong with the attempts left, or login_code_ended for a challenge that is not
+     *                      an open one of this member
+     */
+    public function confirms(MemberUser $user, string $challengeId, #[SensitiveParameter] string $typedCode): bool
+    {
+        [$attempt, , $attemptsLeft] = $this->attempt($challengeId, $typedCode, $user->memberId);
+
+        return match ($attempt) {
+            CodeAttempt::Accepted => true,
+            CodeAttempt::Wrong => throw new LoginRefused('wrong_code', $user->memberId, 'login_code_wrong', $attemptsLeft),
+            CodeAttempt::Ended => throw new LoginRefused('no_open_code', $user->memberId, 'login_code_ended'),
+        };
+    }
+
+    /**
+     * @param Uuid|null $onlyOf leaves a challenge that is not of this member alone
+     *
+     * @return array{CodeAttempt, Uuid|null, int} the outcome, the member of the challenge and the attempts left
+     */
+    private function attempt(string $challengeId, #[SensitiveParameter] string $typedCode, ?Uuid $onlyOf = null): array
+    {
+        if (1 !== \preg_match(self::CHALLENGE_FORMAT, $challengeId)) {
+            return [CodeAttempt::Ended, null, 0];
+        }
+
+        $hash = $this->codeHasher->hash($challengeId, LoginCode::typed($typedCode));
+
+        return $this->transaction->run(function () use ($challengeId, $hash, $onlyOf): array {
+            $challenge = $this->challenges->forUpdate($challengeId);
+            if (null === $challenge || null !== $onlyOf && true !== $challenge->memberId()?->equals($onlyOf)) {
+                return [CodeAttempt::Ended, null, 0];
+            }
+
+            return [$challenge->attempt($hash, $this->clock->now()), $challenge->memberId(), $challenge->attemptsLeft()];
+        });
     }
 }

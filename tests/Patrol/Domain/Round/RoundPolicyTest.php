@@ -9,6 +9,7 @@ use App\Patrol\Domain\Catalogue\OutcomeKind;
 use App\Patrol\Domain\Round\RoundComment;
 use App\Patrol\Domain\Round\RoundPolicy;
 use App\Shared\Domain\Actor;
+use App\Shared\Domain\Channel;
 use App\Shared\Domain\Role;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -249,6 +250,7 @@ final class RoundPolicyTest extends TestCase
             Outcome::create('Niets te melden', OutcomeKind::NothingToReport),
             null,
             new DateTimeImmutable(self::AFTER_THE_ROUND),
+            Channel::Web,
         );
         $actor = new Actor($isAuthor ? $author : Uuid::v7(), $roles);
 
@@ -263,7 +265,13 @@ final class RoundPolicyTest extends TestCase
     public function it_lets_only_the_author_or_a_coordinator_delete_a_comment(bool $isAuthor, array $roles, bool $expected): void
     {
         $author = Uuid::v7();
-        $comment = RoundComment::post(RoundFixture::withWalkers($author, 1), $author, 'Ik ben iets later.', new DateTimeImmutable(RoundFixture::CREATED_AT));
+        $comment = RoundComment::post(
+            RoundFixture::withWalkers($author, 1),
+            $author,
+            'Ik ben iets later.',
+            new DateTimeImmutable(RoundFixture::CREATED_AT),
+            Channel::Web,
+        );
         $actor = new Actor($isAuthor ? $author : Uuid::v7(), $roles);
 
         $this->assertSame($expected, new RoundPolicy()->mayDeleteComment($actor, $comment));

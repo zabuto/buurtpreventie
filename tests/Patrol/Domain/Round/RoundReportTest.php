@@ -9,6 +9,7 @@ use App\Patrol\Domain\Catalogue\OutcomeArchived;
 use App\Patrol\Domain\Catalogue\OutcomeKind;
 use App\Patrol\Domain\Round\RoundAlreadyReported;
 use App\Patrol\Domain\Round\RoundNotWalked;
+use App\Shared\Domain\Channel;
 use DateTimeImmutable;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -47,7 +48,13 @@ final class RoundReportTest extends TestCase
     {
         $round = RoundFixture::withWalkers($this->firstWalker, 2);
 
-        $report = $round->submitReport($this->firstWalker, Outcome::create('Uitkomst', $kind), ' Lantaarnpaal kapot bij de school ', $this->afterTheRound());
+        $report = $round->submitReport(
+            $this->firstWalker,
+            Outcome::create('Uitkomst', $kind),
+            ' Lantaarnpaal kapot bij de school ',
+            $this->afterTheRound(),
+            Channel::Web,
+        );
 
         $this->assertSame($expectedNote, $report->note());
     }
@@ -57,7 +64,7 @@ final class RoundReportTest extends TestCase
     {
         $round = RoundFixture::withWalkers($this->firstWalker, 2);
 
-        $report = $round->submitReport($this->firstWalker, Outcome::create('Opmerkingen', OutcomeKind::Remarks), "  \n ", $this->afterTheRound());
+        $report = $round->submitReport($this->firstWalker, Outcome::create('Opmerkingen', OutcomeKind::Remarks), "  \n ", $this->afterTheRound(), Channel::Web);
 
         $this->assertNull($report->note());
     }
@@ -79,7 +86,13 @@ final class RoundReportTest extends TestCase
 
         $this->expectException(RoundNotWalked::class);
 
-        $round->submitReport($this->firstWalker, Outcome::create('Niets te melden', OutcomeKind::NothingToReport), null, new DateTimeImmutable($now));
+        $round->submitReport(
+            $this->firstWalker,
+            Outcome::create('Niets te melden', OutcomeKind::NothingToReport),
+            null,
+            new DateTimeImmutable($now),
+            Channel::Web,
+        );
     }
 
     #[Test]
@@ -88,7 +101,13 @@ final class RoundReportTest extends TestCase
         $round = RoundFixture::withWalkers($this->firstWalker, 2);
         $coordinator = Uuid::v7();
 
-        $report = $round->submitReport($coordinator, Outcome::create('Niets te melden', OutcomeKind::NothingToReport), null, $this->afterTheRound());
+        $report = $round->submitReport(
+            $coordinator,
+            Outcome::create('Niets te melden', OutcomeKind::NothingToReport),
+            null,
+            $this->afterTheRound(),
+            Channel::Web,
+        );
 
         $this->assertEquals($coordinator, $report->authorId());
         $this->assertSame($report, $round->report());
@@ -98,22 +117,22 @@ final class RoundReportTest extends TestCase
     public function it_refuses_a_second_report(): void
     {
         $round = RoundFixture::withWalkers($this->firstWalker, 2);
-        $round->submitReport($this->firstWalker, Outcome::create('Niets te melden', OutcomeKind::NothingToReport), null, $this->afterTheRound());
+        $round->submitReport($this->firstWalker, Outcome::create('Niets te melden', OutcomeKind::NothingToReport), null, $this->afterTheRound(), Channel::Web);
 
         $this->expectException(RoundAlreadyReported::class);
 
-        $round->submitReport(Uuid::v7(), Outcome::create('Incident', OutcomeKind::Incident), 'Inbraak gezien', $this->afterTheRound());
+        $round->submitReport(Uuid::v7(), Outcome::create('Incident', OutcomeKind::Incident), 'Inbraak gezien', $this->afterTheRound(), Channel::Web);
     }
 
     #[Test]
     public function it_takes_a_new_report_once_the_old_one_is_removed(): void
     {
         $round = RoundFixture::withWalkers($this->firstWalker, 2);
-        $round->submitReport($this->firstWalker, Outcome::create('Niets te melden', OutcomeKind::NothingToReport), null, $this->afterTheRound());
+        $round->submitReport($this->firstWalker, Outcome::create('Niets te melden', OutcomeKind::NothingToReport), null, $this->afterTheRound(), Channel::Web);
         $round->removeReport();
         $incident = Outcome::create('Incident', OutcomeKind::Incident);
 
-        $report = $round->submitReport($this->firstWalker, $incident, 'Inbraak gezien', $this->afterTheRound());
+        $report = $round->submitReport($this->firstWalker, $incident, 'Inbraak gezien', $this->afterTheRound(), Channel::Web);
 
         $this->assertSame([$report, $incident], [$round->report(), $report->outcome()]);
     }
@@ -127,7 +146,7 @@ final class RoundReportTest extends TestCase
 
         $this->expectException(OutcomeArchived::class);
 
-        $round->submitReport($this->firstWalker, $outcome, null, $this->afterTheRound());
+        $round->submitReport($this->firstWalker, $outcome, null, $this->afterTheRound(), Channel::Web);
     }
 
     private function afterTheRound(): DateTimeImmutable

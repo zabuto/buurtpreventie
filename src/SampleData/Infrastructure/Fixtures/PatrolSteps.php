@@ -25,6 +25,7 @@ use App\Patrol\UseCase\SignUpForRound\SignUpForRound;
 use App\Patrol\UseCase\SignUpForRound\SignUpForRoundHandler;
 use App\Patrol\UseCase\WithdrawFromRound\WithdrawFromRound;
 use App\Patrol\UseCase\WithdrawFromRound\WithdrawFromRoundHandler;
+use App\Shared\Domain\Channel;
 use DateTimeImmutable;
 use Symfony\Component\DependencyInjection\Attribute\When;
 
@@ -116,13 +117,9 @@ final readonly class PatrolSteps
         $this->steps->asMember($walker, $at, fn() => ($this->withdrawFromRound)(new WithdrawFromRound($roundId)));
     }
 
-    public function report(SampleMember $walker, DateTimeImmutable $at, string $roundId, string $outcomeId, ?string $note): void
+    public function report(SampleMember $walker, DateTimeImmutable $at, ReportRoundResult $report, Channel $channel = Channel::Console): void
     {
-        $this->steps->asMember($walker, $at, fn(): ReportRoundResultOutput => ($this->reportRoundResult)(new ReportRoundResult(
-            $roundId,
-            $outcomeId,
-            $note,
-        )));
+        $this->steps->asMember($walker, $at, fn(): ReportRoundResultOutput => ($this->reportRoundResult)($report), $channel);
     }
 
     public function comment(SampleMember $walker, DateTimeImmutable $at, string $roundId, string $text): void

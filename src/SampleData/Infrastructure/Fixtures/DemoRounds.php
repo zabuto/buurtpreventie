@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\SampleData\Infrastructure\Fixtures;
 
+use App\Patrol\UseCase\ReportRoundResult\ReportRoundResult;
 use DateTimeImmutable;
 use Random\Randomizer;
 use Symfony\Component\DependencyInjection\Attribute\When;
@@ -85,7 +86,12 @@ final readonly class DemoRounds
             return;
         }
         if ($round->reported) {
-            $this->patrol->report($round->reporter, $startsAt->modify('+2 hours'), $id, $neighbourhood->outcomes[$round->outcome], $round->note);
+            $this->patrol->report(
+                $round->reporter,
+                $startsAt->modify('+2 hours'),
+                new ReportRoundResult($id, $neighbourhood->outcomes[$round->outcome], $round->note),
+                $round->reportChannel,
+            );
         }
     }
 }

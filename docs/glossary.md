@@ -25,6 +25,7 @@ dezelfde naam.
 | Aanmelding | `Participation` | Een loper bij een ronde; ronde en lid samen zijn uniek |
 | Namens | `onBehalfOf` | Aanmelding door de coördinator voor een loper |
 | Terugmelding | `RoundReport` | Uitkomst en notitie van een gelopen ronde, één per ronde, door een loper of de coördinator |
+| Via een AI-app | `channel` `mcp` | De terugmelding of opmerking is via MCP gemaakt |
 | Uitkomst | `Outcome` | Soort terugmelding: `nothing_to_report`, `remarks`, `incident` |
 | Startpunt | `MeetingPoint` | Optionele plek om te verzamelen |
 | Startnotitie | `startNote` | Vrije tekst bij de start van een ronde, zoals waar je precies verzamelt |
@@ -56,7 +57,7 @@ dezelfde naam.
 | Bezet | `staffed` | Status: minimum gehaald |
 | Gelopen | `walked` | Status: voorbij en minimum gehaald |
 | Niet gelopen | `not_walked` | Status: voorbij zonder loopmaatje |
-| Geannuleerd | `cancelled` | Status: begonnen maar niet gelopen, zoals bij een no-show of overmacht |
+| Niet doorgegaan | `cancelled` | Status: geannuleerd, begonnen maar niet gelopen, zoals bij een no-show of overmacht |
 | Auditregel | `AuditEntry` | Eén regel in het auditlog |
 | Kanaal | channel: `web`, `api`, `mcp`, `cron`, `console` | Hoe een actie binnenkwam; `console` voor console-commando's en voorbeelddata |
 | Systeem | `ROLE_SYSTEM`, `RunAs::system()` | Uitvoerder zonder lid, voor geplande taken, de eerste beheerder en voorbeelddata; een auditregel zonder lid |
@@ -64,6 +65,7 @@ dezelfde naam.
 | Huisstijl | `BrandPalette`, `Branding`, `BrandImageKind` | Naam, kleuren, logo en app-icoon van de vereniging, in de app, het manifest en elke e-mail |
 | Contrast | `Color::contrastWith()`, `InsufficientContrast` | Verhouding tussen een kleur en de achtergrond (WCAG): 4,5 : 1 voor tekst, 3 : 1 voor randen en focus |
 | Groepslink | `community.group_url`, `GroupLink` | Uitnodiging voor de groep van de vereniging in WhatsApp of Signal; alleen voor ingelogde leden |
+| Meldadres van de gemeente | `community.public_space_report_url` | Webadres waar de gemeente meldingen over de openbare ruimte aanneemt; alleen voor ingelogde leden |
 | Hashketen | `chain_position`, `chain_hash`, `ChainVerifier` | Elke auditregel draagt een HMAC over zijn vaste velden en de hash van de vorige regel, zodat geknoei in de database opvalt |
 | Kop | `AuditChainMark::HEAD` | De laatste regel van de hashketen; wie een regel schrijft, vergrendelt de kop als laatste stap |
 | Anker | `AuditChainMark::ANCHOR` | Volgnummer en hash van de laatst opgeruimde regel; daar begint de controle |

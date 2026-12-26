@@ -24,6 +24,7 @@ enum SettingName: string
     case ContactEmail = 'contact.email';
     case ContactPhone = 'contact.phone';
     case GroupUrl = 'community.group_url';
+    case PublicSpaceReportUrl = 'community.public_space_report_url';
     case MailSenderName = 'mail.sender_name';
     case WelcomeTextNl = 'text.welcome.nl';
     case WelcomeTextEn = 'text.welcome.en';

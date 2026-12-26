@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Patrol\Domain\Round;
 
 use App\Patrol\Domain\Round\RoundComment;
+use App\Shared\Domain\Channel;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\Test;
@@ -19,7 +20,7 @@ final class RoundCommentTest extends TestCase
         $author = Uuid::v7();
         $round = RoundFixture::withWalkers($author, 1);
 
-        $comment = RoundComment::post($round, $author, ' Ik neem een zaklamp mee. ', new DateTimeImmutable(RoundFixture::CREATED_AT));
+        $comment = RoundComment::post($round, $author, ' Ik neem een zaklamp mee. ', new DateTimeImmutable(RoundFixture::CREATED_AT), Channel::Web);
 
         $this->assertEquals($author, $comment->authorId());
         $this->assertSame('Ik neem een zaklamp mee.', $comment->text());
@@ -33,6 +34,6 @@ final class RoundCommentTest extends TestCase
 
         $this->expectException(InvalidArgumentException::class);
 
-        RoundComment::post($round, $author, " \n ", new DateTimeImmutable(RoundFixture::CREATED_AT));
+        RoundComment::post($round, $author, " \n ", new DateTimeImmutable(RoundFixture::CREATED_AT), Channel::Web);
     }
 }

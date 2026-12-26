@@ -1,0 +1,140 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test as base } from '@playwright/test';
+import { randomInt } from 'node:crypto';
+
+const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+
+/** What an association sees without having set anything, as GET /config answers it. */
+export const CONFIG = {
+    associationName: 'Neighbourhood Watch Example',
+    associationShortName: 'Example',
+    primaryColor: '#1f5f8b',
+    accentColor: '#c2410c',
+    primaryDarkColor: '#8cc4e8',
+    accentDarkColor: '#fb923c',
+    logoUrl: null,
+    icons: [],
+    language: 'nl',
+    welcomeText: '',
+    emergencyText: '',
+    privacyUrl: null,
+    accessibilityUrl: null,
+    minimumWalkers: 2,
+    maximumWalkers: 7,
+    contact: { name: null, email: null, phone: null },
+    group: { url: null, service: null },
+    publicSpaceReportUrl: null,
+};
+
+/**
+ * Every test fails on an error in the console, an uncaught error and anything the Content-Security-Policy refuses. A
+ * test that wants one of the console errors names it in `allowedErrors`.
+ */
+export const test = base.extend({
+    allowedErrors: [[], { option: true }],
+
+    // The app counts failed logins and codes per address, so each test comes from an address of its own.
+    extraHTTPHeaders: async ({}, use) => {
+        await use({ 'X-Forwarded-For': `10.${randomInt(256)}.${randomInt(256)}.${randomInt(1, 255)}` });
+    },
+
+    problems: [async ({ context, allowedErrors }, use) => {
+        const problems = [];
+        await context.exposeFunction('reportPolicyViolation', (violation) => problems.push(`policy: ${violation}`));
+        await context.addInitScript(() => {
+            document.addEventListener('securitypolicyviolation', (event) => {
+                window.reportPolicyViolation(`${event.violatedDirective} ${event.blockedURI}`);
+            });
+        });
+        context.on('weberror', (error) => problems.push(`uncaught: ${error.error()}`));
+        context.on('console', (message) => {
+            // An answer such as 401 is a console error in Chromium, while the app expects and handles it.
+            const isAnswerOfApi = message.text().startsWith('Failed to load resource') && message.location().url.includes('/api/v1/');
+            if (message.type() === 'error' && !isAnswerOfApi) {
+                problems.push(`console: ${message.text()}`);
+            }
+        });
+
+        await use(problems);
+
+        expect(problems.filter((problem) => !allowedErrors.some((allowed) => problem.includes(allowed)))).toEqual([]);
+    }, { auto: true }],
+});
+
+export { expect };
+
+/** Answers of the API without the API: a path below /api/v1 with a body, a [status, body] pair or a function. */
+export async function mockApi(page, answers) {
+    const calls = [];
+    await page.route('**/api/v1/**', async (route) => {
+        const request = route.request();
+        const url = new URL(request.url());
+        const key = `${request.method()} ${url.pathname.replace('/api/v1', '')}`;
+        const known = { 'GET /config': CONFIG, 'GET /manifest.webmanifest': {}, ...answers };
+        calls.push({ key, query: url.search, body: request.postDataJSON(), headers: request.headers() });
+        if (!(key in known)) {
+            throw new Error(`The test has no answer for ${key}.`);
+        }
+
+        const answer = typeof known[key] === 'function' ? known[key](request) : known[key];
+        if (answer === 'no connection') {
+            return route.abort('internetdisconnected');
+        }
+        const [status, body, headers] = Array.isArray(answer) ? answer : [200, answer];
+
+        return route.fulfill({
+            status,
+            headers,
+            contentType: status < 400 ? 'application/json' : 'application/problem+json',
+            body: status === 204 ? undefined : JSON.stringify(body),
+        });
+    });
+
+    return calls;
+}
+
+/** Every tap area is at least 44 by 44 pixels, except a link within a sentence. */
+async function expectTapAreas(page) {
+    const small = await page.locator('a, button, input').evaluateAll((elements) => elements
+        .filter((element) => element.offsetParent !== null || element.getClientRects().length > 0)
+        .map((element) => ({ name: element.getAttribute('aria-label') || element.textContent.trim() || element.id, box: element.getBoundingClientRect() }))
+        .filter(({ box }) => box.height < 43.5 || box.width < 43.5)
+        .map(({ name, box }) => `${name}: ${Math.round(box.width)} by ${Math.round(box.height)}`));
+
+    expect(small, 'tap areas under 44 pixels').toEqual([]);
+}
+
+/** On a Mac, Safari reaches links with Option+Tab unless a setting says otherwise. */
+export function tabKey(page, key = 'Tab') {
+    return page.context().browser().browserType().name() === 'webkit' ? `Alt+${key}` : key;
+}
+
+/** Walks to an element with Tab, as somebody without a mouse does. */
+export async function tabTo(page, target) {
+    for (let presses = 0; presses < 12; presses++) {
+        await page.keyboard.press(tabKey(page));
+        if (await target.evaluate((element) => element === document.activeElement)) {
+            return;
+        }
+    }
+    throw new Error('The keyboard does not reach the target.');
+}
+
+/** axe-core measures only the part of a button that the tab bar leaves visible, so tap areas have a check of their own. */
+export async function expectAccessible(page) {
+    await expectTapAreas(page);
+    const result = await new AxeBuilder({ page }).withTags(WCAG).disableRules('target-size').analyze();
+
+    expect(result.violations.map(({ id, nodes }) => `${id}: ${nodes.map((node) => node.target.join(' ')).join(', ')}`)).toEqual([]);
+}
+
+/** WCAG 1.4.10 and 1.4.4: nothing scrolls sideways, at the width of the screen and with text at twice its size. */
+export async function expectReflow(page) {
+    const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(await overflow(), 'sideways scroll').toBeLessThanOrEqual(0);
+
+    // app.css sets 112.5%, so this is twice the size.
+    await page.evaluate(() => document.documentElement.style.setProperty('font-size', '225%'));
+    expect(await overflow(), 'sideways scroll with text at 200%').toBeLessThanOrEqual(0);
+    await page.evaluate(() => document.documentElement.style.removeProperty('font-size'));
+}

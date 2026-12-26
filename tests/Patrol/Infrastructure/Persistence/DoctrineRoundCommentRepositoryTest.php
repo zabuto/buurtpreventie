@@ -9,6 +9,7 @@ use App\Patrol\Domain\Round\RoundComment;
 use App\Patrol\Domain\Round\RoundStart;
 use App\Patrol\Domain\Round\StaffingRule;
 use App\Patrol\Infrastructure\Persistence\DoctrineRoundCommentRepository;
+use App\Shared\Domain\Channel;
 use App\Shared\Domain\NotFound;
 use App\Tests\Database\TestDatabase;
 use DateTimeImmutable;
@@ -39,14 +40,37 @@ final class DoctrineRoundCommentRepositoryTest extends KernelTestCase
     #[Test]
     public function it_brings_a_comment_back_by_id(): void
     {
-        $comment = RoundComment::post($this->round(), Uuid::v7(), 'Ik neem een zaklamp mee.', new DateTimeImmutable('2026-11-15T12:00:00+00:00'));
+        $comment = RoundComment::post($this->round(), Uuid::v7(), 'Ik neem een zaklamp mee.', new DateTimeImmutable('2026-11-15T12:00:00+00:00'), Channel::Web);
         $this->repository->add($comment);
         $this->entityManager->flush();
         $this->entityManager->clear();
 
         $read = $this->repository->get($comment->id());
 
-        $this->assertSame('Ik neem een zaklamp mee.', $read->text());
+        $this->assertSame(['Ik neem een zaklamp mee.', Channel::Web], [$read->text(), $read->channel()]);
+    }
+
+    /**
+     * The migration that added the channel cannot know how an older comment came in.
+     */
+    #[Test]
+    public function it_reads_a_comment_stored_without_a_channel(): void
+    {
+        $comment = RoundComment::post(
+            $this->round(),
+            Uuid::v7(),
+            'Ik neem een zaklamp mee.',
+            new DateTimeImmutable('2026-11-15T12:00:00+00:00'),
+            Channel::Web,
+        );
+        $this->repository->add($comment);
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+        $this->entityManager->getConnection()->update('round_comment', ['channel' => null], ['id' => $comment->id()->toBinary()]);
+
+        $read = $this->repository->get($comment->id());
+
+        $this->assertNull($read->channel());
     }
 
     #[Test]
@@ -61,9 +85,9 @@ final class DoctrineRoundCommentRepositoryTest extends KernelTestCase
     public function it_lists_the_comments_of_one_round_oldest_first(): void
     {
         $round = $this->round();
-        $later = RoundComment::post($round, Uuid::v7(), 'Tot vanavond.', new DateTimeImmutable('2026-11-15T13:00:00+00:00'));
-        $earlier = RoundComment::post($round, Uuid::v7(), 'Wie loopt er mee?', new DateTimeImmutable('2026-11-15T12:00:00+00:00'));
-        $onAnotherRound = RoundComment::post($this->round(), Uuid::v7(), 'Andere ronde.', new DateTimeImmutable('2026-11-15T12:30:00+00:00'));
+        $later = RoundComment::post($round, Uuid::v7(), 'Tot vanavond.', new DateTimeImmutable('2026-11-15T13:00:00+00:00'), Channel::Web);
+        $earlier = RoundComment::post($round, Uuid::v7(), 'Wie loopt er mee?', new DateTimeImmutable('2026-11-15T12:00:00+00:00'), Channel::Web);
+        $onAnotherRound = RoundComment::post($this->round(), Uuid::v7(), 'Andere ronde.', new DateTimeImmutable('2026-11-15T12:30:00+00:00'), Channel::Web);
         foreach ([$later, $earlier, $onAnotherRound] as $comment) {
             $this->repository->add($comment);
         }
@@ -80,7 +104,7 @@ final class DoctrineRoundCommentRepositoryTest extends KernelTestCase
     #[Test]
     public function it_removes_a_comment(): void
     {
-        $comment = RoundComment::post($this->round(), Uuid::v7(), 'Vergissing.', new DateTimeImmutable('2026-11-15T12:00:00+00:00'));
+        $comment = RoundComment::post($this->round(), Uuid::v7(), 'Vergissing.', new DateTimeImmutable('2026-11-15T12:00:00+00:00'), Channel::Web);
         $this->repository->add($comment);
         $this->entityManager->flush();
 

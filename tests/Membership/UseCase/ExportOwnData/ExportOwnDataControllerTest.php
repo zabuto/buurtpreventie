@@ -77,6 +77,26 @@ final class ExportOwnDataControllerTest extends ApiTestCase
         self::assertSame([true, '2026-11-10T09:30:00+01:00'], [$export['profile']['mcpAllowed'], $export['account']['lastLoginAt']]);
     }
 
+    /**
+     * A field that joins the profile belongs in the export too (GDPR article 15). Whether a login is recent says
+     * something about the session, not about the member.
+     */
+    #[Test]
+    public function it_holds_every_field_of_the_profile_but_the_state_of_the_session(): void
+    {
+        $client = self::createClient();
+        $client->disableReboot();
+        self::actingAs($client);
+        $client->request('GET', '/api/v1/me');
+        $profile = self::json($client);
+        self::assertArrayHasKey('recentlyAuthenticated', $profile);
+        unset($profile['recentlyAuthenticated']);
+
+        $client->request('GET', '/api/v1/me/export');
+
+        self::assertSame($profile, self::json($client)['profile'] ?? null);
+    }
+
     #[Test]
     public function it_holds_nothing_of_another_member_but_the_display_name(): void
     {
@@ -138,8 +158,8 @@ final class ExportOwnDataControllerTest extends ApiTestCase
         $round->signUp($jan->id(), new DateTimeImmutable('2026-11-02T12:00:00+00:00'));
         self::service(InMemoryRoundRepository::class)->add($round);
         $comments = self::service(InMemoryRoundCommentRepository::class);
-        $comments->add(RoundComment::post($round, $jan->id(), 'Mooie avond.', new DateTimeImmutable('2026-11-15T09:00:00+00:00')));
-        $comments->add(RoundComment::post($round, $piet->id(), 'Tot de volgende keer.', new DateTimeImmutable('2026-11-15T10:00:00+00:00')));
+        $comments->add(RoundComment::post($round, $jan->id(), 'Mooie avond.', new DateTimeImmutable('2026-11-15T09:00:00+00:00'), Channel::Web));
+        $comments->add(RoundComment::post($round, $piet->id(), 'Tot de volgende keer.', new DateTimeImmutable('2026-11-15T10:00:00+00:00'), Channel::Web));
         self::service(InMemoryApiTokenRepository::class)->add(ApiToken::issue(
             $jan->id(),
             new TokenTerms('Script', [TokenScope::Read], new DateTimeImmutable('2027-01-01T00:00:00+00:00')),

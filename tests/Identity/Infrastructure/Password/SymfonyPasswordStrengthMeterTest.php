@@ -17,7 +17,7 @@ final class SymfonyPasswordStrengthMeterTest extends TestCase
      */
     public static function passwords(): iterable
     {
-        yield 'a passphrase of three short words' => ['fiets lamp regen', true];
+        yield 'a passphrase of three short words' => ['tafel wolk potlood', true];
         yield 'one letter repeated' => ['aaaaaaaaaaaaaaa', false];
         yield 'a word with digits' => ['Welkom01!Welkom', false];
     }

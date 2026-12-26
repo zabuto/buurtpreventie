@@ -32,6 +32,7 @@ final class GetPublicConfigHandlerTest extends TestCase
         $this->settings->add(Setting::of('contact.name', 'Anna Hughes'));
         $this->settings->add(Setting::of('contact.phone', '06 1234 5678'));
         $this->settings->add(Setting::of('community.group_url', 'https://signal.group/#CjQKIBYlH4b3Xy6cTz9QJ0p8d2fRk1mWnLsVu5eAtGhOiPqAEhC7'));
+        $this->settings->add(Setting::of('community.public_space_report_url', 'https://example.org/report'));
         $this->settings->add(Setting::of('text.privacy_url', 'https://example.org/privacy'));
         $this->settings->add(Setting::of('patrol.minimum_walkers', '3'));
     }
@@ -118,6 +119,15 @@ final class GetPublicConfigHandlerTest extends TestCase
         $config = $this->handler(new Actor(Uuid::v7(), [Role::Walker]))(new GetPublicConfig());
 
         $this->assertSame(['name' => 'Anna Hughes', 'email' => null, 'phone' => '06 1234 5678'], $config->contact);
+    }
+
+    #[Test]
+    public function it_gives_the_address_to_report_to_the_municipality_to_a_member_only(): void
+    {
+        $forMember = $this->handler(new Actor(Uuid::v7(), [Role::Walker]))(new GetPublicConfig());
+        $forVisitor = $this->handler()(new GetPublicConfig());
+
+        $this->assertSame(['https://example.org/report', null], [$forMember->publicSpaceReportUrl, $forVisitor->publicSpaceReportUrl]);
     }
 
     #[Test]

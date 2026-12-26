@@ -10,6 +10,7 @@ use App\Patrol\Domain\Round\RoundAlreadyReported;
 use App\Patrol\Domain\Round\RoundNotStarted;
 use App\Patrol\Domain\Round\RoundNotWalked;
 use App\Patrol\Domain\Round\RoundStatus;
+use App\Shared\Domain\Channel;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -60,7 +61,13 @@ final class RoundCancellationTest extends TestCase
     public function it_refuses_to_cancel_a_reported_round(): void
     {
         $round = RoundFixture::withWalkers(Uuid::v7(), 2);
-        $round->submitReport(Uuid::v7(), Outcome::create('Niets te melden', OutcomeKind::NothingToReport), null, new DateTimeImmutable(RoundFixture::AT_START));
+        $round->submitReport(
+            Uuid::v7(),
+            Outcome::create('Niets te melden', OutcomeKind::NothingToReport),
+            null,
+            new DateTimeImmutable(RoundFixture::AT_START),
+            Channel::Web,
+        );
 
         $this->expectExceptionObject(RoundAlreadyReported::forRound($round->id()));
 
@@ -93,7 +100,13 @@ final class RoundCancellationTest extends TestCase
 
         $this->expectExceptionObject(RoundNotWalked::forRound($round->id(), RoundStatus::Cancelled));
 
-        $round->submitReport(Uuid::v7(), Outcome::create('Niets te melden', OutcomeKind::NothingToReport), null, new DateTimeImmutable(RoundFixture::AT_START));
+        $round->submitReport(
+            Uuid::v7(),
+            Outcome::create('Niets te melden', OutcomeKind::NothingToReport),
+            null,
+            new DateTimeImmutable(RoundFixture::AT_START),
+            Channel::Web,
+        );
     }
 
     /**

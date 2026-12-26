@@ -23,6 +23,8 @@
 /phpstan.dist.neon export-ignore
 /phpunit.dist.xml export-ignore
 /plugins export-ignore
+# A link to frontend/, for development: the release holds a copy, which every host can serve.
+/public/app export-ignore
 /rector.php export-ignore
 /src/SampleData export-ignore
 /symfony.lock export-ignore

@@ -26,8 +26,8 @@ use Symfony\Component\Uid\Uuid;
 /**
  * Sets a member's password, opening the account on first use. Every other session and every device that stays
  * logged in is logged out; the session that set it stays. It takes a recent login instead of the current password:
- * POST /auth/confirm checks that behind the login throttling, and a login with a code counts too, which is how a
- * member replaces a forgotten password. A password that is easy to guess is refused, also on a change.
+ * POST /auth/confirm takes a code or the password behind the login throttling, and a login with a code counts too,
+ * which is how a member replaces a forgotten password. A password that is easy to guess is refused, also on a change.
  */
 #[WriteAction(authorization: 'account.set_password', audit: 'account.password_changed')]
 final readonly class SetPasswordHandler

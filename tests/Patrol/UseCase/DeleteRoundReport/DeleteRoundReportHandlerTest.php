@@ -12,6 +12,7 @@ use App\Patrol\UseCase\DeleteRoundReport\DeleteRoundReport;
 use App\Patrol\UseCase\DeleteRoundReport\DeleteRoundReportHandler;
 use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\AuditedAction;
+use App\Shared\Domain\Channel;
 use App\Tests\Patrol\Domain\Round\RoundFixture;
 use App\Tests\Patrol\Fake\InMemoryRoundReportRepository;
 use App\Tests\Patrol\Fake\InMemoryRoundRepository;
@@ -44,6 +45,7 @@ final class DeleteRoundReportHandlerTest extends TestCase
             Outcome::create('Niets te melden', OutcomeKind::NothingToReport),
             null,
             new DateTimeImmutable('2026-11-21T08:00:00+00:00'),
+            Channel::Web,
         );
     }
 

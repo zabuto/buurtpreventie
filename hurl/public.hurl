@@ -24,6 +24,7 @@ jsonpath "$.contact.phone" == null
 jsonpath "$.group.*" count == 2
 jsonpath "$.group.url" == null
 jsonpath "$.group.service" == null
+jsonpath "$.publicSpaceReportUrl" == null
 jsonpath "$.icons" count == 4
 jsonpath "$.icons[0].size" == 512
 jsonpath "$.icons[1].size" == 192

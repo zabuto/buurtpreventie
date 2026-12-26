@@ -1,0 +1,85 @@
+// The only file that talks to the API. FrontendApiContractTest reads this table and holds every row to the API
+// description, so each endpoint stands on a line of its own.
+const ENDPOINTS = {
+    config: ['GET', '/config'],
+    login: ['POST', '/auth/login'],
+    requestCode: ['POST', '/auth/login-code'],
+    verifyCode: ['POST', '/auth/login-code/verify'],
+    me: ['GET', '/me'],
+    myRounds: ['GET', '/me/rounds'],
+    staffingGaps: ['GET', '/staffing-gaps'],
+    signUp: ['PUT', '/rounds/{roundId}/walkers/me'],
+    withdraw: ['DELETE', '/rounds/{roundId}/walkers/me'],
+};
+
+// Relative to the page, so the app also works in a folder of a website.
+const BASE = '../api/v1';
+const PROBLEM_TYPE = 'urn:buurtpreventie:problem:';
+
+/** The API refused the request; `code` names the reason, as docs/architecture.md lists them. */
+export class ApiError extends Error {
+    constructor(status, problem, retryAfter) {
+        super(`The API answered ${status}.`);
+        this.status = status;
+        this.code = String(problem.type || '').replace(PROBLEM_TYPE, '');
+        this.violations = problem.violations || [];
+        this.problem = problem;
+        this.retryAfter = retryAfter;
+    }
+}
+
+/** The request did not reach the API. */
+export class NoConnection extends Error {
+}
+
+/**
+ * Safari on iOS 15 sends neither Origin nor Sec-Fetch-Site, so this header is what tells the API that the request
+ * comes from the app itself: another site cannot set it.
+ */
+function csrfToken() {
+    return Array.from(crypto.getRandomValues(new Uint8Array(18)), (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+function address(path, parameters, query) {
+    const filled = path.replace(/\{(\w+)\}/g, (_, name) => encodeURIComponent(parameters[name]));
+    const search = new URLSearchParams(query).toString();
+
+    return BASE + filled + (search ? `?${search}` : '');
+}
+
+async function problemOf(response) {
+    try {
+        return await response.json();
+    } catch {
+        return {};
+    }
+}
+
+/**
+ * Calls an endpoint of the table and gives its answer, or null for an answer without a body.
+ *
+ * @throws {ApiError|NoConnection}
+ */
+export async function call(name, { parameters = {}, query = {}, body } = {}) {
+    const [method, path] = ENDPOINTS[name];
+    // Messages of the API come in this language; the browser would ask for its own.
+    const headers = { Accept: 'application/json', 'Accept-Language': document.documentElement.lang };
+    if (method !== 'GET') {
+        headers['csrf-token'] = csrfToken();
+    }
+    if (body) {
+        headers['Content-Type'] = 'application/json';
+    }
+
+    let response;
+    try {
+        response = await fetch(address(path, parameters, query), { method, headers, body: body && JSON.stringify(body) });
+    } catch (error) {
+        throw new NoConnection(error.message);
+    }
+    if (!response.ok) {
+        throw new ApiError(response.status, await problemOf(response), Number(response.headers.get('Retry-After')) || 0);
+    }
+
+    return response.status === 204 ? null : response.json();
+}

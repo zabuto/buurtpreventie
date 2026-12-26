@@ -22,3 +22,7 @@
 /phpunit.xml
 /.phpunit.cache/
 ###< phpunit/phpunit ###
+
+# The browser tests
+/tests/browser/node_modules/
+/tests/browser/test-results/

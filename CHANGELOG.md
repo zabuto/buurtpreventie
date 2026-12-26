@@ -106,7 +106,9 @@ versions follow [Semantic Versioning](https://semver.org/).
   `PasswordStrength`.
 - Stay logged in for 90 days with `"rememberMe": true`. A new password ends every other session and every
   remembered device. A login without an e-mail address gets a field error instead of a failed login.
-- `POST /api/v1/auth/confirm` with the password makes a session recent; a new password needs a login or confirmation
+- `POST /api/v1/auth/confirm` makes a session recent with a code from `POST /api/v1/auth/login-code`, which also works
+  for a member without a password, or with the password; `recentlyAuthenticated` in `GET /api/v1/me` tells whether it is
+  needed. A new password needs a login or confirmation
   of the last 15 minutes, otherwise 403 `reauthentication_required`. The audit entry of a login names its method.
 - A member chooses to hear about rounds that seek a buddy (`ChangeOpenRoundNotifications`), only for themselves.
 - A round list covers at most 93 days.
@@ -119,6 +121,7 @@ versions follow [Semantic Versioning](https://semver.org/).
   brand colours checked for contrast in light and dark mode, contact of the coordinator, a link to a group in
   WhatsApp or Signal, sender name, welcome and emergency texts in Dutch and English with standard texts, privacy and
   accessibility pages, walkers of new rounds, days ahead of the reminder, language, and access with API tokens.
+- The standard emergency text says to call 112 for danger, a crime or something suspicious.
 - Logo and app icon: `PUT` and `DELETE /api/v1/admin/settings/images/logo` and `/icon` for the admin take a PNG or
   JPEG, checked by its content, and store every size the app uses as a fresh PNG without metadata in `UPLOAD_DIR`;
   `GET /api/v1/media/brand/{file}` serves them to anyone, cached for a year.
@@ -282,6 +285,34 @@ versions follow [Semantic Versioning](https://semver.org/).
   the app's files.
 - `.gitattributes` leaves tests, tools, documentation, sample data and development configuration out of `git archive`,
   the base of the release zip.
+- A member who wants to hear about rounds that seek a buddy gets at most one mail per day, at an hour the admin sets
+  (`openRoundsMailHour`, 7 to 20, by default 9), with every round called so far that they do not walk. Planning a round
+  sends no mail: a round planned after the last mail before its start is only in the app. No such mail goes out until the
+  app has a scheduler.
+- The API description names how a client logs in: a browser session or an API token, and which operations take only a
+  session or need no login.
+- `GET /api/v1/me/export` also holds the last login and whether MCP is open to the member; `GET /api/v1/me` gives the
+  last of these too.
+- Lit 3.3.3 in `frontend/vendor`, brought in by `tools/vendor-lit.php`, which compares two sources and records the commit
+  and SHA-256. A weekly job reports a newer release once it is 7 days old, and a new major after 14 days.
+- `GET /api/v1/rounds`, `GET /api/v1/staffing-gaps` and `GET /api/v1/me/rounds`, and the MCP tools `list_rounds`,
+  `staffing_gaps` and `my_rounds`, give the display names of the active walkers of each round (`walkers`); all but the
+  gaps also give the kind of outcome of its report (`outcomeKind`).
+- `GET /api/v1/rounds/{id}` and the MCP tool `get_round` tell what the member can do with the round at that moment
+  (`actions`), from the same voters and rules that guard each action.
+- A round report and a comment keep how they came in, and `GET /api/v1/rounds/{id}` gives it (`channel`), so a reader
+  can see that an AI app wrote one. Run the migrations; it is null for what was stored before.
+- Setting `publicSpaceReportUrl`: the https address where the municipality takes reports about public space, empty by
+  default. `GET /api/v1/config` gives it to a logged-in member only.
+- The light brand colours are checked against the colour of the page, `#f6f7f9`, instead of white, because links stand on
+  the page too.
+- The base of the frontend in `frontend/`, served on `/app/`: the settings, colours and language of the association,
+  dark mode, a page for an unknown address and for a failure, a notice for browsers that are too old, and security
+  headers with a strict Content-Security-Policy.
+- Browser tests in Chromium, WebKit and Firefox (`tests/browser/`, CI job "Browser") with axe-core for WCAG 2.2 A and AA.
+- `robots.txt` and `X-Robots-Tag` keep search engines out of the app and the API.
+- The first screens of the app for walkers: logging in with a password or a code from the mail, and Start with the next
+  round, a report still to write and the rounds that need a buddy, with one tap to join and to undo.
 
 ### Fixed
 
@@ -329,6 +360,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 - In the `demo` sample set the walker who withdraws from a full round had a spot in it.
 - A refusal by a rule of the app is logged as information and one by a Voter as a notice, not as a critical error.
 - Two first changes of the settings at the same moment both succeed or name the conflict.
+- Erasing a member succeeds, and leaves other requests working, when an entry is added to the audit log at the same
+  moment.
 
 ### Security
 
@@ -361,13 +394,3 @@ versions follow [Semantic Versioning](https://semver.org/).
   file (`symfony/lock`).
 - The error log of PHP holds one line per mail that the mail server accepted, with the type of the mail and the id of
   the member. `docs/operations.md` states what that does not tell.
-- A member who wants to hear about rounds that seek a buddy gets at most one mail per day, at an hour the admin sets
-  (`openRoundsMailHour`, 7 to 20, by default 9), with every round called so far that they do not walk. Planning a round
-  sends no mail: a round planned after the last mail before its start is only in the app. No such mail goes out until the
-  app has a scheduler.
-- The API description names how a client logs in: a browser session or an API token, and which operations take only a
-  session or need no login.
-- `GET /api/v1/me/export` also holds the last login and whether MCP is open to the member; `GET /api/v1/me` gives the
-  last of these too.
-- Erasing a member no longer fails, or makes another request fail, when an entry is added to the audit log at the same
-  moment.

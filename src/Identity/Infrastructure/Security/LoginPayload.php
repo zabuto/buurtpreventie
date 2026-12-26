@@ -47,6 +47,14 @@ final readonly class LoginPayload
         return [self::REMEMBER_ME => $this->fields[self::REMEMBER_ME] ?? null];
     }
 
+    /**
+     * Whether the body proves a member with a login code rather than a password.
+     */
+    public function holdsCode(): bool
+    {
+        return \array_key_exists('challengeId', $this->fields) || \array_key_exists('code', $this->fields);
+    }
+
     public function text(string $field): string
     {
         $value = $this->fields[$field] ?? null;

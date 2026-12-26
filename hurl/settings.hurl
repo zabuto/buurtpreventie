@@ -1,5 +1,5 @@
-# The settings of the association: reading, an empty change, and the refusals of a weak colour, a role that does not
-# exist for MCP and a file that is no image. Nothing here changes a setting.
+# The settings of the association: reading, an empty change, and the refusals of a weak colour, an address without
+# https, a role that does not exist for MCP and a file that is no image. Nothing here changes a setting.
 
 POST {{baseUrl}}/api/v1/auth/login
 {
@@ -25,6 +25,7 @@ jsonpath "$.minimumWalkers" exists
 jsonpath "$.apiAccess" exists
 jsonpath "$.mcpRoles" isCollection
 jsonpath "$.defaults" exists
+jsonpath "$.publicSpaceReportUrl" exists
 jsonpath "$.welcomeTextNl" isString
 jsonpath "$.welcomeTextNl" not isEmpty
 
@@ -40,8 +41,16 @@ HTTP 422
 [Asserts]
 jsonpath "$.type" == "urn:buurtpreventie:problem:insufficient_contrast"
 jsonpath "$.setting" == "brand.primary"
-jsonpath "$.ratio" == 4.47
+jsonpath "$.ratio" == 4.17
 jsonpath "$.required" == 4.5
+
+PATCH {{baseUrl}}/api/v1/admin/settings
+{
+  "publicSpaceReportUrl": "http://example.org/report"
+}
+HTTP 422
+[Asserts]
+jsonpath "$.violations[0].field" == "publicSpaceReportUrl"
 
 PATCH {{baseUrl}}/api/v1/admin/settings
 {

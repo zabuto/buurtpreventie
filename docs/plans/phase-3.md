@@ -178,7 +178,8 @@ Klaar als:
 
 11. **Vier kleuren: primair en accent, voor licht en donker.** Eén kleur kan niet tegelijk 4,5 : 1 halen tegen wit
     en tegen een donkere achtergrond (tegen wit vraagt een relatieve luminantie van hooguit 0,18, tegen `#121212`
-    minstens 0,20). Regels bij opslaan, met de vaste achtergronden van de frontend (wit en `#121212`):
+    minstens 0,20). Regels bij opslaan, met de vaste achtergronden van de frontend (wit en `#121212`; sinds 26 december
+    2026 de lichte pagina `#f6f7f9` in plaats van wit, zie `phase-5.md`, T7):
     - primair: 4,5 : 1 tegen de achtergrond van zijn modus (tekst, links en knoppen met tekst in de
       achtergrondkleur);
     - accent: 3 : 1 tegen de achtergrond (randen en focus, WCAG 1.4.11);
@@ -753,9 +754,9 @@ Gemeld, niet in deze fase opgelost:
 
 - **`AUDIT_SECRET` vervangen** (bijvoorbeeld na een lek van `shared/.env.local`) vraagt een sleutel-id per regel of
   een nieuw anker met de oude sleutel; dat volgt als het nodig blijkt, uiterlijk met Onderhoud in fase 6b.
-- **Bewaartermijnen** als instelling en het opruimen zelf (auditlog, inlogregels, eenmalige links) horen bij de
-  scheduler in fase 6a. `pruneThrough()` staat klaar voor één termijn: het verwijdert alles tot en met één regel. De
-  kortere termijn van inlogregels vraagt een eigen oplossing in fase 6a.
+- **Bewaartermijnen** (vast, geen instelling; zie `plan.md`, Privacy en AVG) en het opruimen zelf (auditlog,
+  inlogregels, eenmalige links) horen bij de scheduler in fase 6b. `pruneThrough()` staat klaar voor één termijn: het
+  verwijdert alles tot en met één regel. De kortere termijn van inlogregels vraagt een eigen oplossing in fase 6b.
 - **De laatste mailfout** voor Onderhoud bewaren hoort bij fase 6b.
 - **`integrations.mcp`** is in fase 4 gebouwd.
 - **Een voorstel voor de standaardteksten** van privacy- en toegankelijkheidsverklaring, en het verwerkingsregister,

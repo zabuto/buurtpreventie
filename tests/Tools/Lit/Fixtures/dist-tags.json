@@ -1,0 +1,22 @@
+[
+  {
+    "name": "v3.3.3",
+    "zipball_url": "https://api.github.com/repos/lit/dist/zipball/refs/tags/v3.3.3",
+    "tarball_url": "https://api.github.com/repos/lit/dist/tarball/refs/tags/v3.3.3",
+    "commit": {
+      "sha": "bd7a6bc03957d17504dedf30ae1c8bed766d3224",
+      "url": "https://api.github.com/repos/lit/dist/commits/bd7a6bc03957d17504dedf30ae1c8bed766d3224"
+    },
+    "node_id": "REF_kwDOGtvyJbByZWZzL3RhZ3MvdjMuMy4z"
+  },
+  {
+    "name": "v3.3.1",
+    "zipball_url": "https://api.github.com/repos/lit/dist/zipball/refs/tags/v3.3.1",
+    "tarball_url": "https://api.github.com/repos/lit/dist/tarball/refs/tags/v3.3.1",
+    "commit": {
+      "sha": "2d8c023d796e1884e53ad527d3c68214c866a9e1",
+      "url": "https://api.github.com/repos/lit/dist/commits/2d8c023d796e1884e53ad527d3c68214c866a9e1"
+    },
+    "node_id": "REF_kwDOGtvyJbByZWZzL3RhZ3MvdjMuMy4x"
+  }
+]

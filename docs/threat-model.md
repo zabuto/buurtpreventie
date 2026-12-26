@@ -15,8 +15,9 @@ is `public/`, or the project sits in the web root of an Apache or LiteSpeed host
 operator publishes SPF and DMARC where the DNS allows, DKIM where the host signs mail, and redirects the legacy app's
 addresses to fixed targets (assumed). `.gitattributes` keeps `tests/`, `hurl/`, `tools/`, `docs/`, `plugins/` and
 `src/SampleData/` out of `git archive` (`tests/Release/`); the release zip is built from it (assumed), the plugin
-ships through the marketplace (S9). Planned, each with a surface once it lands: the browser frontend, an installer
-behind a one-time token, the tick (`POST /api/v1/system/tick`) behind a secret key, and the legacy import.
+ships through the marketplace (S9). The app for walkers is static files on `/app/` (S12). Planned, each with a surface
+once it lands: an installer behind a one-time token, the tick (`POST /api/v1/system/tick`) behind a secret key, and the
+legacy import.
 
 ## Principals
 - P1 Anonymous client on the internet. Controls: every path, header and body sent to `/mcp` and the public paths under
@@ -113,7 +114,9 @@ behind a one-time token, the tick (`POST /api/v1/system/tick`) behind a secret k
   - I1 A login refuses an unknown address, an inactive member, a member without a password and a wrong password alike:
     one password hash, then `login_failed`. Enforced: `PasswordCheck::activeMember`, `PasswordCheck::password`.
   - I2 A login code is accepted only for a known, unused, unexpired challenge within its attempts, of an active
-    member, and the attempt is stored before the answer. Enforced: `LoginCodeCheck::member`.
+    member, and the attempt is stored before the answer. To confirm a session it is accepted only for the member of
+    that session; a challenge of anyone else ends alike and stays unused. Enforced: `LoginCodeCheck::member`,
+    `LoginCodeCheck::confirms`.
   - I3 An invitation of an active member is accepted once, until it expires or is replaced. Enforced: `InvitationCheck`.
   - I4 A session of a deactivated or erased member ends on its next request, and no session, remember-me cookie,
     invitation or login code from before a deactivation works after a reactivation. Enforced: `MemberUserProvider`,
@@ -181,7 +184,8 @@ behind a one-time token, the tick (`POST /api/v1/system/tick`) behind a secret k
     uploaded. Enforced: `BrandImageFile::fromName`, `GetBrandImageHandler`.
   - I22 An upload is taken only as PNG or JPEG by its content, at most 2 MB and 2048 by 2048 pixels, and redrawn as PNG.
     Enforced: `BrandImageKind`, `GdBrandImageConverter`.
-  - I23 `GET /api/v1/config` gives the contact and group link to members only. Enforced: `GetPublicConfigHandler`.
+  - I23 `GET /api/v1/config` gives the contact, the group link and the address for reports to the municipality to
+    members only. Enforced: `GetPublicConfigHandler`.
 - sinks: GD decoding, files under the brand image folder, settings that reach mail and the frontend
 
 ### S6 Audit log
@@ -251,6 +255,21 @@ behind a one-time token, the tick (`POST /api/v1/system/tick`) behind a secret k
   - I37 In `prod` a request over plain HTTP gets `https_required` before the router, the firewall or a handler;
     `X-Forwarded-Proto` counts only from `SYMFONY_TRUSTED_PROXIES`. Enforced: `HttpsGuard`, `HttpsInProductionTest`.
 - sinks: the secrets in `shared/`, `var/sessions/`, the error log of PHP, which the host puts where it wants
+
+### S12 Frontend
+- paths: `frontend/**`, `public/app`
+- reached by: P1, P2, P8, P9, P10
+- input: the part of the address behind the `#`, answers of the API with text other members typed, `localStorage`
+- invariants:
+  - I38 The page runs only scripts of its own origin and is never shown in a frame. Enforced: the
+    Content-Security-Policy in `frontend/.htaccess`, `FrontendHeadersTest`, `FrontendSourceTest`.
+  - I39 Text of the API and the address reaches the page as text, never as HTML. Enforced: the templates of Lit;
+    `FrontendSourceTest` refuses `innerHTML` and `unsafeHTML`.
+  - I40 The page to open after a login is a path behind the `#`, so a link never leads to another site. Enforced:
+    `routeOf` and `replacePage` in `frontend/js/router.js`.
+  - I41 `localStorage` holds no session, code or password: only the request for a login code, with its challenge id and
+    the e-mail address, until a login, another address or an hour. Enforced: `frontend/js/session.js`.
+- sinks: the page of a logged-in member, requests with their cookies
 
 ## Global invariants
 - G1 Every module reaches another module's data only through its use cases or a `Shared\Domain` interface, and every

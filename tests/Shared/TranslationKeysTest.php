@@ -17,6 +17,7 @@ use Symfony\Component\Yaml\Yaml;
 final class TranslationKeysTest extends TestCase
 {
     private const string TRANSLATIONS = __DIR__ . '/../../translations';
+    private const string FRONTEND = __DIR__ . '/../../frontend/i18n';
 
     /**
      * @return iterable<string, array{string}>
@@ -43,6 +44,21 @@ final class TranslationKeysTest extends TestCase
             return $keys;
         };
 
+        $this->assertSame($keys('nl'), $keys('en'));
+    }
+
+    #[Test]
+    public function every_text_of_the_frontend_has_a_dutch_and_an_english_version(): void
+    {
+        $keys = static function (string $locale): array {
+            $texts = \json_decode((string) \file_get_contents(self::FRONTEND . '/' . $locale . '.json'), true, flags: \JSON_THROW_ON_ERROR);
+            $keys = \is_array($texts) ? \array_keys($texts) : [];
+            \sort($keys);
+
+            return $keys;
+        };
+
+        $this->assertNotSame([], $keys('nl'));
         $this->assertSame($keys('nl'), $keys('en'));
     }
 }

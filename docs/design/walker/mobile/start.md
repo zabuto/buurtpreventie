@@ -1,0 +1,57 @@
+# Start
+
+The rules behind [`start.png`](start.png), approved on 25 December 2026. The canvas calls this screen `Main.dc.html`;
+in the app it is Start. The image shows how it looks, this page says what it does.
+
+Start is the first screen for a signed-in walker. It shows what is waiting for the walker and which rounds need a buddy.
+
+## Fixed text and data
+
+- **Fixed:** "Je volgende ronde", "Daarna nog", "Daarna heb je nog geen ronde gepland.", "Mijn rondes", "Nog te doen",
+  "Resultaat melden", "Loopmaatje nodig", "Vandaag" and "Ik loop mee".
+- **From the data:** the walker's name, the name of the neighbourhood, dates, times, the daypart ("Avond") and the names
+  of the other walkers. The values in the image are examples.
+- **Greeting:** follows the hour in `Europe/Amsterdam`: "Goedemorgen" from 6:00, "Goedemiddag" from 12:00,
+  "Goedenavond" from 18:00 and "Goedenacht" from midnight until 6:00. In English, "Good evening" lasts until 6:00,
+  because "Good night" is a goodbye.
+
+## Blocks
+
+| Block | Shown when | What it holds |
+| --- | --- | --- |
+| Je volgende ronde | the walker is signed up for a coming round | the first of those rounds, never more than one |
+| Nog te doen | the walker has a walked round without a report | "Resultaat melden", which opens that screen |
+| Loopmaatje nodig | always; rounds in the next 7 days that need a walker fill it | a card per round, earliest first |
+
+- **Je volgende ronde** has the round itself as a tap area, and a bottom row about the rounds after it:
+  - With more rounds, the row says "Daarna nog 1 ronde" or "Daarna nog 2 rondes" and links to Mijn rondes.
+  - Without more rounds, it says "Daarna heb je nog geen ronde gepland." in grey, without a link.
+- **Loopmaatje nodig** has a number next to its heading: the number of cards. A round of today carries "Vandaag". A
+  round the walker is already on has no card, because "Ik loop mee" does nothing there.
+- **The date or the arrow** on a card opens the round.
+- **"Ik loop mee"** signs the walker up at once, without a question. A notice with "Ongedaan maken" follows, and stays
+  until the walker does something else or opens another screen.
+
+## Look
+
+- Each tile has its heading inside the tile and a bar on the left: the accent colour for the walker's own round, orange
+  for "Nog te doen".
+- Whatever opens another screen has an arrow. There are no separate underlined links.
+- Tap areas are at least 44 px and buttons are 52 px high. At 320 px wide, the button on a card stands below the text.
+- Start does not mention 112. Calling goes through "Hulp en spoed" only.
+
+## Variants
+
+`start-during-round`, `start-empty`, `start-offline`, `no-connection` and `update-available` have the same layout as
+Start; the [list of screens](README.md#start) has their status. Each is an example of one state. These things differ:
+
+- **During a round** the tile is called "Je ronde hierna", because the walker is on a round at that moment.
+  The card at the top appears 15 minutes before the start. Until the start it says "Je ronde begint zo" and "Start om
+  20:00", from the start "Je loopt nu een ronde" and "Gestart om 20:00". The image shows a round that has started.
+- **No buddy needed** (`start-empty`): when no round in the next 7 days needs a walker, "Loopmaatje nodig" holds no
+  cards. It has no number, and says "Alle rondes hebben genoeg lopers" and "De komende 7 dagen zoekt niemand een
+  loopmaatje. Wil je zelf lopen? Plan een ronde.", with the button "Ronde plannen".
+- **Offline** nothing between the top bar and the tab bar can be tapped: no arrows and no link to Mijn rondes. "Ik loop
+  mee" is grey, with "Je kunt je aanmelden als je weer internet hebt." below it. The heading "Loopmaatje nodig" has no
+  number.
+- **New version:** at 320 px wide, the button "Vernieuwen" stands below the text of the notice.

@@ -88,12 +88,14 @@ final class ChangeSettingsHandlerTest extends TestCase
             associationName: 'Buurtpreventie Oost',
             minimumWalkers: 2,
             maximumWalkers: 5,
+            publicSpaceReportUrl: 'https://example.org/report',
             mcpRoles: ['coordinator', 'analyst'],
         ));
 
         $this->assertEquals(
             [new AuditedAction('setting.changed', 'settings', Uuid::fromString('00000000-0000-0000-0000-000000000000'), [
                 'association.name' => ['old' => 'Buurtpreventie', 'new' => 'Buurtpreventie Oost'],
+                'community.public_space_report_url' => ['old' => null, 'new' => 'https://example.org/report'],
                 'patrol.minimum_walkers' => ['old' => '3', 'new' => '2'],
                 'patrol.maximum_walkers' => ['old' => '7', 'new' => '5'],
                 'integrations.mcp_roles' => ['old' => 'admin,analyst,coordinator,walker', 'new' => 'analyst,coordinator'],

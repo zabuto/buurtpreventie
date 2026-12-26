@@ -7,6 +7,7 @@ namespace App\Tests\Patrol\UseCase\GetRound;
 use App\Patrol\Domain\Catalogue\Outcome;
 use App\Patrol\Domain\Catalogue\OutcomeKind;
 use App\Patrol\Domain\Round\RoundComment;
+use App\Shared\Domain\Channel;
 use App\Shared\Domain\Role;
 use App\Tests\Patrol\Fake\InMemoryRoundCommentRepository;
 use App\Tests\Support\McpTestCase;
@@ -56,12 +57,14 @@ final class GetRoundToolTest extends McpTestCase
             Outcome::create('Opmerkingen', OutcomeKind::Remarks),
             'Iemand bij nummer 4 keek in auto\'s.',
             new DateTimeImmutable('2026-11-15T08:00:00+00:00'),
+            Channel::Web,
         );
         self::service(InMemoryRoundCommentRepository::class)->add(RoundComment::post(
             $round,
             $piet->id(),
             'Ik bel de wijkagent.',
             new DateTimeImmutable('2026-11-15T09:00:00+00:00'),
+            Channel::Web,
         ));
 
         $described = self::call(self::connect($browser), 'get_round', ['roundId' => $round->id()->toRfc4122()]);

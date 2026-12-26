@@ -47,6 +47,7 @@ final class SettingsTest extends TestCase
                 'contact.email' => null,
                 'contact.phone' => null,
                 'community.group_url' => null,
+                'community.public_space_report_url' => null,
                 'mail.sender_name' => null,
                 'text.welcome.nl' => null,
                 'text.welcome.en' => null,
@@ -79,6 +80,7 @@ final class SettingsTest extends TestCase
         yield 'text with Unix line ends' => [SettingName::WelcomeTextNl, "Welkom.\r\n\r\nLoop mee. ", "Welkom.\n\nLoop mee."];
         yield 'group link' => [SettingName::GroupUrl, ' https://chat.whatsapp.com/AbCdEfGhIjKlMnOpQrStUv ', 'https://chat.whatsapp.com/AbCdEfGhIjKlMnOpQrStUv'];
         yield 'web address' => [SettingName::PrivacyUrl, 'https://example.org/privacy', 'https://example.org/privacy'];
+        yield 'address to report to the municipality' => [SettingName::PublicSpaceReportUrl, ' https://example.org/report ', 'https://example.org/report'];
         yield 'number' => [SettingName::ReminderDaysAhead, 3, '3'];
         yield 'switch off' => [SettingName::ApiAccess, false, '0'];
         yield 'switch on' => [SettingName::ApiAccess, true, '1'];
@@ -115,6 +117,7 @@ final class SettingsTest extends TestCase
         yield 'phone number with letters' => [SettingName::ContactPhone, '06-BEL-MIJ', InvalidPhoneNumber::class];
         yield 'link to another site as group' => [SettingName::GroupUrl, 'https://example.org/group', InvalidGroupLink::class];
         yield 'web address over http' => [SettingName::PrivacyUrl, 'http://example.org/privacy', InvalidSetting::class];
+        yield 'address to report to the municipality over http' => [SettingName::PublicSpaceReportUrl, 'http://example.org/report', InvalidSetting::class];
         yield 'web address with a user name' => [SettingName::AccessibilityUrl, 'https://user@example.org/', InvalidSetting::class];
         yield 'web address without a host' => [SettingName::PrivacyUrl, 'https:///privacy', InvalidSetting::class];
         yield 'reminder on the day itself' => [SettingName::ReminderDaysAhead, 0, InvalidSetting::class];

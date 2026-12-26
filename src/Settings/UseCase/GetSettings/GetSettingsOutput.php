@@ -28,6 +28,7 @@ final readonly class GetSettingsOutput
         public ?string $contactEmail,
         public ?string $contactPhone,
         public ?string $groupUrl,
+        public ?string $publicSpaceReportUrl,
         public ?string $mailSenderName,
         public ?string $welcomeTextNl,
         public ?string $welcomeTextEn,

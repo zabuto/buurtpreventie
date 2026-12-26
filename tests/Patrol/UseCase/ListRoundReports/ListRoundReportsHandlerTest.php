@@ -14,6 +14,7 @@ use App\Patrol\Domain\Round\StaffingRule;
 use App\Patrol\UseCase\ListRoundReports\ListRoundReports;
 use App\Patrol\UseCase\ListRoundReports\ListRoundReportsHandler;
 use App\Shared\Domain\AccessDenied;
+use App\Shared\Domain\Channel;
 use App\Shared\Domain\MemberProfile;
 use App\Tests\Patrol\Fake\InMemoryRoundRepository;
 use App\Tests\Shared\Fake\FakeAuthorization;
@@ -48,7 +49,7 @@ final class ListRoundReportsHandlerTest extends TestCase
     {
         $incident = Outcome::create('Inbraak', OutcomeKind::Incident);
         $round = $this->walkedRound('2026-11-14T21:00:00+00:00', MeetingPoint::create('Speeltuin'));
-        $report = $round->submitReport($this->piet, $incident, 'Raam open', new DateTimeImmutable(self::REPORTED_AT));
+        $report = $round->submitReport($this->piet, $incident, 'Raam open', new DateTimeImmutable(self::REPORTED_AT), Channel::Web);
 
         $output = $this->handler()(new ListRoundReports(self::FROM, self::TO));
 
@@ -76,10 +77,10 @@ final class ListRoundReportsHandlerTest extends TestCase
     {
         $outcome = Outcome::create('Niets te melden', OutcomeKind::NothingToReport);
         $later = $this->walkedRound('2026-11-14T21:00:00+00:00');
-        $later->submitReport($this->piet, $outcome, null, new DateTimeImmutable(self::REPORTED_AT));
+        $later->submitReport($this->piet, $outcome, null, new DateTimeImmutable(self::REPORTED_AT), Channel::Web);
         $earlier = $this->walkedRound('2026-11-02T21:00:00+00:00');
-        $earlier->submitReport($this->piet, $outcome, null, new DateTimeImmutable(self::REPORTED_AT));
-        $this->walkedRound('2026-10-30T21:00:00+00:00')->submitReport($this->piet, $outcome, null, new DateTimeImmutable(self::REPORTED_AT));
+        $earlier->submitReport($this->piet, $outcome, null, new DateTimeImmutable(self::REPORTED_AT), Channel::Web);
+        $this->walkedRound('2026-10-30T21:00:00+00:00')->submitReport($this->piet, $outcome, null, new DateTimeImmutable(self::REPORTED_AT), Channel::Web);
         $this->walkedRound('2026-11-10T21:00:00+00:00');
 
         $output = $this->handler()(new ListRoundReports(self::FROM, self::TO));
@@ -96,9 +97,10 @@ final class ListRoundReportsHandlerTest extends TestCase
             Outcome::create('Rustig', OutcomeKind::NothingToReport),
             null,
             new DateTimeImmutable(self::REPORTED_AT),
+            Channel::Web,
         );
         $round = $this->walkedRound('2026-11-03T21:00:00+00:00');
-        $round->submitReport($this->piet, $incident, null, new DateTimeImmutable(self::REPORTED_AT));
+        $round->submitReport($this->piet, $incident, null, new DateTimeImmutable(self::REPORTED_AT), Channel::Web);
 
         $output = $this->handler()(new ListRoundReports(self::FROM, self::TO, $incident->id()->toRfc4122()));
 
@@ -115,7 +117,13 @@ final class ListRoundReportsHandlerTest extends TestCase
     public function it_lists_every_report_for_an_empty_outcome(): void
     {
         $round = $this->walkedRound('2026-11-03T21:00:00+00:00');
-        $round->submitReport($this->piet, Outcome::create('Rustig', OutcomeKind::NothingToReport), null, new DateTimeImmutable(self::REPORTED_AT));
+        $round->submitReport(
+            $this->piet,
+            Outcome::create('Rustig', OutcomeKind::NothingToReport),
+            null,
+            new DateTimeImmutable(self::REPORTED_AT),
+            Channel::Web,
+        );
 
         $output = $this->handler()(new ListRoundReports(self::FROM, self::TO, ''));
 
@@ -130,6 +138,7 @@ final class ListRoundReportsHandlerTest extends TestCase
             Outcome::create('Rustig', OutcomeKind::NothingToReport),
             null,
             new DateTimeImmutable(self::REPORTED_AT),
+            Channel::Web,
         );
 
         $output = $this->handler(new FixedMemberDirectory([new MemberProfile($this->piet, null, null, null, active: false)]))(new ListRoundReports(

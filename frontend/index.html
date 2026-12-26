@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <!-- Without this, a phone turns 112 into a link that calls it. -->
+    <meta name="format-detection" content="telephone=no">
+    <title>Buurtpreventie</title>
+    <link rel="stylesheet" href="app.css">
+    <link rel="manifest" href="../api/v1/manifest.webmanifest">
+    <script src="load-failure.js"></script>
+    <script defer src="syntax-check.js"></script>
+    <script defer src="unsupported.js"></script>
+    <script type="module" src="js/main.js"></script>
+</head>
+<body>
+    <bp-app></bp-app>
+    <p id="load-failure" class="notice-page" hidden>
+        De app kan niet laden. Controleer je internet en laad de pagina opnieuw.
+        <span lang="en">The app cannot load. Check your connection and reload the page.</span>
+    </p>
+    <noscript>
+        <p class="notice-page">
+            Deze app werkt niet zonder JavaScript. Zet JavaScript aan in de instellingen van je browser.
+            <span lang="en">This app does not work without JavaScript. Switch it on in the settings of your browser.</span>
+        </p>
+    </noscript>
+</body>
+</html>

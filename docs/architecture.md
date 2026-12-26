@@ -2,8 +2,8 @@
 
 Buurtpreventie is a modular monolith: one Symfony app with three entry points (REST, MCP and the
 console) that all call the same use cases. A rule such as "at least two walkers" therefore lives
-in the code once and holds for the browser, an AI client and a console command alike. The frontend, planned
-and not built, lives apart in `frontend/` and talks only to `/api/v1`.
+in the code once and holds for the browser, an AI client and a console command alike. The frontend lives apart in
+`frontend/`, without a build step, and talks only to `/api/v1`; [frontend.md](frontend.md) describes its patterns.
 
 The reasons for this structure are in [ADR 0001](adr/0001-modular-monolith-with-use-case-folders.md).
 Dutch domain terms and their code names are in [glossary.md](glossary.md).
@@ -180,7 +180,7 @@ A handler reaches storage, rights, the audit log and messages only through inter
 | `AppUrl` | The base URL of the app from `DEFAULT_URI`, on a subdomain or under a path; `to('app/#/…')` makes every absolute link that leaves the app outside a request, such as in a mail, so the path of the installation is in each | |
 | `EmailAddress` | An address trimmed and in lower case, with accents kept | |
 | `PhoneNumber` | A phone number as a member types it, with whitespace tidied: digits, spaces, brackets and hyphens, an optional leading plus, at least six digits. Shared, as members and the contact of the association both have one | |
-| `LookupKey` | The search and uniqueness key of a name: no case, accents or extra whitespace | |
+| `LookupKey` | The search and uniqueness key of a name: no case, accents, punctuation or extra whitespace | |
 
 Time comes from `Psr\Clock\ClockInterface` in handlers and as a `DateTimeImmutable $now` argument in
 domain methods. Instants are stored with the Doctrine type `utc_datetime_immutable`
@@ -219,7 +219,7 @@ the request, and a third the MCP server at `/mcp`:
 | --- | --- | --- | --- |
 | `mcp` | Every request to `/mcp`, with or without a header | `Identity\Infrastructure\Security\ApiTokenAuthenticator` | `mcp` |
 | `api_token` | Every API request with an `Authorization` header, whatever its scheme | `Identity\Infrastructure\Security\ApiTokenAuthenticator` | `api` |
-| `browser` | Every other request, with a session | `PasswordAuthenticator`, `LoginCodeAuthenticator`, `InvitationAuthenticator`, `ConfirmPasswordAuthenticator` and Symfony's `remember_me`, all in `Identity\Infrastructure\Security` except the last | `web` |
+| `browser` | Every other request, with a session | `PasswordAuthenticator`, `LoginCodeAuthenticator`, `InvitationAuthenticator`, `ConfirmationAuthenticator` and Symfony's `remember_me`, all in `Identity\Infrastructure\Security` except the last | `web` |
 
 The token firewall is stateless. Its authenticator takes every request, so a broken or unknown header is refused
 like a wrong token: an empty 401 with `WWW-Authenticate: Bearer`, and the reason only in the log. It looks the
@@ -271,9 +271,13 @@ the same user
 only while that version is; the session that set it stays (`CurrentSession`), and so does its cookie. A login without
 an e-mail address is the 422 problem `invalid_input` with a field error. A login stamps the token with `authenticated_at`, which makes
 it recent for 15 minutes (`RecentAuthentication`); a session from the cookie and an API token never are.
-`POST /api/v1/auth/confirm` takes `{password}` in an existing session and makes it recent; a refusal leaves the
-session as it was. `BrowserTokenChannel` puts the channel `web` on every token of the browser firewall. A request
-without a token, such as a request for a code, also runs on `web`, without an actor.
+`POST /api/v1/auth/confirm` makes an existing session recent. It takes `{challengeId, code}` from
+`POST /api/v1/auth/login-code`, which the frontend uses, so it works for a member without a password too, or
+`{password}`, for a script that reads no mail. A code counts only for the member of the session
+(`LoginCodeCheck::confirms`): one of another member, or for an address without one, is `login_code_ended` and stays
+unused. A refusal leaves the session and the stay-logged-in cookie as they were. A confirmation is no login, so only a
+refusal reaches the audit log. `BrowserTokenChannel` puts the channel `web` on every token of the browser firewall. A
+request without a token, such as a request for a code, also runs on `web`, without an actor.
 
 `MemberUserProvider` reloads the member of a session on every request: a deactivated or erased member drops out at
 once, and a changed role counts from the next request without a new login (`MemberUser` is the same user as long as
@@ -315,13 +319,14 @@ like, so the member opens the app themselves. Later refusals that day leave no t
 audit log, which would otherwise hold a reading history of every member.
 
 **Own account.** Everything under `/api/v1/me` is about the member logged in, and the controllers there pass no member
-id, so one in the body counts for nothing. `GET /me` (`GetOwnProfile`) shows the whole profile. `PATCH /me`
-(`ChangeOwnContactDetails`) takes phone number, address, consent and notifications about open rounds; null removes a
-phone number or address, empty text is refused. Consent and notifications go through `ChangeContactConsent` and
+id, so one in the body counts for nothing. `GET /me` (`GetOwnProfile`) shows the whole profile, and in
+`recentlyAuthenticated` whether the session is recent, so the frontend asks for a code only when one is needed; it is
+always false with an API token. `PATCH /me` (`ChangeOwnContactDetails`) takes phone number, address,
+consent and notifications about open rounds; null removes a phone number or address, empty text is refused. Consent and notifications go through `ChangeContactConsent` and
 `ChangeOpenRoundNotifications`, so they are the same audit actions wherever they change. Name, display name and e-mail
 address stay with the admin, so a hijacked session cannot move the address a login code goes to. `PUT /me/password`
 (`SetPassword`) and `POST /me/tokens` (`CreateApiToken`) need a recent login, otherwise the 403 problem
-`reauthentication_required`; a login with a code counts, which is how a member replaces a forgotten password.
+`reauthentication_required`; a login or confirmation with a code counts, which is how a member replaces a forgotten password.
 `GuessablePasswords` refuses a password that is easy to guess with 422 `password_too_weak`, one code for every rule so
 the answer does not tell which one a guess broke; the list of common passwords ships with the code, so no password
 leaves the server. A new
@@ -330,7 +335,8 @@ token expires within 365 days and its secret is only in the answer to `POST`. Th
 `GET /me/tokens` (`ListApiTokens`) lists the tokens not revoked, and `DELETE /me/tokens/{id}` (`RevokeApiToken`) revokes
 one. `GET /me/activity` (`ListOwnActivity`) gives the member's own audit entries, 50 a page; of an entry about another
 member, such as a role an admin gave, it keeps the action but not who it was about or what changed. `GET /me/export`
-(`ExportOwnData`) gathers profile, last login (`GetOwnAccount`), rounds, reports and comments
+(`ExportOwnData`) gathers profile (without `recentlyAuthenticated`, which is about the session), last login
+(`GetOwnAccount`), rounds, reports and comments
 (`ExportOwnPatrolData`), tokens and every activity entry through the use cases of each module, and of another member it
 holds a buddy's display name only.
 
@@ -354,7 +360,9 @@ otherwise the 422 problem `invalid_coordinates`.
 
 **Rounds.** `GET /rounds?from=&to=&status=` (`ListRounds`) lists the rounds that start in a period of at most 93 days,
 otherwise the 422 problem `invalid_period`; a `+` in an offset reads as a space in a query string, so a client sends
-`%2B` or `Z`. `GET /rounds/{id}` (`GetRound`) shows one round with its walkers, report and comments; `GET
+`%2B` or `Z`. `GET /rounds/{id}` (`GetRound`) shows one round with its walkers, report and comments, and in `actions`
+what the member can do with it at that moment: `RoundActions` offers a `RoundAction` when the state of the round leaves
+it open and the voters of its handler grant it, so the frontend copies no rules. `GET
 /staffing-gaps?days=` (`FindStaffingGaps`) the rounds that have not started and seek a buddy, with `days` (1 to 31)
 only those that start within that many days; `GET
 /me/rounds?view=&from=&to=&order=&limit=` (`ListMyRounds`) the rounds of the member logged in, through
@@ -362,10 +370,13 @@ only those that start within that many days; `GET
 earliest first; `to_report` the walked ones without a report, latest first, where walked is what `RoundStatus` derives
 (started, staffed, not cancelled); `all` every round, `order=asc` (the default) or `desc`. A period (`from` and `to`
 together, at most 93 days by `ListingPeriod`) narrows any view and `all` needs one, otherwise the 422 problem
-`invalid_period`; `limit` is 50 by default and at most 200. Every round in these answers has `status`, `walkerCount`, `minimumWalkers`, `maximumWalkers`,
-`openSpots` and `daypart`; in `/rounds` and `/staffing-gaps` also `signedUp`, whether the member asking walks it, so a
-client tells a round of their own that seeks a buddy from one to join. `POST /rounds` (`CreateRound`) plans a round and answers 201 with its id; `PATCH
-/rounds/{id}` (`ChangeRound`) changes start, meeting point and start note; `DELETE
+`invalid_period`; `limit` is 50 by default and at most 200. Every round in these answers has `status`, `walkerCount`,
+`minimumWalkers`, `maximumWalkers`, `openSpots` and `daypart`; in `/rounds` and `/staffing-gaps` also `signedUp`,
+whether the member asking walks it, so a client tells a round of their own that seeks a buddy from one to join. The
+three lists also have `walkers`, the display names of the active walkers, earliest joined first (`WalkerNames`, one
+lookup per list); a client leaves out the member's own name, which `GET /me` gives as `displayName` and no other member
+has. `/rounds` and `/me/rounds` have `outcomeKind`, the kind of outcome of the report, null without one. `POST /rounds`
+(`CreateRound`) plans a round and answers 201 with its id; `PATCH /rounds/{id}` (`ChangeRound`) changes start, meeting point and start note; `DELETE
 /rounds/{id}` (`DeleteRound`) deletes a round that has not started; `POST /rounds/{id}/cancellation` (`CancelRound`)
 records that a started round was not walked, with an optional reason. A round id comes from the path only: the
 controllers fill the one in the input with `default_constructor_arguments` and replace it, so one in the body
@@ -376,7 +387,9 @@ often they are repeated, until the last walker leaves and the round goes, after 
 **After the round.** `POST /rounds/{id}/reports` (`ReportRoundResult`) takes the one report of a walked round, a
 second gets the 409 problem `round_already_reported`; `DELETE /reports/{id}` (`DeleteRoundReport`) removes it. `POST
 /rounds/{id}/comments` (`AddRoundComment`) and `DELETE /comments/{id}` (`DeleteRoundComment`) do the same for
-comments. The note of a report and the comments may be indirectly about a person, so
+comments. Both keep the `channel` they came in through (`Channel`, from the `ExecutionContext`), which
+`GET /rounds/{id}` gives, so the app can mark a text an AI app wrote; it is null for one stored before the channel was
+kept. The note of a report and the comments may be indirectly about a person, so
 `ReportReadingPolicy::maySeeNotes()` keeps them for the walkers of the round, analysts, coordinators and the system:
 `GET /rounds/{id}` gives anyone else the outcome with a null note and no comments. `GET /reports?from=&to=&outcome=`
 (`ListRoundReports`, voter attribute `report.list`) lists the reports of the rounds that start in a period of at most 93
@@ -465,7 +478,7 @@ the member or an API token of theirs, as those hold a display name or the name o
 `head`) with `SELECT ... FOR UPDATE`, links the entry and moves the head; last, so a transaction never holds the head
 while it waits for another lock, such as that of a round. Erasing changes entries at that moment too, under the same
 lock. The row `anchor` keeps the last pruned entry
-(`AuditEntryRepository::pruneThrough()`, which nothing calls until the retention cleanup of phase 6a), from where
+(`AuditEntryRepository::pruneThrough()`, which nothing calls until the retention cleanup of phase 6b), from where
 `app:audit:verify` (`VerifyAuditChain`, `audit.verify`, system only) walks the chain in batches of 500 inside one
 transaction. `ChainVerifier` reports the first position that does not hold: a changed value, a missing position, an
 entry inserted or moved, or a head that does not point at the last entry; an entry whose hash does not fit is judged
@@ -479,14 +492,14 @@ position, so an admin can note it down elsewhere.
 rule; a setting is a row of name and text (`Setting`), so a new one needs no migration, and a stored name outside the
 catalogue counts for nothing. `Settings::with()` checks a change against the whole set, such as a maximum below the
 minimum. The colours follow `BrandPalette`: the primary colour carries text, links and buttons, so it needs 4.5:1, the
-accent marks borders and focus at 3:1 (WCAG 1.4.11), each against the fixed background of its mode, white
-(`LIGHT_BACKGROUND`) and `#121212` (`DARK_BACKGROUND`). The frontend uses those two backgrounds; a weaker colour is the
-422 problem `insufficient_contrast` with the measured and the required ratio. `ChangeSettings` records one
-`setting.changed` entry with old and new per changed name, except contact details, the group link and texts, recorded
-without a value (`SettingName::isAuditedWithValue()`). Other modules read a setting through a use case of Settings:
-`GetReminderLeadTime` for `SendReminders`, `GetOpenRoundsMailHour` for `NotifyBuddyNeeded`,
-`GetStaffingDefaults` for `CreateRound`, `GetApiTokenAccess` for the token authenticator, `GetMcpAccess` for the
-MCP server.
+accent marks borders and focus at 3:1 (WCAG 1.4.11), each against the page or a card, whichever gives less contrast in
+its mode: the light page `#f6f7f9` (`LIGHT_PAGE`) and a dark card `#121212` (`DARK_BACKGROUND`). A test compares both
+with `frontend/app.css`; a weaker colour is the 422 problem `insufficient_contrast` with the measured and the required
+ratio. `ChangeSettings` records one `setting.changed` entry with old and new per changed name, except contact details,
+the group link and texts, recorded without a value (`SettingName::isAuditedWithValue()`). Other modules read a setting
+through a use case of Settings: `GetReminderLeadTime` for `SendReminders`, `GetOpenRoundsMailHour` for
+`NotifyBuddyNeeded`, `GetStaffingDefaults` for `CreateRound`, `GetApiTokenAccess` for the token authenticator,
+`GetMcpAccess` for the MCP server.
 
 `GET` and `PATCH /admin/settings` (`GetSettings`, `ChangeSettings`) read and change every setting but
 the images, `PUT` and `DELETE /admin/settings/images/{logo|icon}` (`ChangeBrandImage`, `RemoveBrandImage`) the
@@ -500,9 +513,9 @@ neutral icon `DefaultBrandIcon` draws. The answer keeps `Cache-Control: public` 
 the header Symfony reads to leave the cache headers of a session alone.
 
 `GET /config` (`GetPublicConfig`) gives the frontend name, colours, logo and icons, texts in the language of the
-association and the staffing defaults, to anyone; `contact` and `group` keep their keys with null unless a member is
-logged in, by session or token: the contact is personal data, and the group invitation lets anyone in to see the phone
-numbers of its members. `GET /manifest.webmanifest`
+association and the staffing defaults, to anyone; `contact`, `group` and `publicSpaceReportUrl` keep their keys with
+null unless a member is logged in, by session or token: the contact is personal data, the group invitation lets anyone
+in to see the phone numbers of its members, and the address for reports to the municipality is for members only. `GET /manifest.webmanifest`
 (`GetWebManifest`) is the web app manifest, in the member names of its standard. Both give every link as a path from
 `AppUrl::pathTo()`, so the start of the app and every image follow the path of the base URL.
 
@@ -786,19 +799,24 @@ that has the knowledge implement it.
 
 ### Rule 5: Twig
 
-Only classes in `<Module>\Infrastructure\Mail` and `Maintenance\Infrastructure\Installer` use Twig.
+Only classes in `<Module>\Infrastructure\Mail`, `Shared\Infrastructure\Mail` and
+`Maintenance\Infrastructure\Installer` use Twig.
 
 **Why.** Screens live in `frontend/` and use only the API. The backend renders e-mails and the one-off
 installer, nothing else.
 
-The frontend and the installer are planned, not built.
+The installer is planned, not built.
 
 **Fix.** Return the data through a use case and build the screen in `frontend/`.
 
 ### Rule 6: frontend and OpenAPI
 
-The frontend calls only endpoints listed in the OpenAPI spec. This contract test arrives with the
-frontend.
+The frontend calls only endpoints listed in the OpenAPI spec. `frontend/js/api.js` is its only file that calls the API,
+with every endpoint in one table; `FrontendApiContractTest` holds each row to the spec.
+
+**Why.** Without a build step nothing else notices a renamed route before a walker does.
+
+**Fix.** Add the endpoint to the table with the method and path of the spec, and call it with `call()`.
 
 The app serves the spec on `/api/v1/docs.json` from a built file,
 `src/Maintenance/Infrastructure/ApiDescription/openapi.json` (`GetApiDescription`). `composer openapi` builds it with
@@ -817,8 +835,8 @@ media type of a file such as a brand image.
 `SecurityRequirementsProcessor` in `tools/OpenApi/` names the operations that need no login or refuse an API token; every
 other one takes a session or a token (`securitySchemes`), and `OpenApiSecurityTest` lists the exceptions.
 `ProblemResponsesProcessor` in `tools/OpenApi/` gives every operation its problem answers: 401 and 403 off the
-public paths, 404 with an id in the path, 409 for a change, 422 with a body or query
-parameters, 429 off the public paths. It is a swagger-php
+public paths, 404 with a parameter in the path, 409 for a change off the public paths, 422 with a body or
+query parameters, 429 off the public paths. It is a swagger-php
 processor rather than a describer, because Nelmio adds bodies and query parameters in processors of its own, after
 every describer. An answer a controller documents itself, such as the 404 of a repeated withdrawal, stays.
 

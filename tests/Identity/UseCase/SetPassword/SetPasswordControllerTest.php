@@ -4,16 +4,12 @@ declare(strict_types=1);
 
 namespace App\Tests\Identity\UseCase\SetPassword;
 
-use App\Identity\Domain\LoginChallenge;
-use App\Identity\Domain\LoginCodeHasher;
 use App\Membership\Domain\Member;
-use App\Tests\Identity\Fake\InMemoryLoginChallengeRepository;
 use App\Tests\Identity\Infrastructure\Security\PasswordLoginTestCase;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\BrowserKit\Cookie;
-use Symfony\Component\Clock\MockClock;
 
 /**
  * A forgotten password, the whole way: the member logs in with a code, sets a new password without the old one, and
@@ -22,7 +18,6 @@ use Symfony\Component\Clock\MockClock;
 #[Group('functional')]
 final class SetPasswordControllerTest extends PasswordLoginTestCase
 {
-    private const string CHALLENGE = '0123456789abcdef0123456789abcdef';
     // @mago-expect lint:no-literal-password - a made-up password the member sets
     private const string NEW_PASSWORD = 'een nieuw lang wachtwoord';
 
@@ -115,6 +110,27 @@ final class SetPasswordControllerTest extends PasswordLoginTestCase
         self::assertSame('urn:buurtpreventie:problem:reauthentication_required', self::json($client)['type'] ?? null);
     }
 
+    /**
+     * One confirmation covers a second try, so a password that is refused costs no new code.
+     */
+    #[Test]
+    public function it_sets_the_first_password_of_a_member_after_one_confirmation_with_a_code_and_a_refused_try(): void
+    {
+        $client = self::client();
+        $member = self::actingAs($client);
+        self::challenge($member);
+        $client->jsonRequest('POST', '/api/v1/auth/confirm', ['challengeId' => self::CHALLENGE, 'code' => '482913']);
+        // @mago-expect lint:no-literal-password - a password on the list of common passwords
+        $client->jsonRequest('PUT', '/api/v1/me/password', ['password' => 'Dit wachtwoord is geheim']);
+        self::assertResponseStatusCodeSame(422);
+
+        $client->jsonRequest('PUT', '/api/v1/me/password', ['password' => self::NEW_PASSWORD]);
+
+        self::assertResponseStatusCodeSame(204);
+        self::logIn($client, 'ingelogd@example.org', self::NEW_PASSWORD);
+        self::assertResponseStatusCodeSame(204);
+    }
+
     #[Test]
     public function it_refuses_a_password_shorter_than_15_characters(): void
     {
@@ -174,12 +190,7 @@ final class SetPasswordControllerTest extends PasswordLoginTestCase
 
     private static function logInWithCode(KernelBrowser $client, Member $member, bool $rememberMe = false): void
     {
-        self::service(InMemoryLoginChallengeRepository::class)->add(LoginChallenge::open(
-            self::CHALLENGE,
-            $member->id(),
-            self::service(LoginCodeHasher::class)->hash(self::CHALLENGE, '482913'),
-            self::service(MockClock::class)->now(),
-        ));
+        self::challenge($member);
         $client->jsonRequest('POST', '/api/v1/auth/login-code/verify', ['challengeId' => self::CHALLENGE, 'code' => '482913', 'rememberMe' => $rememberMe]);
         self::assertResponseStatusCodeSame(204);
     }

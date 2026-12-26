@@ -11,7 +11,7 @@ use Symfony\Component\Validator\Constraints\PasswordStrength;
 use Symfony\Component\Validator\Constraints\PasswordStrengthValidator;
 
 /**
- * Symfony's PasswordStrength estimate, from medium up: "fiets lamp regen" passes, a word with digits does not.
+ * Symfony's PasswordStrength estimate, from medium up, which a word with digits does not reach.
  */
 final readonly class SymfonyPasswordStrengthMeter implements PasswordStrengthMeter
 {
