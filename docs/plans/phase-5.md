@@ -189,8 +189,8 @@ README; `flow` en `kleuren` zijn overzichten, geen schermen.
     `set-password-error` en `confirm-identity` de hulptekst met "vier" en een nieuwe export, en Mijn activiteit nieuwe
     regels (beslissing 70). In versie `1798311003-6a35` zijn 31 schermen goedgekeurd. Hun afbeeldingen in de repo, licht
     en donker, zijn gelijk aan het canvas, en titel, status en hoogte van elk scherm kloppen met de README. Alleen
-    `notifications` is met ongeveer 866 px hoger dan zijn kader van 844, dus op de afbeelding mist de ruimte onder de
-    tabbalk.
+    `notifications` is 866 px hoog en zijn twee afbeeldingen 844: daarop mist de ruimte onder de tabbalk, tot er een
+    nieuwe export is. Het kader in het canvas is 866 sinds versie `1798311989-0a23`.
 27. **Op Welkom kent de app de naam van het nieuwe lid niet.** Het geheim uit de link gaat pas met de knop Inloggen naar
     `POST /auth/invitation` (fase 2, beslissing 12), en tot dan is er geen lid bekend. `GET /config`
     geeft de welkomsttekst wel zonder inloggen. Zie beslissing 59.
@@ -842,11 +842,12 @@ gebruikt.
     `startsAt` in `Europe/Amsterdam` vandaag is, ook op een telefoon die op een andere tijdzone staat. De dag volgt de
     klok, dus het label wordt opnieuw bepaald als het scherm zijn gegevens ophaalt (beslissing 36).
 49. **Meldingen zegt wat de schakelaar doet: hooguit één mail per dag** (besloten op 25 december 2026, met de
-    Nederlandse tekst; plan, Domeinmodel en API-ontwerp). Bij `notifyOpenRounds` staat: "Mail mij over rondes die een
-    loopmaatje zoeken. Je krijgt hooguit één mail per dag." ("Email me about rounds that need a buddy. You get at most
-    one email a day."). Het scherm belooft geen mail bij elke nieuwe ronde en noemt geen uur: dat stelt de beheerder
-    in, en `GET /config` geeft het niet. Tot de scheduler van fase 6b er is, gaat er geen mail over open rondes uit; de
-    tekst klopt vanaf de eerste release.
+    Nederlandse tekst; plan, Domeinmodel en API-ontwerp). Bij `notifyOpenRounds` staat "Mail over rondes die een
+    loopmaatje zoeken" ("Email about rounds that need a buddy"), met daaronder "Je krijgt een mail als een ronde een
+    loopmaatje zoekt. Hooguit één mail per dag." ("You get an email when a round needs a buddy. At most one email a
+    day."; tekst van het scherm dat op 26 december 2026 is goedgekeurd). Het scherm belooft geen mail bij elke nieuwe
+    ronde en noemt geen uur: dat stelt de beheerder in, en `GET /config` geeft het niet. Tot de scheduler van fase 6b er
+    is, gaat er geen mail over open rondes uit; de tekst klopt vanaf de eerste release.
 
 ### Verklaring over de software
 
@@ -1232,7 +1233,8 @@ D. Vaste teksten, letterlijk
       telefoon, Koppelingen; de kop INFORMATIE met Hulp en spoed, Mijn activiteit, Privacyverklaring,
       Toegankelijkheidsverklaring; los daaronder Uitloggen, en onderaan de versie. Geen Lopers, geen Handleiding.
       Een notitie ernaast zegt dat de twee verklaringen er alleen staan als de beheerder het adres heeft ingevuld.
-   10. notifications: "Mail mij over rondes die een loopmaatje zoeken. Je krijgt hooguit één mail per dag."
+   10. notifications: "Mail over rondes die een loopmaatje zoeken", met daaronder "Je krijgt een mail als een ronde een
+       loopmaatje zoekt. Hooguit één mail per dag."
    11. set-password, set-password-error en confirm-identity: "Minstens 15 tekens. Kies vier losse woorden die niet bij
        elkaar horen. Geen bekende zin, niet je naam en niet je e-mailadres."
    12. report-result, add-comment, plan-round en form-error: "Schrijf geen namen, kentekens of signalementen. Zag je iets

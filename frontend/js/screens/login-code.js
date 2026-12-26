@@ -78,7 +78,7 @@ class LoginCode extends Screen {
                 ${this.ending ? this.renderEnded() : html`<button class="button" type="submit">${t('login.submit')}</button>`}
                 <div class="screen-actions">
                     ${this.ending ? nothing : this.renderNewCode()}
-                    <a class="button button-quiet" href="#/login" @click=${forgetCodeRequest}>${t('code.other_address')}</a>
+                    <a class="button-link" href="#/login" @click=${forgetCodeRequest}>${t('code.other_address')}</a>
                 </div>
             </form>
         `;

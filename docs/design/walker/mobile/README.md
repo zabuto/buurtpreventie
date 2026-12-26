@@ -147,7 +147,7 @@ What Start does and which rules it follows: [start.md](start.md).
 | `download-data.png` | Mijn gegevens downloaden | approved 2026-12-25 | 844 |
 | `confirm-identity.png` | Wachtwoord instellen (via Mijn gegevens) | approved 2026-12-26 | 844 |
 | `my-activity.png` | Mijn activiteit | approved 2026-12-26 | 850 (scrolls) |
-| `notifications.png` | Meldingen | approved 2026-12-26 | 844 |
+| `notifications.png` | Meldingen | approved 2026-12-26 | 866 (scrolls) |
 | `display.png` | Weergave | approved 2026-12-26 | 915 (scrolls) |
 | `install-app.png` | App op je telefoon | approved 2026-12-26 | 844 |
 
@@ -162,8 +162,8 @@ activiteit, in Dutch and English: [my-activity.md](my-activity.md).
 
 A setting that is added later goes in the first group.
 
-**Meldingen** is about 866 px high, but its frame in the canvas and so its images are 844 px: the space below the tab bar
-is cut off there. The tab bar has the same space there as on every other screen.
+**Meldingen** is 866 px high, but its two images are 844: the space below the tab bar is cut off there. In the canvas the
+tab bar has the same space as on every other screen.
 
 **Weergave** opens from Mijn account and has two groups of radio buttons. A choice works at once, so there is no button
 to save it:
@@ -333,7 +333,7 @@ A round under way has no colour of its own: a walker in the colour of the text o
 - **Example text in an empty field** (the placeholder): the grey of the grey text, with `opacity: 1`, as a browser may
   make it fainter by itself.
 - **"Ander e-mailadres"** on Code invullen and Code invullen — fout is an underlined link, like "Wachtwoord vergeten?"
-  on Inloggen. The app shows it without the line.
+  on Inloggen.
 - **The link at the top left of a round** is called "Terug", also on Afgelopen ronde: a walker gets there from the
   calendar and from Mijn rondes.
 - **The way out of a screen:** the installed app has no back button of a browser, so every screen below the three tabs

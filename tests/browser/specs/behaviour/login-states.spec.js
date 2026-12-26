@@ -263,6 +263,12 @@ test('who asked for too many codes reads until when to wait', async ({ page }) =
     await expect(email(page)).toHaveValue('mary@example.org');
 });
 
+test('"Ander e-mailadres" is an underlined link', async ({ page }) => {
+    await askForCode(page);
+
+    await expect(page.getByRole('link', { name: 'Ander e-mailadres' })).toHaveCSS('text-decoration-line', 'underline');
+});
+
 test('"Ander e-mailadres" forgets the code that was asked for', async ({ page }) => {
     await askForCode(page);
 

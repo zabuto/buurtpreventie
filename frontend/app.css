@@ -200,12 +200,9 @@ button {
     cursor: default;
 }
 
-.button-quiet {
-    background: none;
-    color: var(--primary);
-}
-
 .button-link {
+    display: inline-flex;
+    align-items: center;
     align-self: center;
     min-height: 2.4444rem;
     margin-top: 0.5556rem;
@@ -643,6 +640,10 @@ button {
     flex-direction: column;
     gap: 0.4444rem;
     margin-top: auto;
+}
+
+.screen-actions .button-link {
+    margin-top: 0;
 }
 
 .lead {
