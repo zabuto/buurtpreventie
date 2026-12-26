@@ -387,7 +387,9 @@ often they are repeated, until the last walker leaves and the round goes, after 
 **After the round.** `POST /rounds/{id}/reports` (`ReportRoundResult`) takes the one report of a walked round, a
 second gets the 409 problem `round_already_reported`; `DELETE /reports/{id}` (`DeleteRoundReport`) removes it. `POST
 /rounds/{id}/comments` (`AddRoundComment`) and `DELETE /comments/{id}` (`DeleteRoundComment`) do the same for
-comments. The note of a report and the comments may be indirectly about a person, so
+comments. Both keep the `channel` they came in through (`Channel`, from the `ExecutionContext`), which
+`GET /rounds/{id}` gives, so the app can mark a text an AI app wrote; it is null for one stored before the channel was
+kept. The note of a report and the comments may be indirectly about a person, so
 `ReportReadingPolicy::maySeeNotes()` keeps them for the walkers of the round, analysts, coordinators and the system:
 `GET /rounds/{id}` gives anyone else the outcome with a null note and no comments. `GET /reports?from=&to=&outcome=`
 (`ListRoundReports`, voter attribute `report.list`) lists the reports of the rounds that start in a period of at most 93

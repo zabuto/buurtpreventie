@@ -117,6 +117,7 @@ final class LoadFixturesCommandTest extends KernelTestCase
                 'sometimes a morning or afternoon' => true,
                 'an incident now and then' => true,
                 'a few walked rounds without a report' => true,
+                'one report with a note through an AI app, by the member who uses the API' => 1,
                 'a deactivated member' => 1,
                 'an erased member in the history' => 1,
                 'a member who uses the API' => 1,
@@ -138,6 +139,9 @@ final class LoadFixturesCommandTest extends KernelTestCase
                 'sometimes a morning or afternoon' => [] !== \array_filter($rounds, static fn(array $round): bool => $round['time'] < '18:00'),
                 'an incident now and then' => [] !== \array_filter($walked, static fn(array $round): bool => 'incident' === $round['report']),
                 'a few walked rounds without a report' => [] !== \array_filter($walked, static fn(array $round): bool => null === $round['report']),
+                'one report with a note through an AI app, by the member who uses the API' => $this->number(
+                    "SELECT COUNT(*) FROM round_report JOIN api_token ON api_token.member_id = author_id WHERE channel = 'mcp' AND note IS NOT NULL",
+                ),
                 'a deactivated member' => $this->number('SELECT COUNT(*) FROM member WHERE active = 0 AND erased_at IS NULL'),
                 'an erased member in the history' => $this->number(
                     'SELECT COUNT(DISTINCT member.id) FROM member JOIN participation ON participation.member_id = member.id WHERE member.erased_at IS NOT NULL',

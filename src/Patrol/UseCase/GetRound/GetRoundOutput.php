@@ -22,9 +22,12 @@ final readonly class GetRoundOutput
      *     authorId: string,
      *     authorDisplayName: string|null,
      *     reportedAt: string,
-     * }|null $report a null authorDisplayName is an erased member; the note is null for whoever may not read it
-     * @param list<array{id: string, authorId: string, authorDisplayName: string|null, text: string, postedAt: string}> $comments
-     *     oldest first, empty for whoever may not read them; a null authorDisplayName is an erased member
+     *     channel: string|null,
+     * }|null $report a null authorDisplayName is an erased member; the note is null for whoever may not read it, the
+     *     channel for a report stored before it was kept
+     * @param list<array{id: string, authorId: string, authorDisplayName: string|null, text: string, postedAt: string, channel: string|null}> $comments
+     *     oldest first, empty for whoever may not read them; a null authorDisplayName is an erased member, a null channel
+     *     a comment stored before it was kept
      * @param list<string> $actions what the reader can do with the round at this moment
      */
     public function __construct(
@@ -56,7 +59,33 @@ final readonly class GetRoundOutput
         ))]
         public array $walkers,
         public int $inactiveWalkerCount,
+        #[OA\Property(
+            required: ['id', 'outcome', 'outcomeKind', 'note', 'authorId', 'authorDisplayName', 'reportedAt', 'channel'],
+            properties: [
+                new OA\Property(property: 'id', type: 'string', format: 'uuid'),
+                new OA\Property(property: 'outcome', type: 'string'),
+                new OA\Property(property: 'outcomeKind', type: 'string', enum: ['nothing_to_report', 'remarks', 'incident']),
+                new OA\Property(property: 'note', type: ['string', 'null']),
+                new OA\Property(property: 'authorId', type: 'string', format: 'uuid'),
+                new OA\Property(property: 'authorDisplayName', type: ['string', 'null']),
+                new OA\Property(property: 'reportedAt', type: 'string'),
+                new OA\Property(property: 'channel', type: ['string', 'null'], enum: ['web', 'api', 'mcp', 'cron', 'console', null]),
+            ],
+            type: ['object', 'null'],
+        )]
         public ?array $report,
+        #[OA\Property(items: new OA\Items(
+            required: ['id', 'authorId', 'authorDisplayName', 'text', 'postedAt', 'channel'],
+            properties: [
+                new OA\Property(property: 'id', type: 'string', format: 'uuid'),
+                new OA\Property(property: 'authorId', type: 'string', format: 'uuid'),
+                new OA\Property(property: 'authorDisplayName', type: ['string', 'null']),
+                new OA\Property(property: 'text', type: 'string'),
+                new OA\Property(property: 'postedAt', type: 'string'),
+                new OA\Property(property: 'channel', type: ['string', 'null'], enum: ['web', 'api', 'mcp', 'cron', 'console', null]),
+            ],
+            type: 'object',
+        ))]
         public array $comments,
         #[OA\Property(
             items: new OA\Items(type: 'string', enum: ['sign_up', 'withdraw', 'change', 'delete', 'cancel', 'report', 'comment']),

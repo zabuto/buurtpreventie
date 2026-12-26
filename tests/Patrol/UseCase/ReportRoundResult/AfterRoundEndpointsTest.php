@@ -57,7 +57,7 @@ final class AfterRoundEndpointsTest extends ApiTestCase
         $member = self::actingAs($client);
         $round = self::walkedRound($member->id());
         $outcome = self::storedOutcome();
-        $round->submitReport($member->id(), $outcome, null, new DateTimeImmutable(self::REPORTED_AT));
+        $round->submitReport($member->id(), $outcome, null, new DateTimeImmutable(self::REPORTED_AT), Channel::Web);
 
         $client->jsonRequest('POST', self::path($round, 'reports'), ['outcomeId' => $outcome->id()->toRfc4122()]);
 
@@ -71,7 +71,7 @@ final class AfterRoundEndpointsTest extends ApiTestCase
         $client = self::client();
         $member = self::actingAs($client);
         $round = self::walkedRound($member->id());
-        $report = $round->submitReport($member->id(), self::storedOutcome(), null, new DateTimeImmutable(self::REPORTED_AT));
+        $report = $round->submitReport($member->id(), self::storedOutcome(), null, new DateTimeImmutable(self::REPORTED_AT), Channel::Web);
 
         $client->request('DELETE', '/api/v1/reports/' . $report->id()->toRfc4122());
 
@@ -252,9 +252,9 @@ final class AfterRoundEndpointsTest extends ApiTestCase
     private static function reportedRound(Uuid $firstWalker): Round
     {
         $round = self::walkedRound($firstWalker);
-        $round->submitReport($firstWalker, self::storedOutcome(), 'Raam open', new DateTimeImmutable(self::REPORTED_AT));
+        $round->submitReport($firstWalker, self::storedOutcome(), 'Raam open', new DateTimeImmutable(self::REPORTED_AT), Channel::Web);
         self::service(InMemoryRoundCommentRepository::class)->add(
-            RoundComment::post($round, $firstWalker, 'Politie gebeld.', new DateTimeImmutable(self::REPORTED_AT)),
+            RoundComment::post($round, $firstWalker, 'Politie gebeld.', new DateTimeImmutable(self::REPORTED_AT), Channel::Web),
         );
 
         return $round;

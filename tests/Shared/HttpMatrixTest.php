@@ -317,8 +317,8 @@ final class HttpMatrixTest extends ApiTestCase
 
         $outcome = Outcome::create('Rustig', OutcomeKind::NothingToReport);
         self::service(InMemoryOutcomeRepository::class)->add($outcome);
-        $report = $pastRound->submitReport($piet->id(), $outcome, 'Niets gezien', new DateTimeImmutable('2026-11-15T09:00:00+00:00'));
-        $comment = RoundComment::post($pastRound, $piet->id(), 'Mooie avond.', new DateTimeImmutable('2026-11-15T09:00:00+00:00'));
+        $report = $pastRound->submitReport($piet->id(), $outcome, 'Niets gezien', new DateTimeImmutable('2026-11-15T09:00:00+00:00'), Channel::Web);
+        $comment = RoundComment::post($pastRound, $piet->id(), 'Mooie avond.', new DateTimeImmutable('2026-11-15T09:00:00+00:00'), Channel::Web);
         self::service(InMemoryRoundCommentRepository::class)->add($comment);
         $meetingPoint = MeetingPoint::create('Kerk');
         self::service(InMemoryMeetingPointRepository::class)->add($meetingPoint);

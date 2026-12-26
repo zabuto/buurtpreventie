@@ -20,6 +20,7 @@ use App\Patrol\UseCase\GetRound\GetRoundHandler;
 use App\Patrol\UseCase\GetRound\GetRoundOutput;
 use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\Actor;
+use App\Shared\Domain\Channel;
 use App\Shared\Domain\MemberProfile;
 use App\Shared\Domain\NotFound;
 use App\Shared\Domain\Role;
@@ -263,6 +264,7 @@ final class GetRoundHandlerTest extends TestCase
             Outcome::create('Losse stoeptegel', OutcomeKind::Remarks),
             'Bij de speeltuin',
             new DateTimeImmutable(self::NOW),
+            Channel::Web,
         );
         $directory = new FixedMemberDirectory([FixedMemberDirectory::activeProfile($this->piet, 'Piet V.')]);
 
@@ -277,6 +279,7 @@ final class GetRoundHandlerTest extends TestCase
                 'authorId' => $this->piet->toRfc4122(),
                 'authorDisplayName' => 'Piet V.',
                 'reportedAt' => '2026-11-15T13:00:00+01:00',
+                'channel' => 'web',
             ],
             $output->report,
         );
@@ -286,8 +289,8 @@ final class GetRoundHandlerTest extends TestCase
     public function it_shows_the_comments_oldest_first_with_their_authors(): void
     {
         $round = $this->round(new RoundStart(new DateTimeImmutable(self::UPCOMING)), $this->jan);
-        $later = RoundComment::post($round, $this->piet, 'Ik neem een zaklamp mee.', new DateTimeImmutable('2026-11-15T10:00:00+00:00'));
-        $sooner = RoundComment::post($round, $this->jan, 'Wie loopt er mee?', new DateTimeImmutable('2026-11-14T10:00:00+00:00'));
+        $later = RoundComment::post($round, $this->piet, 'Ik neem een zaklamp mee.', new DateTimeImmutable('2026-11-15T10:00:00+00:00'), Channel::Mcp);
+        $sooner = RoundComment::post($round, $this->jan, 'Wie loopt er mee?', new DateTimeImmutable('2026-11-14T10:00:00+00:00'), Channel::Web);
         $this->comments->add($later);
         $this->comments->add($sooner);
         $directory = new FixedMemberDirectory([
@@ -305,6 +308,7 @@ final class GetRoundHandlerTest extends TestCase
                     'authorDisplayName' => 'Jan B.',
                     'text' => 'Wie loopt er mee?',
                     'postedAt' => '2026-11-14T11:00:00+01:00',
+                    'channel' => 'web',
                 ],
                 [
                     'id' => $later->id()->toRfc4122(),
@@ -312,6 +316,7 @@ final class GetRoundHandlerTest extends TestCase
                     'authorDisplayName' => 'Piet V.',
                     'text' => 'Ik neem een zaklamp mee.',
                     'postedAt' => '2026-11-15T11:00:00+01:00',
+                    'channel' => 'mcp',
                 ],
             ],
             $output->comments,
@@ -325,8 +330,14 @@ final class GetRoundHandlerTest extends TestCase
     public function it_shows_an_erased_author_without_a_display_name(): void
     {
         $round = $this->round(new RoundStart(new DateTimeImmutable(self::PAST)), $this->jan, $this->piet);
-        $round->submitReport($this->piet, Outcome::create('Niets bijzonders', OutcomeKind::NothingToReport), null, new DateTimeImmutable(self::NOW));
-        $this->comments->add(RoundComment::post($round, $this->piet, 'Rustige avond.', new DateTimeImmutable(self::NOW)));
+        $round->submitReport(
+            $this->piet,
+            Outcome::create('Niets bijzonders', OutcomeKind::NothingToReport),
+            null,
+            new DateTimeImmutable(self::NOW),
+            Channel::Web,
+        );
+        $this->comments->add(RoundComment::post($round, $this->piet, 'Rustige avond.', new DateTimeImmutable(self::NOW), Channel::Web));
         $directory = new FixedMemberDirectory([
             FixedMemberDirectory::activeProfile($this->jan),
             new MemberProfile($this->piet, null, null, null, active: false),
@@ -346,8 +357,14 @@ final class GetRoundHandlerTest extends TestCase
     public function it_hides_the_note_and_comments_from_a_member_who_does_not_walk_the_round(): void
     {
         $round = $this->round(new RoundStart(new DateTimeImmutable(self::PAST)), $this->jan, $this->piet);
-        $round->submitReport($this->piet, Outcome::create('Incident', OutcomeKind::Incident), 'Bij de speeltuin', new DateTimeImmutable(self::NOW));
-        $this->comments->add(RoundComment::post($round, $this->piet, 'Politie gebeld.', new DateTimeImmutable(self::NOW)));
+        $round->submitReport(
+            $this->piet,
+            Outcome::create('Incident', OutcomeKind::Incident),
+            'Bij de speeltuin',
+            new DateTimeImmutable(self::NOW),
+            Channel::Web,
+        );
+        $this->comments->add(RoundComment::post($round, $this->piet, 'Politie gebeld.', new DateTimeImmutable(self::NOW), Channel::Web));
 
         $output = $this->handler(actor: new Actor(Uuid::v7(), [Role::Walker, Role::Admin]))(new GetRound($round->id()->toRfc4122()));
 
@@ -359,8 +376,14 @@ final class GetRoundHandlerTest extends TestCase
     public function it_shows_the_note_and_comments_to_a_walker_of_the_round(): void
     {
         $round = $this->round(new RoundStart(new DateTimeImmutable(self::PAST)), $this->jan, $this->piet);
-        $round->submitReport($this->piet, Outcome::create('Incident', OutcomeKind::Incident), 'Bij de speeltuin', new DateTimeImmutable(self::NOW));
-        $this->comments->add(RoundComment::post($round, $this->piet, 'Politie gebeld.', new DateTimeImmutable(self::NOW)));
+        $round->submitReport(
+            $this->piet,
+            Outcome::create('Incident', OutcomeKind::Incident),
+            'Bij de speeltuin',
+            new DateTimeImmutable(self::NOW),
+            Channel::Web,
+        );
+        $this->comments->add(RoundComment::post($round, $this->piet, 'Politie gebeld.', new DateTimeImmutable(self::NOW), Channel::Web));
 
         $output = $this->handler(actor: new Actor($this->jan, [Role::Walker]))(new GetRound($round->id()->toRfc4122()));
 

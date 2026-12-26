@@ -6554,6 +6554,7 @@
                     "openSpots",
                     "walkers",
                     "inactiveWalkerCount",
+                    "report",
                     "comments",
                     "actions"
                 ],
@@ -6668,20 +6669,118 @@
                         "type": "integer"
                     },
                     "report": {
+                        "required": [
+                            "id",
+                            "outcome",
+                            "outcomeKind",
+                            "note",
+                            "authorId",
+                            "authorDisplayName",
+                            "reportedAt",
+                            "channel"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "format": "uuid"
+                            },
+                            "outcome": {
+                                "type": "string"
+                            },
+                            "outcomeKind": {
+                                "type": "string",
+                                "enum": [
+                                    "nothing_to_report",
+                                    "remarks",
+                                    "incident"
+                                ]
+                            },
+                            "note": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "authorId": {
+                                "type": "string",
+                                "format": "uuid"
+                            },
+                            "authorDisplayName": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "reportedAt": {
+                                "type": "string"
+                            },
+                            "channel": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "enum": [
+                                    "web",
+                                    "api",
+                                    "mcp",
+                                    "cron",
+                                    "console",
+                                    null
+                                ]
+                            }
+                        },
                         "type": [
                             "object",
                             "null"
-                        ],
-                        "additionalProperties": {
-                            "type": [
-                                "string",
-                                "null"
-                            ]
-                        }
+                        ]
                     },
                     "comments": {
                         "type": "array",
                         "items": {
+                            "required": [
+                                "id",
+                                "authorId",
+                                "authorDisplayName",
+                                "text",
+                                "postedAt",
+                                "channel"
+                            ],
+                            "properties": {
+                                "id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                "authorId": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                "authorDisplayName": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "text": {
+                                    "type": "string"
+                                },
+                                "postedAt": {
+                                    "type": "string"
+                                },
+                                "channel": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "enum": [
+                                        "web",
+                                        "api",
+                                        "mcp",
+                                        "cron",
+                                        "console",
+                                        null
+                                    ]
+                                }
+                            },
                             "type": "object",
                             "additionalProperties": {
                                 "type": [

@@ -8,6 +8,7 @@ use App\Patrol\Domain\Catalogue\MeetingPoint;
 use App\Patrol\Domain\Catalogue\MeetingPointArchived;
 use App\Patrol\Domain\Catalogue\Outcome;
 use App\Patrol\Domain\Catalogue\OutcomeArchived;
+use App\Shared\Domain\Channel;
 use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -296,7 +297,7 @@ final class Round
      * @throws RoundNotWalked
      * @throws RoundAlreadyReported
      */
-    public function submitReport(Uuid $authorId, Outcome $outcome, ?string $note, DateTimeImmutable $now): RoundReport
+    public function submitReport(Uuid $authorId, Outcome $outcome, ?string $note, DateTimeImmutable $now, Channel $channel): RoundReport
     {
         $outcome->ensureSelectable();
         $status = $this->status($now);
@@ -308,7 +309,7 @@ final class Round
             throw RoundAlreadyReported::forRound($this->id);
         }
 
-        $report = new RoundReport($this, $authorId, $outcome, $note, $now);
+        $report = new RoundReport($this, $authorId, $outcome, $note, $now, $channel);
         $this->reports->add($report);
 
         return $report;

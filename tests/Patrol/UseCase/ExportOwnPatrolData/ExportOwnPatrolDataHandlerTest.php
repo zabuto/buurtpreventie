@@ -15,6 +15,7 @@ use App\Patrol\UseCase\ExportOwnPatrolData\ExportOwnPatrolData;
 use App\Patrol\UseCase\ExportOwnPatrolData\ExportOwnPatrolDataHandler;
 use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\Actor;
+use App\Shared\Domain\Channel;
 use App\Shared\Domain\MemberProfile;
 use App\Tests\Patrol\Fake\InMemoryRoundCommentRepository;
 use App\Tests\Patrol\Fake\InMemoryRoundReportRepository;
@@ -98,9 +99,9 @@ final class ExportOwnPatrolDataHandlerTest extends TestCase
     {
         $round = $this->round('2026-11-14T20:00:00+00:00', $this->jan);
         $round->signUp($this->piet, new DateTimeImmutable(self::CREATED_AT));
-        $round->submitReport($this->jan, Outcome::create('Opmerkingen', OutcomeKind::Remarks), 'Rustig', new DateTimeImmutable(self::NOW));
-        $this->comments->add(RoundComment::post($round, $this->jan, 'Mooie avond.', new DateTimeImmutable(self::NOW)));
-        $this->comments->add(RoundComment::post($round, $this->piet, 'Tot de volgende keer.', new DateTimeImmutable(self::NOW)));
+        $round->submitReport($this->jan, Outcome::create('Opmerkingen', OutcomeKind::Remarks), 'Rustig', new DateTimeImmutable(self::NOW), Channel::Web);
+        $this->comments->add(RoundComment::post($round, $this->jan, 'Mooie avond.', new DateTimeImmutable(self::NOW), Channel::Web));
+        $this->comments->add(RoundComment::post($round, $this->piet, 'Tot de volgende keer.', new DateTimeImmutable(self::NOW), Channel::Web));
 
         $output = $this->handler()(new ExportOwnPatrolData());
 

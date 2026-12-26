@@ -16,6 +16,7 @@ use App\Patrol\UseCase\ListMyRounds\ListMyRounds;
 use App\Patrol\UseCase\ListMyRounds\ListMyRoundsHandler;
 use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\Actor;
+use App\Shared\Domain\Channel;
 use App\Tests\Patrol\Fake\InMemoryRoundRepository;
 use App\Tests\Shared\Fake\FixedExecutionContext;
 use App\Tests\Shared\Fake\FixedMemberDirectory;
@@ -213,7 +214,13 @@ final class ListMyRoundsHandlerTest extends TestCase
 
     private function reported(Round $round): void
     {
-        $round->submitReport($this->piet, Outcome::create('Niets te melden', OutcomeKind::NothingToReport), null, new DateTimeImmutable(self::NOW));
+        $round->submitReport(
+            $this->piet,
+            Outcome::create('Niets te melden', OutcomeKind::NothingToReport),
+            null,
+            new DateTimeImmutable(self::NOW),
+            Channel::Web,
+        );
     }
 
     /**

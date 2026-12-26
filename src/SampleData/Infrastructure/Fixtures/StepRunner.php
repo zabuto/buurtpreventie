@@ -10,7 +10,7 @@ use DateTimeImmutable;
 use Symfony\Component\DependencyInjection\Attribute\When;
 
 /**
- * Takes a sample step at its moment on the timeline, as a member or the system on the console, so the audit log and
+ * Takes a sample step at its moment on the timeline, as a member or the system, on the console unless told otherwise, so the audit log and
  * every date read as if people used the app.
  */
 #[When(env: 'dev')]
@@ -30,9 +30,9 @@ final readonly class StepRunner
      *
      * @return T
      */
-    public function asMember(SampleMember $member, DateTimeImmutable $at, callable $step): mixed
+    public function asMember(SampleMember $member, DateTimeImmutable $at, callable $step, Channel $channel = Channel::Console): mixed
     {
-        return $this->timeline->at($at, fn(): mixed => $this->runAs->member($member->actor, Channel::Console, $step));
+        return $this->timeline->at($at, fn(): mixed => $this->runAs->member($member->actor, $channel, $step));
     }
 
     /**

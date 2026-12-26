@@ -300,6 +300,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   gaps also give the kind of outcome of its report (`outcomeKind`).
 - `GET /api/v1/rounds/{id}` and the MCP tool `get_round` tell what the member can do with the round at that moment
   (`actions`), from the same voters and rules that guard each action.
+- A round report and a comment keep how they came in, and `GET /api/v1/rounds/{id}` gives it (`channel`), so a reader
+  can see that an AI app wrote one. Run the migrations; it is null for what was stored before.
 - The base of the frontend in `frontend/`, served on `/app/`: the settings, colours and language of the association,
   dark mode, a page for an unknown address and for a failure, a notice for browsers that are too old, and security
   headers with a strict Content-Security-Policy.

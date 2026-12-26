@@ -153,6 +153,7 @@ final readonly class GetRoundHandler
      *     authorId: string,
      *     authorDisplayName: string|null,
      *     reportedAt: string,
+     *     channel: string|null,
      * }
      */
     private static function report(RoundReport $report, array $authors, bool $withNote): array
@@ -165,13 +166,14 @@ final readonly class GetRoundHandler
             'authorId' => $report->authorId()->toRfc4122(),
             'authorDisplayName' => $authors[$report->authorId()->toRfc4122()]->displayName ?? null,
             'reportedAt' => LocalTime::iso($report->reportedAt()),
+            'channel' => $report->channel()?->value,
         ];
     }
 
     /**
      * @param array<string, MemberProfile> $authors
      *
-     * @return array{id: string, authorId: string, authorDisplayName: string|null, text: string, postedAt: string}
+     * @return array{id: string, authorId: string, authorDisplayName: string|null, text: string, postedAt: string, channel: string|null}
      */
     private static function comment(RoundComment $comment, array $authors): array
     {
@@ -181,6 +183,7 @@ final readonly class GetRoundHandler
             'authorDisplayName' => $authors[$comment->authorId()->toRfc4122()]->displayName ?? null,
             'text' => $comment->text(),
             'postedAt' => LocalTime::iso($comment->postedAt()),
+            'channel' => $comment->channel()?->value,
         ];
     }
 }

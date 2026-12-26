@@ -15,6 +15,7 @@ use App\Patrol\UseCase\ListRounds\ListRounds;
 use App\Patrol\UseCase\ListRounds\ListRoundsHandler;
 use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\Actor;
+use App\Shared\Domain\Channel;
 use App\Shared\Domain\Role;
 use App\Tests\Patrol\Fake\InMemoryRoundRepository;
 use App\Tests\Shared\Fake\FakeAuthorization;
@@ -165,9 +166,9 @@ final class ListRoundsHandlerTest extends TestCase
     {
         $now = new DateTimeImmutable(self::NOW);
         $quiet = $this->round(new RoundStart(new DateTimeImmutable('2026-11-14T18:00:00+00:00')), walkers: 2);
-        $quiet->submitReport(Uuid::v7(), Outcome::create('Rustig', OutcomeKind::NothingToReport), null, $now);
+        $quiet->submitReport(Uuid::v7(), Outcome::create('Rustig', OutcomeKind::NothingToReport), null, $now, Channel::Web);
         $incident = $this->round(new RoundStart(new DateTimeImmutable('2026-11-14T19:00:00+00:00')), walkers: 2);
-        $incident->submitReport(Uuid::v7(), Outcome::create('Inbraak', OutcomeKind::Incident), 'Raam open.', $now);
+        $incident->submitReport(Uuid::v7(), Outcome::create('Inbraak', OutcomeKind::Incident), 'Raam open.', $now, Channel::Web);
         $this->round(new RoundStart(new DateTimeImmutable('2026-11-14T20:00:00+00:00')), walkers: 2);
         $this->round(new RoundStart(new DateTimeImmutable('2026-11-14T21:00:00+00:00')), walkers: 2)->cancel(null, $now);
 

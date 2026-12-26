@@ -7,6 +7,7 @@ namespace App\Tests\Patrol\Domain\Statistics;
 use App\Patrol\Domain\Catalogue\Outcome;
 use App\Patrol\Domain\Catalogue\OutcomeKind;
 use App\Patrol\Domain\Statistics\RoundTally;
+use App\Shared\Domain\Channel;
 use App\Tests\Patrol\Domain\Round\RoundFixture;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\Test;
@@ -22,7 +23,7 @@ final class RoundTallyTest extends TestCase
     {
         $walker = Uuid::v7();
         $walked = RoundFixture::withWalkers($walker, 2);
-        $walked->submitReport($walker, Outcome::create('Inbraak', OutcomeKind::Incident), null, new DateTimeImmutable(self::AFTER));
+        $walked->submitReport($walker, Outcome::create('Inbraak', OutcomeKind::Incident), null, new DateTimeImmutable(self::AFTER), Channel::Web);
         $cancelled = RoundFixture::withWalkers(Uuid::v7(), 2);
         $cancelled->cancel('Onweer', new DateTimeImmutable(self::AFTER));
 
@@ -70,7 +71,7 @@ final class RoundTallyTest extends TestCase
     {
         $walker = Uuid::v7();
         $walked = RoundFixture::withWalkers($walker, 2);
-        $walked->submitReport($walker, Outcome::create('Opmerkingen', OutcomeKind::Remarks), 'Lamp kapot.', new DateTimeImmutable(self::AFTER));
+        $walked->submitReport($walker, Outcome::create('Opmerkingen', OutcomeKind::Remarks), 'Lamp kapot.', new DateTimeImmutable(self::AFTER), Channel::Web);
 
         $this->assertSame(0, RoundTally::of(new DateTimeImmutable(self::AFTER), $walked)->toArray()['incidents']);
     }

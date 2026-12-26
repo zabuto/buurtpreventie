@@ -14,6 +14,7 @@ use App\Patrol\Domain\Round\StaffingRule;
 use App\Patrol\Domain\Round\WalkerRoundQuery;
 use App\Patrol\Domain\Round\WalkerRoundView;
 use App\Patrol\Infrastructure\Persistence\DoctrineRoundRepository;
+use App\Shared\Domain\Channel;
 use App\Shared\Domain\NotFound;
 use App\Tests\Database\TestDatabase;
 use DateTimeImmutable;
@@ -310,7 +311,7 @@ final class DoctrineRoundRepositoryTest extends KernelTestCase
     {
         $round = $this->round(new DateTimeImmutable('2026-11-20T21:00:00+00:00'));
         $this->repository->add($round);
-        $comment = RoundComment::post($round, Uuid::v7(), 'Wie loopt er mee?', new DateTimeImmutable('2026-01-01T12:00:00+00:00'));
+        $comment = RoundComment::post($round, Uuid::v7(), 'Wie loopt er mee?', new DateTimeImmutable('2026-01-01T12:00:00+00:00'), Channel::Web);
         $this->entityManager->persist($comment);
         $this->entityManager->flush();
 
@@ -411,7 +412,7 @@ final class DoctrineRoundRepositoryTest extends KernelTestCase
             new DateTimeImmutable('2026-01-01T12:00:00+00:00'),
         );
         $round->signUp(Uuid::v7(), new DateTimeImmutable('2026-01-01T12:00:00+00:00'));
-        $round->submitReport($firstWalker, $outcome, null, $startsAt->modify('+2 hours'));
+        $round->submitReport($firstWalker, $outcome, null, $startsAt->modify('+2 hours'), Channel::Web);
 
         return $round;
     }

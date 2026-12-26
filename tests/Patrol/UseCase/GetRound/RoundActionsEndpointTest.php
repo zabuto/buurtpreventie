@@ -10,6 +10,7 @@ use App\Patrol\Domain\Catalogue\OutcomeKind;
 use App\Patrol\Domain\Round\Round;
 use App\Patrol\Domain\Round\RoundStart;
 use App\Patrol\Domain\Round\StaffingRule;
+use App\Shared\Domain\Channel;
 use App\Shared\Domain\Role;
 use App\Tests\Patrol\Fake\InMemoryOutcomeRepository;
 use App\Tests\Patrol\Fake\InMemoryRoundRepository;
@@ -146,9 +147,10 @@ final class RoundActionsEndpointTest extends ApiTestCase
         for ($other = 0; $other < $others; ++$other) {
             $walkers[] = Uuid::v7();
         }
+        $first = $walkers[0] ?? $reader->id();
         $round = Round::plan(
             new RoundStart(new DateTimeImmutable('to come' === $state ? self::UPCOMING : self::STARTED)),
-            $walkers[0],
+            $first,
             new StaffingRule(minimumWalkers: 2, maximumWalkers: 3),
             $createdAt,
         );
@@ -158,7 +160,7 @@ final class RoundActionsEndpointTest extends ApiTestCase
 
         $afterTheStart = new DateTimeImmutable('2026-11-16T09:45:00+00:00');
         match ($state) {
-            'reported' => $round->submitReport($walkers[0], self::storedOutcome(), null, $afterTheStart),
+            'reported' => $round->submitReport($first, self::storedOutcome(), null, $afterTheStart, Channel::Web),
             'cancelled' => $round->cancel('Onweer', $afterTheStart),
             default => null,
         };

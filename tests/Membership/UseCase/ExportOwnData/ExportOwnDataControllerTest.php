@@ -158,8 +158,8 @@ final class ExportOwnDataControllerTest extends ApiTestCase
         $round->signUp($jan->id(), new DateTimeImmutable('2026-11-02T12:00:00+00:00'));
         self::service(InMemoryRoundRepository::class)->add($round);
         $comments = self::service(InMemoryRoundCommentRepository::class);
-        $comments->add(RoundComment::post($round, $jan->id(), 'Mooie avond.', new DateTimeImmutable('2026-11-15T09:00:00+00:00')));
-        $comments->add(RoundComment::post($round, $piet->id(), 'Tot de volgende keer.', new DateTimeImmutable('2026-11-15T10:00:00+00:00')));
+        $comments->add(RoundComment::post($round, $jan->id(), 'Mooie avond.', new DateTimeImmutable('2026-11-15T09:00:00+00:00'), Channel::Web));
+        $comments->add(RoundComment::post($round, $piet->id(), 'Tot de volgende keer.', new DateTimeImmutable('2026-11-15T10:00:00+00:00'), Channel::Web));
         self::service(InMemoryApiTokenRepository::class)->add(ApiToken::issue(
             $jan->id(),
             new TokenTerms('Script', [TokenScope::Read], new DateTimeImmutable('2027-01-01T00:00:00+00:00')),
