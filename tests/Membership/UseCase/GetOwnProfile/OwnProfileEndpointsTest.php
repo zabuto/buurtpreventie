@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tests\Membership\UseCase\GetOwnProfile;
 
+use App\Shared\Domain\Language;
 use App\Tests\Shared\Fake\RecordingAuditTrail;
 use App\Tests\Support\ApiTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -35,6 +37,7 @@ final class OwnProfileEndpointsTest extends ApiTestCase
                 'roles' => ['walker'],
                 'consentContactShare' => false,
                 'notifyOpenRounds' => false,
+                'language' => null,
                 'certified' => false,
                 'mcpAllowed' => false,
                 'recentlyAuthenticated' => false,
@@ -59,14 +62,15 @@ final class OwnProfileEndpointsTest extends ApiTestCase
         $client = self::createClient();
         $member = self::actingAs($client);
 
-        $client->jsonRequest('PATCH', '/api/v1/me', ['phone' => '020 123 4567', 'consentContactShare' => true, 'notifyOpenRounds' => true]);
+        $client->jsonRequest('PATCH', '/api/v1/me', ['phone' => '020 123 4567', 'consentContactShare' => true, 'notifyOpenRounds' => true, 'language' => 'en']);
 
         self::assertResponseStatusCodeSame(204);
-        self::assertSame(['020 123 4567', 'Dorpsstraat 1', true, true], [
+        self::assertSame(['020 123 4567', 'Dorpsstraat 1', true, true, Language::English], [
             $member->phone()?->value,
             $member->address(),
             $member->consentsToContactShare(),
             $member->wantsOpenRoundNotifications(),
+            $member->language(),
         ]);
     }
 
@@ -123,6 +127,34 @@ final class OwnProfileEndpointsTest extends ApiTestCase
         $client->jsonRequest('PATCH', '/api/v1/me', ['consentContactShare' => null]);
 
         self::assertResponseStatusCodeSame(422);
+    }
+
+    /**
+     * @return iterable<string, array{string|null}>
+     */
+    public static function languagesTheAppDoesNotSpeak(): iterable
+    {
+        yield 'another language' => ['de'];
+        yield 'capitals' => ['NL'];
+        yield 'a region with it' => ['nl-NL'];
+        yield 'empty text' => [''];
+        yield 'none, as a choice cannot be undone' => [null];
+    }
+
+    #[DataProvider('languagesTheAppDoesNotSpeak')]
+    #[Test]
+    public function it_refuses_a_language_the_app_does_not_speak(?string $language): void
+    {
+        $client = self::createClient();
+        $member = self::actingAs($client);
+        $member->changeLanguage(Language::Dutch);
+
+        $client->jsonRequest('PATCH', '/api/v1/me', ['language' => $language]);
+
+        self::assertResponseStatusCodeSame(422);
+        /** @var array{violations: list<array{field: string}>} $problem */
+        $problem = self::json($client);
+        self::assertSame([['language'], Language::Dutch], [\array_column($problem['violations'], 'field'), $member->language()]);
     }
 
     /**

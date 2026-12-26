@@ -10,6 +10,7 @@ use App\Patrol\Domain\Round\Round;
 use App\Patrol\Domain\Round\RoundStart;
 use App\Patrol\Domain\Round\StaffingRule;
 use App\Settings\Domain\Setting;
+use App\Shared\Domain\Language;
 use App\Shared\Domain\Notification;
 use App\Shared\Infrastructure\Notification\MailNotifier;
 use App\Tests\Membership\Fake\InMemoryMemberRepository;
@@ -53,14 +54,15 @@ final class RoundMailsTest extends ApiTestCase
 
     #[Test]
     #[DataProvider('subjects')]
-    public function it_mails_each_message_about_a_round_in_html_and_text_in_the_language_of_the_association(
+    public function it_mails_each_message_about_a_round_in_html_and_text_in_the_language_of_the_member(
         string $type,
         string $language,
         string $subject,
     ): void {
         self::bootKernel();
-        self::service(InMemorySettingRepository::class)->add(Setting::of('app.language', $language));
+        self::service(InMemorySettingRepository::class)->add(Setting::of('app.language', 'nl' === $language ? 'en' : 'nl'));
         [$anna, , $round] = self::world();
+        $anna->changeLanguage(Language::from($language));
 
         self::service(MailNotifier::class)->send(self::notification($type, $anna, $round));
 

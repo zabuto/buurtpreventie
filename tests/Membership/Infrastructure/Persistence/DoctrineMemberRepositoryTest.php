@@ -10,6 +10,7 @@ use App\Membership\Domain\Member;
 use App\Membership\Domain\MemberDetails;
 use App\Membership\Infrastructure\Persistence\DoctrineMemberRepository;
 use App\Shared\Domain\EmailAddress;
+use App\Shared\Domain\Language;
 use App\Shared\Domain\LookupKey;
 use App\Shared\Domain\NotFound;
 use App\Shared\Domain\PhoneNumber;
@@ -51,14 +52,15 @@ final class DoctrineMemberRepositoryTest extends KernelTestCase
     {
         $jan = $this->member('jan', 'Jan Bakker', 'Jan B.', [Role::Walker, Role::Coordinator]);
         $jan->changeContactConsent(true);
+        $jan->changeLanguage(Language::English);
         $this->repository->add($jan);
         $this->entityManager->clear();
 
         $read = $this->repository->get($jan->id());
 
         $this->assertSame(
-            ['jan' . $this->suffix . '@example.org', 'Jan Bakker ' . $this->suffix, [Role::Walker, Role::Coordinator], '06 1234 5678', true],
-            [$read->email()?->value, $read->name(), $read->roles(), $read->phone()?->value, $read->consentsToContactShare()],
+            ['jan' . $this->suffix . '@example.org', 'Jan Bakker ' . $this->suffix, [Role::Walker, Role::Coordinator], '06 1234 5678', true, Language::English],
+            [$read->email()?->value, $read->name(), $read->roles(), $read->phone()?->value, $read->consentsToContactShare(), $read->language()],
         );
     }
 

@@ -5110,6 +5110,18 @@
                                 "type": "boolean"
                             }
                         ]
+                    },
+                    "language": {
+                        "title": "The language of the app and of the mails to the member.",
+                        "oneOf": [
+                            {
+                                "type": "string"
+                            }
+                        ],
+                        "enum": [
+                            "nl",
+                            "en"
+                        ]
                     }
                 },
                 "type": "object"
@@ -5952,6 +5964,50 @@
                     "entries": {
                         "type": "array",
                         "items": {
+                            "required": [
+                                "occurredAt",
+                                "action",
+                                "subjectType",
+                                "subjectId",
+                                "roundStartsAt",
+                                "channel",
+                                "changes"
+                            ],
+                            "properties": {
+                                "occurredAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                },
+                                "action": {
+                                    "type": "string"
+                                },
+                                "subjectType": {
+                                    "type": "string"
+                                },
+                                "subjectId": {
+                                    "description": "Null when the subject is another member.",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "format": "uuid"
+                                },
+                                "roundStartsAt": {
+                                    "description": "When the round starts; null for a deleted round and for an entry that is not about a round.",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "format": "date-time"
+                                },
+                                "channel": {
+                                    "type": "string"
+                                },
+                                "changes": {
+                                    "description": "The old and new value per field; empty when the subject is another member.",
+                                    "type": "object"
+                                }
+                            },
                             "type": "object",
                             "additionalProperties": {
                                 "oneOf": [
@@ -6262,6 +6318,17 @@
                     "notifyOpenRounds": {
                         "type": "boolean"
                     },
+                    "language": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "nl",
+                            "en",
+                            null
+                        ]
+                    },
                     "certified": {
                         "type": "boolean"
                     },
@@ -6369,6 +6436,7 @@
                             "roles",
                             "consentContactShare",
                             "notifyOpenRounds",
+                            "language",
                             "certified",
                             "mcpAllowed"
                         ],
@@ -6418,6 +6486,17 @@
                             },
                             "notifyOpenRounds": {
                                 "type": "boolean"
+                            },
+                            "language": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "enum": [
+                                    "nl",
+                                    "en",
+                                    null
+                                ]
                             },
                             "certified": {
                                 "type": "boolean"

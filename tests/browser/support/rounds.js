@@ -9,6 +9,7 @@ export const MARY = {
     roles: ['walker'],
     consentContactShare: false,
     notifyOpenRounds: true,
+    language: 'nl',
     certified: false,
     mcpAllowed: false,
     recentlyAuthenticated: false,

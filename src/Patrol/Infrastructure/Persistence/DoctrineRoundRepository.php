@@ -42,6 +42,21 @@ final readonly class DoctrineRoundRepository implements RoundRepository
         return $this->entityManager->find(Round::class, $id) ?? throw NotFound::forId('round', $id);
     }
 
+    #[Override]
+    public function getMany(array $ids): array
+    {
+        if ([] === $ids) {
+            return [];
+        }
+
+        /** @var list<Round> */
+        return $this->entityManager
+            ->createQuery(\sprintf('SELECT r FROM %s r WHERE r.id IN (:ids)', Round::class))
+            ->setParameter('ids', \array_map(static fn(Uuid $id): string => $id->toBinary(), $ids), ArrayParameterType::BINARY)
+            ->getResult()
+        ;
+    }
+
     /**
      * One locking query fetches the round with its walkers. The refresh hint makes it overwrite walkers the entity
      * manager loaded earlier, which a plain read may have taken from an older snapshot.

@@ -13,6 +13,7 @@ use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\Channel;
 use App\Tests\Audit\Fake\RecordingAuditEntryRepository;
 use App\Tests\Shared\Fake\FixedExecutionContext;
+use App\Tests\Shared\Fake\RecordingRoundDirectory;
 use ArrayObject;
 use DateTimeImmutable;
 use Override;
@@ -47,6 +48,7 @@ final class ListOwnActivityHandlerTest extends TestCase
                 'action' => 'round.walker_joined',
                 'subjectType' => 'round',
                 'subjectId' => $round->toRfc4122(),
+                'roundStartsAt' => null,
                 'channel' => 'web',
                 'changes' => new ArrayObject(),
             ]],
@@ -76,6 +78,50 @@ final class ListOwnActivityHandlerTest extends TestCase
         $this->assertSame(['consentContactShare' => ['old' => false, 'new' => true]], ($output->entries[0]['changes'] ?? null)?->getArrayCopy());
     }
 
+    /**
+     * A deleted round has no start, and neither has an entry about anything but a round.
+     */
+    #[Test]
+    public function it_tells_when_the_round_of_an_entry_starts_in_local_time(): void
+    {
+        $round = Uuid::v7();
+        $this->entry($this->jan, new AuditedAction('participation.signed_up', 'round', $round), '2026-07-01T12:00:03+00:00');
+        $this->entry($this->jan, new AuditedAction('round.created', 'round', Uuid::v7()), '2026-07-01T12:00:02+00:00');
+        $this->entry($this->jan, new AuditedAction('api_token.created', 'api_token', Uuid::v7()), '2026-07-01T12:00:01+00:00');
+
+        $output = $this->handler(new RecordingRoundDirectory([$round->toRfc4122() => new DateTimeImmutable('2026-07-02T20:00:00+00:00')]))(
+            new ListOwnActivity(),
+        );
+
+        $this->assertSame(
+            [
+                ['participation.signed_up', '2026-07-02T22:00:00+02:00'],
+                ['round.created',           null],
+                ['api_token.created',       null],
+            ],
+            \array_map(static fn(array $entry): array => [$entry['action'], $entry['roundStartsAt']], $output->entries),
+        );
+    }
+
+    /**
+     * The entry that only shows there is a next page is not on this one.
+     */
+    #[Test]
+    public function it_asks_once_for_the_rounds_on_the_page_each_round_once(): void
+    {
+        $onNextPage = Uuid::v7();
+        $round = Uuid::v7();
+        $this->entry($this->jan, new AuditedAction('round.created', 'round', $onNextPage), '2026-11-15T11:00:00+00:00');
+        for ($i = 0; $i < ListOwnActivityHandler::PAGE_SIZE; ++$i) {
+            $this->entry($this->jan, new AuditedAction('comment.added', 'round', $round));
+        }
+        $rounds = new RecordingRoundDirectory();
+
+        $this->handler($rounds)(new ListOwnActivity());
+
+        $this->assertSame([[$round->toRfc4122()]], $rounds->asked);
+    }
+
     #[Test]
     public function it_gives_a_full_page_with_the_number_of_the_next_one(): void
     {
@@ -94,7 +140,7 @@ final class ListOwnActivityHandlerTest extends TestCase
     {
         $this->expectException(AccessDenied::class);
 
-        new ListOwnActivityHandler($this->entries, new FixedExecutionContext())(new ListOwnActivity());
+        new ListOwnActivityHandler($this->entries, new RecordingRoundDirectory(), new FixedExecutionContext())(new ListOwnActivity());
     }
 
     private function entry(Uuid $actor, AuditedAction $action, string $at = '2026-11-15T12:00:00+00:00'): void
@@ -102,8 +148,8 @@ final class ListOwnActivityHandlerTest extends TestCase
         $this->entries->add(AuditEntry::of($action, $actor, 'Jan B.', Channel::Web, new DateTimeImmutable($at)));
     }
 
-    private function handler(): ListOwnActivityHandler
+    private function handler(RecordingRoundDirectory $rounds = new RecordingRoundDirectory()): ListOwnActivityHandler
     {
-        return new ListOwnActivityHandler($this->entries, new FixedExecutionContext(new Actor($this->jan, [])));
+        return new ListOwnActivityHandler($this->entries, $rounds, new FixedExecutionContext(new Actor($this->jan, [])));
     }
 }

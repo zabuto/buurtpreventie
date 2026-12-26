@@ -5,15 +5,39 @@ declare(strict_types=1);
 namespace App\Audit\UseCase\ListOwnActivity;
 
 use ArrayObject;
+use OpenApi\Attributes as OA;
 
 final readonly class ListOwnActivityOutput
 {
     /**
-     * @param list<array{occurredAt: string, action: string, subjectType: string, subjectId: string|null, channel: string, changes: ArrayObject<string, array{old: scalar|null, new: scalar|null}>}> $entries
-     *     subject id and changes are left out when the subject is another member
+     * @param list<array{occurredAt: string, action: string, subjectType: string, subjectId: string|null, roundStartsAt: string|null, channel: string, changes: ArrayObject<string, array{old: scalar|null, new: scalar|null}>}> $entries
+     *     subject id and changes are left out when the subject is another member; the start of the round is null for a
+     *     deleted round and for an entry about anything else
      * @param int|null $nextPage null on the last page
      */
     public function __construct(
+        #[OA\Property(items: new OA\Items(
+            required: ['occurredAt', 'action', 'subjectType', 'subjectId', 'roundStartsAt', 'channel', 'changes'],
+            properties: [
+                new OA\Property(property: 'occurredAt', type: 'string', format: 'date-time'),
+                new OA\Property(property: 'action', type: 'string'),
+                new OA\Property(property: 'subjectType', type: 'string'),
+                new OA\Property(property: 'subjectId', description: 'Null when the subject is another member.', type: ['string', 'null'], format: 'uuid'),
+                new OA\Property(
+                    property: 'roundStartsAt',
+                    description: 'When the round starts; null for a deleted round and for an entry that is not about a round.',
+                    type: ['string', 'null'],
+                    format: 'date-time',
+                ),
+                new OA\Property(property: 'channel', type: 'string'),
+                new OA\Property(
+                    property: 'changes',
+                    description: 'The old and new value per field; empty when the subject is another member.',
+                    type: 'object',
+                ),
+            ],
+            type: 'object',
+        ))]
         public array $entries,
         public ?int $nextPage,
     ) {

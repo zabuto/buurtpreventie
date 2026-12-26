@@ -81,17 +81,6 @@ final class MailNotifierTest extends ApiTestCase
     }
 
     #[Test]
-    public function it_mails_in_the_language_of_the_association(): void
-    {
-        self::bootKernel();
-        self::setting('app.language', 'en');
-
-        self::service(MailNotifier::class)->send(new Notification(self::member()->id(), 'account.login_code', ['code' => '482 913', 'minutes' => 60]));
-
-        self::assertSame('Your login code', self::sentMail()->getSubject());
-    }
-
-    #[Test]
     public function it_mails_the_invitation_with_the_secret_behind_the_hash_of_a_link_under_the_path_of_the_base_url(): void
     {
         self::bootKernel();

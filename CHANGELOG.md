@@ -134,8 +134,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   staffing defaults; the contact of the coordinator, the contact links and the version only for a member logged in. `GET /api/v1/manifest.webmanifest` lets a phone install the app under the name, colour and icon of the
   association, started under the path of `DEFAULT_URI`. Without an uploaded icon the app uses its
   own logo in the primary colour.
-- Every message is a mail in HTML and text, in Dutch or English as the association sets it, with its name, colour
-  and logo: login code, invitation, reminder, a round that seeks a buddy, a walker who withdrew and a cancelled
+- Every message is a mail in HTML and text, in the language of the member or else that of the association, with
+  its name, colour and logo: login code, invitation, reminder, a round that seeks a buddy, a walker who withdrew and a cancelled
   round. A mail names no member, phone number, address or note; replies go to the contact address of the
   association. In dark mode a mail turns dark, with the dark primary colour of the association. Mails use only CSS
   that mail programs keep, spacing as padding on table cells and no rounded corners, so they look alike in Outlook,
@@ -174,9 +174,9 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Personal API tokens in `Authorization: Bearer`: looked up by hash on every request, refused at once when revoked,
   expired or when the member is deactivated or erased, held to their scopes (`read`, `write`, `admin`), and the
   last use recorded at most once a minute.
-- Own account: `GET /api/v1/me` shows the profile; `PATCH /api/v1/me` changes phone number, address, consent and
-  notifications about open rounds, never name or e-mail address; `PUT /api/v1/me/password` sets a new password in a
-  recent session, also after a login with a code; `GET /api/v1/me/activity` lists the member's own actions a page at
+- Own account: `GET /api/v1/me` shows the profile; `PATCH /api/v1/me` changes phone number, address, consent,
+  notifications about open rounds and language, never name or e-mail address; `PUT /api/v1/me/password` sets a new
+  password in a recent session, also after a login with a code; `GET /api/v1/me/activity` lists the member's own actions a page at
   a time; `GET /api/v1/me/export` hands over all own data as a JSON file, of other members only display names.
 - `GET`, `POST` and `DELETE /api/v1/me/tokens`: a new API token needs a recent session and an end date within 365
   days, and shows its secret only in the answer that created it; a request with an API token gets 403
@@ -315,6 +315,12 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Settings `welcomeText` and `emergencyText`: one field each, shown as written. A line with only a language code, such as
   `[en]`, gives the language of the text below it, for screen readers; `GET /api/v1/config` gives both texts in parts,
   each with its language. An empty field gives the standard text in the language of the request.
+- A member has a language of their own, Dutch or English, for the app and every mail: `language` in `GET` and
+  `PATCH /api/v1/me` and in the export, with the audit entry `member.language_changed`. It is empty before the first
+  login; mail then uses the language of the association. Erasing a member removes it. In the `demo` set one walker has
+  English.
+- `GET /api/v1/me/activity` gives `roundStartsAt` per entry, the start of the round it is about: null for a deleted
+  round and for an entry about anything else.
 - `GET /api/v1/config` gives a logged-in member the version of the app: the release tag, or the newest one with the hash
   of the commit. `tools/write-version.php` writes it to `VERSION` after each `composer install`.
 - The light brand colours are checked against the colour of the page, `#f6f7f9`, instead of white, because links stand on

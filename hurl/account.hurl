@@ -53,6 +53,33 @@ PATCH {{baseUrl}}/api/v1/me
 {}
 HTTP 204
 
+# The language counts for the app and the mails. The second change leaves the member with Dutch, whatever they had.
+PATCH {{baseUrl}}/api/v1/me
+{
+  "language": "en"
+}
+HTTP 204
+
+GET {{baseUrl}}/api/v1/me
+HTTP 200
+[Asserts]
+jsonpath "$.language" == "en"
+
+PATCH {{baseUrl}}/api/v1/me
+{
+  "language": "nl"
+}
+HTTP 204
+
+PATCH {{baseUrl}}/api/v1/me
+{
+  "language": "de"
+}
+HTTP 422
+[Asserts]
+jsonpath "$.violations" count == 1
+jsonpath "$.violations[0].field" == "language"
+
 PATCH {{baseUrl}}/api/v1/me
 {
   "phone": ""
@@ -143,12 +170,16 @@ HTTP 200
 [Asserts]
 jsonpath "$.entries[?@.action == 'api_token.created']" exists
 jsonpath "$.entries[?@.action == 'api_token.revoked']" exists
+jsonpath "$.entries[?@.action == 'member.language_changed']" exists
+# The newest entry is about a token, not a round.
+jsonpath "$.entries[0].roundStartsAt" == null
 
 GET {{baseUrl}}/api/v1/me/export
 HTTP 200
 [Asserts]
 header "Content-Disposition" contains "attachment"
 jsonpath "$.profile.email" == "{{email}}"
+jsonpath "$.profile.language" == "nl"
 
 POST {{baseUrl}}/api/v1/auth/confirm
 {

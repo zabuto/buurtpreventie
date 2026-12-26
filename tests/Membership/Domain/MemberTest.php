@@ -8,6 +8,7 @@ use App\Membership\Domain\Member;
 use App\Membership\Domain\MemberDetails;
 use App\Membership\Domain\MemberErased;
 use App\Shared\Domain\EmailAddress;
+use App\Shared\Domain\Language;
 use App\Shared\Domain\PhoneNumber;
 use App\Shared\Domain\Role;
 use DateTimeImmutable;
@@ -45,6 +46,15 @@ final class MemberTest extends TestCase
         $this->assertFalse($this->member()->isMcpAllowed());
     }
 
+    /**
+     * The app picks the language at the first login, and only for a member who has none.
+     */
+    #[Test]
+    public function it_starts_without_a_language(): void
+    {
+        $this->assertNull($this->member()->language());
+    }
+
     #[Test]
     public function it_keeps_each_role_once(): void
     {
@@ -66,17 +76,18 @@ final class MemberTest extends TestCase
     }
 
     #[Test]
-    public function it_erases_contact_details_and_the_name(): void
+    public function it_erases_contact_details_the_name_and_the_language(): void
     {
         $member = $this->member();
         $member->changeRoles([Role::Walker]);
         $member->changeContactConsent(true);
         $member->allowMcp(true);
+        $member->changeLanguage(Language::English);
 
         $member->erase(new DateTimeImmutable(self::NOW));
 
         $this->assertSame(
-            [null, null, null, null, null, null, null, [], false, false, false, false],
+            [null, null, null, null, null, null, null, null, [], false, false, false, false],
             [
                 $member->email(),
                 $member->name(),
@@ -85,6 +96,7 @@ final class MemberTest extends TestCase
                 $member->displayNameKey(),
                 $member->phone(),
                 $member->address(),
+                $member->language(),
                 $member->roles(),
                 $member->consentsToContactShare(),
                 $member->wantsOpenRoundNotifications(),
@@ -140,6 +152,17 @@ final class MemberTest extends TestCase
         $this->expectException(MemberErased::class);
 
         $member->allowMcp(true);
+    }
+
+    #[Test]
+    public function it_refuses_a_language_once_erased(): void
+    {
+        $member = $this->member();
+        $member->erase(new DateTimeImmutable(self::NOW));
+
+        $this->expectException(MemberErased::class);
+
+        $member->changeLanguage(Language::English);
     }
 
     #[Test]

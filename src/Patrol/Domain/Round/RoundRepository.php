@@ -17,6 +17,13 @@ interface RoundRepository
     public function get(Uuid $id): Round;
 
     /**
+     * @param list<Uuid> $ids
+     *
+     * @return list<Round> in no particular order; an unknown id is missing
+     */
+    public function getMany(array $ids): array;
+
+    /**
      * Locks the round and its walkers for writing until the running transaction ends, and reads the walkers with
      * that locking read. Call it before any plain read in the transaction: InnoDB fixes the snapshot of a plain read
      * at the first one, and a walker who signed up meanwhile would go uncounted.

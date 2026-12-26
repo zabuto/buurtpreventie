@@ -28,7 +28,7 @@ interface Branding
     public function primaryDarkColor(): string;
 
     /**
-     * `nl` or `en`: members have no language of their own.
+     * `nl` or `en`: the language of whoever reads it, or else that of the association.
      */
     public function language(): string;
 

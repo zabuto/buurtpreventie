@@ -164,7 +164,8 @@ A handler reaches storage, rights, the audit log and messages only through inter
 | `ExecutionContext`, `Channel` | The member performing the action with their roles (an `Actor`), or none for the system, and the channel (`web`, `api`, `mcp`, `cron`, `console`) | `Shared\Infrastructure\Security\TokenExecutionContext`, which reads Symfony's token storage; `RunAs` fills it for console commands and fixtures, an authenticator for HTTP and MCP. A member run through `RunAs` counts as a recent login: whoever runs a console command proved who they are by reaching the server |
 | `AuditTrail`, `AuditedAction` | Records an action; time, actor and channel come from the clock and the execution context | `Audit\Infrastructure\ChainedAuditTrail`, which links the entry to the hash chain as the last step of the transaction |
 | `MemberNames` | The display name of a member, or none for an erased one, so another module can record or show who acted | `Membership\Infrastructure\RepositoryMemberNames` |
-| `MemberDirectory`, `MemberProfile`, `MemberIdentity` | Whether a member is active, who wants to hear about open rounds, a member's names and phone number (only with consent), the address mail goes to (none for an inactive member), and the identity the login works with, by id or e-mail address: id, current roles, whether the member may log in and `mcpAllowed` | `Membership\Infrastructure\RepositoryMemberDirectory` |
+| `MemberDirectory`, `MemberProfile`, `MemberIdentity` | Whether a member is active, who wants to hear about open rounds, a member's names and phone number (only with consent), the address mail goes to (none for an inactive member), the language they read it in, and the identity the login works with, by id or e-mail address: id, current roles, whether the member may log in and `mcpAllowed` | `Membership\Infrastructure\RepositoryMemberDirectory` |
+| `RoundDirectory` | When rounds start, for a list of ids at once, so another module can date what it knows of a round; a deleted round is missing | `Patrol\Infrastructure\RepositoryRoundDirectory` |
 | `Authorization`, `AccessDenied` | `denyUnlessGranted()` asks the voters of every module and throws `AccessDenied` on a refusal | `Shared\Infrastructure\Security\SymfonyAuthorization` |
 | `Notifier`, `Notification` | Sends a member a message by type and parameters; the domain holds no texts. A mail reads each parameter through `Notification::text()` or `number()`, which refuse one the sender left out | `Shared\Infrastructure\Notification\AfterCommitNotifier`, which hands each message on after the commit, in a request once the response has left (`AfterResponse`), and logs a delivery that fails rather than throwing, as the change is stored by then; then `MailNotifier`, which mails every type in HTML and text through the `MailComposer` of its type; neither logs the parameters, which can hold a code or secret |
 | `RecentAuthentication`, `ReauthenticationRequired` | Whether the member acting proved who they are in the last 15 minutes (`@upgrade-8.4`, sudo mode), and the refusal of a sensitive action without that proof | `Shared\Infrastructure\Security\TokenRecentAuthentication`, which reads the token attribute `authenticated_at` |
@@ -177,7 +178,7 @@ A handler reaches storage, rights, the audit log and messages only through inter
 | `WriteAction`, `ReadAction` | Mark a handler as changing something, with its voter attribute and audit action, or as only reading | |
 | `Unchanged` | The default of an input field that a JSON Merge Patch leaves out, so a handler keeps the current value where null clears it; `fieldsSetIn()` gives the fields to validate | |
 | `BackedEnumValues` | Gives an enum `values()`, so an input constraint takes its choices from the enum (`Assert\Choice(callback: ...)`) | |
-| `BrandingSource`, `Branding` | Name, sender name, primary colour for light and dark mode, language, mail logo and contact address of the association, read afresh for each mail as one snapshot (`now()`, one read of the settings and the logo) | `Settings\Infrastructure\Branding\SettingsBranding` |
+| `BrandingSource`, `Branding` | Name, sender name, primary colour for light and dark mode, language, mail logo and contact address of the association, read afresh for each mail as one snapshot (`now()`, one read of the settings and the logo), in the language given or else that of the association | `Settings\Infrastructure\Branding\SettingsBranding` |
 | `AppUrl` | The base URL of the app from `DEFAULT_URI`, on a subdomain or under a path; `to('app/#/…')` makes every absolute link that leaves the app outside a request, such as in a mail, so the path of the installation is in each | |
 | `EmailAddress` | An address trimmed and in lower case, with accents kept | |
 | `PhoneNumber` | A phone number as a member types it, with whitespace tidied: digits, spaces, brackets and hyphens, an optional leading plus, at least six digits. Shared, as members and the contact of the association both have one | |
@@ -323,9 +324,11 @@ audit log, which would otherwise hold a reading history of every member.
 id, so one in the body counts for nothing. `GET /me` (`GetOwnProfile`) shows the whole profile, and in
 `recentlyAuthenticated` whether the session is recent, so the frontend asks for a code only when one is needed; it is
 always false with an API token. `PATCH /me` (`ChangeOwnContactDetails`) takes phone number, address,
-consent and notifications about open rounds; null removes a phone number or address, empty text is refused. Consent and notifications go through `ChangeContactConsent` and
-`ChangeOpenRoundNotifications`, so they are the same audit actions wherever they change. Name, display name and e-mail
-address stay with the admin, so a hijacked session cannot move the address a login code goes to. `PUT /me/password`
+consent, notifications about open rounds and the language, `nl` or `en`; null removes a phone number or address, empty
+text is refused. Consent, notifications and language go through `ChangeContactConsent`,
+`ChangeOpenRoundNotifications` and `ChangeLanguage`, so they are the same audit actions wherever they change. The
+language is null for a member who has none, such as before the first login, and nobody goes back to none. Name, display
+name and e-mail address stay with the admin, so a hijacked session cannot move the address a login code goes to. `PUT /me/password`
 (`SetPassword`) and `POST /me/tokens` (`CreateApiToken`) need a recent login, otherwise the 403 problem
 `reauthentication_required`; a login or confirmation with a code counts, which is how a member replaces a forgotten password.
 `GuessablePasswords` refuses a password that is easy to guess with 422 `password_too_weak`, one code for every rule so
@@ -335,7 +338,9 @@ token expires within 365 days and its secret is only in the answer to `POST`. Th
 (`account.token_created`) with its name, scopes and expiry, never the secret, so a token they did not make stands out.
 `GET /me/tokens` (`ListApiTokens`) lists the tokens not revoked, and `DELETE /me/tokens/{id}` (`RevokeApiToken`) revokes
 one. `GET /me/activity` (`ListOwnActivity`) gives the member's own audit entries, 50 a page; of an entry about another
-member, such as a role an admin gave, it keeps the action but not who it was about or what changed. `GET /me/export`
+member, such as a role an admin gave, it keeps the action but not who it was about or what changed. An entry about a
+round has the start of that round in `roundStartsAt`, read through `RoundDirectory` once per page; it is null for a
+deleted round and for any other entry. `GET /me/export`
 (`ExportOwnData`) gathers profile (without `recentlyAuthenticated`, which is about the session), last login
 (`GetOwnAccount`), rounds, reports and comments
 (`ExportOwnPatrolData`), tokens and every activity entry through the use cases of each module, and of another member it
@@ -542,7 +547,8 @@ as only that module can read what the ids in the message point at:
 `ReminderMail`, `BuddyNeededMail`, `WalkerWithdrawnMail` and `RoundCancelledMail` in Patrol. `MailComposers` finds it
 by type; a type without one, or with two, is a `LogicException`, and `MailNotifierTest` holds every type in `src/`
 against the composers. `MailRenderer` renders `templates/mail/<name>.html.twig` and `.txt.twig` on one layout, with styles inline
-and the texts of `translations/mail+intl-icu.<locale>.yaml` in the language of the association; `LocalDateText` writes
+and the texts of `translations/mail+intl-icu.<locale>.yaml` in the language of the member, or that of the association for
+a member without one: `MailNotifier` hands each composer the branding in that language. `LocalDateText` writes
 a moment out on the local clock. `MailNotifier` sends from `MAILER_FROM` under the sender name, replies go to the
 contact address, and the logo travels inside the mail (`cid:logo`); without it the layout shows the name. The colours
 are inline for light mode; a `prefers-color-scheme: dark` block with `!important` gives a mail program that follows dark
@@ -739,7 +745,7 @@ secret of that token, which the app keeps only as a hash, for the curl scenario 
 
 | Set | Contents |
 | --- | --- |
-| `demo` | The association "Buurtpreventie Voorbeeldwijk" in the theme and with the logo of the screen designs, and the coordinator as contact, all through `ChangeSettings` and `ChangeBrandImage`; twenty members with every role, rounds from three months back to six weeks ahead, mostly in the evening, more than a quarter without a buddy, a few full ones, reports with now and then an incident, a deactivated member and an erased member in the history |
+| `demo` | The association "Buurtpreventie Voorbeeldwijk" in the theme and with the logo of the screen designs, and the coordinator as contact, all through `ChangeSettings` and `ChangeBrandImage`; twenty members with every role, rounds from three months back to six weeks ahead, mostly in the evening, more than a quarter without a buddy, a few full ones, reports with now and then an incident, a deactivated member, an erased member in the history and a member with English as language |
 | `test` | An admin, a meeting point and the standard outcomes; each test builds the rest |
 | `edge` | One of each hard case: rounds around the last clock change, a last walker who withdraws, an erased member in the history, a member without consent, rounds just under the minimum, at the maximum and with one spot left, two members who share their full name, an association name of exactly 100 characters, the limit, with the short name `BP`, and a start note and a display name that try to instruct an AI client |
 

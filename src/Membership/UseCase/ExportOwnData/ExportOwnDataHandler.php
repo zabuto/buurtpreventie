@@ -63,6 +63,7 @@ final readonly class ExportOwnDataHandler
                 'roles' => $profile->roles,
                 'consentContactShare' => $profile->consentContactShare,
                 'notifyOpenRounds' => $profile->notifyOpenRounds,
+                'language' => $profile->language,
                 'certified' => $profile->certified,
                 'mcpAllowed' => $profile->mcpAllowed,
             ],

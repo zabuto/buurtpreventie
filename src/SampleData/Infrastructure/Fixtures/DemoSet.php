@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\SampleData\Infrastructure\Fixtures;
 
 use App\Settings\UseCase\ChangeSettings\ChangeSettings;
+use App\Shared\Domain\Language;
 use App\Shared\Domain\Role;
 use App\Shared\Infrastructure\Image\HouseLogo;
 use DateTimeImmutable;
@@ -72,6 +73,9 @@ final readonly class DemoSet implements FixtureSet
      * @var list<string>
      */
     private const array WITH_PASSWORD = ['jan.bakker', self::USES_THE_API, self::STOPPED];
+
+    /** Zoë gets the app and every mail in English. Nobody else has a language, as before the first login. */
+    private const string READS_ENGLISH = 'zoe.hoekstra';
 
     /** Willem stopped walking; deactivation withdraws Willem from the rounds ahead. */
     private const string STOPPED = 'willem.dekker';
@@ -202,6 +206,9 @@ final readonly class DemoSet implements FixtureSet
             );
             if (\in_array($address, self::WITH_PASSWORD, strict: true)) {
                 $this->members->giveSamplePassword($walker, $at);
+            }
+            if (self::READS_ENGLISH === $address) {
+                $this->members->pickLanguage($walker, $at, Language::English);
             }
             if (self::USES_THE_API === $address) {
                 $usesTheApi = $walker;

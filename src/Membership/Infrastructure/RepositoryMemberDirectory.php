@@ -7,6 +7,7 @@ namespace App\Membership\Infrastructure;
 use App\Membership\Domain\Member;
 use App\Membership\Domain\MemberRepository;
 use App\Shared\Domain\EmailAddress;
+use App\Shared\Domain\Language;
 use App\Shared\Domain\MemberDirectory;
 use App\Shared\Domain\MemberIdentity;
 use App\Shared\Domain\MemberProfile;
@@ -82,6 +83,12 @@ final readonly class RepositoryMemberDirectory implements MemberDirectory
         $member = $this->find($memberId);
 
         return null !== $member && $member->isActive() ? $member->email() : null;
+    }
+
+    #[Override]
+    public function languageOf(Uuid $memberId): ?Language
+    {
+        return $this->find($memberId)?->language();
     }
 
     private function find(Uuid $memberId): ?Member

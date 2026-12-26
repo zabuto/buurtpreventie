@@ -10,20 +10,26 @@ use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\ExecutionContext;
 use App\Shared\Domain\LocalTime;
 use App\Shared\Domain\ReadAction;
+use App\Shared\Domain\RoundDirectory;
 use ArrayObject;
+use DateTimeImmutable;
 use Symfony\Component\Uid\Uuid;
 
 /**
  * What the member acting did, a page at a time. An entry about another member, such as a role an admin gave, keeps
- * the action but not who it was about or what changed: that is the other member's data.
+ * the action but not who it was about or what changed: that is the other member's data. An entry about a round carries
+ * the start of that round, as the log holds its id only.
  */
 #[ReadAction]
 final readonly class ListOwnActivityHandler
 {
     public const int PAGE_SIZE = 50;
 
+    private const string ROUND = 'round';
+
     public function __construct(
         private AuditEntryRepository $entries,
+        private RoundDirectory $rounds,
         private ExecutionContext $executionContext,
     ) {
     }
@@ -37,21 +43,43 @@ final readonly class ListOwnActivityHandler
 
         $page = \max(1, $input->page);
         $entries = $this->entries->byActor($memberId, ($page - 1) * self::PAGE_SIZE, self::PAGE_SIZE + 1);
-        $hasMore = \count($entries) > self::PAGE_SIZE;
+        $onThisPage = \array_slice($entries, 0, self::PAGE_SIZE);
+        $roundStarts = $this->roundStarts($onThisPage);
 
         return new ListOwnActivityOutput(
             \array_map(
-                static fn(AuditEntry $entry): array => self::line($entry, $memberId),
-                \array_slice($entries, 0, self::PAGE_SIZE),
+                static fn(AuditEntry $entry): array => self::line($entry, $memberId, $roundStarts),
+                $onThisPage,
             ),
-            $hasMore ? $page + 1 : null,
+            \count($entries) > self::PAGE_SIZE ? $page + 1 : null,
         );
     }
 
     /**
-     * @return array{occurredAt: string, action: string, subjectType: string, subjectId: string|null, channel: string, changes: ArrayObject<string, array{old: scalar|null, new: scalar|null}>}
+     * @param list<AuditEntry> $entries
+     *
+     * @return array<string, DateTimeImmutable> by RFC 4122 id
      */
-    private static function line(AuditEntry $entry, Uuid $memberId): array
+    private function roundStarts(array $entries): array
+    {
+        $roundIds = [];
+        foreach ($entries as $entry) {
+            if (self::ROUND !== $entry->subjectType()) {
+                continue;
+            }
+
+            $roundIds[$entry->subjectId()->toRfc4122()] = $entry->subjectId();
+        }
+
+        return $this->rounds->startsOf(\array_values($roundIds));
+    }
+
+    /**
+     * @param array<string, DateTimeImmutable> $roundStarts
+     *
+     * @return array{occurredAt: string, action: string, subjectType: string, subjectId: string|null, roundStartsAt: string|null, channel: string, changes: ArrayObject<string, array{old: scalar|null, new: scalar|null}>}
+     */
+    private static function line(AuditEntry $entry, Uuid $memberId, array $roundStarts): array
     {
         $aboutAnother = $entry->isAboutAnotherMemberThan($memberId);
 
@@ -60,6 +88,7 @@ final readonly class ListOwnActivityHandler
             'action' => $entry->action(),
             'subjectType' => $entry->subjectType(),
             'subjectId' => $aboutAnother ? null : $entry->subjectId()->toRfc4122(),
+            'roundStartsAt' => LocalTime::iso($roundStarts[$entry->subjectId()->toRfc4122()] ?? null),
             'channel' => $entry->channel()->value,
             'changes' => new ArrayObject($aboutAnother ? [] : $entry->changes()),
         ];
