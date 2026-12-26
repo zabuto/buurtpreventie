@@ -1,16 +1,16 @@
 # Fase 5, deel 2: welkom en account
 
 Status: op 26 december 2026 afgesplitst van `docs/plans/phase-5.md`, dat op 18 november 2026 goedgekeurd is. Nog niet
-begonnen; begint na de merge van deel 1.
+begonnen; deel 1 zit in `develop`.
 
-Bron: `docs/plans/phase-5.md`. De feiten (vastgesteld 1 tot en met 29), de beslissingen (1 tot en met 74) en de
+Bron: `docs/plans/phase-5.md`. De feiten (vastgesteld 1 tot en met 29), de beslissingen (1 tot en met 75) en de
 afspraken staan daar en gelden ook hier; een beslissing zonder bestandsnaam hieronder staat daar. De taken houden hun
 nummer.
 
 ## Doel en klaar-criterium
 
 Een nieuw lid komt met de uitnodiging binnen, en een loper beheert de eigen gegevens, meldingen, weergave en
-koppelingen en vindt Hulp en spoed.
+koppelingen en vindt Spoed en contact.
 
 Klaar als:
 
@@ -28,11 +28,12 @@ Status en hoogte per scherm: `docs/design/walker/mobile/README.md`.
 | Groep daar | Schermen | Ontwerp |
 | --- | --- | --- |
 | Sign-in | `welcome`, `set-password`, `set-password-error` | goedgekeurd |
-| Account | alle acht | goedgekeurd |
+| Account | alle, behalve `my-account` | goedgekeurd |
+| Account | `my-account` | concept: veranderde na de goedkeuring (beslissing 75) |
 | Integrations | alle vier | goedgekeurd |
-| General | `help` | concept: veranderde na de goedkeuring (beslissingen 69 en 74) |
+| General | `help` | concept: veranderde na de goedkeuring (beslissingen 69, 74 en 75) |
 
-De bouw kan beginnen zonder `help`; dat scherm volgt na de goedkeuring.
+De bouw kan beginnen zonder `help` en `my-account`; die schermen volgen na de goedkeuring.
 
 ## Taken
 
@@ -45,8 +46,12 @@ Branch: `feature/phase-5-account` vanaf `develop`.
   met de tests uit beslissing 59.
 - Account (beslissing 41), Mijn gegevens, Wachtwoord instellen (via Mijn gegevens) en Nieuwe koppeling — bevestigen
   (modaal, beslissing 44; `docs/design/walker/mobile/confirm-identity.md`), Mijn activiteit (beslissing 70),
-  Koppelingen (het geheim één keer getoond), Meldingen, Hulp en spoed met belknoppen in de spoedtekst (beslissing 45)
+  Koppelingen (het geheim één keer getoond), Meldingen, Spoed en contact met belknoppen in de spoedtekst (beslissing 45)
   en de rijen van Contact en melden (beslissing 74), uitloggen; geen Lopers (beslissing 43).
+- De naam Spoed en contact (beslissing 75) in de app, eerst in de tests: `page.help` en `under_construction.text` in
+  `frontend/i18n/nl.json` en `en.json`, het commentaar in `frontend/js/screens/dead-end.js`, en `router.spec.js` en
+  `login-states.spec.js` in `tests/browser/specs/behaviour/`.
+- Het blok Coördinator (beslissing 75), met een browsertest met nummer en e-mailadres, en met alleen een e-mailadres.
 - Contact en melden (beslissing 74), eerst de API en dan het scherm:
   - domeintests op de regels van een rij en van de lijst: nul, vijf en zes rijen, `http`, een gebruikersnaam in het
     adres, `14 099`, `112`, een lege naam, en een naam en toelichting op en over de grens;
@@ -68,7 +73,7 @@ Branch: `feature/phase-5-account` vanaf `develop`.
 - De bestandsnaam van `GET /me/export` met datum en tijd van de download (`plan.md`, Rechten van leden), in plaats van
   `buurtpreventie-export.json` in `src/Membership/UseCase/ExportOwnData/ExportOwnDataController.php:32`. De tijd is
   die van `exportedAt`. Test eerst: `Content-Disposition` bij een vaste klok, in `ExportOwnDataControllerTest.php:48`.
-- De knop "Bel 112" op Hulp en spoed (beslissing 66), met een browsertest op precies één `tel:112`: met de
+- De knop "Bel 112" op Spoed en contact (beslissing 66), met een browsertest op precies één `tel:112`: met de
   standaardtekst, met een tekst zonder 112, met een tekst die 112 twee keer noemt en als `GET /config` mislukt.
 - Nieuwe koppeling op `#/account/integrations/new` (beslissing 55), met "Alleen lezen" vooraf gekozen (beslissing 63)
   en een vervaldatum die standaard 90 dagen vooruit staat (beslissing 39), met een browsertest op beide standaarden

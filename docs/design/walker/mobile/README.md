@@ -142,7 +142,7 @@ What Start does and which rules it follows: [start.md](start.md).
 
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
-| `my-account.png` | Mijn account | approved 2026-12-26 | 973 (scrolls) |
+| `my-account.png` | Mijn account | draft | 1026 (scrolls) |
 | `my-details.png` | Mijn gegevens | approved 2026-12-25 | 1215 (scrolls) |
 | `download-data.png` | Mijn gegevens downloaden | approved 2026-12-25 | 844 |
 | `confirm-identity.png` | Wachtwoord instellen (via Mijn gegevens) | approved 2026-12-26 | 844 |
@@ -158,7 +158,8 @@ activiteit, in Dutch and English: [my-activity.md](my-activity.md).
 **Mijn account** has two groups with a heading, and "Uitloggen" on its own below them, above the version:
 
 - INSTELLINGEN: Mijn gegevens, Meldingen, Weergave, App op je telefoon, Koppelingen.
-- INFORMATIE: Hulp en spoed, Mijn activiteit, Privacyverklaring, Toegankelijkheidsverklaring.
+- INFORMATIE: Spoed en contact, Handleiding voor lopers, Mijn activiteit, Privacyverklaring,
+  Toegankelijkheidsverklaring.
 
 A setting that is added later goes in the first group.
 
@@ -209,7 +210,7 @@ in the look of the status "good". The image shows the steps for the iPhone.
 | `error-offline.png` | Er ging iets mis — geen bereik | approved 2026-12-25 | 844 |
 | `page-not-found.png` | Pagina niet gevonden | approved 2026-12-25 | 844 |
 | `under-construction.png` | In aanbouw | approved 2026-12-25 | 844 |
-| `help.png` | Hulp en spoed | draft | 1173 (scrolls) |
+| `help.png` | Spoed en contact | draft | 1086 (scrolls) |
 | `handbook.png` | Handleiding voor lopers | later | 999 (scrolls) |
 
 Why the groups are as they are:
@@ -217,13 +218,21 @@ Why the groups are as they are:
 - "Geen verbinding" and "Nieuwe versie beschikbaar" belong to Start: each is the start screen with a notice at the top.
 - "Ronde niet gevonden" and "Geen toegang" stand with the rounds, because a link to a round leads to them.
 - General holds the dead ends that can appear anywhere ("Hier liep iets mis", "Er ging iets mis", "Pagina niet
-  gevonden", "In aanbouw"), "Hulp en spoed" and "Handleiding voor lopers".
+  gevonden", "In aanbouw"), "Spoed en contact" and "Handleiding voor lopers".
 - The integration screens open from "Mijn account", but form a group of their own because they have their own flow:
   confirm, create, show the code once.
 
-"Handleiding voor lopers" is a design for later. Its link opens "In aanbouw", which shows the name of the page it stands
-in for; the name in the image is an example. A screen without signing in shows no link to "In aanbouw", as that screen
-links to "Hulp en spoed", which needs a signed-in member.
+"Handleiding voor lopers" is a design for later. Its link on "Mijn account" opens "In aanbouw", which shows the name of
+the page it stands in for; the name in the image is an example. A screen without signing in shows no link to "In
+aanbouw", as that screen links to "Spoed en contact", which needs a signed-in member.
+
+"Spoed en contact" is the name of the screen `help` in every link and text. The images of the six dead ends, from
+`error.png` to `under-construction.png` and with `not-found.png` and `no-access.png`, read "Hulp en spoed" there: the
+name in the canvas counts, not the one in the image.
+
+"Spoed en contact" has three blocks: "Spoed of gevaar", "Contact en melden" and "Coördinator". The button "Bellen" is
+there only with a phone number of the coordinator in the settings, "Mailen" only with an e-mail address. With only an
+e-mail address, the text above the buttons says "Mail de coördinator" and not "Bel of mail de coördinator".
 
 "Privacyverklaring" and "Toegankelijkheidsverklaring" have no screen in the app: each link opens a page of the
 association in a new tab, and is there only with an address in the settings.

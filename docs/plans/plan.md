@@ -27,7 +27,7 @@ Buurtpreventie v4 wordt een Symfony 7.4 LTS-backend met een echte REST-API (`/ap
 | 4 | MCP-server | klaar, in `develop` |
 | 5 | Frontend voor de loper, mobiel (Lit, PWA, WCAG 2.2 AA), in vier delen | bezig |
 | 5, deel 1 | Basis en proef met Lit: inloggen, Start, doodlopende schermen, velden in de API, kleurthema's (`docs/plans/phase-5.md`) | klaar, in `develop` |
-| 5, deel 2 | Welkom en account, met Koppelingen en Hulp en spoed (`docs/plans/phase-5-account.md`) | open; het ontwerp is goedgekeurd, op Hulp en spoed na |
+| 5, deel 2 | Welkom en account, met Koppelingen en Spoed en contact (`docs/plans/phase-5-account.md`) | open; het ontwerp is goedgekeurd, op Mijn account en Spoed en contact na |
 | 5, deel 3 | Rondes, resultaat en kalender (`docs/plans/phase-5-rounds.md`) | open; bijna alle schermen wachten op goedkeuring |
 | 5, deel 4 | Offline en afronding (`docs/plans/phase-5-offline.md`) | open; het ontwerp is goedgekeurd |
 | 5b | Frontend voor coördinator, analist en beheerder | open |
@@ -417,7 +417,7 @@ Oudere toestellen test CI: browsertests in Chromium, WebKit en Firefox, en de co
 | Statusmeldingen | "Aangemeld voor ronde 21:00" via een `aria-live`-regio, zodat schermlezers het voorlezen |
 | Formulieren | Zichtbare labels, foutmelding in tekst bij het veld, gekoppeld met `aria-describedby`; ingevulde gegevens niet opnieuw vragen |
 | Inloggen | Wachtwoordmanager en plakken toegestaan, geen puzzels of captcha |
-| Vaste hulp | Hulp en spoed (contact coördinator en wat te doen bij spoed) staat telkens op dezelfde plek: in Mijn account, op elk foutscherm en tijdens een ronde in de bovenbalk (`docs/plans/phase-5.md`, beslissingen 44 en 46) |
+| Vaste hulp | Spoed en contact (contact coördinator en wat te doen bij spoed) staat telkens op dezelfde plek: in Mijn account, op elk foutscherm en tijdens een ronde in de bovenbalk (`docs/plans/phase-5.md`, beslissingen 44 en 46) |
 | Contrast | Tekst 4,5 : 1, knoppen en randen 3 : 1; brandingkleuren worden bij opslaan gecontroleerd, ook in donkere modus |
 | Taal | `lang="nl"` of `"en"` op de pagina, afhankelijk van de instelling |
 
@@ -700,7 +700,7 @@ De repo bevat geen enkele verwijzing naar een specifieke vereniging: technische 
 | Kleurthema, of eigen kleuren (primair en accent, voor licht en donker) | `Setting` → CSS custom properties | thema Blauw; contrast van eigen kleuren gecontroleerd bij opslaan, tegen de lichte pagina (`#f6f7f9`) en een donkere kaart (`#1c2026`) |
 | Afzendernaam van de e-mail | `Setting`; het afzenderadres blijft `MAILER_FROM` | de naam van de vereniging |
 | Contact coördinator (naam, e-mail, telefoon) | `Setting`, alleen voor ingelogde leden in `/config` | leeg |
-| Rijen onder "Contact en melden" op Hulp en spoed: naam, link (`https` of telefoonnummer) en korte toelichting, hooguit vijf, zoals een WhatsApp-groep, BuitenBeter of 14 met het netnummer (besloten op 26 december 2026, `docs/plans/phase-5.md` beslissing 74). Komt in fase 5, deel 2, in de plaats van de twee losse instellingen voor de groepslink en het meldadres van de gemeente | `Setting` (lijst), alleen voor ingelogde leden in `/config` | leeg (geen blok) |
+| Rijen onder "Contact en melden" op Spoed en contact: naam, link (`https` of telefoonnummer) en korte toelichting, hooguit vijf, zoals een WhatsApp-groep, BuitenBeter of 14 met het netnummer (besloten op 26 december 2026, `docs/plans/phase-5.md` beslissing 74). Komt in fase 5, deel 2, in de plaats van de twee losse instellingen voor de groepslink en het meldadres van de gemeente | `Setting` (lijst), alleen voor ingelogde leden in `/config` | leeg (geen blok) |
 | Teksten: welkom, "wat te doen bij spoed" | `Setting` (platte tekst, per taal) | neutrale standaardtekst in `nl` en `en` |
 | Privacyverklaring en toegankelijkheidsverklaring | `Setting` (URL naar een pagina van de vereniging) | leeg |
 | Minimum- en maximumaantal lopers, herinnering N dagen vooraf | `Setting` | 2, 7 en 1 |
@@ -891,7 +891,7 @@ Fase 3, 4 en 5 hangen alleen van de API af; MCP (fase 4) gaat vóór de frontend
 - [x] `frontend/`: buildless app (ES-modules, gevendorde Lit-bundel, geen importmap), die alleen `/api/v1` aanroept. Begin met een proef (inloggen en "Zoekt een loopmaatje") om Lit te leren kennen, met de gebruikte patronen in docs/frontend.md.
 - [x] Deel 1: inloggen, code, start (ook tijdens een ronde) en de doodlopende schermen; axe-core in CI.
 - [x] Deel 1: de ADR over Lit (`docs/adr/0010-lit-frontend.md`).
-- [ ] Deel 2: uitnodiging en wachtwoord instellen, mijn gegevens, meldingen, weergave (licht of donker, tekstgrootte), app op je telefoon (uitleg om te installeren), koppelingen (tokens), activiteit, hulp en spoed (geen ledenlijst voor de loper, fase 5 beslissing 43).
+- [ ] Deel 2: uitnodiging en wachtwoord instellen, mijn gegevens, meldingen, weergave (licht of donker, tekstgrootte), app op je telefoon (uitleg om te installeren), koppelingen (tokens), activiteit, spoed en contact, een link naar de handleiding (geen ledenlijst voor de loper, fase 5 beslissing 43).
 - [ ] Deel 3: ronde (aan-/afmelden, plannen, wijzigen, opmerking, niet doorgegaan), terugmelden, mijn rondes, kalender (week met dagdelen, en een lijst).
 - [ ] Deel 4: PWA met service worker en offline lezen; geen kapotte links.
 - [ ] Alle delen: mobiel eerst en WCAG 2.2 AA (zie Frontend).

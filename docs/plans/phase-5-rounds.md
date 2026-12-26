@@ -3,7 +3,7 @@
 Status: op 26 december 2026 afgesplitst van `docs/plans/phase-5.md`, dat op 18 november 2026 goedgekeurd is. Nog niet
 begonnen; begint na deel 2, zodra er schermen goedgekeurd zijn.
 
-Bron: `docs/plans/phase-5.md`. De feiten (vastgesteld 1 tot en met 29), de beslissingen (1 tot en met 74) en de
+Bron: `docs/plans/phase-5.md`. De feiten (vastgesteld 1 tot en met 29), de beslissingen (1 tot en met 75) en de
 afspraken staan daar en gelden ook hier; een beslissing zonder bestandsnaam hieronder staat daar. De taken houden hun
 nummer.
 
@@ -35,7 +35,7 @@ Status en hoogte per scherm: `docs/design/walker/mobile/README.md`.
 | Calendar | alle drie | T10 | concept |
 | Planning a round | alle drie | T10 | concept |
 
-Hangt af van deel 2: "Hulp en spoed" in de bovenbalk van een ronde opent `#/help`.
+Hangt af van deel 2: "Spoed en contact" in de bovenbalk van een ronde opent `#/help`.
 
 ## Taken
 
@@ -55,10 +55,10 @@ De kleinere `app.js` en de kaart op Start tijdens een ronde zijn klaar, in deel 
   die alleen op de ronde staat; de tekst over de herinnering zonder aantal dagen (beslissing 53).
 - Resultaat melden met de uitkomsten uit `GET /outcomes` en Toelichting alleen bij `remarks` en `incident` (beslissing
   54), met ongedaan maken, Ronde ging niet door (modaal, beslissing 44), Mijn rondes.
-- Hulp en spoed in de bovenbalk van een ronde, tijdens een ronde (beslissing 46), met de tests daaruit; op 320 px
-  breed staat de tekst "Hulp en spoed" er en is "Terug" alleen de pijl, met een browsertest op de zichtbare tekst en
+- Spoed en contact in de bovenbalk van een ronde, tijdens een ronde (beslissing 46), met de tests daaruit; op 320 px
+  breed staat de tekst "Spoed en contact" er en is "Terug" alleen de pijl, met een browsertest op de zichtbare tekst en
   op de naam van beide links (beslissing 64).
-- Geen 112 buiten Hulp en spoed op een scherm waar de loper is ingelogd (beslissing 61), met een browsertest dat een
+- Geen 112 buiten Spoed en contact op een scherm waar de loper is ingelogd (beslissing 61), met een browsertest dat een
   ronde, `not-found` en `no-access` geen `tel:112` hebben en 112 niet in een tekst van de app noemen. Voor de andere
   doodlopende schermen is die test er.
 - "Niet doorgegaan" met de reden bij `cancelled` en "Niet gelopen" bij `not_walked` in Afgelopen ronde en Mijn rondes
