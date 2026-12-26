@@ -2,6 +2,7 @@
 
 # The release zip is built from `git archive`: everything below stays out of it. A server gets only what the app runs
 # on, never tests, tools, sample data that empty the database, or configuration of the development environment.
+/.aikido export-ignore
 /.claude export-ignore
 /.claude-plugin export-ignore
 /.editorconfig export-ignore
