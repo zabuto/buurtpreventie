@@ -13,6 +13,7 @@ use App\Shared\Domain\Role;
 use App\Tests\Membership\Fake\InMemoryMemberRepository;
 use App\Tests\Membership\Fake\MemberFixture;
 use App\Tests\Shared\Fake\FixedExecutionContext;
+use App\Tests\Shared\Fake\FixedRecentAuthentication;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -27,7 +28,9 @@ final class GetOwnProfileHandlerTest extends TestCase
         $jan->allowMcp(true);
         MemberFixture::stored($members, 'piet@example.org', 'Piet de Vries', 'Piet V.');
 
-        $output = new GetOwnProfileHandler($members, new FixedExecutionContext(new Actor($jan->id(), [])))(new GetOwnProfile());
+        $output = new GetOwnProfileHandler($members, new FixedExecutionContext(new Actor($jan->id(), [])), new FixedRecentAuthentication(recent: true))(
+            new GetOwnProfile(),
+        );
 
         $this->assertEquals(
             new GetOwnProfileOutput(
@@ -42,6 +45,7 @@ final class GetOwnProfileHandlerTest extends TestCase
                 notifyOpenRounds: false,
                 certified: false,
                 mcpAllowed: true,
+                recentlyAuthenticated: true,
             ),
             $output,
         );
@@ -52,6 +56,8 @@ final class GetOwnProfileHandlerTest extends TestCase
     {
         $this->expectException(AccessDenied::class);
 
-        new GetOwnProfileHandler(new InMemoryMemberRepository(), new FixedExecutionContext())(new GetOwnProfile());
+        new GetOwnProfileHandler(new InMemoryMemberRepository(), new FixedExecutionContext(), new FixedRecentAuthentication(recent: false))(
+            new GetOwnProfile(),
+        );
     }
 }

@@ -164,14 +164,21 @@
         },
         "/api/v1/auth/confirm": {
             "post": {
-                "summary": "Confirms the password, which makes the session recent for 15 minutes.",
+                "summary": "Confirms the member with a code from the mail or the password, which makes the session recent for 15 minutes.",
                 "operationId": "post_auth_confirm",
                 "requestBody": {
                     "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/PasswordConfirmation"
+                                "oneOf": [
+                                    {
+                                        "$ref": "#/components/schemas/CodeConfirmation"
+                                    },
+                                    {
+                                        "$ref": "#/components/schemas/PasswordConfirmation"
+                                    }
+                                ]
                             }
                         }
                     }
@@ -181,7 +188,7 @@
                         "description": "Confirmed."
                     },
                     "401": {
-                        "description": "The address and password do not let anyone in (login_failed), whatever was wrong.",
+                        "description": "A wrong code (login_code_wrong, with attemptsLeft), a code that ended or is not of this member (login_code_ended), a wrong password (login_failed), or no session (unauthorized).",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -4810,6 +4817,23 @@
                 },
                 "type": "object"
             },
+            "CodeConfirmation": {
+                "required": [
+                    "challengeId",
+                    "code"
+                ],
+                "properties": {
+                    "challengeId": {
+                        "description": "From POST /api/v1/auth/login-code for the address of this member.",
+                        "type": "string"
+                    },
+                    "code": {
+                        "description": "Six digits; spaces and dashes do not count.",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "PasswordConfirmation": {
                 "required": [
                     "password"
@@ -4916,7 +4940,7 @@
                 ],
                 "properties": {
                     "password": {
-                        "description": "At least 15 characters. Refused as password_too_weak when it is on the list of common passwords, holds the name of the member or the part of the e-mail address before the @ (capitals and spaces do not count), or is too simple. A few unrelated words, such as \"fiets lamp regen\", pass.",
+                        "description": "At least 15 characters. Refused as password_too_weak when it is on the list of common passwords, holds the name of the member or the part of the e-mail address before the @ (capitals and spaces do not count), or is too simple.",
                         "type": "string",
                         "maxLength": 4096,
                         "minLength": 15
@@ -6159,7 +6183,8 @@
                     "consentContactShare",
                     "notifyOpenRounds",
                     "certified",
-                    "mcpAllowed"
+                    "mcpAllowed",
+                    "recentlyAuthenticated"
                 ],
                 "properties": {
                     "id": {
@@ -6211,6 +6236,9 @@
                         "type": "boolean"
                     },
                     "mcpAllowed": {
+                        "type": "boolean"
+                    },
+                    "recentlyAuthenticated": {
                         "type": "boolean"
                     }
                 },
@@ -6300,7 +6328,8 @@
                         "type": "string"
                     },
                     "profile": {
-                        "$ref": "#/components/schemas/GetOwnProfileOutput"
+                        "description": "The profile as GET /me gives it, without recentlyAuthenticated.",
+                        "type": "object"
                     },
                     "account": {
                         "$ref": "#/components/schemas/GetOwnAccountOutput"

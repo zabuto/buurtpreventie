@@ -114,7 +114,9 @@ legacy import.
   - I1 A login refuses an unknown address, an inactive member, a member without a password and a wrong password alike:
     one password hash, then `login_failed`. Enforced: `PasswordCheck::activeMember`, `PasswordCheck::password`.
   - I2 A login code is accepted only for a known, unused, unexpired challenge within its attempts, of an active
-    member, and the attempt is stored before the answer. Enforced: `LoginCodeCheck::member`.
+    member, and the attempt is stored before the answer. To confirm a session it is accepted only for the member of
+    that session; a challenge of anyone else ends alike and stays unused. Enforced: `LoginCodeCheck::member`,
+    `LoginCodeCheck::confirms`.
   - I3 An invitation of an active member is accepted once, until it expires or is replaced. Enforced: `InvitationCheck`.
   - I4 A session of a deactivated or erased member ends on its next request, and no session, remember-me cookie,
     invitation or login code from before a deactivation works after a reactivation. Enforced: `MemberUserProvider`,

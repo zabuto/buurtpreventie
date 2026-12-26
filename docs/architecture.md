@@ -219,7 +219,7 @@ the request, and a third the MCP server at `/mcp`:
 | --- | --- | --- | --- |
 | `mcp` | Every request to `/mcp`, with or without a header | `Identity\Infrastructure\Security\ApiTokenAuthenticator` | `mcp` |
 | `api_token` | Every API request with an `Authorization` header, whatever its scheme | `Identity\Infrastructure\Security\ApiTokenAuthenticator` | `api` |
-| `browser` | Every other request, with a session | `PasswordAuthenticator`, `LoginCodeAuthenticator`, `InvitationAuthenticator`, `ConfirmPasswordAuthenticator` and Symfony's `remember_me`, all in `Identity\Infrastructure\Security` except the last | `web` |
+| `browser` | Every other request, with a session | `PasswordAuthenticator`, `LoginCodeAuthenticator`, `InvitationAuthenticator`, `ConfirmationAuthenticator` and Symfony's `remember_me`, all in `Identity\Infrastructure\Security` except the last | `web` |
 
 The token firewall is stateless. Its authenticator takes every request, so a broken or unknown header is refused
 like a wrong token: an empty 401 with `WWW-Authenticate: Bearer`, and the reason only in the log. It looks the
@@ -271,9 +271,13 @@ the same user
 only while that version is; the session that set it stays (`CurrentSession`), and so does its cookie. A login without
 an e-mail address is the 422 problem `invalid_input` with a field error. A login stamps the token with `authenticated_at`, which makes
 it recent for 15 minutes (`RecentAuthentication`); a session from the cookie and an API token never are.
-`POST /api/v1/auth/confirm` takes `{password}` in an existing session and makes it recent; a refusal leaves the
-session as it was. `BrowserTokenChannel` puts the channel `web` on every token of the browser firewall. A request
-without a token, such as a request for a code, also runs on `web`, without an actor.
+`POST /api/v1/auth/confirm` makes an existing session recent. It takes `{challengeId, code}` from
+`POST /api/v1/auth/login-code`, which the frontend uses, so it works for a member without a password too, or
+`{password}`, for a script that reads no mail. A code counts only for the member of the session
+(`LoginCodeCheck::confirms`): one of another member, or for an address without one, is `login_code_ended` and stays
+unused. A refusal leaves the session and the stay-logged-in cookie as they were. A confirmation is no login, so only a
+refusal reaches the audit log. `BrowserTokenChannel` puts the channel `web` on every token of the browser firewall. A
+request without a token, such as a request for a code, also runs on `web`, without an actor.
 
 `MemberUserProvider` reloads the member of a session on every request: a deactivated or erased member drops out at
 once, and a changed role counts from the next request without a new login (`MemberUser` is the same user as long as
@@ -315,13 +319,14 @@ like, so the member opens the app themselves. Later refusals that day leave no t
 audit log, which would otherwise hold a reading history of every member.
 
 **Own account.** Everything under `/api/v1/me` is about the member logged in, and the controllers there pass no member
-id, so one in the body counts for nothing. `GET /me` (`GetOwnProfile`) shows the whole profile. `PATCH /me`
-(`ChangeOwnContactDetails`) takes phone number, address, consent and notifications about open rounds; null removes a
-phone number or address, empty text is refused. Consent and notifications go through `ChangeContactConsent` and
+id, so one in the body counts for nothing. `GET /me` (`GetOwnProfile`) shows the whole profile, and in
+`recentlyAuthenticated` whether the session is recent, so the frontend asks for a code only when one is needed; it is
+always false with an API token. `PATCH /me` (`ChangeOwnContactDetails`) takes phone number, address,
+consent and notifications about open rounds; null removes a phone number or address, empty text is refused. Consent and notifications go through `ChangeContactConsent` and
 `ChangeOpenRoundNotifications`, so they are the same audit actions wherever they change. Name, display name and e-mail
 address stay with the admin, so a hijacked session cannot move the address a login code goes to. `PUT /me/password`
 (`SetPassword`) and `POST /me/tokens` (`CreateApiToken`) need a recent login, otherwise the 403 problem
-`reauthentication_required`; a login with a code counts, which is how a member replaces a forgotten password.
+`reauthentication_required`; a login or confirmation with a code counts, which is how a member replaces a forgotten password.
 `GuessablePasswords` refuses a password that is easy to guess with 422 `password_too_weak`, one code for every rule so
 the answer does not tell which one a guess broke; the list of common passwords ships with the code, so no password
 leaves the server. A new
@@ -330,7 +335,8 @@ token expires within 365 days and its secret is only in the answer to `POST`. Th
 `GET /me/tokens` (`ListApiTokens`) lists the tokens not revoked, and `DELETE /me/tokens/{id}` (`RevokeApiToken`) revokes
 one. `GET /me/activity` (`ListOwnActivity`) gives the member's own audit entries, 50 a page; of an entry about another
 member, such as a role an admin gave, it keeps the action but not who it was about or what changed. `GET /me/export`
-(`ExportOwnData`) gathers profile, last login (`GetOwnAccount`), rounds, reports and comments
+(`ExportOwnData`) gathers profile (without `recentlyAuthenticated`, which is about the session), last login
+(`GetOwnAccount`), rounds, reports and comments
 (`ExportOwnPatrolData`), tokens and every activity entry through the use cases of each module, and of another member it
 holds a buddy's display name only.
 

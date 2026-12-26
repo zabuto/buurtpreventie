@@ -77,6 +77,25 @@ final class ExportOwnDataControllerTest extends ApiTestCase
         self::assertSame([true, '2026-11-10T09:30:00+01:00'], [$export['profile']['mcpAllowed'], $export['account']['lastLoginAt']]);
     }
 
+    /**
+     * Whether a login is recent says something about the session, and the export holds what the app keeps.
+     */
+    #[Test]
+    public function it_holds_the_whole_profile_without_the_state_of_the_session(): void
+    {
+        $client = self::createClient();
+        self::actingAs($client);
+
+        $client->request('GET', '/api/v1/me/export');
+
+        /** @var array{profile: array<string, mixed>} $export */
+        $export = self::json($client);
+        self::assertSame(
+            ['id', 'email', 'name', 'displayName', 'phone', 'address', 'roles', 'consentContactShare', 'notifyOpenRounds', 'certified', 'mcpAllowed'],
+            \array_keys($export['profile']),
+        );
+    }
+
     #[Test]
     public function it_holds_nothing_of_another_member_but_the_display_name(): void
     {

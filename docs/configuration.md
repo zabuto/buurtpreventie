@@ -157,7 +157,7 @@ The input of a use case refuses a longer value; the column holds at least as muc
 | MCP sessions | Only for a client of the handshake era: the negotiated revision, one hour, in `var/cache/<env>/mcp-sessions/` | `config/packages/mcp.yaml` |
 | Invitation | `bpi_` and 64 hexadecimal characters, stored as SHA-256; 48 hours, once; a new invitation ends the earlier ones | `Invitation` |
 | Stay logged in | Cookie `__Host-buurtpreventie_remember` for 90 days: `Secure`, `HttpOnly`, `SameSite=Lax`, path `/`, no domain; ends with a new password or a deactivation | `config/packages/security.yaml` |
-| Recent login | 15 minutes after a login or confirmation; needed for a new password, a new API token, adding a member with a role, changing the e-mail address of a member, changing roles, erasing a member and seeing the secret of an invitation. A console command run as a member counts as recent | `TokenRecentAuthentication`, `RunAs` |
+| Recent login | 15 minutes after a login or a confirmation with a code or password; needed for a new password, a new API token, adding a member with a role, changing the e-mail address of a member, changing roles, erasing a member and seeing the secret of an invitation. A console command run as a member counts as recent | `TokenRecentAuthentication`, `RunAs` |
 | Own activity | 50 entries per page, newest first | `ListOwnActivityHandler::PAGE_SIZE` |
 | Audit log of the admin | 50 entries per page, newest first; as CSV every matching entry, at most 10,000, read 500 at a time | `ListAuditEntriesHandler` |
 | Audit fields | A field name containing `password`, `secret`, `token` or `hash` is refused | `AuditEntry` |

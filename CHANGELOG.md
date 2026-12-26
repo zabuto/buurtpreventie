@@ -106,7 +106,9 @@ versions follow [Semantic Versioning](https://semver.org/).
   `PasswordStrength`.
 - Stay logged in for 90 days with `"rememberMe": true`. A new password ends every other session and every
   remembered device. A login without an e-mail address gets a field error instead of a failed login.
-- `POST /api/v1/auth/confirm` with the password makes a session recent; a new password needs a login or confirmation
+- `POST /api/v1/auth/confirm` makes a session recent with a code from `POST /api/v1/auth/login-code`, which also works
+  for a member without a password, or with the password; `recentlyAuthenticated` in `GET /api/v1/me` tells whether it is
+  needed. A new password needs a login or confirmation
   of the last 15 minutes, otherwise 403 `reauthentication_required`. The audit entry of a login names its method.
 - A member chooses to hear about rounds that seek a buddy (`ChangeOpenRoundNotifications`), only for themselves.
 - A round list covers at most 93 days.

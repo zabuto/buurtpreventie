@@ -35,7 +35,7 @@ final class CommonPasswordListTest extends TestCase
     #[Test]
     public function it_does_not_hold_a_passphrase_of_unrelated_words(): void
     {
-        $this->assertFalse(new CommonPasswordList()->contains('fietslampregen'));
+        $this->assertFalse(new CommonPasswordList()->contains('tafelwolkpotlood'));
     }
 
     #[Test]

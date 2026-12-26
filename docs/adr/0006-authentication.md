@@ -36,7 +36,7 @@ the token storage, with the member and the channel.
   names every reason to refuse: malformed, unknown, revoked, expired, member deactivated or erased. A refusal is a
   401 without a body, with `WWW-Authenticate: Bearer`; the reason goes to the log only. `markUsed()` writes at most
   once a minute.
-- **Login with a password, a code, an invitation and the confirmation of a password are authenticators** on the
+- **Login with a password, a code or an invitation and the confirmation of a session are authenticators** on the
   browser firewall, not `json_login` and not use cases. The member user carries no hash, the checks are steps of the
   passport, so Symfony's login throttling decides before anything is hashed, and an unknown address costs the same
   hash as a known one. A failed login answers the same whatever went wrong.
@@ -79,7 +79,9 @@ the token storage, with the member and the channel.
 
 - **`Shared\Domain\RecentAuthentication`**: a session that logged in or confirmed with a password, code or
   invitation in the last 15 minutes is recent; a remembered session and an API token never are. `POST /auth/confirm`
-  with the password makes a session recent. A new password, a new API token, adding a member with a role, changing the
+  with a code by mail or the password makes a session recent. The app always asks for the code: one way that also
+  works for a member without a password, and that someone holding an unlocked phone cannot pass without the mail. The
+  password is for scripts, which read no mail. A new password, a new API token, adding a member with a role, changing the
   e-mail address of a member, changing roles and erasing a member need it, otherwise the 403 problem
   `reauthentication_required`. An invitation goes out without it, but its secret stays out of the answer. An API token is never recent, so those actions run
   in the browser only. Symfony 8.4's sudo mode takes this over.

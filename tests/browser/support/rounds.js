@@ -11,6 +11,7 @@ export const MARY = {
     notifyOpenRounds: true,
     certified: false,
     mcpAllowed: false,
+    recentlyAuthenticated: false,
 };
 
 /** Monday 16 November 2026, 19:00 in the Netherlands, an hour before the round of that evening. */

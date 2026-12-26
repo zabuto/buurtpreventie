@@ -12,11 +12,11 @@ use SensitiveParameter;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
 /**
- * A session that is no longer recent, such as one kept by "stay logged in", proves the member again with the password
- * before a sensitive action.
+ * A session that is not recent, such as one kept by "stay logged in", proves the member with the password before a
+ * sensitive action; ConfirmationByCodeTest covers the code from the mail.
  */
 #[Group('functional')]
-final class ConfirmPasswordAuthenticatorTest extends PasswordLoginTestCase
+final class ConfirmationAuthenticatorTest extends PasswordLoginTestCase
 {
     #[Test]
     public function it_makes_the_session_of_the_member_recent_with_the_right_password(): void
@@ -89,11 +89,8 @@ final class ConfirmPasswordAuthenticatorTest extends PasswordLoginTestCase
         self::assertSame([401, 401, 401, 401, 401, 429], $statuses);
     }
 
-    /**
-     * A member who only logs in with codes has no password; logging in with a new code makes the session recent.
-     */
     #[Test]
-    public function it_refuses_a_member_without_a_password(): void
+    public function it_refuses_a_password_of_a_member_who_has_none(): void
     {
         $client = self::client();
         self::actingAs($client);
@@ -113,6 +110,16 @@ final class ConfirmPasswordAuthenticatorTest extends PasswordLoginTestCase
 
         self::assertResponseStatusCodeSame(401);
         self::assertSame('urn:buurtpreventie:problem:unauthorized', self::json($client)['type'] ?? null);
+    }
+
+    #[Test]
+    public function it_refuses_a_body_that_is_no_json_as_a_bad_request(): void
+    {
+        $client = self::client();
+
+        $client->request('POST', '/api/v1/auth/confirm', content: 'code=482913');
+
+        self::assertResponseStatusCodeSame(400);
     }
 
     private static function confirm(KernelBrowser $client, #[SensitiveParameter] string $password, string $ip = '127.0.0.1'): void

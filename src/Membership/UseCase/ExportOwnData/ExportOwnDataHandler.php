@@ -53,7 +53,19 @@ final readonly class ExportOwnDataHandler
 
         return new ExportOwnDataOutput(
             LocalTime::of($this->clock->now())->format(\DATE_ATOM),
-            $profile,
+            [
+                'id' => $profile->id,
+                'email' => $profile->email,
+                'name' => $profile->name,
+                'displayName' => $profile->displayName,
+                'phone' => $profile->phone,
+                'address' => $profile->address,
+                'roles' => $profile->roles,
+                'consentContactShare' => $profile->consentContactShare,
+                'notifyOpenRounds' => $profile->notifyOpenRounds,
+                'certified' => $profile->certified,
+                'mcpAllowed' => $profile->mcpAllowed,
+            ],
             ($this->account)(new GetOwnAccount()),
             ($this->patrol)(new ExportOwnPatrolData()),
             ($this->tokens)(new ListApiTokens()),
