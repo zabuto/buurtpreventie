@@ -184,7 +184,8 @@ legacy import.
     uploaded. Enforced: `BrandImageFile::fromName`, `GetBrandImageHandler`.
   - I22 An upload is taken only as PNG or JPEG by its content, at most 2 MB and 2048 by 2048 pixels, and redrawn as PNG.
     Enforced: `BrandImageKind`, `GdBrandImageConverter`.
-  - I23 `GET /api/v1/config` gives the contact and group link to members only. Enforced: `GetPublicConfigHandler`.
+  - I23 `GET /api/v1/config` gives the contact, the group link and the address for reports to the municipality to
+    members only. Enforced: `GetPublicConfigHandler`.
 - sinks: GD decoding, files under the brand image folder, settings that reach mail and the frontend
 
 ### S6 Audit log

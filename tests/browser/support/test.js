@@ -23,6 +23,7 @@ export const CONFIG = {
     maximumWalkers: 7,
     contact: { name: null, email: null, phone: null },
     group: { url: null, service: null },
+    publicSpaceReportUrl: null,
 };
 
 /**

@@ -57,7 +57,7 @@ final readonly class SettingValue
             SettingName::ContactEmail => EmailAddress::fromString($value)->value,
             SettingName::ContactPhone => PhoneNumber::fromString($value)->value,
             SettingName::GroupUrl => GroupLink::fromString($value)->url,
-            SettingName::PrivacyUrl, SettingName::AccessibilityUrl => self::webAddress($name, $value),
+            SettingName::PublicSpaceReportUrl, SettingName::PrivacyUrl, SettingName::AccessibilityUrl => self::webAddress($name, $value),
             SettingName::Language => self::language($value),
             SettingName::Logo, SettingName::Icon => BrandImageFile::checkedVersion($name, $value),
             default => $value,

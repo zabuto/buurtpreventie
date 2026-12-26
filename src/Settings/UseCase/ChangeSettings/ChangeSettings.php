@@ -56,6 +56,11 @@ final readonly class ChangeSettings implements GroupSequenceProviderInterface
         #[Assert\NotBlank(allowNull: true, groups: ['groupUrl'])]
         #[Assert\Length(max: 255, groups: ['groupUrl'])]
         public string|Unchanged|null $groupUrl = Unchanged::Field,
+        /** Where the municipality takes reports about public space, such as litter or a broken street lamp. */
+        #[Assert\NotBlank(allowNull: true, groups: ['publicSpaceReportUrl'])]
+        #[Assert\Url(protocols: ['https'], requireTld: true, groups: ['publicSpaceReportUrl'])]
+        #[Assert\Length(max: 255, groups: ['publicSpaceReportUrl'])]
+        public string|Unchanged|null $publicSpaceReportUrl = Unchanged::Field,
         /** The name mails come from; without it, the name of the association. */
         #[Assert\NotBlank(allowNull: true, groups: ['mailSenderName'])]
         #[Assert\Length(max: 100, groups: ['mailSenderName'])]
@@ -155,6 +160,7 @@ final readonly class ChangeSettings implements GroupSequenceProviderInterface
             'contactEmail' => $this->contactEmail,
             'contactPhone' => $this->contactPhone,
             'groupUrl' => $this->groupUrl,
+            'publicSpaceReportUrl' => $this->publicSpaceReportUrl,
             'mailSenderName' => $this->mailSenderName,
             'welcomeTextNl' => $this->welcomeTextNl,
             'welcomeTextEn' => $this->welcomeTextEn,

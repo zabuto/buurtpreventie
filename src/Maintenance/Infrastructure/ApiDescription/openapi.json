@@ -5622,6 +5622,18 @@
                         ],
                         "maxLength": 255
                     },
+                    "publicSpaceReportUrl": {
+                        "title": "Where the municipality takes reports about public space, such as litter or a broken street lamp.",
+                        "oneOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "maxLength": 255
+                    },
                     "mailSenderName": {
                         "title": "The name mails come from; without it, the name of the association.",
                         "oneOf": [
@@ -7233,6 +7245,12 @@
                             "null"
                         ]
                     },
+                    "publicSpaceReportUrl": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "mailSenderName": {
                         "type": [
                             "string",
@@ -7470,6 +7488,13 @@
                             }
                         },
                         "type": "object"
+                    },
+                    "publicSpaceReportUrl": {
+                        "description": "Where the municipality takes reports about public space. Null unless a member is logged in, and when the association set no address.",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 },
                 "type": "object"

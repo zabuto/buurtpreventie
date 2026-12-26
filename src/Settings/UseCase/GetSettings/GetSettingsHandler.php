@@ -52,6 +52,7 @@ final readonly class GetSettingsHandler
             contactEmail: $value(SettingName::ContactEmail),
             contactPhone: $value(SettingName::ContactPhone),
             groupUrl: $value(SettingName::GroupUrl),
+            publicSpaceReportUrl: $value(SettingName::PublicSpaceReportUrl),
             mailSenderName: $value(SettingName::MailSenderName),
             welcomeTextNl: $value(SettingName::WelcomeTextNl),
             welcomeTextEn: $value(SettingName::WelcomeTextEn),

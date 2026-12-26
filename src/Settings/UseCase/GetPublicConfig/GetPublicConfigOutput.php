@@ -15,6 +15,7 @@ final readonly class GetPublicConfigOutput
      * @param list<array{size: int, url: string}>                     $icons         every size of the app icon, as a path from the root of the host
      * @param array{name: ?string, email: ?string, phone: ?string}    $contact       the coordinator, for a logged-in member only
      * @param array{url: ?string, service: ?string}                   $group         the group of the association, for a logged-in member only
+     * @param ?string                                                 $publicSpaceReportUrl where the municipality takes reports about public space, for a logged-in member only; null without an address
      */
     public function __construct(
         public string $associationName,
@@ -61,6 +62,10 @@ final readonly class GetPublicConfigOutput
             type: 'object',
         )]
         public array $group,
+        #[OA\Property(
+            description: 'Where the municipality takes reports about public space. Null unless a member is logged in, and when the association set no address.',
+        )]
+        public ?string $publicSpaceReportUrl,
     ) {
     }
 }

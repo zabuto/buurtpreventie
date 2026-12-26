@@ -18,8 +18,9 @@ use App\Shared\Domain\ReadAction;
 
 /**
  * What the frontend needs to look and speak like the association, for anyone, logged in or not. The contact of the
- * coordinator is personal data, and the group invitation lets anyone in to see the phone numbers of its members, so a
- * visitor gets both with the same keys and null.
+ * coordinator is personal data, the group invitation lets anyone in to see the phone numbers of its members, and the
+ * address for reports to the municipality tells where the association walks, so a visitor gets all three with the same
+ * keys and null.
  */
 #[ReadAction]
 final readonly class GetPublicConfigHandler
@@ -64,6 +65,7 @@ final readonly class GetPublicConfigHandler
                 'url' => $group,
                 'service' => null === $group ? null : GroupLink::fromString($group)->service->value,
             ],
+            publicSpaceReportUrl: $member ? $settings->value(SettingName::PublicSpaceReportUrl) : null,
         );
     }
 

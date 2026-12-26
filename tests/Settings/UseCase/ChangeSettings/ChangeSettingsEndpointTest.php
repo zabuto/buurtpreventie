@@ -30,6 +30,7 @@ final class ChangeSettingsEndpointTest extends ApiTestCase
             'associationName' => 'Buurtpreventie Oost',
             'primaryColor' => '#0B4F6C',
             'contactName' => null,
+            'publicSpaceReportUrl' => 'https://example.org/report',
             'reminderDaysAhead' => 2,
             'openRoundsMailHour' => 18,
             'apiAccess' => false,
@@ -43,11 +44,12 @@ final class ChangeSettingsEndpointTest extends ApiTestCase
         /** @var array<string, mixed> $settings */
         $settings = self::json($client);
         self::assertSame(
-            ['Buurtpreventie Oost', '#0b4f6c', null, 2, 18, false, true, ['analyst', 'walker'], 'Buurtpreventie'],
+            ['Buurtpreventie Oost', '#0b4f6c', null, 'https://example.org/report', 2, 18, false, true, ['analyst', 'walker'], 'Buurtpreventie'],
             [
                 $settings['associationName'],
                 $settings['primaryColor'],
                 $settings['contactName'],
+                $settings['publicSpaceReportUrl'] ?? null,
                 $settings['reminderDaysAhead'],
                 $settings['openRoundsMailHour'],
                 $settings['apiAccess'],
@@ -86,6 +88,15 @@ final class ChangeSettingsEndpointTest extends ApiTestCase
         yield 'short name too long' => [['associationShortName' => \str_repeat('a', 31)], 'associationShortName'];
         yield 'colour by name' => [['accentColor' => 'orange'], 'accentColor'];
         yield 'e-mail address without domain' => [['contactEmail' => 'anna'], 'contactEmail'];
+        yield 'address to report to the municipality over http' => [
+            ['publicSpaceReportUrl' => 'http://example.org/report'],
+            'publicSpaceReportUrl',
+        ];
+        yield 'empty address to report to the municipality' => [['publicSpaceReportUrl' => ''], 'publicSpaceReportUrl'];
+        yield 'address to report to the municipality too long' => [
+            ['publicSpaceReportUrl' => 'https://example.org/' . \str_repeat('a', 236)],
+            'publicSpaceReportUrl',
+        ];
         yield 'privacy page over http' => [['privacyUrl' => 'http://example.org/privacy'], 'privacyUrl'];
         yield 'reminder too far ahead' => [['reminderDaysAhead' => 8], 'reminderDaysAhead'];
         yield 'mail on open rounds at night' => [['openRoundsMailHour' => 21], 'openRoundsMailHour'];
