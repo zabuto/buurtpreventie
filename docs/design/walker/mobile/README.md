@@ -10,8 +10,8 @@ access to the canvas. Only a screen with status "approved" is built.
   `mobile`, `tablet`, `desktop`.
 - **Names:** each screen has two names. The canvas file is English (`login.dc.html`) and gives the image its name
   here (`login.png`). The canvas title is Dutch ("Inloggen", as the walker reads it) and is what the export names
-  the PNG ("Inloggen · goedgekeurd 18 nov@2x.png"), so every export is renamed to the Image column below. One file
-  name differs: the canvas calls its first screen `Main.dc.html`, and its image is `start.png`.
+  the PNG ("✅ Inloggen · goedgekeurd 18 nov@2x.png"), so every export is renamed to the Image column below. One
+  file name differs: the canvas calls its first screen `Main.dc.html`, and its image is `start.png`.
 - **Format:** PNG, exported from the canvas at **2x**: a screen 390 px wide is 780 px in the image. A size taken from
   the image divided by two is the size in CSS pixels (a button 104 px high in the image is 52 px in the code).
 - **Font:** Inter in the canvas and so in every image; the app uses the system font
@@ -26,8 +26,15 @@ access to the canvas. Only a screen with status "approved" is built.
 - **Approved only:** a screen lands here after approval, in its approved state. A screen whose design changes goes back
   to "· concept" in the canvas and to "draft" here until it is approved again, with a new export and a new
   date. A change of font alone keeps the status and date and only replaces the image.
-- **Status in the canvas title:** "· concept" (not approved, not built), "· goedgekeurd <date>" (built to this image),
-  "· later (fase …)" (belongs to a later phase). The Status column below mirrors it as "draft", "approved <date>" or "later".
+- **Status in the canvas title:** a mark before the name, which stays visible when a long title is cut off, and the words
+  after it. The Status column below mirrors them:
+
+  | Mark | After the name | Status here |
+  | --- | --- | --- |
+  | 🔴 | "· concept" | draft: not approved, not built |
+  | ✅ | "· goedgekeurd <date>" | approved <date>: built to this image |
+  | 🟡 | "· later", with or without a phase | later: belongs to a later phase |
+
   The flow (`flow.dc.html`) has no status: it is an overview, not a screen to build. The status is about the design
   only; which screens are built stands in [the phase 5 plan](../../../plans/phase-5.md#schermen).
 
@@ -35,7 +42,7 @@ access to the canvas. Only a screen with status "approved" is built.
 
 This is the only list of walker screens on a phone; the phase plan points here. A screen or state added to the canvas
 gets a row here with status "draft" and its height in the same change. Canvas titles are quoted from the canvas,
-without the status after the "·".
+without the mark in front and the status after the "·".
 
 As of 26 December 2026.
 
@@ -49,8 +56,8 @@ As of 26 December 2026.
 | `login-code.png` | Code invullen | approved 2026-12-25 | 844 |
 | `login-code-error.png` | Code invullen — fout | approved 2026-12-25 | 844 |
 | `welcome.png` | Welkom (uitnodiging) | approved 2026-12-25 | 844 |
-| `set-password.png` | Wachtwoord instellen (mag) | approved 2026-12-26 | 933 (scrolls) |
-| `set-password-error.png` | Wachtwoord instellen — fout | approved 2026-12-26 | 985 (scrolls) |
+| `set-password.png` | Wachtwoord instellen (mag) | approved 2026-12-26 | 911 (scrolls) |
+| `set-password-error.png` | Wachtwoord instellen — fout | approved 2026-12-26 | 963 (scrolls) |
 | `browser-unsupported.png` | Browser te oud | approved 2026-12-25 | 844 |
 
 ### Start
@@ -136,7 +143,8 @@ What Start does and which rules it follows: [start.md](start.md).
 | `notifications.png` | Meldingen | draft | 844 |
 
 What setting a password from Mijn gegevens does and which rules it follows: [confirm-identity.md](confirm-identity.md).
-It also holds the hint for a new password, which differs in one word from the images of the three screens that set one.
+It also holds the hint for a new password, which is the same on the three screens that set one. The lines of Mijn
+activiteit, in Dutch and English: [my-activity.md](my-activity.md).
 
 ### Integrations
 
@@ -202,7 +210,7 @@ Six screens have an illustration, in `illustrations/` as an SVG with the name of
 
 ## Adding an approved screen
 
-1. Set the canvas title to "· goedgekeurd <date>".
+1. Set the canvas title to "✅ <name> · goedgekeurd <date>".
 2. Export the screen from the canvas as PNG at 2x, at its full height.
 3. Put the image in this folder under the name from the table, check it is 780 px wide and twice the screen's full
    height in the canvas, and set the status to "approved <date>" and the height in the table, with "(scrolls)" after a

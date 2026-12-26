@@ -66,7 +66,7 @@ De README zegt wat goedgekeurd is, deze tabel wat gebouwd is:
 | T11 | `welcome`, `set-password`, `set-password-error`, `help`, de schermen onder Account en Integrations | nee |
 | T12 | `start-offline`, `update-available` | nee |
 
-`calendar-desktop` (pagina "Desktop", in het canvas "· later (fase 5c)") hoort bij fase 5c en staat niet in die
+`calendar-desktop` (pagina "Desktop", in het canvas "🟡 … · later (fase 5c)") hoort bij fase 5c en staat niet in die
 README; `flow` is een overzicht, geen scherm.
 
 ## Vastgesteld
@@ -150,7 +150,7 @@ README; `flow` is een overzicht, geen scherm.
     | Mijn gegevens | `GET`/`PATCH /me`, `GET /me/export` | niets |
     | Mijn gegevens downloaden | `GET /me/export` | niets |
     | Wachtwoord instellen (via Mijn gegevens) en Nieuwe koppeling — bevestigen | `POST /auth/login-code`, `POST /auth/confirm`, bij Wachtwoord instellen daarna `PUT /me/password`; `GET /me` | niets, sinds T8 (beslissing 68) |
-    | Mijn activiteit | `GET /me/activity` | niets |
+    | Mijn activiteit | `GET /me/activity` | **de datum van een ronde** (beslissing 70) |
     | Koppelingen | `GET`/`POST`/`DELETE /me/tokens` | **het scherm voor een nieuwe koppeling** (beslissing 55) |
     | Meldingen | `GET`/`PATCH /me` (`notifyOpenRounds`) | niets |
     | Hulp en spoed | `GET /config` (spoedtekst, contact, groep, meldadres) | niets, sinds T8 (beslissing 47) |
@@ -182,7 +182,9 @@ README; `flow` is een overzicht, geen scherm.
     de goedkeuring en is weer concept, zonder afbeelding in de repo. Op Mijn account openen de twee verklaringen het
     adres van de vereniging (beslissing 34), en `flow` volgt de lijst van Mijn account (beslissing 41). Op 26 december
     2026 zijn alle 27 goedgekeurde schermen vergeleken met versie `1798245713-9904`: de afbeeldingen zijn gelijk aan het
-    canvas, en titel, status en hoogte van elk scherm kloppen met de README.
+    canvas, en titel, status en hoogte van elk scherm kloppen met de README. Daarna kregen `set-password`,
+    `set-password-error` en `confirm-identity` de hulptekst met "vier" en een nieuwe export, en Mijn activiteit nieuwe
+    regels (beslissing 70). In versie `1798285554-a33a` kloppen titel, status en hoogte van elk scherm met de README.
 27. **Op Welkom kent de app de naam van het nieuwe lid niet.** Het geheim uit de link gaat pas met de knop Inloggen naar
     `POST /auth/invitation` (fase 2, beslissing 12), en tot dan is er geen lid bekend. `GET /config`
     geeft de welkomsttekst wel zonder inloggen. Zie beslissing 59.
@@ -205,8 +207,10 @@ README; `flow` is een overzicht, geen scherm.
    frontend ook te controleren is zonder toegang tot het canvas. De schetsen van het eerste plan (statische HTML in
    `docs/design/sketches/`) vervallen.
 2. **De status staat in de titel in het canvas**: "· concept" (nog niet goedgekeurd, wordt niet gebouwd),
-   "· goedgekeurd 20 nov" (staat als afbeelding in de repo en wordt gebouwd) of "· later (fase 5c)". Een blauwe
-   notitie op de pagina "Mobile" legt het uit. Een goedgekeurd scherm dat daarna verandert, gaat terug naar
+   "· goedgekeurd 20 nov" (staat als afbeelding in de repo en wordt gebouwd) of "· later (fase 5c)". Vóór de naam staat
+   sinds 26 december 2026 een teken: 🔴 concept, ✅ goedgekeurd of 🟡 later. Zo blijft de status zichtbaar als een lange
+   naam wordt afgekapt; het woord staat er ook, voor wie de kleuren niet ziet. Een blauwe
+   notitie op de pagina "Mobile" legt de woorden uit. Een goedgekeurd scherm dat daarna verandert, gaat terug naar
    "· concept". De README in `docs/design/walker/mobile/` volgt de titel: "draft" of "approved <datum>".
 3. **Geen sessies met testlopers in deze fase** (besloten op 18 november 2026). De ontwikkelaar keurt de schermen
    goed. Lopers testen op hun eigen telefoon na de eerste release, op een staging-installatie (besloten op 25
@@ -984,6 +988,16 @@ de schermen van de beheerder in fase 5b.
     zonder eigen spoedtekst. "Iets verdachts" gaat over de situatie en niet over een persoon. `help` wordt opnieuw
     goedgekeurd, met een nieuwe export. Alternatief: "gebeurt er nu iets ernstigs"; dan is niet duidelijk dat iets
     verdachts ook telt, en deelt een loper het misschien alleen in de groepsapp.
+70. **Een regel op Mijn activiteit begint met wat er gebeurde, zonder "Je"** (besloten op 26 december 2026), zoals
+    "Aangemeld voor de ronde van donderdag 19 november, 20:00". De teksten voor elke soort activiteit, in het Nederlands
+    en Engels, staan in `docs/design/walker/mobile/my-activity.md`. T11 zet ze in `frontend/i18n/`, met een test dat elke
+    actie die op naam van een lid in het auditlog komt een eigen tekst heeft.
+    - **De API mist de datum van een ronde** (voorstel, wacht op akkoord): `GET /me/activity` geeft van een ronde alleen
+      het id. Voorstel: een veld `roundStartsAt` per regel, `null` bij een verwijderde ronde en bij een regel die niet
+      over een ronde gaat. Audit leest de tijden in één keer via een interface in `Shared\Domain` die Patrol invult,
+      zoals bij `MemberDirectory`. De eerste stap van T11, test eerst.
+    - **Alternatieven**: de app haalt elke ronde apart op, dat zijn tot 50 verzoeken per pagina; of het auditlog bewaart
+      de datum bij elke regel, maar dan houden bestaande regels geen datum en klopt die niet meer als de ronde wijzigt.
 
 ## Nieuwe afhankelijkheden (goedgekeurd op 18 november 2026)
 
@@ -1031,7 +1045,7 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
   `under-construction`. Op 26 december 2026 kregen `set-password` en `set-password-error` een nieuwe hulptekst en een
   nieuwe goedkeuring: "Kies drie of vier losse woorden die niet bij elkaar horen", zonder voorbeeld, want een
   voorbeeld wordt overgenomen. `confirm-identity` heeft dezelfde tekst. Daarna is "drie of vier" veranderd in "vier"
-  (T7, besluit 5); de app volgt dat, het canvas en de drie afbeeldingen nog niet. De andere
+  (T7, besluit 5), ook in het canvas en op de drie afbeeldingen. De andere
   volgen, ook `help`, dat na zijn goedkeuring veranderde (beslissing 69); `privacy` en `handbook` komen later.
 - Per goedgekeurd scherm: prompt B in de chat van het canvas (titels en een tabel), dan export via het menu van het
   canvas, dan prompt D in Claude Code met die tabel: de PNG's en de status in `docs/design/walker/mobile/`
@@ -1056,19 +1070,20 @@ Wat Claude Code met het canvas kan:
 
 ```text
 Deze schermen zijn goedgekeurd op <datum>: <bestand>, <bestand>, ...
-1. Zet in project/canvas.json de titel van elk van deze schermen van "· concept" op "· goedgekeurd <datum>".
+1. Zet in project/canvas.json de titel van elk van deze schermen van "🔴 <naam> · concept" op
+   "✅ <naam> · goedgekeurd <datum>".
 2. Verander verder niets.
 3. Geef me een Markdown-tabel met één rij per scherm, in de volgorde van de pagina Mobile, precies zo:
    | Bestand | Titel in het canvas | Hoogte (CSS px) |
    | ------- | ------------------- | --------------- |
    | login   | Inloggen            | 844             |
-   Bestand is de bestandsnaam zonder .dc.html (Main heet in de tabel start), titel is de titel zonder de status na de
-   "·", hoogte is de volle hoogte van het scherm (844, of meer als het scrolt).
+   Bestand is de bestandsnaam zonder .dc.html (Main heet in de tabel start), titel is de titel zonder het teken
+   ervoor en zonder de status na de "·", hoogte is de volle hoogte van het scherm (844, of meer als het scrolt).
 4. Noem elk scherm uit de lijst dat je niet vindt, en elk ander scherm dat al "· goedgekeurd" heeft.
 ```
 
 Jij exporteert de schermen daarna via het menu van het canvas (Share, Export) als PNG op
-2x, over de volle hoogte; de export krijgt de titel als naam ("Inloggen · goedgekeurd 19 nov@2x.png").
+2x, over de volle hoogte; de export krijgt de titel als naam ("✅ Inloggen · goedgekeurd 19 nov@2x.png").
 
 **Prompt D** (in Claude Code, na elke export na prompt B; plak de tabel uit prompt B en vul de datum in). Jij zet
 de PNG's eerst in `shared/` (genegeerd door git): `~/Downloads` is voor Claude Code niet leesbaar (macOS, Privacy en
@@ -1082,7 +1097,7 @@ Ik heb goedgekeurde schermen uit het canvas geëxporteerd (PNG, 2x) en in shared
 
 Werk op feature/phase-5.
 
-1. Verplaats elk scherm uit shared/ naar docs/design/walker/mobile/: "<titel> · goedgekeurd <datum>*.png" wordt
+1. Verplaats elk scherm uit shared/ naar docs/design/walker/mobile/: "✅ <titel> · goedgekeurd <datum>*.png" wordt
    <bestand>.png. Ontbreekt een bestand of zijn er meer kandidaten, stop en meld het.
 2. Controleer elke afbeelding: 780 px breed en precies 2 × de hoogte uit de tabel hierboven, niet uit de README. Een
    scherm dat scrolt is hoger dan 844 (844 wordt 1688, 920 wordt 1840). Lees daarna het scherm live uit het canvas en
@@ -1364,9 +1379,9 @@ betekent de drie schermen opnieuw bouwen zonder winst die de proef laat zien. Dr
   (`docs/plans/phase-2-guessable-passwords.md`) op `set-password-error`. Welkom toont de welkomsttekst en geen naam, met
   de tests uit beslissing 59.
 - Account (beslissing 41), Mijn gegevens, Wachtwoord instellen (via Mijn gegevens) en Nieuwe koppeling — bevestigen
-  (modaal, beslissing 44; `docs/design/walker/mobile/confirm-identity.md`), Mijn activiteit, Koppelingen (het geheim
-  één keer getoond), Meldingen, Hulp en spoed met belknoppen in de spoedtekst (beslissing 45)
-  en de link om te melden bij de gemeente (beslissingen 47 en 60), uitloggen; geen Lopers (beslissing 43).
+  (modaal, beslissing 44; `docs/design/walker/mobile/confirm-identity.md`), Mijn activiteit (beslissing 70), Koppelingen
+  (het geheim één keer getoond), Meldingen, Hulp en spoed met belknoppen in de spoedtekst (beslissing 45) en de link om
+  te melden bij de gemeente (beslissingen 47 en 60), uitloggen; geen Lopers (beslissing 43).
 - Bevestigen met een code per mail (beslissing 68) bij Wachtwoord instellen en Nieuwe koppeling (beslissing 44), met
   een browsertest op een foute code (geen `PUT /me/password`, de fout bij de code), een te zwak nieuw wachtwoord (de
   fout bij Nieuw wachtwoord, zonder nieuwe code), opslaan, en een recente sessie (geen code gevraagd, geen mail).
