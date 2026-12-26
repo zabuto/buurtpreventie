@@ -188,9 +188,9 @@ README; `flow` en `kleuren` zijn overzichten, geen schermen.
     canvas, en titel, status en hoogte van elk scherm kloppen met de README. Daarna kregen `set-password`,
     `set-password-error` en `confirm-identity` de hulptekst met "vier" en een nieuwe export, en Mijn activiteit nieuwe
     regels (beslissing 70). In versie `1798311003-6a35` zijn 31 schermen goedgekeurd. Hun afbeeldingen in de repo, licht
-    en donker, zijn gelijk aan het canvas, en titel, status en hoogte van elk scherm kloppen met de README. Alleen
-    `notifications` is 866 px hoog en zijn twee afbeeldingen 844: daarop mist de ruimte onder de tabbalk, tot er een
-    nieuwe export is. Het kader in het canvas is 866 sinds versie `1798311989-0a23`.
+    en donker, zijn gelijk aan het canvas, en titel, status en hoogte van elk scherm kloppen met de README. Daarna
+    kreeg `notifications` een kader van 866 px, zo hoog als zijn inhoud, en een nieuwe export; die is vergeleken met
+    versie `1798312551-d990`.
 27. **Op Welkom kent de app de naam van het nieuwe lid niet.** Het geheim uit de link gaat pas met de knop Inloggen naar
     `POST /auth/invitation` (fase 2, beslissing 12), en tot dan is er geen lid bekend. `GET /config`
     geeft de welkomsttekst wel zonder inloggen. Zie beslissing 59.

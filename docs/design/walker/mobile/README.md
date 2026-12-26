@@ -162,9 +162,6 @@ activiteit, in Dutch and English: [my-activity.md](my-activity.md).
 
 A setting that is added later goes in the first group.
 
-**Meldingen** is 866 px high, but its two images are 844: the space below the tab bar is cut off there. In the canvas the
-tab bar has the same space as on every other screen.
-
 **Weergave** opens from Mijn account and has two groups of radio buttons. A choice works at once, so there is no button
 to save it:
 
