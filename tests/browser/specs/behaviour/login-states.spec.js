@@ -298,6 +298,22 @@ for (const way of ['the code', 'the password']) {
     });
 }
 
+// The member is known a moment before the page is: in between, the app would show a member the page of the login.
+test('a login with a code shows no other page on the way', async ({ page }) => {
+    let member = VISITOR['GET /me'];
+    await askForCode(page, { ...startAnswers(), 'GET /me': () => member, 'POST /auth/login-code/verify': () => { member = MARY; return [204]; } });
+    await page.evaluate(() => {
+        window.titles = [];
+        new MutationObserver(() => window.titles.push(document.title)).observe(document.head, { childList: true, subtree: true, characterData: true });
+    });
+
+    await code(page).fill('482913');
+    await logIn(page).click();
+
+    await expect(page.getByRole('region', { name: 'Loopmaatje nodig' })).toBeVisible();
+    expect(await page.evaluate(() => window.titles)).toEqual(['Start - Neighbourhood Watch Example']);
+});
+
 test('the app forgets the address of a code after an hour', async ({ page }) => {
     await page.clock.install({ time: '2026-11-16T18:00:00Z' });
     await askForCode(page);
