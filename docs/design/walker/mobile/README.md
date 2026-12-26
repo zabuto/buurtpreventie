@@ -28,7 +28,8 @@ access to the canvas. Only a screen with status "approved" is built.
   date. A change of font alone keeps the status and date and only replaces the image.
 - **Status in the canvas title:** "· concept" (not approved, not built), "· goedgekeurd <date>" (built to this image),
   "· later (fase …)" (belongs to a later phase). The Status column below mirrors it as "draft", "approved <date>" or "later".
-  The flow (`flow.dc.html`) has no status: it is an overview, not a screen to build.
+  The flow (`flow.dc.html`) has no status: it is an overview, not a screen to build. The status is about the design
+  only; which screens are built stands in [the phase 5 plan](../../../plans/phase-5.md#schermen).
 
 ## Screens
 
@@ -36,7 +37,7 @@ This is the only list of walker screens on a phone; the phase plan points here. 
 gets a row here with status "draft" and its height in the same change. Canvas titles are quoted from the canvas,
 without the status after the "·".
 
-As of 25 December 2026.
+As of 26 December 2026.
 
 ### Sign-in
 
@@ -48,8 +49,8 @@ As of 25 December 2026.
 | `login-code.png` | Code invullen | approved 2026-12-25 | 844 |
 | `login-code-error.png` | Code invullen — fout | approved 2026-12-25 | 844 |
 | `welcome.png` | Welkom (uitnodiging) | approved 2026-12-25 | 844 |
-| `set-password.png` | Wachtwoord instellen (mag) | approved 2026-12-25 | 933 (scrolls) |
-| `set-password-error.png` | Wachtwoord instellen — fout | approved 2026-12-25 | 985 (scrolls) |
+| `set-password.png` | Wachtwoord instellen (mag) | approved 2026-12-26 | 933 (scrolls) |
+| `set-password-error.png` | Wachtwoord instellen — fout | approved 2026-12-26 | 985 (scrolls) |
 | `browser-unsupported.png` | Browser te oud | approved 2026-12-25 | 844 |
 
 ### Start
@@ -130,9 +131,11 @@ What Start does and which rules it follows: [start.md](start.md).
 | `my-account.png` | Mijn account | approved 2026-12-25 | 844 |
 | `my-details.png` | Mijn gegevens | approved 2026-12-25 | 1215 (scrolls) |
 | `download-data.png` | Mijn gegevens downloaden | approved 2026-12-25 | 844 |
-| `confirm-identity.png` | Bevestig dat jij het bent | draft | 844 |
+| `confirm-identity.png` | Wachtwoord instellen (via Mijn gegevens) | approved 2026-12-26 | 844 |
 | `my-activity.png` | Mijn activiteit | draft | 850 (scrolls) |
 | `notifications.png` | Meldingen | draft | 844 |
+
+What setting a password from Mijn gegevens does and which rules it follows: [confirm-identity.md](confirm-identity.md).
 
 ### Integrations
 
