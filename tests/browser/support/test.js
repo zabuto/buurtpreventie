@@ -109,10 +109,10 @@ export function tabKey(page, key = 'Tab') {
     return page.context().browser().browserType().name() === 'webkit' ? `Alt+${key}` : key;
 }
 
-/** Walks to an element with Tab, as somebody without a mouse does. */
-export async function tabTo(page, target) {
+/** Walks to an element with Tab, or back to it with Shift+Tab, as somebody without a mouse does. */
+export async function tabTo(page, target, key = 'Tab') {
     for (let presses = 0; presses < 12; presses++) {
-        await page.keyboard.press(tabKey(page));
+        await page.keyboard.press(tabKey(page, key));
         if (await target.evaluate((element) => element === document.activeElement)) {
             return;
         }

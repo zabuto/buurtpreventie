@@ -31,11 +31,16 @@ export function formatMoment(startsAt, format) {
     return `${start} ${day} ${month}, ${hour}:${minute}`;
 }
 
-/** The time a number of seconds from this moment: "10:42". */
-export function timeAfter(seconds) {
-    const { hour, minute } = partsOf(new Date(Date.now() + seconds * 1000), { hour: '2-digit', minute: '2-digit' });
+/** "20:00" */
+export function formatTime(moment) {
+    const { hour, minute } = partsOf(new Date(moment), { hour: '2-digit', minute: '2-digit' });
 
     return `${hour}:${minute}`;
+}
+
+/** The time a number of seconds from this moment: "10:42". */
+export function timeAfter(seconds) {
+    return formatTime(Date.now() + seconds * 1000);
 }
 
 export function isSameDay(startsAt, now) {

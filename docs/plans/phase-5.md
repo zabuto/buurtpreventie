@@ -61,7 +61,8 @@ De README zegt wat goedgekeurd is, deze tabel wat gebouwd is:
 | --- | --- | --- |
 | T5 | `browser-unsupported` | ja |
 | T6 | `login`, `login-error`, `session-expired`, `login-code`, `login-code-error`, `start`, `start-empty`, `no-connection`, `error`, `error-offline`, `page-not-found`, `under-construction` | ja |
-| T9 | `start-during-round`, de schermen onder Round, Comment and withdrawal, Result, My rounds en Errors with a round | nee |
+| T9 | `start-during-round` | ja |
+| T9 | de schermen onder Round, Comment and withdrawal, Result, My rounds en Errors with a round | nee |
 | T10 | de schermen onder Calendar en Planning a round | nee |
 | T11 | `welcome`, `set-password`, `set-password-error`, `help`, de schermen onder Account en Integrations | nee |
 | T12 | `start-offline`, `update-available` | nee |
@@ -785,7 +786,8 @@ gebruikt.
     - **Gegevens**: geen nieuw veld. Het scherm Ronde rekent het venster uit met `startsAt`, `status`, `walkers` en
       `report` uit `GET /rounds/{id}` en de eigen `id` uit `GET /me`; Start met `startsAt`, `status` en `reported`
       uit `GET /me/rounds` (`view=all` met `from` 4 uur vóór en `to` 15 minuten na nu; een ronde die over 15 minuten
-      begint staat nog in `upcoming`, een begonnen ronde in `to_report`). Het venster volgt de klok van de telefoon
+      begint staat nog in `upcoming`, een begonnen ronde in `to_report`; Start haalt de ronde van de kaart uit die twee
+      lijsten, zodat hij er één keer staat). Het venster volgt de klok van de telefoon
       en wordt opnieuw berekend als de app weer zichtbaar wordt (`visibilitychange`) en elke minuut zolang het scherm open is.
     - **Tests**: browsertests met een vaste klok: 16 minuten vóór de start geen knop en geen kaart, 15 minuten
       ervoor wel, 4 uur na de start niet meer; niet na een terugmelding, niet bij een afgelaste ronde en niet voor
@@ -1351,6 +1353,8 @@ betekent de drie schermen opnieuw bouwen zonder winst die de proef laat zien. Dr
 ### T9. Ronde, afmelden, opmerking en terugmelden (test eerst)
 
 - Eerst een kleinere `app.js` (T7, voorwaarde 2). Gedaan op 26 december 2026.
+- De kaart op Start tijdens een ronde (beslissing 46) en de browsertest dat de doodlopende schermen geen 112 noemen
+  (beslissing 61): gedaan op 26 december 2026. De rest van T9 wacht op goedgekeurde schermen.
 - De zeven toestanden van Ronde (`round-buddy-needed`, `round-open-spots`, `round-just-full`, `round-with-others`,
   `round-in-progress`, `round-alone`, `round-full`), Afgelopen ronde (`round-past`), Afmelden bevestigen (met de
   waarschuwing als de ronde daardoor een loopmaatje zoekt, en zonder ongedaan maken als de laatste loper zich afmeldt),

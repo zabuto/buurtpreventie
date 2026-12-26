@@ -82,6 +82,23 @@ for (const [state, answer, title] of [
     });
 }
 
+for (const [state, hash, more] of [
+    ['a page that is not there yet', '#/calendar', {}],
+    ['a page that does not exist', '#/unknown', {}],
+    ['a failure of the app', '#/', { 'GET /staffing-gaps': [500, {}] }],
+    ['no connection', '#/', { 'GET /staffing-gaps': 'no connection' }],
+]) {
+    test(`a walker who is logged in finds 112 under Hulp en spoed alone, not on the page for ${state}`, async ({ page }) => {
+        await mockApi(page, { ...startAnswers(), ...more });
+
+        await page.goto(`/app/${hash}`);
+
+        await expect(page.getByRole('link', { name: 'Hulp en spoed' })).toBeVisible();
+        await expect(page.locator('a[href^="tel:"]')).toHaveCount(0);
+        await expect(page.locator('body')).not.toContainText('112');
+    });
+}
+
 test('a failure to read who is logged in is not taken for a visitor', async ({ page }) => {
     await mockApi(page, { ...startAnswers(), 'GET /me': [500, {}] });
 

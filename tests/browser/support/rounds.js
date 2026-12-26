@@ -42,11 +42,13 @@ export function gap(startsAt, walkers, more = {}) {
     return round(startsAt, walkers, { walkersNeeded: 1, signedUp: false, ...more });
 }
 
-/** The answers behind Start; each argument holds what one of its three lists gives. */
-export function startAnswers({ upcoming = [], toReport = [], gaps = [], me = MARY } = {}) {
+/** The answers behind Start; `current`, `upcoming`, `toReport` and `gaps` hold what its four lists give. */
+export function startAnswers({ current = [], upcoming = [], toReport = [], gaps = [], me = MARY } = {}) {
+    const views = { all: current, upcoming, to_report: toReport };
+
     return {
         'GET /me': me,
-        'GET /me/rounds': (request) => ({ rounds: new URL(request.url()).searchParams.get('view') === 'to_report' ? toReport : upcoming }),
+        'GET /me/rounds': (request) => ({ rounds: views[new URL(request.url()).searchParams.get('view')] }),
         'GET /staffing-gaps': { gaps },
     };
 }

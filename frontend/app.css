@@ -23,6 +23,7 @@
     --ok-faint: #e3f1ef;
     --ok-text: #0e5a53;
     --notice: #16191d;
+    --under-way: #2dd4bf;
     --on-notice: #ffffff;
     --primary: var(--primary-in-light, #1f5f8b);
     --primary-strong: var(--primary-strong-in-light, #133953);
@@ -51,6 +52,7 @@
         --ok-faint: #12302d;
         --ok-text: #8adacf;
         --notice: #f2f3f5;
+        --under-way: #0e7a6f;
         --on-notice: #16191d;
         --primary: var(--primary-in-dark, #8cc4e8);
         --primary-strong: var(--text);
@@ -644,6 +646,45 @@ button {
 .screen-start h2 {
     font-size: 1rem;
     line-height: 1.3;
+}
+
+.round-under-way {
+    display: flex;
+    align-items: center;
+    gap: 0.7778rem;
+    padding: 0.8889rem;
+    border-radius: 0.8889rem;
+    background: var(--notice);
+    color: var(--on-notice);
+    text-decoration: none;
+}
+
+.round-under-way-mark {
+    flex: none;
+    width: 0.6667rem;
+    height: 0.6667rem;
+    border-radius: 50%;
+    background: var(--under-way);
+}
+
+.round-under-way-text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 0.1111rem;
+    min-width: 0;
+    font-size: 0.8889rem;
+    overflow-wrap: anywhere;
+}
+
+.round-under-way-title {
+    font-size: 1.1111rem;
+    font-weight: 700;
+}
+
+.round-under-way .icon {
+    width: 1.2222rem;
+    height: 1.2222rem;
 }
 
 .tile,

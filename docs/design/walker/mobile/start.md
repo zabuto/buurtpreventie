@@ -46,6 +46,7 @@ Start is the first screen for a signed-in walker. It shows what is waiting for t
 Start; the [list of screens](README.md#start) has their status. Each is an example of one state. These things differ:
 
 - **During a round** the tile is called "Je ronde hierna", because the walker is on a round at that moment.
+  The round on the card has no place in "Je ronde hierna" and "Nog te doen": the card opens it.
   The card at the top appears 15 minutes before the start. Until the start it says "Je ronde begint zo" and "Start om
   20:00", from the start "Je loopt nu een ronde" and "Gestart om 20:00". The image shows a round that has started.
 - **No buddy needed** (`start-empty`): when no round in the next 7 days needs a walker, "Loopmaatje nodig" holds no

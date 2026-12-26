@@ -1,11 +1,13 @@
 import { html, nothing } from '../../vendor/lit-core.min.js';
 import { ApiError, call, NoConnection } from '../api.js';
+import { MinuteClock } from '../components/clock.js';
 import { Screen } from '../components/element.js';
 import { icon } from '../components/icons.js';
 import { failureText } from '../components/message.js';
 import { Refresh } from '../components/refresh.js';
-import { formatMoment, greeting, isSameDay } from '../dates.js';
+import { formatMoment, formatTime, greeting, isSameDay } from '../dates.js';
 import { t } from '../i18n.js';
+import { hasStarted, isUnderWay, periodUnderWay } from '../rounds.js';
 
 const DAYS = 7;
 const DAYPARTS = { morning: 'daypart.morning', afternoon: 'daypart.afternoon', evening: 'daypart.evening' };
@@ -16,8 +18,8 @@ function list(names) {
 }
 
 /**
- * The first page of a walker: the next round, a report to write and the rounds that need a walker. The rules are in
- * docs/design/walker/mobile/start.md. Sends "notice", "problem", "failure" and "session-ended".
+ * The first page of a walker: the round under way, the next round, a report to write and the rounds that need a walker.
+ * The rules are in docs/design/walker/mobile/start.md. Sends "notice", "problem", "failure" and "session-ended".
  */
 class Start extends Screen {
     static get properties() {
@@ -27,9 +29,9 @@ class Start extends Screen {
     constructor() {
         super();
         this.lists = null;
-        this.now = new Date();
         this.latestLoad = null;
         this.roundsBeingChanged = new Set();
+        this.clock = new MinuteClock(this);
         this.refresh = new Refresh(this, () => this.load());
     }
 
@@ -48,16 +50,17 @@ class Start extends Screen {
         this.latestLoad = load;
         const isOutdated = () => this.latestLoad !== load || !this.isConnected;
         try {
-            const [upcoming, toReport, gaps] = await Promise.all([
+            const [current, upcoming, toReport, gaps] = await Promise.all([
+                call('myRounds', { query: { view: 'all', ...periodUnderWay(new Date()) } }),
                 call('myRounds', { query: { view: 'upcoming' } }),
-                call('myRounds', { query: { view: 'to_report', limit: 1 } }),
+                call('myRounds', { query: { view: 'to_report', limit: 2 } }),
                 call('staffingGaps', { query: { days: DAYS } }),
             ]);
             if (isOutdated()) {
                 return;
             }
-            this.now = new Date();
-            this.lists = { upcoming: upcoming.rounds, toReport: toReport.rounds, gaps: gaps.gaps };
+            this.clock.tick();
+            this.lists = { current: current.rounds, upcoming: upcoming.rounds, toReport: toReport.rounds, gaps: gaps.gaps };
             this.refresh.done();
         } catch (error) {
             if (!isOutdated()) {
@@ -77,21 +80,33 @@ class Start extends Screen {
         }
     }
 
+    /** The earliest, as both lists have that first. A round that starts while Start is open is in the second one alone. */
+    roundUnderWay() {
+        return [...this.lists.current, ...this.lists.upcoming].find((round) => isUnderWay(round, this.clock.now));
+    }
+
     render() {
+        const underWay = this.lists && this.roundUnderWay();
+
         return html`
             <div class="screen screen-start">
-                <h1 tabindex="-1">${greeting(this.member.displayName, this.now)}</h1>
-                ${this.lists ? this.renderLists() : html`<p class="hint">${t('start.loading')}</p>`}
+                ${underWay ? this.renderRoundUnderWay(underWay) : nothing}
+                <h1 tabindex="-1">${greeting(this.member.displayName, this.clock.now)}</h1>
+                ${this.lists ? this.renderLists(underWay) : html`<p class="hint">${t('start.loading')}</p>`}
             </div>
         `;
     }
 
-    renderLists() {
-        const { upcoming, toReport, gaps } = this.lists;
+    /** The round under way has its card, so it is not the next round or a report to write as well. */
+    renderLists(underWay) {
+        const isElsewhere = (round) => !underWay || round.id !== underWay.id;
+        const upcoming = this.lists.upcoming.filter(isElsewhere);
+        const toReport = this.lists.toReport.filter(isElsewhere);
+        const { gaps } = this.lists;
         const open = gaps.filter((round) => !round.signedUp);
 
         return html`
-            ${upcoming.length > 0 ? this.renderNextRound(upcoming[0], upcoming.length - 1) : nothing}
+            ${upcoming.length > 0 ? this.renderNextRound(upcoming[0], upcoming.length - 1, Boolean(underWay)) : nothing}
             ${toReport.length > 0 ? this.renderToReport(toReport[0]) : nothing}
             <section class="open-rounds" aria-labelledby="open-rounds">
                 <div class="section-heading">
@@ -107,12 +122,29 @@ class Start extends Screen {
         `;
     }
 
-    renderNextRound(round, more) {
+    renderRoundUnderWay(round) {
+        const isOn = hasStarted(round, this.clock.now);
+        const time = formatTime(round.startsAt);
+
+        return html`
+            <a class="round-under-way" href="#/rounds/${round.id}">
+                <span class="round-under-way-mark"></span>
+                <span class="round-under-way-text">
+                    <span class="round-under-way-title">${t(isOn ? 'start.round_on' : 'start.round_soon')}</span>
+                    <span>${t(isOn ? 'start.started_at' : 'start.starts_at', { time })} · ${this.walkersWithMe(round)}</span>
+                    ${round.meetingPoint ? html`<span>${t('start.meeting_point', { name: round.meetingPoint })}</span>` : nothing}
+                </span>
+                ${icon('chevron')}
+            </a>
+        `;
+    }
+
+    renderNextRound(round, more, isAfterAnother) {
         return html`
             <section class="tile" aria-labelledby="next-round">
                 <a class="tile-link" href="#/rounds/${round.id}">
                     <div>
-                        <h2 id="next-round">${t('start.next_round')}</h2>
+                        <h2 id="next-round">${t(isAfterAnother ? 'start.round_after' : 'start.next_round')}</h2>
                         <p class="tile-title">${formatMoment(round.startsAt, 'card')}</p>
                         <p class="tile-detail">${this.daypart(round)} · ${this.walkersWithMe(round)}</p>
                     </div>
@@ -149,7 +181,7 @@ class Start extends Screen {
                 <a href="#/rounds/${round.id}">
                     <span class="open-round-title">${formatMoment(round.startsAt, 'short')}${icon('chevron')}</span>
                     <span class="open-round-detail">
-                        ${isSameDay(round.startsAt, this.now) ? html`<span class="chip">${icon('calendar')}${t('start.today')}</span>` : nothing}
+                        ${isSameDay(round.startsAt, this.clock.now) ? html`<span class="chip">${icon('calendar')}${t('start.today')}</span>` : nothing}
                         <span>${[this.daypart(round), list(round.walkers)].filter(Boolean).join(' · ')}</span>
                     </span>
                 </a>

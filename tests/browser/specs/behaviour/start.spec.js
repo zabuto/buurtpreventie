@@ -79,7 +79,7 @@ test('a walked round without a report is something to do', async ({ page }) => {
     const todo = page.getByRole('region', { name: 'Nog te doen' });
     await expect(todo).toContainText('Do 12 november, 20:00 · jij en Peter');
     await expect(todo.getByRole('link', { name: /Resultaat melden/ })).toHaveAttribute('href', `#/report/${walked.id}`);
-    expect(calls.map((call) => call.key + call.query)).toContain('GET /me/rounds?view=to_report&limit=1');
+    expect(calls.map((call) => call.key + call.query)).toContain('GET /me/rounds?view=to_report&limit=2');
 });
 
 test('rounds that need a walker are counted and shown, but not the one the walker is on', async ({ page }) => {

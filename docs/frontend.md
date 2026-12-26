@@ -16,11 +16,12 @@ supported browser is Safari 15.0, so the scripts are ES2021.
 | `js/router.js` | The table of pages behind the `#` of the address |
 | `js/session.js` | `Session`: who is logged in and the way in and out; the request for a login code that the device keeps |
 | `js/i18n.js`, `i18n/*.json` | The texts, in Dutch and English |
+| `js/rounds.js` | When a round is under way |
 | `js/dates.js` | Moments, times and the greeting, on the clock of the Netherlands |
 | `js/theme.js` | The colours of the association |
 | `js/components/app.js` | `<bp-app>`: everything around a screen, and which screen the address asks for |
 | `js/components/announcements.js` | `Announcements`: the notice above the tab bar and the problem below the top bar |
-| `js/components/` | `Element` and `Screen`, the bases of every component; messages in a form, icons, fetching data again, focus clear of the bars |
+| `js/components/` | `Element` and `Screen`, the bases of every component; messages in a form, icons, fetching data again, the time, focus clear of the bars |
 | `js/screens/` | One component per screen |
 
 ## Adding a screen
@@ -61,6 +62,7 @@ reason) or `NoConnection`.
   later and would undo what the walker sees.
 - `Refresh` calls `load()` when the walker returns to the app after more than a minute. A screen with a form does not
   use it: a half-filled form stays as it is.
+- `MinuteClock` renders a screen that depends on the time each minute, from the data it has.
 - A change goes out once, however often its button is tapped. Changes to two rounds go out side by side.
 - `send()` reaches the app after the walker has left the screen too, so a change that fails late is told as well.
 - After a change the screen fetches its data, also after a refusal: a round that is full has changed.

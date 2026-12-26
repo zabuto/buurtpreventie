@@ -20,9 +20,14 @@ async function openStart(page, lists, answers = {}) {
 for (const [state, lists] of [
     ['with everything on it', FULL],
     ['without rounds', {}],
+    ['during a round', {
+        ...FULL,
+        current: [round('2026-11-16T17:30:00Z', ['Mary', 'Daan'], { status: 'walked', reported: false, meetingPoint: 'playground Lime Square' })],
+    }],
     ['with only the own round open', { gaps: [gap('2026-11-16T19:00:00Z', ['Mary'], { signedUp: true })] }],
     ['with long names', {
         me: { ...MARY, displayName: LONG_NAME },
+        current: [round('2026-11-16T17:30:00Z', [LONG_NAME, 'Wilhelmina-Constantia Vandermeulen'], { reported: false, meetingPoint: 'Neighbourhoodcentreentrance at the playground' })],
         upcoming: [round('2026-11-19T19:00:00Z', [LONG_NAME, 'Wilhelmina-Constantia Vandermeulen'])],
         gaps: [gap('2026-11-16T19:00:00Z', ['Wilhelmina-Constantia Vandermeulen', 'Peter'])],
     }],
