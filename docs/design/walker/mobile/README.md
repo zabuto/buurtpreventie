@@ -139,7 +139,7 @@ What Start does and which rules it follows: [start.md](start.md).
 | `my-details.png` | Mijn gegevens | approved 2026-12-25 | 1215 (scrolls) |
 | `download-data.png` | Mijn gegevens downloaden | approved 2026-12-25 | 844 |
 | `confirm-identity.png` | Wachtwoord instellen (via Mijn gegevens) | approved 2026-12-26 | 844 |
-| `my-activity.png` | Mijn activiteit | draft | 850 (scrolls) |
+| `my-activity.png` | Mijn activiteit | approved 2026-12-26 | 850 (scrolls) |
 | `notifications.png` | Meldingen | draft | 844 |
 
 What setting a password from Mijn gegevens does and which rules it follows: [confirm-identity.md](confirm-identity.md).

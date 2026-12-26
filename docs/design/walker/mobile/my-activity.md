@@ -1,7 +1,7 @@
 # Mijn activiteit
 
-The lines of the screen Mijn activiteit, in Dutch and English. The screen itself is a draft in the canvas
-([README](README.md#account)); this page holds the wording it follows.
+The lines behind [`my-activity.png`](my-activity.png), approved on 26 December 2026, in Dutch and English. The image shows
+five of them, this page has them all.
 
 ## How a line reads
 
@@ -73,4 +73,4 @@ An action without a line of its own reads "Iets gewijzigd" ("Something changed")
 ## Behind it
 
 `GET /api/v1/me/activity` gives the entries, 50 a page. For a round it gives the id and not the date, so the lines with
-`{date}` need an addition to the API first ([phase 5 plan](../../../plans/phase-5.md), decision 70).
+`{date}` need the field `roundStartsAt` first ([phase 5 plan](../../../plans/phase-5.md), decision 70).

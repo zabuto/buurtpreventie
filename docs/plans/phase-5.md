@@ -184,7 +184,7 @@ README; `flow` is een overzicht, geen scherm.
     2026 zijn alle 27 goedgekeurde schermen vergeleken met versie `1798245713-9904`: de afbeeldingen zijn gelijk aan het
     canvas, en titel, status en hoogte van elk scherm kloppen met de README. Daarna kregen `set-password`,
     `set-password-error` en `confirm-identity` de hulptekst met "vier" en een nieuwe export, en Mijn activiteit nieuwe
-    regels (beslissing 70). In versie `1798285554-a33a` kloppen titel, status en hoogte van elk scherm met de README.
+    regels (beslissing 70). In versie `1798286687-66cf` kloppen titel, status en hoogte van elk scherm met de README.
 27. **Op Welkom kent de app de naam van het nieuwe lid niet.** Het geheim uit de link gaat pas met de knop Inloggen naar
     `POST /auth/invitation` (fase 2, beslissing 12), en tot dan is er geen lid bekend. `GET /config`
     geeft de welkomsttekst wel zonder inloggen. Zie beslissing 59.
@@ -992,8 +992,8 @@ de schermen van de beheerder in fase 5b.
     "Aangemeld voor de ronde van donderdag 19 november, 20:00". De teksten voor elke soort activiteit, in het Nederlands
     en Engels, staan in `docs/design/walker/mobile/my-activity.md`. T11 zet ze in `frontend/i18n/`, met een test dat elke
     actie die op naam van een lid in het auditlog komt een eigen tekst heeft.
-    - **De API mist de datum van een ronde** (voorstel, wacht op akkoord): `GET /me/activity` geeft van een ronde alleen
-      het id. Voorstel: een veld `roundStartsAt` per regel, `null` bij een verwijderde ronde en bij een regel die niet
+    - **De API krijgt de datum van een ronde** (akkoord op 26 december 2026): `GET /me/activity` geeft van een ronde
+      alleen het id. Daar komt een veld `roundStartsAt` per regel bij, `null` bij een verwijderde ronde en bij een regel die niet
       over een ronde gaat. Audit leest de tijden in één keer via een interface in `Shared\Domain` die Patrol invult,
       zoals bij `MemberDirectory`. De eerste stap van T11, test eerst.
     - **Alternatieven**: de app haalt elke ronde apart op, dat zijn tot 50 verzoeken per pagina; of het auditlog bewaart
@@ -1039,14 +1039,14 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
 - `docs/design/walker/mobile/README.md`: de afspraken (2x, een maat uit de afbeelding gedeeld door twee is de maat in
   CSS-pixels) en de lijst van schermen met per scherm de status en de hoogte in CSS-pixels.
 - Jij keurt alle schermen goed (beslissing 3), ook de schermen voor inloggen die op 28 november 2026 al goedgekeurd
-  waren: sinds 25 december 2026 staat elk scherm op concept, zodat je ze opnieuw bekijkt. Goedgekeurd zijn 27
-  schermen: de negen onder Inloggen, de zes onder Start, de vier onder Koppelingen, `my-account`,
-  `my-details`, `download-data`, `confirm-identity`, `error`, `error-offline`, `page-not-found` en
+  waren: sinds 25 december 2026 staat elk scherm op concept, zodat je ze opnieuw bekijkt. Goedgekeurd zijn 28 schermen:
+  de negen onder Inloggen, de zes onder Start, de vier onder Koppelingen, `my-account`, `my-details`, `download-data`,
+  `confirm-identity`, `my-activity` (26 december 2026), `error`, `error-offline`, `page-not-found` en
   `under-construction`. Op 26 december 2026 kregen `set-password` en `set-password-error` een nieuwe hulptekst en een
-  nieuwe goedkeuring: "Kies drie of vier losse woorden die niet bij elkaar horen", zonder voorbeeld, want een
-  voorbeeld wordt overgenomen. `confirm-identity` heeft dezelfde tekst. Daarna is "drie of vier" veranderd in "vier"
-  (T7, besluit 5), ook in het canvas en op de drie afbeeldingen. De andere
-  volgen, ook `help`, dat na zijn goedkeuring veranderde (beslissing 69); `privacy` en `handbook` komen later.
+  nieuwe goedkeuring: "Kies drie of vier losse woorden die niet bij elkaar horen", zonder voorbeeld, want een voorbeeld
+  wordt overgenomen. `confirm-identity` heeft dezelfde tekst. Daarna is "drie of vier" veranderd in "vier" (T7, besluit
+  5), ook in het canvas en op de drie afbeeldingen; die zijn op 26 december 2026 opnieuw goedgekeurd. De andere volgen,
+  ook `help`, dat na zijn goedkeuring veranderde (beslissing 69); `privacy` en `handbook` komen later.
 - Per goedgekeurd scherm: prompt B in de chat van het canvas (titels en een tabel), dan export via het menu van het
   canvas, dan prompt D in Claude Code met die tabel: de PNG's en de status in `docs/design/walker/mobile/`
   (beslissingen 1 en 2).
