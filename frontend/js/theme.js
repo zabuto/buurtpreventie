@@ -29,6 +29,6 @@ export function applyTheme(config) {
         const link = document.createElement('link');
         link.rel = 'icon';
         link.href = favicon.url;
-        document.head.append(link);
+        document.querySelector('link[rel="icon"]').replaceWith(link);
     }
 }

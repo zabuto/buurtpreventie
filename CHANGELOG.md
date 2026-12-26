@@ -319,6 +319,7 @@ versions follow [Semantic Versioning](https://semver.org/).
   in the top bar (70 on a screen narrower than 360 pixels), beside the name.
 - The focus ring on the notice at the bottom stands out in light and dark mode, whatever the accent colour of the
   association.
+- The page names an icon from the start, so a browser does not ask for a `/favicon.ico` that the app does not have.
 
 ### Fixed
 

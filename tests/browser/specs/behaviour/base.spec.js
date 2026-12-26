@@ -51,6 +51,27 @@ for (const [colorScheme, color] of [['light', 'rgb(122, 31, 92)'], ['dark', 'rgb
     });
 }
 
+// Without an icon in the page itself, a browser asks for /favicon.ico, which the app does not have.
+test('the page names an icon before the settings of the association arrive', async ({ request }) => {
+    const page = await (await request.get('/app/')).text();
+
+    expect(page).toContain('<link rel="icon" href="data:,">');
+});
+
+test('the icon of the association is the only one of the page', async ({ page }) => {
+    const url = '/api/v1/media/brand/icon-32-0123456789abcdef.png';
+    await mockApi(page, {
+        'GET /config': { ...CONFIG, icons: [{ size: 32, url }] },
+        'GET /me': { displayName: 'Mary V.', roles: [] },
+    });
+
+    await page.goto('/app/#/unknown');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+
+    await expect(page.locator('link[rel="icon"]')).toHaveCount(1);
+    await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', url);
+});
+
 // No engine in CI is this old. In such a browser every file with newer syntax fails to parse, and one that knows no
 // modules skips the app altogether.
 for (const knowsModules of [true, false]) {
