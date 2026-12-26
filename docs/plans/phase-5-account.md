@@ -13,7 +13,7 @@ en vindt Spoed en contact.
 | Fase | Stappen klaar | Stand |
 | --- | --- | --- |
 | 1. API: Contact en melden | 5 van 5 | klaar |
-| 2. API: teksten en versie in `GET /config` | 0 van 6 | open |
+| 2. API: teksten en versie in `GET /config` | 6 van 6 | klaar |
 | 3. API: de taal van een lid en Mijn activiteit | 0 van 6 | open |
 | 4. Basis van de schermen en Mijn account | 0 van 8 | open |
 | 5. Spoed en contact | 0 van 5 | open |
@@ -24,11 +24,13 @@ en vindt Spoed en contact.
 | 10. Mijn activiteit en App op de telefoon | 0 van 3 | open |
 | 11. Opleveren | 0 van 5 | open |
 
-- **Per**: 27 december 2026, `b6968f9`, schone werkmap.
-- **Gestopt bij**: fase 1 is klaar, op Hurl na: dat draait de sessie die de fasen aanstuurt. De twee stappen van fase 7
-  die klaar zijn, zitten in `develop`.
-- **Volgende**: fase 2, één instelling voor de welkomsttekst en één voor de spoedtekst.
+- **Per**: 27 december 2026, `dcee7db`, schone werkmap.
+- **Gestopt bij**: fase 1 en 2 zijn klaar. Hurl over fase 2 draait de sessie die de fasen aanstuurt. De twee stappen van
+  fase 7 die klaar zijn, zitten in `develop`.
+- **Volgende**: fase 3, een taal in `Member` met een migratie.
 - **Wacht op een mens**: niets.
+- **Let op**: `tools/Version/GitVersion.php` staat als uitzondering in de Opengrep-regel `command-execution`. Die scan
+  draait alleen in CI, dus dat hij slaagt, blijkt pas daar.
 - **Let op**: de app haalt `GET /config` één keer op, vóór het inloggen. Wat alleen een lid krijgt (`contact`,
   `contactLinks`, `version`), is er dan niet. Fase 4 lost dat op (Ontwerp, punt 1).
 
@@ -152,17 +154,18 @@ Hangt af van: niets.
 
 Hangt af van: fase 1.
 
-- [ ] Eén instelling voor de welkomsttekst en één voor de spoedtekst, in plaats van een per taal (beslissing 76), met
-  API.
-- [ ] De tekst in delen lezen: tests op een eigen tekst zonder code, met één en met meer codes, op `[eng]`, dat tekst
-  blijft, en op een lege tekst na een code (Ontwerp, punten 3 en 4).
-- [ ] `GET /config` geeft beide teksten in delen met hun taal, en bij een leeg veld de standaardtekst in de taal van het
-  verzoek (Ontwerp, punt 2): tests met `Accept-Language` `nl`, `en` en zonder die header.
-- [ ] `tools/write-version.php` met een test op de drie vormen (tag, tag met hash, geen tag), de Composer-hook, en
-  `VERSION` in `.gitignore` (beslissing 42).
-- [ ] `AppVersion` en `version` in `GET /config`, alleen voor een ingelogd lid, met API en een test dat een anoniem
-  verzoek het veld niet krijgt.
-- [ ] `docs/configuration.md`, `docs/architecture.md` en `CHANGELOG.md`.
+- [x] Eén instelling voor de welkomsttekst en één voor de spoedtekst, in plaats van een per taal (beslissing 76), met
+  API. (`SettingsTest`, `ChangeSettingsEndpointTest`, `ChangeSettingsHandlerTest`, `GetSettingsHandlerTest`)
+- [x] De tekst in delen lezen: tests op een eigen tekst zonder code, met één en met meer codes, op `[eng]`, dat tekst
+  blijft, en op een lege tekst na een code (Ontwerp, punten 3 en 4). (`TextInLanguagesTest`)
+- [x] `GET /config` geeft beide teksten in delen met hun taal, en bij een leeg veld de standaardtekst in de taal van het
+  verzoek (Ontwerp, punt 2): tests met `Accept-Language` `nl`, `en` en zonder die header. (`GetPublicConfigHandlerTest`,
+  `PublicConfigEndpointTest`)
+- [x] `tools/write-version.php` met een test op de drie vormen (tag, tag met hash, geen tag), de Composer-hook, en
+  `VERSION` in `.gitignore` (beslissing 42). (`WriteVersionTest`)
+- [x] `AppVersion` en `version` in `GET /config`, alleen voor een ingelogd lid, met API en een test dat een anoniem
+  verzoek het veld niet krijgt. (`FileAppVersionTest`, `GetPublicConfigHandlerTest`, `PublicConfigEndpointTest`)
+- [x] `docs/configuration.md`, `docs/architecture.md` en `CHANGELOG.md`.
 
 **Acceptatie**: de geraakte tests groen, Hurl groen, en `grep -rE "(welcome|emergency)Text(Nl|En)" src tests hurl` vindt
 niets.
@@ -535,3 +538,12 @@ staat, en per beslissing die op de gebruiker wacht.
 | 1 | Keuze | `[]` bewaart een lege lijst, `null` haalt de instelling weg. Beide lezen terug als een lege lijst; alleen na `null` staat `contactLinks` in `defaults` | Zoals `mcpRoles` | `ContactLinks`, `Settings` |
 | 1 | Tekst | nl: "Dit veld klopt niet. Een naam is verplicht en heeft hooguit 40 tekens, een toelichting hooguit 100. Een link is een webadres met https of een telefoonnummer van minstens vijf cijfers." en: "This field is not right. A name is required and has at most 40 characters, an explanation at most 100. A link is a web address with https or a phone number of at least five digits." | Titel van `invalid_contact_link` | `translations/problems.*.yaml` |
 | 1 | Tekst | nl: "De app heeft al een knop om 112 te bellen. Kies een ander nummer." en: "The app already has a button to call 112. Choose another number." | Titel van `emergency_number_as_contact_link` | `translations/problems.*.yaml` |
+| 2 | Keuze | Een eigen tekst met alleen taalcodes telt als leeg: de app krijgt de standaardtekst | Het scherm voor spoed is dan nooit leeg. Alternatief: zo'n tekst weigeren bij het opslaan | `GetPublicConfigHandler::text` |
+| 2 | Keuze | Een deel zonder tekst, zoals tussen twee codes onder elkaar, valt weg | De app hoeft geen lege alinea te kennen | `TextInLanguages` |
+| 2 | Keuze | Spaties en tabs om een code tellen niet mee; hoofdletters, zoals `[EN]`, blijven tekst | Een spatie achteraan ziet de beheerder niet, een hoofdletter wel. Alternatief: ook hoofdletters aannemen | `TextInLanguages::CODE_LINE` |
+| 2 | Keuze | `GET /admin/settings` toont bij een leeg veld de standaardtekst in de basistaal van de vereniging | Slaat de beheerder die tekst zonder code op, dan klopt de taal. Alternatief: de taal van het verzoek | `GetSettingsHandler` |
+| 2 | Keuze | Vraagt een verzoek om een andere taal dan Nederlands of Engels, dan is de standaardtekst Nederlands | Zo kiest `AcceptLanguageLocale` al voor elke foutmelding; de app zelf stuurt altijd `nl` of `en` | `AcceptLanguageLocale` |
+| 2 | Keuze | `language` in `GET /config` blijft de taal van de vereniging, ook als het verzoek een andere vraagt | De app heeft die nodig voor de `lang` van de contactteksten (beslissing 76) | `GetPublicConfigOutput` |
+| 2 | Keuze | Alleen een tag in de vorm `v1.2.3` telt als release; een andere tag, ook `v1.2.3-rc1`, telt niet mee | `AGENTS.md` kent alleen die vorm, en Git zet `v1.2.3-rc1` boven `v1.2.3` | `GitVersion::RELEASE_TAG` |
+| 2 | Keuze | Zonder Git, zonder commit of zonder `tools/` blijft `VERSION` zoals het is, en `composer install` slaagt | De release heeft geen `tools/`, maar wel een versie. Alternatief: een fout; dan mislukt de installatie van een gedownloade kopie. De release-workflow van fase 6b moet `VERSION` daarom zelf controleren | `tools/write-version.php`, `composer.json` |
+| 2 | Keuze | De Opengrep-regel `command-execution` slaat één bestand over, dat `git` aanroept | Het bestand zit niet in de release en krijgt niets uit een verzoek. Alternatief: de Composer-hook roept `git` aan en geeft het antwoord aan het script; dan staat die logica in `composer.json` en in de release-workflow | `.opengrep/rules/command-execution.yaml` |
