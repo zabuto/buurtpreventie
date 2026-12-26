@@ -14,12 +14,13 @@ supported browser is Safari 15.0, so the scripts are ES2021.
 | `app.css` | All styles; colours are variables, sizes are in rem |
 | `js/api.js` | The only file that calls the API, with every endpoint in one table |
 | `js/router.js` | The table of pages behind the `#` of the address |
-| `js/session.js` | Who is logged in, and the request for a login code that the device keeps |
+| `js/session.js` | `Session`: who is logged in and the way in and out; the request for a login code that the device keeps |
 | `js/i18n.js`, `i18n/*.json` | The texts, in Dutch and English |
 | `js/dates.js` | Moments, times and the greeting, on the clock of the Netherlands |
 | `js/theme.js` | The colours of the association |
-| `js/components/app.js` | `<bp-app>`: everything around a screen |
-| `js/components/` | `Element` and `Screen`, the bases of every component; messages, icons, fetching data again, focus clear of the bars |
+| `js/components/app.js` | `<bp-app>`: everything around a screen, and which screen the address asks for |
+| `js/components/announcements.js` | `Announcements`: the notice above the tab bar and the problem below the top bar |
+| `js/components/` | `Element` and `Screen`, the bases of every component; messages in a form, icons, fetching data again, focus clear of the bars |
 | `js/screens/` | One component per screen |
 
 ## Adding a screen
@@ -40,7 +41,8 @@ supported browser is Safari 15.0, so the scripts are ES2021.
   `<label>` or `aria-describedby` reaches a field in another component. An `id` therefore has to be unique on the page.
 - **Properties go down, events go up.** `<bp-app>` gives a screen its `config` and `member` with `.member=${…}`. A
   screen reports with `this.send('notice', …)`; the comment above the class `App` lists the events. A screen never
-  changes the member, the notice or another screen itself.
+  changes the member, the notice or another screen itself. `Session` and `Announcements` belong to `<bp-app>` and
+  listen to the events that are theirs; after a change they ask it to render with `requestUpdate()`.
 - **Reactive properties** stand in `static get properties()` and get their first value in the constructor, because
   class fields are not in ES2021 and would hide the accessors of Lit. A property for the component alone has
   `state: true`.

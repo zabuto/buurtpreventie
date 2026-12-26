@@ -1285,7 +1285,8 @@ verrassingen: geen buildstap, geen CSP-uitzondering en tekst van leden komt alti
 betekent de drie schermen opnieuw bouwen zonder winst die de proef laat zien. Drie voorwaarden voor de schermen hierna:
 
 1. Een scherm met een id in het adres (Ronde) laadt opnieuw als het id verandert, want Lit hergebruikt het component.
-2. `app.js` wordt vóór T9 kleiner: sessie en meldingen gaan naar eigen bestanden.
+2. `app.js` wordt vóór T9 kleiner: sessie en meldingen gaan naar eigen bestanden. Gedaan bij T9, op 26 december 2026:
+   `Session` in `js/session.js` en `Announcements` in `js/components/announcements.js`; `app.js` heeft 201 regels.
 3. Elk scherm krijgt een test met een traag antwoord en een test die er met Tab doorheen loopt.
 
 **Besloten op 26 december 2026: alle vijf de voorstellen**
@@ -1349,6 +1350,7 @@ betekent de drie schermen opnieuw bouwen zonder winst die de proef laat zien. Dr
 
 ### T9. Ronde, afmelden, opmerking en terugmelden (test eerst)
 
+- Eerst een kleinere `app.js` (T7, voorwaarde 2). Gedaan op 26 december 2026.
 - De zeven toestanden van Ronde (`round-buddy-needed`, `round-open-spots`, `round-just-full`, `round-with-others`,
   `round-in-progress`, `round-alone`, `round-full`), Afgelopen ronde (`round-past`), Afmelden bevestigen (met de
   waarschuwing als de ronde daardoor een loopmaatje zoekt, en zonder ongedaan maken als de laatste loper zich afmeldt),

@@ -66,3 +66,89 @@ export async function requestCode(email, returnTo) {
     const { challengeId } = await call('requestCode', { body: { email } });
     keepCodeRequest({ challengeId, email, returnTo, requestedAt: Date.now() });
 }
+
+/** The pages for logging in, which have nothing for a member who is logged in. */
+const LOGIN_SCREENS = ['login', 'login-code'];
+
+/**
+ * Who is logged in, and the way in and out. The app around the screens gives its `route`, and this class moves it to
+ * another page where a login starts or ends.
+ */
+export class Session {
+    constructor(app) {
+        this.app = app;
+        this.member = null;
+        this.expiredEmail = '';
+        app.addEventListener('signed-in', (event) => this.open(event.detail));
+        app.addEventListener('code-requested', () => this.openCodePage());
+        app.addEventListener('session-ended', () => this.end());
+    }
+
+    /** Reads who is logged in, at the start of a visit and with "Try again". */
+    async restore() {
+        this.member = await loadMember();
+        this.app.failure = null;
+        this.app.requestUpdate();
+        if (this.member) {
+            this.leaveLogin();
+        } else if (this.app.route.path === '/' && codeRequest()) {
+            // A phone that closed the app while its owner read the mail opens it at the first page.
+            this.app.moveTo('/login/code');
+        }
+    }
+
+    /** Opens the page a visitor asked for, which is in the address or, for a login with a code, in the request. */
+    async open(detail) {
+        const path = (detail && detail.returnTo) || this.returnPath();
+        try {
+            const member = await loadMember();
+            if (!member) {
+                throw new Error('The API does not know the session it opened.');
+            }
+            forgetCodeRequest();
+            this.expiredEmail = '';
+            this.app.moveTo(path);
+            this.member = member;
+            this.app.requestUpdate();
+        } catch (error) {
+            this.app.showFailure(error);
+        }
+    }
+
+    end() {
+        if (!this.member) {
+            return;
+        }
+        this.expiredEmail = this.member.email;
+        this.member = null;
+        this.app.announcements.clear();
+        this.app.requestUpdate();
+    }
+
+    leaveLogin() {
+        if (LOGIN_SCREENS.includes(this.app.route.screen)) {
+            const path = this.returnPath();
+            forgetCodeRequest();
+            this.app.moveTo(path);
+        }
+    }
+
+    /** The address may be that of the code page already, for a visitor whose request ended. */
+    openCodePage() {
+        if (this.app.route.screen === 'login-code') {
+            this.app.openRoute();
+        } else {
+            location.hash = '#/login/code';
+        }
+    }
+
+    /** The page to open after a login. */
+    returnPath() {
+        if (!this.app.route.signedOut) {
+            return this.app.route.path;
+        }
+        const request = codeRequest();
+
+        return (request && request.returnTo) || '/';
+    }
+}
