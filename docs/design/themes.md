@@ -183,5 +183,4 @@ four add a colour, which the theme of the association brings already.
 Not built:
 
 - The screen where the admin picks a theme, with the help for own colours. It belongs with the settings of the admin.
-- The white plate behind the logo in dark mode.
 - The high contrast that follows the device.

@@ -321,6 +321,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   hours after the start.
 - A wide logo of the association keeps its height in the app: up to 220 pixels wide on the pages for logging in and 96
   in the top bar (70 on a screen narrower than 360 pixels), beside the name.
+- In dark mode the logo of the association stands on a white plate, so a dark logo with a clear background
+  stays visible.
 - The focus ring on the notice at the bottom stands out in light and dark mode, whatever the accent colour of the
   association.
 - The page names an icon from the start, so a browser does not ask for a `/favicon.ico` that the app does not have.

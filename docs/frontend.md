@@ -125,4 +125,5 @@ e-mailadres", and at the first visit after an hour. The session itself is a cook
 - The colours of the association reach the styles as `--primary` and `--accent`, each checked by the API against a light
   and a dark background. The notice has the reverse of both, so the focus ring on it takes the colour of its text.
   Orange, red and green have fixed values and never carry a meaning alone.
+- The logo stands on a white plate in dark mode, as an association may upload a dark one with a clear background.
 - Movement stands within `@media (prefers-reduced-motion: no-preference)`.

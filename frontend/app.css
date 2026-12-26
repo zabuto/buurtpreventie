@@ -506,6 +506,18 @@ button {
     }
 }
 
+/*
+ * A dark logo with a clear background would vanish on a dark page, so it stands on a white plate. The plate grows
+ * outwards as a shadow: with padding, the logo itself would be smaller than in light mode.
+ */
+@media (prefers-color-scheme: dark) {
+    .logo {
+        border-radius: 0.1111rem;
+        background: #ffffff;
+        box-shadow: 0 0 0 0.2222rem #ffffff;
+    }
+}
+
 .brand-kind,
 .brand-name {
     display: block;

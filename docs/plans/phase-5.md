@@ -1009,7 +1009,9 @@ de schermen van de beheerder in fase 5b.
       uit het ontwerp in de kleur van de vereniging.
     - **Eigen kleuren en een thema gaan niet samen**: een eigen kleur maakt het thema `custom`, en een ander thema haalt
       de eigen kleuren weg. Anders blijven er kleuren staan die niemand ziet. Het auditlog bewaart de oude waarden.
-    - **Later**: een wit vlak achter het logo in donkere modus (akkoord), en in fase 5b het scherm om een thema te
+    - **Het logo staat in donkere modus op een wit vlak**, zoals in de mails: een donker logo met een doorzichtige
+      achtergrond valt anders weg.
+    - **Later**: in fase 5b het scherm om een thema te
       kiezen, met hulp bij het contrast van eigen kleuren.
 
 ## Nieuwe afhankelijkheden (goedgekeurd op 18 november 2026)
