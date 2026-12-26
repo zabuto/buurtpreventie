@@ -64,6 +64,11 @@ test('the icon of the association is the only one of the page', async ({ page })
         'GET /config': { ...CONFIG, icons: [{ size: 32, url }] },
         'GET /me': { displayName: 'Mary V.', roles: [] },
     });
+    // Firefox fetches the icon; Chromium and WebKit do not when a test runs them.
+    await page.route(`**${url}`, (route) => route.fulfill({
+        contentType: 'image/svg+xml',
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"/>',
+    }));
 
     await page.goto('/app/#/unknown');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
