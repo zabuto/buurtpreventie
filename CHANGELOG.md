@@ -317,6 +317,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 - `robots.txt` and `X-Robots-Tag` keep search engines out of the app and the API.
 - The first screens of the app for walkers: logging in with a password or a code from the mail, and Start with the next
   round, a report still to write and the rounds that need a buddy, with one tap to join and to undo.
+- A walker logs out on the page behind the initials (`#/account`).
 - During a round, Start opens with a card that leads to it: from 15 minutes before the start until its report, or four
   hours after the start.
 - A wide logo of the association keeps its height in the app: up to 220 pixels wide on the pages for logging in and 96

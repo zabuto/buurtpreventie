@@ -1,4 +1,5 @@
-import { ApiError, call } from './api.js';
+import { ApiError, call, NoConnection } from './api.js';
+import { t } from './i18n.js';
 
 const CODE_REQUEST = 'buurtpreventie.code-request';
 const CODE_VALIDITY = 60 * 60 * 1000;
@@ -79,9 +80,11 @@ export class Session {
         this.app = app;
         this.member = null;
         this.expiredEmail = '';
+        this.isLoggingOut = false;
         app.addEventListener('signed-in', (event) => this.open(event.detail));
         app.addEventListener('code-requested', () => this.openCodePage());
         app.addEventListener('session-ended', () => this.end());
+        app.addEventListener('log-out', () => this.logOut());
     }
 
     /** Reads who is logged in, at the start of a visit and with "Try again". */
@@ -123,6 +126,36 @@ export class Session {
         this.member = null;
         this.app.announcements.clear();
         this.app.requestUpdate();
+    }
+
+    /**
+     * Logs out at the walker's own request. The next person on this device may be another one, so the login page has no
+     * address filled in and leads to Start.
+     */
+    async logOut() {
+        if (this.isLoggingOut) {
+            return;
+        }
+        this.isLoggingOut = true;
+        try {
+            await call('logout');
+            forgetCodeRequest();
+            this.expiredEmail = '';
+            this.member = null;
+            this.app.moveTo('/login');
+            this.app.requestUpdate();
+        } catch (error) {
+            this.showLogoutFailure(error);
+        } finally {
+            this.isLoggingOut = false;
+        }
+    }
+
+    showLogoutFailure(error) {
+        const isOffline = error instanceof NoConnection;
+        const state = t('account.still_logged_in');
+        const text = isOffline ? t('failure.no_connection_change', { state }) : t('failure.app_change', { state });
+        this.app.announcements.showProblem({ text, isOffline });
     }
 
     leaveLogin() {

@@ -31,8 +31,8 @@ function initials(name) {
  * Everything around a screen: the settings of the association and which screen the address asks for. `session` knows who
  * is logged in, `announcements` what to tell outside a screen.
  *
- * A screen tells what happened with an event: "signed-in" ({ returnTo }), "code-requested", "session-ended", "notice"
- * ({ text, action }), "problem" ({ text, isOffline }), "failure" ({ error }) and "retry".
+ * A screen tells what happened with an event: "signed-in" ({ returnTo }), "code-requested", "session-ended", "log-out",
+ * "notice" ({ text, action }), "problem" ({ text, isOffline }), "failure" ({ error }) and "retry".
  */
 class App extends Element {
     static get properties() {
@@ -199,7 +199,7 @@ class App extends Element {
             case 'start':
                 return html`<bp-start .config=${this.config} .member=${this.session.member}></bp-start>`;
             case 'under-construction':
-                return this.renderDeadEnd('under-construction', this.route.name);
+                return this.renderDeadEnd('under-construction', this.route.name, this.route.offersLogout);
             default:
                 return this.renderDeadEnd('page-not-found');
         }
@@ -218,9 +218,10 @@ class App extends Element {
         `;
     }
 
-    renderDeadEnd(kind, name) {
+    renderDeadEnd(kind, name, offersLogout = false) {
         return html`
-            <bp-dead-end .kind=${kind} .name=${name && t(name)} .config=${this.config} .member=${this.session.member}></bp-dead-end>
+            <bp-dead-end .kind=${kind} .name=${name && t(name)} .offersLogout=${offersLogout} .config=${this.config}
+                .member=${this.session.member}></bp-dead-end>
         `;
     }
 }

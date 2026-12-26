@@ -14,6 +14,8 @@
     "page.round": "Ronde",
     "page.start": "Start",
     "page.welcome": "Welkom",
+    "account.log_out": "Uitloggen",
+    "account.still_logged_in": "Je bent nog ingelogd.",
     "login.title": "Inloggen",
     "login.email": "E-mailadres",
     "login.email_missing": "Vul je e-mailadres in.",

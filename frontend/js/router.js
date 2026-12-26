@@ -1,5 +1,6 @@
 // `signedOut` marks a page for a visitor; on any other page a visitor gets the login page. `tab` is the tab a page
-// belongs to; 'origin' keeps the tab the walker came from. `name` is the key of the page name.
+// belongs to; 'origin' keeps the tab the walker came from. `name` is the key of the page name. `offersLogout` puts the
+// button to log out on a page that is under construction.
 const ROUTES = [
     { pattern: '/', screen: 'start', tab: 'start' },
     { pattern: '/login', screen: 'login', signedOut: true },
@@ -9,7 +10,7 @@ const ROUTES = [
     { pattern: '/rounds/new', screen: 'under-construction', tab: 'origin', name: 'page.plan_round' },
     { pattern: '/rounds/:id', screen: 'under-construction', tab: 'origin', name: 'page.round' },
     { pattern: '/report/:id', screen: 'under-construction', tab: 'origin', name: 'page.report' },
-    { pattern: '/account', screen: 'under-construction', name: 'page.account' },
+    { pattern: '/account', screen: 'under-construction', name: 'page.account', offersLogout: true },
     { pattern: '/help', screen: 'under-construction', name: 'page.help' },
     { pattern: '/handbook', screen: 'under-construction', name: 'page.handbook' },
     { pattern: '/welcome/:secret', screen: 'under-construction', name: 'page.welcome', signedOut: true },

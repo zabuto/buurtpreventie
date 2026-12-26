@@ -50,6 +50,13 @@ supported browser is Safari 15.0, so the scripts are ES2021.
 - **Values that change nothing on the screen**, such as `isSending` of a form, are ordinary properties.
 - **Small shared parts** without a state of their own are functions that give a template, such as `errorMessage()`.
 
+## Logging out
+
+The button "Uitloggen" is on `#/account`, also while that page is under construction (`offersLogout` in `js/router.js`).
+`Session.logOut()` ends the session at the API and opens the login page without an address, and a login from there leads
+to Start. When the API does not answer, the walker stays logged in and the message says so. No address of the app logs
+out by itself: a link on another site could open it.
+
 ## Fetching and changing data
 
 `call(name, { parameters, query, body })` gives the answer, or throws an `ApiError` (the API refused; `code` names the

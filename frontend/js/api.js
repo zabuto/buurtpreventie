@@ -3,6 +3,7 @@
 const ENDPOINTS = {
     config: ['GET', '/config'],
     login: ['POST', '/auth/login'],
+    logout: ['POST', '/auth/logout'],
     requestCode: ['POST', '/auth/login-code'],
     verifyCode: ['POST', '/auth/login-code/verify'],
     me: ['GET', '/me'],

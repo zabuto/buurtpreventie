@@ -99,6 +99,19 @@ test('an app whose session has ended asks to log in and returns to the page', as
     await expect(page.getByRole('heading', { level: 1, name: 'Kalender' })).toBeVisible();
 });
 
+test('a walker who logs out on the account page stays logged out after a reload', async ({ page }) => {
+    const walker = await createWalker('Mary');
+    await logIn(page, walker);
+    await page.getByRole('link', { name: /Mijn account/ }).click();
+
+    await page.getByRole('button', { name: 'Uitloggen' }).click();
+
+    await expect(page.getByRole('heading', { level: 1, name: 'Inloggen' })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole('heading', { level: 1, name: 'Inloggen' })).toBeVisible();
+    await logIn(page, walker);
+});
+
 for (const [browser, headers] of [['this browser', {}], ['Safari on iOS 15', { 'X-Test-Browser': 'ios-15' }]]) {
     test(`a walker signs up for a round and takes it back in ${browser}`, async ({ page, context, extraHTTPHeaders }) => {
         await context.setExtraHTTPHeaders({ ...extraHTTPHeaders, ...headers });

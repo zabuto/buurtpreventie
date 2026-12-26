@@ -14,6 +14,8 @@
     "page.round": "Round",
     "page.start": "Start",
     "page.welcome": "Welcome",
+    "account.log_out": "Log out",
+    "account.still_logged_in": "You are still logged in.",
     "login.title": "Log in",
     "login.email": "Email address",
     "login.email_missing": "Enter your email address.",
