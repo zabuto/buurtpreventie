@@ -128,7 +128,7 @@ What Start does and which rules it follows: [start.md](start.md).
 
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
-| `my-rounds.png` | Mijn rondes | draft | 888 (scrolls) |
+| `my-rounds.png` | Mijn rondes | draft | 1092 (scrolls) |
 | `my-rounds-empty.png` | Mijn rondes — leeg | draft | 844 |
 
 ### Errors with a round
@@ -186,7 +186,7 @@ included:
 | --- | --- | --- |
 | Heading | Taal | Language |
 | Below the heading | De taal van de app en van de mails die je krijgt. | The language of the app and of the emails you get. |
-| Below the choices | De eerste keer kiest de app de taal van je telefoon. Is dat geen Nederlands of Engels? Dan kiest de app Engels. Teksten van de vereniging blijven in de taal waarin ze zijn geschreven. | The first time, the app picks the language of your phone. Is that not Dutch or English? Then it picks English. Texts from your association stay in the language they were written in. |
+| Below the choices | De eerste keer kiest de app de taal van je telefoon. Is dat geen Nederlands of Engels? Dan kiest de app Engels. De app vertaalt geen teksten die de vereniging zelf schrijft. | The first time, the app picks the language of your phone. Is that not Dutch or English? Then it picks English. The app does not translate texts written by your association. |
 
 **App op de telefoon** opens from Mijn account and explains how to put the app on the home screen. It starts with: "Zet
 deze app op het beginscherm van je telefoon. Dan open je hem met één tik, net als een gewone app. Je hoeft niets te

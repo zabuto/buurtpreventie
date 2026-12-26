@@ -212,7 +212,9 @@ README; `flow` en `kleuren` zijn overzichten, geen schermen.
     In versie `1798321255-f28c` kwam `language` erbij en werd `my-account` weer concept, door de rij Taal
     (beslissing 76). In versie `1798321967-03b2` zijn `my-account`, `language` en `help` goedgekeurd, samen 35 schermen.
     Hun zes afbeeldingen zijn in tekst en maat gelijk aan het canvas, en titel, status en hoogte van elk scherm kloppen
-    met de README.
+    met de README. In versie `1798323193-982e` heeft `language` een andere laatste zin (beslissing 76), opnieuw
+    goedgekeurd met een nieuwe export, en toont `my-rounds`, nog concept, ook een ronde die niet gelopen en een die niet
+    doorgegaan is (beslissing 62).
 27. **Op Welkom kent de app de naam van het nieuwe lid niet.** Het geheim uit de link gaat pas met de knop Inloggen naar
     `POST /auth/invitation` (fase 2, beslissing 12), en tot dan is er geen lid bekend. `GET /config`
     geeft de welkomsttekst wel zonder inloggen. Zie beslissing 59.
@@ -961,8 +963,9 @@ de schermen van de beheerder in fase 5b.
     niet te openen; daar blijft "Spoed of gevaar? Bel direct 112." staan, als gewone tekst (beslissing 44). Alternatief:
     112 als link in een regel op die schermen; dat scheelt een scherm, maar één verkeerde tik belt het alarmnummer.
 62. **Een afgelaste ronde heet "Niet doorgegaan", een ronde zonder loopmaatje "Niet gelopen"** (vastgesteld 28), in
-    Kalender, Mijn rondes en Afgelopen ronde. "Ronde ging niet door" zegt al dat de ronde de status "niet doorgegaan"
-    krijgt. Alternatief: één naam voor beide; dan leest een loper bij noodweer dat er geen loopmaatje was.
+    Kalender, Mijn rondes en Afgelopen ronde. Op Mijn rondes staan ze met de gelopen rondes onder de kop "Eerder".
+    "Ronde ging niet door" zegt al dat de ronde de status "niet doorgegaan" krijgt. Alternatief: één naam voor beide;
+    dan leest een loper bij noodweer dat er geen loopmaatje was.
 63. **Nieuwe koppeling begint op "Alleen lezen"**. Wie niet kiest, geeft zo het minste recht; wijzigen namens de loper
     is een bewuste keuze. Alternatief: "Lezen en wijzigen" vooraf gekozen; dat scheelt een tik voor wie
     dat wil.
@@ -1237,7 +1240,8 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
   licht en in donker. Later die dag zijn `my-account`, `install-app` (beslissing 73) en de zes doodlopende schermen
   (beslissing 75) opnieuw goedgekeurd, met een nieuwe export. Daarna kwam `language` erbij (beslissing 76), en is het
   die dag goedgekeurd met `my-account` en `help`, die na hun goedkeuring veranderd waren (beslissingen 69, 74, 75 en
-  76). De andere volgen; `handbook` komt later.
+  76). `language` kreeg diezelfde dag een duidelijkere zin over teksten van de vereniging en is opnieuw goedgekeurd. De
+  andere volgen; `handbook` komt later.
 - Per goedgekeurd scherm: prompt B in de chat van het canvas (titels en een tabel), dan export via het menu van het
   canvas, dan prompt D in Claude Code met die tabel: de PNG's en de status in `docs/design/walker/mobile/`
   (beslissingen 1 en 2).
