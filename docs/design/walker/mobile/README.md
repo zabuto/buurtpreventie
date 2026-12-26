@@ -8,6 +8,8 @@ access to the canvas. Only a screen with status "approved" is built.
 
 - **Folder:** `docs/design/<role>/<device>/<screen>.png`. Role: `walker`, `coordinator`, `analyst`, `admin`. Device:
   `mobile`, `tablet`, `desktop`.
+- **Light and dark:** the image in this folder shows light mode; `dark/<screen>.png` shows the same screen in dark mode,
+  with the same name, size and approval date. The tables below name the light one.
 - **Names:** each screen has two names. The canvas file is English (`login.dc.html`) and gives the image its name
   here (`login.png`). The canvas title is Dutch ("Inloggen", as the walker reads it) and is what the export names
   the PNG ("✅ Inloggen · goedgekeurd 18 nov@2x.png"), so every export is renamed to the Image column below. One
@@ -53,9 +55,9 @@ As of 26 December 2026.
 | `login.png` | Inloggen | approved 2026-12-25 | 844 |
 | `login-error.png` | Inloggen — fout | approved 2026-12-25 | 844 |
 | `session-expired.png` | Opnieuw inloggen | approved 2026-12-25 | 848 (scrolls) |
-| `login-code.png` | Code invullen | draft | 844 |
-| `login-code-error.png` | Code invullen — fout | draft | 844 |
-| `welcome.png` | Welkom (uitnodiging) | draft | 844 |
+| `login-code.png` | Code invullen | approved 2026-12-26 | 844 |
+| `login-code-error.png` | Code invullen — fout | approved 2026-12-26 | 844 |
+| `welcome.png` | Welkom (uitnodiging) | approved 2026-12-26 | 844 |
 | `set-password.png` | Wachtwoord instellen (mag) | approved 2026-12-26 | 911 (scrolls) |
 | `set-password-error.png` | Wachtwoord instellen — fout | approved 2026-12-26 | 963 (scrolls) |
 | `browser-unsupported.png` | Browser te oud | approved 2026-12-25 | 844 |
@@ -63,8 +65,7 @@ As of 26 December 2026.
 **Welkom** has a tip below the box about the invitation, with a phone icon and without a button: "Tip: je kunt
 deze app op het beginscherm van je telefoon zetten. Hoe dat werkt, lees je na het inloggen bij Mijn account." The screen
 does not explain how to install: on an iPhone the app on the home screen does not share the login of Safari, and the
-invitation works once, so the walker logs in first. The image has no tip, so the screen is a draft until it has a new
-export.
+invitation works once, so the walker logs in first.
 
 ### Start
 
@@ -141,14 +142,14 @@ What Start does and which rules it follows: [start.md](start.md).
 
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
-| `my-account.png` | Mijn account | draft | 973 (scrolls) |
+| `my-account.png` | Mijn account | approved 2026-12-26 | 973 (scrolls) |
 | `my-details.png` | Mijn gegevens | approved 2026-12-25 | 1215 (scrolls) |
 | `download-data.png` | Mijn gegevens downloaden | approved 2026-12-25 | 844 |
 | `confirm-identity.png` | Wachtwoord instellen (via Mijn gegevens) | approved 2026-12-26 | 844 |
 | `my-activity.png` | Mijn activiteit | approved 2026-12-26 | 850 (scrolls) |
-| `notifications.png` | Meldingen | draft | 844 |
-| `display.png` | Weergave | draft | 915 (scrolls) |
-| `install-app.png` | App op je telefoon | draft | 844 |
+| `notifications.png` | Meldingen | approved 2026-12-26 | 844 |
+| `display.png` | Weergave | approved 2026-12-26 | 915 (scrolls) |
+| `install-app.png` | App op je telefoon | approved 2026-12-26 | 844 |
 
 What setting a password from Mijn gegevens does and which rules it follows: [confirm-identity.md](confirm-identity.md).
 It also holds the hint for a new password, which is the same on the three screens that set one. The lines of Mijn
@@ -159,8 +160,10 @@ activiteit, in Dutch and English: [my-activity.md](my-activity.md).
 - INSTELLINGEN: Mijn gegevens, Meldingen, Weergave, App op je telefoon, Koppelingen.
 - INFORMATIE: Hulp en spoed, Mijn activiteit, Privacyverklaring, Toegankelijkheidsverklaring.
 
-A setting that is added later goes in the first group. The image has one list without "Weergave" and
-"App op je telefoon", so the screen is a draft until it is approved with a new export.
+A setting that is added later goes in the first group.
+
+**Meldingen** is about 866 px high, but its frame in the canvas and so its images are 844 px: the space below the tab bar
+is cut off there. The tab bar has the same space there as on every other screen.
 
 **Weergave** opens from Mijn account and has two groups of radio buttons. A choice works at once, so there is no button
 to save it:
@@ -190,13 +193,13 @@ that phone:
 | Below the steps | Op een iPhone log je in de app één keer opnieuw in. Daarna blijf je ingelogd. | Zie je de keuze niet? Werk Chrome dan bij via de Play Store. |
 
 In the installed app (`display-mode: standalone`) "Je gebruikt de app al." takes the place of the choice and the steps,
-in the look of the status "good". The screen is a draft until its image is here.
+in the look of the status "good". The image shows the steps for the iPhone.
 
 ### Integrations
 
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
-| `integrations.png` | Koppelingen | draft | 844 |
+| `integrations.png` | Koppelingen | approved 2026-12-26 | 844 |
 | `confirm-identity-integration.png` | Nieuwe koppeling — bevestigen | approved 2026-12-25 | 844 |
 | `new-integration.png` | Nieuwe koppeling | approved 2026-12-25 | 844 |
 | `integration-created.png` | Koppeling gemaakt | approved 2026-12-25 | 844 |
@@ -258,7 +261,7 @@ Six screens have an illustration, in `illustrations/` as an SVG with the name of
 ## Colours and themes
 
 Decided on 26 December 2026: these are the only colours in the screens, shown in the canvas on the page "Overzicht"
-(`kleuren.dc.html`). The images show the theme Blue in light mode; the other themes are in
+(`kleuren.dc.html`). The images show the theme Blue, in light and in dark mode; the other themes are in
 [themes.md](../../themes.md#the-five-themes). In the canvas the Tweaks "thema" and "donker" of a screen show it in
 another theme or in dark mode.
 
@@ -286,8 +289,8 @@ light mode, which looks the same.
 | `#EEF0F3` | `#262B32` | grey areas, counters |
 | `#DADDE3` | `#343A42` | lines and borders of cards, as decoration only |
 | `#7A818C` | `#939BA6` | borders of fields and buttons |
-| `#FFFFFF` | `#434A54` | the chosen button of Week and Lijst |
-| `rgba(22,25,29,0.12)` | the same | the shadow under the chosen button of Week and Lijst |
+| `#FFFFFF` | `#434A54` | the chosen button of Week and Lijst, and of iPhone and Android |
+| `rgba(22,25,29,0.12)` | the same | the shadow under that button |
 | `rgba(22,25,29,0.25)` | the same | the shadow under the notice |
 | `rgba(255,255,255,0.14)` | `rgba(22,25,29,0.10)` | an area on the notice |
 
@@ -315,8 +318,7 @@ A round under way has no colour of its own: a walker in the colour of the text o
 - **Red buttons:** a button that removes or stops something ("Intrekken", "Afmelden", "Ronde verwijderen") has the
   colour of a card, with its text and its border in the same red: `#B42318` on `#FFFFFF`, in dark mode `#F97066` on
   `#1C2026`. The border is not grey, as that of other buttons. A filled red button is for the step that does it
-  ("Afmelden" on Afmelden bevestigen) and for "Bel 112". The image of Koppelingen has the grey border, so that screen
-  is a draft.
+  ("Afmelden" on Afmelden bevestigen) and for "Bel 112".
 - **A button that confirms** says what happens, without "Ja,": "Afmelden" and "Ging niet door". The heading above it
   already asks the question.
 - **A list to choose from** ("Begintijd", "Startpunt") has its own arrow, 14px from the right edge, not the one of the
@@ -331,8 +333,7 @@ A round under way has no colour of its own: a walker in the colour of the text o
 - **Example text in an empty field** (the placeholder): the grey of the grey text, with `opacity: 1`, as a browser may
   make it fainter by itself.
 - **"Ander e-mailadres"** on Code invullen and Code invullen — fout is an underlined link, like "Wachtwoord vergeten?"
-  on Inloggen. The images and the app have it without the line, so both screens are a draft until they are approved with
-  a new export.
+  on Inloggen. The app shows it without the line.
 - **The link at the top left of a round** is called "Terug", also on Afgelopen ronde: a walker gets there from the
   calendar and from Mijn rondes.
 - **The way out of a screen:** the installed app has no back button of a browser, so every screen below the three tabs
@@ -344,9 +345,10 @@ A round under way has no colour of its own: a walker in the colour of the text o
 ## Adding an approved screen
 
 1. Set the canvas title to "✅ <name> · goedgekeurd <date>".
-2. Export the screen from the canvas as PNG at 2x, at its full height.
-3. Put the image in this folder under the name from the table, check it is 780 px wide and twice the screen's full
-   height in the canvas, and set the status to "approved <date>" and the height in the table, with "(scrolls)" after a
-   height above 844.
+2. Export the screen from the canvas as PNG at 2x, at its full height: once in light mode and once with the Tweak
+   "donker" on.
+3. Put the light image in this folder and the dark one in `dark/`, both under the name from the table. Check that each
+   is 780 px wide and twice the screen's full height in the canvas, and that nothing is cut off at the bottom.
+4. Set the status to "approved <date>" and the height in the table, with "(scrolls)" after a height above 844.
 
 The prompts for the canvas and for Claude Code are B and D in [the phase 5 plan](../../../plans/phase-5.md) (T2).

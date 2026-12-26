@@ -12,7 +12,8 @@ en AVG, Domeinmodel en API-ontwerp, Fase 5, Risico's en review-focus), de Open p
 (versie `1795010071-b82c`), de npm-registry en de repository `lit/dist` op 18 november 2026. Gecontroleerd tegen
 `develop` (`778f15a`) en de npm-registry op 19 december 2026. Bijgewerkt met de beslissingen en de code van `develop`
 (`2258031`) op 25 december 2026, en die dag vergeleken met het canvas (versie `1798236651-1e46`): vastgesteld 20 tot
-en met 29 en de beslissingen 51 tot en met 69. Op 26 december 2026 vergeleken met versie `1798245713-9904`.
+en met 29 en de beslissingen 51 tot en met 69. Op 26 december 2026 vergeleken met de versies
+`1798245713-9904` en `1798311003-6a35`.
 
 ## Doel en klaar-criterium
 
@@ -186,7 +187,10 @@ README; `flow` en `kleuren` zijn overzichten, geen schermen.
     2026 zijn alle 27 goedgekeurde schermen vergeleken met versie `1798245713-9904`: de afbeeldingen zijn gelijk aan het
     canvas, en titel, status en hoogte van elk scherm kloppen met de README. Daarna kregen `set-password`,
     `set-password-error` en `confirm-identity` de hulptekst met "vier" en een nieuwe export, en Mijn activiteit nieuwe
-    regels (beslissing 70). In versie `1798286687-66cf` kloppen titel, status en hoogte van elk scherm met de README.
+    regels (beslissing 70). In versie `1798311003-6a35` zijn 31 schermen goedgekeurd. Hun afbeeldingen in de repo, licht
+    en donker, zijn gelijk aan het canvas, en titel, status en hoogte van elk scherm kloppen met de README. Alleen
+    `notifications` is met ongeveer 866 px hoger dan zijn kader van 844, dus op de afbeelding mist de ruimte onder de
+    tabbalk.
 27. **Op Welkom kent de app de naam van het nieuwe lid niet.** Het geheim uit de link gaat pas met de knop Inloggen naar
     `POST /auth/invitation` (fase 2, beslissing 12), en tot dan is er geen lid bekend. `GET /config`
     geeft de welkomsttekst wel zonder inloggen. Zie beslissing 59.
@@ -205,9 +209,10 @@ README; `flow` en `kleuren` zijn overzichten, geen schermen.
    voor wie en op welk toestel een scherm is. Deze fase vult alleen `docs/design/walker/mobile/`. De afbeelding is een
    PNG-export uit het canvas op 2x (een scherm van 390 px breed wordt 780 px), in de toestand van de goedkeuring:
    scherp genoeg om randen en iconen te vergelijken, dus een maat uit de afbeelding gedeeld door twee is de maat in
-   CSS-pixels. Een later gewijzigd scherm krijgt een nieuwe export en een nieuwe datum. Het canvas blijft de werkplaats, de repo de vastgelegde versie, zodat de
-   frontend ook te controleren is zonder toegang tot het canvas. De schetsen van het eerste plan (statische HTML in
-   `docs/design/sketches/`) vervallen.
+   CSS-pixels. De lichte versie staat in de map zelf, de donkere onder dezelfde naam in `dark/`. Een later gewijzigd
+   scherm krijgt twee nieuwe exports en een nieuwe datum. Het canvas blijft de werkplaats, de repo de vastgelegde
+   versie, zodat de frontend ook te controleren is zonder toegang tot het canvas. De schetsen van het eerste plan
+   (statische HTML in `docs/design/sketches/`) vervallen.
 2. **De status staat in de titel in het canvas**: "· concept" (nog niet goedgekeurd, wordt niet gebouwd),
    "· goedgekeurd 20 nov" (staat als afbeelding in de repo en wordt gebouwd) of "· later (fase 5c)". Vóór de naam staat
    sinds 26 december 2026 een teken: 🔴 concept, ✅ goedgekeurd of 🟡 later. Zo blijft de status zichtbaar als een lange
@@ -906,8 +911,7 @@ De beslissingen 51 tot en met 59 zijn besloten op 25 december 2026.
       link of belknop van een adres of nummer: zonder inloggen staat er geen belknop op het scherm.
     - **Lengte**: een tekst mag 2000 tekens zijn. Dan scrolt het scherm en staat Inloggen onder de vouw; de
       standaardtekst past op 844 px. De app kapt niets af.
-    - **Goedkeuring**: het scherm is op 25 december 2026 goedgekeurd zonder de tip. Met de tip is het "draft" tot er een
-      nieuwe export is.
+    - **Goedkeuring**: het scherm is met de tip goedgekeurd op 26 december 2026.
     - **Tests**: een browsertest met de standaardtekst, met een eigen tekst van twee alinea's met HTML-tekens en een
       telefoonnummer, en met 2000 tekens op 320 px breed.
     - **Alternatieven**: de vaste tekst houden; dan doet de instelling niets. De tekst op Start; daar staat hij elke
@@ -981,8 +985,8 @@ de schermen van de beheerder in fase 5b.
       hooguit 3 codes per uur, inloggen meegeteld. Bij 429 zegt het scherm wanneer het weer kan.
     - **Werkt de mail niet**, dan logt wie een wachtwoord heeft uit en weer in, en is de sessie recent. Wie geen
       wachtwoord heeft, wacht tot de mail werkt; die kan dan ook niet inloggen.
-    - **Koppelingen** zegt "Je bevestigt eerst met een code per mail.", zoals op de afbeelding die op 25
-      december 2026 is goedgekeurd.
+    - **Koppelingen** zegt "Je bevestigt eerst met een code per mail.", zoals op de goedgekeurde
+      afbeelding.
     - **Alternatief**: het wachtwoord vragen aan wie er een heeft. Dan zijn er twee versies van elk scherm en moet de
       API vertellen of een lid een wachtwoord heeft. Het is niet veiliger, want iedereen kan ook daar de code kiezen.
     - **Tests**: een goede code maakt de sessie recent zonder nieuwe login in het auditlog; een foute, verlopen of
@@ -1093,17 +1097,18 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
 - `docs/design/walker/mobile/README.md`: de afspraken (2x, een maat uit de afbeelding gedeeld door twee is de maat in
   CSS-pixels) en de lijst van schermen met per scherm de status en de hoogte in CSS-pixels.
 - Jij keurt alle schermen goed (beslissing 3), ook de schermen voor inloggen die op 28 november 2026 al goedgekeurd
-  waren: sinds 25 december 2026 staat elk scherm op concept, zodat je ze opnieuw bekijkt. Goedgekeurd zijn 24 schermen:
-  zeven van de negen onder Inloggen, de zes onder Start, drie van de vier onder Koppelingen, `my-details`,
-  `download-data`, `confirm-identity`, `my-activity` (26 december 2026), `error`, `error-offline`, `page-not-found` en
-  `under-construction`. Op 26 december 2026 kregen `set-password` en `set-password-error` een nieuwe hulptekst en een
-  nieuwe goedkeuring: "Kies drie of vier losse woorden die niet bij elkaar horen", zonder voorbeeld, want een voorbeeld
-  wordt overgenomen. `confirm-identity` heeft dezelfde tekst. Daarna is "drie of vier" veranderd in "vier" (T7, besluit
-  5), ook in het canvas en op de drie afbeeldingen; die zijn op 26 december 2026 opnieuw goedgekeurd. Op die dag gingen
-  `login-code` en `login-code-error` (een onderstreepte link), `integrations` (een rode rand om "Intrekken") en
-  `my-account` (twee groepen en de rij Weergave, beslissing 41) terug naar concept, en kwam `display` erbij
-  (beslissing 72). De andere volgen, ook `help`, dat na zijn goedkeuring veranderde (beslissing 69); `privacy` en
-  `handbook` komen later.
+  waren: sinds 25 december 2026 staat elk scherm op concept, zodat je ze opnieuw bekijkt. Goedgekeurd zijn 31 schermen:
+  de negen onder Inloggen, de zes onder Start, de acht onder Account, de vier onder Koppelingen, `error`,
+  `error-offline`, `page-not-found` en `under-construction`. Op 26 december 2026 kregen `set-password` en
+  `set-password-error` een nieuwe hulptekst en een nieuwe goedkeuring: "Kies drie of vier losse woorden die niet bij
+  elkaar horen", zonder voorbeeld, want een voorbeeld wordt overgenomen. `confirm-identity` heeft dezelfde tekst. Daarna
+  is "drie of vier" veranderd in "vier" (T7, besluit 5), ook in het canvas en op de drie afbeeldingen; die zijn op 26
+  december 2026 opnieuw goedgekeurd. Op die dag gingen `login-code` en `login-code-error` (een onderstreepte link),
+  `integrations` (een rode rand om "Intrekken") en `my-account` (twee groepen en de rij Weergave, beslissing 41) terug
+  naar concept, en kwam `display` erbij (beslissing 72). Die vijf, `welcome` (de tip, beslissing 73), `notifications` en
+  `install-app` (beslissing 73) zijn die dag goedgekeurd, en elk goedgekeurd scherm kreeg een export in licht en in
+  donker. De andere volgen, ook `help`, dat na zijn goedkeuring veranderde (beslissing 69); `privacy` en `handbook`
+  komen later.
 - Per goedgekeurd scherm: prompt B in de chat van het canvas (titels en een tabel), dan export via het menu van het
   canvas, dan prompt D in Claude Code met die tabel: de PNG's en de status in `docs/design/walker/mobile/`
   (beslissingen 1 en 2).
@@ -1140,25 +1145,29 @@ Deze schermen zijn goedgekeurd op <datum>: <bestand>, <bestand>, ...
 ```
 
 Jij exporteert de schermen daarna via het menu van het canvas (Share, Export) als PNG op
-2x, over de volle hoogte; de export krijgt de titel als naam ("✅ Inloggen · goedgekeurd 19 nov@2x.png").
+2x, over de volle hoogte, één keer in licht en één keer met de tweak "donker" aan; de export krijgt de titel als naam
+("✅ Inloggen · goedgekeurd 19 nov@2x.png").
 
 **Prompt D** (in Claude Code, na elke export na prompt B; plak de tabel uit prompt B en vul de datum in). Jij zet
-de PNG's eerst in `shared/` (genegeerd door git): `~/Downloads` is voor Claude Code niet leesbaar (macOS, Privacy en
-beveiliging).
+de PNG's eerst in `shared/light-mode/` en `shared/dark-mode/` (genegeerd door git): `~/Downloads` is voor Claude Code
+niet leesbaar (macOS, Privacy en beveiliging).
 
 ```text
-Ik heb goedgekeurde schermen uit het canvas geëxporteerd (PNG, 2x) en in shared/ gezet. Ze zijn goedgekeurd op
+Ik heb goedgekeurde schermen uit het canvas geëxporteerd (PNG, 2x), licht in shared/light-mode/ en donker in
+shared/dark-mode/. Ze zijn goedgekeurd op
 <JJJJ-MM-DD>. De tabel komt uit de chat van het canvas:
 
 <tabel uit prompt B>
 
 Werk op feature/phase-5.
 
-1. Verplaats elk scherm uit shared/ naar docs/design/walker/mobile/: "✅ <titel> · goedgekeurd <datum>*.png" wordt
+1. Verplaats elk scherm uit shared/light-mode/ naar docs/design/walker/mobile/ en uit shared/dark-mode/ naar
+   docs/design/walker/mobile/dark/: "✅ <titel> · goedgekeurd <datum>*.png" wordt
    <bestand>.png. Ontbreekt een bestand of zijn er meer kandidaten, stop en meld het.
 2. Controleer elke afbeelding: 780 px breed en precies 2 × de hoogte uit de tabel hierboven, niet uit de README. Een
-   scherm dat scrolt is hoger dan 844 (844 wordt 1688, 920 wordt 1840). Lees daarna het scherm live uit het canvas en
-   vergelijk tekst, titel en hoogte met de afbeelding. Wijkt iets af: niet committen, melden.
+   scherm dat scrolt is hoger dan 844 (844 wordt 1688, 920 wordt 1840). Lees daarna het scherm live uit het canvas,
+   vergelijk tekst, titel en hoogte met beide afbeeldingen, en kijk of er onderaan niets is afgesneden. Wijkt iets af:
+   niet committen, melden.
 3. Werk docs/design/walker/mobile/README.md bij: per scherm de status "approved <JJJJ-MM-DD>" en de hoogte uit de
    tabel; is die hoger dan 844, dan komt "(scrolls)" erachter (`920 (scrolls)`). Een
    scherm zonder rij krijgt er een in zijn groep; noem het.
