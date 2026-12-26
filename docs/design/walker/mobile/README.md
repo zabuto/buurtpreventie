@@ -236,6 +236,7 @@ which looks the same.
 | `#EEF0F3` | grey areas, counters |
 | `#DADDE3` | lines and borders of cards, as decoration only |
 | `#7A818C` | borders of fields and buttons |
+| `rgba(22,25,29,0.12)` | the shadow under the chosen button of Week and Lijst |
 | `rgba(22,25,29,0.25)` | the shadow under the dark notice |
 | `rgba(255,255,255,0.14)` | an area on the dark notice |
 

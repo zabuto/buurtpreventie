@@ -69,7 +69,7 @@ De README zegt wat goedgekeurd is, deze tabel wat gebouwd is:
 
 `calendar-desktop` (pagina "Desktop", in het canvas "🟡 … · later (fase 5c)") hoort bij fase 5c en staat niet in die
 README; `flow` en `kleuren` zijn overzichten, geen schermen. Vóór de goedkeuring van `calendar-desktop`: het blok van de
-eigen ronde krijgt `#E8EEFC` als achtergrond, en `#B9BEC7` wordt een van de
+eigen ronde krijgt `#E8EEFC` als achtergrond, en `#B9BEC7` wordt `#7A818C`. Zie de
 [kleuren](../design/walker/mobile/README.md#colours-and-themes).
 
 ## Vastgesteld
@@ -1395,8 +1395,7 @@ betekent de drie schermen opnieuw bouwen zonder winst die de proef laat zien. Dr
 
 - **Vóór de goedkeuring** (canvas, 26 december 2026): in `calendar` krijgt het blok van de eigen ronde `#E8EEFC` als
   achtergrond; in `calendar-list` krijgt de chip "Jij" `#1E3A8A` op `#E8EEFC`; in `calendar-past` wordt `#8C939E`
-  `#7A818C`. De schaduw `rgba(22,25,29,0.12)` onder de gekozen knop van Week en Lijst, in alle drie, vervangen of
-  toevoegen aan de [kleuren](../design/walker/mobile/README.md#colours-and-themes).
+  `#7A818C`. Zie de [kleuren](../design/walker/mobile/README.md#colours-and-themes).
 - De wissel Week en Lijst (beslissing 5), de week met dagdelen, de lijst per dag, vorige en volgende week,
   `calendar-list` en `calendar-past` met de namen uit beslissing 62; Ronde plannen vanuit de kalender en vanuit een leeg
   dagdeel; Ronde wijzigen en verwijderen.
