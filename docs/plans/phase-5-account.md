@@ -47,7 +47,7 @@ Branch: `feature/phase-5-account` vanaf `develop`.
   (modaal, beslissing 44; `docs/design/walker/mobile/confirm-identity.md`), Mijn activiteit (beslissing 70),
   Koppelingen (het geheim één keer getoond), Meldingen, Spoed en contact met belknoppen in de spoedtekst (beslissing 45)
   en de rijen van Contact en melden (beslissing 74), uitloggen; geen Lopers (beslissing 43).
-- De naam Spoed en contact, in het Engels "SOS and contacts" (beslissing 75), in de app. Eerst in de tests
+- De naam Spoed en contact, in het Engels "SOS and contact" (beslissing 75), in de app. Eerst in de tests
   (`router.spec.js` en `login-states.spec.js` in `tests/browser/specs/behaviour/`), dan `page.help` en
   `under_construction.text` in `frontend/i18n/nl.json` en `en.json`, en het commentaar in
   `frontend/js/screens/dead-end.js`.
