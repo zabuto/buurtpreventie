@@ -307,3 +307,25 @@ jobs:
             if [ -d "$folder" ]; then targets+=("$folder"); fi
           done
           opengrep scan --config .opengrep/rules --error "${targets[@]}"
+
+  # The one check of this workflow that branch protection requires, so the jobs that must succeed are listed here and
+  # not in the settings of the repository. always() is needed: GitHub skips a job once one it needs failed, and a
+  # skipped job counts as passed. CiPassedJobTest checks that no job is missing.
+  ci-passed:
+    name: CI passed
+    if: always()
+    needs: [checks, database, browser, security-scan]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Require every job to have succeeded
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        shell: bash
+        run: |
+          for result in ${RESULTS:?The results of the jobs are missing.}; do
+            if [ "$result" != success ]; then
+              echo "::error::A job of this workflow did not succeed: $result."
+              exit 1
+            fi
+          done
