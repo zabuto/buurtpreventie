@@ -196,10 +196,13 @@ jobs:
         with:
           persist-credentials: false
 
-      # The versions of compose.yaml, with the server collation that only the command line sets.
+      # Mailpit in the version of compose.yaml, which Dependabot updates; it does not read a version written here. The
+      # database is the release line of compose.yaml, chosen by hand, with the server collation that only the command line
+      # sets.
       - name: Start the database and Mailpit
         run: |
-          docker run --detach --name mailer --publish 1025:1025 --publish 8025:8025 axllent/mailpit:v1.35.0
+          mailer="$(docker compose config --images mailer)"
+          docker run --detach --name mailer --publish 1025:1025 --publish 8025:8025 "$mailer"
           docker run --detach --name database --publish 3306:3306 --env MARIADB_ROOT_PASSWORD=root \
             mariadb:10.11 --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
           for attempt in $(seq 60); do
@@ -307,3 +310,25 @@ jobs:
             if [ -d "$folder" ]; then targets+=("$folder"); fi
           done
           opengrep scan --config .opengrep/rules --error "${targets[@]}"
+
+  # The one check of this workflow that branch protection requires, so the jobs that must succeed are listed here and
+  # not in the settings of the repository. always() is needed: GitHub skips a job once one it needs failed, and a
+  # skipped job counts as passed. CiPassedJobTest checks that no job is missing.
+  ci-passed:
+    name: CI passed
+    if: always()
+    needs: [checks, database, browser, security-scan]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Require every job to have succeeded
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        shell: bash
+        run: |
+          for result in ${RESULTS:?The results of the jobs are missing.}; do
+            if [ "$result" != success ]; then
+              echo "::error::A job of this workflow did not succeed: $result."
+              exit 1
+            fi
+          done

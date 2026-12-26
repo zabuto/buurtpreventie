@@ -18,6 +18,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   moves the conflicts of the indirect components to the 8 line and imports the logout routes through
   `security.route_loader`); Dependabot with automatic merging of patch and minor updates once CI is green (minor
   updates of packages below 1.0 excepted). Dependabot skips major Symfony updates, so the app stays on 7.4 LTS.
+- The CI job "CI passed" succeeds only when every other job of `ci.yml` did, so branch protection requires one check of
+  that workflow and `ci.yml` holds the list.
 - A pull request title is a Conventional Commit (`type(scope): summary`), checked by `pull-request-title.yml`,
   because the squash merge makes it the commit message; Dependabot titles start with `chore(deps)`.
 - Every Symfony component the app gets through another package conflicts with versions outside 7.4, so an update
@@ -155,7 +157,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   and keeping `AUDIT_SECRET`.
 - Every link in a mail starts at `DEFAULT_URI`, also when the app runs under a path such as
   `https://example.org/buurtpreventie`, with or without a trailing slash.
-- Dependabot also updates the Mailpit image in `compose.yaml`, after the same 7-day cooldown.
+- Dependabot also updates the Mailpit image in `compose.yaml`, after the same 7-day cooldown; the CI job "Browser"
+  reads its version from there.
 - Hurl files in `hurl/`, one per subject, that check a running app from the outside; none needs another, so they
   run in parallel.
 - Test coverage per class in the summary of the CI job "Checks" (`composer test:coverage`), as information only.
