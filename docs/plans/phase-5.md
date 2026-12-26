@@ -1114,8 +1114,8 @@ de schermen van de beheerder in fase 5b.
     de kop, in Mijn account, in de bovenbalk van een ronde en op de doodlopende schermen. De beslissingen 47 en 60 zijn
     vervangen en noemen de oude naam.
     - **Wat blijft**: de route `#/help` en de bestandsnaam `help`.
-    - **In de app** staat nog de oude naam ("Hulp en spoed", "Help and emergencies"); T11 wijzigt die. **Nog te
-      kiezen**: de Engelse naam, want het canvas is alleen Nederlands.
+    - **In de app** staat nog de oude naam ("Hulp en spoed", "Help and emergencies"); T11 wijzigt die.
+    - **In het Engels** heet het "SOS and contacts" (besloten op 26 december 2026); het canvas is alleen Nederlands.
     - **De Handleiding voor lopers staat in Mijn account**, onder INFORMATIE na Spoed en contact, en niet op het scherm
       zelf (wijzigt de beslissingen 34 en 41).
     - **Volgorde**: Spoed of gevaar, Contact en melden, Coördinator.
