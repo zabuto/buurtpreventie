@@ -7,6 +7,7 @@ namespace App\Settings\UseCase\GetPublicConfig;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -21,11 +22,19 @@ final readonly class GetPublicConfigController
     #[Route('/config', name: 'settings_get_public_config', methods: ['GET'])]
     #[OA\Response(
         response: 200,
-        description: 'Name, colours, images, texts and staffing of the association; the contact and the contact links for a member only.',
+        description: 'Name, colours, images, texts and staffing of the association; the contact, the contact links and the version for a member only. Accept-Language picks the language of a standard text.',
         content: new OA\JsonContent(ref: new Model(type: GetPublicConfigOutput::class)),
     )]
-    public function __invoke(): JsonResponse
+    public function __invoke(Request $request): JsonResponse
     {
-        return new JsonResponse(($this->handler)(new GetPublicConfig()));
+        return new JsonResponse(($this->handler)(new GetPublicConfig(self::languageAskedFor($request))));
+    }
+
+    /**
+     * Without Accept-Language the locale is the default of the app, which is no choice of whoever asks.
+     */
+    private static function languageAskedFor(Request $request): ?string
+    {
+        return [] === $request->getLanguages() ? null : $request->getLocale();
     }
 }

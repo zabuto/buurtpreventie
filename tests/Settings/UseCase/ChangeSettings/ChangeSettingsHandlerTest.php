@@ -140,10 +140,8 @@ final class ChangeSettingsHandlerTest extends TestCase
             contactEmail: 'anna@example.org',
             contactPhone: '06 1234 5678',
             contactLinks: [['name' => 'Neighbourhood group', 'link' => 'https://chat.whatsapp.com/AbCdEfGhIjKlMnOpQrStUv']],
-            welcomeTextNl: 'Welkom.',
-            welcomeTextEn: 'Welcome.',
-            emergencyTextNl: 'Bel 112.',
-            emergencyTextEn: 'Call 112.',
+            welcomeText: 'Welcome.',
+            emergencyText: 'Call 112.',
         ));
 
         $hidden = ['old' => null, 'new' => null];
@@ -153,10 +151,8 @@ final class ChangeSettingsHandlerTest extends TestCase
                 'contact.email' => $hidden,
                 'contact.phone' => $hidden,
                 'community.contact_links' => $hidden,
-                'text.welcome.nl' => $hidden,
-                'text.welcome.en' => $hidden,
-                'text.emergency.nl' => $hidden,
-                'text.emergency.en' => $hidden,
+                'text.welcome' => $hidden,
+                'text.emergency' => $hidden,
             ],
             $this->auditTrail->recorded[0]->changes ?? null,
         );

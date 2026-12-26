@@ -10,8 +10,7 @@ use Override;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * Reads the standard texts from translations/settings.<locale>.yaml, keyed by setting name without the language,
- * in the language the setting name ends in.
+ * Reads the standard texts from translations/settings.<locale>.yaml, keyed by setting name.
  */
 final readonly class TranslatedStandardTexts implements StandardTexts
 {
@@ -21,11 +20,8 @@ final readonly class TranslatedStandardTexts implements StandardTexts
     }
 
     #[Override]
-    public function of(SettingName $name): string
+    public function of(SettingName $name, string $language): string
     {
-        $locale = \substr($name->value, \strrpos($name->value, '.') + 1);
-        $key = \substr($name->value, 0, -\strlen($locale) - 1);
-
-        return \rtrim($this->translator->trans($key, [], 'settings', $locale), "\n");
+        return \rtrim($this->translator->trans($name->value, [], 'settings', $language), "\n");
     }
 }

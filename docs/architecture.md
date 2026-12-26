@@ -516,12 +516,24 @@ of `DefaultBrandIcon`: the logo of the app (`HouseLogo`) on the primary colour, 
 keeps `Cache-Control: public` for a logged-in member too, through the header Symfony reads to leave the cache headers
 of a session alone.
 
-`GET /config` (`GetPublicConfig`) gives the frontend name, colours, logo and icons, texts in the language of the
-association and the staffing defaults, to anyone; `contact` and `contactLinks` keep their keys with
-null unless a member is logged in, by session or token: the contact is personal data, and a contact link can be an
-invitation that lets anyone into a group with the phone numbers of its members. `GET /manifest.webmanifest`
+`GET /config` (`GetPublicConfig`) gives the frontend name, colours, logo and icons, the welcome and emergency text and
+the staffing defaults, to anyone; `contact`, `contactLinks` and `version` keep their keys with
+null unless a member is logged in, by session or token: the contact is personal data, a contact link can be an
+invitation that lets anyone into a group with the phone numbers of its members, and a version tells an attacker which
+known weakness an installation that lags behind has. `GET /manifest.webmanifest`
 (`GetWebManifest`) is the web app manifest, in the member names of its standard. Both give every link as a path from
 `AppUrl::pathTo()`, so the start of the app and every image follow the path of the base URL.
+
+`welcomeText` and `emergencyText` are lists of parts, `{language, text}`, so the frontend can give each paragraph its
+`lang`. `TextInLanguages` splits a text of the association on the lines with a language code. A standard text is one part,
+in the language the controller reads from the request, or else that of the association; `language` is always that of the
+association.
+
+**Version.** `tools/write-version.php` writes `VERSION` in the project root, which Git ignores: the tag of a release
+commit (`v4.0.0`), or the newest release tag of the repository with the hash of the commit (`v4.0.0+74466b0`), from
+`v0.0.0` before the first release. Composer runs it on `post-autoload-dump`, so on a development machine the version is
+that of the last `composer install`. `AppVersion` reads the file and gives `unknown` without one: shared hosting has no
+Git and runs no commands.
 
 **Mail.** Every type of message has a `MailComposer` in `<Module>\Infrastructure\Mail` of the module that sends it,
 as only that module can read what the ids in the message point at:

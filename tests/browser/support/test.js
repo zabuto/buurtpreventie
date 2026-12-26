@@ -15,14 +15,15 @@ export const CONFIG = {
     logoUrl: null,
     icons: [],
     language: 'nl',
-    welcomeText: '',
-    emergencyText: '',
+    welcomeText: [{ language: 'nl', text: 'Welkom.' }],
+    emergencyText: [{ language: 'nl', text: 'Bel 112.' }],
     privacyUrl: null,
     accessibilityUrl: null,
     minimumWalkers: 2,
     maximumWalkers: 7,
     contact: { name: null, email: null, phone: null },
     contactLinks: null,
+    version: null,
 };
 
 /**

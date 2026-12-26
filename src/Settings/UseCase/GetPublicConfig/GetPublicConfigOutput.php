@@ -8,13 +8,18 @@ use OpenApi\Attributes as OA;
 
 final readonly class GetPublicConfigOutput
 {
+    private const string TEXT = 'Plain text in parts, each in one language; an empty line starts a paragraph.';
+    private const string TEXT_LANGUAGE = 'Two letters (ISO 639-1), such as nl.';
+
     /**
-     * @param string                                                  $welcomeText   plain text in the language of the association; an empty line starts a paragraph
-     * @param string                                                  $emergencyText plain text in the language of the association; an empty line starts a paragraph
+     * @param string                                                  $language      the language of the association: that of every text it writes, unless the text says otherwise
+     * @param non-empty-list<array{language: string, text: string}>   $welcomeText   each part of the text with its language
+     * @param non-empty-list<array{language: string, text: string}>   $emergencyText each part of the text with its language
      * @param ?string                                                 $logoUrl       the logo within 512 × 512, as a path from the root of the host; null without a logo
      * @param list<array{size: int, url: string}>                     $icons         every size of the app icon, as a path from the root of the host
      * @param array{name: ?string, email: ?string, phone: ?string}    $contact       the coordinator, for a logged-in member only
      * @param list<array{name: string, link: string, explanation: ?string}>|null $contactLinks the rows under "Contact en melden", for a logged-in member only
+     * @param ?string                                                 $version       such as `v4.0.0`, or `unknown`; for a logged-in member only
      */
     public function __construct(
         public string $associationName,
@@ -34,8 +39,24 @@ final readonly class GetPublicConfigOutput
         ))]
         public array $icons,
         public string $language,
-        public string $welcomeText,
-        public string $emergencyText,
+        #[OA\Property(description: self::TEXT, items: new OA\Items(
+            required: ['language', 'text'],
+            properties: [
+                new OA\Property(property: 'language', description: self::TEXT_LANGUAGE, type: 'string'),
+                new OA\Property(property: 'text', type: 'string'),
+            ],
+            type: 'object',
+        ))]
+        public array $welcomeText,
+        #[OA\Property(description: self::TEXT, items: new OA\Items(
+            required: ['language', 'text'],
+            properties: [
+                new OA\Property(property: 'language', description: self::TEXT_LANGUAGE, type: 'string'),
+                new OA\Property(property: 'text', type: 'string'),
+            ],
+            type: 'object',
+        ))]
+        public array $emergencyText,
         public ?string $privacyUrl,
         public ?string $accessibilityUrl,
         public int $minimumWalkers,
@@ -64,6 +85,8 @@ final readonly class GetPublicConfigOutput
             ),
         )]
         public ?array $contactLinks,
+        #[OA\Property(description: 'Such as v4.0.0, or unknown when the build recorded none. Null unless a member is logged in.')]
+        public ?string $version,
     ) {
     }
 }

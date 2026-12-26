@@ -9,7 +9,7 @@ use OpenApi\Attributes as OA;
 /**
  * Every setting by its API name, with the value that counts: the stored one or the default. Null where the
  * association has filled in nothing and nothing stands in; a text without a value of its own shows the standard
- * text of the app.
+ * text of the app in the language of the association.
  */
 final readonly class GetSettingsOutput
 {
@@ -41,10 +41,8 @@ final readonly class GetSettingsOutput
         ))]
         public array $contactLinks,
         public ?string $mailSenderName,
-        public ?string $welcomeTextNl,
-        public ?string $welcomeTextEn,
-        public ?string $emergencyTextNl,
-        public ?string $emergencyTextEn,
+        public string $welcomeText,
+        public string $emergencyText,
         public ?string $privacyUrl,
         public ?string $accessibilityUrl,
         public int $minimumWalkers,

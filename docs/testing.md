@@ -335,7 +335,7 @@ in by itself and no file needs another, so Hurl runs them in parallel by default
 
 | File | Checks |
 | --- | --- |
-| `public.hurl` | Health, the OpenAPI description, `/config` of a visitor with contact and group empty, the app icon it names, the web app manifest |
+| `public.hurl` | Health, the OpenAPI description, `/config` of a visitor with the contact, contact links and version empty, the app icon it names, the web app manifest |
 | `refusals.hurl` | The 401 problems of the login endpoints |
 | `account.hurl` | A login with a code from Mailpit, the own profile and its 422, a password too short, an API token created, listed without its secret, used, refused under `/me/tokens` and revoked, the admin's token list and revoke of a member's tokens, activity, export, logout, and the same code once more |
 | `rounds.hurl` | The rounds of the coming week, one round with walkers, one with a report, the gaps, the own rounds to report, the 422 for an open or too long period, the 404s, and the 403s of the admin for signing up, reports and history |

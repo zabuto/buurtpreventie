@@ -15,13 +15,11 @@ use App\Shared\Domain\ReadAction;
 
 /**
  * Every setting with the value that counts, for the admin who changes them; a text the association has not written
- * shows the standard text, so the admin edits from what members see.
+ * shows the standard text in the language of the association, so the admin edits from what most members see.
  */
 #[ReadAction]
 final readonly class GetSettingsHandler
 {
-    private const array TEXTS = [SettingName::WelcomeTextNl, SettingName::WelcomeTextEn, SettingName::EmergencyTextNl, SettingName::EmergencyTextEn];
-
     public function __construct(
         private SettingRepository $settings,
         private StandardTexts $standardTexts,
@@ -34,11 +32,8 @@ final readonly class GetSettingsHandler
         $this->authorization->denyUnlessGranted('settings.view');
 
         $settings = Settings::of($this->settings->all());
-        $value = fn(SettingName $name): ?string => (
-            $settings->value($name)
-            ?? (\in_array($name, self::TEXTS, strict: true) ? $this->standardTexts->of($name) : null)
-        );
-
+        $language = (string) $settings->value(SettingName::Language);
+        $value = $settings->value(...);
         $number = $settings->number(...);
         $isOn = $settings->isOn(...);
 
@@ -55,17 +50,15 @@ final readonly class GetSettingsHandler
             contactPhone: $value(SettingName::ContactPhone),
             contactLinks: ContactLinks::rowsIn((string) $value(SettingName::ContactLinks)),
             mailSenderName: $value(SettingName::MailSenderName),
-            welcomeTextNl: $value(SettingName::WelcomeTextNl),
-            welcomeTextEn: $value(SettingName::WelcomeTextEn),
-            emergencyTextNl: $value(SettingName::EmergencyTextNl),
-            emergencyTextEn: $value(SettingName::EmergencyTextEn),
+            welcomeText: $value(SettingName::WelcomeText) ?? $this->standardTexts->of(SettingName::WelcomeText, $language),
+            emergencyText: $value(SettingName::EmergencyText) ?? $this->standardTexts->of(SettingName::EmergencyText, $language),
             privacyUrl: $value(SettingName::PrivacyUrl),
             accessibilityUrl: $value(SettingName::AccessibilityUrl),
             minimumWalkers: $number(SettingName::MinimumWalkers),
             maximumWalkers: $number(SettingName::MaximumWalkers),
             reminderDaysAhead: $number(SettingName::ReminderDaysAhead),
             openRoundsMailHour: $number(SettingName::OpenRoundsMailHour),
-            language: (string) $value(SettingName::Language),
+            language: $language,
             apiAccess: $isOn(SettingName::ApiAccess),
             mcpAccess: $isOn(SettingName::McpAccess),
             mcpRoles: RoleList::of((string) $value(SettingName::McpRoles)),

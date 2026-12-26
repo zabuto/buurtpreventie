@@ -41,6 +41,7 @@ final class ChangeSettingsEndpointTest extends ApiTestCase
             'apiAccess' => false,
             'mcpAccess' => true,
             'mcpRoles' => ['walker', 'analyst', 'walker'],
+            'welcomeText' => "Welkom.\n\n[en]\nWelcome.",
         ]);
         self::assertResponseStatusCodeSame(204);
         $client->jsonRequest('GET', '/api/v1/admin/settings');
@@ -69,8 +70,20 @@ final class ChangeSettingsEndpointTest extends ApiTestCase
             ],
             $settings['contactLinks'] ?? null,
         );
-        self::assertIsString($settings['welcomeTextNl']);
-        self::assertStringStartsWith('Welkom bij de buurtpreventie.', $settings['welcomeTextNl']);
+        self::assertSame("Welkom.\n\n[en]\nWelcome.", $settings['welcomeText'] ?? null);
+        self::assertIsString($settings['emergencyText'] ?? null);
+        self::assertStringStartsWith('Is er gevaar,', $settings['emergencyText']);
+    }
+
+    #[Test]
+    public function it_takes_a_welcome_and_an_emergency_text_of_2000_characters(): void
+    {
+        $client = self::createClient();
+        self::actingAs($client, Role::Admin);
+
+        $client->jsonRequest('PATCH', '/api/v1/admin/settings', ['welcomeText' => \str_repeat('é', 2000), 'emergencyText' => \str_repeat('é', 2000)]);
+
+        self::assertResponseStatusCodeSame(204);
     }
 
     #[Test]
@@ -135,6 +148,9 @@ final class ChangeSettingsEndpointTest extends ApiTestCase
         yield 'text for the contact links' => [['contactLinks' => '14 0123'], 'contactLinks'];
         yield 'text for a contact link' => [['contactLinks' => [self::CONTACT_LINK, '14 0123']], 'contactLinks[1]'];
         yield 'null for a contact link' => [['contactLinks' => [null]], 'contactLinks[0]'];
+        yield 'welcome text too long' => [['welcomeText' => \str_repeat('a', 2001)], 'welcomeText'];
+        yield 'empty emergency text' => [['emergencyText' => ''], 'emergencyText'];
+        yield 'emergency text too long' => [['emergencyText' => \str_repeat('a', 2001)], 'emergencyText'];
         yield 'privacy page over http' => [['privacyUrl' => 'http://example.org/privacy'], 'privacyUrl'];
         yield 'reminder too far ahead' => [['reminderDaysAhead' => 8], 'reminderDaysAhead'];
         yield 'mail on open rounds at night' => [['openRoundsMailHour' => 21], 'openRoundsMailHour'];

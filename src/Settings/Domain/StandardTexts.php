@@ -10,7 +10,8 @@ namespace App\Settings\Domain;
 interface StandardTexts
 {
     /**
-     * @param SettingName $name a text setting, such as SettingName::WelcomeTextNl; its name ends in the language
+     * @param SettingName $name a text setting, such as SettingName::WelcomeText
+     * @param string $language `nl` or `en`
      */
-    public function of(SettingName $name): string;
+    public function of(SettingName $name, string $language): string;
 }

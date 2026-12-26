@@ -4690,7 +4690,7 @@
                 "operationId": "get_settings_get_public_config",
                 "responses": {
                     "200": {
-                        "description": "Name, colours, images, texts and staffing of the association; the contact and the contact links for a member only.",
+                        "description": "Name, colours, images, texts and staffing of the association; the contact, the contact links and the version for a member only. Accept-Language picks the language of a standard text.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -5685,8 +5685,8 @@
                         ],
                         "maxLength": 100
                     },
-                    "welcomeTextNl": {
-                        "title": "Plain text; an empty line starts a paragraph. Null restores the standard text.",
+                    "welcomeText": {
+                        "title": "Plain text; an empty line starts a paragraph. A line with only a language code, such as `[en]`, gives the language\nof the text below it. Null restores the standard text.",
                         "oneOf": [
                             {
                                 "type": "string"
@@ -5697,29 +5697,8 @@
                         ],
                         "maxLength": 2000
                     },
-                    "welcomeTextEn": {
-                        "oneOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "maxLength": 2000
-                    },
-                    "emergencyTextNl": {
-                        "oneOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "maxLength": 2000
-                    },
-                    "emergencyTextEn": {
+                    "emergencyText": {
+                        "title": "Written like the welcome text.",
                         "oneOf": [
                             {
                                 "type": "string"
@@ -7233,6 +7212,8 @@
                     "primaryDarkColor",
                     "accentDarkColor",
                     "contactLinks",
+                    "welcomeText",
+                    "emergencyText",
                     "minimumWalkers",
                     "maximumWalkers",
                     "reminderDaysAhead",
@@ -7329,29 +7310,11 @@
                             "null"
                         ]
                     },
-                    "welcomeTextNl": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                    "welcomeText": {
+                        "type": "string"
                     },
-                    "welcomeTextEn": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "emergencyTextNl": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "emergencyTextEn": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                    "emergencyText": {
+                        "type": "string"
                     },
                     "privacyUrl": {
                         "type": [
@@ -7481,10 +7444,50 @@
                         "type": "string"
                     },
                     "welcomeText": {
-                        "type": "string"
+                        "description": "Plain text in parts, each in one language; an empty line starts a paragraph.",
+                        "type": "array",
+                        "items": {
+                            "required": [
+                                "language",
+                                "text"
+                            ],
+                            "properties": {
+                                "language": {
+                                    "description": "Two letters (ISO 639-1), such as nl.",
+                                    "type": "string"
+                                },
+                                "text": {
+                                    "type": "string"
+                                }
+                            },
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
                     },
                     "emergencyText": {
-                        "type": "string"
+                        "description": "Plain text in parts, each in one language; an empty line starts a paragraph.",
+                        "type": "array",
+                        "items": {
+                            "required": [
+                                "language",
+                                "text"
+                            ],
+                            "properties": {
+                                "language": {
+                                    "description": "Two letters (ISO 639-1), such as nl.",
+                                    "type": "string"
+                                },
+                                "text": {
+                                    "type": "string"
+                                }
+                            },
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
                     },
                     "privacyUrl": {
                         "type": [
@@ -7568,6 +7571,13 @@
                                 ]
                             }
                         }
+                    },
+                    "version": {
+                        "description": "Such as v4.0.0, or unknown when the build recorded none. Null unless a member is logged in.",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 },
                 "type": "object"

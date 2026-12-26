@@ -53,12 +53,12 @@ admin sets it, also when it equals the default, and null removes it again.
 | `contactName`, `contactEmail`, `contactPhone` | The coordinator members can reach: at most 100 characters, an e-mail address, a phone number | none |
 | `contactLinks` | The places to share or report something: a list of at most five rows in the order members see, always sent whole; see [Contact links](#contact-links). `GET /api/v1/config` gives it to a logged-in member only | an empty list |
 | `mailSenderName` | The name mails come from, at most 100 characters; the address stays `MAILER_FROM` | the name of the association |
-| `welcomeTextNl`, `welcomeTextEn`, `emergencyTextNl`, `emergencyTextEn` | Plain text, at most 2,000 characters; an empty line starts a paragraph | the standard text in `translations/settings.<locale>.yaml` |
+| `welcomeText`, `emergencyText` | Plain text in one or more languages, at most 2,000 characters; see [Welcome and emergency text](#welcome-and-emergency-text) | the standard text in `translations/settings.<locale>.yaml` |
 | `privacyUrl`, `accessibilityUrl` | An https address of a page of the association | none |
 | `minimumWalkers`, `maximumWalkers` | 1 to 20 and 1 to 50, the maximum at least the minimum; for new rounds only | 2 and 7 |
 | `reminderDaysAhead` | 1 to 7: the reminder covers the rounds of the local calendar day this many days ahead; a round signed up for later than that gets none | 1 |
 | `openRoundsMailHour` | 7 to 20: the hour (local clock) from which the one mail of the day about rounds that seek a buddy goes out | 9 |
-| `language` | `nl` or `en` | `nl` |
+| `language` | `nl` or `en`: the language the association writes its texts in, and that of the app and its mails | `nl` |
 | `apiAccess` | `true` or `false`: whether API tokens give access. `false` refuses every token from its next request (an empty 401, logged as `tokens_disabled`) and a new token (409 `api_tokens_disabled`); members still list and revoke their tokens | `true` |
 | `mcpAccess` | `true` or `false`: whether the MCP server at `/mcp` answers. With `true`, what the tools give (rounds, display names of walkers, outcomes, counts) reaches the provider of the AI client each member picks; name that in the privacy statement of the association (`privacyUrl`) before switching it on. `false` answers every request there with 404 from its next request, and `mcp:server` does not start; API tokens keep working on REST. With `apiAccess` `false` the MCP server refuses every token (401) | `false` |
 | `mcpRoles` | A list of `walker`, `coordinator`, `analyst` and `admin`: the roles a member keeps on the MCP server, unless the admin picked that member (see below). A member keeps only the roles both hold, so with only `analyst` a walker who is also an analyst gets the statistics but cannot sign up there. A member with none of them gets the 403 problem `mcp_not_for_role` on every MCP request, which counts toward no limit. An empty list leaves MCP to the picked members alone. REST and the app keep every role. Stored sorted, each role once | all four |
@@ -82,6 +82,25 @@ the municipality takes reports, or a phone number. Each row holds plain text:
   `emergency_number_as_contact_link`: the app has one button for that number, which no setting changes. Both name the row,
   counted from 0, and the field in `field`, such as `contactLinks[1][link]`.
 - Without rows, members read nowhere in the app how to report something to the municipality.
+
+### Welcome and emergency text
+
+Members read each text as the association wrote it; the app translates nothing. An empty line starts a paragraph. A text
+in more languages holds them below each other, each under a line with only its code, two small letters from ISO 639-1:
+
+```text
+Bel 112 bij gevaar.
+
+[en]
+Call 112 when in danger.
+```
+
+- Text above the first code is in the language of the association (`language`), so a text in one language needs no code.
+- The line with the code is not shown. A screen reader takes the language from it.
+- Anything else between brackets, such as `[eng]` or `[EN]`, stays in the text, so a typing error is visible.
+- Without a text of the association, and for one that holds only codes, members get the standard text in the language
+  their request asks for (`Accept-Language`): Dutch or English, and Dutch for any other. `GET /api/v1/admin/settings`
+  shows it in the language of the association.
 
 ### Colour theme
 

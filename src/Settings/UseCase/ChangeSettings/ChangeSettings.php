@@ -76,19 +76,17 @@ final readonly class ChangeSettings implements GroupSequenceProviderInterface
         #[Assert\NotBlank(allowNull: true, groups: ['mailSenderName'])]
         #[Assert\Length(max: 100, groups: ['mailSenderName'])]
         public string|Unchanged|null $mailSenderName = Unchanged::Field,
-        /** Plain text; an empty line starts a paragraph. Null restores the standard text. */
-        #[Assert\NotBlank(allowNull: true, groups: ['welcomeTextNl'])]
-        #[Assert\Length(max: 2000, groups: ['welcomeTextNl'])]
-        public string|Unchanged|null $welcomeTextNl = Unchanged::Field,
-        #[Assert\NotBlank(allowNull: true, groups: ['welcomeTextEn'])]
-        #[Assert\Length(max: 2000, groups: ['welcomeTextEn'])]
-        public string|Unchanged|null $welcomeTextEn = Unchanged::Field,
-        #[Assert\NotBlank(allowNull: true, groups: ['emergencyTextNl'])]
-        #[Assert\Length(max: 2000, groups: ['emergencyTextNl'])]
-        public string|Unchanged|null $emergencyTextNl = Unchanged::Field,
-        #[Assert\NotBlank(allowNull: true, groups: ['emergencyTextEn'])]
-        #[Assert\Length(max: 2000, groups: ['emergencyTextEn'])]
-        public string|Unchanged|null $emergencyTextEn = Unchanged::Field,
+        /**
+         * Plain text; an empty line starts a paragraph. A line with only a language code, such as `[en]`, gives the language
+         * of the text below it. Null restores the standard text.
+         */
+        #[Assert\NotBlank(allowNull: true, groups: ['welcomeText'])]
+        #[Assert\Length(max: 2000, groups: ['welcomeText'])]
+        public string|Unchanged|null $welcomeText = Unchanged::Field,
+        /** Written like the welcome text. */
+        #[Assert\NotBlank(allowNull: true, groups: ['emergencyText'])]
+        #[Assert\Length(max: 2000, groups: ['emergencyText'])]
+        public string|Unchanged|null $emergencyText = Unchanged::Field,
         #[Assert\NotBlank(allowNull: true, groups: ['privacyUrl'])]
         #[Assert\Url(protocols: ['https'], requireTld: true, groups: ['privacyUrl'])]
         #[Assert\Length(max: 255, groups: ['privacyUrl'])]
@@ -173,10 +171,8 @@ final readonly class ChangeSettings implements GroupSequenceProviderInterface
             'contactPhone' => $this->contactPhone,
             'contactLinks' => \is_array($this->contactLinks) ? ContactLinks::of($this->contactLinks) : $this->contactLinks,
             'mailSenderName' => $this->mailSenderName,
-            'welcomeTextNl' => $this->welcomeTextNl,
-            'welcomeTextEn' => $this->welcomeTextEn,
-            'emergencyTextNl' => $this->emergencyTextNl,
-            'emergencyTextEn' => $this->emergencyTextEn,
+            'welcomeText' => $this->welcomeText,
+            'emergencyText' => $this->emergencyText,
             'privacyUrl' => $this->privacyUrl,
             'accessibilityUrl' => $this->accessibilityUrl,
             'minimumWalkers' => $this->minimumWalkers,

@@ -27,8 +27,10 @@ jsonpath "$.apiAccess" exists
 jsonpath "$.mcpRoles" isCollection
 jsonpath "$.defaults" exists
 jsonpath "$.contactLinks" isCollection
-jsonpath "$.welcomeTextNl" isString
-jsonpath "$.welcomeTextNl" not isEmpty
+jsonpath "$.welcomeText" isString
+jsonpath "$.welcomeText" not isEmpty
+jsonpath "$.emergencyText" isString
+jsonpath "$.emergencyText" not isEmpty
 
 PATCH {{baseUrl}}/api/v1/admin/settings
 {}
@@ -81,11 +83,12 @@ HTTP 422
 jsonpath "$.type" == "urn:buurtpreventie:problem:invalid_contact_link"
 jsonpath "$.field" == "contactLinks[0][link]"
 
-# A member gets the contact links as a list; without a login they are null (public.hurl).
+# A member gets the contact links as a list and the version; without a login both are null (public.hurl).
 GET {{baseUrl}}/api/v1/config
 HTTP 200
 [Asserts]
 jsonpath "$.contactLinks" isCollection
+jsonpath "$.version" isString
 
 PATCH {{baseUrl}}/api/v1/admin/settings
 {

@@ -49,10 +49,8 @@ final class SettingsTest extends TestCase
                 'contact.phone' => null,
                 'community.contact_links' => '[]',
                 'mail.sender_name' => null,
-                'text.welcome.nl' => null,
-                'text.welcome.en' => null,
-                'text.emergency.nl' => null,
-                'text.emergency.en' => null,
+                'text.welcome' => null,
+                'text.emergency' => null,
                 'text.privacy_url' => null,
                 'text.accessibility_url' => null,
                 'patrol.minimum_walkers' => '2',
@@ -77,7 +75,7 @@ final class SettingsTest extends TestCase
         yield 'theme' => [SettingName::ColorTheme, 'green', 'green'];
         yield 'e-mail address in lower case' => [SettingName::ContactEmail, 'Coordinator@Example.org', 'coordinator@example.org'];
         yield 'phone number with single spaces' => [SettingName::ContactPhone, ' 06  1234   5678 ', '06 1234 5678'];
-        yield 'text with Unix line ends' => [SettingName::WelcomeTextNl, "Welkom.\r\n\r\nLoop mee. ", "Welkom.\n\nLoop mee."];
+        yield 'text with Unix line ends' => [SettingName::WelcomeText, "Welkom.\r\n\r\nLoop mee. ", "Welkom.\n\nLoop mee."];
         yield 'web address' => [SettingName::PrivacyUrl, 'https://example.org/privacy', 'https://example.org/privacy'];
         yield 'contact links as JSON' => [
             SettingName::ContactLinks,
@@ -113,7 +111,7 @@ final class SettingsTest extends TestCase
     public static function refused(): iterable
     {
         yield 'empty name' => [SettingName::AssociationName, '  ', InvalidSetting::class];
-        yield 'empty text' => [SettingName::EmergencyTextEn, "\n", InvalidSetting::class];
+        yield 'empty text' => [SettingName::EmergencyText, "\n", InvalidSetting::class];
         yield 'theme that does not exist' => [SettingName::ColorTheme, 'pink', InvalidSetting::class];
         yield 'colour in another notation' => [SettingName::AccentColor, 'orange', InvalidColor::class];
         yield 'colour without enough contrast' => [SettingName::PrimaryColor, '#777777', InsufficientContrast::class];

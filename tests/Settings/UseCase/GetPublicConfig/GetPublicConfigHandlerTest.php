@@ -11,10 +11,12 @@ use App\Shared\Domain\Actor;
 use App\Shared\Domain\AppUrl;
 use App\Shared\Domain\Channel;
 use App\Shared\Domain\Role;
+use App\Tests\Settings\Fake\FixedAppVersion;
 use App\Tests\Settings\Fake\FixedStandardTexts;
 use App\Tests\Settings\Fake\InMemorySettingRepository;
 use App\Tests\Shared\Fake\FixedExecutionContext;
 use Override;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
@@ -42,10 +44,10 @@ final class GetPublicConfigHandlerTest extends TestCase
     }
 
     #[Test]
-    public function it_gives_name_colours_texts_and_staffing_in_the_language_of_the_association(): void
+    public function it_gives_name_colours_texts_and_staffing(): void
     {
         $this->settings->add(Setting::of('app.language', 'en'));
-        $this->settings->add(Setting::of('text.welcome.en', 'Welcome, walkers.'));
+        $this->settings->add(Setting::of('text.welcome', 'Welcome, walkers.'));
 
         $config = $this->handler()(new GetPublicConfig());
 
@@ -55,8 +57,8 @@ final class GetPublicConfigHandlerTest extends TestCase
                 'Buurtpreventie',
                 ['#0b4f6c', '#1e3a8a', '#93b4fc', '#dbe5ff'],
                 'en',
-                'Welcome, walkers.',
-                'Standard text.emergency.en',
+                [['language' => 'en', 'text' => 'Welcome, walkers.']],
+                [['language' => 'en', 'text' => 'Standard text.emergency in en']],
                 'https://example.org/privacy',
                 null,
                 3,
@@ -75,6 +77,86 @@ final class GetPublicConfigHandlerTest extends TestCase
                 $config->maximumWalkers,
             ],
         );
+    }
+
+    /**
+     * @return iterable<string, array{string, ?string, string}>
+     */
+    public static function languages(): iterable
+    {
+        yield 'none asked for, English association' => ['en', null, 'en'];
+        yield 'English asked for, Dutch association' => ['nl', 'en', 'en'];
+        yield 'Dutch asked for, English association' => ['en', 'nl', 'nl'];
+    }
+
+    #[Test]
+    #[DataProvider('languages')]
+    public function it_gives_the_standard_texts_in_the_language_asked_for_or_that_of_the_association(
+        string $ofAssociation,
+        ?string $askedFor,
+        string $expected,
+    ): void {
+        $this->settings->add(Setting::of('app.language', $ofAssociation));
+
+        $config = $this->handler()(new GetPublicConfig($askedFor));
+
+        $this->assertSame(
+            [
+                $ofAssociation,
+                [['language' => $expected, 'text' => 'Standard text.welcome in ' . $expected]],
+                [['language' => $expected, 'text' => 'Standard text.emergency in ' . $expected]],
+            ],
+            [$config->language, $config->welcomeText, $config->emergencyText],
+        );
+    }
+
+    #[Test]
+    public function it_gives_a_text_of_the_association_as_written_whatever_language_is_asked_for(): void
+    {
+        $this->settings->add(Setting::of('text.welcome', 'Welkom.'));
+        $this->settings->add(Setting::of('text.emergency', "Bel 112.\n\n[en]\nCall 112."));
+
+        $config = $this->handler()(new GetPublicConfig('en'));
+
+        $this->assertSame(
+            [
+                [['language' => 'nl', 'text' => 'Welkom.']],
+                [['language' => 'nl', 'text' => 'Bel 112.'], ['language' => 'en', 'text' => 'Call 112.']],
+            ],
+            [$config->welcomeText, $config->emergencyText],
+        );
+    }
+
+    /**
+     * Without the standard text, whoever needs help would find an empty screen.
+     */
+    #[Test]
+    public function it_gives_the_standard_text_for_one_that_holds_only_language_codes(): void
+    {
+        $this->settings->add(Setting::of('text.emergency', "[nl]\n[en]"));
+
+        $config = $this->handler()(new GetPublicConfig());
+
+        $this->assertSame([['language' => 'nl', 'text' => 'Standard text.emergency in nl']], $config->emergencyText);
+    }
+
+    /**
+     * A public version number tells an attacker which known weakness an installation that lags behind has.
+     */
+    #[Test]
+    public function it_keeps_the_version_from_a_visitor(): void
+    {
+        $config = $this->handler()(new GetPublicConfig());
+
+        $this->assertNull($config->version);
+    }
+
+    #[Test]
+    public function it_gives_a_member_the_version(): void
+    {
+        $config = $this->handler(new Actor(Uuid::v7(), [Role::Walker]))(new GetPublicConfig());
+
+        $this->assertSame('v4.0.0+74466b0', $config->version);
     }
 
     /**
@@ -165,6 +247,7 @@ final class GetPublicConfigHandlerTest extends TestCase
             new FixedStandardTexts(),
             new FixedExecutionContext($actor, Channel::Web),
             AppUrl::fromString('https://example.org/buurtpreventie/'),
+            new FixedAppVersion(),
         );
     }
 }

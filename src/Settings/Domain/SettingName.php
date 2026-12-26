@@ -26,10 +26,8 @@ enum SettingName: string
     case ContactPhone = 'contact.phone';
     case ContactLinks = 'community.contact_links';
     case MailSenderName = 'mail.sender_name';
-    case WelcomeTextNl = 'text.welcome.nl';
-    case WelcomeTextEn = 'text.welcome.en';
-    case EmergencyTextNl = 'text.emergency.nl';
-    case EmergencyTextEn = 'text.emergency.en';
+    case WelcomeText = 'text.welcome';
+    case EmergencyText = 'text.emergency';
     case PrivacyUrl = 'text.privacy_url';
     case AccessibilityUrl = 'text.accessibility_url';
     case MinimumWalkers = 'patrol.minimum_walkers';
@@ -85,10 +83,8 @@ enum SettingName: string
                 self::ContactEmail,
                 self::ContactPhone,
                 self::ContactLinks,
-                self::WelcomeTextNl,
-                self::WelcomeTextEn,
-                self::EmergencyTextNl,
-                self::EmergencyTextEn,
+                self::WelcomeText,
+                self::EmergencyText,
             ],
             strict: true,
         );
