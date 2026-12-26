@@ -1221,6 +1221,61 @@ Geef als antwoord:
 
 - De punten van beslissing 11 hier in het plan. Daarna stop ik tot je akkoord.
 
+**Uitkomst (26 december 2026): verder met Lit.** Wacht op akkoord voor T8.
+
+| Punt | Uitkomst |
+|---|---|
+| axe-core, toetsenbord en CSP | Schoon in Chromium, WebKit en Firefox: 651 browsertests in de job "Browser" (ruim 10 minuten). Inloggen met wachtwoord en met een code, aanmelden en ongedaan maken lukken met alleen het toetsenbord |
+| Safari 15.0 | De controle is schoon, maar draait op de broncode (`acorn`, `FrontendSourceTest`) en niet in een echte Safari 15. In de drie schermen hield die niets tegen, omdat de grenzen bij het schrijven bekend waren: geen class fields, `:has()`, `:focus-visible`, `dvh` of `<dialog>` |
+| App-shell | 34 KB gecomprimeerd (gzip -9, met één taal), waarvan Lit 6 KB; de grens is 100 KB |
+| Eigen code per scherm | Inloggen 185 regels, Code invullen 172, Start 219; de app eromheen (`app.js`) 287; alle eigen JavaScript bijna 1500 en `app.css` bijna 900, zonder lege regels |
+| Ontwerp | Naast de goedgekeurde afbeeldingen vrijwel gelijk, op 390 px breed in Chromium. Anders: het systeemlettertype in plaats van Inter, de unieke weergavenaam ("Mila V."), en bij een opgebruikte code geen tijd tot de API die geeft. Donker is afgeleid, want daar is geen ontwerp van |
+
+**Wat lastig was**
+
+- **Toestand tussen schermen.** Lit regelt één component, niet het verkeer ertussen. Een laat antwoord zette een ronde
+  terug waar de loper al op stond, en een mislukte aanmelding bleef onvermeld als de loper al doorgelopen was. Beide
+  zijn opgelost met een patroon in `docs/frontend.md`, dat elk volgend scherm nodig heeft.
+- **Focus.** Safari en Firefox laten een knop met focus achter een vaste balk staan; de app schuift nu zelf na Tab. Een
+  knop die verdwijnt, neemt de focus mee, dus elke plek waar dat gebeurt heeft eigen code.
+- **Formulieren.** Weinig last van Lit. De velden worden pas gelezen bij het versturen; alleen het codeveld zet zijn
+  waarde zelf.
+- **Meldingen voor schermlezers.** Het vak voor meldingen moet er al zijn voordat er een melding in komt. Of een
+  schermlezer alles goed voorleest, is niet getest.
+- **Foutafhandeling.** Het meeste werk: een fout bij laden, bij opslaan, in een formulier, na het verlopen van de sessie
+  en bij een bestand dat niet aankomt, elk met een eigen uitkomst.
+
+**Oordeel.** Geen van deze problemen komt door Lit; met Preact en htm waren ze er ook geweest. Lit zelf gaf weinig
+verrassingen: geen buildstap, geen CSP-uitzondering en tekst van leden komt altijd als tekst op de pagina. Overstappen
+betekent de drie schermen opnieuw bouwen zonder winst die de proef laat zien. Drie voorwaarden voor de schermen hierna:
+
+1. Een scherm met een id in het adres (Ronde) laadt opnieuw als het id verandert, want Lit hergebruikt het component.
+2. `app.js` wordt vóór T9 kleiner: sessie en meldingen gaan naar eigen bestanden.
+3. Elk scherm krijgt een test met een traag antwoord en een test die er met Tab doorheen loopt.
+
+**Voor jou om te beslissen**
+
+1. **Een oude browser met modules krijgt een lege pagina** in plaats van "Update nodig". `nomodule` (beslissing 28)
+   werkt alleen in een browser die geen modules kent; Safari 11 tot en met 13 kent die wel, en struikelt over de syntaxis van
+   Lit. Voorstel: een klein script met ES2021-syntaxis zet een vlag, en `unsupported.js` draait als die ontbreekt.
+2. **Het contrast van de hoofdkleur** wordt getoetst tegen wit, terwijl het ontwerp links in die kleur ook op de grijze
+   pagina (`#F6F7F9`) zet. Een kleur die net 4,5 haalt op wit, haalt daar 4,19. Voorstel: `BrandPalette` toetst tegen de
+   kleur van de pagina.
+3. **De melding zonder internet** is `role="status"` in beslissing 44 en `role="alert"` in het canvas. Gebouwd is
+   `alert`, omdat de melding antwoord geeft op een tik van de loper. Voorstel: `alert` na een actie, `status` als het
+   bereik uit zichzelf wegvalt.
+4. **De job "Browser" is geen verplichte controle** op `develop`. Voorstel: verplicht maken bij de merge van deze fase.
+
+**Klein, voor een latere taak**
+
+- "Opnieuw proberen" dat weer mislukt, verandert niets op het scherm, en een verzoek heeft geen tijdslimiet.
+- "Wacht een kwartier" klopt niet bij de limiet per IP-adres, die een uur telt.
+- Een telefoon die op zijn kant ligt, is breder dan 768 px en blijft dan niet ingelogd (tot het vinkje uit fase 5c).
+- Wie een link opent, met een code inlogt en op "Terug" tikt, moet twee keer tikken.
+- De regels voor `/app` in `public/.htaccess` zijn met de hand op Apache gecontroleerd en hebben geen test in CI.
+- `FrontendSourceTest` herkent niet elke vorm van geneste CSS, en `FrontendHeaders` niet elke schrijfwijze van een
+  header.
+
 ### T8. Overige ontbrekende velden (test eerst)
 
 - `walkers` en `outcomeKind` in `/rounds` (beslissing 21), `outcomeKind` in `/me/rounds`, en `actions` (beslissing
