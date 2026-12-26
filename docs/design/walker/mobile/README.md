@@ -55,10 +55,16 @@ As of 26 December 2026.
 | `session-expired.png` | Opnieuw inloggen | approved 2026-12-25 | 848 (scrolls) |
 | `login-code.png` | Code invullen | draft | 844 |
 | `login-code-error.png` | Code invullen — fout | draft | 844 |
-| `welcome.png` | Welkom (uitnodiging) | approved 2026-12-25 | 844 |
+| `welcome.png` | Welkom (uitnodiging) | draft | 844 |
 | `set-password.png` | Wachtwoord instellen (mag) | approved 2026-12-26 | 911 (scrolls) |
 | `set-password-error.png` | Wachtwoord instellen — fout | approved 2026-12-26 | 963 (scrolls) |
 | `browser-unsupported.png` | Browser te oud | approved 2026-12-25 | 844 |
+
+**Welkom** has a tip below the box about the invitation, with a phone icon and without a button: "Tip: je kunt
+deze app op het beginscherm van je telefoon zetten. Hoe dat werkt, lees je na het inloggen bij Mijn account." The screen
+does not explain how to install: on an iPhone the app on the home screen does not share the login of Safari, and the
+invitation works once, so the walker logs in first. The image has no tip, so the screen is a draft until it has a new
+export.
 
 ### Start
 
@@ -135,13 +141,14 @@ What Start does and which rules it follows: [start.md](start.md).
 
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
-| `my-account.png` | Mijn account | draft | 920 (scrolls) |
+| `my-account.png` | Mijn account | draft | 973 (scrolls) |
 | `my-details.png` | Mijn gegevens | approved 2026-12-25 | 1215 (scrolls) |
 | `download-data.png` | Mijn gegevens downloaden | approved 2026-12-25 | 844 |
 | `confirm-identity.png` | Wachtwoord instellen (via Mijn gegevens) | approved 2026-12-26 | 844 |
 | `my-activity.png` | Mijn activiteit | approved 2026-12-26 | 850 (scrolls) |
 | `notifications.png` | Meldingen | draft | 844 |
 | `display.png` | Weergave | draft | 915 (scrolls) |
+| `install-app.png` | App op je telefoon | draft | 844 |
 
 What setting a password from Mijn gegevens does and which rules it follows: [confirm-identity.md](confirm-identity.md).
 It also holds the hint for a new password, which is the same on the three screens that set one. The lines of Mijn
@@ -149,11 +156,11 @@ activiteit, in Dutch and English: [my-activity.md](my-activity.md).
 
 **Mijn account** has two groups with a heading, and "Uitloggen" on its own below them, above the version:
 
-- INSTELLINGEN: Mijn gegevens, Meldingen, Weergave, Koppelingen.
+- INSTELLINGEN: Mijn gegevens, Meldingen, Weergave, App op je telefoon, Koppelingen.
 - INFORMATIE: Hulp en spoed, Mijn activiteit, Privacyverklaring, Toegankelijkheidsverklaring.
 
-A setting that is added later goes in the first group. The image has one list without "Weergave", so the screen is a
-draft until it is approved with a new export.
+A setting that is added later goes in the first group. The image has one list without "Weergave" and
+"App op je telefoon", so the screen is a draft until it is approved with a new export.
 
 **Weergave** opens from Mijn account and has two groups of radio buttons. A choice works at once, so there is no button
 to save it:
@@ -168,6 +175,22 @@ to save it:
 - The app always follows the text size and the zoom of the phone. "Groot" and "Extra groot" come on top of that.
 - The app keeps the choice on the device only, also after logging out. Another phone starts with its own settings.
 - In the app the choice holds for every screen. In the canvas only the screen itself and its example text change.
+
+**App op je telefoon** opens from Mijn account and explains how to put the app on the home screen. It starts with: "Zet
+deze app op het beginscherm van je telefoon. Dan open je hem met één tik, net als een gewone app. Je hoeft niets te
+downloaden." Below it is a choice between iPhone and Android, with the phone the app recognises chosen, and the steps for
+that phone:
+
+| Step | iPhone, met Safari | Android, met Chrome |
+| --- | --- | --- |
+| 1 | Open deze website in Safari. | Open deze website in Chrome. |
+| 2 | Tik onderin op Delen. | Tik rechtsboven op het menu. |
+| 3 | Kies Zet op beginscherm. Zie je dat niet? Scroll dan omlaag. | Kies Toevoegen aan startscherm of App installeren. |
+| 4 | Tik rechtsboven op Voeg toe. | Tik op Installeren. |
+| Below the steps | Op een iPhone log je in de app één keer opnieuw in. Daarna blijf je ingelogd. | Zie je de keuze niet? Werk Chrome dan bij via de Play Store. |
+
+In the installed app (`display-mode: standalone`) "Je gebruikt de app al." takes the place of the choice and the steps,
+in the look of the status "good". The screen is a draft until its image is here.
 
 ### Integrations
 
@@ -312,6 +335,9 @@ A round under way has no colour of its own: a walker in the colour of the text o
   a new export.
 - **The link at the top left of a round** is called "Terug", also on Afgelopen ronde: a walker gets there from the
   calendar and from Mijn rondes.
+- **The way out of a screen:** the installed app has no back button of a browser, so every screen below the three tabs
+  and Mijn account has a link at the top left. Below Mijn account it carries the name of the screen it leads to ("Mijn
+  account"). A modal screen has "Annuleren" there, and a dead end has its main button.
 - **Logo in dark mode:** a white plate of 4px around it, as a shadow and not as padding, so the logo has the same size
   and place in both modes.
 

@@ -154,6 +154,7 @@ README; `flow` en `kleuren` zijn overzichten, geen schermen.
     | Mijn activiteit | `GET /me/activity` | **de datum van een ronde** (beslissing 70) |
     | Koppelingen | `GET`/`POST`/`DELETE /me/tokens` | **het scherm voor een nieuwe koppeling** (beslissing 55) |
     | Meldingen | `GET`/`PATCH /me` (`notifyOpenRounds`) | niets |
+    | App op je telefoon | geen | niets |
     | Hulp en spoed | `GET /config` (spoedtekst, contact, groep, meldadres) | niets, sinds T8 (beslissing 47) |
     | Privacyverklaring | `GET /config` (`privacyUrl`, de link naar buiten; zonder dat geen link, beslissing 34) | de tekst in de app, later |
     | Toegankelijkheidsverklaring | `GET /config` (`accessibilityUrl`, de link naar buiten; zonder dat geen link, beslissing 34) | niets |
@@ -605,17 +606,18 @@ gebruikt.
     november 2026, rechtsboven op 28 november 2026). Rechtsboven in de bovenbalk van elk scherm waar de loper is
     ingelogd staat een rondje met de initialen van de loper, als link naar `#/account`, met "Mijn account" als naam
     voor schermlezers en een tikvlak van minstens 44 × 44 px. Het scherm heet "Mijn account" en heeft twee groepen met
-    een kop (besloten op 26 december 2026): INSTELLINGEN met Mijn gegevens, Meldingen, Weergave (beslissing 72) en
-    Koppelingen, en INFORMATIE met Hulp en spoed, Mijn activiteit, Privacyverklaring en Toegankelijkheidsverklaring
-    (beslissing 34). Uitloggen staat los daaronder, met onderaan de versie van de app (beslissing 42); geen Lopers
-    (beslissing 43). De navigatie onderaan heeft geen tabblad voor Mijn account (beslissing 44). De onderdelen staan
-    onder `#/account/…`: `#/account/details`, `#/account/notifications`, `#/account/display`, `#/account/integrations`,
-    `#/account/activity`. Zo opent de link `app/#/account` in een mail die al verstuurd is het scherm dat de mail noemt,
-    zonder doorverwijzing. De mails en schermen wijzen het pad met de naam van het scherm: de mail over een ronde die
-    een loopmaatje zoekt (`BuddyNeededMail`) zegt "Zet het dan uit bij Mijn account → Meldingen" ("under My account →
-    Notifications") en linkt naar `app/#/account/notifications`; de mails over een token zeggen "Trek het token in bij
-    Mijn account → Koppelingen" ("under My account → Integrations"), zonder link; `set-password` zegt "Later instellen
-    kan via Mijn account → Mijn gegevens.". In het canvas heet het bestand `my-account`.
+    een kop (besloten op 26 december 2026): INSTELLINGEN met Mijn gegevens, Meldingen, Weergave (beslissing 72),
+    App op je telefoon (beslissing 73) en Koppelingen, en INFORMATIE met Hulp en spoed, Mijn activiteit,
+    Privacyverklaring en Toegankelijkheidsverklaring (beslissing 34). Uitloggen staat los daaronder, met onderaan de
+    versie van de app (beslissing 42); geen Lopers (beslissing 43). De navigatie onderaan heeft geen tabblad voor Mijn
+    account (beslissing 44). De onderdelen staan onder `#/account/…`: `#/account/details`, `#/account/notifications`,
+    `#/account/display`, `#/account/install-app`, `#/account/integrations`, `#/account/activity`. Zo opent de link
+    `app/#/account` in een mail die al verstuurd is het scherm dat de mail noemt, zonder doorverwijzing. De mails en
+    schermen wijzen het pad met de naam van het scherm: de mail over een ronde die een loopmaatje zoekt
+    (`BuddyNeededMail`) zegt "Zet het dan uit bij Mijn account → Meldingen" ("under My account → Notifications") en
+    linkt naar `app/#/account/notifications`; de mails over een token zeggen "Trek het token in bij Mijn account →
+    Koppelingen" ("under My account → Integrations"), zonder link; `set-password` zegt "Later instellen kan via Mijn
+    account → Mijn gegevens.". In het canvas heet het bestand `my-account`.
     Alternatieven: een tabblad Account onderaan, en een bel voor Meldingen rechtsboven. Een tabblad Account maakt
     het rondje dubbel en de tabbalk voller voor een scherm dat de loper zelden opent. Een bel leest als een inbox met
     ongelezen berichten, met een teller; Meldingen is een schakelaar voor mails, en de app heeft geen berichten om te
@@ -898,12 +900,14 @@ De beslissingen 51 tot en met 59 zijn besloten op 25 december 2026.
 59. **Welkom toont de welkomsttekst van de vereniging** (`welcomeText` uit `GET /config`, zonder eigen tekst de
     standaardtekst), op de plek van de vaste uitleg over de loopgroep.
     - **Opbouw**: de kop "Welkom", zonder naam (vastgesteld 27), de welkomsttekst, de vaste zin dat de uitnodiging één
-      keer en twee dagen werkt, de knop Inloggen en de twee regels onderaan (beslissing 44).
+      keer en twee dagen werkt, de tip over de app op het beginscherm (beslissing 73), de knop Inloggen en de twee regels
+      onderaan (beslissing 44).
     - **Platte tekst**: een lege regel begint een alinea. De app toont hem als tekst, nooit als HTML, en maakt geen
       link of belknop van een adres of nummer: zonder inloggen staat er geen belknop op het scherm.
     - **Lengte**: een tekst mag 2000 tekens zijn. Dan scrolt het scherm en staat Inloggen onder de vouw; de
       standaardtekst past op 844 px. De app kapt niets af.
-    - **Goedkeuring**: het scherm is met deze opbouw goedgekeurd op 25 december 2026.
+    - **Goedkeuring**: het scherm is op 25 december 2026 goedgekeurd zonder de tip. Met de tip is het "draft" tot er een
+      nieuwe export is.
     - **Tests**: een browsertest met de standaardtekst, met een eigen tekst van twee alinea's met HTML-tekens en een
       telefoonnummer, en met 2000 tekens op 320 px breed.
     - **Alternatieven**: de vaste tekst houden; dan doet de instelling niets. De tekst op Start; daar staat hij elke
@@ -1030,6 +1034,24 @@ de schermen van de beheerder in fase 5b.
       bij het account; dan geldt de keuze op elk toestel, maar pas na het inloggen, en is er een veld in `Member` en
       `PATCH /me` nodig.
     - **Alternatief**: alleen de telefoon volgen, zonder scherm.
+73. **De uitleg om de app op het beginscherm te zetten staat bij Mijn account, op het scherm App op je telefoon**
+    (`install-app`, besloten op 26 december 2026). De teksten en stappen staan in
+    `docs/design/walker/mobile/README.md`, onder Account.
+    - **Eerst inloggen, dan installeren.** Op een iPhone deelt een app op het beginscherm het inloggen niet met Safari, en
+      de uitnodigingslink werkt één keer. Wie installeert vóór het inloggen, opent dus een app zonder sessie. Daarom
+      heeft Welkom alleen een tip zonder knop, die naar Mijn account wijst, en zegt het scherm dat een loper op een
+      iPhone in de app één keer opnieuw inlogt.
+    - **iPhone of Android**: de app kiest de telefoon die hij herkent, en de loper kan wisselen.
+    - **In de geïnstalleerde app** (`display-mode: standalone`) staat "Je gebruikt de app al." op de plek van de keuze en
+      de stappen.
+    - **Geen tip op Start**, bewust: Start toont al meldingen over rondes, terugmelden, bereik en een nieuwe versie.
+    - **Het manifest** (vastgesteld 3) heeft de naam, `theme_color`, `background_color` en iconen van 192 en 512 px. Een
+      maskable icon ontbreekt; zonder dat zet Android het icoon verkleind op een witte vorm. T12 voegt het toe.
+    - **Elk scherm onder de drie tabbladen en Mijn account heeft een eigen link terug**, linksboven, want de
+      geïnstalleerde app heeft geen terugknop van de browser. Op een modaal scherm is dat "Annuleren" en op een
+      doodlopend scherm de hoofdknop (beslissing 44).
+    - **Alternatief**: een tip of knop om te installeren op Welkom of Start. Op Welkom gaat het op een iPhone mis, en op
+      Start komt er een melding bij.
 
 ## Nieuwe afhankelijkheden (goedgekeurd op 18 november 2026)
 
@@ -1161,7 +1183,8 @@ A. Welke schermen er zijn. Verwacht, op bestandsnaam:
    Resultaat: report-result, round-not-walked, round-past.
    Mijn rondes: my-rounds, my-rounds-empty.
    Fouten bij een ronde: not-found, no-access.
-   Mijn account: my-account, my-details, download-data, confirm-identity, my-activity, notifications, display.
+   Mijn account: my-account, my-details, download-data, confirm-identity, my-activity, notifications, display,
+   install-app.
    Koppelingen: integrations, confirm-identity-integration, new-integration, integration-created.
    Algemeen: error, error-offline, page-not-found, under-construction, help. Met "· later" in de titel: privacy,
    handbook; die controleer je alleen op hun titel. flow heeft geen status. Elk ander scherm heeft "· concept", tenzij
@@ -1187,6 +1210,8 @@ B. Navigatie
       erna.
    6. De knoppen van een ronde staan in een vaste balk direct boven de tabbalk.
    7. Afmelden staat alleen bij een ronde die nog niet begonnen is, Resultaat melden alleen bij een ronde die begonnen is.
+   29. Elk scherm met een tabbalk heeft linksboven een link terug, behalve Main, calendar, my-rounds, my-account en de
+       doodlopende schermen.
 
 C. Doodlopende schermen (page-not-found, not-found, no-access, error, error-offline, under-construction)
    8. Van boven naar beneden: kop, illustratie, korte uitleg, één hoofdknop, link Hulp en spoed, en geen regel
@@ -1194,9 +1219,9 @@ C. Doodlopende schermen (page-not-found, not-found, no-access, error, error-offl
       Een woordgrap staat alleen op deze schermen.
 
 D. Vaste teksten, letterlijk
-   9. my-account, in deze volgorde: de kop INSTELLINGEN met Mijn gegevens, Meldingen, Weergave, Koppelingen; de kop
-      INFORMATIE met Hulp en spoed, Mijn activiteit, Privacyverklaring, Toegankelijkheidsverklaring; los daaronder
-      Uitloggen, en onderaan de versie. Geen Lopers, geen Handleiding.
+   9. my-account, in deze volgorde: de kop INSTELLINGEN met Mijn gegevens, Meldingen, Weergave, App op je
+      telefoon, Koppelingen; de kop INFORMATIE met Hulp en spoed, Mijn activiteit, Privacyverklaring,
+      Toegankelijkheidsverklaring; los daaronder Uitloggen, en onderaan de versie. Geen Lopers, geen Handleiding.
       Een notitie ernaast zegt dat de twee verklaringen er alleen staan als de beheerder het adres heeft ingevuld.
    10. notifications: "Mail mij over rondes die een loopmaatje zoeken. Je krijgt hooguit één mail per dag."
    11. set-password, set-password-error en confirm-identity: "Minstens 15 tekens. Kies vier losse woorden die niet bij
@@ -1220,9 +1245,15 @@ D. Vaste teksten, letterlijk
    19. Het label "Vandaag" staat alleen bij een open ronde van vandaag, en die ronde staat vooraan.
    20. Nergens "Meer" of "Account" als naam van een plek; het heet Mijn account.
    21. welcome: de kop is "Welkom", zonder naam, met daaronder "Welkom bij de buurtpreventie. Hier zie je welke rondes
-       nog een loopmaatje zoeken. Loop je mee? Meld je dan aan bij een ronde."
+       nog een loopmaatje zoeken. Loop je mee? Meld je dan aan bij een ronde." Onder het vak over de uitnodiging, zonder
+       knop: "Tip: je kunt deze app op het beginscherm van je telefoon zetten. Hoe dat werkt, lees je na het inloggen
+       bij Mijn account."
    28. login-code en login-code-error: het e-mailadres op een eigen regel, met daaronder "Is dit adres bij ons bekend?
        Dan krijg je een mail met een code van 6 cijfers.". Nergens dat er een code gemaild is.
+   30. install-app: onder de kop "Zet deze app op het beginscherm van je telefoon. Dan open je hem met één tik, net als
+       een gewone app. Je hoeft niets te downloaden." Daaronder een keuze tussen iPhone en Android, met vier stappen per
+       telefoon. Is de app geïnstalleerd, dan staat op die plek alleen "Je gebruikt de app al.".
+   31. Main heeft geen tip om de app te installeren.
 
 E. Toegankelijk en leesbaar
    22. Op 390 en op 320 px breed: geen tekst over een rand, niets afgekapt, niets over elkaar, geen horizontaal scrollen.
@@ -1448,6 +1479,11 @@ betekent de drie schermen opnieuw bouwen zonder winst die de proef laat zien. Dr
     groot scrolt geen scherm horizontaal op 320 px, ook met tekst op 200 %;
   - de keuze staat in `localStorage` en blijft staan na uitloggen, met een browsertest; `docs/frontend.md` en I41 in
     `docs/threat-model.md` noemen het nieuwe veld.
+- App op je telefoon op `#/account/install-app` (beslissing 73), met een browsertest op de vooraf gekozen telefoon bij een
+  iPhone en bij Android, op het wisselen, en op "Je gebruikt de app al." in de geïnstalleerde app; de tip op Welkom, en
+  geen tip op Start.
+- Elk scherm onder de drie tabbladen en Mijn account heeft een link terug (beslissing 73), met een browsertest die elke
+  route van de router langsgaat.
 - Account op `#/account` met de onderdelen onder `#/account/…` (beslissing 41), met een browsertest dat `#/account`
   en elk onderdeel een scherm openen. Test eerst: `BuddyNeededMail` zegt "bij Mijn account → Meldingen" en linkt
   naar `app/#/account/notifications`, de tokenmails zeggen "bij Mijn account → Koppelingen", in `nl` en `en`.
@@ -1462,6 +1498,9 @@ betekent de drie schermen opnieuw bouwen zonder winst die de proef laat zien. Dr
 - Manifest-link, service worker en Start, offline (beslissing 32), met tests voor wat wel en niet in de cache komt en
   het wissen bij uitloggen; "Nieuwe versie beschikbaar"; zonder `HTMLScriptElement.supports` (iOS 15) geen service
   worker en zonder bereik `error-offline`.
+- Een maskable icon in het manifest (beslissing 73): `purpose` bij de iconen in `GET /manifest.webmanifest`, met
+  OpenAPI en Hurl. Android snijdt de rand van zo'n icoon weg. **Nog te kiezen**: wat er gebeurt met een icoon dat de
+  vereniging zelf uploadt en dat tot de rand loopt.
 - De initialen in `localStorage` (beslissing 32): het rondje staat er zonder bereik, en na uitloggen en na een 401
   staan ze er niet meer.
 - De eigen naam en de huisstijl in `localStorage` en het logo in de cache (beslissing 32): `start-offline` toont ze
