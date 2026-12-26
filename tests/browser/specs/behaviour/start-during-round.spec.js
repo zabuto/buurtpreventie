@@ -6,7 +6,10 @@ const EIGHT_O_CLOCK = '2026-11-16T19:00:00Z';
 const card = (page) => page.getByRole('link', { name: /^(Je ronde begint zo|Je loopt nu een ronde)/ });
 const buddyNeeded = (page) => page.getByRole('region', { name: 'Loopmaatje nodig' });
 
-/** Start at a moment of 16 November 2026, given in UTC; the clock runs from there. */
+/**
+ * Start at a moment of 16 November 2026, given in UTC. The clock runs from there: a test that depends on a second
+ * stops it with pauseAt(), as runFor() alone adds to the time that passes by itself.
+ */
 async function openStart(page, time, lists) {
     await page.clock.install({ time: `2026-11-16T${time}Z` });
     const calls = await mockApi(page, startAnswers(lists));
@@ -57,9 +60,10 @@ for (const [state, more] of [
 test('a round that starts while Start is open gets its card and its words without a new request', async ({ page }) => {
     const calls = await openStart(page, '18:44:30', { upcoming: [round(EIGHT_O_CLOCK, ['Mary', 'Daan'], { reported: false })] });
     const requests = calls.length;
+    await page.clock.pauseAt('2026-11-16T18:44:59Z');
     await expect(card(page)).toHaveCount(0);
 
-    await page.clock.runFor('00:30');
+    await page.clock.runFor('00:01');
     await expect(card(page)).toContainText('Je ronde begint zo');
     await expect(card(page)).toContainText('Start om 20:00');
 
@@ -74,9 +78,10 @@ test('a round that starts while Start is open gets its card and its words withou
 
 test('the card goes four hours after the start while Start is open', async ({ page }) => {
     await openStart(page, '22:59:30', { current: [round(EIGHT_O_CLOCK, ['Mary'], { status: 'not_walked', reported: false })] });
+    await page.clock.pauseAt('2026-11-16T22:59:59Z');
     await expect(card(page)).toHaveCount(1);
 
-    await page.clock.runFor('00:30');
+    await page.clock.runFor('00:01');
 
     await expect(card(page)).toHaveCount(0);
 });
