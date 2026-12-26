@@ -209,8 +209,10 @@ README; `flow` en `kleuren` zijn overzichten, geen schermen.
     contact" en was `my-account` weer concept (beslissing 75). Daarna zijn `my-account`, `install-app` en de zes
     doodlopende schermen opnieuw goedgekeurd, elk met een nieuwe export, samen 33 schermen. Die 16 afbeeldingen zijn in
     tekst en maat gelijk aan versie `1798320220-e080`, en titel, status en hoogte van elk scherm kloppen met de README.
-    In versie `1798321255-f28c` is `language` erbij gekomen en is `my-account` weer concept, door de rij Taal
-    (beslissing 76), dus 32 schermen zijn goedgekeurd; ook daar kloppen titel, status en hoogte met de README.
+    In versie `1798321255-f28c` kwam `language` erbij en werd `my-account` weer concept, door de rij Taal
+    (beslissing 76). In versie `1798321967-03b2` zijn `my-account`, `language` en `help` goedgekeurd, samen 35 schermen.
+    Hun zes afbeeldingen zijn in tekst en maat gelijk aan het canvas, en titel, status en hoogte van elk scherm kloppen
+    met de README.
 27. **Op Welkom kent de app de naam van het nieuwe lid niet.** Het geheim uit de link gaat pas met de knop Inloggen naar
     `POST /auth/invitation` (fase 2, beslissing 12), en tot dan is er geen lid bekend. `GET /config`
     geeft de welkomsttekst wel zonder inloggen. Zie beslissing 59.
@@ -1126,8 +1128,8 @@ de schermen van de beheerder in fase 5b.
       en Mailen alleen als er een e-mailadres is. Met allebei staan de knoppen naast elkaar, onder "Bel of mail de
       coördinator". Met één van de twee staat er één brede knop, onder "Mail de coördinator" of "Bel de coördinator".
       Zonder allebei staat het hele blok er niet. Onder die tekst staat "Niet voor spoed. Bij spoed bel je 112."
-76. **Een loper kiest zelf de taal, Nederlands of Engels, op het scherm Taal** (`language`, in het canvas sinds 26
-    december 2026, concept), bereikbaar via Mijn account, onder INSTELLINGEN na Weergave. Wijzigt beslissing 18: daar
+76. **Een loper kiest zelf de taal, Nederlands of Engels, op het scherm Taal** (`language`, goedgekeurd op 26
+    december 2026), bereikbaar via Mijn account, onder INSTELLINGEN na Weergave. Wijzigt beslissing 18: daar
     komt de taal van de app alleen uit `/config`. De teksten staan in `docs/design/walker/mobile/README.md`, onder
     Account.
     - **De keuze werkt meteen**, zonder knop om op te slaan, en geldt voor de app en voor de mails aan de loper.
@@ -1140,14 +1142,16 @@ de schermen van de beheerder in fase 5b.
     - **De welkomst- en spoedtekst staan in de taal van de loper**, niet in die van de vereniging: juist bij spoed moet
       een loper de tekst begrijpen. De vereniging kan beide teksten in het Nederlands en in het Engels invullen, en voor
       een taal zonder eigen tekst is er de standaardtekst. Andere teksten van de vereniging, zoals een startpunt, een
-      uitkomst of een rij van Contact en melden, hebben één taal en blijven zoals ze zijn. De zin op het scherm over
-      teksten van de vereniging verandert daardoor in het canvas, vóór de goedkeuring.
+      uitkomst of een rij van Contact en melden, hebben één taal en blijven zoals ze zijn.
     - **De instelling `language` van de vereniging** blijft voor de uitnodiging en andere mails aan een lid dat nog geen
       taal heeft.
     - **De schermen zonder inloggen** staan in de taal van de telefoon, en in het Engels als dat geen Nederlands of
       Engels is.
-    - **Nog te kiezen**: of de taal die de app de eerste keer zelf kiest ook voor de mails geldt, of pas de keuze van de
-      loper op het scherm Taal.
+    - **Nog te kiezen**:
+      - of de taal die de app de eerste keer zelf kiest ook voor de mails geldt, of pas de keuze van de loper op het
+        scherm Taal;
+      - de zin "Teksten van de vereniging blijven in de taal waarin ze zijn geschreven." op het goedgekeurde scherm. Die
+        noemt geen uitzondering voor de welkomst- en spoedtekst.
 
 ## Nieuwe afhankelijkheden (goedgekeurd op 18 november 2026)
 
@@ -1189,20 +1193,20 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
 - `docs/design/walker/mobile/README.md`: de afspraken (2x, een maat uit de afbeelding gedeeld door twee is de maat in
   CSS-pixels) en de lijst van schermen met per scherm de status en de hoogte in CSS-pixels.
 - Jij keurt alle schermen goed (beslissing 3), ook de schermen voor inloggen die op 28 november 2026 al goedgekeurd
-  waren: sinds 25 december 2026 staat elk scherm op concept, zodat je ze opnieuw bekijkt. Goedgekeurd zijn 32 schermen:
-  de negen onder Inloggen, de zes onder Start, zeven van de negen onder Account, de vier onder Koppelingen en de zes
-  doodlopende schermen (beslissing 44). Op 26 december 2026 kregen `set-password` en `set-password-error` een nieuwe
-  hulptekst en een nieuwe goedkeuring: "Kies drie of vier losse woorden die niet bij elkaar horen", zonder voorbeeld,
-  want een voorbeeld wordt overgenomen. `confirm-identity` heeft dezelfde tekst. Daarna is "drie of vier" veranderd in
-  "vier" (T7, besluit 5), ook in het canvas en op de drie afbeeldingen; die zijn op 26 december 2026 opnieuw
-  goedgekeurd. Op die dag gingen `login-code` en `login-code-error` (een onderstreepte link), `integrations` (een rode
-  rand om "Intrekken") en `my-account` (twee groepen en de rij Weergave, beslissing 41) terug naar concept, en kwam
-  `display` erbij (beslissing 72). Die vijf, `welcome` (de tip, beslissing 73), `notifications`, `install-app`
+  waren: sinds 25 december 2026 staat elk scherm op concept, zodat je ze opnieuw bekijkt. Goedgekeurd zijn 35 schermen:
+  de negen onder Inloggen, de zes onder Start, de negen onder Account, de vier onder Koppelingen, de zes
+  doodlopende schermen (beslissing 44) en `help`. Op 26 december 2026 kregen `set-password` en `set-password-error` een
+  nieuwe hulptekst en een nieuwe goedkeuring: "Kies drie of vier losse woorden die niet bij elkaar horen", zonder
+  voorbeeld, want een voorbeeld wordt overgenomen. `confirm-identity` heeft dezelfde tekst. Daarna is "drie of vier"
+  veranderd in "vier" (T7, besluit 5), ook in het canvas en op de drie afbeeldingen; die zijn op 26 december 2026
+  opnieuw goedgekeurd. Op die dag gingen `login-code` en `login-code-error` (een onderstreepte link), `integrations`
+  (een rode rand om "Intrekken") en `my-account` (twee groepen en de rij Weergave, beslissing 41) terug naar concept, en
+  kwam `display` erbij (beslissing 72). Die vijf, `welcome` (de tip, beslissing 73), `notifications`, `install-app`
   (beslissing 73), `not-found` en `no-access` zijn die dag goedgekeurd, en elk goedgekeurd scherm kreeg een export in
   licht en in donker. Later die dag zijn `my-account`, `install-app` (beslissing 73) en de zes doodlopende schermen
-  (beslissing 75) opnieuw goedgekeurd, met een nieuwe export. Daarna kwam `language` erbij (beslissing 76). De andere
-  volgen, ook `help` en `my-account`, die na hun goedkeuring veranderden (beslissingen 69, 74, 75 en 76); `handbook`
-  komt later.
+  (beslissing 75) opnieuw goedgekeurd, met een nieuwe export. Daarna kwam `language` erbij (beslissing 76), en is het
+  die dag goedgekeurd met `my-account` en `help`, die na hun goedkeuring veranderd waren (beslissingen 69, 74, 75 en
+  76). De andere volgen; `handbook` komt later.
 - Per goedgekeurd scherm: prompt B in de chat van het canvas (titels en een tabel), dan export via het menu van het
   canvas, dan prompt D in Claude Code met die tabel: de PNG's en de status in `docs/design/walker/mobile/`
   (beslissingen 1 en 2).

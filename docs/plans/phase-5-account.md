@@ -28,12 +28,11 @@ Status en hoogte per scherm: `docs/design/walker/mobile/README.md`.
 | Groep daar | Schermen | Ontwerp |
 | --- | --- | --- |
 | Sign-in | `welcome`, `set-password`, `set-password-error` | goedgekeurd |
-| Account | alle, behalve `my-account` en `language` | goedgekeurd |
-| Account | `my-account`, `language` | concept: de rij en het scherm Taal zijn nieuw (beslissing 76) |
+| Account | alle negen | goedgekeurd |
 | Integrations | alle vier | goedgekeurd |
-| General | `help` | concept: veranderde na de goedkeuring (beslissingen 69, 74 en 75) |
+| General | `help` | goedgekeurd |
 
-De bouw kan beginnen zonder `help`, `my-account` en `language`; die schermen volgen na de goedkeuring.
+Elk scherm van dit deel is goedgekeurd. Alleen Taal wacht op de keuzes bij beslissing 76.
 
 ## Taken
 
@@ -93,7 +92,7 @@ Branch: `feature/phase-5-account` vanaf `develop`.
     groot scrolt geen scherm horizontaal op 320 px, ook met tekst op 200 %;
   - de keuze staat in `localStorage` en blijft staan na uitloggen, met een browsertest; `docs/frontend.md` en I41 in
     `docs/threat-model.md` noemen het nieuwe veld.
-- Taal op `#/account/language` (beslissing 76), na de goedkeuring en de keuze die daar open staat.
+- Taal op `#/account/language` (beslissing 76), na de keuzes die daar open staan.
 - App op de telefoon op `#/account/install-app` (beslissing 73), met een browsertest op de vooraf gekozen telefoon bij
   een iPhone en bij Android, op het wisselen, en op "Je gebruikt de app al." in de geïnstalleerde app; de tip op
   Welkom, en geen tip op Start.

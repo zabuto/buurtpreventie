@@ -142,14 +142,14 @@ What Start does and which rules it follows: [start.md](start.md).
 
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
-| `my-account.png` | Mijn account | draft | 1079 (scrolls) |
+| `my-account.png` | Mijn account | approved 2026-12-26 | 1079 (scrolls) |
 | `my-details.png` | Mijn gegevens | approved 2026-12-25 | 1215 (scrolls) |
 | `download-data.png` | Mijn gegevens downloaden | approved 2026-12-25 | 844 |
 | `confirm-identity.png` | Wachtwoord instellen (via Mijn gegevens) | approved 2026-12-26 | 844 |
 | `my-activity.png` | Mijn activiteit | approved 2026-12-26 | 850 (scrolls) |
 | `notifications.png` | Meldingen | approved 2026-12-26 | 866 (scrolls) |
 | `display.png` | Weergave | approved 2026-12-26 | 915 (scrolls) |
-| `language.png` | Taal | draft | 844 |
+| `language.png` | Taal | approved 2026-12-26 | 844 |
 | `install-app.png` | App op de telefoon | approved 2026-12-26 | 844 |
 
 What setting a password from Mijn gegevens does and which rules it follows: [confirm-identity.md](confirm-identity.md).
@@ -221,7 +221,7 @@ in the look of the status "good". The image shows the steps for the iPhone.
 | `error-offline.png` | Er ging iets mis — geen bereik | approved 2026-12-26 | 844 |
 | `page-not-found.png` | Pagina niet gevonden | approved 2026-12-26 | 844 |
 | `under-construction.png` | In aanbouw | approved 2026-12-26 | 844 |
-| `help.png` | Spoed en contact | draft | 1086 (scrolls) |
+| `help.png` | Spoed en contact | approved 2026-12-26 | 1086 (scrolls) |
 | `handbook.png` | Handleiding voor lopers | later | 999 (scrolls) |
 
 Why the groups are as they are:
