@@ -78,7 +78,7 @@ reason) or `NoConnection`.
 
 | What happens | What the walker sees |
 |---|---|
-| 401 while fetching | The login page with the reason (`session-ended`); the address stays, so the login leads back to the page |
+| 401, while fetching or on a change | The login page with the reason (`session-ended`); the address stays, so the login leads back to the page |
 | A failure while fetching, with nothing on the screen | A page of its own with "Opnieuw proberen" (`failure`) |
 | A failure while fetching, with data on the screen | The data, with a message below the top bar (`problem`) |
 | A change that fails | The same message, which also says what still holds: "Je loopt nog niet mee met de ronde." |

@@ -51,9 +51,13 @@ Start; the [list of screens](README.md#start) has their status. Each is an examp
   The round on the card has no place in "Je ronde hierna" and "Nog te doen": the card opens it.
   The card at the top appears 15 minutes before the start. Until the start it says "Je ronde begint zo" and "Start om
   20:00", from the start "Je loopt nu een ronde" and "Gestart om 20:00". The image shows a round that has started.
+  The card goes once the round has a report or is cancelled, and at the latest 4 hours after the start.
 - **No buddy needed** (`start-empty`): when no round in the next 7 days needs a walker, "Loopmaatje nodig" holds no
   cards. It has no number, and says "Alle rondes hebben genoeg lopers" and "De komende 7 dagen zoekt niemand een
   loopmaatje. Wil je zelf lopen? Plan een ronde.", with the button "Ronde plannen".
+- **Only the walker's own round needs a buddy:** there are no cards either, but the text of `start-empty` would be
+  untrue. It says "Alleen je eigen ronde zoekt een loopmaatje" and "Wil je vaker lopen? Plan een ronde.", without the
+  tick and with the same button. This state has no image.
 - **Offline** nothing between the top bar and the tab bar can be tapped: no arrows and no link to Mijn rondes. "Ik loop
   mee" is grey, with "Je kunt je aanmelden als je weer internet hebt." below it. The heading "Loopmaatje nodig" has no
   number.

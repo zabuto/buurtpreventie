@@ -1,7 +1,7 @@
 # Mijn activiteit
 
-The lines behind [`my-activity.png`](my-activity.png), approved on 26 December 2026, in Dutch and English. The image shows
-five of them, this page has them all.
+The lines behind [`my-activity.png`](my-activity.png), approved on 26 December 2026, in Dutch and English. The image
+shows five of them, this page has them all.
 
 ## How a line reads
 

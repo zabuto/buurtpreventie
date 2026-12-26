@@ -26,8 +26,9 @@ src/
     Infrastructure/   shared technical code: Doctrine types and transaction, Symfony authorization, problems,
                       the MCP plumbing, mail and notifications, the generator
   Kernel.php
-tests/                the same folders as src/, plus Architecture/, Database/, Dependencies/, Hosting/, Release/,
-                      Support/ and Tools/
+frontend/             the app for walkers, see frontend.md
+tests/                the same folders as src/, plus Architecture/, Database/, Dependencies/, Frontend/, Hosting/,
+                      Release/, Support/ and Tools/, and browser/ with the browser tests on Node
 plugins/buurtpreventie/  the Claude Code plugin: MCP configuration and skill, see MCP server
 .claude-plugin/       the marketplace that lists the plugin
 ```

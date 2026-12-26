@@ -34,6 +34,7 @@ These are not stored in files and must be set again on a fork or a recreated rep
 | --- | --- | --- |
 | `ci.yml`, checks job | Every pull request, every push to `develop` and `main` | `composer check` on PHP 8.4; see [testing.md](testing.md) |
 | `ci.yml`, database jobs "Database (MariaDB 10.11)", "Database (MariaDB 11.8)" and "Database (MySQL 8.4)" | Same | A fresh `APP_SECRET` and `AUDIT_SECRET` per run, migrations from an empty database, `doctrine:schema:validate`, every `down()` and up again, the database tests with `REQUIRE_DATABASE=1`, and every sample data set; see [testing.md](testing.md#database-tests) |
+| `ci.yml`, job "Browser" | Same | The frontend in Chromium, WebKit and Firefox, with axe-core; see [testing.md](testing.md#browser-tests) |
 | `ci.yml`, security scan job | Same | Opengrep with the rules in `.opengrep/rules/`; see [testing.md](testing.md#security-scan) |
 | `pull-request-title.yml` | A pull request opened, edited, reopened or pushed to | The title is a Conventional Commit (`type(scope): summary`), because the squash merge makes it the commit message on `develop` |
 | `weekly.yml`, audit job | Monday 05:00 UTC and by hand | `composer audit` on `develop`; opens an issue on an advisory |
@@ -47,11 +48,11 @@ are pinned to a commit SHA; Dependabot keeps them up to date.
 
 ## Dependabot
 
-`.github/dependabot.yml`: weekly for Composer, GitHub Actions and the images in `compose.yaml` (Mailpit; the
-database image is set through a variable, which Dependabot skips), targeting `develop`. Security updates target the
-default branch.
+`.github/dependabot.yml`: weekly for Composer, the npm packages of the browser tests (`tests/browser`), GitHub Actions
+and the images in `compose.yaml` (Mailpit; the database image is set through a variable, which Dependabot skips),
+targeting `develop`. Security updates target the default branch.
 
-**Cooldown.** Dependabot proposes a Composer patch or minor only after 7 days and a major after 14;
+**Cooldown.** Dependabot proposes a Composer or npm patch or minor only after 7 days and a major after 14;
 actions and images wait 7 days. No dependency is exempt; `DependabotCooldownTest` keeps it that way. Security
 updates are not subject to it. Composer itself withholds every release younger than 24 hours
 (`config.policy.cooldown`), also for a security update and on a developer machine;
@@ -60,7 +61,7 @@ updates are not subject to it. Composer itself withholds every release younger t
 
 | Update | Pull request | Merge |
 | --- | --- | --- |
-| Patch | All Composer patch updates together | Automatic once CI is green |
+| Patch | All patch updates together, one pull request for Composer and one for npm | Automatic once CI is green |
 | Minor | One per package, so a red CI run names the package | Automatic once CI is green; for a package below 1.0 (such as `phpat/phpat`) by the developer, because there a minor release may break the API |
 | Major | One per package | By the developer |
 
@@ -174,10 +175,14 @@ Every response under `/api/` and `/mcp` carries (`ApiSecurityHeaders`):
 | `X-Content-Type-Options` | `nosniff` | A browser never reads JSON as HTML or script |
 | `Referrer-Policy` | `no-referrer` | No API URL leaks to another site |
 | `Cross-Origin-Opener-Policy` | `same-origin` | Another site that opens the API in a window cannot reach it |
+| `X-Robots-Tag` | `noindex, nofollow` | The app is for members only, so no answer belongs in a search engine |
 | `Strict-Transport-Security` | `max-age=<HSTS_MAX_AGE>`, over HTTPS only, and only when an installation opts in | The browser keeps to HTTPS for this host, so an `http://` address typed on a hostile network cannot be intercepted before the redirect |
 
 In debug mode Symfony drops the policy from an error page, so its exception page can show; in `prod`
 the error response keeps it.
+
+The files of the app under `/app/` never pass PHP, so `frontend/.htaccess` gives them their headers. That needs Apache
+or LiteSpeed with `mod_headers`. nginx ignores the file, so there the host has to set the same headers for `/app/`.
 
 ## Symfony 8.4 LTS
 
