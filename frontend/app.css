@@ -23,7 +23,6 @@
     --ok-faint: #e3f1ef;
     --ok-text: #0e5a53;
     --notice: #16191d;
-    --under-way: #2dd4bf;
     --on-notice: #ffffff;
     --primary: var(--primary-in-light, #1d4ed8);
     --on-primary: #ffffff;
@@ -52,7 +51,6 @@
         --ok-faint: #12302d;
         --ok-text: #8adacf;
         --notice: #f2f3f5;
-        --under-way: #0e7a6f;
         --on-notice: #16191d;
         --primary: var(--primary-in-dark, #93b4fc);
         --on-primary: #121212;
@@ -683,11 +681,26 @@ button {
 }
 
 .round-under-way-mark {
+    position: relative;
+    display: flex;
     flex: none;
-    width: 0.6667rem;
-    height: 0.6667rem;
+    align-items: center;
+    justify-content: center;
+    width: 2.2222rem;
+    height: 2.2222rem;
+}
+
+/* A tint of the text, as the card is dark in light mode and light in dark mode. */
+.round-under-way-mark::before {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
     border-radius: 50%;
-    background: var(--under-way);
+    background: currentColor;
+    content: '';
+    opacity: 0.14;
 }
 
 .round-under-way-text {

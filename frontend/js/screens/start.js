@@ -128,7 +128,7 @@ class Start extends Screen {
 
         return html`
             <a class="round-under-way" href="#/rounds/${round.id}">
-                <span class="round-under-way-mark"></span>
+                <span class="round-under-way-mark">${icon('walker')}</span>
                 <span class="round-under-way-text">
                     <span class="round-under-way-title">${t(isOn ? 'start.round_on' : 'start.round_soon')}</span>
                     <span>${t(isOn ? 'start.started_at' : 'start.starts_at', { time })} · ${this.walkersWithMe(round)}</span>

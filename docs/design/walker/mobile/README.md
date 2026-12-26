@@ -65,7 +65,7 @@ As of 26 December 2026.
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
 | `start.png` | Start | approved 2026-12-25 | 844 |
-| `start-during-round.png` | Start — tijdens een ronde | approved 2026-12-25 | 844 |
+| `start-during-round.png` | Start — tijdens een ronde | approved 2026-12-26 | 844 |
 | `start-empty.png` | Start — geen loopmaatje nodig | approved 2026-12-25 | 844 |
 | `start-offline.png` | Start — offline | approved 2026-12-25 | 844 |
 | `no-connection.png` | Geen verbinding | approved 2026-12-25 | 844 |
@@ -246,8 +246,9 @@ which looks the same.
 | --- | --- | --- | --- | --- |
 | Orange: to do | `#FDEFD9` | `#EDB676` | `#8A4204` | `#D9731A` for the bar |
 | Teal: good | `#E3F1EF` | `#8CC7BF` | `#0E5A53` | |
-| Teal: round under way | | | | `#2DD4BF` for the dot, only on the dark notice |
 | Red: error | `#FDECEA` | `#F3B4AD` | `#8F1D14` | `#B42318` for the border of a field with an error, the text of the error and a button with a risk ("Intrekken", "Ja, afmelden", "Bel 112") |
+
+A round under way has no colour of its own: a white walker on the dark notice, beside the text.
 
 ## Adding an approved screen
 

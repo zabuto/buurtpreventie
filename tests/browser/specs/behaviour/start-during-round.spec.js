@@ -33,6 +33,19 @@ test('a round without a meeting point has a card without that line', async ({ pa
     await expect(card(page)).toHaveText(/^\s*Je loopt nu een ronde\s+Gestart om 20:00 · alleen jij\s*$/);
 });
 
+// The card is dark in light mode and light in dark mode, so a fixed colour would fade on one of the two.
+for (const [colorScheme, color] of [['light', 'rgb(255, 255, 255)'], ['dark', 'rgb(22, 25, 29)']]) {
+    test(`the card shows a walker in the colour of its text in ${colorScheme} mode`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme });
+        await openStart(page, '19:30:00', { current: [round(EIGHT_O_CLOCK, ['Mary', 'Daan'], { reported: false })] });
+
+        const walker = card(page).locator('.round-under-way-mark .icon');
+        await expect(walker).toBeVisible();
+        await expect(walker).toHaveCSS('stroke', color);
+        await expect(walker.locator('circle')).toHaveCSS('fill', color);
+    });
+}
+
 for (const [moment, time, isShown] of [
     ['16 minutes before the start', '18:44:00', false],
     ['15 minutes before the start', '18:45:00', true],
