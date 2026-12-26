@@ -1,6 +1,6 @@
 import { html, nothing } from '../../vendor/lit-core.min.js';
 import { call, NoConnection } from '../api.js';
-import { loadTexts, t } from '../i18n.js';
+import { hasTexts, loadTexts, t } from '../i18n.js';
 import { replacePage, routeOf } from '../router.js';
 import { codeRequest, forgetCodeRequest, loadMember } from '../session.js';
 import { applyTheme } from '../theme.js';
@@ -59,7 +59,7 @@ class App extends Element {
         new FocusInView(this);
         this.openRoute = this.openRoute.bind(this);
         this.addEventListener('signed-in', (event) => this.signIn(event.detail));
-        this.addEventListener('code-requested', () => { location.hash = '#/login/code'; });
+        this.addEventListener('code-requested', () => this.openCodePage());
         this.addEventListener('session-ended', () => this.endSession());
         this.addEventListener('notice', (event) => this.showNotice(event.detail));
         this.addEventListener('problem', (event) => this.showProblem(event.detail));
@@ -96,7 +96,18 @@ class App extends Element {
     /** The login pages have nothing for a member who is logged in. */
     leaveLogin() {
         if (['login', 'login-code'].includes(this.route.screen)) {
-            this.moveTo('/');
+            const path = this.returnPath();
+            forgetCodeRequest();
+            this.moveTo(path);
+        }
+    }
+
+    /** The address may be that of the code page already, for a visitor whose request ended. */
+    openCodePage() {
+        if (this.route.screen === 'login-code') {
+            this.openRoute();
+        } else {
+            location.hash = '#/login/code';
         }
     }
 
@@ -121,8 +132,10 @@ class App extends Element {
                 this.moveTo('/login/code');
             }
         } catch (error) {
+            if (!hasTexts()) {
+                await this.loadFallbackTexts();
+            }
             this.showFailure(error);
-            await this.loadFallbackTexts();
         }
         this.isReady = true;
     }
@@ -155,7 +168,10 @@ class App extends Element {
     }
 
     endSession() {
-        this.expiredEmail = this.member ? this.member.email : '';
+        if (!this.member) {
+            return;
+        }
+        this.expiredEmail = this.member.email;
         this.member = null;
         this.notice = null;
         this.problem = null;
@@ -197,11 +213,11 @@ class App extends Element {
     }
 
     render() {
-        if (!this.isReady) {
+        if (!this.isReady || !hasTexts()) {
             return nothing;
         }
 
-        return this.member || this.failure ? this.renderPage() : this.renderSignedOut();
+        return this.member ? this.renderPage() : this.renderSignedOut();
     }
 
     renderPage() {
@@ -214,11 +230,11 @@ class App extends Element {
                         <span class="brand-name">${this.config && this.config.associationShortName}</span>
                     </div>
                 </div>
-                ${this.member ? this.renderAccountLink() : nothing}
+                ${this.renderAccountLink()}
             </header>
             ${this.problem ? problemBar(this.problem, () => this.closeProblem()) : nothing}
             <main>${this.renderScreen()}</main>
-            ${this.member ? html`<div class="bottom">${noticeArea(this.notice)}${this.renderTabs()}</div>` : nothing}
+            <div class="bottom">${noticeArea(this.notice)}${this.renderTabs()}</div>
         `;
     }
 
@@ -228,13 +244,13 @@ class App extends Element {
                 <header class="brand-block">
                     ${this.renderLogo()}
                     <span class="brand-kind">${t('app.name')}</span>
-                    <span class="brand-name">${this.config.associationShortName}</span>
+                    <span class="brand-name">${this.config && this.config.associationShortName}</span>
                 </header>
                 <main>${this.renderScreen()}</main>
                 <footer class="signed-out-footer">
                     <p>${t('signed_out.help')}</p>
                     <p>${t('signed_out.emergency')} <strong>112</strong>.</p>
-                    ${this.config.privacyUrl ? this.renderPrivacyLink() : nothing}
+                    ${this.config && this.config.privacyUrl ? this.renderPrivacyLink() : nothing}
                 </footer>
             </div>
         `;

@@ -3,7 +3,7 @@ import { call } from '../api.js';
 import { Screen } from '../components/element.js';
 import { icon } from '../components/icons.js';
 import { errorMessage, failureText, infoMessage } from '../components/message.js';
-import { formatTime } from '../dates.js';
+import { timeAfter } from '../dates.js';
 import { t } from '../i18n.js';
 import { remembersDevice, requestCode } from '../session.js';
 
@@ -110,8 +110,11 @@ class Login extends Screen {
         }
     }
 
-    /** Runs one request at a time, so a second tap on a slow connection sends nothing. */
-    async sendOnce(send) {
+    /**
+     * Runs one request at a time, so a second tap on a slow connection sends nothing. After a request that worked the
+     * form stays closed, because another page takes its place.
+     */
+    async sendOnce(request, onDone, onFailure) {
         if (this.isSending) {
             return;
         }
@@ -120,10 +123,13 @@ class Login extends Screen {
         this.message = '';
         this.isRefused = false;
         try {
-            await send();
-        } finally {
+            await request();
+        } catch (error) {
             this.isSending = false;
+            await onFailure(error);
+            return;
         }
+        onDone();
     }
 
     async logIn(event) {
@@ -140,17 +146,14 @@ class Login extends Screen {
             return;
         }
 
-        await this.sendOnce(async () => {
-            try {
-                await call('login', { body: { email, password, rememberMe: remembersDevice() } });
-                this.send('signed-in');
-            } catch (error) {
-                await this.showLoginFailure(error);
-            }
-        });
+        await this.sendOnce(
+            () => call('login', { body: { email, password, rememberMe: remembersDevice() } }),
+            () => this.send('signed-in'),
+            (error) => this.showFailure(error),
+        );
     }
 
-    async showLoginFailure(error) {
+    async showFailure(error) {
         if (error.code === 'login_failed') {
             this.message = t('login.failed');
             this.isRefused = true;
@@ -159,6 +162,8 @@ class Login extends Screen {
         } else if (error.status === 429) {
             this.message = t('login.blocked');
             this.block(error.retryAfter);
+            await this.updateComplete;
+            this.querySelector('.button-outline').focus();
         } else if (error.code === 'invalid_input') {
             await this.showFieldErrors(Object.fromEntries(error.violations.map(({ field, message }) => [field, message])));
         } else {
@@ -182,18 +187,19 @@ class Login extends Screen {
             return;
         }
 
-        await this.sendOnce(async () => {
-            try {
-                await requestCode(email, this.returnTo);
-                this.send('code-requested');
-            } catch (error) {
-                if (error.status === 429) {
-                    this.message = t('code.too_many_requests', { time: formatTime(new Date(Date.now() + error.retryAfter * 1000)) });
-                } else {
-                    await this.showLoginFailure(error);
-                }
-            }
-        });
+        await this.sendOnce(
+            () => requestCode(email, this.returnTo),
+            () => this.send('code-requested'),
+            (error) => this.showCodeFailure(error),
+        );
+    }
+
+    async showCodeFailure(error) {
+        if (error.status === 429) {
+            this.message = t('code.too_many_requests', { time: timeAfter(error.retryAfter) });
+        } else {
+            await this.showFailure(error);
+        }
     }
 }
 customElements.define('bp-login', Login);

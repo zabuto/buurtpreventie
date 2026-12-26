@@ -31,8 +31,9 @@ export function formatMoment(startsAt, format) {
     return `${start} ${day} ${month}, ${hour}:${minute}`;
 }
 
-export function formatTime(date) {
-    const { hour, minute } = partsOf(date, { hour: '2-digit', minute: '2-digit' });
+/** The time a number of seconds from this moment: "10:42". */
+export function timeAfter(seconds) {
+    const { hour, minute } = partsOf(new Date(Date.now() + seconds * 1000), { hour: '2-digit', minute: '2-digit' });
 
     return `${hour}:${minute}`;
 }

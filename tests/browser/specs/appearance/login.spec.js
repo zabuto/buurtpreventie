@@ -1,4 +1,5 @@
 import { expectGoodAppearance } from '../../support/appearance.js';
+import { MONDAY_EVENING, startAnswers } from '../../support/rounds.js';
 import { CONFIG, expect, mockApi, test } from '../../support/test.js';
 
 const refused = (code, more = {}, status = 401) => [status, { type: `urn:buurtpreventie:problem:${code}`, ...more }];
@@ -36,6 +37,34 @@ test('the login page with empty fields', async ({ page }) => {
     await openLogin(page);
     await page.getByRole('button', { name: 'Inloggen' }).click();
     await expect(page.getByText('Vul je wachtwoord in.')).toBeVisible();
+
+    await expectGoodAppearance(page);
+});
+
+test('the login page after a session that ended', async ({ page }) => {
+    await page.clock.install({ time: MONDAY_EVENING });
+    let gaps = { gaps: [] };
+    await mockApi(page, { ...startAnswers(), 'GET /staffing-gaps': () => gaps });
+    await page.goto('/app/');
+    await expect(page.getByRole('heading', { name: 'Loopmaatje nodig' })).toBeVisible();
+    gaps = refused('unauthorized');
+    await page.clock.fastForward('01:01');
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await expect(page.getByText('Je bent een tijd niet actief geweest.')).toBeVisible();
+
+    await expectGoodAppearance(page);
+});
+
+test('the code page after too many requests', async ({ page }) => {
+    let answer = [202, { challengeId: '0123456789abcdef0123456789abcdef' }];
+    await openLogin(page, { 'POST /auth/login-code': () => answer, 'POST /auth/login-code/verify': refused('login_code_ended') });
+    await page.getByLabel('E-mailadres').fill('mary@example.org');
+    await page.getByRole('button', { name: 'Stuur me een code per mail' }).click();
+    await page.getByLabel('Code uit de e-mail').fill('123456');
+    await page.getByRole('button', { name: 'Inloggen' }).click();
+    answer = [429, {}, { 'Retry-After': '2520' }];
+    await page.getByRole('button', { name: 'Stuur een nieuwe code' }).click();
+    await expect(page.getByRole('link', { name: 'Inloggen met wachtwoord' })).toBeVisible();
 
     await expectGoodAppearance(page);
 });

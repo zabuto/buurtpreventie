@@ -28,7 +28,8 @@ class Start extends Screen {
         super();
         this.lists = null;
         this.now = new Date();
-        this.isSending = false;
+        this.latestLoad = null;
+        this.roundsBeingChanged = new Set();
         this.refresh = new Refresh(this, () => this.load());
     }
 
@@ -41,18 +42,27 @@ class Start extends Screen {
         return t('page.start');
     }
 
+    /** Only the answers of the latest load count: an older one may arrive later, with a round the walker has joined since. */
     async load() {
+        const load = Symbol('load');
+        this.latestLoad = load;
+        const isOutdated = () => this.latestLoad !== load || !this.isConnected;
         try {
             const [upcoming, toReport, gaps] = await Promise.all([
                 call('myRounds', { query: { view: 'upcoming' } }),
                 call('myRounds', { query: { view: 'to_report', limit: 1 } }),
                 call('staffingGaps', { query: { days: DAYS } }),
             ]);
+            if (isOutdated()) {
+                return;
+            }
             this.now = new Date();
             this.lists = { upcoming: upcoming.rounds, toReport: toReport.rounds, gaps: gaps.gaps };
             this.refresh.done();
         } catch (error) {
-            this.showLoadFailure(error);
+            if (!isOutdated()) {
+                this.showLoadFailure(error);
+            }
         }
     }
 
@@ -185,14 +195,14 @@ class Start extends Screen {
     }
 
     /**
-     * Sends one change at a time and fetches the lists after it. The button that was tapped may be gone by then, and
+     * Sends one change at a time for a round and fetches the lists after it. The button that was tapped may be gone by then, and
      * with it the place of the keyboard, so the focus moves to the heading above the open rounds.
      */
     async change(endpoint, round, stateKey, onDone) {
-        if (this.isSending) {
+        if (this.roundsBeingChanged.has(round.id)) {
             return;
         }
-        this.isSending = true;
+        this.roundsBeingChanged.add(round.id);
         try {
             await call(endpoint, { parameters: { roundId: round.id } });
             onDone();
@@ -202,7 +212,10 @@ class Start extends Screen {
                 return;
             }
         } finally {
-            this.isSending = false;
+            this.roundsBeingChanged.delete(round.id);
+        }
+        if (!this.isConnected) {
+            return;
         }
         await this.load();
         await this.updateComplete;
@@ -218,7 +231,9 @@ class Start extends Screen {
             this.send('problem', { text: t('failure.no_connection_change', { state: t(stateKey) }), isOffline: true });
         } else if (error.status === 409 || error.status === 404) {
             this.send('problem', { text: error.problem.title });
-        } else if (error.status !== 401) {
+        } else if (error.status === 401) {
+            this.send('session-ended');
+        } else {
             this.send('problem', { text: t('failure.app_change', { state: t(stateKey) }) });
         }
     }

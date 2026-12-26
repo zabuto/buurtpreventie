@@ -50,6 +50,19 @@ test('"Terug" goes to the previous page, or to Start when there is none', async 
     await expect(page.getByRole('region', { name: 'Loopmaatje nodig' })).toBeVisible();
 });
 
+test('"Terug" goes to Start after going back to the first page of a visit', async ({ page }) => {
+    await mockApi(page, startAnswers());
+    await page.goto('/app/#/account');
+    await page.getByRole('link', { name: 'Kalender' }).click();
+    await expect(heading(page, 'Kalender')).toBeVisible();
+    await page.goBack();
+    await expect(heading(page, 'Mijn account')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Terug' }).click();
+
+    await expect(page.getByRole('region', { name: 'Loopmaatje nodig' })).toBeVisible();
+});
+
 for (const [state, answer, title] of [
     ['the app fails', [500, {}], 'Hier liep iets mis'],
     ['there is no connection', 'no connection', 'Er ging iets mis'],
@@ -76,6 +89,7 @@ test('a failure to read who is logged in is not taken for a visitor', async ({ p
 
     await expect(heading(page, 'Hier liep iets mis')).toBeVisible();
     await expect(page.getByLabel('Wachtwoord', { exact: true })).toHaveCount(0);
+    await expect(page.getByRole('contentinfo')).toContainText('Bel direct 112.');
 });
 
 test('no link of the app leads to a page it does not know', async ({ page }) => {

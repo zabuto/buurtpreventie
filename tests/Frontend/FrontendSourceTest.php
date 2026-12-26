@@ -74,9 +74,6 @@ final class FrontendSourceTest extends TestCase
     }
 
     /**
-     * A log line on a phone that is lent out or shared shows whoever opens the tools what a member did.
-     */
-    /**
      * @return iterable<string, array{string}>
      */
     public static function waysToWriteHtml(): iterable
@@ -105,6 +102,9 @@ final class FrontendSourceTest extends TestCase
         $this->assertSame([], $files);
     }
 
+    /**
+     * A log line on a phone that is lent out or shared shows whoever opens the tools what a member did.
+     */
     #[Test]
     public function the_scripts_write_nothing_to_the_console(): void
     {

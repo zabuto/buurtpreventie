@@ -12,6 +12,10 @@ export async function loadTexts(language) {
     document.documentElement.lang = locale;
 }
 
+export function hasTexts() {
+    return Object.keys(texts).length > 0;
+}
+
 export function language() {
     return locale;
 }

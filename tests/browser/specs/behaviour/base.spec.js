@@ -71,6 +71,7 @@ test.describe('in a browser that knows no modules', () => {
         const copy = page.getByRole('button', { name: /localhost:18443\/app\// });
         await copy.click();
         await expect(copy).toContainText('Gekopieerd');
+        await expect(page.getByRole('contentinfo')).toContainText('Spoed of gevaar? Bel direct 112.');
     });
 
     test('the page speaks Dutch when the settings do not arrive', async ({ page }) => {
@@ -80,6 +81,22 @@ test.describe('in a browser that knows no modules', () => {
 
         await expect(page.getByRole('heading', { level: 1, name: 'Update nodig' })).toBeVisible();
     });
+});
+
+test.describe('when a file of the app does not arrive', () => {
+    test.use({ allowedErrors: ['Failed to load resource', 'NetworkError', 'Loading', 'Cross-Origin', 'uncaught'] });
+
+    for (const file of ['vendor/lit-core.min.js', 'js/main.js', 'i18n/nl.json']) {
+        test(`the page says that the app cannot load without ${file}`, async ({ page }) => {
+            await mockApi(page, { 'GET /me': [401, {}] });
+            await page.route(`**/app/${file}`, (route) => route.abort());
+
+            await page.goto('/app/');
+
+            await expect(page.getByText('De app kan niet laden.')).toBeVisible();
+            await expect(page.locator('h1')).toHaveCount(0);
+        });
+    }
 });
 
 test.describe('without JavaScript', () => {

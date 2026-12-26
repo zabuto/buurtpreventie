@@ -1,5 +1,5 @@
 // The newest engines in CI accept syntax that the oldest supported browser refuses, and there a script with one unknown
-// character does not run at all. Safari 15.0 reads ES2021; a browser too old for that reads the notice in ES5.
+// character does not run at all. Safari 15.0 reads ES2021; the notices for a browser that runs none of it are ES5.
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -14,7 +14,7 @@ test('the frontend has scripts to check', () => {
 });
 
 for (const script of scripts) {
-    const isNotice = script === 'unsupported.js';
+    const isNotice = ['load-failure.js', 'unsupported.js'].includes(script);
 
     test(`${script} is ${isNotice ? 'ES5' : 'ES2021'}`, () => {
         const source = readFileSync(path.join(frontend, script), 'utf8');

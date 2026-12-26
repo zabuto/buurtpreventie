@@ -38,6 +38,7 @@
     "code.used_up": "Je hebt 5 keer een verkeerde code ingevuld. Deze code werkt daarom niet meer.",
     "code.limit": "Je kunt 3 keer per uur een code vragen. Lukt dat niet meer? Log dan in met je wachtwoord.",
     "code.too_many_requests": "Je hebt te vaak een code gevraagd. Wacht tot {time}, of log in met je wachtwoord.",
+    "code.too_many_tries": "Te vaak een verkeerde code. Wacht tot {time} en probeer het opnieuw.",
     "code.not_received": "Geen code gekregen? Kijk ook in je spam.",
     "code.send_new": "Stuur een nieuwe code",
     "code.send_new_in": "Stuur een nieuwe code (over {time})",

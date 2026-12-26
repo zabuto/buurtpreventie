@@ -76,7 +76,9 @@
 
         var footer = add(page, 'footer', '', 'signed-out-footer');
         add(footer, 'p', texts['signed_out.help']);
-        add(footer, 'p', texts['signed_out.emergency']);
+        var emergency = add(footer, 'p', texts['signed_out.emergency'] + ' ');
+        add(emergency, 'strong', '112');
+        emergency.appendChild(document.createTextNode('.'));
 
         document.title = texts['unsupported.title'];
         document.body.insertBefore(page, document.body.firstChild);

@@ -1,4 +1,4 @@
-import { CONFIG, expect, mockApi, tabKey, test } from '../../support/test.js';
+import { CONFIG, expect, mockApi, tabTo, test } from '../../support/test.js';
 import { gap, MONDAY_EVENING, round, startAnswers } from '../../support/rounds.js';
 
 const next = (page) => page.getByRole('region', { name: 'Je volgende ronde' });
@@ -174,6 +174,72 @@ test('tapping "Ik loop mee" twice signs up once', async ({ page }) => {
     expect(calls.filter((call) => call.key.startsWith('PUT'))).toHaveLength(1);
 });
 
+/** Holds back the answer to a request until the test releases it. */
+async function hold(page, address) {
+    let release;
+    const held = new Promise((resolve) => { release = resolve; });
+    await page.route(address, async (route) => { await held; await route.fallback(); }, { times: 1 });
+
+    return release;
+}
+
+test('two rounds joined on a slow connection both count', async ({ page }) => {
+    const [first, second] = [gap('2026-11-16T19:00:00Z', ['Peter']), gap('2026-11-17T19:00:00Z', ['Fatima'])];
+    const calls = await openStart(page, { gaps: [first, second] }, MONDAY_EVENING, {
+        [`PUT /rounds/${first.id}/walkers/me`]: [204],
+        [`PUT /rounds/${second.id}/walkers/me`]: [204],
+    });
+    const release = await hold(page, `**/rounds/${first.id}/walkers/me`);
+
+    await page.getByRole('button', { name: /16 november/ }).click();
+    await page.getByRole('button', { name: /17 november/ }).click();
+    await expect(page.getByRole('status')).toContainText('dinsdag 17 november');
+    release();
+    await expect(page.getByRole('status')).toContainText('maandag 16 november');
+
+    expect(calls.filter((call) => call.key.startsWith('PUT'))).toHaveLength(2);
+});
+
+test('a walker who has moved on hears that a sign-up failed', async ({ page }) => {
+    const wanted = gap('2026-11-16T19:00:00Z', ['Peter']);
+    await openStart(page, { gaps: [wanted] }, MONDAY_EVENING, { [`PUT /rounds/${wanted.id}/walkers/me`]: [500, {}] });
+    const release = await hold(page, `**/rounds/${wanted.id}/walkers/me`);
+
+    await page.getByRole('button', { name: /Ik loop mee/ }).click();
+    await page.getByRole('link', { name: 'Kalender' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Kalender' })).toBeVisible();
+    release();
+
+    await expect(page.getByRole('alert')).toContainText('Je loopt nog niet mee met de ronde.');
+    await expect(page.getByRole('heading', { level: 1, name: 'Kalender' })).toBeVisible();
+});
+
+test('a slow answer from before a sign-up does not bring the round back', async ({ page }) => {
+    await page.clock.install({ time: MONDAY_EVENING });
+    const wanted = gap('2026-11-16T19:00:00Z', ['Peter']);
+    let gaps = [wanted];
+    let release;
+    const held = new Promise((resolve) => { release = resolve; });
+    await mockApi(page, { ...startAnswers(), 'GET /staffing-gaps': () => ({ gaps }), [`PUT /rounds/${wanted.id}/walkers/me`]: () => { gaps = []; return [204]; } });
+    await page.goto('/app/');
+    await expect(open(page).getByRole('article')).toHaveCount(1);
+    await page.route('**/staffing-gaps?*', async (route) => {
+        await held;
+        await route.fulfill({ json: { gaps: [wanted] } });
+    }, { times: 1 });
+
+    await page.clock.fastForward('01:01');
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await page.getByRole('button', { name: /Ik loop mee/ }).click();
+    await expect(open(page).getByRole('article')).toHaveCount(0);
+    const late = page.waitForResponse('**/staffing-gaps?*');
+    release();
+    await (await late).finished();
+    await page.evaluate(() => new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(resolve)); }));
+
+    await expect(open(page).getByRole('article')).toHaveCount(0);
+});
+
 for (const [failure, answer, message] of [
     ['no connection', 'no connection', 'Geen internet. Je loopt nog niet mee met de ronde. Probeer het opnieuw als je weer internet hebt.'],
     ['a round that is full', [409, { type: 'urn:buurtpreventie:problem:round_is_full', title: 'Deze ronde is vol.' }], 'Deze ronde is vol.'],
@@ -249,21 +315,12 @@ test('a walker signs up and takes it back with the keyboard alone', async ({ pag
         [`PUT /rounds/${wanted.id}/walkers/me`]: [204],
         [`DELETE /rounds/${wanted.id}/walkers/me`]: [204],
     });
-    const tabTo = async (target) => {
-        for (let presses = 0; presses < 12; presses++) {
-            await page.keyboard.press(tabKey(page));
-            if (await target.evaluate((element) => element === document.activeElement)) {
-                return;
-            }
-        }
-        throw new Error('The keyboard does not reach the target.');
-    };
 
-    await tabTo(page.getByRole('button', { name: /Ik loop mee/ }));
+    await tabTo(page, page.getByRole('button', { name: /Ik loop mee/ }));
     await expect(page.getByRole('button', { name: /Ik loop mee/ })).toHaveCSS('outline-style', 'solid');
     await page.keyboard.press('Space');
     await expect(page.getByRole('button', { name: 'Ongedaan maken' })).toBeVisible();
-    await tabTo(page.getByRole('button', { name: 'Ongedaan maken' }));
+    await tabTo(page, page.getByRole('button', { name: 'Ongedaan maken' }));
     await page.keyboard.press('Enter');
     await expect(page.getByRole('status')).toHaveText('Je loopt niet meer mee.');
 

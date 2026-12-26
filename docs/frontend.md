@@ -9,6 +9,7 @@ supported browser is Safari 15.0, so the scripts are ES2021.
 | File | Holds |
 |---|---|
 | `index.html` | The page with `<bp-app>`, the notice without JavaScript and the text for a failure without texts |
+| `load-failure.js`, `unsupported.js` | The notices for an app that cannot load and a browser that knows no modules, both ES5 |
 | `app.css` | All styles; colours are variables, sizes are in rem |
 | `js/api.js` | The only file that calls the API, with every endpoint in one table |
 | `js/router.js` | The table of pages behind the `#` of the address |
@@ -42,7 +43,7 @@ supported browser is Safari 15.0, so the scripts are ES2021.
 - **Reactive properties** stand in `static get properties()` and get their first value in the constructor, because
   class fields are not in ES2021 and would hide the accessors of Lit. A property for the component alone has
   `state: true`.
-- **Values that change nothing on the screen**, such as `isSending`, are ordinary properties.
+- **Values that change nothing on the screen**, such as `isSending` of a form, are ordinary properties.
 - **Small shared parts** without a state of their own are functions that give a template, such as `errorMessage()`.
 
 ## Fetching and changing data
@@ -50,11 +51,15 @@ supported browser is Safari 15.0, so the scripts are ES2021.
 `call(name, { parameters, query, body })` gives the answer, or throws an `ApiError` (the API refused; `code` names the
 reason) or `NoConnection`.
 
-- A screen fetches its data in `load()`, called from `connectedCallback()`. Each visit to a screen makes a new
-  component, so no data stays behind from the previous visit or the previous member.
+- A screen fetches its data in `load()`, called from `connectedCallback()`. Lit makes a new component when another
+  screen takes its place, but keeps the component when only the address changes: a screen with an id in its address has
+  to load again when that id changes.
+- Only the answers of the latest `load()` count, and none after the walker left the screen. An older answer may arrive
+  later and would undo what the walker sees.
 - `Refresh` calls `load()` when the walker returns to the app after more than a minute. A screen with a form does not
   use it: a half-filled form stays as it is.
-- A change goes out once, however often the button is tapped: `isSending` holds back the second.
+- A change goes out once, however often its button is tapped. Changes to two rounds go out side by side.
+- `send()` reaches the app after the walker has left the screen too, so a change that fails late is told as well.
 - After a change the screen fetches its data, also after a refusal: a round that is full has changed.
 
 ## Errors
@@ -65,6 +70,8 @@ reason) or `NoConnection`.
 | A failure while fetching, with nothing on the screen | A page of its own with "Opnieuw proberen" (`failure`) |
 | A failure while fetching, with data on the screen | The data, with a message below the top bar (`problem`) |
 | A change that fails | The same message, which also says what still holds: "Je loopt nog niet mee met de ronde." |
+| A change the API refuses (404, 409) | The message of the API, and fresh data |
+| A file of the app that does not arrive | "De app kan niet laden", from `index.html` |
 | A form that fails | The message in the form, with what was filled in |
 
 ## Forms
@@ -82,7 +89,8 @@ reason) or `NoConnection`.
 - `Screen` moves the focus to the `<h1>` when the address or the title changes, except on the first page of a visit.
   The title of Start is "Start" and not the greeting, so a new hour does not move the focus.
 - When the element with the focus disappears, the code moves the focus: to the heading above the list after a sign-up,
-  to the `<h1>` after closing a message. Do this after `await this.updateComplete`.
+  to the `<h1>` after closing a message, to the next button when a code has ended. Do this after
+  `await this.updateComplete`.
 - `FocusInView` scrolls what Tab reaches clear of the message at the top and the notice and tab bar at the bottom, which
   Safari and Firefox do not do by themselves.
 - The live region for notices (`role="status"`) is on the page before there is a notice, because a screen reader reads

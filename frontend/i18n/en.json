@@ -38,6 +38,7 @@
     "code.used_up": "You entered a wrong code 5 times, so this code no longer works.",
     "code.limit": "You can ask for a code 3 times an hour. No more codes left? Then log in with your password.",
     "code.too_many_requests": "You asked for a code too often. Wait until {time}, or log in with your password.",
+    "code.too_many_tries": "Too many wrong codes. Wait until {time} and try again.",
     "code.not_received": "No code? Check your spam folder too.",
     "code.send_new": "Send a new code",
     "code.send_new_in": "Send a new code (in {time})",

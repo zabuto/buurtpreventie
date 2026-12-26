@@ -36,8 +36,11 @@ export class Screen extends Element {
         isFirstPage = false;
     }
 
-    /** Tells the app around the screen that something happened; components/app.js lists what it listens to. */
+    /**
+     * Tells the app around the screen that something happened; components/app.js lists what it listens to. The event
+     * goes to the app itself: an answer may come after the walker has left the screen, and still has to be told.
+     */
     send(name, detail) {
-        this.dispatchEvent(new CustomEvent(name, { bubbles: true, detail }));
+        document.querySelector('bp-app').dispatchEvent(new CustomEvent(name, { detail }));
     }
 }

@@ -60,6 +60,25 @@ test('a walker logs in with the code from the mail, also after closing the page'
     await expect(page.getByRole('heading', { level: 1 })).toContainText(walker.displayName);
 });
 
+test('the code page looks the same for an address without a member', async ({ page }) => {
+    const walker = await createWalker('Mary');
+    const pages = [];
+    for (const address of [walker.email, walker.email.replace('mary', 'nobody')]) {
+        await page.goto('about:blank');
+        await page.goto('/app/#/login');
+        await page.getByLabel('E-mailadres').fill(address);
+        await page.getByRole('button', { name: 'Stuur me een code per mail' }).click();
+        await page.getByLabel('Code uit de e-mail').fill('000000');
+        await page.getByRole('button', { name: 'Inloggen' }).click();
+        await expect(page.getByRole('alert')).toBeVisible();
+
+        pages.push((await page.locator('main').innerText()).replace(address, '').replace(/over \d:\d\d/, ''));
+    }
+
+    expect(pages[1]).toBe(pages[0]);
+    expect(pages[0]).toContain('Je kunt het nog 4 keer proberen.');
+});
+
 test('an app whose session has ended asks to log in and returns to the page', async ({ page }) => {
     const walker = await createWalker('Mary');
     await logIn(page, walker);

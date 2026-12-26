@@ -1,4 +1,4 @@
-import { CONFIG, expect, mockApi, test } from '../../support/test.js';
+import { CONFIG, expect, mockApi, tabKey, tabTo, test } from '../../support/test.js';
 import { MARY, startAnswers } from '../../support/rounds.js';
 
 const VISITOR = { 'GET /me': [401, { type: 'urn:buurtpreventie:problem:unauthorized' }] };
@@ -105,7 +105,7 @@ test('after too many wrong passwords only the code is left until the wait is ove
 
     await expect(page.getByRole('alert')).toHaveText('Te vaak een verkeerd wachtwoord. Wacht een kwartier, of log in met een code.');
     await expect(logIn(page)).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Stuur me een code per mail' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Stuur me een code per mail' })).toBeFocused();
     await page.clock.fastForward('15:01');
     await expect(logIn(page)).toBeVisible();
 });
@@ -181,7 +181,7 @@ test('"Wachtwoord vergeten?" sends a code, and asks for the address when it is m
     expect(calls.find((call) => call.key === 'POST /auth/login-code').body).toEqual({ email: 'mary@example.org' });
 });
 
-test('the code page never says whether the address is known', async ({ page }) => {
+test('the code page speaks of the address with an "if", also after a wrong code', async ({ page }) => {
     const sentence = page.getByText('Is dit adres bij ons bekend? Dan krijg je een mail met een code van 6 cijfers.');
     await askForCode(page, { 'POST /auth/login-code/verify': refused('login_code_wrong', { attemptsLeft: 4 }) });
     await expect(sentence).toBeVisible();
@@ -307,6 +307,89 @@ test('the app forgets the address of a code after an hour', async ({ page }) => 
 
     await expect(page.getByRole('heading', { level: 1, name: 'Inloggen' })).toBeVisible();
     expect(await page.evaluate(() => localStorage.length)).toBe(0);
+});
+
+test('a visitor who opens the code page without a request can still ask for a code', async ({ page }) => {
+    await mockApi(page, { ...VISITOR, ...CHALLENGE });
+    await page.goto('/app/#/login/code');
+
+    await email(page).fill('mary@example.org');
+    await page.getByRole('button', { name: 'Stuur me een code per mail' }).click();
+
+    await expect(page.getByRole('heading', { level: 1, name: 'Vul de code in' })).toBeVisible();
+});
+
+test('too many tries with a code say how long to wait', async ({ page }) => {
+    await page.clock.setFixedTime('2026-11-16T18:00:00Z');
+    await askForCode(page, { 'POST /auth/login-code/verify': [429, {}, { 'Retry-After': '1800' }] });
+
+    await code(page).fill('123456');
+    await logIn(page).click();
+
+    await expect(page.getByRole('alert')).toHaveText('Te vaak een verkeerde code. Wacht tot 19:30 en probeer het opnieuw.');
+});
+
+test('tapping "Inloggen" twice sends a code once', async ({ page }) => {
+    let member = VISITOR['GET /me'];
+    const calls = await askForCode(page, {
+        ...startAnswers(),
+        'GET /me': () => member,
+        'POST /auth/login-code/verify': () => { member = MARY; return [204]; },
+    });
+    let release;
+    const held = new Promise((resolve) => { release = resolve; });
+    await page.route('**/api/v1/me', async (route) => { await held; await route.fallback(); });
+    await code(page).fill('482913');
+
+    const verified = page.waitForRequest('**/api/v1/me');
+    await logIn(page).click();
+    await verified;
+    await logIn(page).click();
+    release();
+
+    await expect(page.getByRole('region', { name: 'Loopmaatje nodig' })).toBeVisible();
+    expect(calls.filter((call) => call.key === 'POST /auth/login-code/verify')).toHaveLength(1);
+});
+
+test('the focus moves to what is left to do when the button that had it goes', async ({ page }) => {
+    let answer = CHALLENGE['POST /auth/login-code'];
+    await askForCode(page, { 'POST /auth/login-code': () => answer, 'POST /auth/login-code/verify': refused('login_code_ended') });
+    await code(page).fill('123456');
+
+    await logIn(page).click();
+    const again = page.getByRole('button', { name: 'Stuur een nieuwe code' });
+    await expect(again).toBeFocused();
+    answer = [429, {}, { 'Retry-After': '2520' }];
+    await again.click();
+
+    await expect(page.getByRole('link', { name: 'Inloggen met wachtwoord' })).toBeFocused();
+});
+
+test('a visitor logs in with the keyboard alone, with a password and with a code', async ({ page }) => {
+    const calls = await mockApi(page, {
+        ...VISITOR, ...CHALLENGE, 'POST /auth/login': refused('login_failed'), 'POST /auth/login-code/verify': refused('login_code_wrong', { attemptsLeft: 4 }),
+    });
+    await page.goto('/app/');
+    await expect(email(page)).toBeVisible();
+
+    await page.keyboard.press(tabKey(page));
+    await page.keyboard.type('mary@example.org');
+    await page.keyboard.press(tabKey(page));
+    await page.keyboard.type('lantern bicycle harbour');
+    await page.keyboard.press('Enter');
+    await expect(password(page)).toBeFocused();
+    await expect(page.getByRole('alert')).toBeVisible();
+    await tabTo(page, page.getByRole('button', { name: 'Stuur me een code per mail' }));
+    await page.keyboard.press('Space');
+    await expect(page.getByRole('heading', { level: 1, name: 'Vul de code in' })).toBeFocused();
+    await tabTo(page, code(page));
+    await page.keyboard.type('482913');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('alert')).toContainText('klopt niet');
+
+    expect(calls.map((call) => call.key).filter((key) => key.startsWith('POST'))).toEqual([
+        'POST /auth/login', 'POST /auth/login-code', 'POST /auth/login-code/verify',
+    ]);
 });
 
 test('a walker who comes back with a half-filled form finds it as it was', async ({ page }) => {

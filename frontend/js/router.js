@@ -32,19 +32,32 @@ export function routeOf(hash) {
     return { path, ...(ROUTES.find((route) => matches(route.pattern, path)) || UNKNOWN) };
 }
 
-let hasPreviousPage = false;
-window.addEventListener('hashchange', () => {
-    hasPreviousPage = true;
+// How many pages of this visit lie before the current one. It is kept with each page in the history of the browser, so
+// it is also right after the back button.
+let depth = history.state ? history.state.depth : 0;
+let hash = location.hash;
+history.replaceState({ depth }, '');
+
+window.addEventListener('popstate', () => {
+    if (history.state) {
+        depth = history.state.depth;
+    } else {
+        // A new page; a link to the page itself takes the place of the current one.
+        depth += location.hash === hash ? 0 : 1;
+        history.replaceState({ depth }, '');
+    }
+    hash = location.hash;
 });
 
 /** Goes to a page in place of the current one, so the back button skips a page that has no more use. */
 export function replacePage(path) {
-    location.replace(`#${path}`);
+    history.replaceState({ depth }, '', `#${path}`);
+    hash = location.hash;
 }
 
 /** The previous page, or Start for a walker who opened the app on this page. */
 export function goBack() {
-    if (hasPreviousPage) {
+    if (depth > 0) {
         history.back();
     } else {
         location.hash = '#/';

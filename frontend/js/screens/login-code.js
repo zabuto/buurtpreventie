@@ -2,7 +2,7 @@ import { html, nothing } from '../../vendor/lit-core.min.js';
 import { call } from '../api.js';
 import { Screen } from '../components/element.js';
 import { errorMessage, failureText } from '../components/message.js';
-import { formatTime } from '../dates.js';
+import { timeAfter } from '../dates.js';
 import { t } from '../i18n.js';
 import { codeRequest, forgetCodeRequest, remembersDevice, requestCode } from '../session.js';
 
@@ -129,11 +129,11 @@ class LoginCode extends Screen {
         try {
             const { challengeId, returnTo } = this.request;
             await call('verifyCode', { body: { challengeId, code: this.digits, rememberMe: remembersDevice() } });
+            // The form stays closed: a code works once, and another page takes its place.
             this.send('signed-in', { returnTo });
         } catch (error) {
-            this.showFailure(error);
-        } finally {
             this.isSending = false;
+            await this.showFailure(error);
         }
     }
 
@@ -143,16 +143,25 @@ class LoginCode extends Screen {
         this.querySelector('#code').focus();
     }
 
-    showFailure(error) {
+    async showFailure(error) {
         const attemptsLeft = error.problem && error.problem.attemptsLeft;
         if (error.code === 'login_code_wrong' && attemptsLeft > 0) {
             this.showInvalid(t('code.wrong', { count: attemptsLeft }));
         } else if (error.code === 'login_code_wrong' || error.code === 'login_code_ended') {
             this.ending = error.code === 'login_code_ended' ? 'expired' : 'used-up';
             this.message = t(ENDINGS[this.ending]);
+            await this.focusNextStep();
+        } else if (error.status === 429) {
+            this.message = t('code.too_many_tries', { time: timeAfter(error.retryAfter) });
         } else {
             this.message = failureText(error);
         }
+    }
+
+    /** The button that was tapped is gone, so the focus moves to the one in its place. */
+    async focusNextStep() {
+        await this.updateComplete;
+        this.querySelector('form > .button').focus();
     }
 
     async sendNewCode() {
@@ -170,7 +179,8 @@ class LoginCode extends Screen {
             if (error.status === 429) {
                 this.ending = this.ending || 'expired';
                 this.waitUntil = Date.now() + error.retryAfter * 1000;
-                this.message = t('code.too_many_requests', { time: formatTime(new Date(this.waitUntil)) });
+                this.message = t('code.too_many_requests', { time: timeAfter(error.retryAfter) });
+                await this.focusNextStep();
             } else {
                 this.message = failureText(error);
             }

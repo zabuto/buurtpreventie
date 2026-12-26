@@ -108,6 +108,17 @@ export function tabKey(page, key = 'Tab') {
     return page.context().browser().browserType().name() === 'webkit' ? `Alt+${key}` : key;
 }
 
+/** Walks to an element with Tab, as somebody without a mouse does. */
+export async function tabTo(page, target) {
+    for (let presses = 0; presses < 12; presses++) {
+        await page.keyboard.press(tabKey(page));
+        if (await target.evaluate((element) => element === document.activeElement)) {
+            return;
+        }
+    }
+    throw new Error('The keyboard does not reach the target.');
+}
+
 /** axe-core measures only the part of a button that the tab bar leaves visible, so tap areas have a check of their own. */
 export async function expectAccessible(page) {
     await expectTapAreas(page);
