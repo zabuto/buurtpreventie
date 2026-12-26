@@ -22,11 +22,11 @@ final readonly class RoleList
     /**
      * An empty list stores as empty text.
      *
-     * @param string|int|bool|list<string> $roles
+     * @param string|int|bool|list<string>|ContactLinks $roles
      *
      * @throws InvalidSetting for a value that is no list or a role that does not exist
      */
-    public static function tidy(SettingName $name, string|int|bool|array $roles): string
+    public static function tidy(SettingName $name, string|int|bool|array|ContactLinks $roles): string
     {
         if (!\is_array($roles) || [] !== \array_diff($roles, Role::values())) {
             throw new InvalidSetting($name->value, \sprintf('%s lists only roles from %s.', $name->value, \implode(', ', Role::values())));

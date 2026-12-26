@@ -499,7 +499,7 @@ links and buttons, so it needs 4.5:1, the accent marks borders and focus at 3:1 
 or a card, whichever gives less contrast in its mode: the light page `#f6f7f9` (`LIGHT_PAGE`) and a dark card
 `#1c2026` (`DARK_BACKGROUND`). A test compares both with `frontend/app.css`; a weaker colour is the 422 problem
 `insufficient_contrast` with the measured and the required ratio. `ChangeSettings` records one `setting.changed` entry
-with old and new per changed name, except contact details, the group link and texts, recorded without a value
+with old and new per changed name, except contact details, the contact links and texts, recorded without a value
 (`SettingName::isAuditedWithValue()`). Other modules read a setting through a use case of Settings:
 `GetReminderLeadTime` for `SendReminders`, `GetOpenRoundsMailHour` for `NotifyBuddyNeeded`, `GetStaffingDefaults` for
 `CreateRound`, `GetApiTokenAccess` for the token authenticator, `GetMcpAccess` for the MCP server.
@@ -517,9 +517,9 @@ keeps `Cache-Control: public` for a logged-in member too, through the header Sym
 of a session alone.
 
 `GET /config` (`GetPublicConfig`) gives the frontend name, colours, logo and icons, texts in the language of the
-association and the staffing defaults, to anyone; `contact`, `group` and `publicSpaceReportUrl` keep their keys with
-null unless a member is logged in, by session or token: the contact is personal data, the group invitation lets anyone
-in to see the phone numbers of its members, and the address for reports to the municipality is for members only. `GET /manifest.webmanifest`
+association and the staffing defaults, to anyone; `contact` and `contactLinks` keep their keys with
+null unless a member is logged in, by session or token: the contact is personal data, and a contact link can be an
+invitation that lets anyone into a group with the phone numbers of its members. `GET /manifest.webmanifest`
 (`GetWebManifest`) is the web app manifest, in the member names of its standard. Both give every link as a path from
 `AppUrl::pathTo()`, so the start of the app and every image follow the path of the base URL.
 

@@ -51,8 +51,7 @@ admin sets it, also when it equals the default, and null removes it again.
 | `primaryColor`, `accentColor` | `#rrggbb`; at least 4.5:1 and 3:1 against `#f6f7f9`, the light page | those of the theme |
 | `primaryDarkColor`, `accentDarkColor` | `#rrggbb`; at least 4.5:1 and 3:1 against `#1c2026`, a card in dark mode | those of the theme |
 | `contactName`, `contactEmail`, `contactPhone` | The coordinator members can reach: at most 100 characters, an e-mail address, a phone number | none |
-| `groupUrl` | An invitation to a group in WhatsApp (`https://chat.whatsapp.com/…`) or Signal (`https://signal.group/#…`); `GET /api/v1/config` gives it to a logged-in member only | none |
-| `publicSpaceReportUrl` | An https address where the municipality takes reports about public space, such as litter or a broken street lamp; `GET /api/v1/config` gives it to a logged-in member only | none |
+| `contactLinks` | The places to share or report something: a list of at most five rows in the order members see, always sent whole; see [Contact links](#contact-links). `GET /api/v1/config` gives it to a logged-in member only | an empty list |
 | `mailSenderName` | The name mails come from, at most 100 characters; the address stays `MAILER_FROM` | the name of the association |
 | `welcomeTextNl`, `welcomeTextEn`, `emergencyTextNl`, `emergencyTextEn` | Plain text, at most 2,000 characters; an empty line starts a paragraph | the standard text in `translations/settings.<locale>.yaml` |
 | `privacyUrl`, `accessibilityUrl` | An https address of a page of the association | none |
@@ -66,7 +65,23 @@ admin sets it, also when it equals the default, and null removes it again.
 
 A colour is checked against the other colours and a minimum against the maximum as one set, so a refused value
 leaves every value of the patch unstored. The audit log names each setting that changed with its old and new value,
-except contact details, the group link and texts, which it names without a value.
+except contact details, the contact links and texts, which it names without a value.
+
+### Contact links
+
+The rows under "Contact en melden" on the screen "Spoed en contact": a group in WhatsApp or Signal, the site or app where
+the municipality takes reports, or a phone number. Each row holds plain text:
+
+| Field | Takes | Example |
+| --- | --- | --- |
+| `name` | Text, at most 40 characters | `WhatsApp-groep van de buurt` |
+| `link` | An https address with a host and no user name, or a phone number of at least five digits; at most 255 characters | `https://example.org/melden`, `14 0123` |
+| `explanation` | Text, at most 100 characters; empty, null or left out for none | `Deel hier wat je in de buurt ziet.` |
+
+- A field outside its rule is refused with 422 `invalid_contact_link`, and `112` as a link with 422
+  `emergency_number_as_contact_link`: the app has one button for that number, which no setting changes. Both name the row,
+  counted from 0, and the field in `field`, such as `contactLinks[1][link]`.
+- Without rows, members read nowhere in the app how to report something to the municipality.
 
 ### Colour theme
 

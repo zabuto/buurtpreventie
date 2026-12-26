@@ -120,8 +120,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Messages leave only once the change they are about is committed, never for a change that is rolled back; a
   delivery that fails after the commit is logged and does not undo the change.
 - Settings of the association: `GET` and `PATCH /api/v1/admin/settings` for the admin, with name, short name, four
-  brand colours checked for contrast in light and dark mode, contact of the coordinator, a link to a group in
-  WhatsApp or Signal, sender name, welcome and emergency texts in Dutch and English with standard texts, privacy and
+  brand colours checked for contrast in light and dark mode, contact of the coordinator, the contact links,
+  sender name, welcome and emergency texts in Dutch and English with standard texts, privacy and
   accessibility pages, walkers of new rounds, days ahead of the reminder, language, and access with API tokens.
 - A colour theme for the association: `colorTheme` in the settings is `blue` (the default), `taupe`, `green`, `purple`,
   `grey` or `custom`. Each theme has colours with enough contrast for light and dark mode. Colours of the association
@@ -131,7 +131,7 @@ versions follow [Semantic Versioning](https://semver.org/).
   JPEG, checked by its content, and store every size the app uses as a fresh PNG without metadata in `UPLOAD_DIR`;
   `GET /api/v1/media/brand/{file}` serves them to anyone, cached for a year.
 - `GET /api/v1/config` for the frontend, public: name, colours, logo and icons, texts in the language of the
-  association and the staffing defaults; the contact of the coordinator and the group link only for a member logged in. `GET /api/v1/manifest.webmanifest` lets a phone install the app under the name, colour and icon of the
+  association and the staffing defaults; the contact of the coordinator and the contact links only for a member logged in. `GET /api/v1/manifest.webmanifest` lets a phone install the app under the name, colour and icon of the
   association, started under the path of `DEFAULT_URI`. Without an uploaded icon the app uses its
   own logo in the primary colour.
 - Every message is a mail in HTML and text, in Dutch or English as the association sets it, with its name, colour
@@ -309,8 +309,9 @@ versions follow [Semantic Versioning](https://semver.org/).
   (`actions`), from the same voters and rules that guard each action.
 - A round report and a comment keep how they came in, and `GET /api/v1/rounds/{id}` gives it (`channel`), so a reader
   can see that an AI app wrote one. Run the migrations; it is null for what was stored before.
-- Setting `publicSpaceReportUrl`: the https address where the municipality takes reports about public space, empty by
-  default. `GET /api/v1/config` gives it to a logged-in member only.
+- Setting `contactLinks`: at most five places to share or report something, each a name, an https address or phone number
+  and an explanation, such as a group in WhatsApp or the site of the municipality. `GET /api/v1/config` gives them to a
+  logged-in member only, and the standard text for emergencies names only 112 and the number of the police.
 - The light brand colours are checked against the colour of the page, `#f6f7f9`, instead of white, because links stand on
   the page too; the dark ones against a card in dark mode, `#1c2026`, instead of `#121212`.
 - The base of the frontend in `frontend/`, served on `/app/`: the settings, colours and language of the association,

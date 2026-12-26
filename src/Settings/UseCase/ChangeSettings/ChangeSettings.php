@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace App\Settings\UseCase\ChangeSettings;
 
 use App\Settings\Domain\ColorTheme;
+use App\Settings\Domain\ContactLink;
+use App\Settings\Domain\ContactLinks;
 use App\Settings\Domain\SettingName;
 use App\Shared\Domain\Role;
 use App\Shared\Domain\Unchanged;
+use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Override;
 use Symfony\Component\Serializer\Attribute\Ignore;
@@ -60,15 +63,15 @@ final readonly class ChangeSettings implements GroupSequenceProviderInterface
         #[Assert\NotBlank(allowNull: true, groups: ['contactPhone'])]
         #[Assert\Length(max: 30, groups: ['contactPhone'])]
         public string|Unchanged|null $contactPhone = Unchanged::Field,
-        /** An invitation to a group in WhatsApp (https://chat.whatsapp.com/…) or Signal (https://signal.group/#…). */
-        #[Assert\NotBlank(allowNull: true, groups: ['groupUrl'])]
-        #[Assert\Length(max: 255, groups: ['groupUrl'])]
-        public string|Unchanged|null $groupUrl = Unchanged::Field,
-        /** Where the municipality takes reports about public space, such as litter or a broken street lamp. */
-        #[Assert\NotBlank(allowNull: true, groups: ['publicSpaceReportUrl'])]
-        #[Assert\Url(protocols: ['https'], requireTld: true, groups: ['publicSpaceReportUrl'])]
-        #[Assert\Length(max: 255, groups: ['publicSpaceReportUrl'])]
-        public string|Unchanged|null $publicSpaceReportUrl = Unchanged::Field,
+        /**
+         * The rows under "Contact en melden", always the whole list in the order members see.
+         *
+         * @var list<array<string, mixed>>|Unchanged|null
+         */
+        #[OA\Property(items: new OA\Items(ref: new Model(type: ContactLink::class)))]
+        #[Assert\Count(max: ContactLinks::MOST, groups: ['contactLinks'])]
+        #[Assert\All([new Assert\NotNull(), new Assert\Type('array')], groups: ['contactLinks'])]
+        public array|Unchanged|null $contactLinks = Unchanged::Field,
         /** The name mails come from; without it, the name of the association. */
         #[Assert\NotBlank(allowNull: true, groups: ['mailSenderName'])]
         #[Assert\Length(max: 100, groups: ['mailSenderName'])]
@@ -123,7 +126,7 @@ final readonly class ChangeSettings implements GroupSequenceProviderInterface
     }
 
     /**
-     * @return array<string, string|int|bool|list<string>|null> setting name => new value, or null for the default; only
+     * @return array<string, string|int|bool|list<string>|ContactLinks|null> setting name => new value, or null for the default; only
      *                                                          what the patch holds
      */
     public function changes(): array
@@ -153,7 +156,7 @@ final readonly class ChangeSettings implements GroupSequenceProviderInterface
     }
 
     /**
-     * @return array<string, string|int|bool|list<string>|null|Unchanged>
+     * @return array<string, string|int|bool|list<string>|ContactLinks|null|Unchanged>
      */
     private function fields(): array
     {
@@ -168,8 +171,7 @@ final readonly class ChangeSettings implements GroupSequenceProviderInterface
             'contactName' => $this->contactName,
             'contactEmail' => $this->contactEmail,
             'contactPhone' => $this->contactPhone,
-            'groupUrl' => $this->groupUrl,
-            'publicSpaceReportUrl' => $this->publicSpaceReportUrl,
+            'contactLinks' => \is_array($this->contactLinks) ? ContactLinks::of($this->contactLinks) : $this->contactLinks,
             'mailSenderName' => $this->mailSenderName,
             'welcomeTextNl' => $this->welcomeTextNl,
             'welcomeTextEn' => $this->welcomeTextEn,

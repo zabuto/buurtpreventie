@@ -4690,7 +4690,7 @@
                 "operationId": "get_settings_get_public_config",
                 "responses": {
                     "200": {
-                        "description": "Name, colours, images, texts and staffing of the association; the contact and the group for a member only.",
+                        "description": "Name, colours, images, texts and staffing of the association; the contact and the contact links for a member only.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -5508,6 +5508,30 @@
                 },
                 "type": "object"
             },
+            "ContactLink": {
+                "required": [
+                    "name",
+                    "link"
+                ],
+                "properties": {
+                    "name": {
+                        "title": "At most 40 characters.",
+                        "type": "string"
+                    },
+                    "link": {
+                        "title": "An https address or a phone number of at least five digits, but never 112; at most 255 characters.",
+                        "type": "string"
+                    },
+                    "explanation": {
+                        "title": "At most 100 characters.",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "type": "object"
+            },
             "ChangeSettings": {
                 "properties": {
                     "associationName": {
@@ -5630,29 +5654,24 @@
                         ],
                         "maxLength": 30
                     },
-                    "groupUrl": {
-                        "title": "An invitation to a group in WhatsApp (https://chat.whatsapp.com/\u2026) or Signal (https://signal.group/#\u2026).",
+                    "contactLinks": {
+                        "title": "The rows under \"Contact en melden\", always the whole list in the order members see.",
+                        "items": {
+                            "$ref": "#/components/schemas/ContactLink"
+                        },
                         "oneOf": [
                             {
-                                "type": "string"
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "additionalProperties": {}
+                                }
                             },
                             {
                                 "type": "null"
                             }
                         ],
-                        "maxLength": 255
-                    },
-                    "publicSpaceReportUrl": {
-                        "title": "Where the municipality takes reports about public space, such as litter or a broken street lamp.",
-                        "oneOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "maxLength": 255
+                        "maxItems": 5
                     },
                     "mailSenderName": {
                         "title": "The name mails come from; without it, the name of the association.",
@@ -7213,6 +7232,7 @@
                     "accentColor",
                     "primaryDarkColor",
                     "accentDarkColor",
+                    "contactLinks",
                     "minimumWalkers",
                     "maximumWalkers",
                     "reminderDaysAhead",
@@ -7271,17 +7291,37 @@
                             "null"
                         ]
                     },
-                    "groupUrl": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "publicSpaceReportUrl": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                    "contactLinks": {
+                        "type": "array",
+                        "items": {
+                            "required": [
+                                "name",
+                                "link",
+                                "explanation"
+                            ],
+                            "properties": {
+                                "name": {
+                                    "type": "string"
+                                },
+                                "link": {
+                                    "description": "An https address or a phone number.",
+                                    "type": "string"
+                                },
+                                "explanation": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                }
+                            },
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        }
                     },
                     "mailSenderName": {
                         "type": [
@@ -7381,8 +7421,7 @@
                     "emergencyText",
                     "minimumWalkers",
                     "maximumWalkers",
-                    "contact",
-                    "group"
+                    "contact"
                 ],
                 "properties": {
                     "associationName": {
@@ -7494,39 +7533,41 @@
                         },
                         "type": "object"
                     },
-                    "group": {
-                        "description": "Null values unless a member is logged in, and when the association has no group.",
-                        "required": [
-                            "url",
-                            "service"
+                    "contactLinks": {
+                        "description": "Where members share or report something, in the order of the association. Null unless a member is logged in.",
+                        "type": [
+                            "array",
+                            "null"
                         ],
-                        "properties": {
-                            "url": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ]
+                        "items": {
+                            "required": [
+                                "name",
+                                "link",
+                                "explanation"
+                            ],
+                            "properties": {
+                                "name": {
+                                    "type": "string"
+                                },
+                                "link": {
+                                    "description": "An https address or a phone number.",
+                                    "type": "string"
+                                },
+                                "explanation": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                }
                             },
-                            "service": {
+                            "type": "object",
+                            "additionalProperties": {
                                 "type": [
                                     "string",
                                     "null"
-                                ],
-                                "enum": [
-                                    "whatsapp",
-                                    "signal",
-                                    null
                                 ]
                             }
-                        },
-                        "type": "object"
-                    },
-                    "publicSpaceReportUrl": {
-                        "description": "Where the municipality takes reports about public space. Null unless a member is logged in, and when the association set no address.",
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                        }
                     }
                 },
                 "type": "object"

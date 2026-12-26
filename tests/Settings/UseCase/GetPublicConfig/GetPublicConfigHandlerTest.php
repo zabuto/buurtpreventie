@@ -22,6 +22,7 @@ use Symfony\Component\Uid\Uuid;
 final class GetPublicConfigHandlerTest extends TestCase
 {
     private InMemorySettingRepository $settings;
+    private Setting $contactLinks;
 
     #[Override]
     protected function setUp(): void
@@ -31,8 +32,11 @@ final class GetPublicConfigHandlerTest extends TestCase
         $this->settings->add(Setting::of('brand.primary', '#0b4f6c'));
         $this->settings->add(Setting::of('contact.name', 'Anna Hughes'));
         $this->settings->add(Setting::of('contact.phone', '06 1234 5678'));
-        $this->settings->add(Setting::of('community.group_url', 'https://signal.group/#CjQKIBYlH4b3Xy6cTz9QJ0p8d2fRk1mWnLsVu5eAtGhOiPqAEhC7'));
-        $this->settings->add(Setting::of('community.public_space_report_url', 'https://example.org/report'));
+        $this->contactLinks = Setting::of(
+            'community.contact_links',
+            '[{"name":"Group","link":"https://example.org/group","explanation":"Share what you see."}]',
+        );
+        $this->settings->add($this->contactLinks);
         $this->settings->add(Setting::of('text.privacy_url', 'https://example.org/privacy'));
         $this->settings->add(Setting::of('patrol.minimum_walkers', '3'));
     }
@@ -85,32 +89,32 @@ final class GetPublicConfigHandlerTest extends TestCase
     }
 
     /**
-     * Whoever holds the invitation can join the group and see the phone number of every member in it.
+     * A contact link can be an invitation: whoever holds it can join the group and see the phone number of every member.
      */
     #[Test]
-    public function it_keeps_the_group_from_a_visitor_with_the_same_keys(): void
+    public function it_keeps_the_contact_links_from_a_visitor(): void
     {
         $config = $this->handler()(new GetPublicConfig());
 
-        $this->assertSame(['url' => null, 'service' => null], $config->group);
+        $this->assertNull($config->contactLinks);
     }
 
     #[Test]
-    public function it_gives_a_member_the_group_with_its_service(): void
+    public function it_gives_a_member_the_contact_links(): void
     {
         $config = $this->handler(new Actor(Uuid::v7(), [Role::Walker]))(new GetPublicConfig());
 
-        $this->assertSame(['url' => 'https://signal.group/#CjQKIBYlH4b3Xy6cTz9QJ0p8d2fRk1mWnLsVu5eAtGhOiPqAEhC7', 'service' => 'signal'], $config->group);
+        $this->assertSame([['name' => 'Group', 'link' => 'https://example.org/group', 'explanation' => 'Share what you see.']], $config->contactLinks);
     }
 
     #[Test]
-    public function it_gives_a_member_null_for_the_group_of_an_association_without_one(): void
+    public function it_gives_a_member_an_empty_list_when_the_association_has_no_contact_links(): void
     {
-        $this->settings->remove(Setting::of('community.group_url', 'https://signal.group/#CjQKIBYlH4b3Xy6cTz9QJ0p8d2fRk1mWnLsVu5eAtGhOiPqAEhC7'));
+        $this->settings->remove($this->contactLinks);
 
         $config = $this->handler(new Actor(Uuid::v7(), [Role::Walker]))(new GetPublicConfig());
 
-        $this->assertSame(['url' => null, 'service' => null], $config->group);
+        $this->assertSame([], $config->contactLinks);
     }
 
     #[Test]
@@ -119,15 +123,6 @@ final class GetPublicConfigHandlerTest extends TestCase
         $config = $this->handler(new Actor(Uuid::v7(), [Role::Walker]))(new GetPublicConfig());
 
         $this->assertSame(['name' => 'Anna Hughes', 'email' => null, 'phone' => '06 1234 5678'], $config->contact);
-    }
-
-    #[Test]
-    public function it_gives_the_address_to_report_to_the_municipality_to_a_member_only(): void
-    {
-        $forMember = $this->handler(new Actor(Uuid::v7(), [Role::Walker]))(new GetPublicConfig());
-        $forVisitor = $this->handler()(new GetPublicConfig());
-
-        $this->assertSame(['https://example.org/report', null], [$forMember->publicSpaceReportUrl, $forVisitor->publicSpaceReportUrl]);
     }
 
     #[Test]

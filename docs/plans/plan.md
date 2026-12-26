@@ -483,7 +483,7 @@ Regels die daaruit volgen:
 
 | Groep | Endpoints | Wie |
 | --- | --- | --- |
-| Publiek | `GET /config` (huisstijl, teksten, minimum- en maximumaantal lopers; contact, groepslink en meldadres van de gemeente alleen voor een ingelogd lid), `GET /manifest.webmanifest`, `GET /health`, `GET /docs.json` | iedereen |
+| Publiek | `GET /config` (huisstijl, teksten, minimum- en maximumaantal lopers; contact en de rijen van Contact en melden alleen voor een ingelogd lid), `GET /manifest.webmanifest`, `GET /health`, `GET /docs.json` | iedereen |
 | Sessie | `POST /auth/login`, `POST /auth/logout`, `POST /auth/confirm` (bevestigen met een code per mail, of met het wachtwoord voor scripts; geen aparte wachtwoord-reset, zie Fase 2) | iedereen; `/auth/confirm` alleen een ingelogd lid |
 | Eigen account | `GET/PATCH /me` (met `recentlyAuthenticated`: of een gevoelige actie zonder bevestigen kan), `PUT /me/password`, `GET/POST /me/tokens`, `DELETE /me/tokens/{id}` | lid |
 | Rondes | `GET /rounds?from=&to=&status=`, `GET /rounds/{id}`, `POST /rounds`, `PATCH /rounds/{id}`, `DELETE /rounds/{id}`, `POST /rounds/{id}/cancellation`, `GET /staffing-gaps?days=` | lid leest; loper en coördinator maken aan; de loper die er als enige op staat en de coördinator wijzigen en verwijderen; een loper van de ronde en de coördinator annuleren |
@@ -700,7 +700,7 @@ De repo bevat geen enkele verwijzing naar een specifieke vereniging: technische 
 | Kleurthema, of eigen kleuren (primair en accent, voor licht en donker) | `Setting` → CSS custom properties | thema Blauw; contrast van eigen kleuren gecontroleerd bij opslaan, tegen de lichte pagina (`#f6f7f9`) en een donkere kaart (`#1c2026`) |
 | Afzendernaam van de e-mail | `Setting`; het afzenderadres blijft `MAILER_FROM` | de naam van de vereniging |
 | Contact coördinator (naam, e-mail, telefoon) | `Setting`, alleen voor ingelogde leden in `/config` | leeg |
-| Rijen onder "Contact en melden" op Spoed en contact: naam, link (`https` of telefoonnummer) en korte toelichting, hooguit vijf, zoals een WhatsApp-groep, BuitenBeter of 14 met het netnummer (besloten op 26 december 2026, `docs/plans/phase-5.md` beslissing 74). Komt in fase 5, deel 2, in de plaats van de twee losse instellingen voor de groepslink en het meldadres van de gemeente | `Setting` (lijst), alleen voor ingelogde leden in `/config` | leeg (geen blok) |
+| Rijen onder "Contact en melden" op Spoed en contact: naam, link (`https` of telefoonnummer) en korte toelichting, hooguit vijf, zoals een WhatsApp-groep, BuitenBeter of 14 met het netnummer (besloten op 26 december 2026, `docs/plans/phase-5.md` beslissing 74); in de API `contactLinks` | `Setting` (lijst), alleen voor ingelogde leden in `/config` | leeg (geen blok) |
 | Teksten: welkom, "wat te doen bij spoed" | `Setting` (platte tekst, per taal) | neutrale standaardtekst in `nl` en `en` |
 | Privacyverklaring en toegankelijkheidsverklaring | `Setting` (URL naar een pagina van de vereniging) | leeg |
 | Minimum- en maximumaantal lopers, herinnering N dagen vooraf | `Setting` | 2, 7 en 1 |

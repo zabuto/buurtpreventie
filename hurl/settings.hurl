@@ -1,5 +1,5 @@
-# The settings of the association: reading, an empty change, and the refusals of a weak colour, an address without
-# https, a role that does not exist for MCP and a file that is no image. Nothing here changes a setting.
+# The settings of the association: reading, an empty change, and the refusals of a weak colour, contact links outside
+# their rules, a role that does not exist for MCP and a file that is no image. Nothing here changes a setting.
 
 POST {{baseUrl}}/api/v1/auth/login
 {
@@ -26,7 +26,7 @@ jsonpath "$.minimumWalkers" exists
 jsonpath "$.apiAccess" exists
 jsonpath "$.mcpRoles" isCollection
 jsonpath "$.defaults" exists
-jsonpath "$.publicSpaceReportUrl" exists
+jsonpath "$.contactLinks" isCollection
 jsonpath "$.welcomeTextNl" isString
 jsonpath "$.welcomeTextNl" not isEmpty
 
@@ -47,11 +47,45 @@ jsonpath "$.required" == 4.5
 
 PATCH {{baseUrl}}/api/v1/admin/settings
 {
-  "publicSpaceReportUrl": "http://example.org/report"
+  "contactLinks": [{"name": "Report", "link": "http://example.org/report"}]
 }
 HTTP 422
 [Asserts]
-jsonpath "$.violations[0].field" == "publicSpaceReportUrl"
+jsonpath "$.type" == "urn:buurtpreventie:problem:invalid_contact_link"
+jsonpath "$.field" == "contactLinks[0][link]"
+
+PATCH {{baseUrl}}/api/v1/admin/settings
+{
+  "contactLinks": [{"name": "Report", "link": "14 0123"}, {"name": "Emergency", "link": "112"}]
+}
+HTTP 422
+[Asserts]
+jsonpath "$.type" == "urn:buurtpreventie:problem:emergency_number_as_contact_link"
+jsonpath "$.field" == "contactLinks[1][link]"
+
+PATCH {{baseUrl}}/api/v1/admin/settings
+{
+  "contactLinks": [{"name": "", "link": "14 0123"}]
+}
+HTTP 422
+[Asserts]
+jsonpath "$.type" == "urn:buurtpreventie:problem:invalid_contact_link"
+jsonpath "$.field" == "contactLinks[0][name]"
+
+PATCH {{baseUrl}}/api/v1/admin/settings
+{
+  "contactLinks": [{"name": "Report"}]
+}
+HTTP 422
+[Asserts]
+jsonpath "$.type" == "urn:buurtpreventie:problem:invalid_contact_link"
+jsonpath "$.field" == "contactLinks[0][link]"
+
+# A member gets the contact links as a list; without a login they are null (public.hurl).
+GET {{baseUrl}}/api/v1/config
+HTTP 200
+[Asserts]
+jsonpath "$.contactLinks" isCollection
 
 PATCH {{baseUrl}}/api/v1/admin/settings
 {

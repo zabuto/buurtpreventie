@@ -14,8 +14,7 @@ final readonly class GetPublicConfigOutput
      * @param ?string                                                 $logoUrl       the logo within 512 × 512, as a path from the root of the host; null without a logo
      * @param list<array{size: int, url: string}>                     $icons         every size of the app icon, as a path from the root of the host
      * @param array{name: ?string, email: ?string, phone: ?string}    $contact       the coordinator, for a logged-in member only
-     * @param array{url: ?string, service: ?string}                   $group         the group of the association, for a logged-in member only
-     * @param ?string                                                 $publicSpaceReportUrl where the municipality takes reports about public space, for a logged-in member only; null without an address
+     * @param list<array{name: string, link: string, explanation: ?string}>|null $contactLinks the rows under "Contact en melden", for a logged-in member only
      */
     public function __construct(
         public string $associationName,
@@ -53,19 +52,18 @@ final readonly class GetPublicConfigOutput
         )]
         public array $contact,
         #[OA\Property(
-            description: 'Null values unless a member is logged in, and when the association has no group.',
-            required: ['url', 'service'],
-            properties: [
-                new OA\Property(property: 'url', type: ['string', 'null']),
-                new OA\Property(property: 'service', type: ['string', 'null'], enum: ['whatsapp', 'signal', null]),
-            ],
-            type: 'object',
+            description: 'Where members share or report something, in the order of the association. Null unless a member is logged in.',
+            items: new OA\Items(
+                required: ['name', 'link', 'explanation'],
+                properties: [
+                    new OA\Property(property: 'name', type: 'string'),
+                    new OA\Property(property: 'link', description: 'An https address or a phone number.', type: 'string'),
+                    new OA\Property(property: 'explanation', type: ['string', 'null']),
+                ],
+                type: 'object',
+            ),
         )]
-        public array $group,
-        #[OA\Property(
-            description: 'Where the municipality takes reports about public space. Null unless a member is logged in, and when the association set no address.',
-        )]
-        public ?string $publicSpaceReportUrl,
+        public ?array $contactLinks,
     ) {
     }
 }

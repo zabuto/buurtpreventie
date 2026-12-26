@@ -11,7 +11,8 @@ use App\Shared\Domain\PhoneNumber;
 
 /**
  * Turns a value for one setting into the one form it is stored in, or refuses it. A setting is stored as text, so a
- * number becomes its digits, a switch `1` or `0`, and a list its values in alphabetical order, each once, joined by commas.
+ * number becomes its digits, a switch `1` or `0`, a list of roles its values in alphabetical order, each once, joined by
+ * commas, and the contact links JSON.
  */
 final readonly class SettingValue
 {
@@ -26,11 +27,10 @@ final readonly class SettingValue
      * @throws InvalidColor
      * @throws InvalidEmailAddress
      * @throws InvalidPhoneNumber
-     * @throws InvalidGroupLink
      *
-     * @param string|int|bool|list<string> $value
+     * @param string|int|bool|list<string>|ContactLinks $value
      */
-    public static function tidy(SettingName $name, string|int|bool|array $value): string
+    public static function tidy(SettingName $name, string|int|bool|array|ContactLinks $value): string
     {
         return match ($name) {
             SettingName::MinimumWalkers, SettingName::MaximumWalkers => (string) self::number($name, $value),
@@ -38,15 +38,35 @@ final readonly class SettingValue
             SettingName::OpenRoundsMailHour => self::numberBetween(self::FIRST_MAIL_HOUR, self::LAST_MAIL_HOUR, $name, $value),
             SettingName::ApiAccess, SettingName::McpAccess => self::toggle($name, $value),
             SettingName::McpRoles => RoleList::tidy($name, $value),
-            default => self::text($name, \is_string($value) ? $value : throw self::wrongType($name)),
+            SettingName::ContactLinks => self::contactLinks($name, $value),
+            default => self::text($name, $value),
         };
     }
 
     /**
+     * @param string|int|bool|list<string>|ContactLinks $value
+     *
      * @throws InvalidSetting
      */
-    private static function text(SettingName $name, string $value): string
+    private static function contactLinks(SettingName $name, string|int|bool|array|ContactLinks $value): string
     {
+        return $value instanceof ContactLinks ? $value->toJson() : throw self::wrongType($name);
+    }
+
+    /**
+     * @param string|int|bool|list<string>|ContactLinks $value
+     *
+     * @throws InvalidSetting
+     * @throws InvalidColor
+     * @throws InvalidEmailAddress
+     * @throws InvalidPhoneNumber
+     */
+    private static function text(SettingName $name, string|int|bool|array|ContactLinks $value): string
+    {
+        if (!\is_string($value)) {
+            throw self::wrongType($name);
+        }
+
         $value = \trim(\str_replace("\r\n", "\n", $value));
         if ('' === $value) {
             throw new InvalidSetting($name->value, \sprintf('%s cannot be empty; null restores its default.', $name->value));
@@ -57,8 +77,7 @@ final readonly class SettingValue
             SettingName::PrimaryColor, SettingName::AccentColor, SettingName::PrimaryDarkColor, SettingName::AccentDarkColor => Color::fromHex($value)->hex,
             SettingName::ContactEmail => EmailAddress::fromString($value)->value,
             SettingName::ContactPhone => PhoneNumber::fromString($value)->value,
-            SettingName::GroupUrl => GroupLink::fromString($value)->url,
-            SettingName::PublicSpaceReportUrl, SettingName::PrivacyUrl, SettingName::AccessibilityUrl => self::webAddress($name, $value),
+            SettingName::PrivacyUrl, SettingName::AccessibilityUrl => self::webAddress($name, $value),
             SettingName::Language => self::language($value),
             SettingName::Logo, SettingName::Icon => BrandImageFile::checkedVersion($name, $value),
             default => $value,
@@ -66,21 +85,11 @@ final readonly class SettingValue
     }
 
     /**
-     * An https address with a host and no user name: a user name in front of the host is a known way to make a link
-     * look like it leads somewhere else.
-     *
      * @throws InvalidSetting
      */
     private static function webAddress(SettingName $name, string $value): string
     {
-        $parts = \parse_url($value);
-        if (
-            false === \filter_var($value, \FILTER_VALIDATE_URL)
-            || !\is_array($parts)
-            || 'https' !== ($parts['scheme'] ?? null)
-            || '' === ($parts['host'] ?? '')
-            || \array_key_exists('user', $parts)
-        ) {
+        if (!WebAddress::isSafe($value)) {
             throw new InvalidSetting($name->value, \sprintf('%s is an https address with a host and no user name.', $name->value));
         }
 
@@ -100,21 +109,21 @@ final readonly class SettingValue
     }
 
     /**
-     * @param string|int|bool|list<string> $value
+     * @param string|int|bool|list<string>|ContactLinks $value
      *
      * @throws InvalidSetting
      */
-    private static function number(SettingName $name, string|int|bool|array $value): int
+    private static function number(SettingName $name, string|int|bool|array|ContactLinks $value): int
     {
         return \is_int($value) ? $value : throw self::wrongType($name);
     }
 
     /**
-     * @param string|int|bool|list<string> $value
+     * @param string|int|bool|list<string>|ContactLinks $value
      *
      * @throws InvalidSetting
      */
-    private static function numberBetween(int $lowest, int $highest, SettingName $name, string|int|bool|array $value): string
+    private static function numberBetween(int $lowest, int $highest, SettingName $name, string|int|bool|array|ContactLinks $value): string
     {
         $number = self::number($name, $value);
         if ($number < $lowest || $number > $highest) {
@@ -125,11 +134,11 @@ final readonly class SettingValue
     }
 
     /**
-     * @param string|int|bool|list<string> $value
+     * @param string|int|bool|list<string>|ContactLinks $value
      *
      * @throws InvalidSetting
      */
-    private static function toggle(SettingName $name, string|int|bool|array $value): string
+    private static function toggle(SettingName $name, string|int|bool|array|ContactLinks $value): string
     {
         if (!\is_bool($value)) {
             throw self::wrongType($name);

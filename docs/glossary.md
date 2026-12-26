@@ -65,8 +65,7 @@ dezelfde naam.
 | Huisstijl | `BrandPalette`, `Branding`, `BrandImageKind` | Naam, kleuren, logo en app-icoon van de vereniging, in de app, het manifest en elke e-mail |
 | Kleurthema | `ColorTheme` | Kleuren voor licht en donker in één keuze: blauw, bruin, groen, paars, grijs of eigen kleuren |
 | Contrast | `Color::contrastWith()`, `InsufficientContrast` | Verhouding tussen een kleur en de achtergrond (WCAG): 4,5 : 1 voor tekst, 3 : 1 voor randen en focus |
-| Groepslink | `community.group_url`, `GroupLink` | Uitnodiging voor de groep van de vereniging in WhatsApp of Signal; alleen voor ingelogde leden |
-| Meldadres van de gemeente | `community.public_space_report_url` | Webadres waar de gemeente meldingen over de openbare ruimte aanneemt; alleen voor ingelogde leden |
+| Contact en melden | `community.contact_links`, `ContactLinks`, `ContactLink` | De rijen op Spoed en contact die de beheerder instelt, hooguit vijf: een naam, een webadres of telefoonnummer en een toelichting, zoals de groep van de buurt of het meldpunt van de gemeente; alleen voor ingelogde leden |
 | Hashketen | `chain_position`, `chain_hash`, `ChainVerifier` | Elke auditregel draagt een HMAC over zijn vaste velden en de hash van de vorige regel, zodat geknoei in de database opvalt |
 | Kop | `AuditChainMark::HEAD` | De laatste regel van de hashketen; wie een regel schrijft, vergrendelt de kop als laatste stap |
 | Anker | `AuditChainMark::ANCHOR` | Volgnummer en hash van de laatst opgeruimde regel; daar begint de controle |

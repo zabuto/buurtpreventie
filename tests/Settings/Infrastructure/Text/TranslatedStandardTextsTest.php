@@ -9,6 +9,7 @@ use App\Settings\Domain\StandardTexts;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 #[Group('integration')]
@@ -40,5 +41,24 @@ final class TranslatedStandardTextsTest extends KernelTestCase
 
         $this->assertStringStartsWith($start, $text);
         $this->assertStringEndsNotWith("\n", $text);
+    }
+
+    /**
+     * The places to report something else are the contact links of the association, so the text about danger stays short.
+     */
+    #[Test]
+    #[TestWith([SettingName::EmergencyTextNl])]
+    #[TestWith([SettingName::EmergencyTextEn])]
+    public function it_names_112_and_the_police_number_in_two_paragraphs_and_nothing_else(SettingName $name): void
+    {
+        $texts = self::getContainer()->get(StandardTexts::class);
+        // @phpstan-ignore method.alreadyNarrowedType (PHPStan reads the type from the container, Mago does not)
+        $this->assertInstanceOf(StandardTexts::class, $texts);
+
+        $paragraphs = \explode("\n\n", $texts->of($name));
+
+        $this->assertCount(2, $paragraphs);
+        $this->assertStringEndsWith(' 112.', $paragraphs[0]);
+        $this->assertStringEndsWith(' 0900-8844.', $paragraphs[1]);
     }
 }

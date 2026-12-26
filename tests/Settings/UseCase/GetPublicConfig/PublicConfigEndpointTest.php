@@ -29,7 +29,7 @@ final class PublicConfigEndpointTest extends ApiTestCase
     private const string SECRET = 'bpt_cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd';
 
     #[Test]
-    public function it_gives_a_visitor_the_look_and_texts_without_the_contact_or_the_group(): void
+    public function it_gives_a_visitor_the_look_and_texts_without_the_contact_or_the_contact_links(): void
     {
         $client = self::createClient();
         self::configured();
@@ -42,16 +42,17 @@ final class PublicConfigEndpointTest extends ApiTestCase
             [
                 'Eastside Watch',
                 ['name' => null, 'email' => null, 'phone' => null],
-                ['url' => null, 'service' => null],
             ],
-            [$config['associationName'] ?? null, $config['contact'] ?? null, $config['group'] ?? null],
+            [$config['associationName'] ?? null, $config['contact'] ?? null],
         );
+        self::assertArrayHasKey('contactLinks', $config);
+        self::assertNull($config['contactLinks']);
         self::assertIsString($config['welcomeText'] ?? null);
         self::assertStringStartsWith('Welkom bij de buurtpreventie.', $config['welcomeText']);
     }
 
     #[Test]
-    public function it_gives_a_member_with_a_session_the_contact_and_the_group(): void
+    public function it_gives_a_member_with_a_session_the_contact_and_the_contact_links(): void
     {
         $client = self::createClient();
         $client->disableReboot();
@@ -64,14 +65,14 @@ final class PublicConfigEndpointTest extends ApiTestCase
         self::assertSame(
             [
                 ['name' => 'Anna Hughes', 'email' => null, 'phone' => null],
-                ['url' => 'https://chat.whatsapp.com/AbCdEfGhIjKlMnOpQrStUv', 'service' => 'whatsapp'],
+                [['name' => 'Group', 'link' => 'https://example.org/group', 'explanation' => null]],
             ],
-            [$config['contact'] ?? null, $config['group'] ?? null],
+            [$config['contact'] ?? null, $config['contactLinks'] ?? null],
         );
     }
 
     #[Test]
-    public function it_gives_a_member_with_an_api_token_the_contact(): void
+    public function it_gives_a_member_with_an_api_token_the_contact_and_the_contact_links(): void
     {
         $client = self::createClient();
         self::configured();
@@ -85,9 +86,11 @@ final class PublicConfigEndpointTest extends ApiTestCase
 
         $client->request('GET', '/api/v1/config', server: ['HTTP_AUTHORIZATION' => 'Bearer ' . self::SECRET]);
 
-        $contact = self::json($client)['contact'] ?? null;
+        $config = self::json($client);
+        $contact = $config['contact'] ?? null;
         self::assertIsArray($contact);
         self::assertSame('Anna Hughes', $contact['name'] ?? null);
+        self::assertSame([['name' => 'Group', 'link' => 'https://example.org/group', 'explanation' => null]], $config['contactLinks'] ?? null);
     }
 
     /**
@@ -146,6 +149,6 @@ final class PublicConfigEndpointTest extends ApiTestCase
         $settings = self::service(InMemorySettingRepository::class);
         $settings->add(Setting::of('association.name', 'Eastside Watch'));
         $settings->add(Setting::of('contact.name', 'Anna Hughes'));
-        $settings->add(Setting::of('community.group_url', 'https://chat.whatsapp.com/AbCdEfGhIjKlMnOpQrStUv'));
+        $settings->add(Setting::of('community.contact_links', '[{"name":"Group","link":"https://example.org/group","explanation":null}]'));
     }
 }

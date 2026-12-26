@@ -26,7 +26,7 @@ final class GetSettingsHandlerTest extends TestCase
         $settings->add(Setting::of('text.welcome.en', 'Welcome, walkers.'));
         $settings->add(Setting::of('patrol.reminder_days_ahead', '2'));
         $settings->add(Setting::of('integrations.api_access', '0'));
-        $settings->add(Setting::of('community.public_space_report_url', 'https://example.org/report'));
+        $settings->add(Setting::of('community.contact_links', '[{"name":"Report","link":"14 0123","explanation":null}]'));
 
         $output = new GetSettingsHandler($settings, new FixedStandardTexts(), FakeAuthorization::granting())(new GetSettings());
 
@@ -42,8 +42,7 @@ final class GetSettingsHandlerTest extends TestCase
                 contactName: null,
                 contactEmail: null,
                 contactPhone: '06 1234 5678',
-                groupUrl: null,
-                publicSpaceReportUrl: 'https://example.org/report',
+                contactLinks: [['name' => 'Report', 'link' => '14 0123', 'explanation' => null]],
                 mailSenderName: null,
                 welcomeTextNl: 'Standard text.welcome.nl',
                 welcomeTextEn: 'Welcome, walkers.',
@@ -68,7 +67,6 @@ final class GetSettingsHandlerTest extends TestCase
                     'accentDarkColor',
                     'contactName',
                     'contactEmail',
-                    'groupUrl',
                     'mailSenderName',
                     'welcomeTextNl',
                     'emergencyTextNl',
@@ -96,6 +94,15 @@ final class GetSettingsHandlerTest extends TestCase
         $output = new GetSettingsHandler($settings, new FixedStandardTexts(), FakeAuthorization::granting())(new GetSettings());
 
         $this->assertSame([], $output->mcpRoles);
+    }
+
+    #[Test]
+    public function it_gives_no_contact_links_by_default(): void
+    {
+        $output = new GetSettingsHandler(new InMemorySettingRepository(), new FixedStandardTexts(), FakeAuthorization::granting())(new GetSettings());
+
+        $this->assertSame([], $output->contactLinks);
+        $this->assertContains('contactLinks', $output->defaults);
     }
 
     #[Test]

@@ -26,7 +26,8 @@ invalid_staffing_defaults: Het aantal lopers klopt niet. Het maximum moet minste
 insufficient_contrast: Deze kleur is niet goed te zien op de achtergrond. Kies een donkerdere of lichtere kleur.
 invalid_color: Een kleur schrijf je als # met zes tekens, bijvoorbeeld #1f5f8b.
 invalid_setting: Deze waarde past niet bij deze instelling.
-invalid_group_link: Dit is geen uitnodiging voor een groep in WhatsApp of Signal.
+invalid_contact_link: Dit veld klopt niet. Een naam is verplicht en heeft hooguit 40 tekens, een toelichting hooguit 100. Een link is een webadres met https of een telefoonnummer van minstens vijf cijfers.
+emergency_number_as_contact_link: De app heeft al een knop om 112 te bellen. Kies een ander nummer.
 unsupported_image: Deze afbeelding kan de app niet gebruiken. Kijk welke afbeeldingen passen en kies een andere.
 invalid_email_address: Dit e-mailadres klopt niet.
 invalid_name: Deze naam klopt niet. Gebruik minstens één letter of cijfer.

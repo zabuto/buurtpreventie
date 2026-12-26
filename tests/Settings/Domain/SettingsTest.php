@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tests\Settings\Domain;
 
+use App\Settings\Domain\ContactLinks;
 use App\Settings\Domain\InsufficientContrast;
 use App\Settings\Domain\InvalidColor;
-use App\Settings\Domain\InvalidGroupLink;
 use App\Settings\Domain\InvalidSetting;
 use App\Settings\Domain\InvalidStaffingDefaults;
 use App\Settings\Domain\SettingName;
@@ -47,8 +47,7 @@ final class SettingsTest extends TestCase
                 'contact.name' => null,
                 'contact.email' => null,
                 'contact.phone' => null,
-                'community.group_url' => null,
-                'community.public_space_report_url' => null,
+                'community.contact_links' => '[]',
                 'mail.sender_name' => null,
                 'text.welcome.nl' => null,
                 'text.welcome.en' => null,
@@ -70,7 +69,7 @@ final class SettingsTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{SettingName, string|int|bool|list<string>, string}>
+     * @return iterable<string, array{SettingName, string|int|bool|list<string>|ContactLinks, string}>
      */
     public static function tidied(): iterable
     {
@@ -79,9 +78,12 @@ final class SettingsTest extends TestCase
         yield 'e-mail address in lower case' => [SettingName::ContactEmail, 'Coordinator@Example.org', 'coordinator@example.org'];
         yield 'phone number with single spaces' => [SettingName::ContactPhone, ' 06  1234   5678 ', '06 1234 5678'];
         yield 'text with Unix line ends' => [SettingName::WelcomeTextNl, "Welkom.\r\n\r\nLoop mee. ", "Welkom.\n\nLoop mee."];
-        yield 'group link' => [SettingName::GroupUrl, ' https://chat.whatsapp.com/AbCdEfGhIjKlMnOpQrStUv ', 'https://chat.whatsapp.com/AbCdEfGhIjKlMnOpQrStUv'];
         yield 'web address' => [SettingName::PrivacyUrl, 'https://example.org/privacy', 'https://example.org/privacy'];
-        yield 'address to report to the municipality' => [SettingName::PublicSpaceReportUrl, ' https://example.org/report ', 'https://example.org/report'];
+        yield 'contact links as JSON' => [
+            SettingName::ContactLinks,
+            ContactLinks::of([['name' => 'Café group', 'link' => 'https://example.org/group']]),
+            '[{"name":"Café group","link":"https://example.org/group","explanation":null}]',
+        ];
         yield 'number' => [SettingName::ReminderDaysAhead, 3, '3'];
         yield 'switch off' => [SettingName::ApiAccess, false, '0'];
         yield 'switch on' => [SettingName::ApiAccess, true, '1'];
@@ -94,11 +96,11 @@ final class SettingsTest extends TestCase
     }
 
     /**
-     * @param string|int|bool|list<string> $value
+     * @param string|int|bool|list<string>|ContactLinks $value
      */
     #[Test]
     #[DataProvider('tidied')]
-    public function it_stores_a_changed_value_in_one_form(SettingName $name, string|int|bool|array $value, string $stored): void
+    public function it_stores_a_changed_value_in_one_form(SettingName $name, string|int|bool|array|ContactLinks $value, string $stored): void
     {
         $settings = Settings::fromStored([])->with([$name->value => $value]);
 
@@ -106,7 +108,7 @@ final class SettingsTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{SettingName, string|int|bool|list<string>, class-string<\Throwable>}>
+     * @return iterable<string, array{SettingName, string|int|bool|list<string>|ContactLinks, class-string<\Throwable>}>
      */
     public static function refused(): iterable
     {
@@ -117,9 +119,9 @@ final class SettingsTest extends TestCase
         yield 'colour without enough contrast' => [SettingName::PrimaryColor, '#777777', InsufficientContrast::class];
         yield 'e-mail address without a domain' => [SettingName::ContactEmail, 'coordinator', InvalidEmailAddress::class];
         yield 'phone number with letters' => [SettingName::ContactPhone, '06-BEL-MIJ', InvalidPhoneNumber::class];
-        yield 'link to another site as group' => [SettingName::GroupUrl, 'https://example.org/group', InvalidGroupLink::class];
+        yield 'text for the contact links' => [SettingName::ContactLinks, '[]', InvalidSetting::class];
+        yield 'contact links for a text' => [SettingName::ContactName, ContactLinks::of([]), InvalidSetting::class];
         yield 'web address over http' => [SettingName::PrivacyUrl, 'http://example.org/privacy', InvalidSetting::class];
-        yield 'address to report to the municipality over http' => [SettingName::PublicSpaceReportUrl, 'http://example.org/report', InvalidSetting::class];
         yield 'web address with a user name' => [SettingName::AccessibilityUrl, 'https://user@example.org/', InvalidSetting::class];
         yield 'web address without a host' => [SettingName::PrivacyUrl, 'https:///privacy', InvalidSetting::class];
         yield 'reminder on the day itself' => [SettingName::ReminderDaysAhead, 0, InvalidSetting::class];
@@ -139,12 +141,12 @@ final class SettingsTest extends TestCase
     }
 
     /**
-     * @param string|int|bool|list<string> $value
+     * @param string|int|bool|list<string>|ContactLinks $value
      * @param class-string<\Throwable> $refusal
      */
     #[Test]
     #[DataProvider('refused')]
-    public function it_refuses_a_value_that_breaks_the_rule_of_its_setting(SettingName $name, string|int|bool|array $value, string $refusal): void
+    public function it_refuses_a_value_that_breaks_the_rule_of_its_setting(SettingName $name, string|int|bool|array|ContactLinks $value, string $refusal): void
     {
         $this->expectException($refusal);
 

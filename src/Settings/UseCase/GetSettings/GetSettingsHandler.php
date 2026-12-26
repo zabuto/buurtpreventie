@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Settings\UseCase\GetSettings;
 
+use App\Settings\Domain\ContactLinks;
 use App\Settings\Domain\RoleList;
 use App\Settings\Domain\SettingName;
 use App\Settings\Domain\SettingRepository;
@@ -52,8 +53,7 @@ final readonly class GetSettingsHandler
             contactName: $value(SettingName::ContactName),
             contactEmail: $value(SettingName::ContactEmail),
             contactPhone: $value(SettingName::ContactPhone),
-            groupUrl: $value(SettingName::GroupUrl),
-            publicSpaceReportUrl: $value(SettingName::PublicSpaceReportUrl),
+            contactLinks: ContactLinks::rowsIn((string) $value(SettingName::ContactLinks)),
             mailSenderName: $value(SettingName::MailSenderName),
             welcomeTextNl: $value(SettingName::WelcomeTextNl),
             welcomeTextEn: $value(SettingName::WelcomeTextEn),

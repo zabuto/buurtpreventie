@@ -149,7 +149,11 @@ final readonly class DemoSet implements FixtureSet
             contactName: $name,
             contactEmail: $address . '@example.org',
             contactPhone: self::COORDINATOR_PHONE,
-            publicSpaceReportUrl: 'https://example.org/melden',
+            contactLinks: [
+                ['name' => 'WhatsApp-groep van de buurt', 'link' => 'https://example.org/groep', 'explanation' => 'Deel hier wat je in de buurt ziet.'],
+                ['name' => 'BuitenBeter', 'link' => 'https://example.org/melden', 'explanation' => 'Iets kapot of vies op straat? Meld het hier.'],
+                ['name' => 'Gemeente bellen', 'link' => '14 0123', 'explanation' => 'Lukt online melden niet? Bel 14 0123.'],
+            ],
         ));
         $house = new HouseLogo(self::LOGO_COLOR);
         $this->settings->upload($admin, $at, 'logo', $house->logo());

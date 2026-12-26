@@ -18,6 +18,8 @@ use PHPUnit\Framework\Attributes\Test;
 #[Group('functional')]
 final class ChangeSettingsEndpointTest extends ApiTestCase
 {
+    private const array CONTACT_LINK = ['name' => 'Report', 'link' => 'https://example.org/report'];
+
     #[Test]
     public function it_changes_what_the_patch_holds_and_shows_it_back(): void
     {
@@ -30,7 +32,10 @@ final class ChangeSettingsEndpointTest extends ApiTestCase
             'associationName' => 'Buurtpreventie Oost',
             'primaryColor' => '#0B4F6C',
             'contactName' => null,
-            'publicSpaceReportUrl' => 'https://example.org/report',
+            'contactLinks' => [
+                ['name' => 'Neighbourhood group', 'link' => 'https://example.org/group', 'explanation' => 'Share what you see.'],
+                ['name' => 'Call the council', 'link' => '14 0123'],
+            ],
             'reminderDaysAhead' => 2,
             'openRoundsMailHour' => 18,
             'apiAccess' => false,
@@ -44,12 +49,11 @@ final class ChangeSettingsEndpointTest extends ApiTestCase
         /** @var array<string, mixed> $settings */
         $settings = self::json($client);
         self::assertSame(
-            ['Buurtpreventie Oost', '#0b4f6c', null, 'https://example.org/report', 2, 18, false, true, ['analyst', 'walker'], 'Buurtpreventie'],
+            ['Buurtpreventie Oost', '#0b4f6c', null, 2, 18, false, true, ['analyst', 'walker'], 'Buurtpreventie'],
             [
                 $settings['associationName'],
                 $settings['primaryColor'],
                 $settings['contactName'],
-                $settings['publicSpaceReportUrl'] ?? null,
                 $settings['reminderDaysAhead'],
                 $settings['openRoundsMailHour'],
                 $settings['apiAccess'],
@@ -57,6 +61,13 @@ final class ChangeSettingsEndpointTest extends ApiTestCase
                 $settings['mcpRoles'],
                 $settings['associationShortName'],
             ],
+        );
+        self::assertSame(
+            [
+                ['name' => 'Neighbourhood group', 'link' => 'https://example.org/group', 'explanation' => 'Share what you see.'],
+                ['name' => 'Call the council', 'link' => '14 0123', 'explanation' => null],
+            ],
+            $settings['contactLinks'] ?? null,
         );
         self::assertIsString($settings['welcomeTextNl']);
         self::assertStringStartsWith('Welkom bij de buurtpreventie.', $settings['welcomeTextNl']);
@@ -120,15 +131,10 @@ final class ChangeSettingsEndpointTest extends ApiTestCase
         yield 'theme that does not exist' => [['colorTheme' => 'pink'], 'colorTheme'];
         yield 'colour by name' => [['accentColor' => 'orange'], 'accentColor'];
         yield 'e-mail address without domain' => [['contactEmail' => 'anna'], 'contactEmail'];
-        yield 'address to report to the municipality over http' => [
-            ['publicSpaceReportUrl' => 'http://example.org/report'],
-            'publicSpaceReportUrl',
-        ];
-        yield 'empty address to report to the municipality' => [['publicSpaceReportUrl' => ''], 'publicSpaceReportUrl'];
-        yield 'address to report to the municipality too long' => [
-            ['publicSpaceReportUrl' => 'https://example.org/' . \str_repeat('a', 236)],
-            'publicSpaceReportUrl',
-        ];
+        yield 'six contact links' => [['contactLinks' => \array_fill(0, 6, self::CONTACT_LINK)], 'contactLinks'];
+        yield 'text for the contact links' => [['contactLinks' => '14 0123'], 'contactLinks'];
+        yield 'text for a contact link' => [['contactLinks' => [self::CONTACT_LINK, '14 0123']], 'contactLinks[1]'];
+        yield 'null for a contact link' => [['contactLinks' => [null]], 'contactLinks[0]'];
         yield 'privacy page over http' => [['privacyUrl' => 'http://example.org/privacy'], 'privacyUrl'];
         yield 'reminder too far ahead' => [['reminderDaysAhead' => 8], 'reminderDaysAhead'];
         yield 'mail on open rounds at night' => [['openRoundsMailHour' => 21], 'openRoundsMailHour'];
@@ -175,18 +181,35 @@ final class ChangeSettingsEndpointTest extends ApiTestCase
         self::assertSame([], self::service(InMemorySettingRepository::class)->all());
     }
 
+    /**
+     * @return iterable<string, array{array<string, mixed>, string, string}>
+     */
+    public static function contactLinksOutsideTheRule(): iterable
+    {
+        yield 'no name' => [['name' => null], 'invalid_contact_link', 'contactLinks[1][name]'];
+        yield 'list as link' => [['link' => ['https://example.org/report']], 'invalid_contact_link', 'contactLinks[1][link]'];
+        yield 'empty name' => [['name' => ''], 'invalid_contact_link', 'contactLinks[1][name]'];
+        yield 'explanation too long' => [['explanation' => \str_repeat('a', 101)], 'invalid_contact_link', 'contactLinks[1][explanation]'];
+        yield 'web address over http' => [['link' => 'http://example.org/report'], 'invalid_contact_link', 'contactLinks[1][link]'];
+        yield '112' => [['link' => '112'], 'emergency_number_as_contact_link', 'contactLinks[1][link]'];
+    }
+
+    /**
+     * @param array<string, mixed> $change
+     */
     #[Test]
-    public function it_refuses_a_link_to_another_site_as_the_group(): void
+    #[DataProvider('contactLinksOutsideTheRule')]
+    public function it_names_the_row_and_field_of_a_contact_link_that_breaks_the_rule(array $change, string $code, string $field): void
     {
         $client = self::createClient();
         self::actingAs($client, Role::Admin);
 
-        $client->jsonRequest('PATCH', '/api/v1/admin/settings', ['groupUrl' => 'https://example.org/group']);
+        $client->jsonRequest('PATCH', '/api/v1/admin/settings', ['contactLinks' => [self::CONTACT_LINK, [...self::CONTACT_LINK, ...$change]]]);
 
         self::assertResponseStatusCodeSame(422);
-        /** @var array<string, mixed> $problem */
         $problem = self::json($client);
-        self::assertSame('urn:buurtpreventie:problem:invalid_group_link', $problem['type']);
+        self::assertSame(['urn:buurtpreventie:problem:' . $code, $field], [$problem['type'], $problem['field'] ?? null]);
+        self::assertSame([], self::service(InMemorySettingRepository::class)->all());
     }
 
     private static function stored(string $name, string $value): void
