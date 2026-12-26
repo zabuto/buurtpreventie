@@ -24,7 +24,7 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 final class SameOriginGuardTest extends ApiTestCase
 {
     // @mago-expect lint:no-literal-password - a made-up token as the frontend would generate it
-    private const string FRONTEND_TOKEN = 'b3f1c2d4e5a6978812345678';
+    private const string FRONTEND_TOKEN = 'b3f1c2d4e5a6978812345678'; // gitleaks:allow
 
     /**
      * @return iterable<string, array{array<string, string|null>}>
