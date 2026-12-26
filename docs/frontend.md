@@ -2,7 +2,8 @@
 
 The app for walkers in `frontend/`, served on `/app/`. It is written in [Lit](https://lit.dev) without a build step: the
 browser loads the files as they are in the repository, and Lit is one vendored file in `frontend/vendor/`. The oldest
-supported browser is Safari 15.0, so the scripts are ES2021.
+supported browser is Safari 15.0, so the scripts are ES2021. Why Lit, and why without a build step:
+[ADR 0010](adr/0010-lit-frontend.md).
 
 ## Files
 

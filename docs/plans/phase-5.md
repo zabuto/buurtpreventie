@@ -9,7 +9,7 @@ Op 26 december 2026 gesplitst in vier delen, elk met een eigen branch en pull re
 
 | Deel | Plan | Inhoud | Stand |
 | --- | --- | --- | --- |
-| 1 | dit plan (T1 tot en met T8, het begin van T9, T14 tot en met T16) | de basis, de proef met Lit, inloggen, Start, de doodlopende schermen, de velden in de API en de kleurthema's | gebouwd in pull request #100; T14 tot en met T16 open |
+| 1 | dit plan (T1 tot en met T8, het begin van T9, T14 tot en met T16) | de basis, de proef met Lit, inloggen, Start, de doodlopende schermen, de velden in de API en de kleurthema's | gebouwd in pull request #100; T15 en T16 open |
 | 2 | [phase-5-account.md](phase-5-account.md) (T11) | welkom, wachtwoord instellen, Mijn account, Koppelingen, Hulp en spoed | open |
 | 3 | [phase-5-rounds.md](phase-5-rounds.md) (T9 en T10) | ronde, afmelden, opmerking, resultaat, Mijn rondes, kalender, ronde plannen | open |
 | 4 | [phase-5-offline.md](phase-5-offline.md) (T12 en T13) | offline, nieuwe versie, geen kapotte links, `ACCESSIBILITY.md` | open |
@@ -293,7 +293,7 @@ README; `flow` en `kleuren` zijn overzichten, geen schermen.
       foutafhandeling;
     - hoe dicht het gebouwde scherm bij het goedgekeurde ontwerp ligt;
     - het oordeel: verder met Lit, of nu nog overstappen naar het alternatief uit het plan (Preact met htm).
-    Na fase 5 legt ADR 0010 het vast.
+    ADR 0010 legt het vast.
 
 ### Gevendorde bibliotheken bijwerken
 
@@ -1450,7 +1450,7 @@ T12 en T13 in [phase-5-offline.md](phase-5-offline.md).
 
 ### T14. Documentatie
 
-- `docs/adr/0010-lit-frontend.md`: de evaluatie van T7.
+- `docs/adr/0010-lit-frontend.md`: de evaluatie van T7. Klaar op 26 december 2026.
 - De andere documenten over dit deel zijn bijgewerkt op 26 december 2026: `docs/frontend.md`, `docs/architecture.md`
   (regel 6, `actions`), `docs/testing.md` (browsertests en de optionele checklist met de hand), `docs/configuration.md`,
   `docs/operations.md`, `docs/getting-started.md`, `docs/threat-model.md`, `docs/glossary.md`, `CHANGELOG.md` en

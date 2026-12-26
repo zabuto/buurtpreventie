@@ -26,7 +26,7 @@ Buurtpreventie v4 wordt een Symfony 7.4 LTS-backend met een echte REST-API (`/ap
 | 3 | Branding en configuratie | klaar, in `develop` |
 | 4 | MCP-server | klaar, in `develop` |
 | 5 | Frontend voor de loper, mobiel (Lit, PWA, WCAG 2.2 AA), in vier delen | bezig |
-| 5, deel 1 | Basis en proef met Lit: inloggen, Start, doodlopende schermen, velden in de API, kleurthema's (`docs/plans/phase-5.md`) | gebouwd op `feature/phase-5`; de ADR over Lit en de merge volgen nog |
+| 5, deel 1 | Basis en proef met Lit: inloggen, Start, doodlopende schermen, velden in de API, kleurthema's (`docs/plans/phase-5.md`) | gebouwd op `feature/phase-5`, met de ADR over Lit; opleveren en de merge volgen nog |
 | 5, deel 2 | Welkom en account, met Koppelingen en Hulp en spoed (`docs/plans/phase-5-account.md`) | open; het ontwerp is goedgekeurd, op Hulp en spoed na |
 | 5, deel 3 | Rondes, resultaat en kalender (`docs/plans/phase-5-rounds.md`) | open; bijna alle schermen wachten op goedkeuring |
 | 5, deel 4 | Offline en afronding (`docs/plans/phase-5-offline.md`) | open; het ontwerp is goedgekeurd |
@@ -212,7 +212,7 @@ De applicatielaag is het hart: een regel als "minimaal twee lopers" of "alleen e
 
 **Waarom buildless.** Geen Node-toolchain bij installeren of bijwerken, net als in je andere projecten. Lit draait als één gevendord bestand (lit-core.min.js) via relatieve imports, zonder importmap; de release-workflow kopieert `frontend/` naar `public/app/`.
 
-**Lit, met een evaluatiemoment.** Lit is de keuze voor v4, ook al heeft de ontwikkelaar er nog weinig ervaring mee. Fase 5 begint daarom met een proef van één scherm. Aan het eind van het eerste deel van fase 5 legt een korte ADR vast hoe het bevalt. Blijkt Lit lastig, dan kan een latere versie overstappen, bijvoorbeeld naar Preact met htm, zonder gevolgen voor API, MCP of backend: de frontend staat volledig los.
+**Lit, met een evaluatiemoment.** Lit is de keuze voor v4, ook al heeft de ontwikkelaar er nog weinig ervaring mee. Fase 5 begint daarom met een proef van één scherm. De proef beviel, dus de app gaat verder met Lit ([ADR 0010](../adr/0010-lit-frontend.md)). Blijkt Lit later toch lastig, dan kan een latere versie overstappen, bijvoorbeeld naar Preact met htm, zonder gevolgen voor API, MCP of backend: de frontend staat volledig los.
 
 ## Codestructuur
 
@@ -292,7 +292,7 @@ Welke codestructuur het ook wordt: het project moet over te dragen zijn aan een 
 **Code en kennis.**
 
 1. **`docs/architecture.md`** legt de gekozen structuur uit met één volledig uitgewerkt voorbeeld, plus een recept "nieuwe functie toevoegen" in een paar stappen.
-2. **Beslisnotities (ADR's)** in `docs/adr/` voor elke grote keuze: structuur, Symfony 7.4 LTS en de route naar 8.4 LTS, licentie, afhankelijkheden, database, inloggen, auditketen, MCP en lettertype; de buildless frontend met Lit volgt aan het eind van het eerste deel van fase 5 (ADR 0010). Een opvolger begrijpt waarom, en kan een keuze bewust herzien.
+2. **Beslisnotities (ADR's)** in `docs/adr/` voor elke grote keuze: structuur, Symfony 7.4 LTS en de route naar 8.4 LTS, licentie, afhankelijkheden, database, inloggen, auditketen, MCP, lettertype en de buildless frontend met Lit. Een opvolger begrijpt waarom, en kan een keuze bewust herzien.
 3. **Generators of sjablonen** voor terugkerende code, zodat nieuwe code vanzelf het patroon volgt (bij de huidige structuur: `symfony console app:make:use-case`).
 4. **Bewaking die uitlegt:** architectuurregels en CI-controles zeggen in hun foutmelding waarom ze bestaan en waar de uitleg staat.
 5. **Vaste namen en `docs/glossary.md`**, zodat Nederlandse begrippen en codenamen eenduidig gekoppeld zijn.
@@ -889,7 +889,7 @@ Fase 3, 4 en 5 hangen alleen van de API af; MCP (fase 4) gaat vóór de frontend
 
 - [x] `frontend/`: buildless app (ES-modules, gevendorde Lit-bundel, geen importmap), die alleen `/api/v1` aanroept. Begin met een proef (inloggen en "Zoekt een loopmaatje") om Lit te leren kennen, met de gebruikte patronen in docs/frontend.md.
 - [x] Deel 1: inloggen, code, start (ook tijdens een ronde) en de doodlopende schermen; axe-core in CI.
-- [ ] Deel 1: de ADR over Lit.
+- [x] Deel 1: de ADR over Lit (`docs/adr/0010-lit-frontend.md`).
 - [ ] Deel 2: uitnodiging en wachtwoord instellen, mijn gegevens, meldingen, weergave (licht of donker, tekstgrootte), app op je telefoon (uitleg om te installeren), koppelingen (tokens), activiteit, hulp en spoed (geen ledenlijst voor de loper, fase 5 beslissing 43).
 - [ ] Deel 3: ronde (aan-/afmelden, plannen, wijzigen, opmerking, niet doorgegaan), terugmelden, mijn rondes, kalender (week met dagdelen, en een lijst).
 - [ ] Deel 4: PWA met service worker en offline lezen; geen kapotte links.
