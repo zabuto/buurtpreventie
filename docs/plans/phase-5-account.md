@@ -93,7 +93,7 @@ Branch: `feature/phase-5-account` vanaf `develop`.
     groot scrolt geen scherm horizontaal op 320 px, ook met tekst op 200 %;
   - de keuze staat in `localStorage` en blijft staan na uitloggen, met een browsertest; `docs/frontend.md` en I41 in
     `docs/threat-model.md` noemen het nieuwe veld.
-- Taal op `#/account/language` (beslissing 76), na de goedkeuring en de keuzes die daar open staan.
+- Taal op `#/account/language` (beslissing 76), na de goedkeuring en de keuze die daar open staat.
 - App op de telefoon op `#/account/install-app` (beslissing 73), met een browsertest op de vooraf gekozen telefoon bij
   een iPhone en bij Android, op het wisselen, en op "Je gebruikt de app al." in de geïnstalleerde app; de tip op
   Welkom, en geen tip op Start.

@@ -1137,13 +1137,17 @@ de schermen van de beheerder in fase 5b.
       de keuze alleen op het toestel bewaren, zoals bij Weergave, is niet genoeg. Nodig zijn een veld in `Member` met
       een migratie, het veld in `GET` en `PATCH /me` met een auditregel en in `GET /me/export`, en mails in de taal van
       de ontvanger.
-    - **Nog te kiezen**:
-      - wat de instelling `language` van de vereniging dan bepaalt, zoals de uitnodiging aan een lid dat nog niets koos;
-      - in welke taal de schermen zonder inloggen staan;
-      - welke welkomst- en spoedtekst een loper ziet. De vereniging kan die in het Nederlands en in het Engels invullen,
-        en er is voor allebei een standaardtekst. Volgens het scherm blijven teksten van de vereniging in de taal waarin
-        ze zijn geschreven; dan leest een loper die Engels koos de spoedtekst in het Nederlands, ook als er een Engelse
-        is.
+    - **De welkomst- en spoedtekst staan in de taal van de loper**, niet in die van de vereniging: juist bij spoed moet
+      een loper de tekst begrijpen. De vereniging kan beide teksten in het Nederlands en in het Engels invullen, en voor
+      een taal zonder eigen tekst is er de standaardtekst. Andere teksten van de vereniging, zoals een startpunt, een
+      uitkomst of een rij van Contact en melden, hebben één taal en blijven zoals ze zijn. De zin op het scherm over
+      teksten van de vereniging verandert daardoor in het canvas, vóór de goedkeuring.
+    - **De instelling `language` van de vereniging** blijft voor de uitnodiging en andere mails aan een lid dat nog geen
+      taal heeft.
+    - **De schermen zonder inloggen** staan in de taal van de telefoon, en in het Engels als dat geen Nederlands of
+      Engels is.
+    - **Nog te kiezen**: of de taal die de app de eerste keer zelf kiest ook voor de mails geldt, of pas de keuze van de
+      loper op het scherm Taal.
 
 ## Nieuwe afhankelijkheden (goedgekeurd op 18 november 2026)
 
