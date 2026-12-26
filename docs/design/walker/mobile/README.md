@@ -150,7 +150,7 @@ activiteit, in Dutch and English: [my-activity.md](my-activity.md).
 
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
-| `integrations.png` | Koppelingen | approved 2026-12-25 | 844 |
+| `integrations.png` | Koppelingen | draft | 844 |
 | `confirm-identity-integration.png` | Nieuwe koppeling — bevestigen | approved 2026-12-25 | 844 |
 | `new-integration.png` | Nieuwe koppeling | approved 2026-12-25 | 844 |
 | `integration-created.png` | Koppeling gemaakt | approved 2026-12-25 | 844 |
@@ -253,8 +253,8 @@ light mode, which looks the same.
 | Orange, dark | `#3A2810` | `#8A5A1E` | `#F6C48A` | `#F0A04B` for the bar |
 | Teal: good | `#E3F1EF` | `#8CC7BF` | `#0E5A53` | |
 | Teal, dark | `#0F2E2B` | `#2E6E66` | `#8FD9CF` | |
-| Red: error | `#FDECEA` | `#F3B4AD` | `#8F1D14` | `#B42318` for the border of a field with an error, the text of the error and a button with a risk ("Intrekken", "Ja, afmelden", "Bel 112") |
-| Red, dark | `#3A1614` | `#B5544A` | `#FFB4AB` | `#F97066` for the same, with `#121418` as the text on such a button |
+| Red: error | `#FDECEA` | `#F3B4AD` | `#8F1D14` | `#B42318` for the border of a field with an error, the text of the error and red buttons |
+| Red, dark | `#3A1614` | `#B5544A` | `#FFB4AB` | `#F97066` for the same, with `#121418` as the text on a filled red button |
 
 A round under way has no colour of its own: a walker in the colour of the text on the notice, beside that text.
 
@@ -266,6 +266,10 @@ A round under way has no colour of its own: a walker in the colour of the text o
 - **Chosen option and active box of a code:** a border of 2px in the primary colour of the theme, in dark mode the one
   for dark mode. It holds for Code invullen, the code at Wachtwoord instellen (via Mijn gegevens) and at Nieuwe
   koppeling — bevestigen, Resultaat melden and Dagdeel in Ronde plannen.
+- **Red buttons:** a button that removes or stops something ("Intrekken", "Afmelden", "Ronde verwijderen") has the
+  colour of a card, with its text and its border in the same red: `#B42318` on `#FFFFFF`, in dark mode `#F97066` on
+  `#1C2026`. The border is not grey, as that of other buttons. A filled red button is for the step that does it ("Ja,
+  afmelden") and for "Bel 112". The image of Koppelingen has the grey border, so that screen is a draft.
 - **Example text in an empty field** (the placeholder): the grey of the grey text, with `opacity: 1`, as a browser may
   make it fainter by itself.
 - **"Ander e-mailadres"** on Code invullen and Code invullen — fout is an underlined link, like "Wachtwoord vergeten?"

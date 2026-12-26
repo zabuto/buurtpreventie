@@ -1057,14 +1057,16 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
 - `docs/design/walker/mobile/README.md`: de afspraken (2x, een maat uit de afbeelding gedeeld door twee is de maat in
   CSS-pixels) en de lijst van schermen met per scherm de status en de hoogte in CSS-pixels.
 - Jij keurt alle schermen goed (beslissing 3), ook de schermen voor inloggen die op 28 november 2026 al goedgekeurd
-  waren: sinds 25 december 2026 staat elk scherm op concept, zodat je ze opnieuw bekijkt. Goedgekeurd zijn 28 schermen:
-  de negen onder Inloggen, de zes onder Start, de vier onder Koppelingen, `my-account`, `my-details`, `download-data`,
-  `confirm-identity`, `my-activity` (26 december 2026), `error`, `error-offline`, `page-not-found` en
+  waren: sinds 25 december 2026 staat elk scherm op concept, zodat je ze opnieuw bekijkt. Goedgekeurd zijn 25 schermen:
+  zeven van de negen onder Inloggen, de zes onder Start, drie van de vier onder Koppelingen, `my-account`, `my-details`,
+  `download-data`, `confirm-identity`, `my-activity` (26 december 2026), `error`, `error-offline`, `page-not-found` en
   `under-construction`. Op 26 december 2026 kregen `set-password` en `set-password-error` een nieuwe hulptekst en een
   nieuwe goedkeuring: "Kies drie of vier losse woorden die niet bij elkaar horen", zonder voorbeeld, want een voorbeeld
   wordt overgenomen. `confirm-identity` heeft dezelfde tekst. Daarna is "drie of vier" veranderd in "vier" (T7, besluit
-  5), ook in het canvas en op de drie afbeeldingen; die zijn op 26 december 2026 opnieuw goedgekeurd. De andere volgen,
-  ook `help`, dat na zijn goedkeuring veranderde (beslissing 69); `privacy` en `handbook` komen later.
+  5), ook in het canvas en op de drie afbeeldingen; die zijn op 26 december 2026 opnieuw goedgekeurd. Op die dag gingen
+  `login-code` en `login-code-error` (een onderstreepte link) en `integrations` (een rode rand om "Intrekken") terug
+  naar concept. De andere volgen, ook `help`, dat na zijn goedkeuring veranderde (beslissing 69); `privacy` en
+  `handbook` komen later.
 - Per goedgekeurd scherm: prompt B in de chat van het canvas (titels en een tabel), dan export via het menu van het
   canvas, dan prompt D in Claude Code met die tabel: de PNG's en de status in `docs/design/walker/mobile/`
   (beslissingen 1 en 2).
