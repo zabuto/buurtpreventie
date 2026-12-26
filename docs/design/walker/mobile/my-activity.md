@@ -70,6 +70,9 @@ A coordinator or admin also sees what they did in that role:
 
 An action without a line of its own reads "Iets gewijzigd" ("Something changed"), so a new action never shows its code.
 
+Three actions have no line, because the system does them and they are in nobody's own list: `account.login_failed`,
+`participation.reminded` and `round.buddy_call_sent`.
+
 ## Behind it
 
 `GET /api/v1/me/activity` gives the entries, 50 a page. For a round it gives the id and not the date, so the lines with

@@ -489,8 +489,9 @@ ZO GA JE TE WERK
    voor twee fasen en een schone werkmap. Draai na fase 1, 2, 3 en 7 ook Hurl. Push als alles groen is.
 3. Lukt iets niet: draai het één keer opnieuw. Nog rood: laat dezelfde subagent het één keer herstellen. Nog rood:
    bewaar werk dat niet gecommit is als patch in de scratchpad, draai een migratie van die fase terug in de
-   dev-database (het commando staat onder Controles), zet de commits van de fase terug met git revert, en controleer dat alles groen is. Schrijf in Stand
-   waarom, sla de fasen over die ervan afhangen en ga door met de volgende. Bouw nooit verder op rood.
+   dev-database (het commando staat onder Controles), zet de commits van de fase terug met git revert, en controleer
+   dat alles groen is. Schrijf in Stand waarom, sla de fasen over die ervan afhangen en ga door met de volgende. Bouw
+   nooit verder op rood.
 4. Open na de eerste push de pull request als draft. Lees CI na fase 3, 6, 8 en 11, en niet na elke push, want een
    nieuwe push breekt de vorige run af. Herstel wat faalt.
 5. Pauzeert auto mode een commando om iets op te zoeken, stuur het dan één keer opnieuw. Een echte weigering omzeil je
