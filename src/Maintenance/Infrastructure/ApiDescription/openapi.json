@@ -5534,7 +5534,7 @@
                         "maxLength": 30
                     },
                     "primaryColor": {
-                        "title": "Text, links and buttons on white: at least 4.5:1 against #ffffff.",
+                        "title": "Text, links and buttons in light mode: at least 4.5:1 against #f6f7f9.",
                         "oneOf": [
                             {
                                 "type": "string"
@@ -5545,7 +5545,7 @@
                         ]
                     },
                     "accentColor": {
-                        "title": "Borders and focus on white: at least 3:1 against #ffffff.",
+                        "title": "Borders and focus in light mode: at least 3:1 against #f6f7f9.",
                         "oneOf": [
                             {
                                 "type": "string"

@@ -41,7 +41,7 @@ HTTP 422
 [Asserts]
 jsonpath "$.type" == "urn:buurtpreventie:problem:insufficient_contrast"
 jsonpath "$.setting" == "brand.primary"
-jsonpath "$.ratio" == 4.47
+jsonpath "$.ratio" == 4.17
 jsonpath "$.required" == 4.5
 
 PATCH {{baseUrl}}/api/v1/admin/settings

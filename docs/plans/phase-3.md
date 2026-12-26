@@ -178,7 +178,8 @@ Klaar als:
 
 11. **Vier kleuren: primair en accent, voor licht en donker.** Eén kleur kan niet tegelijk 4,5 : 1 halen tegen wit
     en tegen een donkere achtergrond (tegen wit vraagt een relatieve luminantie van hooguit 0,18, tegen `#121212`
-    minstens 0,20). Regels bij opslaan, met de vaste achtergronden van de frontend (wit en `#121212`):
+    minstens 0,20). Regels bij opslaan, met de vaste achtergronden van de frontend (wit en `#121212`; sinds 26 december
+    2026 de lichte pagina `#f6f7f9` in plaats van wit, zie `phase-5.md`, T7):
     - primair: 4,5 : 1 tegen de achtergrond van zijn modus (tekst, links en knoppen met tekst in de
       achtergrondkleur);
     - accent: 3 : 1 tegen de achtergrond (randen en focus, WCAG 1.4.11);

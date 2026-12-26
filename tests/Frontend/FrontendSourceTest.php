@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Frontend;
 
+use App\Settings\Domain\BrandPalette;
 use App\Tests\Support\FrontendFiles;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -45,6 +46,19 @@ final class FrontendSourceTest extends TestCase
 
         $this->assertMatchesRegularExpression($pattern, $example);
         $this->assertSame([], $files);
+    }
+
+    /**
+     * The settings refuse a brand colour by its contrast with these two backgrounds. On another colour, text in an
+     * accepted brand colour could be too weak to read.
+     */
+    #[Test]
+    public function the_brand_colours_are_checked_against_the_backgrounds_of_the_style_sheet(): void
+    {
+        $css = FrontendFiles::withExtension('css')['app.css'] ?? '';
+        [$light, $dark] = \explode('@media (prefers-color-scheme: dark)', $css, limit: 2) + ['', ''];
+
+        $this->assertSame([BrandPalette::LIGHT_PAGE, BrandPalette::DARK_BACKGROUND], [self::variable('page', $light), self::variable('surface', $dark)]);
     }
 
     #[Test]
@@ -111,5 +125,10 @@ final class FrontendSourceTest extends TestCase
         $files = FrontendFiles::matching('/\bconsole\./', FrontendFiles::withExtension('js'));
 
         $this->assertSame([], $files);
+    }
+
+    private static function variable(string $name, string $css): ?string
+    {
+        return 1 === \preg_match('/--' . $name . ': (#[0-9a-f]{6});/', $css, $match) ? $match[1] : null;
     }
 }

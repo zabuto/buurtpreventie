@@ -492,14 +492,14 @@ position, so an admin can note it down elsewhere.
 rule; a setting is a row of name and text (`Setting`), so a new one needs no migration, and a stored name outside the
 catalogue counts for nothing. `Settings::with()` checks a change against the whole set, such as a maximum below the
 minimum. The colours follow `BrandPalette`: the primary colour carries text, links and buttons, so it needs 4.5:1, the
-accent marks borders and focus at 3:1 (WCAG 1.4.11), each against the fixed background of its mode, white
-(`LIGHT_BACKGROUND`) and `#121212` (`DARK_BACKGROUND`). The frontend uses those two backgrounds; a weaker colour is the
-422 problem `insufficient_contrast` with the measured and the required ratio. `ChangeSettings` records one
-`setting.changed` entry with old and new per changed name, except contact details, the group link and texts, recorded
-without a value (`SettingName::isAuditedWithValue()`). Other modules read a setting through a use case of Settings:
-`GetReminderLeadTime` for `SendReminders`, `GetOpenRoundsMailHour` for `NotifyBuddyNeeded`,
-`GetStaffingDefaults` for `CreateRound`, `GetApiTokenAccess` for the token authenticator, `GetMcpAccess` for the
-MCP server.
+accent marks borders and focus at 3:1 (WCAG 1.4.11), each against the background of its mode that gives the least
+contrast: the light page `#f6f7f9` (`LIGHT_PAGE`) and a dark card `#121212` (`DARK_BACKGROUND`). A test compares both
+with `frontend/app.css`; a weaker colour is the 422 problem `insufficient_contrast` with the measured and the required
+ratio. `ChangeSettings` records one `setting.changed` entry with old and new per changed name, except contact details,
+the group link and texts, recorded without a value (`SettingName::isAuditedWithValue()`). Other modules read a setting
+through a use case of Settings: `GetReminderLeadTime` for `SendReminders`, `GetOpenRoundsMailHour` for
+`NotifyBuddyNeeded`, `GetStaffingDefaults` for `CreateRound`, `GetApiTokenAccess` for the token authenticator,
+`GetMcpAccess` for the MCP server.
 
 `GET` and `PATCH /admin/settings` (`GetSettings`, `ChangeSettings`) read and change every setting but
 the images, `PUT` and `DELETE /admin/settings/images/{logo|icon}` (`ChangeBrandImage`, `RemoveBrandImage`) the

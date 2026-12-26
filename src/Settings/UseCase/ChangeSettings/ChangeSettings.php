@@ -30,10 +30,10 @@ final readonly class ChangeSettings implements GroupSequenceProviderInterface
         #[Assert\NotBlank(allowNull: true, groups: ['associationShortName'])]
         #[Assert\Length(max: 30, groups: ['associationShortName'])]
         public string|Unchanged|null $associationShortName = Unchanged::Field,
-        /** Text, links and buttons on white: at least 4.5:1 against #ffffff. */
+        /** Text, links and buttons in light mode: at least 4.5:1 against #f6f7f9. */
         #[Assert\Regex(self::COLOR, message: 'This value should be a colour such as #1f5f8b.', groups: ['primaryColor'])]
         public string|Unchanged|null $primaryColor = Unchanged::Field,
-        /** Borders and focus on white: at least 3:1 against #ffffff. */
+        /** Borders and focus in light mode: at least 3:1 against #f6f7f9. */
         #[Assert\Regex(self::COLOR, message: 'This value should be a colour such as #1f5f8b.', groups: ['accentColor'])]
         public string|Unchanged|null $accentColor = Unchanged::Field,
         /** Text, links and buttons in dark mode: at least 4.5:1 against #121212. */

@@ -304,6 +304,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   can see that an AI app wrote one. Run the migrations; it is null for what was stored before.
 - Setting `publicSpaceReportUrl`: the https address where the municipality takes reports about public space, empty by
   default. `GET /api/v1/config` gives it to a logged-in member only.
+- The light brand colours are checked against the colour of the page, `#f6f7f9`, instead of white, because links stand on
+  the page too.
 - The base of the frontend in `frontend/`, served on `/app/`: the settings, colours and language of the association,
   dark mode, a page for an unknown address and for a failure, a notice for browsers that are too old, and security
   headers with a strict Content-Security-Policy.

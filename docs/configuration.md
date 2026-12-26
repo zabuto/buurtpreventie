@@ -47,8 +47,8 @@ admin sets it, also when it equals the default, and null removes it again.
 | --- | --- | --- |
 | `associationName` | Text, at most 100 characters | Buurtpreventie |
 | `associationShortName` | Text under the icon on a home screen, at most 30 characters | Buurtpreventie |
-| `primaryColor`, `accentColor` | `#rrggbb`; at least 4.5:1 and 3:1 against white | `#1f5f8b`, `#c2410c` |
-| `primaryDarkColor`, `accentDarkColor` | `#rrggbb`; at least 4.5:1 and 3:1 against `#121212`, the dark background | `#8cc4e8`, `#fb923c` |
+| `primaryColor`, `accentColor` | `#rrggbb`; at least 4.5:1 and 3:1 against `#f6f7f9`, the light page | `#1f5f8b`, `#c2410c` |
+| `primaryDarkColor`, `accentDarkColor` | `#rrggbb`; at least 4.5:1 and 3:1 against `#121212`, a card in dark mode | `#8cc4e8`, `#fb923c` |
 | `contactName`, `contactEmail`, `contactPhone` | The coordinator members can reach: at most 100 characters, an e-mail address, a phone number | none |
 | `groupUrl` | An invitation to a group in WhatsApp (`https://chat.whatsapp.com/…`) or Signal (`https://signal.group/#…`); `GET /api/v1/config` gives it to a logged-in member only | none |
 | `publicSpaceReportUrl` | An https address where the municipality takes reports about public space, such as litter or a broken street lamp; `GET /api/v1/config` gives it to a logged-in member only | none |
