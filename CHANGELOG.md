@@ -317,6 +317,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   hours after the start.
 - A wide logo of the association keeps its height in the app: up to 220 pixels wide on the pages for logging in and 96
   in the top bar (70 on a screen narrower than 360 pixels), beside the name.
+- The focus ring on the notice at the bottom stands out in light and dark mode, whatever the accent colour of the
+  association.
 
 ### Fixed
 

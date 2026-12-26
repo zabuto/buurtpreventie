@@ -409,7 +409,9 @@ button {
     padding: 0 0.8889rem;
 }
 
+/* The ring takes the colour of the text: the accent of the association is checked against the page, not against this. */
 .notice {
+    --accent: var(--on-notice);
     display: flex;
     flex-wrap: wrap;
     align-items: center;

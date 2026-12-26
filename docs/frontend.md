@@ -123,5 +123,6 @@ e-mailadres", and at the first visit after an hour. The session itself is a cook
 - Sizes are in rem: 1rem is 18 pixels by default and follows the text size of the browser. Every screen fits at 320
   pixels wide with text at twice its size.
 - The colours of the association reach the styles as `--primary` and `--accent`, each checked by the API against a light
-  and a dark background. Orange, red and green have fixed values and never carry a meaning alone.
+  and a dark background. The notice has the reverse of both, so the focus ring on it takes the colour of its text.
+  Orange, red and green have fixed values and never carry a meaning alone.
 - Movement stands within `@media (prefers-reduced-motion: no-preference)`.
