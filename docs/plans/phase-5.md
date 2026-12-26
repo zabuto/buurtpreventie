@@ -136,16 +136,16 @@ README; `flow` is een overzicht, geen scherm.
     | Welkom, Wachtwoord instellen | `GET /config` (welkomsttekst, beslissing 59), `POST /auth/invitation`, `PUT /me/password` | niets |
     | Browser te oud | geen | niets |
     | Start, Start offline, Start tijdens een ronde | `GET /me` (naam), `GET /me/rounds?view=upcoming` (de eerste ronde, en het aantal voor "Daarna nog … rondes"), `GET /me/rounds?view=all&from=&to=` (een ronde die nu loopt, beslissing 46), `GET /staffing-gaps?days=7`, `PUT` en `DELETE /rounds/{id}/walkers/me` | **wie al loopt** (beslissing 20), ook in `/me/rounds` (beslissing 51) |
-    | Kalender (Week en Lijst) | `GET /rounds?from=&to=` | **wie al loopt (Lijst) en de uitkomst van een afgelopen ronde** (beslissing 21) |
+    | Kalender (Week en Lijst) | `GET /rounds?from=&to=` | niets, sinds T8 (beslissing 21) |
     | Ronde plannen | `POST /rounds`, `GET /meeting-points`, `GET /config` | niets |
-    | Afgelopen ronde | `GET /rounds/{id}` (`report.outcomeKind`, vastgesteld 7) | het kanaal (beslissing 38) |
-    | Ronde (loopmaatje nodig, genoeg lopers, net vol, met anderen, alleen, vol) | `GET /rounds/{id}`, `PUT`/`DELETE /rounds/{id}/walkers/me` | **wat het lid hier mag** (beslissing 22), het kanaal bij terugmelding en opmerking (beslissing 38) |
+    | Afgelopen ronde | `GET /rounds/{id}` (`report.outcomeKind`, vastgesteld 7) | niets, sinds T8 (beslissing 38) |
+    | Ronde (loopmaatje nodig, genoeg lopers, net vol, met anderen, alleen, vol) | `GET /rounds/{id}`, `PUT`/`DELETE /rounds/{id}/walkers/me` | niets, sinds T8 (beslissingen 22 en 38) |
     | Ronde wijzigen | `PATCH`/`DELETE /rounds/{id}`, `GET /meeting-points` | idem |
     | Opmerking toevoegen | `POST /rounds/{id}/comments`, `DELETE /comments/{id}` | **de hint** (beslissing 23) |
     | Afmelden bevestigen | `DELETE /rounds/{id}/walkers/me` | niets |
     | Resultaat melden | `GET /outcomes`, `POST /rounds/{id}/reports`, `DELETE /reports/{id}` (ongedaan maken) | de hint |
     | Ronde ging niet door | `POST /rounds/{id}/cancellation` | niets |
-    | Mijn rondes | `GET /me/rounds?view=upcoming\|to_report\|all` | de uitkomst (beslissing 21), wie meeloopt (beslissing 51) |
+    | Mijn rondes | `GET /me/rounds?view=upcoming\|to_report\|all` | niets, sinds T8 (beslissingen 21 en 51) |
     | Mijn account | `GET /config` (privacy-URL, toegankelijkheids-URL, versie), `POST /auth/logout` | **de versie** (beslissing 42) |
     | Mijn gegevens | `GET`/`PATCH /me`, `GET /me/export` | niets |
     | Mijn gegevens downloaden | `GET /me/export` | niets |
@@ -153,7 +153,7 @@ README; `flow` is een overzicht, geen scherm.
     | Mijn activiteit | `GET /me/activity` | niets |
     | Koppelingen | `GET`/`POST`/`DELETE /me/tokens` | **het scherm voor een nieuwe koppeling** (beslissing 55) |
     | Meldingen | `GET`/`PATCH /me` (`notifyOpenRounds`) | niets |
-    | Hulp en spoed | `GET /config` (spoedtekst, contact, groep, meldadres) | **het meldadres van de gemeente** (beslissing 47) |
+    | Hulp en spoed | `GET /config` (spoedtekst, contact, groep, meldadres) | niets, sinds T8 (beslissing 47) |
     | Privacyverklaring | `GET /config` (`privacyUrl`, de link naar buiten; zonder dat geen link, beslissing 34) | de tekst in de app, later |
     | Toegankelijkheidsverklaring | `GET /config` (`accessibilityUrl`, de link naar buiten; zonder dat geen link, beslissing 34) | niets |
     | Handleiding voor lopers | geen in deze fase (beslissing 34) | de tekst: geen endpoint, `docs/user-guide/` heeft alleen `mcp.md` |
@@ -1306,6 +1306,9 @@ betekent de drie schermen opnieuw bouwen zonder winst die de proef laat zien. Dr
 
 ### T8. Overige ontbrekende velden (test eerst)
 
+**Klaar op 26 december 2026**, met de drie voorstellen uit T7 die hier horen: het script voor een te oude browser
+(`syntax-check.js`), het contrast tegen de lichte pagina, en de regel over `alert` en `status` in `docs/frontend.md`.
+
 - `walkers` en `outcomeKind` in `/rounds` (beslissing 21), `outcomeKind` in `/me/rounds`, en `actions` (beslissing
   22), met OpenAPI, Hurl, pariteit en de matrixtests waar de Voters meedoen. `actions` volgt ook de
   toestand van de ronde (beslissing 52), met een test per rij van die tabel.
@@ -1315,11 +1318,19 @@ betekent de drie schermen opnieuw bouwen zonder winst die de proef laat zien. Dr
 - `publicSpaceReportUrl` (beslissing 47): de case in `SettingName`, `ChangeSettings` (alleen `https`), `GetSettings`
   en `GetPublicConfig`, met OpenAPI, Hurl, de test dat een anoniem verzoek `null` krijgt, en `demo` met een
   verzonnen adres op `example.org`.
-
 - `POST /auth/confirm` met `{challengeId, code}` en `recentlyAuthenticated` in `GET /me` (beslissing 68), met de tests
   daaruit, OpenAPI (`nelmio_api_doc.yaml`) en Hurl, en ADR 0006 en `docs/architecture.md` bijgewerkt. **Klaar op 26
   december 2026**, op verzoek vóór de rest van T8. De export (`GET /me/export`) geeft `recentlyAuthenticated` niet:
   dat zegt iets over de sessie, niet over het lid.
+
+**Keuzes bij het bouwen**
+
+- `actions` noemt alleen wat iets verandert: wie al meeloopt, krijgt geen `sign_up`. Een token dat alleen mag lezen,
+  krijgt dezelfde lijst als het lid zelf; de API weigert de actie dan op het token.
+- De handler vraagt de Voters via `Authorization::isGranted()`, nieuw naast `denyUnlessGranted()`.
+- De export van eigen gegevens krijgt geen `channel`: beslissing 38 noemt hem niet, en het eigen activiteitenlog in
+  dezelfde export geeft het kanaal van elke actie al.
+- Safari 14 kan `syntax-check.js` lezen en krijgt dus de app, al is 15.0 de ondergrens. Getest is dat niet.
 
 ### T9. Ronde, afmelden, opmerking en terugmelden (test eerst)
 

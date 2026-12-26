@@ -49,6 +49,8 @@ jsonpath "$.openSpots" exists
 jsonpath "$.daypart" exists
 # The admin walks and coordinates no rounds, so nothing is offered.
 jsonpath "$.actions" isEmpty
+# A comment stored before the channel was kept has the key with null.
+jsonpath "$.comments[?!@.channel]" not exists
 jsonpath "$.walkers[?!@.id]" not exists
 jsonpath "$.walkers[?!@.displayName]" not exists
 jsonpath "$.walkers[?!@.name]" not exists
