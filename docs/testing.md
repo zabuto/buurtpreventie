@@ -408,7 +408,7 @@ that a scanner takes for a real one gets `// gitleaks:allow` at the end of its l
 
 | Rule | Refuses |
 | --- | --- |
-| `command-execution` | Shell commands and generated PHP (`exec()`, `eval()`, backticks, ...) |
+| `command-execution` | Shell commands and generated PHP (`exec()`, `eval()`, backticks, ...) outside `tools/Version/GitVersion.php`, which asks Git for the version of a build and is not in the release |
 | `unserialize` | `unserialize()` on anything but a literal string, unless `allowed_classes` is `false` |
 | `request-value-as-file-path` | A request value that reaches a file path |
 | `twig-raw-filter` | The `raw` filter in a template |

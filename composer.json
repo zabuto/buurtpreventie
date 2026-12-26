@@ -94,6 +94,9 @@
             "@auto-scripts",
             "@php tools/opengrep-release.php check-major"
         ],
+        "post-autoload-dump": [
+            "@php -r \"is_file('tools/write-version.php') && require 'tools/write-version.php';\""
+        ],
         "test": [
             "@php vendor/bin/phpunit"
         ],
