@@ -97,11 +97,12 @@ Branch: `feature/phase-5-account` vanaf `develop`.
     auditregel en in `GET /me/export`, met OpenAPI en Hurl;
   - elke mail in de taal van de ontvanger, en in die van de vereniging als het lid er geen heeft, met een test op
     allebei;
-  - de welkomst- en spoedtekst in `GET /config` met hun taal: een test op een eigen tekst in de taal van de loper,
-    alleen in de andere taal, en geen eigen tekst;
+  - één instelling voor de welkomsttekst en één voor de spoedtekst, in plaats van een per taal, met OpenAPI en Hurl;
+  - `GET /config` geeft beide teksten met hun taal: een test op een eigen tekst, die voor elke loper gelijk is, en op
+    een leeg veld, met de standaardtekst in de taal van de loper;
   - browsertests: een telefoon in het Nederlands, Engels en een andere taal, ook zonder inloggen; een keuze werkt meteen
     en geldt na herladen; een telefoon in een andere taal wijzigt een bewaarde keuze niet; en `lang` op de pagina, op
-    een tekst in de andere taal en op de rijen van Contact en melden, die in elke taal hetzelfde blijven;
+    een eigen welkomst- en spoedtekst en op de rijen van Contact en melden, die in elke taal hetzelfde blijven;
   - `docs/configuration.md`, `docs/architecture.md`, `docs/frontend.md` en `CHANGELOG.md`.
 - App op de telefoon op `#/account/install-app` (beslissing 73), met een browsertest op de vooraf gekozen telefoon bij
   een iPhone en bij Android, op het wisselen, en op "Je gebruikt de app al." in de geïnstalleerde app; de tip op

@@ -1018,9 +1018,9 @@ de schermen van de beheerder in fase 5b.
     2026): "Is er gevaar, of zie je een misdrijf of iets verdachts? Bel 112." ("Is there danger, or do you see a crime
     or something suspicious? Call 112."). Dat is wat een loper onderweg het eerst tegenkomt, en de politie vraagt
     daarvoor 112 te bellen. De tekst staat in `translations/settings.nl.yaml` en `settings.en.yaml` en geldt voor een
-    vereniging zonder eigen spoedtekst. "Iets verdachts" gaat over de situatie en niet over een persoon. `help` wordt
-    opnieuw goedgekeurd, met een nieuwe export. Alternatief: "gebeurt er nu iets ernstigs"; dan is niet duidelijk dat
-    iets verdachts ook telt, en deelt een loper het misschien alleen in de groepsapp.
+    vereniging zonder eigen spoedtekst. "Iets verdachts" gaat over de situatie en niet over een persoon. `help` is
+    daarna opnieuw goedgekeurd, op 26 december 2026, met een nieuwe export. Alternatief: "gebeurt er nu iets ernstigs";
+    dan is niet duidelijk dat iets verdachts ook telt, en deelt een loper het misschien alleen in de groepsapp.
 70. **Een regel op Mijn activiteit begint met wat er gebeurde, zonder "Je"** (besloten op 26 december 2026), zoals
     "Aangemeld voor de ronde van donderdag 19 november, 20:00". De teksten voor elke soort activiteit, in het Nederlands
     en Engels, staan in `docs/design/walker/mobile/my-activity.md`. T11 zet ze in `frontend/i18n/`, met een test dat elke
@@ -1141,23 +1141,34 @@ de schermen van de beheerder in fase 5b.
       de keuze alleen op het toestel bewaren, zoals bij Weergave, is niet genoeg. Nodig zijn een veld in `Member` met
       een migratie, het veld in `GET` en `PATCH /me` met een auditregel en in `GET /me/export`, en mails in de taal van
       de ontvanger.
-    - **Een eigen tekst van de vereniging staat er zoals die is geschreven**; de app vertaalt hem niet. De instellingen
-      hebben voor de welkomst- en de spoedtekst een veld in het Nederlands en een in het Engels. De loper leest, in deze
-      volgorde: de eigen tekst in de eigen taal, anders de eigen tekst in de andere taal, en zonder eigen tekst de
-      standaardtekst in de eigen taal. Dit wijzigt `GetPublicConfigHandler`, dat voor een leeg veld altijd de
-      standaardtekst geeft.
-    - **Alle contactteksten hebben één taal** en staan er ook zoals ze zijn geschreven: de naam en de toelichting van
-      elke rij onder Contact en melden (beslissing 74), en de naam van de coördinator. Hetzelfde geldt voor een
-      startpunt en een uitkomst.
+    - **Elke tekst van de vereniging heeft één veld en staat er zoals die is geschreven**; de app vertaalt niets. Wil
+      een beheerder een tekst in meer talen, dan zet die ze onder elkaar in dat ene veld: een eigen keuze. Dit geldt
+      voor:
+      - de welkomst- en de spoedtekst;
+      - de contactteksten: de naam en de toelichting van elke rij onder Contact en melden (beslissing 74), en de naam
+        van de coördinator;
+      - de naam en de korte naam van de vereniging, en de afzendernaam van de mails;
+      - de startpunten en de uitkomsten.
+    - **De instellingen krijgen `welcomeText` en `emergencyText`**, in plaats van `welcomeTextNl`, `welcomeTextEn`,
+      `emergencyTextNl` en `emergencyTextEn` (wijzigt de catalogus in `docs/plans/phase-3.md`), elk hooguit 2.000
+      tekens. Er is nog geen release, dus geen vereniging heeft al een tekst om over te zetten.
+    - **Is een van deze twee velden leeg**, dan toont de app de standaardtekst, in de taal van de loper. Die tekst is
+      van de app en bestaat in het Nederlands en in het Engels.
+    - **Wat lopers en coördinatoren zelf schrijven**, staat er ook zoals het is geschreven: een opmerking, een notitie
+      bij het startpunt of de uitkomst, en de reden van een afgelaste ronde.
     - **De knoppen Bel 112 en Bel 0900-8844** en de koppen zijn van de app en staan altijd in de taal van de loper, ook
-      onder een spoedtekst in de andere taal.
-    - **`GET /config` noemt de taal van beide teksten**, en de app zet die als `lang` op de tekst. Een tekst met één
-      taal krijgt de taalinstelling van de vereniging. Zonder dat spreekt een schermlezer een Nederlandse tekst uit als
-      Engels (WCAG 3.1.2).
-    - **Alternatief**: de tekst laten vertalen door de browser, met een waarschuwing erbij. De Translator API werkt niet
-      in Safari, dus op geen enkele iPhone, en niet in Firefox (nagekeken op 26 december 2026). Een vertaaldienst van
-      buiten krijgt gegevens van de loper, zoals het IP-adres. En een fout in een vertaalde spoedtekst kan gevaarlijk
-      zijn, ook met een waarschuwing.
+      onder een spoedtekst in een andere taal.
+    - **Voor schermlezers** (WCAG 3.1.2) krijgt een tekst van de vereniging als `lang` de taalinstelling van de
+      vereniging, en een standaardtekst de taal van de loper. `GET /config` zegt daarvoor bij de welkomst- en de
+      spoedtekst welke taal het is. Staan er meer talen in één veld, dan klopt `lang` alleen voor de eerste, als de
+      beheerder begint met de taal van de vereniging. Een tekst van een loper krijgt geen `lang`: de app weet de taal
+      niet.
+    - **Alternatief**: een veld per taal, zoals in de code. Dan moet de app kiezen wat een loper leest als één veld leeg
+      is, en ziet de beheerder niet in één keer wat elke loper leest.
+    - **Vertalen door de browser komt er niet**, ook niet met een waarschuwing erbij (besloten op 26 december 2026). De
+      Translator API werkt niet in Safari, dus op geen enkele iPhone, en niet in Firefox (nagekeken op 26 december
+      2026). Een vertaaldienst van buiten krijgt gegevens van de loper, zoals het IP-adres. En een fout in een vertaalde
+      spoedtekst kan gevaarlijk zijn, ook met een waarschuwing.
     - **De instelling `language` van de vereniging** blijft voor de uitnodiging en andere mails aan een lid dat nog geen
       taal heeft.
     - **De schermen zonder inloggen** staan in de taal van de telefoon, en in het Engels als dat geen Nederlands of
