@@ -14,7 +14,7 @@ en vindt Spoed en contact.
 | --- | --- | --- |
 | 1. API: Contact en melden | 5 van 5 | klaar |
 | 2. API: teksten en versie in `GET /config` | 6 van 6 | klaar |
-| 3. API: de taal van een lid en Mijn activiteit | 0 van 6 | open |
+| 3. API: de taal van een lid en Mijn activiteit | 6 van 6 | klaar |
 | 4. Basis van de schermen en Mijn account | 0 van 8 | open |
 | 5. Spoed en contact | 0 van 5 | open |
 | 6. Welkom en Wachtwoord instellen | 0 van 4 | open |
@@ -24,11 +24,13 @@ en vindt Spoed en contact.
 | 10. Mijn activiteit en App op de telefoon | 0 van 3 | open |
 | 11. Opleveren | 0 van 5 | open |
 
-- **Per**: 27 december 2026, `dcee7db`, schone werkmap.
-- **Gestopt bij**: fase 1 en 2 zijn klaar. Hurl over fase 2 draait de sessie die de fasen aanstuurt. De twee stappen van
-  fase 7 die klaar zijn, zitten in `develop`.
-- **Volgende**: fase 3, een taal in `Member` met een migratie.
+- **Per**: 27 december 2026, `34af5f2`, schone werkmap.
+- **Gestopt bij**: fase 1, 2 en 3 zijn klaar. De twee stappen van fase 7 die klaar zijn, zitten in `develop`.
+- **Volgende**: fase 4, de basis van de schermen en Mijn account.
 - **Wacht op een mens**: niets.
+- **Let op**: fase 3 voegt een kolom toe. De sessie die de fasen aanstuurt, migreert eerst de dev-database, vult die
+  opnieuw en draait dan Hurl. De migratie is heen en terug gedraaid op één lokale database; de drie databases van CI
+  volgen na de push.
 - **Let op**: `tools/Version/GitVersion.php` staat als uitzondering in de Opengrep-regel `command-execution`. Die scan
   draait alleen in CI, dus dat hij slaagt, blijkt pas daar.
 - **Let op**: de app haalt `GET /config` één keer op, vóór het inloggen. Wat alleen een lid krijgt (`contact`,
@@ -174,17 +176,20 @@ niets.
 
 Hangt af van: fase 2.
 
-- [ ] Een taal in `Member`, leeg tot de eerste keer inloggen, met een migratie die een kolom toevoegt, op de drie
-  databases in CI.
-- [ ] De taal in `GET` en `PATCH /me` met de auditregel `member.language_changed`, een Voter en een rij in de matrix, en
-  in `GET /me/export`, met API.
-- [ ] Elke mail in de taal van de ontvanger, en in die van de vereniging als het lid er geen heeft, met een test op
-  allebei (Ontwerp, punt 7).
-- [ ] `roundStartsAt` per regel in `GET /me/activity` (beslissing 70), `null` bij een verwijderde ronde en bij een regel
+- [x] Een taal in `Member`, leeg tot de eerste keer inloggen, met een migratie die een kolom toevoegt, op de drie
+  databases in CI. (`MemberTest`, `DoctrineMemberRepositoryTest`)
+- [x] De taal in `GET` en `PATCH /me` met de auditregel `member.language_changed`, een Voter en een rij in de matrix, en
+  in `GET /me/export`, met API. (`ChangeLanguageHandlerTest`, `ChangeOwnContactDetailsHandlerTest`,
+  `GetOwnProfileHandlerTest`, `OwnProfileEndpointsTest`, `AuthorizationMatrixTest`, `InputChoicesTest`)
+- [x] Elke mail in de taal van de ontvanger, en in die van de vereniging als het lid er geen heeft, met een test op
+  allebei (Ontwerp, punt 7). (`MailLanguageTest`, `RoundMailsTest`, `RepositoryMemberDirectoryTest`)
+- [x] `roundStartsAt` per regel in `GET /me/activity` (beslissing 70), `null` bij een verwijderde ronde en bij een regel
   die niet over een ronde gaat, met API. Audit leest de tijden in één keer via een interface in `Shared\Domain` die
   Patrol invult, zoals `MemberDirectory`. `my-activity.md` noemt het veld dan als bestaand.
-- [ ] De taal van een lid verdwijnt bij het wissen van dat lid, met een test.
-- [ ] De regel in `docs/design/walker/mobile/my-activity.md` (Ontwerp, punt 6), `docs/architecture.md`,
+  (`ListOwnActivityHandlerTest`, `ListOwnActivityControllerTest`, `RepositoryRoundDirectoryTest`,
+  `DoctrineRoundRepositoryGetManyTest`)
+- [x] De taal van een lid verdwijnt bij het wissen van dat lid, met een test. (`MemberTest`)
+- [x] De regel in `docs/design/walker/mobile/my-activity.md` (Ontwerp, punt 6), `docs/architecture.md`,
   `docs/glossary.md` en `CHANGELOG.md`.
 
 **Acceptatie**: de geraakte tests met de database, `HttpMatrixTest` en Hurl groen, na de migratie van de
@@ -547,3 +552,12 @@ staat, en per beslissing die op de gebruiker wacht.
 | 2 | Keuze | Alleen een tag in de vorm `v1.2.3` telt als release; een andere tag, ook `v1.2.3-rc1`, telt niet mee | `AGENTS.md` kent alleen die vorm, en Git zet `v1.2.3-rc1` boven `v1.2.3` | `GitVersion::RELEASE_TAG` |
 | 2 | Keuze | Zonder Git, zonder commit of zonder `tools/` blijft `VERSION` zoals het is, en `composer install` slaagt | De release heeft geen `tools/`, maar wel een versie. Alternatief: een fout; dan mislukt de installatie van een gedownloade kopie. De release-workflow van fase 6b moet `VERSION` daarom zelf controleren | `tools/write-version.php`, `composer.json` |
 | 2 | Keuze | De Opengrep-regel `command-execution` slaat één bestand over, dat `git` aanroept | Het bestand zit niet in de release en krijgt niets uit een verzoek. Alternatief: de Composer-hook roept `git` aan en geeft het antwoord aan het script; dan staat die logica in `composer.json` en in de release-workflow | `.opengrep/rules/command-execution.yaml` |
+| 3 | Keuze | `PATCH /me` neemt alleen `nl` en `en`. `null`, een lege tekst, `NL` en `nl-NL` geven 422, dus een lid kan niet terug naar geen taal | De app zet de taal bij de eerste keer inloggen, en het scherm Taal kent alleen deze twee. Alternatief: `null` zet het lid terug op de taal van de vereniging | `ChangeOwnContactDetails` |
+| 3 | Keuze | Dezelfde taal nog een keer opslaan geeft geen auditregel | Zoals bij toestemming en meldingen | `ChangeLanguageHandler` |
+| 3 | Keuze | De auditregel bewaart de oude en de nieuwe taal; bij het wissen van het lid verdwijnen die waarden | De regel in Mijn activiteit noemt de gekozen taal | `ChangeLanguageHandler` |
+| 3 | Keuze | De beheerder ziet de taal van een lid niet in `GET /admin/members` | Het plan vraagt er niet om. Alternatief: het veld ook daar tonen | `GetMemberOutput` |
+| 3 | Keuze | `Language` staat in `Shared`; de instelling voor de taal van de vereniging houdt haar eigen lijst met `nl` en `en` | De instelling werkt zoals ze is. Alternatief: ook daar `Language` gebruiken, zodat een derde taal op één plek komt | `Language`, `Settings` |
+| 3 | Keuze | De prompts van de MCP-server blijven in de taal van de vereniging | Ontwerp, punt 7 gaat alleen over mails. Alternatief: de taal van het lid van het token | `PlanWeekPrompt`, `MonthlyReportPrompt` |
+| 3 | Keuze | `roundStartsAt` is lokale tijd met het verschil met UTC, zoals `occurredAt` | De app leest beide op dezelfde manier | `ListOwnActivityHandler` |
+| 3 | Keuze | `roundStartsAt` staat ook bij de activiteit in `GET /me/export` | De export gebruikt dezelfde regels. Alternatief: het veld daar weglaten | `ExportOwnDataOutput` |
+| 3 | Keuze | In `demo` heeft één loper Engels en de rest geen taal | Zo zijn mails in beide talen te bekijken, en blijft de eerste keer inloggen te proberen. Alternatief: niemand een taal | `DemoSet::READS_ENGLISH` |
