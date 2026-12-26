@@ -12,6 +12,10 @@ export async function loadTexts(language) {
     document.documentElement.lang = locale;
 }
 
+export function language() {
+    return locale;
+}
+
 /** The text of a key with its {parameters} filled in. A count picks the key ending in .one or .other. */
 export function t(key, parameters = {}) {
     const text = texts[key] || texts[`${key}.${parameters.count === 1 ? 'one' : 'other'}`] || key;

@@ -210,7 +210,7 @@ iPhone) and Firefox. The CI job "Browser" runs all of them on every pull request
 | Folder | Runs | For |
 | --- | --- | --- |
 | `specs/behaviour/` | once per engine, at 390 px | What a walker does, partly against the real API |
-| `specs/appearance/` | per engine at 320, 360 and 390 px, light and dark | axe-core (WCAG 2.2 A and AA, contrast included), and no sideways scroll, also with text at 200% |
+| `specs/appearance/` | per engine at 320, 360 and 390 px, light and dark | axe-core (WCAG 2.2 A and AA, contrast included), tap areas of 44 px, focus that stays in view, no movement for who asked for none, and no sideways scroll, also with text at twice its size |
 | `syntax.test.js` | in Node | Every script is ES2021, the notice for old browsers ES5 |
 
 - **Every test fails** on an error in the console, an uncaught error and anything the Content-Security-Policy refuses
@@ -220,6 +220,9 @@ iPhone) and Firefox. The CI job "Browser" runs all of them on every pull request
   the headers of `frontend/.htaccess`. HTTPS stands in front, with a certificate made for the run, because a browser
   refuses the session cookie without it. The development database stays untouched.
 - **Mocked answers** (`mockApi()`) give a screen a state the sample data do not have, such as a failure of the API.
+- **Members of its own per test.** `support/backend.js` makes a walker through the API, with an invitation and a
+  password, and reads a login code from Mailpit.
+- **A fixed clock** (`page.clock`) decides what "Vandaag" and the greeting are.
 - **An address per test.** The app counts failed logins per IP address, so each test sends its own in
   `X-Forwarded-For`.
 - **Safari on iOS 15** runs nowhere in CI. `syntax.test.js` and `FrontendSourceTest` refuse what it lacks, and the

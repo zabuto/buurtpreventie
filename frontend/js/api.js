@@ -2,7 +2,14 @@
 // description, so each endpoint stands on a line of its own.
 const ENDPOINTS = {
     config: ['GET', '/config'],
+    login: ['POST', '/auth/login'],
+    requestCode: ['POST', '/auth/login-code'],
+    verifyCode: ['POST', '/auth/login-code/verify'],
     me: ['GET', '/me'],
+    myRounds: ['GET', '/me/rounds'],
+    staffingGaps: ['GET', '/staffing-gaps'],
+    signUp: ['PUT', '/rounds/{roundId}/walkers/me'],
+    withdraw: ['DELETE', '/rounds/{roundId}/walkers/me'],
 };
 
 // Relative to the page, so the app also works in a folder of a website.
@@ -55,7 +62,8 @@ async function problemOf(response) {
  */
 export async function call(name, { parameters = {}, query = {}, body } = {}) {
     const [method, path] = ENDPOINTS[name];
-    const headers = { Accept: 'application/json' };
+    // Messages of the API come in this language; the browser would ask for its own.
+    const headers = { Accept: 'application/json', 'Accept-Language': document.documentElement.lang };
     if (method !== 'GET') {
         headers['csrf-token'] = csrfToken();
     }

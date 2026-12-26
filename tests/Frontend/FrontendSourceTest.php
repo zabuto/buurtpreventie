@@ -76,6 +76,35 @@ final class FrontendSourceTest extends TestCase
     /**
      * A log line on a phone that is lent out or shared shows whoever opens the tools what a member did.
      */
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function waysToWriteHtml(): iterable
+    {
+        yield 'innerHTML' => ['element.innerHTML = name'];
+        yield 'outerHTML' => ['element.outerHTML = name'];
+        yield 'insertAdjacentHTML()' => ["element.insertAdjacentHTML('beforeend', name)"];
+        yield 'document.write()' => ['document.write(name)'];
+        yield 'the directive unsafeHTML of Lit' => ['html`${unsafeHTML(name)}`'];
+        yield 'the directive unsafeSVG of Lit' => ['svg`${unsafeSVG(name)}`'];
+    }
+
+    /**
+     * Names, notes and reasons are typed by members. The templates of Lit show them as text; written as HTML, they
+     * could change the page of every other member.
+     */
+    #[Test]
+    #[DataProvider('waysToWriteHtml')]
+    public function the_scripts_never_write_text_as_html(string $example): void
+    {
+        $pattern = '/\\b(inner|outer)HTML\\b|\\binsertAdjacentHTML\\b|\\bdocument\\.write(ln)?\\(|\\bunsafe(HTML|SVG)\\b/';
+
+        $files = FrontendFiles::matching($pattern, FrontendFiles::withExtension('html', 'js'));
+
+        $this->assertMatchesRegularExpression($pattern, $example);
+        $this->assertSame([], $files);
+    }
+
     #[Test]
     public function the_scripts_write_nothing_to_the_console(): void
     {

@@ -3,7 +3,7 @@
 Buurtpreventie is a modular monolith: one Symfony app with three entry points (REST, MCP and the
 console) that all call the same use cases. A rule such as "at least two walkers" therefore lives
 in the code once and holds for the browser, an AI client and a console command alike. The frontend lives apart in
-`frontend/`, without a build step, and talks only to `/api/v1`.
+`frontend/`, without a build step, and talks only to `/api/v1`; [frontend.md](frontend.md) describes its patterns.
 
 The reasons for this structure are in [ADR 0001](adr/0001-modular-monolith-with-use-case-folders.md).
 Dutch domain terms and their code names are in [glossary.md](glossary.md).

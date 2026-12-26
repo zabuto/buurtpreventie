@@ -35,4 +35,9 @@ export class Screen extends Element {
         }
         isFirstPage = false;
     }
+
+    /** Tells the app around the screen that something happened; components/app.js lists what it listens to. */
+    send(name, detail) {
+        this.dispatchEvent(new CustomEvent(name, { bubbles: true, detail }));
+    }
 }

@@ -49,11 +49,7 @@ class DeadEnd extends Screen {
             return html`<button class="button" type="button" @click=${goBack}>${t('action.back')}</button>`;
         }
 
-        return html`<button class="button" type="button" @click=${this.retry}>${t('action.retry')}</button>`;
-    }
-
-    retry() {
-        this.dispatchEvent(new CustomEvent('retry', { bubbles: true }));
+        return html`<button class="button" type="button" @click=${() => this.send('retry')}>${t('action.retry')}</button>`;
     }
 }
 customElements.define('bp-dead-end', DeadEnd);

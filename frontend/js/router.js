@@ -1,7 +1,9 @@
-// `tab` is the tab a page belongs to; 'origin' keeps the tab the walker came from. `name` is the key of the page name.
+// `signedOut` marks a page for a visitor; on any other page a visitor gets the login page. `tab` is the tab a page
+// belongs to; 'origin' keeps the tab the walker came from. `name` is the key of the page name.
 const ROUTES = [
     { pattern: '/', screen: 'start', tab: 'start' },
     { pattern: '/login', screen: 'login', signedOut: true },
+    { pattern: '/login/code', screen: 'login-code', signedOut: true },
     { pattern: '/calendar', screen: 'under-construction', tab: 'calendar', name: 'page.calendar' },
     { pattern: '/my-rounds', screen: 'under-construction', tab: 'my-rounds', name: 'page.my_rounds' },
     { pattern: '/rounds/new', screen: 'under-construction', tab: 'origin', name: 'page.plan_round' },
@@ -34,6 +36,11 @@ let hasPreviousPage = false;
 window.addEventListener('hashchange', () => {
     hasPreviousPage = true;
 });
+
+/** Goes to a page in place of the current one, so the back button skips a page that has no more use. */
+export function replacePage(path) {
+    location.replace(`#${path}`);
+}
 
 /** The previous page, or Start for a walker who opened the app on this page. */
 export function goBack() {

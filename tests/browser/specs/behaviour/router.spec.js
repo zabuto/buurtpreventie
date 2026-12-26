@@ -1,0 +1,113 @@
+import { expect, mockApi, test } from '../../support/test.js';
+import { gap, MARY, round, startAnswers } from '../../support/rounds.js';
+
+const heading = (page, name) => page.getByRole('heading', { level: 1, name });
+const activeTab = (page) => page.getByRole('navigation', { name: 'Hoofdmenu' }).locator('[aria-current="page"]');
+
+for (const [hash, title, tab] of [
+    ['#/calendar', 'Kalender', 'Kalender'],
+    ['#/my-rounds', 'Mijn rondes', 'Mijn rondes'],
+    ['#/account', 'Mijn account', null],
+    ['#/help', 'Hulp en spoed', null],
+    ['#/handbook', 'Handleiding voor lopers', null],
+    ['#/rounds/0193a000-0000-7000-8000-000000000001', 'Ronde', null],
+    ['#/unknown', 'Pagina niet gevonden', null],
+]) {
+    test(`a visit that starts on ${hash} shows "${title}" with the right tab`, async ({ page }) => {
+        await mockApi(page, startAnswers());
+
+        await page.goto(`/app/${hash}`);
+
+        await expect(heading(page, title)).toBeVisible();
+        await expect(heading(page, title)).not.toBeFocused();
+        await expect(page).toHaveTitle(`${title} - Neighbourhood Watch Example`);
+        await expect(activeTab(page)).toHaveText(tab ? [tab] : []);
+    });
+}
+
+test('another page moves the focus to its heading and keeps the tab the walker came from', async ({ page }) => {
+    await mockApi(page, startAnswers({ upcoming: [round('2099-11-19T19:00:00Z', ['Mary'])] }));
+    await page.goto('/app/');
+
+    await page.getByRole('region', { name: 'Je volgende ronde' }).getByRole('link').first().click();
+
+    await expect(heading(page, 'Ronde')).toBeFocused();
+    await expect(page).toHaveTitle('Ronde - Neighbourhood Watch Example');
+    await expect(activeTab(page)).toHaveText(['Start']);
+});
+
+test('"Terug" goes to the previous page, or to Start when there is none', async ({ page }) => {
+    await mockApi(page, startAnswers());
+    await page.goto('/app/#/calendar');
+    await page.getByRole('link', { name: /Mijn account/ }).click();
+
+    await page.getByRole('button', { name: 'Terug' }).click();
+    await expect(heading(page, 'Kalender')).toBeFocused();
+
+    await page.goto('about:blank');
+    await page.goto('/app/#/account');
+    await page.getByRole('button', { name: 'Terug' }).click();
+    await expect(page.getByRole('region', { name: 'Loopmaatje nodig' })).toBeVisible();
+});
+
+for (const [state, answer, title] of [
+    ['the app fails', [500, {}], 'Hier liep iets mis'],
+    ['there is no connection', 'no connection', 'Er ging iets mis'],
+]) {
+    test(`Start becomes a page of its own when ${state}`, async ({ page }) => {
+        let gaps = answer;
+        await mockApi(page, { ...startAnswers(), 'GET /staffing-gaps': () => gaps });
+
+        await page.goto('/app/');
+
+        await expect(heading(page, title)).toBeFocused();
+        await expect(page).toHaveTitle(`${title} - Neighbourhood Watch Example`);
+        await expect(page.getByRole('link', { name: 'Hulp en spoed' })).toBeVisible();
+        gaps = { gaps: [] };
+        await page.getByRole('button', { name: 'Opnieuw proberen' }).click();
+        await expect(page.getByRole('region', { name: 'Loopmaatje nodig' })).toBeVisible();
+    });
+}
+
+test('a failure to read who is logged in is not taken for a visitor', async ({ page }) => {
+    await mockApi(page, { ...startAnswers(), 'GET /me': [500, {}] });
+
+    await page.goto('/app/');
+
+    await expect(heading(page, 'Hier liep iets mis')).toBeVisible();
+    await expect(page.getByLabel('Wachtwoord', { exact: true })).toHaveCount(0);
+});
+
+test('no link of the app leads to a page it does not know', async ({ page }) => {
+    await mockApi(page, startAnswers({
+        upcoming: [round('2099-11-19T19:00:00Z', ['Mary']), round('2099-11-20T19:00:00Z', ['Mary'])],
+        toReport: [round('2026-11-12T19:00:00Z', ['Mary'])],
+        gaps: [gap('2099-11-18T19:00:00Z', ['Peter'])],
+    }));
+    await page.goto('/app/');
+    await expect(page.getByRole('article')).toBeVisible();
+    const toVisit = ['#/', '#/rounds/new', '#/unknown'];
+    const visited = new Set();
+
+    while (toVisit.length > 0) {
+        const hash = toVisit.pop();
+        visited.add(hash);
+        await page.evaluate((address) => { location.hash = address; }, hash);
+        await expect(page.locator('h1')).toBeVisible();
+        if (hash !== '#/unknown') {
+            await expect(heading(page, 'Pagina niet gevonden'), hash).toHaveCount(0);
+        }
+        const links = await page.locator('a[href^="#"]').evaluateAll((found) => found.map((link) => link.getAttribute('href')));
+        toVisit.push(...links.filter((link) => !visited.has(link) && !toVisit.includes(link)));
+    }
+
+    expect([...visited]).toEqual(expect.arrayContaining(['#/calendar', '#/my-rounds', '#/account', '#/help']));
+});
+
+test('the initials lead to the account', async ({ page }) => {
+    await mockApi(page, startAnswers({ me: { ...MARY, displayName: 'Mary van Vermeer' } }));
+
+    await page.goto('/app/');
+
+    await expect(page.getByRole('link', { name: 'Mijn account, MV' })).toHaveAttribute('href', '#/account');
+});

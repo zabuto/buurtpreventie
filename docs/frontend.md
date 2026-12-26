@@ -1,0 +1,111 @@
+# Frontend
+
+The app for walkers in `frontend/`, served on `/app/`. It is written in [Lit](https://lit.dev) without a build step: the
+browser loads the files as they are in the repository, and Lit is one vendored file in `frontend/vendor/`. The oldest
+supported browser is Safari 15.0, so the scripts are ES2021.
+
+## Files
+
+| File | Holds |
+|---|---|
+| `index.html` | The page with `<bp-app>`, the notice without JavaScript and the text for a failure without texts |
+| `app.css` | All styles; colours are variables, sizes are in rem |
+| `js/api.js` | The only file that calls the API, with every endpoint in one table |
+| `js/router.js` | The table of pages behind the `#` of the address |
+| `js/session.js` | Who is logged in, and the request for a login code that the device keeps |
+| `js/i18n.js`, `i18n/*.json` | The texts, in Dutch and English |
+| `js/dates.js` | Moments, times and the greeting, on the clock of the Netherlands |
+| `js/theme.js` | The colours of the association |
+| `js/components/app.js` | `<bp-app>`: everything around a screen |
+| `js/components/` | `Element` and `Screen`, the bases of every component; messages, icons, fetching data again |
+| `js/screens/` | One component per screen |
+
+## Adding a screen
+
+1. Add a row to `ROUTES` in `js/router.js`. A page a visitor may open has `signedOut`.
+2. Make `js/screens/<name>.js` with a class that extends `Screen`. It gives a `pageTitle` and renders one
+   `<h1 tabindex="-1">`.
+3. Import the file in `js/components/app.js` and add the screen to `renderScreen()`.
+4. Add its endpoints to `ENDPOINTS` in `js/api.js`, one per line: `FrontendApiContractTest` holds each row to the API
+   description.
+5. Add its texts to both files in `i18n/`: `FrontendTextsTest` refuses a missing and an unused text.
+6. Test what it does in `tests/browser/specs/behaviour/`, and each of its states in `specs/appearance/` with
+   `expectGoodAppearance()` ([browser tests](testing.md#browser-tests)).
+
+## Components
+
+- **Light DOM.** A component renders into the page itself, not into a shadow root. `app.css` styles everything, and a
+  `<label>` or `aria-describedby` reaches a field in another component. An `id` therefore has to be unique on the page.
+- **Properties go down, events go up.** `<bp-app>` gives a screen its `config` and `member` with `.member=${…}`. A
+  screen reports with `this.send('notice', …)`; the comment above the class `App` lists the events. A screen never
+  changes the member, the notice or another screen itself.
+- **Reactive properties** stand in `static get properties()` and get their first value in the constructor, because
+  class fields are not in ES2021 and would hide the accessors of Lit. A property for the component alone has
+  `state: true`.
+- **Values that change nothing on the screen**, such as `isSending`, are ordinary properties.
+- **Small shared parts** without a state of their own are functions that give a template, such as `errorMessage()`.
+
+## Fetching and changing data
+
+`call(name, { parameters, query, body })` gives the answer, or throws an `ApiError` (the API refused; `code` names the
+reason) or `NoConnection`.
+
+- A screen fetches its data in `load()`, called from `connectedCallback()`. Each visit to a screen makes a new
+  component, so no data stays behind from the previous visit or the previous member.
+- `Refresh` calls `load()` when the walker returns to the app after more than a minute. A screen with a form does not
+  use it: a half-filled form stays as it is.
+- A change goes out once, however often the button is tapped: `isSending` holds back the second.
+- After a change the screen fetches its data, also after a refusal: a round that is full has changed.
+
+## Errors
+
+| What happens | What the walker sees |
+|---|---|
+| 401 while fetching | The login page with the reason (`session-ended`); the address stays, so the login leads back to the page |
+| A failure while fetching, with nothing on the screen | A page of its own with "Opnieuw proberen" (`failure`) |
+| A failure while fetching, with data on the screen | The data, with a message below the top bar (`problem`) |
+| A change that fails | The same message, which also says what still holds: "Je loopt nog niet mee met de ronde." |
+| A form that fails | The message in the form, with what was filled in |
+
+## Forms
+
+- A form has `novalidate` and a submit handler, so Enter and password managers work and the messages are those of the
+  app.
+- Fields are read when the form is sent. Binding each keystroke to a property would render the form at every letter.
+- An error stands below its field with `id="<field>-error"`; the field gets `aria-invalid` and `aria-describedby`, and
+  the first wrong field gets the focus. An error about the whole form is one message with `role="alert"`.
+- When a handler changes the text of a field, as the code field does, it sets both the property and
+  `event.target.value`: Lit compares with the value it set before and skips one that looks the same.
+
+## Focus and announcements
+
+- `Screen` moves the focus to the `<h1>` when the address or the title changes, except on the first page of a visit.
+  The title of Start is "Start" and not the greeting, so a new hour does not move the focus.
+- When the element with the focus disappears, the code moves the focus: to the heading above the list after a sign-up,
+  to the `<h1>` after closing a message. Do this after `await this.updateComplete`.
+- The live region for notices (`role="status"`) is on the page before there is a notice, because a screen reader reads
+  only changes in a region it knows. A notice with a button stays until the next notice or page; one without a button
+  goes after six seconds.
+- A `problem` is taken away and set again, so the same text is read a second time.
+
+## Texts and dates
+
+- `t('group.key', { name })` fills in `{name}`. With a `count`, the keys end in `.one` and `.other`.
+- The key is written out in the script, never put together from parts, because `FrontendTextsTest` searches for it. A
+  value of the API picks its key from a table, such as `DAYPARTS` in `js/screens/start.js`.
+- Dates always go through `js/dates.js`. A round is walked in the Netherlands, so "Vandaag" and the times follow
+  `Europe/Amsterdam`, whatever the phone says.
+
+## What the device keeps
+
+`localStorage` holds one thing: the request for a login code (its id, the e-mail address, the time and the page to
+open), because a phone may close the app while its owner reads the mail. It goes after a login, with "Ander
+e-mailadres", and at the first visit after an hour. The session itself is a cookie that scripts cannot read.
+
+## Appearance
+
+- Sizes are in rem: 1rem is 18 pixels by default and follows the text size of the browser. Every screen fits at 320
+  pixels wide with text at twice its size.
+- The colours of the association reach the styles as `--primary` and `--accent`, each checked by the API against a light
+  and a dark background. Orange, red and green have fixed values and never carry a meaning alone.
+- Movement stands within `@media (prefers-reduced-motion: no-preference)`.

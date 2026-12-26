@@ -1,0 +1,273 @@
+import { CONFIG, expect, mockApi, test } from '../../support/test.js';
+import { gap, MONDAY_EVENING, round, startAnswers } from '../../support/rounds.js';
+
+const next = (page) => page.getByRole('region', { name: 'Je volgende ronde' });
+const open = (page) => page.getByRole('region', { name: 'Loopmaatje nodig' });
+
+async function openStart(page, lists = {}, now = MONDAY_EVENING, answers = {}) {
+    await page.clock.setFixedTime(now);
+    const calls = await mockApi(page, { ...startAnswers(lists), ...answers });
+    await page.goto('/app/');
+    await expect(open(page)).toBeVisible();
+
+    return calls;
+}
+
+for (const [time, dutch, english] of [
+    ['05:59', 'Goedenacht', 'Good evening'],
+    ['06:00', 'Goedemorgen', 'Good morning'],
+    ['12:00', 'Goedemiddag', 'Good afternoon'],
+    ['18:00', 'Goedenavond', 'Good evening'],
+    ['00:00', 'Goedenacht', 'Good evening'],
+]) {
+    test(`at ${time} in the Netherlands Start greets with ${dutch}`, async ({ page }) => {
+        const now = `2026-11-16T${time}:00+01:00`;
+        await page.clock.setFixedTime(now);
+        let language = 'nl';
+        await mockApi(page, { ...startAnswers(), 'GET /config': () => ({ ...CONFIG, language }) });
+
+        await page.goto('/app/');
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText(`${dutch}, Mary`);
+        language = 'en';
+        await page.reload();
+
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText(`${english}, Mary`);
+    });
+}
+
+test('the next round names the day, the time and who walks along', async ({ page }) => {
+    const first = round('2026-11-19T19:00:00Z', ['Mary', 'Peter']);
+
+    await openStart(page, { upcoming: [first] });
+
+    await expect(next(page)).toContainText('Do 19 november, 20:00');
+    await expect(next(page)).toContainText('Avond · jij en Peter');
+    await expect(next(page).getByRole('link', { name: /19 november/ })).toHaveAttribute('href', `#/rounds/${first.id}`);
+});
+
+for (const [walkers, names] of [[['Mary'], 'alleen jij'], [['Anna', 'Mary', 'Peter'], 'jij, Anna en Peter']]) {
+    test(`a round of ${walkers.length} says "${names}"`, async ({ page }) => {
+        await openStart(page, { upcoming: [round('2026-11-19T19:00:00Z', walkers)] });
+
+        await expect(next(page)).toContainText(`Avond · ${names}`);
+    });
+}
+
+for (const [count, text] of [[0, 'Daarna heb je nog geen ronde gepland.'], [1, 'Daarna nog 1 ronde'], [2, 'Daarna nog 2 rondes']]) {
+    test(`with ${count} rounds after the next one Start says "${text}"`, async ({ page }) => {
+        const days = ['19', '20', '21'].slice(0, count + 1);
+
+        await openStart(page, { upcoming: days.map((day) => round(`2026-11-${day}T19:00:00Z`, ['Mary', 'Peter'])) });
+
+        await expect(next(page)).toContainText(text);
+        await expect(next(page).getByRole('link', { name: /Mijn rondes/ })).toHaveCount(count > 0 ? 1 : 0);
+    });
+}
+
+test('a walker without a round sees no next round and nothing to do', async ({ page }) => {
+    await openStart(page);
+
+    await expect(next(page)).toHaveCount(0);
+    await expect(page.getByRole('region', { name: 'Nog te doen' })).toHaveCount(0);
+});
+
+test('a walked round without a report is something to do', async ({ page }) => {
+    const walked = round('2026-11-12T19:00:00Z', ['Mary', 'Peter']);
+
+    const calls = await openStart(page, { toReport: [walked] });
+
+    const todo = page.getByRole('region', { name: 'Nog te doen' });
+    await expect(todo).toContainText('Do 12 november, 20:00 · jij en Peter');
+    await expect(todo.getByRole('link', { name: /Resultaat melden/ })).toHaveAttribute('href', `#/report/${walked.id}`);
+    expect(calls.map((call) => call.key + call.query)).toContain('GET /me/rounds?view=to_report&limit=1');
+});
+
+test('rounds that need a walker are counted and shown, but not the one the walker is on', async ({ page }) => {
+    const own = gap('2026-11-16T19:00:00Z', ['Mary'], { signedUp: true });
+    const other = gap('2026-11-17T18:30:00Z', ['Fatima']);
+
+    await openStart(page, { gaps: [own, other, gap('2026-11-18T18:30:00Z', ['Peter'])] });
+
+    await expect(open(page).getByRole('article')).toHaveCount(2);
+    await expect(open(page).getByText('2 rondes in de komende 7 dagen')).toBeAttached();
+    await expect(open(page).getByRole('article').first()).toContainText('Di 17 nov, 19:30');
+    await expect(open(page).getByRole('article').first()).toContainText('Avond · Fatima');
+    await expect(open(page).getByRole('link', { name: /17 nov/ })).toHaveAttribute('href', `#/rounds/${other.id}`);
+});
+
+test('without a round that needs a walker Start offers to plan one', async ({ page }) => {
+    await openStart(page);
+
+    await expect(open(page)).toContainText('Alle rondes hebben genoeg lopers');
+    await expect(open(page).getByRole('link', { name: 'Ronde plannen' })).toHaveAttribute('href', '#/rounds/new');
+});
+
+test('Start does not say that every round has enough walkers when the own round does not', async ({ page }) => {
+    await openStart(page, { gaps: [gap('2026-11-16T19:00:00Z', ['Mary'], { signedUp: true })] });
+
+    await expect(open(page)).not.toContainText('Alle rondes hebben genoeg lopers');
+    await expect(open(page)).toContainText('Alleen je eigen ronde zoekt een loopmaatje');
+});
+
+test.describe('on a phone in another time zone', () => {
+    test.use({ timezoneId: 'Pacific/Auckland' });
+
+    test('"Vandaag" and the times follow the clock in the Netherlands', async ({ page }) => {
+        await openStart(page, { gaps: [gap('2026-11-16T22:30:00Z', ['Peter']), gap('2026-11-16T23:30:00Z', ['Fatima'])] });
+
+        const [today, tomorrow] = [open(page).getByRole('article').first(), open(page).getByRole('article').last()];
+        await expect(today).toContainText('Ma 16 nov, 23:30');
+        await expect(today).toContainText('Vandaag');
+        await expect(tomorrow).toContainText('Di 17 nov, 00:30');
+        await expect(tomorrow).not.toContainText('Vandaag');
+    });
+});
+
+test('signing up takes one tap, and the notice with "Ongedaan maken" stays', async ({ page }) => {
+    await page.clock.install({ time: MONDAY_EVENING });
+    const wanted = gap('2026-11-16T19:00:00Z', ['Peter']);
+    const lists = { gaps: [wanted] };
+    const calls = await mockApi(page, {
+        ...startAnswers(),
+        'GET /staffing-gaps': () => ({ gaps: lists.gaps }),
+        [`PUT /rounds/${wanted.id}/walkers/me`]: () => { lists.gaps = []; return [204]; },
+        [`DELETE /rounds/${wanted.id}/walkers/me`]: () => { lists.gaps = [wanted]; return [204]; },
+    });
+    await page.goto('/app/');
+
+    await page.getByRole('button', { name: 'Ik loop mee, maandag 16 november, 20:00' }).click();
+
+    const notice = page.getByRole('status');
+    await expect(notice).toContainText('Je loopt mee op maandag 16 november, 20:00.');
+    await expect(page.getByRole('heading', { name: 'Loopmaatje nodig' })).toBeFocused();
+    await page.clock.fastForward('02:00');
+    await expect(notice).toContainText('Je loopt mee op');
+
+    await page.getByRole('button', { name: 'Ongedaan maken' }).click();
+    await expect(notice).toHaveText('Je loopt niet meer mee.');
+    await expect(open(page).getByRole('article')).toHaveCount(1);
+    await page.clock.fastForward('00:10');
+    await expect(notice).toHaveText('');
+    const token = calls.find((call) => call.key.startsWith('PUT')).headers['csrf-token'];
+    expect(token.length).toBeGreaterThanOrEqual(24);
+});
+
+test('the notice of a sign-up goes when the walker opens another page', async ({ page }) => {
+    const wanted = gap('2026-11-16T19:00:00Z', ['Peter']);
+    await openStart(page, { gaps: [wanted] }, MONDAY_EVENING, { [`PUT /rounds/${wanted.id}/walkers/me`]: [204] });
+    await page.getByRole('button', { name: /Ik loop mee/ }).click();
+    await expect(page.getByRole('button', { name: 'Ongedaan maken' })).toBeVisible();
+
+    await page.getByRole('link', { name: 'Kalender' }).click();
+
+    await expect(page.getByRole('heading', { level: 1, name: 'Kalender' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Ongedaan maken' })).toHaveCount(0);
+});
+
+test('tapping "Ik loop mee" twice signs up once', async ({ page }) => {
+    const wanted = gap('2026-11-16T19:00:00Z', ['Peter']);
+    const calls = await openStart(page, { gaps: [wanted] }, MONDAY_EVENING, { [`PUT /rounds/${wanted.id}/walkers/me`]: [204] });
+
+    await page.getByRole('button', { name: /Ik loop mee/ }).evaluate((button) => { button.click(); button.click(); });
+    await expect(page.getByRole('status')).toContainText('Je loopt mee op');
+
+    expect(calls.filter((call) => call.key.startsWith('PUT'))).toHaveLength(1);
+});
+
+for (const [failure, answer, message] of [
+    ['no connection', 'no connection', 'Geen internet. Je loopt nog niet mee met de ronde. Probeer het opnieuw als je weer internet hebt.'],
+    ['a round that is full', [409, { type: 'urn:buurtpreventie:problem:round_is_full', title: 'Deze ronde is vol.' }], 'Deze ronde is vol.'],
+    ['a failure of the app', [500, {}], 'Er ging iets mis. Je loopt nog niet mee met de ronde. Probeer het opnieuw.'],
+]) {
+    test(`a sign-up that meets ${failure} says so, and the walker closes the message`, async ({ page }) => {
+        const wanted = gap('2026-11-16T19:00:00Z', ['Peter']);
+        await openStart(page, { gaps: [wanted] }, MONDAY_EVENING, { [`PUT /rounds/${wanted.id}/walkers/me`]: answer });
+
+        await page.getByRole('button', { name: /Ik loop mee/ }).click();
+
+        await expect(page.getByRole('alert')).toHaveText(message);
+        await expect(open(page).getByRole('article')).toHaveCount(1);
+        await page.getByRole('button', { name: 'Melding sluiten' }).click();
+        await expect(page.getByRole('alert')).toHaveCount(0);
+    });
+}
+
+test('Start asks for its lists again only after more than a minute away', async ({ page }) => {
+    await page.clock.install({ time: MONDAY_EVENING });
+    const calls = await mockApi(page, startAnswers());
+    const asked = () => calls.filter((call) => call.key === 'GET /staffing-gaps').length;
+    const comeBack = () => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await page.goto('/app/');
+    await expect(open(page)).toBeVisible();
+
+    await page.clock.fastForward('00:30');
+    await comeBack();
+    expect(asked()).toBe(1);
+    await page.clock.fastForward('00:31');
+    await comeBack();
+    await expect.poll(asked).toBe(2);
+    await page.clock.fastForward('01:01');
+    await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+
+    await expect.poll(asked).toBe(3);
+});
+
+test('Start stays as it was when it cannot fetch its lists a second time', async ({ page }) => {
+    await page.clock.install({ time: MONDAY_EVENING });
+    let gaps = { gaps: [gap('2026-11-16T19:00:00Z', ['Peter'])] };
+    await mockApi(page, { ...startAnswers(), 'GET /staffing-gaps': () => gaps });
+    await page.goto('/app/');
+    await expect(open(page).getByRole('article')).toHaveCount(1);
+    gaps = 'no connection';
+
+    await page.clock.fastForward('01:01');
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+
+    await expect(page.getByRole('alert')).toContainText('Geen internet.');
+    await expect(open(page).getByRole('article')).toHaveCount(1);
+});
+
+test('a session that ended while Start was open leads to the login page with a reason', async ({ page }) => {
+    await page.clock.install({ time: MONDAY_EVENING });
+    let gaps = { gaps: [] };
+    await mockApi(page, { ...startAnswers(), 'GET /staffing-gaps': () => gaps });
+    await page.goto('/app/');
+    await expect(open(page)).toBeVisible();
+    gaps = [401, { type: 'urn:buurtpreventie:problem:unauthorized' }];
+
+    await page.clock.fastForward('01:01');
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+
+    await expect(page.getByRole('heading', { level: 1, name: 'Inloggen' })).toBeFocused();
+    await expect(page.getByText('Je bent een tijd niet actief geweest. Log opnieuw in.')).toBeVisible();
+    await expect(page.getByLabel('E-mailadres')).toHaveValue('mary@example.org');
+});
+
+test('a walker logs a sign-up with the keyboard alone', async ({ page, browserName }) => {
+    // On a Mac, Safari reaches links with Option+Tab unless a setting says otherwise.
+    const tab = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
+    const wanted = gap('2026-11-16T19:00:00Z', ['Peter']);
+    const calls = await openStart(page, { gaps: [wanted] }, MONDAY_EVENING, {
+        [`PUT /rounds/${wanted.id}/walkers/me`]: [204],
+        [`DELETE /rounds/${wanted.id}/walkers/me`]: [204],
+    });
+    const tabTo = async (target) => {
+        for (let presses = 0; presses < 12; presses++) {
+            await page.keyboard.press(tab);
+            if (await target.evaluate((element) => element === document.activeElement)) {
+                return;
+            }
+        }
+        throw new Error('The keyboard does not reach the target.');
+    };
+
+    await tabTo(page.getByRole('button', { name: /Ik loop mee/ }));
+    await expect(page.getByRole('button', { name: /Ik loop mee/ })).toHaveCSS('outline-style', 'solid');
+    await page.keyboard.press('Space');
+    await expect(page.getByRole('button', { name: 'Ongedaan maken' })).toBeVisible();
+    await tabTo(page.getByRole('button', { name: 'Ongedaan maken' }));
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('status')).toHaveText('Je loopt niet meer mee.');
+
+    expect(calls.map((call) => call.key.split(' ')[0]).filter((method) => method !== 'GET')).toEqual(['PUT', 'DELETE']);
+});
