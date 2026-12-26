@@ -21,7 +21,7 @@ final class SettingsTest extends TestCase
 {
     /**
      * Texts without a stored value fall back to the standard text in the language files, so they have no default
-     * here; neither has anything an association fills in itself.
+     * here; neither has anything an association fills in itself, except the contact links, an empty list.
      */
     #[Test]
     public function it_gives_the_default_of_every_setting_without_a_stored_value(): void
