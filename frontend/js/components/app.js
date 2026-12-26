@@ -5,6 +5,7 @@ import { replacePage, routeOf } from '../router.js';
 import { codeRequest, forgetCodeRequest, loadMember } from '../session.js';
 import { applyTheme } from '../theme.js';
 import { Element } from './element.js';
+import { FocusInView } from './focus.js';
 import { icon } from './icons.js';
 import { noticeArea, problemBar } from './message.js';
 import '../screens/dead-end.js';
@@ -55,6 +56,7 @@ class App extends Element {
         this.notice = null;
         this.problem = null;
         this.expiredEmail = '';
+        new FocusInView(this);
         this.openRoute = this.openRoute.bind(this);
         this.addEventListener('signed-in', (event) => this.signIn(event.detail));
         this.addEventListener('code-requested', () => { location.hash = '#/login/code'; });
@@ -183,11 +185,6 @@ class App extends Element {
     closeProblem() {
         this.problem = null;
         this.querySelector('h1').focus();
-    }
-
-    updated() {
-        // Room below an element with focus, which the notice would cover.
-        document.documentElement.classList.toggle('has-notice', this.notice !== null);
     }
 
     /** Without the settings the language is unknown, so a failure is told in the language of the page. */

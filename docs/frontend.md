@@ -17,7 +17,7 @@ supported browser is Safari 15.0, so the scripts are ES2021.
 | `js/dates.js` | Moments, times and the greeting, on the clock of the Netherlands |
 | `js/theme.js` | The colours of the association |
 | `js/components/app.js` | `<bp-app>`: everything around a screen |
-| `js/components/` | `Element` and `Screen`, the bases of every component; messages, icons, fetching data again |
+| `js/components/` | `Element` and `Screen`, the bases of every component; messages, icons, fetching data again, focus clear of the bars |
 | `js/screens/` | One component per screen |
 
 ## Adding a screen
@@ -83,6 +83,8 @@ reason) or `NoConnection`.
   The title of Start is "Start" and not the greeting, so a new hour does not move the focus.
 - When the element with the focus disappears, the code moves the focus: to the heading above the list after a sign-up,
   to the `<h1>` after closing a message. Do this after `await this.updateComplete`.
+- `FocusInView` scrolls what Tab reaches clear of the message at the top and the notice and tab bar at the bottom, which
+  Safari and Firefox do not do by themselves.
 - The live region for notices (`role="status"`) is on the page before there is a notice, because a screen reader reads
   only changes in a region it knows. A notice with a button stays until the next notice or page; one without a button
   goes after six seconds.

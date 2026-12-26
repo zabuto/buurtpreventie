@@ -92,8 +92,26 @@ export async function mockApi(page, answers) {
     return calls;
 }
 
+/** Every tap area is at least 44 by 44 pixels, except a link within a sentence. */
+async function expectTapAreas(page) {
+    const small = await page.locator('a, button, input').evaluateAll((elements) => elements
+        .filter((element) => element.offsetParent !== null || element.getClientRects().length > 0)
+        .map((element) => ({ name: element.getAttribute('aria-label') || element.textContent.trim() || element.id, box: element.getBoundingClientRect() }))
+        .filter(({ box }) => box.height < 43.5 || box.width < 43.5)
+        .map(({ name, box }) => `${name}: ${Math.round(box.width)} by ${Math.round(box.height)}`));
+
+    expect(small, 'tap areas under 44 pixels').toEqual([]);
+}
+
+/** On a Mac, Safari reaches links with Option+Tab unless a setting says otherwise. */
+export function tabKey(page, key = 'Tab') {
+    return page.context().browser().browserType().name() === 'webkit' ? `Alt+${key}` : key;
+}
+
+/** axe-core measures only the part of a button that the tab bar leaves visible, so tap areas have a check of their own. */
 export async function expectAccessible(page) {
-    const result = await new AxeBuilder({ page }).withTags(WCAG).analyze();
+    await expectTapAreas(page);
+    const result = await new AxeBuilder({ page }).withTags(WCAG).disableRules('target-size').analyze();
 
     expect(result.violations.map(({ id, nodes }) => `${id}: ${nodes.map((node) => node.target.join(' ')).join(', ')}`)).toEqual([]);
 }

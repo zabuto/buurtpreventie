@@ -1,32 +1,33 @@
-import { expect, expectAccessible, expectReflow } from './test.js';
+import { expect, expectAccessible, expectReflow, tabKey } from './test.js';
 
-/** Every tap area is at least 44 by 44 pixels, except a link within a sentence. */
-async function expectTapAreas(page) {
-    const small = await page.locator('a, button, input').evaluateAll((elements) => elements
-        .filter((element) => element.offsetParent !== null || element.getClientRects().length > 0)
-        .map((element) => ({ name: element.getAttribute('aria-label') || element.textContent.trim() || element.id, box: element.getBoundingClientRect() }))
-        .filter(({ box }) => box.height < 43.5 || box.width < 43.5)
-        .map(({ name, box }) => `${name}: ${Math.round(box.width)} by ${Math.round(box.height)}`));
+/** What the focus is on, when it is in the screen itself, and whether its first and last line can be seen. */
+function focusInScreen() {
+    const element = document.activeElement;
+    if (!element.closest('main')) {
+        return { isVisible: true };
+    }
+    const box = element.getBoundingClientRect();
+    const middle = box.left + box.width / 2;
+    const barTop = document.querySelector('.bottom')?.getBoundingClientRect().top ?? window.innerHeight;
+    // An element higher than the room between the bars shows its start.
+    const lines = box.height < Math.min(barTop, window.innerHeight) / 2 ? [box.top + 6, box.bottom - 6] : [box.top + 6];
+    const isVisible = lines.every((line) => {
+        const found = document.elementFromPoint(middle, line);
 
-    expect(small, 'tap areas under 44 pixels').toEqual([]);
+        return found !== null && (element.contains(found) || found.contains(element));
+    });
+
+    return { isVisible, name: element.textContent.trim().replace(/\s+/g, ' ') || element.id };
 }
 
-/** WCAG 2.4.11: what has the focus is never behind the tab bar or outside the screen. */
+/** WCAG 2.4.11: who walks through the page with Tab, forward and back, always sees where the focus is. */
 async function expectFocusInView(page) {
-    const count = await page.locator('main a, main button, main input').count();
-    for (let index = 0; index < count; index++) {
-        const element = page.locator('main a, main button, main input').nth(index);
-        if (!(await element.isEnabled())) {
-            continue;
+    const count = await page.locator('a, button, input').count();
+    for (const key of ['Tab', 'Shift+Tab']) {
+        for (let presses = 0; presses < count; presses++) {
+            await page.keyboard.press(tabKey(page, key));
+            await expect.poll(() => page.evaluate(focusInScreen), `the focus after ${key}`).toMatchObject({ isVisible: true });
         }
-        await element.focus();
-        const isVisible = await element.evaluate((focused) => {
-            const box = focused.getBoundingClientRect();
-            const found = document.elementFromPoint(box.left + box.width / 2, Math.min(box.bottom - 4, box.top + box.height / 2));
-
-            return found !== null && (focused.contains(found) || found.contains(focused));
-        });
-        expect(isVisible, `focus on ${await element.textContent()}`).toBe(true);
     }
 }
 
@@ -48,7 +49,6 @@ async function expectNoMotion(page) {
 export async function expectGoodAppearance(page) {
     await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished)));
     await expectAccessible(page);
-    await expectTapAreas(page);
     await expectNoMotion(page);
     await expectFocusInView(page);
     await expectReflow(page);

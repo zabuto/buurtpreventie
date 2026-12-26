@@ -1,4 +1,4 @@
-import { CONFIG, expect, mockApi, test } from '../../support/test.js';
+import { CONFIG, expect, mockApi, tabKey, test } from '../../support/test.js';
 import { gap, MONDAY_EVENING, round, startAnswers } from '../../support/rounds.js';
 
 const next = (page) => page.getByRole('region', { name: 'Je volgende ronde' });
@@ -243,9 +243,7 @@ test('a session that ended while Start was open leads to the login page with a r
     await expect(page.getByLabel('E-mailadres')).toHaveValue('mary@example.org');
 });
 
-test('a walker logs a sign-up with the keyboard alone', async ({ page, browserName }) => {
-    // On a Mac, Safari reaches links with Option+Tab unless a setting says otherwise.
-    const tab = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
+test('a walker signs up and takes it back with the keyboard alone', async ({ page }) => {
     const wanted = gap('2026-11-16T19:00:00Z', ['Peter']);
     const calls = await openStart(page, { gaps: [wanted] }, MONDAY_EVENING, {
         [`PUT /rounds/${wanted.id}/walkers/me`]: [204],
@@ -253,7 +251,7 @@ test('a walker logs a sign-up with the keyboard alone', async ({ page, browserNa
     });
     const tabTo = async (target) => {
         for (let presses = 0; presses < 12; presses++) {
-            await page.keyboard.press(tab);
+            await page.keyboard.press(tabKey(page));
             if (await target.evaluate((element) => element === document.activeElement)) {
                 return;
             }

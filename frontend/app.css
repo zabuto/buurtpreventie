@@ -67,13 +67,7 @@
 
 html {
     font-size: 112.5%;
-    /* An element with focus stays clear of the tab bar. */
-    scroll-padding-bottom: 6rem;
     -webkit-text-size-adjust: 100%;
-}
-
-html.has-notice {
-    scroll-padding-bottom: 12rem;
 }
 
 body {
@@ -593,11 +587,6 @@ button {
     .bottom,
     .problem-bar {
         position: static;
-    }
-
-    html,
-    html.has-notice {
-        scroll-padding-bottom: 0;
     }
 }
 
