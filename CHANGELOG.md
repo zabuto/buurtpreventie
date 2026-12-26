@@ -315,6 +315,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   round, a report still to write and the rounds that need a buddy, with one tap to join and to undo.
 - During a round, Start opens with a card that leads to it: from 15 minutes before the start until its report, or four
   hours after the start.
+- A wide logo of the association keeps its height in the app: up to 220 pixels wide on the pages for logging in and 96
+  in the top bar (70 on a screen narrower than 360 pixels), beside the name.
 
 ### Fixed
 
