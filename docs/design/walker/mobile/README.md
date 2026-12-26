@@ -211,8 +211,8 @@ Six screens have an illustration, in `illustrations/` as an SVG with the name of
 ## Colours and themes
 
 Decided on 26 December 2026: these are the only colours in the screens, shown in the canvas on the page "Overzicht"
-(`kleuren.dc.html`). The approved screens use no others. They show the theme Blue in light mode; the other themes and
-the colours for dark mode are in [themes.md](../../themes.md#the-five-themes).
+(`kleuren.dc.html`). They show the theme Blue in light mode; the other themes and the colours for dark mode are in
+[themes.md](../../themes.md#the-five-themes).
 
 **Accent**, which follows the theme. The canvas calls the primary colour "accent" and the accent "donker accent":
 
