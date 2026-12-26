@@ -899,6 +899,11 @@ Op dezelfde basis als fase 5, eerst op een telefoon, met een eigen ontwerp- en g
 - [ ] Coördinator: namens een loper aan- en afmelden, elke ronde wijzigen, annuleren en verwijderen, geschiedenis van een ronde, een nieuwe uitnodiging laten sturen.
 - [ ] Analist: terugmeldingen met filter en de samenvatting (het statistiekscherm volgt in U5).
 - [ ] Beheerder: instellingen met logo, icoon en kleurthema of eigen kleuren (contrastmelding in gewone taal, zie `docs/design/themes.md`), de schakelaars voor API-tokens en MCP, MCP per rol (`mcpRoles`) en per lid (`mcpAllowed`, ook voor alle gekozen leden in één keer terug te zetten), per lid zien of AI-apps aan staan, het overzicht van alle API-tokens met intrekken per lid, het uur van de mail over open rondes (`openRoundsMailHour`), het meldadres van de gemeente, leden met rollen, (de)activeren, wissen en uitnodigen, startpunten en uitkomsten met archiveren, het auditlog.
+- [ ] Een logo of icoon als SVG kiezen: de browser van de beheerder maakt er een PNG van en stuurt alleen die op.
+  - De server blijft SVG weigeren. Een SVG kan scripts bevatten, en die zouden draaien op het adres van de app als iemand het bestand rechtstreeks opent.
+  - Mails en het beginscherm van een iPhone hebben toch een PNG nodig.
+  - Het kan zonder nieuwe afhankelijkheid: de browser tekent de SVG in een `<img>`, waar scripts niet draaien, op een canvas. De PNG past binnen de grenzen van de API (logo hooguit 2048 × 2048 pixels, icoon vierkant en minstens 512 × 512, hooguit 2 MB) en houdt een doorzichtige achtergrond.
+  - Te testen in Chromium, WebKit en Firefox: een SVG zonder vaste breedte en hoogte, en een SVG met een script of een verwijzing naar een ander adres.
 
 **Klaar als:** elk overig scherm van de oude app een tegenhanger heeft en elke schrijfactie van deze rollen via de app kan.
 
