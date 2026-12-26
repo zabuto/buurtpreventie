@@ -24,7 +24,7 @@ en vindt Spoed en contact.
 | 10. Mijn activiteit en App op de telefoon | 0 van 3 | open |
 | 11. Opleveren | 0 van 5 | open |
 
-- **Per**: 26 december 2026, `ebe9738`, schone werkmap.
+- **Per**: 26 december 2026, `6d71057`, schone werkmap.
 - **Gestopt bij**: nog niet begonnen aan fase 1. De twee stappen die klaar zijn, zitten in `develop`.
 - **Volgende**: fase 1, de domeintests op de rijen van Contact en melden.
 - **Wacht op een mens**: niets.
@@ -315,7 +315,8 @@ Hangt af van: elke fase die klaar is. Blijft er een fase open, dan beschrijft de
 - [ ] De hoofdtaken met alleen het toetsenbord, met een browsertest: van uitnodiging naar Start, een wachtwoord
   instellen, een koppeling maken, de taal kiezen.
 - [ ] `docs/`, `CHANGELOG.md`, `docs/glossary.md` en `docs/threat-model.md` opnieuw gelezen tegen de code en bijgewerkt.
-- [ ] De tabel onder Schermen in `docs/plans/phase-5.md` en "Fasen en stand" in `docs/plans/plan.md`.
+- [ ] In `docs/plans/phase-5.md` de tabel onder Schermen, vastgesteld 2 en 5, en de kolom "Ontbreekt" bij vastgesteld
+  19; in `docs/plans/plan.md` "Fasen en stand".
 - [ ] `composer test` zonder database, elke controle onder Controles, en CI groen op de pull request.
 
 **Acceptatie**: Klaar als, punten 1 tot en met 5.
@@ -373,7 +374,7 @@ Dit zijn samen de onderdelen van `symfony composer check`. Daarna, niet tegelijk
 
 ```sh
 symfony console doctrine:migrations:migrate --no-interaction
-symfony console app:fixtures:load demo
+symfony console app:fixtures:load demo --no-interaction
 symfony console cache:pool:clear cache.login_attempts
 hurl --test --variables-file hurl/local.variables --insecure --proxy http://127.0.0.1:7080 \
   --header 'Sec-Fetch-Site: same-origin' --header 'Accept-Language: nl' \
@@ -382,6 +383,9 @@ hurl --test --variables-file hurl/local.variables --insecure --proxy http://127.
   --variable "aMonthAgo=$(php -r 'echo gmdate("Y-m-d\TH:i:s\Z", time() - 30 * 86400);')" \
   hurl/*.hurl
 ```
+
+Zonder `--no-interaction` wacht `app:fixtures:load` op een antwoord. De laatste migratie terugdraaien:
+`symfony console doctrine:migrations:migrate prev --no-interaction`.
 
 **Alleen in CI**: Firefox, de drie databases, Opengrep. WebKit draait ook lokaal, met `--project='webkit*'`. Lees CI met
 `gh pr checks <nummer>`.
@@ -485,7 +489,7 @@ ZO GA JE TE WERK
    voor twee fasen en een schone werkmap. Draai na fase 1, 2, 3 en 7 ook Hurl. Push als alles groen is.
 3. Lukt iets niet: draai het één keer opnieuw. Nog rood: laat dezelfde subagent het één keer herstellen. Nog rood:
    bewaar werk dat niet gecommit is als patch in de scratchpad, draai een migratie van die fase terug in de
-   dev-database, zet de commits van de fase terug met git revert, en controleer dat alles groen is. Schrijf in Stand
+   dev-database (het commando staat onder Controles), zet de commits van de fase terug met git revert, en controleer dat alles groen is. Schrijf in Stand
    waarom, sla de fasen over die ervan afhangen en ga door met de volgende. Bouw nooit verder op rood.
 4. Open na de eerste push de pull request als draft. Lees CI na fase 3, 6, 8 en 11, en niet na elke push, want een
    nieuwe push breekt de vorige run af. Herstel wat faalt.

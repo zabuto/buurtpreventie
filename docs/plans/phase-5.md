@@ -1134,8 +1134,8 @@ de schermen van de beheerder in fase 5b.
       coördinator". Met één van de twee staat er één brede knop, onder "Mail de coördinator" of "Bel de coördinator".
       Zonder allebei staat het hele blok er niet. Onder die tekst staat "Niet voor spoed. Bij spoed bel je 112."
 76. **Een loper kiest zelf de taal, Nederlands of Engels, op het scherm Taal** (`language`, goedgekeurd op 26
-    december 2026), bereikbaar via Mijn account, onder INSTELLINGEN na Weergave. Wijzigt beslissing 18: daar
-    komt de taal van de app alleen uit `/config`. De teksten staan in `docs/design/walker/mobile/README.md`, onder
+    december 2026), bereikbaar via Mijn account, onder INSTELLINGEN na Weergave. De taal van de app
+    komt dus niet uit `/config` (beslissing 18). De teksten staan in `docs/design/walker/mobile/README.md`, onder
     Account.
     - **De keuze werkt meteen**, zonder knop om op te slaan, en geldt voor de app en voor de mails aan de loper.
     - **De eerste keer** kiest de app de taal van de telefoon, en Engels als dat geen Nederlands of Engels is.
