@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\SampleData\Infrastructure\Fixtures;
+namespace App\Tests\Shared\Infrastructure\Image;
 
-use App\SampleData\Infrastructure\Fixtures\SampleBrand;
+use App\Shared\Infrastructure\Image\HouseLogo;
 use GdImage;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The drawing has 32 units on each side: a house in white lines, with its left wall at 9 and its door from 13.5 to 18.5.
  */
-final class SampleBrandTest extends TestCase
+final class HouseLogoTest extends TestCase
 {
     private const string BLUE = '#1d4ed8';
     private const string WHITE = '#ffffff';
@@ -20,7 +20,7 @@ final class SampleBrandTest extends TestCase
     #[Test]
     public function it_draws_the_logo_as_a_house_on_a_rounded_square(): void
     {
-        $logo = self::image(new SampleBrand(self::BLUE)->logo());
+        $logo = self::image(new HouseLogo(self::BLUE)->logo());
 
         $this->assertSame(
             [512, 512, 'clear', self::BLUE, self::WHITE, self::WHITE, self::WHITE, self::BLUE, self::BLUE],
@@ -42,7 +42,7 @@ final class SampleBrandTest extends TestCase
     #[Test]
     public function it_fills_the_icon_to_its_corners(): void
     {
-        $icon = self::image(new SampleBrand(self::BLUE)->icon());
+        $icon = self::image(new HouseLogo(self::BLUE)->icon());
 
         $this->assertSame(
             [512, 512, self::BLUE, self::BLUE, self::WHITE],
@@ -53,7 +53,7 @@ final class SampleBrandTest extends TestCase
     private static function image(string $png): GdImage
     {
         $image = \imagecreatefromstring($png);
-        \assert($image instanceof GdImage, 'The brand is a PNG.');
+        \assert($image instanceof GdImage, 'The logo is a PNG.');
 
         return $image;
     }

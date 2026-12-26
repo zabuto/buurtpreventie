@@ -6,6 +6,7 @@ namespace App\SampleData\Infrastructure\Fixtures;
 
 use App\Settings\UseCase\ChangeSettings\ChangeSettings;
 use App\Shared\Domain\Role;
+use App\Shared\Infrastructure\Image\HouseLogo;
 use DateTimeImmutable;
 use LogicException;
 use Override;
@@ -150,9 +151,9 @@ final readonly class DemoSet implements FixtureSet
             contactPhone: self::COORDINATOR_PHONE,
             publicSpaceReportUrl: 'https://example.org/melden',
         ));
-        $brand = new SampleBrand(self::LOGO_COLOR);
-        $this->settings->upload($admin, $at, 'logo', $brand->logo());
-        $this->settings->upload($admin, $at, 'icon', $brand->icon());
+        $house = new HouseLogo(self::LOGO_COLOR);
+        $this->settings->upload($admin, $at, 'logo', $house->logo());
+        $this->settings->upload($admin, $at, 'icon', $house->icon());
     }
 
     /**

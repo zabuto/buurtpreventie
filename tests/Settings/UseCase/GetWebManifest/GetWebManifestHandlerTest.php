@@ -58,7 +58,7 @@ final class GetWebManifestHandlerTest extends TestCase
         $manifest = new GetWebManifestHandler($settings, AppUrl::fromString('https://buurt.example.org'))(new GetWebManifest());
 
         $this->assertSame(
-            ['/api/v1/media/brand/icon-192-defa0170026e2c82.png', '/api/v1/media/brand/icon-512-defa0170026e2c82.png', '/app/'],
+            ['/api/v1/media/brand/icon-192-defa0170036e2c82.png', '/api/v1/media/brand/icon-512-defa0170036e2c82.png', '/app/'],
             [$manifest->icons[0]['src'], $manifest->icons[1]['src'], $manifest->startUrl],
         );
     }

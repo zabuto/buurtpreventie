@@ -22,7 +22,7 @@ enum BrandImageKind: string
     private const int LEAST_ICON_PIXELS = 512;
 
     /** Raise its last digit when the drawing of the default icon changes, so browsers that cached the old one fetch it anew. */
-    private const string DEFAULT_ICON_VERSION = 'defa017002';
+    private const string DEFAULT_ICON_VERSION = 'defa017003';
 
     /** GIF animates and adds nothing over PNG; WebP and AVIF depend on how GD was built on a host. */
     private const array TYPES = ['image/png', 'image/jpeg'];

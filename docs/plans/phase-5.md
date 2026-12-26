@@ -1005,8 +1005,8 @@ de schermen van de beheerder in fase 5b.
     contrasten staan in [themes.md](../design/themes.md). Elk thema heeft kleuren voor licht en donker, en het toestel
     van de loper bepaalt welke er te zien zijn.
     - **Nu in de API**: de instelling `colorTheme`, met `custom` voor eigen kleuren. De vier kleuren in `GET /config`
-      blijven, dus de app en de mails veranderen niet. Het icoon dat de app zelf tekent, krijgt de kleur van de
-      vereniging.
+      blijven, dus de app en de mails veranderen niet. Zonder eigen icoon toont de app het logo
+      uit het ontwerp in de kleur van de vereniging.
     - **Eigen kleuren en een thema gaan niet samen**: een eigen kleur maakt het thema `custom`, en een ander thema haalt
       de eigen kleuren weg. Anders blijven er kleuren staan die niemand ziet. Het auditlog bewaart de oude waarden.
     - **Later**: een wit vlak achter het logo in donkere modus (akkoord), en in fase 5b het scherm om een thema te

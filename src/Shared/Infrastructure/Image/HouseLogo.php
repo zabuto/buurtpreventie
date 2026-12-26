@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace App\SampleData\Infrastructure\Fixtures;
+namespace App\Shared\Infrastructure\Image;
 
 use GdImage;
 
 /**
- * The logo of the made-up association and its icon, drawn with GD so no image file sits in the repository: a house in
- * white lines on the primary colour, as in the screen designs (docs/design/). The logo is a rounded square, the icon a
- * full one, as a phone cuts it to its own shape.
+ * The logo of the app, a house in white lines as in the screen designs (docs/design/), on the primary colour of an
+ * association. Drawn with GD, because the colour is a setting. The house stays inside the middle 80 %, the part a phone
+ * always shows of an icon.
  */
-final readonly class SampleBrand
+final readonly class HouseLogo
 {
     private const int SIZE = 512;
 
@@ -26,6 +26,9 @@ final readonly class SampleBrand
     ) {
     }
 
+    /**
+     * On a rounded square, clear outside it: a PNG of 512 pixels.
+     */
     public function logo(): string
     {
         $image = $this->canvas(isClear: true);
@@ -39,6 +42,9 @@ final readonly class SampleBrand
         return self::png(self::house($image));
     }
 
+    /**
+     * On a full square, as a phone cuts an icon to its own shape: a PNG of 512 pixels.
+     */
     public function icon(): string
     {
         return self::png(self::house($this->canvas(isClear: false)));

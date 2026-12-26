@@ -139,10 +139,10 @@ final class GetPublicConfigHandlerTest extends TestCase
             [
                 null,
                 [
-                    ['size' => 512, 'url' => '/buurtpreventie/api/v1/media/brand/icon-512-defa0170020b4f6c.png'],
-                    ['size' => 192, 'url' => '/buurtpreventie/api/v1/media/brand/icon-192-defa0170020b4f6c.png'],
-                    ['size' => 180, 'url' => '/buurtpreventie/api/v1/media/brand/icon-180-defa0170020b4f6c.png'],
-                    ['size' => 32, 'url' => '/buurtpreventie/api/v1/media/brand/icon-32-defa0170020b4f6c.png'],
+                    ['size' => 512, 'url' => '/buurtpreventie/api/v1/media/brand/icon-512-defa0170030b4f6c.png'],
+                    ['size' => 192, 'url' => '/buurtpreventie/api/v1/media/brand/icon-192-defa0170030b4f6c.png'],
+                    ['size' => 180, 'url' => '/buurtpreventie/api/v1/media/brand/icon-180-defa0170030b4f6c.png'],
+                    ['size' => 32, 'url' => '/buurtpreventie/api/v1/media/brand/icon-32-defa0170030b4f6c.png'],
                 ],
             ],
             [$config->logoUrl, $config->icons],

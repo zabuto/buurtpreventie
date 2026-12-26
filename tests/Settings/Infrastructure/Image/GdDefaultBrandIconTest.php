@@ -7,6 +7,7 @@ namespace App\Tests\Settings\Infrastructure\Image;
 use App\Settings\Domain\Color;
 use App\Settings\Infrastructure\Image\GdBrandImageConverter;
 use App\Settings\Infrastructure\Image\GdDefaultBrandIcon;
+use App\Shared\Infrastructure\Image\HouseLogo;
 use GdImage;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -50,6 +51,16 @@ final class GdDefaultBrandIconTest extends TestCase
         );
     }
 
+    #[Test]
+    public function it_draws_the_house_of_the_logo(): void
+    {
+        $primary = Color::fromHex('#0b4f6c');
+
+        $icon = new GdDefaultBrandIcon(new GdBrandImageConverter())->png(512, $primary);
+
+        $this->assertSame(self::pixels(new HouseLogo('#0b4f6c')->icon()), self::pixels($icon));
+    }
+
     /**
      * The icon is served under a fixed version and cached for a year, so it may not differ between two requests.
      */
@@ -60,6 +71,26 @@ final class GdDefaultBrandIconTest extends TestCase
             new GdDefaultBrandIcon(new GdBrandImageConverter())->png(192, Color::fromHex('#0b4f6c')),
             new GdDefaultBrandIcon(new GdBrandImageConverter())->png(192, Color::fromHex('#0b4f6c')),
         );
+    }
+
+    /**
+     * The colour of every eighth pixel, as two files of the same picture may differ in their bytes.
+     *
+     * @return list<string>
+     */
+    private static function pixels(string $png): array
+    {
+        $image = \imagecreatefromstring($png);
+        \assert($image instanceof GdImage, 'The icon is a PNG.');
+
+        $pixels = [];
+        for ($y = 0; $y < 512; $y += 8) {
+            for ($x = 0; $x < 512; $x += 8) {
+                $pixels[] = self::hex($image, $x, $y);
+            }
+        }
+
+        return $pixels;
     }
 
     private static function hex(GdImage $image, int $x, int $y): string
