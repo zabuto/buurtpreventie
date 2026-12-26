@@ -53,8 +53,8 @@ As of 26 December 2026.
 | `login.png` | Inloggen | approved 2026-12-25 | 844 |
 | `login-error.png` | Inloggen — fout | approved 2026-12-25 | 844 |
 | `session-expired.png` | Opnieuw inloggen | approved 2026-12-25 | 848 (scrolls) |
-| `login-code.png` | Code invullen | approved 2026-12-25 | 844 |
-| `login-code-error.png` | Code invullen — fout | approved 2026-12-25 | 844 |
+| `login-code.png` | Code invullen | draft | 844 |
+| `login-code-error.png` | Code invullen — fout | draft | 844 |
 | `welcome.png` | Welkom (uitnodiging) | approved 2026-12-25 | 844 |
 | `set-password.png` | Wachtwoord instellen (mag) | approved 2026-12-26 | 911 (scrolls) |
 | `set-password-error.png` | Wachtwoord instellen — fout | approved 2026-12-26 | 963 (scrolls) |
@@ -98,7 +98,7 @@ What Start does and which rules it follows: [start.md](start.md).
 | `round-just-full.png` | Ronde — net vol | draft | 844 |
 | `round-with-others.png` | Ronde — jij en andere loper(s) | draft | 844 |
 | `round-in-progress.png` | Ronde — nu bezig | draft | 844 |
-| `round-alone.png` | Ronde — alleen jij | draft | 909 (scrolls) |
+| `round-alone.png` | Ronde — alleen jij | draft | 886 (scrolls) |
 | `round-full.png` | Ronde — vol | draft | 844 |
 
 ### Comment and withdrawal
@@ -203,52 +203,78 @@ Six screens have an illustration, in `illustrations/` as an SVG with the name of
   is going on.
 - **Size and place:** 172 × 120 CSS pixels, centred, below the heading.
 - **No comments** in the files: an inlined drawing would ship them in the app. The table above says what each one shows.
-- **Accent colour:** fixed as `#1D4ED8` in the files. In an SVG inlined in a Lit component, that colour may become the
-  CSS variable of the accent colour; the other colours stay. `under-construction.svg` has no accent colour.
+- **Colours:** fixed in the files as the light ones of [Colours and themes](#colours-and-themes), with `#1D4ED8` as the
+  primary colour. In an SVG inlined in a Lit component they become CSS variables, so the drawing follows the theme and
+  dark mode. `under-construction.svg` has no primary colour.
 - **Question mark:** in `error.svg`, `page-not-found.svg` and `not-found.svg` it is text in Inter, with the system font
   as fallback. The app does not ship Inter, so there it takes the system font.
 
 ## Colours and themes
 
 Decided on 26 December 2026: these are the only colours in the screens, shown in the canvas on the page "Overzicht"
-(`kleuren.dc.html`). They show the theme Blue in light mode; the other themes and the colours for dark mode are in
-[themes.md](../../themes.md#the-five-themes).
+(`kleuren.dc.html`). The images show the theme Blue in light mode; the other themes are in
+[themes.md](../../themes.md#the-five-themes). In the canvas the Tweaks "thema" and "donker" of a screen show it in
+another theme or in dark mode.
 
-**Accent**, which follows the theme. The canvas calls the primary colour "accent" and the accent "donker accent":
+**Theme**, here Blue:
 
-| Colour | In the canvas | In the app | Used for |
-| --- | --- | --- | --- |
-| `#1D4ED8` | accent | primary colour | buttons, links, the active tab, the bar at "Je volgende ronde" |
-| `#1E3A8A` | donker accent | accent | the initials, the focus ring, a link under the mouse |
-| `#E8EEFC` | licht accent | primary colour at 10% | the circle behind the initials |
+| Light | Dark | In the canvas | In the app | Used for |
+| --- | --- | --- | --- | --- |
+| `#1D4ED8` | `#93B4FC` | primair | primary colour | buttons, links, the active tab, the bar at "Je volgende ronde", the border of a chosen option |
+| `#1E3A8A` | `#DBE5FF` | accent | accent | the initials, the focus ring, a link under the mouse |
+| `#E8EEFC` | `#343E51` | accentvlak | primary colour at 10%, in dark mode 20% | the circle behind the initials |
 
-The app works out the light accent, so a theme or an own colour needs no value for it. For Blue that gives `#E8EDFB`,
-which looks the same.
+The app works out the accentvlak, so a theme or an own colour needs no value for it. For Blue that gives `#E8EDFB` in
+light mode, which looks the same.
 
 **Base**, the same in every theme:
 
-| Colour | Used for |
-| --- | --- |
-| `#16191D` | text, the dark notice |
-| `#4F5661` | grey text |
-| `#FFFFFF` | cards, text on the accent |
-| `#F6F7F9` | the background of the page |
-| `#EEF0F3` | grey areas, counters |
-| `#DADDE3` | lines and borders of cards, as decoration only |
-| `#7A818C` | borders of fields and buttons |
-| `rgba(22,25,29,0.12)` | the shadow under the chosen button of Week and Lijst |
-| `rgba(22,25,29,0.25)` | the shadow under the dark notice |
-| `rgba(255,255,255,0.14)` | an area on the dark notice |
+| Light | Dark | Used for |
+| --- | --- | --- |
+| `#16191D` | `#E8EAED` | text, the notice |
+| `#4F5661` | `#B4BAC4` | grey text, the example text in an empty field |
+| `#FFFFFF` | `#1C2026` | cards |
+| `#FFFFFF` | `#121418` | text on a button in the primary colour |
+| `#FFFFFF` | `#16191D` | text on the notice |
+| `#F6F7F9` | `#121418` | the background of the page |
+| `#EEF0F3` | `#262B32` | grey areas, counters |
+| `#DADDE3` | `#343A42` | lines and borders of cards, as decoration only |
+| `#7A818C` | `#939BA6` | borders of fields and buttons |
+| `#FFFFFF` | `#434A54` | the chosen button of Week and Lijst |
+| `rgba(22,25,29,0.12)` | the same | the shadow under the chosen button of Week and Lijst |
+| `rgba(22,25,29,0.25)` | the same | the shadow under the notice |
+| `rgba(255,255,255,0.14)` | `rgba(22,25,29,0.10)` | an area on the notice |
 
-**Status**, the same in every theme and always with text and an icon:
+**Status**, the same in every theme and always with text and an icon. Each status has a row for dark mode:
 
 | Status | Area | Border | Text | Other |
 | --- | --- | --- | --- | --- |
-| Orange: to do | `#FDEFD9` | `#EDB676` | `#8A4204` | `#D9731A` for the bar |
+| Orange: attention, for something to do, a round that needs a buddy or a warning | `#FDEFD9` | `#EDB676` | `#8A4204` | `#D9731A` for the bar |
+| Orange, dark | `#3A2810` | `#8A5A1E` | `#F6C48A` | `#F0A04B` for the bar |
 | Teal: good | `#E3F1EF` | `#8CC7BF` | `#0E5A53` | |
+| Teal, dark | `#0F2E2B` | `#2E6E66` | `#8FD9CF` | |
 | Red: error | `#FDECEA` | `#F3B4AD` | `#8F1D14` | `#B42318` for the border of a field with an error, the text of the error and a button with a risk ("Intrekken", "Ja, afmelden", "Bel 112") |
+| Red, dark | `#3A1614` | `#B5544A` | `#FFB4AB` | `#F97066` for the same, with `#121418` as the text on such a button |
 
-A round under way has no colour of its own: a white walker on the dark notice, beside the text.
+A round under way has no colour of its own: a walker in the colour of the text on the notice, beside that text.
+
+### Rules for parts that return
+
+- **Teal area:** in dark mode it always has a border in `#2E6E66`, because the area is almost as dark as the card. The
+  round tick ("Alle rondes hebben genoeg lopers" on Start) has one of 2px, a label or a message one of 1px. The tick has
+  no border in light mode. The border is an inset `box-shadow`, so nothing moves between the modes.
+- **Chosen option and active box of a code:** a border of 2px in the primary colour of the theme, in dark mode the one
+  for dark mode. It holds for Code invullen, the code at Wachtwoord instellen (via Mijn gegevens) and at Nieuwe
+  koppeling — bevestigen, Resultaat melden and Dagdeel in Ronde plannen.
+- **Example text in an empty field** (the placeholder): the grey of the grey text, with `opacity: 1`, as a browser may
+  make it fainter by itself.
+- **"Ander e-mailadres"** on Code invullen and Code invullen — fout is an underlined link, like "Wachtwoord vergeten?"
+  on Inloggen. The images and the app have it without the line, so both screens are a draft until they are approved with
+  a new export.
+- **The link at the top left of a round** is called "Terug", also on Afgelopen ronde: a walker gets there from the
+  calendar and from Mijn rondes.
+- **Logo in dark mode:** a white plate of 4px around it, as a shadow and not as padding, so the logo has the same size
+  and place in both modes.
 
 ## Adding an approved screen
 
