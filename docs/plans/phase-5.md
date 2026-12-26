@@ -190,7 +190,8 @@ README; `flow` en `kleuren` zijn overzichten, geen schermen.
     regels (beslissing 70). In versie `1798311003-6a35` zijn 31 schermen goedgekeurd. Hun afbeeldingen in de repo, licht
     en donker, zijn gelijk aan het canvas, en titel, status en hoogte van elk scherm kloppen met de README. Daarna
     kreeg `notifications` een kader van 866 px, zo hoog als zijn inhoud, en een nieuwe export; die is vergeleken met
-    versie `1798312551-d990`.
+    versie `1798312551-d990`. Ook `not-found` en `no-access` zijn die dag goedgekeurd, samen 33 schermen; hun
+    afbeeldingen zijn gelijk aan versie `1798313240-274b`.
 27. **Op Welkom kent de app de naam van het nieuwe lid niet.** Het geheim uit de link gaat pas met de knop Inloggen naar
     `POST /auth/invitation` (fase 2, beslissing 12), en tot dan is er geen lid bekend. `GET /config`
     geeft de welkomsttekst wel zonder inloggen. Zie beslissing 59.
@@ -1098,18 +1099,17 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
 - `docs/design/walker/mobile/README.md`: de afspraken (2x, een maat uit de afbeelding gedeeld door twee is de maat in
   CSS-pixels) en de lijst van schermen met per scherm de status en de hoogte in CSS-pixels.
 - Jij keurt alle schermen goed (beslissing 3), ook de schermen voor inloggen die op 28 november 2026 al goedgekeurd
-  waren: sinds 25 december 2026 staat elk scherm op concept, zodat je ze opnieuw bekijkt. Goedgekeurd zijn 31 schermen:
-  de negen onder Inloggen, de zes onder Start, de acht onder Account, de vier onder Koppelingen, `error`,
-  `error-offline`, `page-not-found` en `under-construction`. Op 26 december 2026 kregen `set-password` en
-  `set-password-error` een nieuwe hulptekst en een nieuwe goedkeuring: "Kies drie of vier losse woorden die niet bij
-  elkaar horen", zonder voorbeeld, want een voorbeeld wordt overgenomen. `confirm-identity` heeft dezelfde tekst. Daarna
-  is "drie of vier" veranderd in "vier" (T7, besluit 5), ook in het canvas en op de drie afbeeldingen; die zijn op 26
-  december 2026 opnieuw goedgekeurd. Op die dag gingen `login-code` en `login-code-error` (een onderstreepte link),
-  `integrations` (een rode rand om "Intrekken") en `my-account` (twee groepen en de rij Weergave, beslissing 41) terug
-  naar concept, en kwam `display` erbij (beslissing 72). Die vijf, `welcome` (de tip, beslissing 73), `notifications` en
-  `install-app` (beslissing 73) zijn die dag goedgekeurd, en elk goedgekeurd scherm kreeg een export in licht en in
-  donker. De andere volgen, ook `help`, dat na zijn goedkeuring veranderde (beslissing 69); `privacy` en `handbook`
-  komen later.
+  waren: sinds 25 december 2026 staat elk scherm op concept, zodat je ze opnieuw bekijkt. Goedgekeurd zijn 33 schermen:
+  de negen onder Inloggen, de zes onder Start, de acht onder Account, de vier onder Koppelingen en de zes doodlopende
+  schermen (beslissing 44). Op 26 december 2026 kregen `set-password` en `set-password-error` een nieuwe hulptekst en
+  een nieuwe goedkeuring: "Kies drie of vier losse woorden die niet bij elkaar horen", zonder voorbeeld, want een
+  voorbeeld wordt overgenomen. `confirm-identity` heeft dezelfde tekst. Daarna is "drie of vier" veranderd in "vier"
+  (T7, besluit 5), ook in het canvas en op de drie afbeeldingen; die zijn op 26 december 2026 opnieuw goedgekeurd. Op
+  die dag gingen `login-code` en `login-code-error` (een onderstreepte link), `integrations` (een rode rand om
+  "Intrekken") en `my-account` (twee groepen en de rij Weergave, beslissing 41) terug naar concept, en kwam `display`
+  erbij (beslissing 72). Die vijf, `welcome` (de tip, beslissing 73), `notifications`, `install-app` (beslissing 73),
+  `not-found` en `no-access` zijn die dag goedgekeurd, en elk goedgekeurd scherm kreeg een export in licht en in donker.
+  De andere volgen, ook `help`, dat na zijn goedkeuring veranderde (beslissing 69); `privacy` en `handbook` komen later.
 - Per goedgekeurd scherm: prompt B in de chat van het canvas (titels en een tabel), dan export via het menu van het
   canvas, dan prompt D in Claude Code met die tabel: de PNG's en de status in `docs/design/walker/mobile/`
   (beslissingen 1 en 2).

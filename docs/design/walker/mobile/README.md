@@ -135,8 +135,8 @@ What Start does and which rules it follows: [start.md](start.md).
 
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
-| `not-found.png` | Ronde niet gevonden | draft | 844 |
-| `no-access.png` | Geen toegang | draft | 844 |
+| `not-found.png` | Ronde niet gevonden | approved 2026-12-26 | 844 |
+| `no-access.png` | Geen toegang | approved 2026-12-26 | 844 |
 
 ### Account
 
