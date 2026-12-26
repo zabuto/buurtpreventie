@@ -192,11 +192,11 @@ Klaar als:
 
     Lijst, naam en e-mailadres worden vergeleken zonder hoofdletters en spaties. Elke weigering geeft 422 met één
     code, `password_too_weak` ("Dit wachtwoord is te makkelijk te raden. Kies andere woorden."): welke regel het was,
-    blijft buiten het antwoord. De hulptekst bij het veld is "Minstens 15 tekens. Kies drie of vier losse woorden die
-    niet bij elkaar horen. Geen bekende zin, niet je naam en niet je e-mailadres." (vastgesteld op 26 december 2026,
-    `docs/plans/phase-5.md`, T2). Een controle op uitgelekte
-    wachtwoorden (`NotCompromisedPassword` met Have I Been Pwned, of een andere dienst na onderzoek) komt er later,
-    alleen als instelling per vereniging, standaard uit (`plan.md`, Privacy per externe dienst).
+    blijft buiten het antwoord. De hulptekst bij het veld is "Minstens 15 tekens. Kies vier losse woorden die niet
+    bij elkaar horen. Geen bekende zin, niet je naam en niet je e-mailadres." (vastgesteld op 26 december 2026,
+    `docs/plans/phase-5.md`, T7). Een controle op uitgelekte wachtwoorden (`NotCompromisedPassword` met Have I Been
+    Pwned, of een andere dienst na onderzoek) komt er later, alleen als instelling per vereniging, standaard uit
+    (`plan.md`, Privacy per externe dienst).
 
 ### Tokens en scopes
 

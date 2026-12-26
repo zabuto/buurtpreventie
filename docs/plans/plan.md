@@ -25,7 +25,7 @@ Buurtpreventie v4 wordt een Symfony 7.4 LTS-backend met een echte REST-API (`/ap
 | 2 | REST-API v1 met inloggen en API-tokens | klaar, in `develop` |
 | 3 | Branding en configuratie | klaar, in `develop` |
 | 4 | MCP-server | klaar, in `develop` |
-| 5 | Frontend voor de loper, mobiel (Lit, PWA, WCAG 2.2 AA) | bezig op `feature/phase-5`: de Lit-proef (T3 tot en met T7) is klaar en wacht op akkoord voor T8: Lit staat vast in `frontend/vendor` (T3), de API geeft wie er loopt (T4), de basis van `frontend/` met de browsertests staat (T5), Inloggen, Code invullen en Start werken (T6) en de evaluatie raadt aan verder te gaan met Lit (T7); uit T8 is het bevestigen met een code per mail in de API klaar; de andere schermen goedkeuren (T2) loopt ernaast; goedkeuring per scherm in `docs/design/walker/mobile/README.md`, wat gebouwd is in `docs/plans/phase-5.md` |
+| 5 | Frontend voor de loper, mobiel (Lit, PWA, WCAG 2.2 AA) | bezig op `feature/phase-5`: de Lit-proef (T3 tot en met T7) is klaar en goedgekeurd: Lit staat vast in `frontend/vendor` (T3), de API geeft wie er loopt (T4), de basis van `frontend/` met de browsertests staat (T5), Inloggen, Code invullen en Start werken (T6) en de evaluatie raadt aan verder te gaan met Lit (T7); uit T8 is het bevestigen met een code per mail in de API klaar; de andere schermen goedkeuren (T2) loopt ernaast; goedkeuring per scherm in `docs/design/walker/mobile/README.md`, wat gebouwd is in `docs/plans/phase-5.md` |
 | 5b | Frontend voor coördinator, analist en beheerder | open |
 | 5c | Frontend op tablet en desktop | open |
 | 6a | Conversie v3 → v4 | open |
@@ -387,7 +387,7 @@ De frontend ís de PWA: dezelfde app krijgt een manifest en een service worker, 
 Technische keuzes die daarbij horen:
 
 - **Lit als één gevendord bestand, zonder import map.** Lit importeert intern met "kale" pakketnamen, die de browser alleen via een import map of een gebundelde versie kan laden ([Lit-vereisten](https://lit.dev/docs/tools/requirements)). Import maps werken pas vanaf Safari 16.4; de gebundelde `lit-core.min.js` met relatieve imports werkt ook op iOS 15. Eigen code blijft binnen ES2021, net als Lit zelf.
-- **Melding voor te oude browsers** via `<script nomodule>`, zodat niemand een wit scherm krijgt.
+- **Melding voor te oude browsers** (`unsupported.js`), zodat niemand een wit scherm krijgt.
 - **Klein en snel:** app-shell inclusief Lit onder 100 KB gecomprimeerd (gecontroleerd in CI), systeemlettertype, bruikbaar op traag mobiel internet.
 - **Installeren als app is een extraatje;** alles werkt ook gewoon in de browser.
 

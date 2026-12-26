@@ -382,8 +382,9 @@ gebruikt.
     in Safari 15 zelf bij iets wat het wel kent; dat risico blijft, en het wordt klein gehouden door op iOS 15 geen
     service worker te draaien (beslissing 32). Alternatief: ondergrens 15.4, met de melding "Werk je iPhone bij"; elke iPhone
     met iOS 15 kan gratis naar 15.8, maar niet elke loper werkt bij.
-28. **Te oude browser**: `<script nomodule src="unsupported.js">` (ES5) zet de tekst van het scherm "Browser te oud" in
-    de pagina. Ook een `<noscript>`-tekst.
+28. **Te oude browser**: `unsupported.js` (ES5) zet de tekst van het scherm "Browser te oud" in de pagina als de browser
+    `syntax-check.js` niet kan lezen, een klein script met de nieuwste syntaxis die de app gebruikt (besloten op 26
+    december 2026, T7; `nomodule` alleen mist Safari 11 tot en met 13). Ook een `<noscript>`-tekst.
 29. **Browsertests in CI**, een nieuwe job "Browser" naast Checks en Database:
     - MariaDB-container, migraties, `app:fixtures:load test`, en de PHP-server met een router
       (`tests/browser/server.php`) die `frontend/` op `/app/` serveert met de headers uit `frontend/.htaccess`, en
@@ -716,7 +717,8 @@ gebruikt.
     - **Focus en titel**: na elke routewissel, en als een scherm na het laden een foutscherm wordt, gaat de focus naar
       de `h1` (met `tabindex="-1"`); bij de eerste keer laden niet. `<title>` begint met de naam van het scherm, op een
       foutscherm met de fout ("Ronde niet gevonden"). De meldingen Geen verbinding en Nieuwe versie beschikbaar pakken
-      geen focus en staan in een element met `role="status"`.
+      geen focus en staan in een element met `role="status"`. Is Geen verbinding het antwoord op een tik van de loper,
+      dan is het `role="alert"` (besloten op 26 december 2026, T7).
     - **Bronnen**: [Apple HIG, Tab bars](https://developer.apple.com/design/human-interface-guidelines/tab-bars),
       [USWDS, 404 page](https://designsystem.digital.gov/templates/404-page),
       [CMS, 404 page guidance](https://design.cms.gov/patterns/404-page-guidance/),
@@ -1027,7 +1029,8 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
   `my-details`, `download-data`, `confirm-identity`, `error`, `error-offline`, `page-not-found` en
   `under-construction`. Op 26 december 2026 kregen `set-password` en `set-password-error` een nieuwe hulptekst en een
   nieuwe goedkeuring: "Kies drie of vier losse woorden die niet bij elkaar horen", zonder voorbeeld, want een
-  voorbeeld wordt overgenomen. `confirm-identity` heeft dezelfde tekst. De andere
+  voorbeeld wordt overgenomen. `confirm-identity` heeft dezelfde tekst. Daarna is "drie of vier" veranderd in "vier"
+  (T7, besluit 5); de app volgt dat, het canvas en de drie afbeeldingen nog niet. De andere
   volgen, ook `help`, dat na zijn goedkeuring veranderde (beslissing 69); `privacy` en `handbook` komen later.
 - Per goedgekeurd scherm: prompt B in de chat van het canvas (titels en een tabel), dan export via het menu van het
   canvas, dan prompt D in Claude Code met die tabel: de PNG's en de status in `docs/design/walker/mobile/`
@@ -1144,8 +1147,8 @@ D. Vaste teksten, letterlijk
       Privacyverklaring, Toegankelijkheidsverklaring, Uitloggen, en onderaan de versie. Geen Lopers, geen Handleiding.
       Een notitie ernaast zegt dat de twee verklaringen er alleen staan als de beheerder het adres heeft ingevuld.
    10. notifications: "Mail mij over rondes die een loopmaatje zoeken. Je krijgt hooguit één mail per dag."
-   11. set-password, set-password-error en confirm-identity: "Minstens 15 tekens. Kies drie of vier losse woorden die
-       niet bij elkaar horen. Geen bekende zin, niet je naam en niet je e-mailadres."
+   11. set-password, set-password-error en confirm-identity: "Minstens 15 tekens. Kies vier losse woorden die niet bij
+       elkaar horen. Geen bekende zin, niet je naam en niet je e-mailadres."
    12. report-result, add-comment, plan-round en form-error: "Schrijf geen namen, kentekens of signalementen. Zag je iets
        strafbaars? Geef het direct door aan de politie."
    13. help: de spoedtekst met precies één knop "Bel 112" en 0900-8844 als belknop (geen ander ingelogd scherm noemt
@@ -1237,7 +1240,7 @@ Geef als antwoord:
 
 - De punten van beslissing 11 hier in het plan. Daarna stop ik tot je akkoord.
 
-**Uitkomst (26 december 2026): verder met Lit.** Wacht op akkoord voor T8.
+**Uitkomst (26 december 2026): verder met Lit.** Akkoord voor T8 op 26 december 2026.
 
 | Punt | Uitkomst |
 |---|---|
@@ -1269,22 +1272,26 @@ betekent de drie schermen opnieuw bouwen zonder winst die de proef laat zien. Dr
 2. `app.js` wordt vóór T9 kleiner: sessie en meldingen gaan naar eigen bestanden.
 3. Elk scherm krijgt een test met een traag antwoord en een test die er met Tab doorheen loopt.
 
-**Voor jou om te beslissen**
+**Besloten op 26 december 2026: alle vijf de voorstellen**
 
 1. **Een oude browser met modules krijgt een lege pagina** in plaats van "Update nodig". `nomodule` (beslissing 28)
    werkt alleen in een browser die geen modules kent; Safari 11 tot en met 13 kent die wel, en struikelt over de syntaxis van
    Lit. Voorstel: een klein script met ES2021-syntaxis zet een vlag, en `unsupported.js` draait als die ontbreekt.
+   Gebouwd bij T8.
 2. **Het contrast van de hoofdkleur** wordt getoetst tegen wit, terwijl het ontwerp links in die kleur ook op de grijze
    pagina (`#F6F7F9`) zet. Een kleur die net 4,5 haalt op wit, haalt daar 4,19. Voorstel: `BrandPalette` toetst tegen de
-   kleur van de pagina.
+   kleur van de pagina. Gebouwd bij T8, alleen voor de lichte kleuren: donker is het vlak (`#121212`) lichter dan de
+   pagina en dus al de strengste achtergrond.
 3. **De melding zonder internet** is `role="status"` in beslissing 44 en `role="alert"` in het canvas. Gebouwd is
    `alert`, omdat de melding antwoord geeft op een tik van de loper. Voorstel: `alert` na een actie, `status` als het
-   bereik uit zichzelf wegvalt.
+   bereik uit zichzelf wegvalt. De tweede melding komt met het offline lezen in T12.
 4. **De job "Browser" is geen verplichte controle** op `develop`. Voorstel: verplicht maken bij de merge van deze fase.
+   Niet eerder: een andere pull request naar `develop` heeft die job nog niet en zou erop blijven wachten.
 5. **De hulptekst zegt "drie of vier losse woorden", maar drie korte woorden zijn vaak te zwak** voor de sterktecontrole
    (fase 2, beslissing 34). In een steekproef van 20.000 combinaties van 3 uit 65 korte woorden weigerde die 47% van
    wat lang genoeg was, zoals "kast wolk lepel"; bij vier woorden 1%. Voorstel: "Kies vier losse woorden". Alternatief:
-   een lagere grens; de lijst, de naam en het e-mailadres houden dan de slechtste wachtwoorden tegen.
+   een lagere grens; de lijst, de naam en het e-mailadres houden dan de slechtste wachtwoorden tegen. De tekst staat in
+   `docs/design/walker/mobile/confirm-identity.md`; T11 bouwt hem.
 
 **Klein, voor een latere taak**
 

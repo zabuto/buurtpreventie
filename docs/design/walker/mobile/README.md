@@ -136,6 +136,7 @@ What Start does and which rules it follows: [start.md](start.md).
 | `notifications.png` | Meldingen | draft | 844 |
 
 What setting a password from Mijn gegevens does and which rules it follows: [confirm-identity.md](confirm-identity.md).
+It also holds the hint for a new password, which differs in one word from the images of the three screens that set one.
 
 ### Integrations
 

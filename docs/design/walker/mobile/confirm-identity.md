@@ -16,8 +16,9 @@ asks for no code.
 - **"Annuleren"**, top left, goes back to Mijn gegevens and changes nothing.
 - **Code uit de e-mail:** six boxes for one number of six digits. Pasting it works too.
 - **Nieuw wachtwoord:** with a button that shows what is typed, and this hint below the field:
-  "Minstens 15 tekens. Kies drie of vier losse woorden die niet bij elkaar horen. Geen bekende zin, niet je naam en
-  niet je e-mailadres."
+  "Minstens 15 tekens. Kies vier losse woorden die niet bij elkaar horen. Geen bekende zin, niet je naam en niet je
+  e-mailadres." The image says "drie of vier"; the app follows this text, because the strength check refuses many
+  passwords of three short words.
 - **"Wachtwoord opslaan"** is the one main button. It checks the code and then saves the password.
 - **"Stuur een nieuwe code"** stands below it and counts down first ("over 0:48"). It works after a minute.
 
