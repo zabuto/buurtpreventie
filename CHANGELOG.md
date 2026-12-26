@@ -121,7 +121,7 @@ versions follow [Semantic Versioning](https://semver.org/).
   brand colours checked for contrast in light and dark mode, contact of the coordinator, a link to a group in
   WhatsApp or Signal, sender name, welcome and emergency texts in Dutch and English with standard texts, privacy and
   accessibility pages, walkers of new rounds, days ahead of the reminder, language, and access with API tokens.
-- A colour theme for the association: `colorTheme` in the settings is `blue` (the default), `teal`, `green`, `purple`,
+- A colour theme for the association: `colorTheme` in the settings is `blue` (the default), `taupe`, `green`, `purple`,
   `grey` or `custom`. Each theme has colours with enough contrast for light and dark mode. Colours of the association
   itself make it `custom`; another theme removes them.
 - The standard emergency text says to call 112 for danger, a crime or something suspicious.

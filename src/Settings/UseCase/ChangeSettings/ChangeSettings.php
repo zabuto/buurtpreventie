@@ -35,7 +35,7 @@ final readonly class ChangeSettings implements GroupSequenceProviderInterface
          * The colours for light and dark mode in one choice. A colour below makes it custom; another theme takes the place
          * of those colours, and refuses them in the same patch.
          */
-        #[OA\Property(enum: ['blue', 'teal', 'green', 'purple', 'grey', 'custom'])]
+        #[OA\Property(enum: ['blue', 'taupe', 'green', 'purple', 'grey', 'custom'])]
         #[Assert\Choice(callback: [ColorTheme::class, 'values'], groups: ['colorTheme'])]
         public string|Unchanged|null $colorTheme = Unchanged::Field,
         /** Text, links and buttons in light mode: at least 4.5:1 against #f6f7f9. */

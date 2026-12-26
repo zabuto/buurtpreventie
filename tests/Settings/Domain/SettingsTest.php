@@ -252,7 +252,7 @@ final class SettingsTest extends TestCase
      */
     public static function themesWithoutColours(): iterable
     {
-        yield 'a theme' => ['teal'];
+        yield 'a theme' => ['taupe'];
         yield 'the default' => [null];
     }
 
@@ -268,9 +268,9 @@ final class SettingsTest extends TestCase
     #[Test]
     public function it_takes_a_theme_that_empties_the_colours_in_the_same_change(): void
     {
-        $settings = Settings::fromStored(['brand.primary' => '#0b4f6c'])->with(['brand.primary' => null, 'brand.theme' => 'teal']);
+        $settings = Settings::fromStored(['brand.primary' => '#0b4f6c'])->with(['brand.primary' => null, 'brand.theme' => 'taupe']);
 
-        $this->assertSame(['brand.theme' => 'teal'], $settings->stored());
+        $this->assertSame(['brand.theme' => 'taupe'], $settings->stored());
     }
 
     #[Test]

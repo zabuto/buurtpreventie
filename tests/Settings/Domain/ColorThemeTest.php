@@ -18,7 +18,7 @@ final class ColorThemeTest extends TestCase
     public static function palettes(): iterable
     {
         yield 'blue' => ['blue', ['#1d4ed8', '#1e3a8a', '#93b4fc', '#dbe5ff']];
-        yield 'teal' => ['teal', ['#05668d', '#03314b', '#7cc4e0', '#d8eef7']];
+        yield 'taupe' => ['taupe', ['#6b5248', '#2e221d', '#d4b3a5', '#f5ece8']];
         yield 'green' => ['green', ['#3f6b2f', '#1b2e1f', '#a3cc8c', '#eef5e6']];
         yield 'purple' => ['purple', ['#6e2c82', '#2a0e33', '#cfa6dc', '#f4e9f7']];
         yield 'grey' => ['grey', ['#2e2e33', '#111114', '#d4d4d9', '#ffffff']];

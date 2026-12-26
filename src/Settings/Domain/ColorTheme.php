@@ -15,7 +15,7 @@ enum ColorTheme: string
     use BackedEnumValues;
 
     case Blue = 'blue';
-    case Teal = 'teal';
+    case Taupe = 'taupe';
     case Green = 'green';
     case Purple = 'purple';
     case Grey = 'grey';
@@ -40,7 +40,7 @@ enum ColorTheme: string
     {
         [$primary, $accent, $primaryDark, $accentDark] = match ($this) {
             self::Blue, self::Custom => ['#1d4ed8', '#1e3a8a', '#93b4fc', '#dbe5ff'],
-            self::Teal => ['#05668d', '#03314b', '#7cc4e0', '#d8eef7'],
+            self::Taupe => ['#6b5248', '#2e221d', '#d4b3a5', '#f5ece8'],
             self::Green => ['#3f6b2f', '#1b2e1f', '#a3cc8c', '#eef5e6'],
             self::Purple => ['#6e2c82', '#2a0e33', '#cfa6dc', '#f4e9f7'],
             self::Grey => ['#2e2e33', '#111114', '#d4d4d9', '#ffffff'],

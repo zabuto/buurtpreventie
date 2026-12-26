@@ -47,7 +47,7 @@ admin sets it, also when it equals the default, and null removes it again.
 | --- | --- | --- |
 | `associationName` | Text, at most 100 characters | Buurtpreventie |
 | `associationShortName` | Text under the icon on a home screen, at most 30 characters | Buurtpreventie |
-| `colorTheme` | `blue`, `teal`, `green`, `purple`, `grey` or `custom`; see [Colour theme](#colour-theme) | `blue` |
+| `colorTheme` | `blue`, `taupe`, `green`, `purple`, `grey` or `custom`; see [Colour theme](#colour-theme) | `blue` |
 | `primaryColor`, `accentColor` | `#rrggbb`; at least 4.5:1 and 3:1 against `#f6f7f9`, the light page | those of the theme |
 | `primaryDarkColor`, `accentDarkColor` | `#rrggbb`; at least 4.5:1 and 3:1 against `#1c2026`, a card in dark mode | those of the theme |
 | `contactName`, `contactEmail`, `contactPhone` | The coordinator members can reach: at most 100 characters, an e-mail address, a phone number | none |
@@ -76,7 +76,7 @@ decides which mode shows. The `GET` gives the four colours that count, whatever 
 | Theme | `primaryColor` | `accentColor` | `primaryDarkColor` | `accentDarkColor` |
 | --- | --- | --- | --- | --- |
 | `blue` | `#1d4ed8` | `#1e3a8a` | `#93b4fc` | `#dbe5ff` |
-| `teal` | `#05668d` | `#03314b` | `#7cc4e0` | `#d8eef7` |
+| `taupe` | `#6b5248` | `#2e221d` | `#d4b3a5` | `#f5ece8` |
 | `green` | `#3f6b2f` | `#1b2e1f` | `#a3cc8c` | `#eef5e6` |
 | `purple` | `#6e2c82` | `#2a0e33` | `#cfa6dc` | `#f4e9f7` |
 | `grey` | `#2e2e33` | `#111114` | `#d4d4d9` | `#ffffff` |

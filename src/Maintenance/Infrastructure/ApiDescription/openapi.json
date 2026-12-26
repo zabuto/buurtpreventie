@@ -5545,7 +5545,7 @@
                         ],
                         "enum": [
                             "blue",
-                            "teal",
+                            "taupe",
                             "green",
                             "purple",
                             "grey",
@@ -7234,7 +7234,7 @@
                         "type": "string",
                         "enum": [
                             "blue",
-                            "teal",
+                            "taupe",
                             "green",
                             "purple",
                             "grey",

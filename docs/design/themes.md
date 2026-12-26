@@ -7,7 +7,7 @@ so one choice covers both modes.
 
 ## In short
 
-1. **Offer five themes**: Blue, Teal, Green, Purple and Grey, with Blue as the default.
+1. **Offer five themes**: Blue, Taupe, Green, Purple and Grey, with Blue as the default.
 2. **Keep the manual colours** as a sixth choice, "Own colours", with the contrast check the API has.
 3. **Dark mode follows the device of the walker.** The association does not switch it on or off.
 4. **High contrast is a need of the walker, not a brand.** It follows the device too, in every theme.
@@ -20,7 +20,7 @@ so one choice covers both modes.
 | Theme | Name in the app (nl) | Primary, light | Accent, light | Primary, dark | Accent, dark |
 | --- | --- | --- | --- | --- | --- |
 | Blue | Blauw | `#1d4ed8` | `#1e3a8a` | `#93b4fc` | `#dbe5ff` |
-| Teal | Blauwgroen | `#05668d` | `#03314b` | `#7cc4e0` | `#d8eef7` |
+| Taupe | Bruin | `#6b5248` | `#2e221d` | `#d4b3a5` | `#f5ece8` |
 | Green | Groen | `#3f6b2f` | `#1b2e1f` | `#a3cc8c` | `#eef5e6` |
 | Purple | Paars | `#6e2c82` | `#2a0e33` | `#cfa6dc` | `#f4e9f7` |
 | Grey | Grijs | `#2e2e33` | `#111114` | `#d4d4d9` | `#ffffff` |
@@ -31,7 +31,7 @@ status colours (orange, teal, red) are the same in every theme; the
 [design of the screens](walker/mobile/README.md#colours-and-themes) lists them for both modes.
 
 - **Blue** is the colour of the screen designs.
-- **Teal** leans to blue on purpose: a greener one has the hue of "goed".
+- **Taupe** is a greyish brown. Its hue is close to that of the orange status, at about a third of the strength.
 - **Grey** suits an association whose logo clashes with every colour.
 
 ### Which are high contrast or low stimulation
@@ -44,7 +44,7 @@ the level of AAA. For "low stimulation" WCAG has no norm; the column shows how s
 | Theme | High contrast, light | High contrast, dark | Strength of the colour, light / dark | Low stimulation |
 | --- | --- | --- | --- | --- |
 | Blue | No (5.86) | No (6.90) | 22 / 11 | No, the brightest of the five |
-| Teal | No (5.58) | Yes (7.34) | 10 / 8 | Fairly calm |
+| Taupe | No (6.28) | Yes (7.32) | 4 / 4 | Calm: little colour |
 | Green | No (5.48) | Yes (7.85) | 10 / 10 | Fairly calm |
 | Purple | **Yes** (7.84) | No (6.87) | 15 / 9 | No |
 | Grey | **Yes** (11.83) | **Yes** (9.64) | 1 / 1 | **Calmest**: no colour besides the statuses |
@@ -54,7 +54,7 @@ the level of AAA. For "low stimulation" WCAG has no norm; the column shows how s
   (from 5.74) are the same in every theme and meet AA, not AAA. Full AAA comes with the
   [high contrast](#high-contrast) of the device.
 - **For low stimulation: Grey.** It is calm in colour, not in contrast: its buttons are almost black. A walker who finds
-  strong contrast tiring is better off with Teal or Green.
+  strong contrast tiring is better off with Taupe or Green.
 
 ## Contrast
 
@@ -65,7 +65,7 @@ ratio, rounded down.
 | --- | --- | --- | --- | --- | --- | --- |
 | Needed | 4.5 | 4.5 | 3 | 4.5 | 4.5 | 3 |
 | Blue | 6.25 / 5.86 | 6.70 | 9.66 | 7.92 / 6.90 | 8.93 | 11.30 |
-| Teal | 5.95 / 5.58 | 6.37 | 12.68 | 8.43 / 7.34 | 9.50 | 11.86 |
+| Taupe | 6.69 / 6.28 | 7.17 | 14.37 | 8.40 / 7.32 | 9.47 | 12.24 |
 | Green | 5.83 / 5.48 | 6.25 | 13.44 | 9.01 / 7.85 | 10.16 | 12.78 |
 | Purple | 8.35 / 7.84 | 8.95 | 16.20 | 7.89 / 6.87 | 8.90 | 12.10 |
 | Grey | 12.60 / 11.83 | 13.50 | 17.58 | 11.07 / 9.64 | 12.48 | 14.24 |
@@ -75,7 +75,7 @@ The initials have at least 8.87 in light mode and 8.52 in dark mode.
 Start, the calendar page and the login page pass axe in all five themes, light and dark.
 
 **One place does not use the accent: the focus ring on the notice at the bottom** ("Je loopt mee"). The notice is dark
-in light mode and light in dark mode, so a ring in the accent colour would disappear on it (1.00 to 1.70 in these
+in light mode and light in dark mode, so a ring in the accent colour would disappear on it (1.02 to 1.70 in these
 themes). The ring there has the text colour of the notice, whatever the theme. axe does not check this; a browser test
 does.
 
@@ -139,8 +139,9 @@ Every ratio is calculated from the colour codes. Some ratios in the lists differ
 
 | Palette | Verdict | Why |
 | --- | --- | --- |
-| Slate Blue | Not needed | Passes (6.41), but is almost the same as Teal |
-| Ocean Teal | **Teal** | `#05668d` passes (5.95); `#028090` does not (4.36) |
+| Slate Blue | Not needed | Passes (6.41), but looks too much like Blue |
+| Ocean Teal | No | `#05668d` passes (5.95), but looks too much like Blue and like the teal of "goed"; `#028090` fails (4.36) |
+| Taupe | **Taupe** | `#6b5248` passes (6.69) and looks like none of the other themes |
 | Forest Green | **Green**, darker | `#4f7942` passes on the page (4.72) but not on grey (4.43), so the theme has `#3f6b2f` |
 | Royal Plum | **Purple** | `#6e2c82` passes with room to spare (8.35) |
 | Monochrome | **Grey** | `#2e2e33` passes (12.60) |
@@ -184,7 +185,7 @@ four add a colour, which the theme of the association brings already.
 
 ## In the app
 
-- **The setting `colorTheme`** in the API is `blue`, `teal`, `green`, `purple`, `grey` or `custom`; how it works
+- **The setting `colorTheme`** in the API is `blue`, `taupe`, `green`, `purple`, `grey` or `custom`; how it works
   together with the four colours is in [configuration.md](../configuration.md#colour-theme).
 - **The setting stores the name, not the colours**, so a correction of a theme reaches every association with an update.
 - **A test holds every theme to the contrast above**, on the page, on a card and on the grey areas, in light and dark.

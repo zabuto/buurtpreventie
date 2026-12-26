@@ -1001,7 +1001,7 @@ de schermen van de beheerder in fase 5b.
     - **Alternatieven**: de app haalt elke ronde apart op, dat zijn tot 50 verzoeken per pagina; of het auditlog bewaart
       de datum bij elke regel, maar dan houden bestaande regels geen datum en klopt die niet meer als de ronde wijzigt.
 71. **Een vereniging kiest een kleurthema of stelt zelf kleuren in** (besloten op 26 december 2026). De thema's zijn
-    Blauw (de standaard, de kleur van het ontwerp), Blauwgroen, Groen, Paars en Grijs; de onderbouwing en de
+    Blauw (de standaard, de kleur van het ontwerp), Bruin, Groen, Paars en Grijs; de onderbouwing en de
     contrasten staan in [themes.md](../design/themes.md). Elk thema heeft kleuren voor licht en donker, en het toestel
     van de loper bepaalt welke er te zien zijn, tenzij de loper zelf kiest (beslissing 72).
     - **Nu in de API**: de instelling `colorTheme`, met `custom` voor eigen kleuren. De vier kleuren in `GET /config`
