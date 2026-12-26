@@ -227,8 +227,8 @@ the page it stands in for; the name in the image is an example. A screen without
 aanbouw", as that screen links to "Spoed en contact", which needs a signed-in member.
 
 "Spoed en contact" is the name of the screen `help` in every link and text. The images of the six dead ends, from
-`error.png` to `under-construction.png` and with `not-found.png` and `no-access.png`, read "Hulp en spoed" there: the
-name in the canvas counts, not the one in the image.
+`error.png` to `under-construction.png` and with `not-found.png` and `no-access.png`, read "Hulp en spoed" there; the
+canvas reads "Spoed en contact".
 
 "Spoed en contact" has three blocks: "Spoed of gevaar", "Contact en melden" and "Coördinator". The button "Bellen" is
 there only with a phone number of the coordinator in the settings, "Mailen" only with an e-mail address. With only an
