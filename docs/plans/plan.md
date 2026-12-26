@@ -26,7 +26,7 @@ Buurtpreventie v4 wordt een Symfony 7.4 LTS-backend met een echte REST-API (`/ap
 | 3 | Branding en configuratie | klaar, in `develop` |
 | 4 | MCP-server | klaar, in `develop` |
 | 5 | Frontend voor de loper, mobiel (Lit, PWA, WCAG 2.2 AA), in vier delen | bezig |
-| 5, deel 1 | Basis en proef met Lit: inloggen, Start, doodlopende schermen, velden in de API, kleurthema's (`docs/plans/phase-5.md`) | gebouwd op `feature/phase-5`, met de ADR over Lit; opleveren en de merge volgen nog |
+| 5, deel 1 | Basis en proef met Lit: inloggen, Start, doodlopende schermen, velden in de API, kleurthema's (`docs/plans/phase-5.md`) | klaar, in `develop` |
 | 5, deel 2 | Welkom en account, met Koppelingen en Hulp en spoed (`docs/plans/phase-5-account.md`) | open; het ontwerp is goedgekeurd, op Hulp en spoed na |
 | 5, deel 3 | Rondes, resultaat en kalender (`docs/plans/phase-5-rounds.md`) | open; bijna alle schermen wachten op goedkeuring |
 | 5, deel 4 | Offline en afronding (`docs/plans/phase-5-offline.md`) | open; het ontwerp is goedgekeurd |
@@ -268,9 +268,10 @@ buurtpreventie/
     Kernel.php
   frontend/                         buildless app: index.html, Lit, CSS, i18n/
   templates/                        alleen e-mails en installer
-  public/                           index.php; app/ = kopie van frontend/ bij release
+  public/                           index.php; app/ = link naar frontend/, bij release een kopie
   config/  migrations/  bin/
-  tests/                            zelfde mappen als src/ en frontend/
+  tests/                            zelfde mappen als src/, plus onder meer Frontend/ en
+                                    browser/ (Playwright)
   docs/                             architecture, adr/, glossary, admin-guide/, user-guide/
 ```
 
@@ -392,7 +393,7 @@ Technische keuzes die daarbij horen:
 
 - **Lit als één gevendord bestand, zonder import map.** Lit importeert intern met "kale" pakketnamen, die de browser alleen via een import map of een gebundelde versie kan laden ([Lit-vereisten](https://lit.dev/docs/tools/requirements)). Import maps werken pas vanaf Safari 16.4; de gebundelde `lit-core.min.js` met relatieve imports werkt ook op iOS 15. Eigen code blijft binnen ES2021, net als Lit zelf.
 - **Melding voor te oude browsers** (`unsupported.js`), zodat niemand een wit scherm krijgt.
-- **Klein en snel:** app-shell inclusief Lit onder 100 KB gecomprimeerd (gecontroleerd in CI), systeemlettertype, bruikbaar op traag mobiel internet.
+- **Klein en snel:** app-shell inclusief Lit onder 100 KB gecomprimeerd (gecontroleerd in CI), systeemlettertype ([ADR 0009](../adr/0009-system-font.md)), bruikbaar op traag mobiel internet.
 - **Installeren als app is een extraatje;** alles werkt ook gewoon in de browser.
 
 Eenvoud in gebruik:
@@ -462,7 +463,7 @@ Verbeteringen ten opzichte van v3:
 - **Tijd zonder verrassingen:** `startsAt` in UTC opgeslagen, getoond in Europe/Amsterdam, met Symfony Clock zodat tests de tijd vastzetten.
 - **Value objects** voor wat regels heeft: `EmailAddress`, `PhoneNumber`, `Daypart`, `RoundStatus`, `StaffingRule`.
 
-**Status van een ronde** wordt afgeleid, niet opgeslagen: `seeking_buddy` (minder lopers dan het minimum), `staffed` (minimum gehaald), `walked` (voorbij en gehaald), `not_walked` (voorbij zonder loopmaatje) en `cancelled` (begonnen maar niet gelopen, zoals bij een no-show of overmacht). "Vol" is geen status maar een veld: `openSpots` is het maximum min het aantal lopers zolang de ronde niet begonnen is, en 0 vanaf de start; een volle ronde is `staffed`. Elke ronde in API en MCP bevat `status`, `walkerCount`, `minimumWalkers`, `maximumWalkers`, `openSpots` en `daypart`, en in de lijsten (`/rounds`, `/staffing-gaps`, `list_rounds`, `staffing_gaps`) ook `signedUp`: of de vrager zelf op de ronde staat. `daypart` is `morning` vóór 12:00, `afternoon` tot 18:00, `evening` vanaf 18:00, zoals de v3-kalender ze al indeelt.
+**Status van een ronde** wordt afgeleid, niet opgeslagen: `seeking_buddy` (minder lopers dan het minimum), `staffed` (minimum gehaald), `walked` (voorbij en gehaald), `not_walked` (voorbij zonder loopmaatje) en `cancelled` (begonnen maar niet gelopen, zoals bij een no-show of overmacht). "Vol" is geen status maar een veld: `openSpots` is het maximum min het aantal lopers zolang de ronde niet begonnen is, en 0 vanaf de start; een volle ronde is `staffed`. Elke ronde in API en MCP bevat `status`, `walkerCount`, `minimumWalkers`, `maximumWalkers`, `openSpots` en `daypart`, en in de lijsten (`/rounds`, `/staffing-gaps`, `list_rounds`, `staffing_gaps`) ook `signedUp`: of de vrager zelf op de ronde staat. Die lijsten en `/me/rounds` (`my_rounds`) geven ook `walkers`, de weergavenamen van wie er loopt, en op de open rondes na `outcomeKind`, de soort uitkomst van de terugmelding. `GET /rounds/{id}` (`get_round`) geeft in `actions` wat de vrager op dat moment met de ronde mag, en bij een terugmelding en opmerking in `channel` hoe die binnenkwam (opmerkingen niet via MCP). `daypart` is `morning` vóór 12:00, `afternoon` tot 18:00, `evening` vanaf 18:00, zoals de v3-kalender ze al indeelt.
 
 Regels die daaruit volgen:
 
@@ -482,9 +483,9 @@ Regels die daaruit volgen:
 
 | Groep | Endpoints | Wie |
 | --- | --- | --- |
-| Publiek | `GET /config` (huisstijl, teksten, minimum- en maximumaantal lopers; contact en groepslink alleen voor een ingelogd lid), `GET /manifest.webmanifest`, `GET /health`, `GET /docs.json` | iedereen |
+| Publiek | `GET /config` (huisstijl, teksten, minimum- en maximumaantal lopers; contact, groepslink en meldadres van de gemeente alleen voor een ingelogd lid), `GET /manifest.webmanifest`, `GET /health`, `GET /docs.json` | iedereen |
 | Sessie | `POST /auth/login`, `POST /auth/logout`, `POST /auth/confirm` (bevestigen met een code per mail, of met het wachtwoord voor scripts; geen aparte wachtwoord-reset, zie Fase 2) | iedereen; `/auth/confirm` alleen een ingelogd lid |
-| Eigen account | `GET/PATCH /me`, `PUT /me/password`, `GET/POST/DELETE /me/tokens` | lid |
+| Eigen account | `GET/PATCH /me` (met `recentlyAuthenticated`: of een gevoelige actie zonder bevestigen kan), `PUT /me/password`, `GET/POST /me/tokens`, `DELETE /me/tokens/{id}` | lid |
 | Rondes | `GET /rounds?from=&to=&status=`, `GET /rounds/{id}`, `POST /rounds`, `PATCH /rounds/{id}`, `DELETE /rounds/{id}`, `POST /rounds/{id}/cancellation`, `GET /staffing-gaps?days=` | lid leest; loper en coördinator maken aan; de loper die er als enige op staat en de coördinator wijzigen en verwijderen; een loper van de ronde en de coördinator annuleren |
 | Aanmelden | `PUT /rounds/{id}/walkers/me`, `DELETE /rounds/{id}/walkers/me` | loper |
 | Na de ronde | `GET /me/rounds?view=&from=&to=&order=&limit=` (`view`: `upcoming`, `to_report` of `all`), `POST /rounds/{id}/reports`, `DELETE /reports/{id}`, `POST /rounds/{id}/comments`, `DELETE /comments/{id}` | `/me/rounds`: lid (eigen rondes); de rest: loper (eigen items), coördinator |
@@ -747,8 +748,8 @@ Alleen als CI rood blijft, moet de ontwikkelaar zelf iets doen; de beheerder mer
 
 **Kant ontwikkelaar: eenmalig inrichten, daarna bijna vanzelf.**
 
-- Dependabot-beveiligingsupdates voor Composer en GitHub Actions; patch- en minor-updates worden automatisch samengevoegd als CI groen is, behalve minor-updates van pakketten onder 1.0.
-- **Cooldown tegen gekaapte releases:** Dependabot stelt een nieuwe Composer-versie pas voor na 7 dagen (patch of minor) of 14 dagen (major), een nieuwe action na 7 dagen (Dependabot kent voor actions geen dagen per soort update) en een nieuw image in `compose.yaml` ook na 7 dagen, zonder uitzonderingen: ook een vertrouwd project kan een gekaapt account van een maintainer hebben. Beveiligingsupdates vallen niet onder die cooldown. Composer zelf (2.11 of nieuwer) houdt elke release van minder dan 24 uur oud tegen bij `composer update` en `composer require`, ook op de machine van de ontwikkelaar en ook voor een beveiligingsupdate; daarom blijft die periode kort.
+- Dependabot-beveiligingsupdates voor Composer, npm (alleen de browsertests) en GitHub Actions; patch- en minor-updates worden automatisch samengevoegd als CI groen is, behalve minor-updates van pakketten onder 1.0.
+- **Cooldown tegen gekaapte releases:** Dependabot stelt een nieuwe versie van een Composer- of npm-pakket pas voor na 7 dagen (patch of minor) of 14 dagen (major), een nieuwe action na 7 dagen (Dependabot kent voor actions geen dagen per soort update) en een nieuw image in `compose.yaml` ook na 7 dagen, zonder uitzonderingen: ook een vertrouwd project kan een gekaapt account van een maintainer hebben. Beveiligingsupdates vallen niet onder die cooldown. Composer zelf (2.11 of nieuwer) houdt elke release van minder dan 24 uur oud tegen bij `composer update` en `composer require`, ook op de machine van de ontwikkelaar en ook voor een beveiligingsupdate; daarom blijft die periode kort.
 - CI faalt op `composer audit`, dat `composer.lock` toetst aan de beveiligingsadviezen van Packagist ([Composer audit](https://github.com/composer/composer/pull/10798)); een wekelijkse geplande run opent een issue als er iets nieuws is.
 - **Een kwetsbaarheid in PHP zelf** (zoals PHP2Shell) ziet Dependabot niet. De ontwikkelaar verhoogt dan de ondergrens in `composer.json` (`require` en `config.platform.php`) en brengt een patchrelease uit; de installer en Onderhoud controleren dezelfde ondergrens.
 - **Codescan (SAST) in CI** met Opengrep (LGPL-2.1) en een eigen regelset in de repo, elke regel met een regeltest; een bevinding laat CI falen. De binary komt uit de releases van `opengrep/opengrep`, nooit via `install.sh` of PyPI. CI controleert de Cosign-handtekening tegen de release-workflow van Opengrep als vaste certificaatidentiteit en issuer, en zet de gekozen versie en de SHA-256 in de log.
@@ -901,6 +902,8 @@ Fase 3, 4 en 5 hangen alleen van de API af; MCP (fase 4) gaat vóór de frontend
 **Klaar als:** elk scherm van de oude app dat een loper gebruikt een tegenhanger heeft, een loper op een telefoon in drie tikken kan aanmelden en de eigen code niets gebruikt wat Safari 15 mist. De evaluatie van Lit staat in een ADR.
 
 **Besloten in het taakplan:** geen Renovate. Een wekelijkse job opent een issue zodra er een nieuwe Lit-release buiten de cooldown is, en `tools/vendor-lit.php` haalt hem gecontroleerd binnen (ADR 0004: Renovate zou een token met schrijfrechten nodig hebben om CI op zijn pull requests te laten draaien).
+
+Afwijkingen in deel 1 (`docs/plans/phase-5.md`, beslissingen 4, 20 tot en met 22, 28, 38, 51, 52, 68 en 71): de app gebruikt het systeemlettertype en het ontwerp Inter; de API kreeg `walkers`, `outcomeKind`, `actions`, `channel` en `recentlyAuthenticated`, zodat de schermen geen regels kopiëren en geen ronde apart hoeven op te halen; bevestigen kan ook met een code per mail; een vereniging kiest een kleurthema of eigen kleuren; een browser die wel modules maar geen ES2021 kent, krijgt ook de melding dat hij te oud is.
 
 ### Fase 5b — Frontend voor coördinator, analist en beheerder
 

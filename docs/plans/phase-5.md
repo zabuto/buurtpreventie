@@ -9,7 +9,7 @@ Op 26 december 2026 gesplitst in vier delen, elk met een eigen branch en pull re
 
 | Deel | Plan | Inhoud | Stand |
 | --- | --- | --- | --- |
-| 1 | dit plan (T1 tot en met T8, het begin van T9, T14 tot en met T16) | de basis, de proef met Lit, inloggen, Start, de doodlopende schermen, de velden in de API en de kleurthema's | gebouwd in pull request #100; T15 en T16 open |
+| 1 | dit plan (T1 tot en met T8, het begin van T9, T14 tot en met T16) | de basis, de proef met Lit, inloggen, Start, de doodlopende schermen, de velden in de API en de kleurthema's | klaar, in `develop` (pull request #100) |
 | 2 | [phase-5-account.md](phase-5-account.md) (T11) | welkom, wachtwoord instellen, Mijn account, Koppelingen, Hulp en spoed | open |
 | 3 | [phase-5-rounds.md](phase-5-rounds.md) (T9 en T10) | ronde, afmelden, opmerking, resultaat, Mijn rondes, kalender, ronde plannen | open |
 | 4 | [phase-5-offline.md](phase-5-offline.md) (T12 en T13) | offline, nieuwe versie, geen kapotte links, `ACCESSIBILITY.md` | open |
@@ -1454,22 +1454,22 @@ T12 en T13 in [phase-5-offline.md](phase-5-offline.md).
 - De andere documenten over dit deel zijn bijgewerkt op 26 december 2026: `docs/frontend.md`, `docs/architecture.md`
   (regel 6, `actions`), `docs/testing.md` (browsertests en de optionele checklist met de hand), `docs/configuration.md`,
   `docs/operations.md`, `docs/getting-started.md`, `docs/threat-model.md`, `docs/glossary.md`, `CHANGELOG.md` en
-  `AGENTS.md`. Bij het opleveren nog één keer nalezen.
+  `AGENTS.md`.
 
 ### T15. Plan bijwerken
 
-- `plan.md`: de vier delen en de tabel "Fasen en stand" staan erin sinds 26 december 2026. Nog te doen: de afwijkingen van
-  dit deel (het systeemlettertype, `walkers`, `outcomeKind` en `actions`) en de endpointtabel. De kalender als week en
-  de vaste hint bij een notitie volgen in deel 3, wat de app offline bewaart in deel 4.
+- `plan.md`: de vier delen, de tabel "Fasen en stand", de afwijkingen van dit deel en de endpointtabel. Klaar op 26
+  december 2026. De kalender als week en de vaste hint bij een notitie volgen in deel 3, wat de app offline bewaart in
+  deel 4.
 
 ### T16. Verifiëren en opleveren
 
 - `composer test` zonder database, `symfony composer check`, de browsertests; uitvoer in het verslag, met elke check die
   niet draaide.
-- Push, titel en beschrijving van pull request #100, die een draft is; CI volgen. Na jouw akkoord gaat hij van draft af
-  en voegt auto-merge hem als squash samen zodra de verplichte checks groen zijn.
-- Bij de merge maakt de ontwikkelaar de job "Browser" een verplichte controle op `develop` (T7, besluit 4), en die komt
-  in de tabel met instellingen in `docs/operations.md`.
+- Push, titel en beschrijving van pull request #100; CI volgen. Akkoord op de merge gegeven op 26 december 2026: een
+  squash naar `develop` zodra elke check groen is, ook "Browser".
+- Bij de merge maakt de ontwikkelaar de job "Browser" een verplichte controle op `develop` (T7, besluit 4). De tabel
+  met instellingen in `docs/operations.md` noemt hem.
 
 ## Afspraken
 
