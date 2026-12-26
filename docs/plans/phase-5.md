@@ -1134,24 +1134,34 @@ de schermen van de beheerder in fase 5b.
     Account.
     - **De keuze werkt meteen**, zonder knop om op te slaan, en geldt voor de app en voor de mails aan de loper.
     - **De eerste keer** kiest de app de taal van de telefoon, en Engels als dat geen Nederlands of Engels is.
+      Bij de eerste keer inloggen bewaart de app die taal bij het lid, als het lid er nog geen heeft. Ze geldt dan ook
+      voor de mails, zodat die kloppen met wat op het scherm Taal is aangevinkt.
     - **In de code** heeft een lid geen eigen taal: de app, de welkomst- en spoedtekst en elke mail volgen de instelling
       `language` van de vereniging (`GetPublicConfigHandler`, `Branding::language()`). De server verstuurt de mails, dus
       de keuze alleen op het toestel bewaren, zoals bij Weergave, is niet genoeg. Nodig zijn een veld in `Member` met
       een migratie, het veld in `GET` en `PATCH /me` met een auditregel en in `GET /me/export`, en mails in de taal van
       de ontvanger.
-    - **De welkomst- en spoedtekst staan in de taal van de loper**, niet in die van de vereniging: juist bij spoed moet
-      een loper de tekst begrijpen. De vereniging kan beide teksten in het Nederlands en in het Engels invullen, en voor
-      een taal zonder eigen tekst is er de standaardtekst. Andere teksten van de vereniging, zoals een startpunt, een
-      uitkomst of een rij van Contact en melden, hebben één taal en blijven zoals ze zijn.
+    - **Een eigen tekst van de vereniging staat er zoals die is geschreven**; de app vertaalt hem niet. De instellingen
+      hebben voor de welkomst- en de spoedtekst een veld in het Nederlands en een in het Engels. De loper leest, in deze
+      volgorde: de eigen tekst in de eigen taal, anders de eigen tekst in de andere taal, en zonder eigen tekst de
+      standaardtekst in de eigen taal. Dit wijzigt `GetPublicConfigHandler`, dat voor een leeg veld altijd de
+      standaardtekst geeft.
+    - **Alle contactteksten hebben één taal** en staan er ook zoals ze zijn geschreven: de naam en de toelichting van
+      elke rij onder Contact en melden (beslissing 74), en de naam van de coördinator. Hetzelfde geldt voor een
+      startpunt en een uitkomst.
+    - **De knoppen Bel 112 en Bel 0900-8844** en de koppen zijn van de app en staan altijd in de taal van de loper, ook
+      onder een spoedtekst in de andere taal.
+    - **`GET /config` noemt de taal van beide teksten**, en de app zet die als `lang` op de tekst. Een tekst met één
+      taal krijgt de taalinstelling van de vereniging. Zonder dat spreekt een schermlezer een Nederlandse tekst uit als
+      Engels (WCAG 3.1.2).
+    - **Alternatief**: de tekst laten vertalen door de browser, met een waarschuwing erbij. De Translator API werkt niet
+      in Safari, dus op geen enkele iPhone, en niet in Firefox (nagekeken op 26 december 2026). Een vertaaldienst van
+      buiten krijgt gegevens van de loper, zoals het IP-adres. En een fout in een vertaalde spoedtekst kan gevaarlijk
+      zijn, ook met een waarschuwing.
     - **De instelling `language` van de vereniging** blijft voor de uitnodiging en andere mails aan een lid dat nog geen
       taal heeft.
     - **De schermen zonder inloggen** staan in de taal van de telefoon, en in het Engels als dat geen Nederlands of
       Engels is.
-    - **Nog te kiezen**:
-      - of de taal die de app de eerste keer zelf kiest ook voor de mails geldt, of pas de keuze van de loper op het
-        scherm Taal;
-      - de zin "Teksten van de vereniging blijven in de taal waarin ze zijn geschreven." op het goedgekeurde scherm. Die
-        noemt geen uitzondering voor de welkomst- en spoedtekst.
 
 ## Nieuwe afhankelijkheden (goedgekeurd op 18 november 2026)
 

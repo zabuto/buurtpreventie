@@ -32,7 +32,7 @@ Status en hoogte per scherm: `docs/design/walker/mobile/README.md`.
 | Integrations | alle vier | goedgekeurd |
 | General | `help` | goedgekeurd |
 
-Elk scherm van dit deel is goedgekeurd. Alleen Taal wacht op de keuzes bij beslissing 76.
+Elk scherm van dit deel is goedgekeurd.
 
 ## Taken
 
@@ -92,7 +92,17 @@ Branch: `feature/phase-5-account` vanaf `develop`.
     groot scrolt geen scherm horizontaal op 320 px, ook met tekst op 200 %;
   - de keuze staat in `localStorage` en blijft staan na uitloggen, met een browsertest; `docs/frontend.md` en I41 in
     `docs/threat-model.md` noemen het nieuwe veld.
-- Taal op `#/account/language` (beslissing 76), na de keuzes die daar open staan.
+- Taal op `#/account/language` (beslissing 76), eerst de API en dan het scherm:
+  - een taal in `Member`, leeg tot de eerste keer inloggen, met een migratie, in `GET` en `PATCH /me` met een
+    auditregel en in `GET /me/export`, met OpenAPI en Hurl;
+  - elke mail in de taal van de ontvanger, en in die van de vereniging als het lid er geen heeft, met een test op
+    allebei;
+  - de welkomst- en spoedtekst in `GET /config` met hun taal: een test op een eigen tekst in de taal van de loper,
+    alleen in de andere taal, en geen eigen tekst;
+  - browsertests: een telefoon in het Nederlands, Engels en een andere taal, ook zonder inloggen; een keuze werkt meteen
+    en geldt na herladen; een telefoon in een andere taal wijzigt een bewaarde keuze niet; en `lang` op de pagina, op
+    een tekst in de andere taal en op de rijen van Contact en melden, die in elke taal hetzelfde blijven;
+  - `docs/configuration.md`, `docs/architecture.md`, `docs/frontend.md` en `CHANGELOG.md`.
 - App op de telefoon op `#/account/install-app` (beslissing 73), met een browsertest op de vooraf gekozen telefoon bij
   een iPhone en bij Android, op het wisselen, en op "Je gebruikt de app al." in de geïnstalleerde app; de tip op
   Welkom, en geen tip op Start.
