@@ -370,7 +370,7 @@ De frontend ís de PWA: dezelfde app krijgt een manifest en een service worker, 
 
 - **Bovenaan "Zoekt een loopmaatje"**: de komende open rondes met datum, tijd en wie al loopt, plus de knop "Ik loop mee". Een ronde van vandaag staat vooraan met het label "Vandaag", want die kan na de mail van die dag gepland zijn. Dit is het belangrijkste blok van de app.
 - **Per ronde een regel in tekst**: "Avond 20:00 · 2 lopers" of "Avond 21:00 · zoekt loopmaatje", met een icoon; kleur komt erbij, niet in plaats van.
-- **Na afloop**: "Gelopen, geen bijzonderheden", "Gelopen, met opmerkingen", "Incident gemeld" of "Nog geen terugmelding"; "Niet gelopen" als er geen loopmaatje was en "Niet doorgegaan" voor een geannuleerde ronde (`docs/plans/phase-5.md`, beslissingen 54 en 62).
+- **Na afloop**: "Gelopen, geen bijzonderheden", "Gelopen, met opmerkingen", "Incident gemeld" of "Nog niet gemeld"; "Niet gelopen" als er geen loopmaatje was en "Niet doorgegaan" voor een geannuleerde ronde (`docs/plans/phase-5.md`, beslissingen 54 en 62).
 - **Eigen rondes** krijgen "Je loopt mee" en vallen op zonder geel als enige signaal.
 - **Telefoon**: lijst per dag met alleen dagen waarop iets gepland staat, en een knop "Ronde toevoegen" per dag. **Breed scherm**: maandraster met de dagdelen als gelabelde regels in elke dag.
 - **Ronde toevoegen**: dag, tijd, en optioneel startpunt en opmerking ("start bij de school, route via het park"); een routekaart volgt eventueel in uitbreiding U9.
@@ -395,7 +395,7 @@ Eenvoud in gebruik:
 
 - **Gewone taal (B1)**, geen vaktermen als "token" of "sessie". Knoppen zeggen wat ze doen: "Ik loop mee", "Ik kan toch niet".
 - **Startscherm met drie dingen:** Zoekt een loopmaatje, Mijn rondes, Terugmelden.
-- **Grote basistekst (18 px)** die meeschaalt met de lettergrootte van de telefoon.
+- **Grote basistekst (18 px)** die meeschaalt met de lettergrootte van de telefoon. Een loper kan de tekst op het scherm Weergave nog groter zetten, en daar licht of donker kiezen (`docs/plans/phase-5.md`, beslissing 72).
 - **Bevestiging in woorden na elke actie**, met ongedaan maken waar het kan ("Afgemeld. Ongedaan maken").
 - **Inloggen zonder gedoe:** "ingelogd blijven" voor 90 dagen, op een telefoon altijd aan en zonder vinkje (een telefoon is persoonlijk), op een breed scherm vanaf 768 px met een vinkje dat standaard uit staat; uitloggen staat altijd onder Mijn account. Inloggen kan ook met een code van zes cijfers per mail; "wachtwoord vergeten" is inloggen met een code. Een wachtwoord kan, maar is nooit verplicht. Een nieuw lid krijgt een uitnodiging: een link die één keer werkt. E-mails hebben een directe knop naar de ronde.
 - **Hulp van de coördinator:** een nieuwe uitnodiging laten sturen, zonder de link zelf te zien, en een loper die het zelf niet lukt namens die loper aan- of afmelden; dat staat als "namens" in het auditlog.
@@ -882,7 +882,7 @@ Fase 3, 4 en 5 hangen alleen van de API af; MCP (fase 4) gaat vóór de frontend
 (`docs/plans/phase-5.md`) beschrijft hoe een scherm goedgekeurd wordt; alleen een goedgekeurd scherm wordt gebouwd. De schermen en hun status staan in `docs/design/walker/mobile/README.md`. Andere rollen en brede schermen volgen in fase 5b en 5c.
 
 - [x] `frontend/`: buildless app (ES-modules, gevendorde Lit-bundel, geen importmap), die alleen `/api/v1` aanroept. Begin met een proef (inloggen en "Zoekt een loopmaatje") om Lit te leren kennen, met de gebruikte patronen in docs/frontend.md.
-- [ ] Schermen voor de loper op een telefoon: inloggen, code, uitnodiging, start, kalender (week met dagdelen), ronde (aan-/afmelden, plannen, wijzigen, opmerking, niet doorgegaan), terugmelden, mijn rondes, mijn gegevens, meldingen, koppelingen (tokens), activiteit, hulp en spoed (geen ledenlijst voor de loper, fase 5 beslissing 43).
+- [ ] Schermen voor de loper op een telefoon: inloggen, code, uitnodiging, start, kalender (week met dagdelen), ronde (aan-/afmelden, plannen, wijzigen, opmerking, niet doorgegaan), terugmelden, mijn rondes, mijn gegevens, meldingen, weergave (licht of donker, tekstgrootte), koppelingen (tokens), activiteit, hulp en spoed (geen ledenlijst voor de loper, fase 5 beslissing 43).
 - [ ] Mobiel eerst en WCAG 2.2 AA (zie Frontend); PWA met manifest, service worker en offline lezen; axe-core in CI.
 - [ ] `ACCESSIBILITY.md` in het Engels met een korte Nederlandse samenvatting, met een link in de README: het doel (WCAG 2.2 AA), hoe het getest is en op welke toestellen, wat nog niet werkt en hoe het dan wel kan, en hoe je een probleem meldt. Alleen wat echt getest is, dus pas als de schermen er zijn, en zonder belofte van een antwoord of oplossing (`.github/CONTRIBUTING.md`). Daarbij een eigen issueformulier, `.github/ISSUE_TEMPLATE/accessibility.yml`, dat vraagt naar toestel, browser, hulpmiddel en wat er niet lukt. Elke release loopt de lijst met bekende beperkingen na.
 - [x] Beveiligingsheaders voor de statische frontend via `.htaccess`: CSP `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`, en `Permissions-Policy: camera=(), microphone=(), geolocation=()`. Geen inline scripts of stijlen, dus ook geen `'unsafe-inline'`.

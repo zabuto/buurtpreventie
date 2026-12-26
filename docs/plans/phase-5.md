@@ -339,7 +339,7 @@ gebruikt.
     het scherm niet nodig heeft.
 21. **`/rounds` en `/me/rounds` krijgen `outcomeKind`** (`nothing_to_report`, `remarks`, `incident` of `null` zonder
     terugmelding), zodat kalender en Mijn rondes "Gelopen, geen bijzonderheden", "Gelopen, met opmerkingen" (beslissing
-    54), "Incident gemeld" of "Nog geen terugmelding" tonen. Elk lid ziet de uitkomst al in `GetRound` (vastgesteld 7).
+    54), "Incident gemeld" of "Nog niet gemeld" tonen. Elk lid ziet de uitkomst al in `GetRound` (vastgesteld 7).
     `reported` blijft in `/me/rounds`. `/rounds` krijgt ook `walkers` (beslissing 20), voor de Lijst van de kalender;
     ook in `list_rounds` via MCP. `/me/rounds` krijgt ze ook (beslissing 51).
 22. **`GET /rounds/{id}` krijgt `actions`**: de lijst van wat het vragende lid met deze ronde mag (`sign_up`,
@@ -604,22 +604,23 @@ gebruikt.
 41. **Mijn account zit achter het rondje met initialen rechtsboven, en `#/account` opent het** (besloten op 26
     november 2026, rechtsboven op 28 november 2026). Rechtsboven in de bovenbalk van elk scherm waar de loper is
     ingelogd staat een rondje met de initialen van de loper, als link naar `#/account`, met "Mijn account" als naam
-    voor schermlezers en een tikvlak van minstens 44 × 44 px. Het scherm heet "Mijn account": een lijst met
-    Mijn gegevens, Meldingen, Koppelingen, Mijn activiteit, Hulp en spoed, Privacyverklaring,
-    Toegankelijkheidsverklaring (beslissing 34) en Uitloggen (geen Lopers, beslissing 43), met onderaan de versie van
-    de app (beslissing 42). De navigatie onderaan heeft geen
-    tabblad voor Mijn account (beslissing 44). De onderdelen staan onder `#/account/…`: `#/account/details`,
-    `#/account/notifications`, `#/account/integrations`, `#/account/activity`. Zo opent de link `app/#/account` in een
-    mail die al verstuurd is het scherm dat de mail noemt, zonder doorverwijzing. De mails en schermen wijzen het pad
-    met de naam van het scherm: de mail over een ronde die een loopmaatje zoekt (`BuddyNeededMail`) zegt "Zet het dan
-    uit bij Mijn account → Meldingen" ("under My account → Notifications") en linkt naar
-    `app/#/account/notifications`; de mails over een token zeggen "Trek het token in bij Mijn account → Koppelingen"
-    ("under My account → Integrations"), zonder link; `set-password` zegt "Later instellen kan via Mijn account →
-    Mijn gegevens.". In het canvas heet het bestand `my-account`.
+    voor schermlezers en een tikvlak van minstens 44 × 44 px. Het scherm heet "Mijn account" en heeft twee groepen met
+    een kop (besloten op 26 december 2026): INSTELLINGEN met Mijn gegevens, Meldingen, Weergave (beslissing 72) en
+    Koppelingen, en INFORMATIE met Mijn activiteit, Hulp en spoed, Privacyverklaring en Toegankelijkheidsverklaring
+    (beslissing 34). Uitloggen staat los daaronder, met onderaan de versie van de app (beslissing 42); geen Lopers
+    (beslissing 43). De navigatie onderaan heeft geen tabblad voor Mijn account (beslissing 44). De onderdelen staan
+    onder `#/account/…`: `#/account/details`, `#/account/notifications`, `#/account/display`, `#/account/integrations`,
+    `#/account/activity`. Zo opent de link `app/#/account` in een mail die al verstuurd is het scherm dat de mail noemt,
+    zonder doorverwijzing. De mails en schermen wijzen het pad met de naam van het scherm: de mail over een ronde die
+    een loopmaatje zoekt (`BuddyNeededMail`) zegt "Zet het dan uit bij Mijn account → Meldingen" ("under My account →
+    Notifications") en linkt naar `app/#/account/notifications`; de mails over een token zeggen "Trek het token in bij
+    Mijn account → Koppelingen" ("under My account → Integrations"), zonder link; `set-password` zegt "Later instellen
+    kan via Mijn account → Mijn gegevens.". In het canvas heet het bestand `my-account`.
     Alternatieven: een tabblad Account onderaan, en een bel voor Meldingen rechtsboven. Een tabblad Account maakt
     het rondje dubbel en de tabbalk voller voor een scherm dat de loper zelden opent. Een bel leest als een inbox met
     ongelezen berichten, met een teller; Meldingen is een schakelaar voor mails, en de app heeft geen berichten om te
-    lezen tot pushmeldingen (U4). Een pad als "rechtsboven bij je initialen → Meldingen" is concreter, maar te lang
+    lezen tot pushmeldingen (U4). Een apart scherm Instellingen zet dezelfde rijen een tik dieper en laat Mijn account
+    bijna leeg achter. Een pad als "rechtsboven bij je initialen → Meldingen" is concreter, maar te lang
     voor een mail en klopt niet meer zodra de bovenbalk verandert; de naam "Mijn account" staat als kop op het scherm.
 42. **De versie onderaan Mijn account komt uit de git-tag** (besloten op 26 november 2026). Een getagde commit op
     `main` heet naar zijn tag (`v4.0.0`); elke andere build naar de nieuwste releasetag met de korte hash van de
@@ -634,12 +635,11 @@ gebruikt.
     - **Alleen voor een ingelogd lid**: `GET /config` geeft `version` in het deel dat alleen een ingelogd lid krijgt,
       naast `contact` en `group`. Een openbaar versienummer zegt een aanvaller precies welke bekende kwetsbaarheid
       een installatie die nog niet bijwerkte heeft.
-43. **De loper heeft geen scherm Lopers** (besloten op 26 november 2026). Mijn account toont Mijn gegevens, Meldingen,
-    Koppelingen, Mijn activiteit, Hulp en spoed, Privacyverklaring, Toegankelijkheidsverklaring en Uitloggen, met
-    de versie onderaan (beslissing 42). Wie met je meeloopt staat met naam en telefoon (bij toestemming) bij de
-    ronde (vastgesteld 8), en de coördinator staat bij Hulp en spoed; voor die twee momenten heeft een loper de lijst
-    niet nodig. Zo ziet een loper alleen de telefoonnummers van de lopers op dezelfde ronde, niet die van de hele groep.
-    De oude app had wel een ledenlijst voor lopers (`member/list`); dat vervalt.
+43. **De loper heeft geen scherm Lopers** (besloten op 26 november 2026): Mijn account heeft er geen rij voor
+    (beslissing 41). Wie met je meeloopt staat met naam en telefoon (bij toestemming) bij de ronde (vastgesteld 8), en
+    de coördinator staat bij Hulp en spoed; voor die twee momenten heeft een loper de lijst niet nodig. Zo ziet een
+    loper alleen de telefoonnummers van de lopers op dezelfde ronde, niet die van de hele groep. De oude app had wel een
+    ledenlijst voor lopers (`member/list`); dat vervalt.
     - **`GET /members` blijft** zoals fase 2 hem bouwde: de API verandert niet, en de coördinator kan hem in fase 5b
       gebruiken. De frontend roept hem in deze fase niet aan.
     - **Canvas**: de link naar Lopers gaat uit `my-account`, en het scherm `walkers` gaat van de pagina Mobile.
@@ -1003,7 +1003,7 @@ de schermen van de beheerder in fase 5b.
 71. **Een vereniging kiest een kleurthema of stelt zelf kleuren in** (besloten op 26 december 2026). De thema's zijn
     Blauw (de standaard, de kleur van het ontwerp), Blauwgroen, Groen, Paars en Grijs; de onderbouwing en de
     contrasten staan in [themes.md](../design/themes.md). Elk thema heeft kleuren voor licht en donker, en het toestel
-    van de loper bepaalt welke er te zien zijn.
+    van de loper bepaalt welke er te zien zijn, tenzij de loper zelf kiest (beslissing 72).
     - **Nu in de API**: de instelling `colorTheme`, met `custom` voor eigen kleuren. De vier kleuren in `GET /config`
       blijven, dus de app en de mails veranderen niet. Zonder eigen icoon toont de app het logo
       uit het ontwerp in de kleur van de vereniging.
@@ -1016,6 +1016,19 @@ de schermen van de beheerder in fase 5b.
       De mails houden `#121212`: wat op de kaart genoeg contrast heeft, heeft dat daar ook.
     - **Later**: in fase 5b het scherm om een thema te
       kiezen, met hulp bij het contrast van eigen kleuren.
+72. **Een loper kiest zelf licht of donker en de tekstgrootte, op het scherm Weergave** (besloten op 26 december 2026),
+    bereikbaar via Mijn account. De keuzes en teksten staan in `docs/design/walker/mobile/README.md`, onder Account.
+    - **Standaard volgt de app de telefoon**, bij allebei. Een eigen keuze helpt wie niet weet waar die instelling op de
+      telefoon zit.
+    - **De keuze werkt meteen**, zonder knop om op te slaan.
+    - **De app volgt altijd ook de tekstgrootte en het inzoomen van de telefoon**; Groot en Extra groot komen daar
+      bovenop, met ongeveer 115% en 135%.
+    - **De donkere kleuren** zijn die van beslissing 71.
+    - **Open vraag: waar de app de keuze bewaart.** Voorstel: alleen op het toestel (`localStorage`). Dan is er geen
+      veld in de API nodig, werkt de keuze ook op Inloggen en zonder bereik, en volgt een andere telefoon zijn eigen
+      instelling. De keuze zegt niets over de loper en kan na uitloggen blijven staan. Alternatief: bij het account; dan
+      geldt de keuze op elk toestel, maar pas na het inloggen, en is er een veld in `Member` en `PATCH /me` nodig.
+    - **Alternatief**: alleen de telefoon volgen, zonder scherm.
 
 ## Nieuwe afhankelijkheden (goedgekeurd op 18 november 2026)
 
@@ -1057,15 +1070,16 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
 - `docs/design/walker/mobile/README.md`: de afspraken (2x, een maat uit de afbeelding gedeeld door twee is de maat in
   CSS-pixels) en de lijst van schermen met per scherm de status en de hoogte in CSS-pixels.
 - Jij keurt alle schermen goed (beslissing 3), ook de schermen voor inloggen die op 28 november 2026 al goedgekeurd
-  waren: sinds 25 december 2026 staat elk scherm op concept, zodat je ze opnieuw bekijkt. Goedgekeurd zijn 25 schermen:
-  zeven van de negen onder Inloggen, de zes onder Start, drie van de vier onder Koppelingen, `my-account`, `my-details`,
+  waren: sinds 25 december 2026 staat elk scherm op concept, zodat je ze opnieuw bekijkt. Goedgekeurd zijn 24 schermen:
+  zeven van de negen onder Inloggen, de zes onder Start, drie van de vier onder Koppelingen, `my-details`,
   `download-data`, `confirm-identity`, `my-activity` (26 december 2026), `error`, `error-offline`, `page-not-found` en
   `under-construction`. Op 26 december 2026 kregen `set-password` en `set-password-error` een nieuwe hulptekst en een
   nieuwe goedkeuring: "Kies drie of vier losse woorden die niet bij elkaar horen", zonder voorbeeld, want een voorbeeld
   wordt overgenomen. `confirm-identity` heeft dezelfde tekst. Daarna is "drie of vier" veranderd in "vier" (T7, besluit
   5), ook in het canvas en op de drie afbeeldingen; die zijn op 26 december 2026 opnieuw goedgekeurd. Op die dag gingen
-  `login-code` en `login-code-error` (een onderstreepte link) en `integrations` (een rode rand om "Intrekken") terug
-  naar concept. De andere volgen, ook `help`, dat na zijn goedkeuring veranderde (beslissing 69); `privacy` en
+  `login-code` en `login-code-error` (een onderstreepte link), `integrations` (een rode rand om "Intrekken") en
+  `my-account` (twee groepen en de rij Weergave, beslissing 41) terug naar concept, en kwam `display` erbij
+  (beslissing 72). De andere volgen, ook `help`, dat na zijn goedkeuring veranderde (beslissing 69); `privacy` en
   `handbook` komen later.
 - Per goedgekeurd scherm: prompt B in de chat van het canvas (titels en een tabel), dan export via het menu van het
   canvas, dan prompt D in Claude Code met die tabel: de PNG's en de status in `docs/design/walker/mobile/`
@@ -1146,7 +1160,7 @@ A. Welke schermen er zijn. Verwacht, op bestandsnaam:
    Resultaat: report-result, round-not-walked, round-past.
    Mijn rondes: my-rounds, my-rounds-empty.
    Fouten bij een ronde: not-found, no-access.
-   Mijn account: my-account, my-details, download-data, confirm-identity, my-activity, notifications.
+   Mijn account: my-account, my-details, download-data, confirm-identity, my-activity, notifications, display.
    Koppelingen: integrations, confirm-identity-integration, new-integration, integration-created.
    Algemeen: error, error-offline, page-not-found, under-construction, help. Met "· later" in de titel: privacy,
    handbook; die controleer je alleen op hun titel. flow heeft geen status. Elk ander scherm heeft "· concept", tenzij
@@ -1179,8 +1193,9 @@ C. Doodlopende schermen (page-not-found, not-found, no-access, error, error-offl
       Een woordgrap staat alleen op deze schermen.
 
 D. Vaste teksten, letterlijk
-   9. my-account, in deze volgorde: Mijn gegevens, Meldingen, Koppelingen, Mijn activiteit, Hulp en spoed,
-      Privacyverklaring, Toegankelijkheidsverklaring, Uitloggen, en onderaan de versie. Geen Lopers, geen Handleiding.
+   9. my-account, in deze volgorde: de kop INSTELLINGEN met Mijn gegevens, Meldingen, Weergave, Koppelingen; de kop
+      INFORMATIE met Mijn activiteit, Hulp en spoed, Privacyverklaring, Toegankelijkheidsverklaring; los daaronder
+      Uitloggen, en onderaan de versie. Geen Lopers, geen Handleiding.
       Een notitie ernaast zegt dat de twee verklaringen er alleen staan als de beheerder het adres heeft ingevuld.
    10. notifications: "Mail mij over rondes die een loopmaatje zoeken. Je krijgt hooguit één mail per dag."
    11. set-password, set-password-error en confirm-identity: "Minstens 15 tekens. Kies vier losse woorden die niet bij
@@ -1194,7 +1209,7 @@ D. Vaste teksten, letterlijk
    15. round-buddy-needed en round-open-spots: "Je krijgt vooraf een herinnering per mail." Nergens "de dag ervoor" of
        "de dag voor je ronde".
    16. De uitkomst van een ronde heet overal "Gelopen, geen bijzonderheden", "Gelopen, met opmerkingen", "Incident
-       gemeld", "Nog geen terugmelding", "Niet gelopen" (geen loopmaatje) of "Niet doorgegaan" (afgelast, met een reden).
+       gemeld", "Nog niet gemeld", "Niet gelopen" (geen loopmaatje) of "Niet doorgegaan" (afgelast, met een reden).
        In een blokje van de kalender mag het korter. De keuzes op report-result stelt de vereniging in;
        Toelichting staat daar alleen als Opmerkingen of Incident gekozen is.
    17. Main: onder "Je volgende ronde" staat een tegel "Nog te doen" met "Resultaat melden". my-rounds: geen
@@ -1421,6 +1436,16 @@ betekent de drie schermen opnieuw bouwen zonder winst die de proef laat zien. Dr
   en een vervaldatum die standaard 90 dagen vooruit staat (beslissing 39), met een browsertest op beide standaarden bij
   een vaste klok en op een 422 bij een datum na 365 dagen; Koppeling gemaakt met de zin over de mail (beslissing 40).
 - Meldingen met de teksten uit de beslissingen 49 en 53 en de mails die altijd gaan (vastgesteld 29).
+- Weergave op `#/account/display` (beslissing 72), na jouw antwoord op de open vraag daar:
+  - licht of donker overstemt `prefers-color-scheme` in `app.css`, ook in `color-scheme`, en staat er vóór de eerste
+    weergave, zodat de app niet eerst in de andere kleuren verschijnt. Een los script, want de
+    Content-Security-Policy weigert script in de pagina;
+  - de tekstgrootte zet de basismaat op `<html>`; alle maten zijn in `rem` en groeien mee;
+  - op een iPhone volgt de app de tekstgrootte van de telefoon met `font: -apple-system-body` (beslissing 4). Dat staat
+    niet in `app.css`, en "Zoals mijn telefoon" belooft het;
+  - browsertests: elke keuze werkt meteen en geldt na herladen, "Zoals mijn telefoon" volgt de browser, en met Extra
+    groot scrolt geen scherm horizontaal op 320 px, ook met tekst op 200 %;
+  - bij opslag op het toestel: `docs/frontend.md` en I41 in `docs/threat-model.md` noemen het nieuwe veld.
 - Account op `#/account` met de onderdelen onder `#/account/…` (beslissing 41), met een browsertest dat `#/account`
   en elk onderdeel een scherm openen. Test eerst: `BuddyNeededMail` zegt "bij Mijn account → Meldingen" en linkt
   naar `app/#/account/notifications`, de tokenmails zeggen "bij Mijn account → Koppelingen", in `nl` en `en`.

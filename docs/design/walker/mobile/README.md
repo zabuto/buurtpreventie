@@ -78,7 +78,7 @@ What Start does and which rules it follows: [start.md](start.md).
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
 | `calendar.png` | Kalender | draft | 844 |
-| `calendar-list.png` | Kalender — lijst | draft | 1201 (scrolls) |
+| `calendar-list.png` | Kalender — lijst | draft | 1213 (scrolls) |
 | `calendar-past.png` | Kalender — vorige week | draft | 1028 (scrolls) |
 
 ### Planning a round
@@ -95,7 +95,7 @@ What Start does and which rules it follows: [start.md](start.md).
 | --- | --- | --- | --- |
 | `round-buddy-needed.png` | Ronde — loopmaatje nodig | draft | 844 |
 | `round-open-spots.png` | Ronde — genoeg lopers, je kunt mee | draft | 844 |
-| `round-just-full.png` | Ronde — net vol | draft | 844 |
+| `round-just-full.png` | Ronde — net vol | draft | 870 (scrolls) |
 | `round-with-others.png` | Ronde — jij en andere loper(s) | draft | 844 |
 | `round-in-progress.png` | Ronde — nu bezig | draft | 844 |
 | `round-alone.png` | Ronde — alleen jij | draft | 886 (scrolls) |
@@ -135,16 +135,38 @@ What Start does and which rules it follows: [start.md](start.md).
 
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
-| `my-account.png` | Mijn account | approved 2026-12-25 | 844 |
+| `my-account.png` | Mijn account | draft | 920 (scrolls) |
 | `my-details.png` | Mijn gegevens | approved 2026-12-25 | 1215 (scrolls) |
 | `download-data.png` | Mijn gegevens downloaden | approved 2026-12-25 | 844 |
 | `confirm-identity.png` | Wachtwoord instellen (via Mijn gegevens) | approved 2026-12-26 | 844 |
 | `my-activity.png` | Mijn activiteit | approved 2026-12-26 | 850 (scrolls) |
 | `notifications.png` | Meldingen | draft | 844 |
+| `display.png` | Weergave | draft | 915 (scrolls) |
 
 What setting a password from Mijn gegevens does and which rules it follows: [confirm-identity.md](confirm-identity.md).
 It also holds the hint for a new password, which is the same on the three screens that set one. The lines of Mijn
 activiteit, in Dutch and English: [my-activity.md](my-activity.md).
+
+**Mijn account** has two groups with a heading, and "Uitloggen" on its own below them, above the version:
+
+- INSTELLINGEN: Mijn gegevens, Meldingen, Weergave, Koppelingen.
+- INFORMATIE: Mijn activiteit, Hulp en spoed, Privacyverklaring, Toegankelijkheidsverklaring.
+
+A setting that is added later goes in the first group. The image has one list without "Weergave", so the screen is a
+draft until it is approved with a new export.
+
+**Weergave** opens from Mijn account and has two groups of radio buttons. A choice works at once, so there is no button
+to save it:
+
+| Group | Choices, the first one is the default |
+| --- | --- |
+| Licht of donker | Zoals mijn telefoon, Licht, Donker |
+| Tekstgrootte | Zoals mijn telefoon, Groot, Extra groot |
+
+- "Zoals mijn telefoon" follows `prefers-color-scheme` and says which one that is: "Nu: licht" or "Nu: donker".
+- An example text shows the chosen size: 18, 21 or 24 pixels, so "Groot" is about 115% and "Extra groot" about 135%.
+- The app always follows the text size and the zoom of the phone. "Groot" and "Extra groot" come on top of that.
+- In the app the choice holds for every screen. In the canvas only the screen itself and its example text change.
 
 ### Integrations
 
@@ -268,8 +290,20 @@ A round under way has no colour of its own: a walker in the colour of the text o
   koppeling — bevestigen, Resultaat melden and Dagdeel in Ronde plannen.
 - **Red buttons:** a button that removes or stops something ("Intrekken", "Afmelden", "Ronde verwijderen") has the
   colour of a card, with its text and its border in the same red: `#B42318` on `#FFFFFF`, in dark mode `#F97066` on
-  `#1C2026`. The border is not grey, as that of other buttons. A filled red button is for the step that does it ("Ja,
-  afmelden") and for "Bel 112". The image of Koppelingen has the grey border, so that screen is a draft.
+  `#1C2026`. The border is not grey, as that of other buttons. A filled red button is for the step that does it
+  ("Afmelden" on Afmelden bevestigen) and for "Bel 112". The image of Koppelingen has the grey border, so that screen
+  is a draft.
+- **The button that confirms a withdrawal** is called "Afmelden", without "Ja,": the heading above it already asks the
+  question.
+- **A list to choose from** ("Begintijd", "Startpunt") has its own arrow, 14px from the right edge, not the one of the
+  browser. The first choice at "Startpunt" is "Kies later".
+- **A full round** has the label "Vol met 7 lopers"; in the calendar it is "Vol".
+- **Kalender — vorige week:** a part of the day without a round has a thin border in the colour of the lines, no grey
+  area and no plus, because nothing can be planned there. A round without a result is orange with a dashed border and
+  says "Melden", with "Nog niet gemeld" in the legend. "Niet gelopen" and "Niet doorgegaan" have the thin border of an
+  empty part, with grey text. A walked round says "Gelopen", with or without remarks: the icon and the legend tell them
+  apart, so the link needs the full outcome ("Gelopen, met opmerkingen") as its name for a screen reader. A line
+  separates the legend from the week.
 - **Example text in an empty field** (the placeholder): the grey of the grey text, with `opacity: 1`, as a browser may
   make it fainter by itself.
 - **"Ander e-mailadres"** on Code invullen and Code invullen — fout is an underlined link, like "Wachtwoord vergeten?"

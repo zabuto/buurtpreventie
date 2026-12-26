@@ -86,7 +86,8 @@ donker."
 ## Dark mode
 
 - **The device decides**, through `prefers-color-scheme`, which the app follows. A walker outside at night with a
-  dark phone gets a dark app without a setting.
+  dark phone gets a dark app without a setting. The design also lets a walker choose light or dark, on the screen
+  [Weergave](walker/mobile/README.md#account).
 - **One choice, two sets.** The admin picks "Groen" and sees a light and a dark example side by side.
 - **A colour cannot serve both modes.** Text on the light page needs a dark colour, text on a dark card a light one.
   That is why each theme has a lighter version for dark mode.
