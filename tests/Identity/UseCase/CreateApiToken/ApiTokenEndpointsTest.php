@@ -30,7 +30,7 @@ final class ApiTokenEndpointsTest extends PasswordLoginTestCase
     private const string NEW_SECRET = 'bpt_0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
 
     // @mago-expect lint:no-literal-password - a made-up secret of a token the test stores
-    private const string OTHER_SECRET = 'bpt_fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210';
+    private const string OTHER_SECRET = 'bpt_fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210'; // gitleaks:allow
 
     private const array NEW_TOKEN = ['name' => 'Agenda', 'scopes' => ['read'], 'expiresAt' => '2027-02-14T10:00:00+01:00'];
 

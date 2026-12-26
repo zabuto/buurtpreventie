@@ -357,6 +357,10 @@ files use HTML comments (`<!-- ruleid: <id> -->`), because Opengrep does not rea
 functions also match the fully qualified call (`\exec()`), the form this code base writes. A `metavariable-regex`
 matches from the start of the text, so a pattern that may match further on starts with `^.*`.
 
+Aikido scans outside CI, in the editor. `.aikido` leaves out `.opengrep/rules/`, whose test files hold unsafe code on
+purpose. `tests/` stays in the scan, so a real key in a test is reported: a made-up one that Aikido takes for a key
+gets `// gitleaks:allow` at the end of its line.
+
 | Rule | Refuses |
 | --- | --- |
 | `command-execution` | Shell commands and generated PHP (`exec()`, `eval()`, backticks, ...) |

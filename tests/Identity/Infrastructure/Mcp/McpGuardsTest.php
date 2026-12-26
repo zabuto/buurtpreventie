@@ -19,7 +19,7 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 final class McpGuardsTest extends McpTestCase
 {
     // @mago-expect lint:no-literal-password - a made-up secret of a second token
-    private const string OTHER_SECRET = 'bpt_fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210';
+    private const string OTHER_SECRET = 'bpt_fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210'; // gitleaks:allow
 
     #[Test]
     public function it_refuses_the_61st_request_of_a_token_within_a_minute_and_says_when_to_retry(): void

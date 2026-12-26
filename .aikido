@@ -1,0 +1,5 @@
+# Paths the Aikido scan skips. A value matches anywhere in a path, without wildcards.
+exclude:
+  paths:
+    # Unsafe examples on purpose: they test the Opengrep rules, never run and stay out of the release.
+    - .opengrep/rules/
