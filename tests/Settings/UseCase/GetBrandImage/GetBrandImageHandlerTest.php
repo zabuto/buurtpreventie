@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Settings\UseCase\GetBrandImage;
 
 use App\Settings\Domain\BrandImageKind;
+use App\Settings\Domain\Color;
 use App\Settings\Domain\Setting;
 use App\Settings\Infrastructure\Image\GdBrandImageConverter;
 use App\Settings\Infrastructure\Image\GdDefaultBrandIcon;
@@ -43,11 +44,25 @@ final class GetBrandImageHandlerTest extends TestCase
     }
 
     #[Test]
-    public function it_gives_the_default_icon_while_none_is_uploaded(): void
+    public function it_gives_the_default_icon_in_the_colour_of_the_theme_while_none_is_uploaded(): void
     {
-        $output = $this->handler()(new GetBrandImage('icon-192-' . BrandImageKind::Icon->defaultVersion() . '.png'));
+        $this->settings->add(Setting::of('brand.theme', 'purple'));
+        $purple = Color::fromHex('#6e2c82');
 
-        $this->assertSame(new GdDefaultBrandIcon(new GdBrandImageConverter())->png(192), $output->content);
+        $output = $this->handler()(new GetBrandImage('icon-192-' . BrandImageKind::Icon->defaultVersion($purple) . '.png'));
+
+        $this->assertSame(new GdDefaultBrandIcon(new GdBrandImageConverter())->png(192, $purple), $output->content);
+    }
+
+    /**
+     * The version names the colour, so without this check a visitor could have an icon drawn in any colour.
+     */
+    #[Test]
+    public function it_knows_no_default_icon_in_a_colour_the_association_does_not_have(): void
+    {
+        $this->expectException(NotFound::class);
+
+        $this->handler()(new GetBrandImage('icon-192-' . BrandImageKind::Icon->defaultVersion(Color::fromHex('#6e2c82')) . '.png'));
     }
 
     #[Test]
@@ -57,7 +72,7 @@ final class GetBrandImageHandlerTest extends TestCase
 
         $this->expectException(NotFound::class);
 
-        $this->handler()(new GetBrandImage('icon-192-' . BrandImageKind::Icon->defaultVersion() . '.png'));
+        $this->handler()(new GetBrandImage('icon-192-' . BrandImageKind::Icon->defaultVersion(Color::fromHex('#1d4ed8')) . '.png'));
     }
 
     /**

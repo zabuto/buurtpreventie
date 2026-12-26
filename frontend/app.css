@@ -1,0 +1,1117 @@
+/*
+ * The one style sheet. Colours are variables, so dark mode changes them in one place. Sizes are in rem, so they follow
+ * the text size a member sets; 1rem is 18px by default.
+ */
+
+:root {
+    color-scheme: light dark;
+    --page: #f6f7f9;
+    --surface: #ffffff;
+    --text: #16191d;
+    --muted: #4f5661;
+    --line: #dadde3;
+    --faint: #eef0f3;
+    --field-border: #7a818c;
+    --orange-line: #edb676;
+    --orange: #d9731a;
+    --orange-faint: #fdefd9;
+    --orange-text: #8a4204;
+    --error-faint: #fdecea;
+    --error-line: #f3b4ad;
+    --error-text: #8f1d14;
+    --error-field: #b42318;
+    --ok-faint: #e3f1ef;
+    --ok-text: #0e5a53;
+    --ok-edge: transparent;
+    --notice: #16191d;
+    --on-notice: #ffffff;
+    --notice-tint: 0.14;
+    --primary: var(--primary-in-light, #1d4ed8);
+    --on-primary: #ffffff;
+    --accent: var(--accent-in-light, #1e3a8a);
+    --initials: var(--initials-in-light, var(--accent));
+    --tint: 0.1;
+}
+
+/* The colours of the association are checked against the surface, as the page behind it is darker. */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --page: #121418;
+        --surface: #1c2026;
+        --text: #e8eaed;
+        --muted: #b4bac4;
+        --line: #343a42;
+        --faint: #262b32;
+        --field-border: #939ba6;
+        --orange-line: #8a5a1e;
+        --orange: #f0a04b;
+        --orange-faint: #3a2810;
+        --orange-text: #f6c48a;
+        --error-faint: #3a1614;
+        --error-line: #b5544a;
+        --error-text: #ffb4ab;
+        --error-field: #f97066;
+        --ok-faint: #0f2e2b;
+        --ok-text: #8fd9cf;
+        --ok-edge: #2e6e66;
+        --notice: #e8eaed;
+        --on-notice: #16191d;
+        --notice-tint: 0.1;
+        --primary: var(--primary-in-dark, #93b4fc);
+        --on-primary: #121418;
+        --accent: var(--accent-in-dark, #dbe5ff);
+        --initials: var(--initials-in-dark, var(--accent));
+        --tint: 0.2;
+    }
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    font-size: 112.5%;
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    background: var(--page);
+    color: var(--text);
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.45;
+    word-break: break-word;
+}
+
+/* Text at twice its size leaves room for a few letters on a line. */
+@media (max-width: 14em) {
+    body {
+        -webkit-hyphens: auto;
+        hyphens: auto;
+    }
+}
+
+bp-app {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+main {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+}
+
+main > * {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+}
+
+h1,
+h2,
+h3,
+p {
+    margin: 0;
+}
+
+h1 {
+    font-size: 1.4444rem;
+    line-height: 1.2;
+}
+
+a {
+    color: var(--primary);
+}
+
+button {
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+/* The oldest supported Safari does not tell a keyboard from a finger, so every focus shows. */
+:focus {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+}
+
+[tabindex='-1']:focus {
+    outline: none;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.icon {
+    flex: 0 0 auto;
+    width: 1.3333rem;
+    height: 1.3333rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+}
+
+/* Buttons */
+
+.button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.8889rem;
+    padding: 0.4444rem 1rem;
+    border: 0;
+    border-radius: 0.6667rem;
+    background: var(--primary);
+    color: var(--on-primary);
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+}
+
+.button-outline {
+    border: 1px solid var(--field-border);
+    background: var(--surface);
+    color: var(--text);
+}
+
+.button-outline:disabled {
+    border-color: var(--line);
+    background: var(--page);
+    color: var(--muted);
+    cursor: default;
+}
+
+.button-link {
+    display: inline-flex;
+    align-items: center;
+    align-self: center;
+    min-height: 2.4444rem;
+    margin-top: 0.5556rem;
+    padding: 0 0.4444rem;
+    border: 0;
+    background: none;
+    color: var(--primary);
+    font-weight: 500;
+    text-decoration: underline;
+}
+
+/* Forms */
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3333rem;
+}
+
+.field label {
+    font-weight: 600;
+}
+
+.field input {
+    width: 100%;
+    min-height: 2.8889rem;
+    margin: 0;
+    padding: 0 0.7778rem;
+    border: 1px solid var(--field-border);
+    border-radius: 0.6667rem;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.field input[aria-invalid] {
+    border: 2px solid var(--error-field);
+}
+
+.field-with-button {
+    position: relative;
+}
+
+.field-with-button input {
+    padding-right: 3.1111rem;
+}
+
+.field-with-button button {
+    position: absolute;
+    top: 0.2222rem;
+    right: 0.2222rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.4444rem;
+    height: 2.4444rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.5556rem;
+    background: none;
+    color: var(--muted);
+}
+
+.field-error {
+    color: var(--error-text);
+    font-size: 0.8889rem;
+    font-weight: 600;
+}
+
+.hint {
+    color: var(--muted);
+    font-size: 0.8889rem;
+}
+
+.block {
+    display: block;
+}
+
+.divider {
+    display: flex;
+    align-items: center;
+    gap: 0.6667rem;
+    color: var(--muted);
+    font-size: 0.8333rem;
+}
+
+.divider::before,
+.divider::after {
+    flex: 1 1 0;
+    height: 1px;
+    background: var(--line);
+    content: '';
+}
+
+/* One real field lies over six boxes that show its digits, so pasting and filling in from the mail keep working. */
+.code {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.4444rem;
+    border-radius: 0.6667rem;
+}
+
+.code input {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    color: transparent;
+    opacity: 0.01;
+}
+
+.code span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 3.3333rem;
+    border: 1px solid var(--field-border);
+    border-radius: 0.6667rem;
+    background: var(--surface);
+    font-size: 1.4444rem;
+    font-weight: 700;
+}
+
+.code:focus-within {
+    outline: 3px solid var(--accent);
+    outline-offset: 4px;
+}
+
+.code .is-active {
+    border: 2px solid var(--primary);
+}
+
+.code.is-wrong span {
+    border: 2px solid var(--error-field);
+}
+
+.code.is-ended span {
+    border: 2px solid var(--line);
+    color: var(--muted);
+}
+
+/* Messages */
+
+.message,
+.problem-bar {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5556rem;
+    font-size: 0.8889rem;
+}
+
+.message {
+    padding: 0.6667rem 0.7778rem;
+    border: 1px solid var(--line);
+    border-radius: 0.6667rem;
+    background: var(--faint);
+}
+
+.message .icon,
+.problem-bar > .icon {
+    width: 1.1111rem;
+    height: 1.1111rem;
+    margin-top: 0.0556rem;
+}
+
+.message > span,
+.problem-bar > span {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.message-error,
+.problem-bar {
+    border-color: var(--error-line);
+    background: var(--error-faint);
+    color: var(--error-text);
+    font-weight: 600;
+}
+
+.problem-bar {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 0.6667rem 0.4444rem 0.6667rem 0.8889rem;
+    border-bottom: 1px solid var(--error-line);
+}
+
+.problem-bar button {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 2.4444rem;
+    height: 2.4444rem;
+    margin: -0.5556rem 0;
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+.notice-area {
+    padding: 0 0.8889rem;
+}
+
+/* The ring takes the colour of the text: the accent of the association is checked against the page, not against this. */
+.notice {
+    --accent: var(--on-notice);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4444rem 0.6667rem;
+    max-width: 34rem;
+    margin: 0 auto 0.6667rem;
+    padding: 0.6667rem 0.6667rem 0.6667rem 0.8889rem;
+    border-radius: 0.7778rem;
+    background: var(--notice);
+    box-shadow: 0 8px 24px rgba(22, 25, 29, 0.25);
+    color: var(--on-notice);
+    font-size: 0.8889rem;
+}
+
+.notice span {
+    flex: 1 1 9rem;
+}
+
+.notice button {
+    min-height: 2.4444rem;
+    padding: 0 0.6667rem;
+    border: 0;
+    border-radius: 0.5556rem;
+    background: var(--on-notice);
+    color: var(--notice);
+    font-size: 0.8333rem;
+    font-weight: 600;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .problem-bar {
+        animation: slide-down 200ms ease-out;
+    }
+
+    .notice {
+        animation: slide-up 200ms ease-out;
+    }
+}
+
+@keyframes slide-down {
+    from {
+        transform: translateY(-100%);
+    }
+}
+
+@keyframes slide-up {
+    from {
+        transform: translateY(100%);
+    }
+}
+
+/* Top bar */
+
+/* Above the problem, which slides in from behind this bar: over it, the problem would take a tap meant for the account. */
+.top-bar {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5556rem;
+    padding: 1.1111rem 1.1111rem 0.6667rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+}
+
+.brand {
+    display: flex;
+    flex: 1 1 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.2222rem 0.5556rem;
+    min-width: 0;
+}
+
+/* Wide enough for the name; with large text it moves below the logo. */
+.brand > div {
+    flex: 1 1 8rem;
+    min-width: 0;
+}
+
+/* An association may have a wide logo: the height is fixed, and the width follows up to what leaves room for the name. */
+.logo {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 1.7778rem;
+    max-width: min(5.3333rem, 100%);
+    height: 1.7778rem;
+    object-fit: contain;
+}
+
+@media (max-width: 359px) {
+    .logo {
+        max-width: min(3.8889rem, 100%);
+    }
+}
+
+/*
+ * A dark logo with a clear background would vanish on a dark page, so it stands on a white plate. The plate grows
+ * outwards as a shadow: with padding, the logo itself would be smaller than in light mode.
+ */
+@media (prefers-color-scheme: dark) {
+    .logo {
+        border-radius: 0.1111rem;
+        background: #ffffff;
+        box-shadow: 0 0 0 0.2222rem #ffffff;
+    }
+}
+
+.brand-kind,
+.brand-name {
+    display: block;
+}
+
+.brand-kind {
+    color: var(--muted);
+    font-size: 0.7222rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
+.brand-name {
+    font-size: 0.9444rem;
+    font-weight: 600;
+}
+
+.avatar {
+    position: relative;
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.4444rem;
+    height: 2.4444rem;
+    overflow: hidden;
+    border-radius: 1.2222rem;
+    color: var(--initials);
+    font-size: 0.8889rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* A tint of the colour of the association; theme.js knows its strength. */
+.avatar::before {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background: var(--primary);
+    content: '';
+    opacity: var(--tint);
+}
+
+.avatar span {
+    position: relative;
+}
+
+/* Notice and tab bar */
+
+.bottom {
+    position: sticky;
+    bottom: 0;
+}
+
+/* The notice slides in from behind the tabs: over them, it would take a tap meant for a tab. */
+.tabs {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 0.3333rem 0.4444rem;
+    padding-bottom: max(1.2222rem, env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+}
+
+.tabs a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.1111rem;
+    min-height: 3.1111rem;
+    padding-top: 0.4444rem;
+    color: var(--muted);
+    font-size: 0.7222rem;
+    font-weight: 500;
+    text-align: center;
+    text-decoration: none;
+    -webkit-hyphens: auto;
+    hyphens: auto;
+}
+
+.tabs a[aria-current] {
+    box-shadow: inset 0 3px 0 var(--primary);
+    color: var(--primary);
+    font-weight: 700;
+}
+
+/* Zoomed in, or on its side, a phone has no height to spare for a bar that stays. */
+@media (max-height: 24em) {
+    .bottom,
+    .problem-bar {
+        position: static;
+    }
+}
+
+/* Screens */
+
+.screen {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 0.7778rem;
+    width: 100%;
+    max-width: 34rem;
+    margin: 0 auto;
+    padding: 1.3333rem 1.1111rem 0.8889rem;
+}
+
+.screen-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4444rem;
+    margin-top: auto;
+}
+
+.screen-actions .button-link {
+    margin-top: 0;
+}
+
+.lead {
+    font-weight: 600;
+}
+
+.help-link {
+    display: inline-flex;
+    align-items: center;
+    align-self: center;
+    min-height: 2.4444rem;
+    padding: 0 0.4444rem;
+    font-weight: 600;
+}
+
+.notice-page {
+    max-width: 34rem;
+    margin: 0 auto;
+    padding: 1.3333rem 1.1111rem;
+}
+
+.notice-page span {
+    display: block;
+    margin-top: 0.7778rem;
+}
+
+/* Start */
+
+.screen-start {
+    gap: 1rem;
+    padding: 1rem 1.1111rem;
+}
+
+.screen-start h2 {
+    font-size: 1rem;
+    line-height: 1.3;
+}
+
+.round-under-way {
+    display: flex;
+    align-items: center;
+    gap: 0.7778rem;
+    padding: 0.8889rem;
+    border-radius: 0.8889rem;
+    background: var(--notice);
+    color: var(--on-notice);
+    text-decoration: none;
+}
+
+.round-under-way-mark {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 2.2222rem;
+    height: 2.2222rem;
+}
+
+/* A tint of the text, as the card is dark in light mode and light in dark mode. */
+.round-under-way-mark::before {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    border-radius: 50%;
+    background: currentColor;
+    content: '';
+    opacity: var(--notice-tint);
+}
+
+.round-under-way-text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 0.1111rem;
+    min-width: 0;
+    font-size: 0.8889rem;
+    overflow-wrap: anywhere;
+}
+
+.round-under-way-title {
+    font-size: 1.1111rem;
+    font-weight: 700;
+}
+
+.round-under-way .icon {
+    width: 1.2222rem;
+    height: 1.2222rem;
+}
+
+.tile,
+.open-round {
+    border: 1px solid var(--line);
+    border-radius: 0.8889rem;
+    background: var(--surface);
+}
+
+.tile {
+    overflow: hidden;
+    box-shadow: inset 6px 0 0 var(--primary);
+}
+
+.tile h2 {
+    color: var(--primary);
+}
+
+.tile-to-do {
+    border-color: var(--orange-line);
+    box-shadow: inset 6px 0 0 var(--orange);
+}
+
+.tile-to-do h2 {
+    color: var(--orange-text);
+}
+
+.tile a,
+.open-round a {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* The corners of the card would cut off an outline around the link. */
+.tile a:focus {
+    outline-offset: -3px;
+}
+
+.tile-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6667rem;
+    padding: 0.8889rem 1rem 0.8889rem 1.2222rem;
+}
+
+.tile-link > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2222rem;
+    min-width: 0;
+}
+
+.tile-link > .icon {
+    width: 1.2222rem;
+    height: 1.2222rem;
+    color: var(--muted);
+}
+
+.tile-title {
+    font-size: 1.1111rem;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.tile-detail {
+    color: var(--muted);
+}
+
+.tile-more {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 0.6667rem;
+    min-height: 3.1111rem;
+    padding: 0.2222rem 1rem 0.2222rem 1.2222rem;
+    font-size: 0.8889rem;
+}
+
+.tile-more::before {
+    position: absolute;
+    top: 0;
+    right: 1rem;
+    left: 1.2222rem;
+    height: 1px;
+    background: var(--line);
+    content: '';
+}
+
+.tile-more-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2222rem;
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.tile-more-link .icon {
+    width: 1rem;
+    height: 1rem;
+}
+
+.open-rounds {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5556rem;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.5556rem;
+}
+
+.screen-start .section-heading h2 {
+    font-size: 1.1667rem;
+}
+
+.badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.6667rem;
+    height: 1.6667rem;
+    padding: 0 0.4444rem;
+    border-radius: 0.8333rem;
+    background: var(--faint);
+    font-size: 0.8889rem;
+    font-weight: 700;
+}
+
+.open-round {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5556rem 0.6667rem;
+    padding: 0.6667rem 0.7778rem 0.6667rem 0.8889rem;
+    border-color: var(--orange-line);
+}
+
+.open-round a {
+    display: flex;
+    flex: 1 1 8.3333rem;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.1111rem;
+    min-width: 0;
+    min-height: 2.8889rem;
+}
+
+.open-round-title {
+    display: flex;
+    align-items: center;
+    gap: 0.2222rem;
+    font-weight: 700;
+}
+
+.open-round-title .icon {
+    width: 1.1111rem;
+    height: 1.1111rem;
+    color: var(--muted);
+}
+
+.open-round-detail {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.1111rem;
+    color: var(--muted);
+    font-size: 0.8889rem;
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3333rem;
+    padding: 0.1111rem 0.4444rem;
+    border-radius: 1rem;
+    background: var(--faint);
+    color: var(--text);
+    font-size: 0.8333rem;
+    font-weight: 600;
+}
+
+.chip .icon {
+    width: 0.8889rem;
+    height: 0.8889rem;
+}
+
+.none-open {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5556rem;
+    padding: 1rem;
+}
+
+.none-open-title {
+    display: flex;
+    align-items: center;
+    gap: 0.6667rem;
+    font-size: 1.0556rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.round-check {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 2.4444rem;
+    height: 2.4444rem;
+    border-radius: 50%;
+    background: var(--ok-faint);
+    box-shadow: inset 0 0 0 2px var(--ok-edge);
+    color: var(--ok-text);
+}
+
+/* Signed out */
+
+.signed-out {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 100vh;
+    background: var(--surface);
+}
+
+.brand-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1.5556rem 1.3333rem 0;
+    text-align: center;
+}
+
+.brand-block .logo {
+    min-width: 2.8889rem;
+    max-width: min(12.2222rem, 100%);
+    height: 2.8889rem;
+    margin-bottom: 0.5556rem;
+}
+
+.brand-block .brand-kind {
+    font-size: 0.7778rem;
+    letter-spacing: 0.04em;
+}
+
+.brand-block .brand-name {
+    font-size: 1.2222rem;
+    font-weight: 700;
+}
+
+.signed-out .screen {
+    padding: 1.3333rem;
+}
+
+.signed-out h1 {
+    font-size: 1.5556rem;
+}
+
+.signed-out-footer {
+    padding: 0 1.3333rem 1.3333rem;
+    color: var(--muted);
+    font-size: 0.8333rem;
+    text-align: center;
+}
+
+.signed-out-footer p + p {
+    margin-top: 0.2222rem;
+}
+
+.signed-out-footer a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3333rem;
+    min-height: 2.4444rem;
+}
+
+.signed-out-footer .icon {
+    width: 0.7778rem;
+    height: 0.7778rem;
+}
+
+.card {
+    padding: 0.8889rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.8889rem;
+    background: var(--surface);
+}
+
+.card-plain h2 {
+    font-size: 1.1111rem;
+}
+
+.card-plain ul {
+    margin: 0.4444rem 0 0;
+    padding-left: 1.1111rem;
+}
+
+.card-plain li + li,
+.card-plain li p {
+    margin-top: 0.3333rem;
+}
+
+.copy-address {
+    display: block;
+    width: 100%;
+    min-height: 2.4444rem;
+    margin-top: 0.4444rem;
+    padding: 0.6667rem 0.7778rem;
+    border: 1px solid var(--field-border);
+    border-radius: 0.5556rem;
+    background: var(--faint);
+    text-align: left;
+}
+
+.copy-address span {
+    display: block;
+    color: var(--muted);
+    font-size: 0.8333rem;
+}
+
+/* Drawings of the dead-end screens */
+
+.drawing {
+    align-self: center;
+    width: 9.5556rem;
+    max-width: 100%;
+    height: 6.6667rem;
+    fill: none;
+    stroke: var(--muted);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2.5;
+}
+
+.drawing text {
+    fill: var(--muted);
+    font-weight: 700;
+    stroke: none;
+}
+
+.drawn-ground {
+    stroke: var(--line);
+    stroke-width: 2;
+}
+
+.drawn-primary {
+    fill: var(--surface);
+    stroke: var(--primary);
+}
+
+.drawn-filled {
+    fill: var(--surface);
+}
+
+.drawn-faint {
+    fill: var(--faint);
+}
+
+.drawn-thick {
+    stroke-width: 4;
+}
+
+.drawn-dot {
+    fill: var(--muted);
+    stroke: none;
+}
+
+.drawn-stripes {
+    stroke: var(--orange);
+    stroke-width: 5;
+}
+
+.drawn-cone {
+    fill: var(--orange-faint);
+    stroke: var(--orange);
+}

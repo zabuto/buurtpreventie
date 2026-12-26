@@ -44,6 +44,7 @@ final readonly class GetSettingsHandler
         return new GetSettingsOutput(
             associationName: (string) $value(SettingName::AssociationName),
             associationShortName: (string) $value(SettingName::AssociationShortName),
+            colorTheme: (string) $value(SettingName::ColorTheme),
             primaryColor: (string) $value(SettingName::PrimaryColor),
             accentColor: (string) $value(SettingName::AccentColor),
             primaryDarkColor: (string) $value(SettingName::PrimaryDarkColor),
@@ -52,6 +53,7 @@ final readonly class GetSettingsHandler
             contactEmail: $value(SettingName::ContactEmail),
             contactPhone: $value(SettingName::ContactPhone),
             groupUrl: $value(SettingName::GroupUrl),
+            publicSpaceReportUrl: $value(SettingName::PublicSpaceReportUrl),
             mailSenderName: $value(SettingName::MailSenderName),
             welcomeTextNl: $value(SettingName::WelcomeTextNl),
             welcomeTextEn: $value(SettingName::WelcomeTextEn),

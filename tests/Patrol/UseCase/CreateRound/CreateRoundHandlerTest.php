@@ -7,6 +7,7 @@ namespace App\Tests\Patrol\UseCase\CreateRound;
 use App\Patrol\Domain\Catalogue\MeetingPoint;
 use App\Patrol\Domain\Catalogue\MeetingPointArchived;
 use App\Patrol\Domain\Round\MemberInactive;
+use App\Patrol\Domain\Round\RoundComment;
 use App\Patrol\Domain\Round\StaffingRule;
 use App\Patrol\UseCase\CreateRound\CreateRound;
 use App\Patrol\UseCase\CreateRound\CreateRoundHandler;
@@ -14,6 +15,7 @@ use App\Settings\UseCase\GetStaffingDefaults\GetStaffingDefaultsHandler;
 use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\Actor;
 use App\Shared\Domain\AuditedAction;
+use App\Shared\Domain\Channel;
 use App\Shared\Domain\MemberProfile;
 use App\Shared\Domain\Role;
 use App\Tests\Patrol\Fake\InMemoryMeetingPointRepository;
@@ -152,11 +154,13 @@ final class CreateRoundHandlerTest extends TestCase
     #[Test]
     public function it_posts_the_comment_of_the_creator_on_the_round(): void
     {
-        $output = $this->handler()(new CreateRound(self::STARTS_AT, comment: 'Wie loopt er mee?'));
+        $context = new FixedExecutionContext(new Actor($this->jan, [Role::Walker]), Channel::Mcp);
+
+        $output = $this->handler(context: $context)(new CreateRound(self::STARTS_AT, comment: 'Wie loopt er mee?'));
 
         $comments = $this->comments->forRound($this->rounds->get(Uuid::fromString($output->id)));
-        $this->assertSame([[$this->jan->toRfc4122(), 'Wie loopt er mee?']], \array_map(
-            static fn(\App\Patrol\Domain\Round\RoundComment $comment): array => [$comment->authorId()->toRfc4122(), $comment->text()],
+        $this->assertSame([[$this->jan->toRfc4122(), 'Wie loopt er mee?', Channel::Mcp]], \array_map(
+            static fn(RoundComment $comment): array => [$comment->authorId()->toRfc4122(), $comment->text(), $comment->channel()],
             $comments,
         ));
         $this->assertSame(

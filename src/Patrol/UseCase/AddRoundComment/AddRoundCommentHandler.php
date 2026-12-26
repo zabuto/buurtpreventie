@@ -40,7 +40,7 @@ final readonly class AddRoundCommentHandler
             $round = $this->rounds->get(Uuid::fromString($input->roundId));
             $this->authorization->denyUnlessGranted('comment.add', $round);
 
-            $comment = RoundComment::post($round, $authorId, $input->text, $this->clock->now());
+            $comment = RoundComment::post($round, $authorId, $input->text, $this->clock->now(), $this->executionContext->channel());
             $this->comments->add($comment);
             $this->auditTrail->record(new AuditedAction('comment.added', 'round', $round->id(), [
                 'comment' => ['old' => null, 'new' => $comment->id()->toRfc4122()],

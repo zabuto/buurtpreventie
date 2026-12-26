@@ -16,7 +16,7 @@ final readonly class SetPassword
         #[OA\Property(
             description: 'At least 15 characters. Refused as password_too_weak when it is on the list of common '
                 . 'passwords, holds the name of the member or the part of the e-mail address before the @ (capitals and spaces '
-                . 'do not count), or is too simple. A few unrelated words, such as "fiets lamp regen", pass.',
+                . 'do not count), or is too simple.',
         )]
         #[Assert\Length(min: 15)]
         #[Assert\Length(max: PasswordHasher::MAX_PASSWORD_BYTES, countUnit: Assert\Length::COUNT_BYTES)]

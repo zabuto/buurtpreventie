@@ -6,6 +6,7 @@ namespace App\Tests\Patrol\UseCase\SummariseRoundReports;
 
 use App\Patrol\Domain\Catalogue\Outcome;
 use App\Patrol\Domain\Catalogue\OutcomeKind;
+use App\Shared\Domain\Channel;
 use App\Shared\Domain\Role;
 use App\Tests\Support\McpTestCase;
 use DateTimeImmutable;
@@ -24,7 +25,13 @@ final class SummariseRoundReportsToolTest extends McpTestCase
         self::token(self::member(Role::Analyst));
         $piet = self::walker('Piet K.');
         $round = self::round('2026-11-12T20:00:00+00:00', $piet, self::walker('Kees V.'));
-        $round->submitReport($piet->id(), Outcome::create('Inbraak', OutcomeKind::Incident), 'Raam open.', new DateTimeImmutable('2026-11-13T08:00:00+00:00'));
+        $round->submitReport(
+            $piet->id(),
+            Outcome::create('Inbraak', OutcomeKind::Incident),
+            'Raam open.',
+            new DateTimeImmutable('2026-11-13T08:00:00+00:00'),
+            Channel::Web,
+        );
 
         $summary = self::call(self::connect($browser), 'report_summary', self::PERIOD);
 

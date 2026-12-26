@@ -13,6 +13,7 @@ use App\Patrol\Domain\Round\StaffingRule;
 use App\Patrol\Domain\Round\WalkerRoundQuery;
 use App\Patrol\Domain\Round\WalkerRoundView;
 use App\Patrol\Infrastructure\Persistence\DoctrineRoundRepository;
+use App\Shared\Domain\Channel;
 use App\Tests\Database\TestDatabase;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
@@ -192,7 +193,7 @@ final class DoctrineRoundRepositoryForWalkerTest extends KernelTestCase
     {
         $outcome = Outcome::create('Rustig ' . \bin2hex(\random_bytes(4)), OutcomeKind::NothingToReport);
         $this->entityManager->persist($outcome);
-        $round->submitReport($this->member, $outcome, null, new DateTimeImmutable(self::NOW));
+        $round->submitReport($this->member, $outcome, null, new DateTimeImmutable(self::NOW), Channel::Web);
 
         return $round;
     }

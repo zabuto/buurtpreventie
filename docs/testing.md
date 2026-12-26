@@ -15,7 +15,9 @@
 | `tests/Database/` | The PHPUnit extension that builds the test database before the database tests |
 | `tests/Dependencies/` | Every Symfony component in `composer.json` and `composer.lock` is on the release line in `extra.symfony.require` (7.4 LTS); the Dependabot and Composer cooldowns stay at their minimums without exemptions |
 | `tests/Tools/` | The development tools in `tools/`, such as the Opengrep version choice |
-| `tests/Hosting/` | The front controller in the project root, which `.htaccess` uses where the project sits in the web root |
+| `tests/Frontend/` | What the source of `frontend/` may hold: nothing Safari 15.0 lacks, no inline code, the security headers, the endpoints of the API description, a size limit, and the vendored library as it was released |
+| `tests/browser/` | The browser tests, on Node and Playwright; see [Browser tests](#browser-tests) |
+| `tests/Hosting/` | The front controller in the project root, which `.htaccess` uses where the project sits in the web root, and `robots.txt` |
 | `tests/Release/` | What `git archive` puts in the release: only the files the app runs on, without tests, tools or sample data |
 
 ## Kinds of tests
@@ -200,6 +202,45 @@ for every route of the app, and no row without a route.
   and `#[ReadAction]`, the attribute of every write action has rows in the matrix, the test of every
   write handler has a test starting with `it_records_`, and the matrix asks every voter in `src/`.
 
+## Browser tests
+
+`tests/browser/` tests the frontend in the three independent engines: Chromium, WebKit (Safari, and every browser on an
+iPhone) and Firefox. The CI job "Browser" runs all of them on every pull request.
+
+| Folder | Runs | For |
+| --- | --- | --- |
+| `specs/behaviour/` | once per engine, at 390 px | What a walker does, partly against the real API |
+| `specs/appearance/` | per engine at 320, 360 and 390 px, light and dark | axe-core (WCAG 2.2 A and AA, contrast included), tap areas of 44 px, focus that stays in view, no movement for who asked for none, and no sideways scroll, also with text at twice its size |
+| `syntax.test.js` | in Node | Every script is ES2021, the notice for old browsers ES5 |
+
+- **Every test fails** on an error in the console, an uncaught error and anything the Content-Security-Policy refuses
+  (`support/test.js`).
+- **The app runs for real.** `serve.js` empties the database `buurtpreventie_browser`, runs the migrations, loads the
+  sample data set `test`, and starts the app in `prod` on PHP's built-in server. `server.php` serves `frontend/` with
+  the headers of `frontend/.htaccess`. HTTPS stands in front, with a certificate made for the run, because a browser
+  refuses the session cookie without it. The development database stays untouched.
+- **Mocked answers** (`mockApi()`) give a screen a state the sample data do not have, such as a failure of the API.
+- **Members of its own per test.** `support/backend.js` makes a walker through the API, with an invitation and a
+  password, and reads a login code from Mailpit.
+- **A fixed clock** (`page.clock`) decides what "Vandaag" and the greeting are.
+- **An address per test.** The app counts failed logins per IP address, so each test sends its own in
+  `X-Forwarded-For`.
+- **Safari on iOS 15** runs nowhere in CI. `syntax.test.js` and `FrontendSourceTest` refuse what it lacks, and the
+  header `X-Test-Browser: ios-15` makes `serve.js` leave out the headers it does not send.
+
+Locally, with the database and Mailpit running, `npm ci --ignore-scripts` and `npx playwright install chromium` in
+`tests/browser` once, then `symfony run npm run test:chromium` there.
+
+### By hand
+
+Optional, and no condition for a merge or a release: the standards and the tests in CI count. Worth a look after a
+change to the navigation or a form:
+
+- the keyboard alone: Tab, Shift+Tab, Enter and the space bar;
+- VoiceOver on an iPhone, NVDA on Windows;
+- the contrast themes of Windows (`forced-colors`);
+- 400% zoom.
+
 ## Mail, images and the audit chain
 
 - **Every message has a mail.** `MailNotifierTest` holds every notification type in `src/` against the composers, and
@@ -260,7 +301,8 @@ A test passes or fails for one reason only, every time:
 ## Checks
 
 `composer check` runs what the CI job "Checks" runs, in the order below. The database jobs (see
-[Sample data in CI](#sample-data-in-ci)) and the [security scan](#security-scan) are CI jobs of their own.
+[Sample data in CI](#sample-data-in-ci)), the [browser tests](#browser-tests) and the [security scan](#security-scan)
+are CI jobs of their own.
 
 | Check | Fails on |
 | --- | --- |
@@ -295,7 +337,7 @@ in by itself and no file needs another, so Hurl runs them in parallel by default
 | `public.hurl` | Health, the OpenAPI description, `/config` of a visitor with contact and group empty, the app icon it names, the web app manifest |
 | `refusals.hurl` | The 401 problems of the login endpoints |
 | `account.hurl` | A login with a code from Mailpit, the own profile and its 422, a password too short, an API token created, listed without its secret, used, refused under `/me/tokens` and revoked, the admin's token list and revoke of a member's tokens, activity, export, logout, and the same code once more |
-| `rounds.hurl` | The rounds of the coming week, one round with walkers, the gaps, the own rounds to report, the 422 for an open or too long period, the 404s, and the 403s of the admin for signing up, reports and history |
+| `rounds.hurl` | The rounds of the coming week, one round with walkers, one with a report, the gaps, the own rounds to report, the 422 for an open or too long period, the 404s, and the 403s of the admin for signing up, reports and history |
 | `members.hurl` | The member list without e-mail addresses, the admin list, one member, and the 422s and 404 |
 | `meeting-points-and-outcomes.hurl` | The lists for members and the admin, the 409 for a name that is taken, the 422 for half a position, the 404 for archiving |
 | `settings.hurl` | The settings, a patch without fields, the 422 for a weak colour, an unknown MCP role and text as a logo, the 404 for an image no setting names |
@@ -309,12 +351,14 @@ hurl --test --variables-file hurl/local.variables --insecure --proxy http://127.
   --header 'Sec-Fetch-Site: same-origin' --header 'Accept-Language: nl' \
   --variable "mailpitUrl=$(symfony var:export MAILER_WEB_URL)" \
   --variable "inAWeek=$(php -r 'echo gmdate("Y-m-d\TH:i:s\Z", time() + 7 * 86400);')" \
+  --variable "aMonthAgo=$(php -r 'echo gmdate("Y-m-d\TH:i:s\Z", time() - 30 * 86400);')" \
   hurl/*.hurl
 ```
 
 - **Variables.** `hurl/local.variables` holds `baseUrl`, `email` and `password`: `https://buurtpreventie.wip` and
   `beheer@example.org` with the sample password, the first admin of every sample set. `mailpitUrl` points at Mailpit;
-  `inAWeek` ends the period of the rounds and the life of the token. Every variable is required: one that is missing
+  `inAWeek` ends the period of the rounds and the life of the token, and `aMonthAgo` starts the period of the rounds
+  behind. Every variable is required: one that is missing
   fails its file rather than skipping a step. Without Mailpit, run every file but `account.hurl`.
 - **Headers.** The app takes a changing request of the browser only from its own origin, which a browser states in
   `Sec-Fetch-Site`; without that header every changing request answers 403.

@@ -1,0 +1,46 @@
+import { LitElement } from '../../vendor/lit-core.min.js';
+
+/**
+ * The base of every component. It renders into the page itself instead of a shadow root, so app.css styles it, and a
+ * label or aria-describedby reaches a field in another component.
+ */
+export class Element extends LitElement {
+    createRenderRoot() {
+        return this;
+    }
+}
+
+let isFirstPage = true;
+
+/**
+ * The base of every screen. A screen gives its `pageTitle`; when that or the address changes, the tab of the browser
+ * gets the title and the focus goes to the heading, which tells a screen reader that the page is another one. The page
+ * a visit starts with keeps the focus where the browser puts it.
+ */
+export class Screen extends Element {
+    static get properties() {
+        return { config: { attribute: false }, member: { attribute: false } };
+    }
+
+    updated(changed) {
+        super.updated(changed);
+        const page = `${location.hash} ${this.pageTitle}`;
+        if (page === this.shownPage) {
+            return;
+        }
+        this.shownPage = page;
+        document.title = this.config ? `${this.pageTitle} - ${this.config.associationName}` : this.pageTitle;
+        if (!isFirstPage) {
+            this.querySelector('h1').focus();
+        }
+        isFirstPage = false;
+    }
+
+    /**
+     * Tells the app around the screen that something happened; components/app.js lists what it listens to. The event
+     * goes to the app itself: an answer may come after the walker has left the screen, and still has to be told.
+     */
+    send(name, detail) {
+        document.querySelector('bp-app').dispatchEvent(new CustomEvent(name, { detail }));
+    }
+}

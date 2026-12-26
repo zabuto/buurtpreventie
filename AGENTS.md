@@ -95,8 +95,10 @@ The plan lives in docs/plans/plan.md and is leading. Read it before every phase.
   composer test:unit (in-memory unit tests only), composer test:coverage (coverage per class in
   var/coverage/coverage.txt; needs pcov or Xdebug)
 - The CI job "Checks": composer check (validate, audit, container lint, deprecations, Mago format,
-  lint and analyze, Rector dry run, PHPStan level max with PHPat, PHPUnit). The database jobs and the
-  Opengrep security scan are CI jobs of their own (docs/testing.md).
+  lint and analyze, Rector dry run, PHPStan level max with PHPat, PHPUnit). The database jobs, the browser
+  tests and the Opengrep security scan are CI jobs of their own (docs/testing.md).
+- Browser tests: symfony run npm run test:chromium in tests/browser, with the database and Mailpit running
+  (docs/testing.md, Browser tests).
 - API description: composer openapi builds src/Maintenance/Infrastructure/ApiDescription/openapi.json, which the app
   serves; run it after a change to a route, input or output and commit the file.
 - Fix style: composer fix (Rector, then Mago lint fixes and Mago format).

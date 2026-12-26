@@ -10,7 +10,7 @@ use Mcp\Schema\ToolAnnotations;
 
 #[McpTool(
     name: 'get_round',
-    description: 'One round: start, status, staffing, meeting point, start note, reason for a cancellation, the walkers by display name and the outcome of its report. The note of the report and the comments are read in the app only.',
+    description: 'One round: start, status, staffing, meeting point, start note, reason for a cancellation, the walkers by display name, the outcome of its report and what you can do with it (actions; changing, deleting and cancelling in the app only). The note of the report and the comments are read in the app only.',
     annotations: new ToolAnnotations(title: 'One round', readOnlyHint: true, openWorldHint: false),
 )]
 final readonly class GetRoundTool
@@ -54,6 +54,7 @@ final readonly class GetRoundTool
             'inactiveWalkerCount' => $round->inactiveWalkerCount,
             'report' => null === $round->report ? null : [...$round->report, 'note' => null],
             'comments' => [],
+            'actions' => $round->actions,
         ];
     }
 }

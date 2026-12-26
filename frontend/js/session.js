@@ -1,0 +1,187 @@
+import { ApiError, call, NoConnection } from './api.js';
+import { t } from './i18n.js';
+
+const CODE_REQUEST = 'buurtpreventie.code-request';
+const CODE_VALIDITY = 60 * 60 * 1000;
+
+/** The member logged in, or null for a visitor. */
+export async function loadMember() {
+    try {
+        return await call('me');
+    } catch (error) {
+        if (error instanceof ApiError && error.status === 401) {
+            return null;
+        }
+        throw error;
+    }
+}
+
+/** A phone belongs to one person and stays logged in. A wider screen may be shared, so there the session is short. */
+export function remembersDevice() {
+    return window.matchMedia('(max-width: 767px)').matches;
+}
+
+// A browser that refuses storage still gets to log in, as long as the page stays open.
+let requestInMemory = null;
+
+/**
+ * Keeps the request for a login code on the device: a phone may close the app while its owner reads the mail, and the
+ * code opens nothing without this request.
+ */
+export function keepCodeRequest(request) {
+    requestInMemory = request;
+    try {
+        localStorage.setItem(CODE_REQUEST, JSON.stringify(request));
+    } catch {
+        // The copy in memory remains.
+    }
+}
+
+/** The request for a code: { challengeId, email, returnTo, requestedAt }, or null when there is none that can work. */
+export function codeRequest() {
+    let request = requestInMemory;
+    try {
+        request = JSON.parse(localStorage.getItem(CODE_REQUEST)) || request;
+    } catch {
+        // The copy in memory counts.
+    }
+    if (request && Date.now() - request.requestedAt > CODE_VALIDITY) {
+        forgetCodeRequest();
+        return null;
+    }
+
+    return request;
+}
+
+export function forgetCodeRequest() {
+    requestInMemory = null;
+    try {
+        localStorage.removeItem(CODE_REQUEST);
+    } catch {
+        // Nothing was stored either.
+    }
+}
+
+/** Asks for a mail with a code; the answer is the same for an address the association does not know. */
+export async function requestCode(email, returnTo) {
+    const { challengeId } = await call('requestCode', { body: { email } });
+    keepCodeRequest({ challengeId, email, returnTo, requestedAt: Date.now() });
+}
+
+/** The pages for logging in, which have nothing for a member who is logged in. */
+const LOGIN_SCREENS = ['login', 'login-code'];
+
+/**
+ * Who is logged in, and the way in and out. The app around the screens gives its `route`, and this class moves it to
+ * another page where a login starts or ends.
+ */
+export class Session {
+    constructor(app) {
+        this.app = app;
+        this.member = null;
+        this.expiredEmail = '';
+        this.isLoggingOut = false;
+        app.addEventListener('signed-in', (event) => this.open(event.detail));
+        app.addEventListener('code-requested', () => this.openCodePage());
+        app.addEventListener('session-ended', () => this.end());
+        app.addEventListener('log-out', () => this.logOut());
+    }
+
+    /** Reads who is logged in, at the start of a visit and with "Try again". */
+    async restore() {
+        this.member = await loadMember();
+        this.app.failure = null;
+        this.app.requestUpdate();
+        if (this.member) {
+            this.leaveLogin();
+        } else if (this.app.route.path === '/' && codeRequest()) {
+            // A phone that closed the app while its owner read the mail opens it at the first page.
+            this.app.moveTo('/login/code');
+        }
+    }
+
+    /** Opens the page a visitor asked for, which is in the address or, for a login with a code, in the request. */
+    async open(detail) {
+        const path = (detail && detail.returnTo) || this.returnPath();
+        try {
+            const member = await loadMember();
+            if (!member) {
+                throw new Error('The API does not know the session it opened.');
+            }
+            forgetCodeRequest();
+            this.expiredEmail = '';
+            this.app.moveTo(path);
+            this.member = member;
+            this.app.requestUpdate();
+        } catch (error) {
+            this.app.showFailure(error);
+        }
+    }
+
+    end() {
+        if (!this.member) {
+            return;
+        }
+        this.expiredEmail = this.member.email;
+        this.member = null;
+        this.app.announcements.clear();
+        this.app.requestUpdate();
+    }
+
+    /**
+     * Logs out at the walker's own request. The next person on this device may be another one, so the login page has no
+     * address filled in and leads to Start.
+     */
+    async logOut() {
+        if (this.isLoggingOut) {
+            return;
+        }
+        this.isLoggingOut = true;
+        try {
+            await call('logout');
+            forgetCodeRequest();
+            this.expiredEmail = '';
+            this.member = null;
+            this.app.moveTo('/login');
+            this.app.requestUpdate();
+        } catch (error) {
+            this.showLogoutFailure(error);
+        } finally {
+            this.isLoggingOut = false;
+        }
+    }
+
+    showLogoutFailure(error) {
+        const isOffline = error instanceof NoConnection;
+        const state = t('account.still_logged_in');
+        const text = isOffline ? t('failure.no_connection_change', { state }) : t('failure.app_change', { state });
+        this.app.announcements.showProblem({ text, isOffline });
+    }
+
+    leaveLogin() {
+        if (LOGIN_SCREENS.includes(this.app.route.screen)) {
+            const path = this.returnPath();
+            forgetCodeRequest();
+            this.app.moveTo(path);
+        }
+    }
+
+    /** The address may be that of the code page already, for a visitor whose request ended. */
+    openCodePage() {
+        if (this.app.route.screen === 'login-code') {
+            this.app.openRoute();
+        } else {
+            location.hash = '#/login/code';
+        }
+    }
+
+    /** The page to open after a login. */
+    returnPath() {
+        if (!this.app.route.signedOut) {
+            return this.app.route.path;
+        }
+        const request = codeRequest();
+
+        return (request && request.returnTo) || '/';
+    }
+}

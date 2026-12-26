@@ -101,7 +101,7 @@ final readonly class CreateRoundHandler
 
     private function comment(Round $round, Uuid $authorId, string $text, DateTimeImmutable $now): void
     {
-        $comment = RoundComment::post($round, $authorId, $text, $now);
+        $comment = RoundComment::post($round, $authorId, $text, $now, $this->executionContext->channel());
         $this->comments->add($comment);
         $this->auditTrail->record(new AuditedAction('comment.added', 'round', $round->id(), [
             'comment' => ['old' => null, 'new' => $comment->id()->toRfc4122()],

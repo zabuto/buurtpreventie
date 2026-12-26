@@ -53,11 +53,12 @@ final readonly class SettingValue
         }
 
         return match ($name) {
+            SettingName::ColorTheme => ColorTheme::fromSetting($value)->value,
             SettingName::PrimaryColor, SettingName::AccentColor, SettingName::PrimaryDarkColor, SettingName::AccentDarkColor => Color::fromHex($value)->hex,
             SettingName::ContactEmail => EmailAddress::fromString($value)->value,
             SettingName::ContactPhone => PhoneNumber::fromString($value)->value,
             SettingName::GroupUrl => GroupLink::fromString($value)->url,
-            SettingName::PrivacyUrl, SettingName::AccessibilityUrl => self::webAddress($name, $value),
+            SettingName::PublicSpaceReportUrl, SettingName::PrivacyUrl, SettingName::AccessibilityUrl => self::webAddress($name, $value),
             SettingName::Language => self::language($value),
             SettingName::Logo, SettingName::Icon => BrandImageFile::checkedVersion($name, $value),
             default => $value,

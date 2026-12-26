@@ -22,26 +22,15 @@ final class BrandPaletteTest extends TestCase
     private const string PRIMARY_DARK = '#8cc4e8';
     private const string ACCENT_DARK = '#fb923c';
 
-    #[Test]
-    public function it_accepts_the_default_palette(): void
-    {
-        $palette = BrandPalette::default();
-
-        $this->assertSame(
-            [self::PRIMARY, self::ACCENT, self::PRIMARY_DARK, self::ACCENT_DARK],
-            [$palette->primary->hex, $palette->accent->hex, $palette->primaryDark->hex, $palette->accentDark->hex],
-        );
-    }
-
     /**
      * @return iterable<string, array{string, string}>
      */
     public static function lastAllowed(): iterable
     {
-        yield 'primary: 4.5 against white' => ['primary', '#767676'];
-        yield 'accent: 3 against white' => ['accent', '#949494'];
-        yield 'dark primary: 4.5 against #121212' => ['primaryDark', '#7d7d7d'];
-        yield 'dark accent: 3 against #121212' => ['accentDark', '#616161'];
+        yield 'primary: 4.5 against the page' => ['primary', '#717171'];
+        yield 'accent: 3 against the page' => ['accent', '#8f8f8f'];
+        yield 'dark primary: 4.5 against a dark card' => ['primaryDark', '#878787'];
+        yield 'dark accent: 3 against a dark card' => ['accentDark', '#6a6a6a'];
     }
 
     #[Test]
@@ -65,10 +54,10 @@ final class BrandPaletteTest extends TestCase
      */
     public static function tooWeak(): iterable
     {
-        yield 'primary' => ['primary', '#777777', ['setting' => 'brand.primary', 'ratio' => 4.47, 'required' => 4.5]];
-        yield 'accent' => ['accent', '#959595', ['setting' => 'brand.accent', 'ratio' => 2.99, 'required' => 3.0]];
-        yield 'dark primary' => ['primaryDark', '#7c7c7c', ['setting' => 'brand.primary_dark', 'ratio' => 4.48, 'required' => 4.5]];
-        yield 'dark accent' => ['accentDark', '#606060', ['setting' => 'brand.accent_dark', 'ratio' => 2.97, 'required' => 3.0]];
+        yield 'primary' => ['primary', '#727272', ['setting' => 'brand.primary', 'ratio' => 4.48, 'required' => 4.5]];
+        yield 'accent' => ['accent', '#909090', ['setting' => 'brand.accent', 'ratio' => 2.97, 'required' => 3.0]];
+        yield 'dark primary' => ['primaryDark', '#868686', ['setting' => 'brand.primary_dark', 'ratio' => 4.49, 'required' => 4.5]];
+        yield 'dark accent' => ['accentDark', '#696969', ['setting' => 'brand.accent_dark', 'ratio' => 2.97, 'required' => 3.0]];
     }
 
     /**

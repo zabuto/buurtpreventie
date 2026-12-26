@@ -8,10 +8,12 @@ use App\Membership\Domain\MemberRepository;
 use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\ExecutionContext;
 use App\Shared\Domain\ReadAction;
+use App\Shared\Domain\RecentAuthentication;
 use App\Shared\Domain\Role;
 
 /**
  * Everything the app keeps in the profile of the member acting, contact details included: they are the member's own.
+ * With it, whether the session is recent, so the frontend asks for a code only when a sensitive action needs one.
  */
 #[ReadAction]
 final readonly class GetOwnProfileHandler
@@ -19,6 +21,7 @@ final readonly class GetOwnProfileHandler
     public function __construct(
         private MemberRepository $members,
         private ExecutionContext $executionContext,
+        private RecentAuthentication $recentAuthentication,
     ) {
     }
 
@@ -42,6 +45,7 @@ final readonly class GetOwnProfileHandler
             notifyOpenRounds: $member->wantsOpenRoundNotifications(),
             certified: $member->isCertified(),
             mcpAllowed: $member->isMcpAllowed(),
+            recentlyAuthenticated: $this->recentAuthentication->isRecent(),
         );
     }
 }

@@ -5,15 +5,19 @@ declare(strict_types=1);
 namespace App\Tests\Identity\Infrastructure\Security;
 
 use App\Identity\Domain\Account;
+use App\Identity\Domain\LoginChallenge;
+use App\Identity\Domain\LoginCodeHasher;
 use App\Identity\Domain\PasswordHasher;
 use App\Membership\Domain\Member;
 use App\Tests\Identity\Fake\InMemoryAccountRepository;
+use App\Tests\Identity\Fake\InMemoryLoginChallengeRepository;
 use App\Tests\Membership\Fake\InMemoryMemberRepository;
 use App\Tests\Membership\Fake\MemberFixture;
 use App\Tests\Support\ApiTestCase;
 use SensitiveParameter;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\BrowserKit\Cookie;
+use Symfony\Component\Clock\MockClock;
 
 /**
  * An endpoint test with a member with a password in the fakes of the running kernel, and a client that logs in with
@@ -23,6 +27,7 @@ abstract class PasswordLoginTestCase extends ApiTestCase
 {
     // @mago-expect lint:no-literal-password - a made-up password the tests log in with
     protected const string PASSWORD = 'lantaarn-paal-42';
+    protected const string CHALLENGE = '0123456789abcdef0123456789abcdef';
 
     /**
      * Every request of a test shares one kernel, so the session, the cookies, the fakes and the login attempts carry
@@ -77,6 +82,22 @@ abstract class PasswordLoginTestCase extends ApiTestCase
         $account = Account::open($member->id());
         $account->renewPasswordHash($hash ?? self::service(PasswordHasher::class)->hash(self::PASSWORD));
         self::service(InMemoryAccountRepository::class)->add($account);
+    }
+
+    /**
+     * A request for a login code of this member, or of an address without one, whose code is 482913.
+     */
+    protected static function challenge(?Member $member, string $challengeId = self::CHALLENGE): LoginChallenge
+    {
+        $challenge = LoginChallenge::open(
+            $challengeId,
+            $member?->id(),
+            self::service(LoginCodeHasher::class)->hash($challengeId, '482913'),
+            self::service(MockClock::class)->now(),
+        );
+        self::service(InMemoryLoginChallengeRepository::class)->add($challenge);
+
+        return $challenge;
     }
 
     protected static function account(Member $member): Account

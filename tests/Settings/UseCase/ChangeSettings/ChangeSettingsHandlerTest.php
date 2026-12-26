@@ -39,7 +39,13 @@ final class ChangeSettingsHandlerTest extends TestCase
         $this->handler()(new ChangeSettings(associationName: ' Buurtpreventie Oost ', primaryColor: '#0B4F6C', reminderDaysAhead: 3, apiAccess: false));
 
         $this->assertSame(
-            ['association.name' => 'Buurtpreventie Oost', 'brand.primary' => '#0b4f6c', 'patrol.reminder_days_ahead' => '3', 'integrations.api_access' => '0'],
+            [
+                'association.name' => 'Buurtpreventie Oost',
+                'brand.theme' => 'custom',
+                'brand.primary' => '#0b4f6c',
+                'patrol.reminder_days_ahead' => '3',
+                'integrations.api_access' => '0',
+            ],
             $this->stored(),
         );
     }
@@ -80,6 +86,26 @@ final class ChangeSettingsHandlerTest extends TestCase
     }
 
     #[Test]
+    public function it_records_the_colours_a_theme_replaces(): void
+    {
+        $this->settings->add(Setting::of('brand.primary', '#0b4f6c'));
+
+        $this->handler()(new ChangeSettings(colorTheme: 'grey'));
+
+        $this->assertSame(['brand.theme' => 'grey'], $this->stored());
+        $this->assertSame(
+            [[
+                'brand.theme' => ['old' => 'custom', 'new' => 'grey'],
+                'brand.primary' => ['old' => '#0b4f6c', 'new' => '#2e2e33'],
+                'brand.accent' => ['old' => '#1e3a8a', 'new' => '#111114'],
+                'brand.primary_dark' => ['old' => '#93b4fc', 'new' => '#d4d4d9'],
+                'brand.accent_dark' => ['old' => '#dbe5ff', 'new' => '#ffffff'],
+            ]],
+            \array_map(static fn(AuditedAction $action): array => $action->changes, $this->auditTrail->recorded),
+        );
+    }
+
+    #[Test]
     public function it_records_old_and_new_value_of_each_setting_that_changed(): void
     {
         $this->settings->add(Setting::of('patrol.minimum_walkers', '3'));
@@ -88,12 +114,14 @@ final class ChangeSettingsHandlerTest extends TestCase
             associationName: 'Buurtpreventie Oost',
             minimumWalkers: 2,
             maximumWalkers: 5,
+            publicSpaceReportUrl: 'https://example.org/report',
             mcpRoles: ['coordinator', 'analyst'],
         ));
 
         $this->assertEquals(
             [new AuditedAction('setting.changed', 'settings', Uuid::fromString('00000000-0000-0000-0000-000000000000'), [
                 'association.name' => ['old' => 'Buurtpreventie', 'new' => 'Buurtpreventie Oost'],
+                'community.public_space_report_url' => ['old' => null, 'new' => 'https://example.org/report'],
                 'patrol.minimum_walkers' => ['old' => '3', 'new' => '2'],
                 'patrol.maximum_walkers' => ['old' => '7', 'new' => '5'],
                 'integrations.mcp_roles' => ['old' => 'admin,analyst,coordinator,walker', 'new' => 'analyst,coordinator'],

@@ -1,0 +1,10 @@
+{
+    "lit": {
+        "file": "lit-core.min.js",
+        "version": "3.3.3",
+        "commit": "bd7a6bc03957d17504dedf30ae1c8bed766d3224",
+        "source": "https://raw.githubusercontent.com/lit/dist/bd7a6bc03957d17504dedf30ae1c8bed766d3224/core/lit-core.min.js",
+        "sha256": "f607f470475d8ab790754cb70f72cdbe2390c4a57ab59df6cdb360eeb72bd87c",
+        "released": "2026-05-14"
+    }
+}

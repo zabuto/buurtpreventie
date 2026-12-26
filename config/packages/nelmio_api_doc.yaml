@@ -72,17 +72,22 @@ when@dev: &describe
                             '429': *too_many
                 /api/v1/auth/confirm:
                     post:
-                        summary: Confirms the password, which makes the session recent for 15 minutes.
+                        summary: Confirms the member with a code from the mail or the password, which makes the session recent for 15 minutes.
                         operationId: post_auth_confirm
                         security: [{ session: [] }]
                         requestBody:
                             required: true
                             content:
                                 application/json:
-                                    schema: { $ref: '#/components/schemas/PasswordConfirmation' }
+                                    schema:
+                                        oneOf:
+                                            - { $ref: '#/components/schemas/CodeConfirmation' }
+                                            - { $ref: '#/components/schemas/PasswordConfirmation' }
                         responses:
                             '204': { description: Confirmed. }
-                            '401': *login_failed
+                            '401':
+                                description: A wrong code (login_code_wrong, with attemptsLeft), a code that ended or is not of this member (login_code_ended), a wrong password (login_failed), or no session (unauthorized).
+                                content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
                             '429': *too_many
                 /api/v1/auth/logout:
                     post:
@@ -137,6 +142,12 @@ when@dev: &describe
                         properties:
                             secret: { type: string, description: The bpi_ secret from the link. }
                             rememberMe: { type: boolean, default: false }
+                    CodeConfirmation:
+                        type: object
+                        required: [challengeId, code]
+                        properties:
+                            challengeId: { type: string, description: From POST /api/v1/auth/login-code for the address of this member. }
+                            code: { type: string, description: Six digits; spaces and dashes do not count. }
                     PasswordConfirmation:
                         type: object
                         required: [password]

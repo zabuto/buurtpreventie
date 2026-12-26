@@ -126,3 +126,50 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TITLE: 'Opengrep: new major version or failed check'
         run: .github/scripts/report-issue.sh
+
+  vendored:
+    name: Vendored libraries (develop)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: develop
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.4'
+          coverage: none
+          extensions: intl, mbstring, gd, fileinfo
+          tools: composer:v2
+
+      - name: Generate the autoloader
+        run: composer dump-autoload --dev --no-interaction
+
+      # Dependabot sees no library in frontend/vendor: the bundle of Lit is in no package registry.
+      - name: Check for a newer Lit
+        id: release
+        continue-on-error: true
+        run: php tools/vendor-lit.php check 2>&1 | tee report.txt
+
+      - name: Open or update an issue for the release
+        if: steps.release.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: 'Lit: newer release or failed check'
+        run: .github/scripts/report-issue.sh
+
+      - name: Check for a new major version of Lit
+        id: major
+        continue-on-error: true
+        run: php tools/vendor-lit.php check-major 2>&1 | tee report.txt
+
+      - name: Open or update an issue for the major version
+        if: steps.major.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: 'Lit: new major version or failed check'
+        run: .github/scripts/report-issue.sh

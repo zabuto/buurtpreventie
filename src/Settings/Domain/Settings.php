@@ -33,13 +33,19 @@ final readonly class Settings
     }
 
     /**
-     * A stored name outside the catalogue, such as one of a removed setting, counts for nothing.
+     * A stored name outside the catalogue, such as one of a removed setting, counts for nothing. Colours stored without
+     * a theme are custom ones.
      *
      * @param array<string, string> $stored setting name => value
      */
     public static function fromStored(array $stored): self
     {
-        return new self(\array_filter($stored, static fn(string $name): bool => null !== SettingName::tryFrom($name), \ARRAY_FILTER_USE_KEY));
+        $known = \array_filter($stored, static fn(string $name): bool => null !== SettingName::tryFrom($name), \ARRAY_FILTER_USE_KEY);
+        if (!\array_key_exists(SettingName::ColorTheme->value, $known) && [] !== self::colorsIn($known)) {
+            $known[SettingName::ColorTheme->value] = ColorTheme::Custom->value;
+        }
+
+        return new self($known);
     }
 
     /**
@@ -47,7 +53,7 @@ final readonly class Settings
      */
     public function value(SettingName $name): ?string
     {
-        return $this->stored[$name->value] ?? self::default($name);
+        return $this->stored[$name->value] ?? $this->default($name);
     }
 
     /**
@@ -72,6 +78,14 @@ final readonly class Settings
     }
 
     /**
+     * The version of the icon that counts: the uploaded one, or the one the app draws in the primary colour.
+     */
+    public function iconVersion(): string
+    {
+        return $this->value(SettingName::Icon) ?? (string) BrandImageKind::Icon->defaultVersion($this->palette()->primary);
+    }
+
+    /**
      * @return array<string, string> setting name => value, for the settings that hold one of their own
      */
     public function stored(): array
@@ -80,9 +94,12 @@ final readonly class Settings
     }
 
     /**
+     * A colour of the association itself makes the theme custom; another theme takes the place of those colours.
+     *
      * @param array<string, string|int|bool|list<string>|null> $changes setting name => new value, or null for the default
      *
-     * @throws InvalidSetting for a name outside the catalogue or a value its setting does not take
+     * @throws InvalidSetting for a name outside the catalogue, a value its setting does not take, or a colour next to a
+     *                        theme that brings its own
      * @throws InvalidStaffingDefaults when the minimum walkers exceed the maximum
      * @throws InsufficientContrast for a colour too close to its background
      */
@@ -100,7 +117,7 @@ final readonly class Settings
             $stored[$name->value] = SettingValue::tidy($name, $value);
         }
 
-        $settings = new self($stored);
+        $settings = new self(self::withOneSourceOfColors($stored, $changes));
         $settings->staffing();
         $settings->palette();
 
@@ -136,12 +153,50 @@ final readonly class Settings
         );
     }
 
-    private static function default(SettingName $name): ?string
+    /**
+     * @param array<string, string> $stored setting name => value, with the changes in it
+     * @param array<string, string|int|bool|list<string>|null> $changes setting name => new value, or null for the default
+     *
+     * @return array<string, string> without colours of the association, unless the theme is custom
+     *
+     * @throws InvalidSetting
+     */
+    private static function withOneSourceOfColors(array $stored, array $changes): array
     {
-        $palette = BrandPalette::default();
+        $theme = SettingName::ColorTheme->value;
+        $newColors = self::colorsIn(\array_filter($changes, static fn(mixed $value): bool => null !== $value));
+        if (!\array_key_exists($theme, $changes)) {
+            return [] === $newColors ? $stored : [...$stored, $theme => ColorTheme::Custom->value];
+        }
+
+        if (ColorTheme::Custom->value === ($stored[$theme] ?? null)) {
+            return $stored;
+        }
+
+        if ([] !== $newColors) {
+            throw new InvalidSetting($newColors[0], 'A colour of the association goes with the theme "custom" only.');
+        }
+
+        return \array_diff_key($stored, \array_flip(self::colorsIn($stored)));
+    }
+
+    /**
+     * @param array<string, mixed> $settings setting name => value
+     *
+     * @return list<string> the names of the colours among them
+     */
+    private static function colorsIn(array $settings): array
+    {
+        return \array_values(\array_filter(\array_keys($settings), static fn(string $name): bool => true === SettingName::tryFrom($name)?->isColor()));
+    }
+
+    private function default(SettingName $name): ?string
+    {
+        $palette = ColorTheme::from($this->stored[SettingName::ColorTheme->value] ?? ColorTheme::DEFAULT->value)->palette();
 
         return match ($name) {
             SettingName::AssociationName, SettingName::AssociationShortName => 'Buurtpreventie',
+            SettingName::ColorTheme => ColorTheme::DEFAULT->value,
             SettingName::PrimaryColor => $palette->primary->hex,
             SettingName::AccentColor => $palette->accent->hex,
             SettingName::PrimaryDarkColor => $palette->primaryDark->hex,

@@ -32,7 +32,7 @@ final readonly class GetWebManifestHandler
     public function __invoke(GetWebManifest $input): GetWebManifestOutput
     {
         $settings = Settings::of($this->settings->all());
-        $version = $settings->value(SettingName::Icon) ?? (string) BrandImageKind::Icon->defaultVersion();
+        $version = $settings->iconVersion();
         $icons = [];
         foreach (self::ICON_SIZES as $size) {
             $icons[] = [

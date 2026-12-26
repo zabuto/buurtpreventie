@@ -19,7 +19,7 @@ These are not stored in files and must be set again on a fork or a recreated rep
 
 | Setting | Where | Why |
 | --- | --- | --- |
-| Branch protection on `develop`: pull request required, checks "Checks (PHP 8.4)", "Security scan", "Database (MariaDB 10.11)", "Database (MariaDB 11.8)", "Database (MySQL 8.4)" and "Conventional Commit title" required | Settings → Branches | Auto-merge would not wait for green CI otherwise, an update that breaks the migrations or a query on one of the databases would merge, and a title outside Conventional Commits would become the commit message on `develop` |
+| Branch protection on `develop`: pull request required, checks "Checks (PHP 8.4)", "Browser", "Security scan", "Database (MariaDB 10.11)", "Database (MariaDB 11.8)", "Database (MySQL 8.4)" and "Conventional Commit title" required | Settings → Branches | Auto-merge would not wait for green CI otherwise, an update that breaks the migrations or a query on one of the databases would merge, and a title outside Conventional Commits would become the commit message on `develop` |
 | Allow squash merging (default) and merge commits; no rebase merging | Settings → General | A pull request into `develop` lands as one commit; a release into `main` needs a merge commit |
 | Squash merge message: pull request title and description | Settings → General | The squash commit on `develop` carries the pull request title, which the commit convention expects, instead of the title of its first commit, and the description as its body |
 | Pull requests: collaborators only | Settings → General | The project takes no pull requests from others, as `.github/CONTRIBUTING.md` says |
@@ -34,11 +34,13 @@ These are not stored in files and must be set again on a fork or a recreated rep
 | --- | --- | --- |
 | `ci.yml`, checks job | Every pull request, every push to `develop` and `main` | `composer check` on PHP 8.4; see [testing.md](testing.md) |
 | `ci.yml`, database jobs "Database (MariaDB 10.11)", "Database (MariaDB 11.8)" and "Database (MySQL 8.4)" | Same | A fresh `APP_SECRET` and `AUDIT_SECRET` per run, migrations from an empty database, `doctrine:schema:validate`, every `down()` and up again, the database tests with `REQUIRE_DATABASE=1`, and every sample data set; see [testing.md](testing.md#database-tests) |
+| `ci.yml`, job "Browser" | Same | The frontend in Chromium, WebKit and Firefox, with axe-core; see [testing.md](testing.md#browser-tests) |
 | `ci.yml`, security scan job | Same | Opengrep with the rules in `.opengrep/rules/`; see [testing.md](testing.md#security-scan) |
 | `pull-request-title.yml` | A pull request opened, edited, reopened or pushed to | The title is a Conventional Commit (`type(scope): summary`), because the squash merge makes it the commit message on `develop` |
 | `weekly.yml`, audit job | Monday 05:00 UTC and by hand | `composer audit` on `develop`; opens an issue on an advisory |
 | `weekly.yml`, look-ahead job | Same | Newest Symfony 8 on PHP 8.5, all checks; opens an issue on failure. Blocks nothing. Its checkout moves the release-line conflicts to `<8.0 \|\| >=9.0` and imports the logout routes through `security.route_loader`, which 7.4 lacks |
 | `weekly.yml`, Opengrep major job | Same | Opens an issue once a new Opengrep major is 14 days old, or when the check fails |
+| `weekly.yml`, vendored libraries job | Same | Opens an issue once a newer Lit is 7 days old, another one once a new major is 14 days old, or when a check fails |
 | `dependabot-automerge.yml` | Dependabot pull requests | Merges patch and minor updates once CI is green, except minor updates of packages below 1.0 |
 
 The weekly jobs open one issue per kind and add a comment to that issue on a later failure. Actions
@@ -46,11 +48,11 @@ are pinned to a commit SHA; Dependabot keeps them up to date.
 
 ## Dependabot
 
-`.github/dependabot.yml`: weekly for Composer, GitHub Actions and the images in `compose.yaml` (Mailpit; the
-database image is set through a variable, which Dependabot skips), targeting `develop`. Security updates target the
-default branch.
+`.github/dependabot.yml`: weekly for Composer, the npm packages of the browser tests (`tests/browser`), GitHub Actions
+and the images in `compose.yaml` (Mailpit; the database image is set through a variable, which Dependabot skips),
+targeting `develop`. Security updates target the default branch.
 
-**Cooldown.** Dependabot proposes a Composer patch or minor only after 7 days and a major after 14;
+**Cooldown.** Dependabot proposes a Composer or npm patch or minor only after 7 days and a major after 14;
 actions and images wait 7 days. No dependency is exempt; `DependabotCooldownTest` keeps it that way. Security
 updates are not subject to it. Composer itself withholds every release younger than 24 hours
 (`config.policy.cooldown`), also for a security update and on a developer machine;
@@ -59,7 +61,7 @@ updates are not subject to it. Composer itself withholds every release younger t
 
 | Update | Pull request | Merge |
 | --- | --- | --- |
-| Patch | All Composer patch updates together | Automatic once CI is green |
+| Patch | All patch updates together, one pull request for Composer and one for npm | Automatic once CI is green |
 | Minor | One per package, so a red CI run names the package | Automatic once CI is green; for a package below 1.0 (such as `phpat/phpat`) by the developer, because there a minor release may break the API |
 | Major | One per package | By the developer |
 
@@ -173,10 +175,14 @@ Every response under `/api/` and `/mcp` carries (`ApiSecurityHeaders`):
 | `X-Content-Type-Options` | `nosniff` | A browser never reads JSON as HTML or script |
 | `Referrer-Policy` | `no-referrer` | No API URL leaks to another site |
 | `Cross-Origin-Opener-Policy` | `same-origin` | Another site that opens the API in a window cannot reach it |
+| `X-Robots-Tag` | `noindex, nofollow` | The app is for members only, so no answer belongs in a search engine |
 | `Strict-Transport-Security` | `max-age=<HSTS_MAX_AGE>`, over HTTPS only, and only when an installation opts in | The browser keeps to HTTPS for this host, so an `http://` address typed on a hostile network cannot be intercepted before the redirect |
 
 In debug mode Symfony drops the policy from an error page, so its exception page can show; in `prod`
 the error response keeps it.
+
+The files of the app under `/app/` never pass PHP, so `frontend/.htaccess` gives them their headers. That needs Apache
+or LiteSpeed with `mod_headers`. nginx ignores the file, so there the host has to set the same headers for `/app/`.
 
 ## Symfony 8.4 LTS
 
@@ -207,6 +213,26 @@ an issue and `composer update` prints a warning. To move to it:
 3. On a branch, change `tools/opengrep-major` and let the security scan run.
 4. Fix rules or findings, and merge through a pull request once the scan has run with the version that `select`
    picks on the day of the merge.
+
+## Lit
+
+The frontend has no build step, so its one library sits in the repository: `frontend/vendor/lit-core.min.js`, the
+bundle from `lit/dist`, which no package registry has. `frontend/vendor/vendor.json` records its version, commit,
+source, SHA-256 and release date; `VendoredLibraryTest` fails when the file differs from that hash.
+
+`php tools/vendor-lit.php <version>` is the only way in. It refuses:
+
+- a version outside major 3, or one that npm published less than 7 days ago;
+- a release without a tag in `lit/dist`;
+- a bundle whose bytes differ between GitHub, at the commit of the tag, and jsDelivr;
+- a bundle that holds another version of `lit-html`.
+
+The commits of `lit/dist` are unsigned. Two sources catch tampering on the way or at the CDN; against a hijacked
+repository only the cooldown helps, as for Composer packages.
+
+The weekly job opens an issue for a newer release. To update, run the tool on a branch and merge through a pull request.
+For a new major, first read its upgrade guide and the list of supported browsers, then change the major in
+`tools/Lit/VendorLitCommand.php`.
 
 ## Common passwords
 

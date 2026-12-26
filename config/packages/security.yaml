@@ -35,7 +35,7 @@ security:
                 - App\Identity\Infrastructure\Security\PasswordAuthenticator
                 - App\Identity\Infrastructure\Security\LoginCodeAuthenticator
                 - App\Identity\Infrastructure\Security\InvitationAuthenticator
-                - App\Identity\Infrastructure\Security\ConfirmPasswordAuthenticator
+                - App\Identity\Infrastructure\Security\ConfirmationAuthenticator
             login_throttling:
                 limiter: app.login_rate_limiter
             # Stays logged in for 90 days when a login body holds "rememberMe": true; the cookie is signed with the

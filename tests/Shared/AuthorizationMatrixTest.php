@@ -24,6 +24,7 @@ use App\Patrol\Infrastructure\Security\ReportVoter;
 use App\Patrol\Infrastructure\Security\RoundVoter;
 use App\Settings\Domain\SettingsPolicy;
 use App\Settings\Infrastructure\Security\SettingsVoter;
+use App\Shared\Domain\Channel;
 use App\Shared\Domain\Role;
 use App\Shared\Infrastructure\Security\MemberUser;
 use App\Shared\Infrastructure\Security\SystemUser;
@@ -273,6 +274,7 @@ final class AuthorizationMatrixTest extends TestCase
             Outcome::create('Niets te melden', OutcomeKind::NothingToReport),
             null,
             new DateTimeImmutable(RoundFixture::AT_START),
+            Channel::Web,
         );
     }
 
@@ -283,6 +285,7 @@ final class AuthorizationMatrixTest extends TestCase
             $author,
             'Ik neem een zaklamp mee',
             new DateTimeImmutable(RoundFixture::CREATED_AT),
+            Channel::Web,
         );
     }
 

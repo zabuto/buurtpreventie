@@ -24,10 +24,16 @@ final readonly class SymfonyAuthorization implements Authorization
     #[Override]
     public function denyUnlessGranted(string $action, ?object $subject = null): void
     {
-        if ($this->authorizationChecker->isGranted($action, $subject)) {
+        if ($this->isGranted($action, $subject)) {
             return;
         }
 
         throw AccessDenied::forAction($action);
+    }
+
+    #[Override]
+    public function isGranted(string $action, ?object $subject = null): bool
+    {
+        return $this->authorizationChecker->isGranted($action, $subject);
     }
 }

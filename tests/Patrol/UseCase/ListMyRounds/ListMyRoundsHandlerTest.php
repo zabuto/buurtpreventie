@@ -11,12 +11,15 @@ use App\Patrol\Domain\Round\InvalidPeriod;
 use App\Patrol\Domain\Round\Round;
 use App\Patrol\Domain\Round\RoundStart;
 use App\Patrol\Domain\Round\StaffingRule;
+use App\Patrol\Domain\Round\WalkerNames;
 use App\Patrol\UseCase\ListMyRounds\ListMyRounds;
 use App\Patrol\UseCase\ListMyRounds\ListMyRoundsHandler;
 use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\Actor;
+use App\Shared\Domain\Channel;
 use App\Tests\Patrol\Fake\InMemoryRoundRepository;
 use App\Tests\Shared\Fake\FixedExecutionContext;
+use App\Tests\Shared\Fake\FixedMemberDirectory;
 use DateTimeImmutable;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -66,6 +69,8 @@ final class ListMyRoundsHandlerTest extends TestCase
                     'openSpots' => 0,
                     'meetingPoint' => null,
                     'reported' => false,
+                    'outcomeKind' => null,
+                    'walkers' => ['Piet K.', 'Jan B.'],
                 ],
                 [
                     'id' => $later->id()->toRfc4122(),
@@ -78,6 +83,8 @@ final class ListMyRoundsHandlerTest extends TestCase
                     'openSpots' => 2,
                     'meetingPoint' => 'Speeltuin',
                     'reported' => false,
+                    'outcomeKind' => null,
+                    'walkers' => ['Jan B.'],
                 ],
             ],
             $output->rounds,
@@ -177,13 +184,16 @@ final class ListMyRoundsHandlerTest extends TestCase
     }
 
     #[Test]
-    public function it_tells_which_walked_round_has_a_report(): void
+    public function it_tells_which_walked_round_has_a_report_and_what_kind_of_outcome(): void
     {
         $this->reported($this->walked('2026-11-14T20:00:00+00:00'));
 
         $output = $this->handler()(new ListMyRounds(view: 'all', from: self::FROM, to: self::TO));
 
-        $this->assertTrue($output->rounds[0]['reported'] ?? null);
+        $this->assertSame([[true, 'nothing_to_report']], \array_map(
+            static fn(array $round): array => [$round['reported'], $round['outcomeKind']],
+            $output->rounds,
+        ));
     }
 
     #[Test]
@@ -204,7 +214,13 @@ final class ListMyRoundsHandlerTest extends TestCase
 
     private function reported(Round $round): void
     {
-        $round->submitReport($this->piet, Outcome::create('Niets te melden', OutcomeKind::NothingToReport), null, new DateTimeImmutable(self::NOW));
+        $round->submitReport(
+            $this->piet,
+            Outcome::create('Niets te melden', OutcomeKind::NothingToReport),
+            null,
+            new DateTimeImmutable(self::NOW),
+            Channel::Web,
+        );
     }
 
     /**
@@ -232,6 +248,10 @@ final class ListMyRoundsHandlerTest extends TestCase
     {
         return new ListMyRoundsHandler(
             $this->rounds,
+            new WalkerNames(new FixedMemberDirectory([
+                FixedMemberDirectory::activeProfile($this->jan, 'Jan B.'),
+                FixedMemberDirectory::activeProfile($this->piet, 'Piet K.'),
+            ])),
             new FixedExecutionContext($withActor ? new Actor($this->jan, []) : null),
             new MockClock(self::NOW),
         );

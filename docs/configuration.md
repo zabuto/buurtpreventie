@@ -47,10 +47,12 @@ admin sets it, also when it equals the default, and null removes it again.
 | --- | --- | --- |
 | `associationName` | Text, at most 100 characters | Buurtpreventie |
 | `associationShortName` | Text under the icon on a home screen, at most 30 characters | Buurtpreventie |
-| `primaryColor`, `accentColor` | `#rrggbb`; at least 4.5:1 and 3:1 against white | `#1f5f8b`, `#c2410c` |
-| `primaryDarkColor`, `accentDarkColor` | `#rrggbb`; at least 4.5:1 and 3:1 against `#121212`, the dark background | `#8cc4e8`, `#fb923c` |
+| `colorTheme` | `blue`, `taupe`, `green`, `purple`, `grey` or `custom`; see [Colour theme](#colour-theme) | `blue` |
+| `primaryColor`, `accentColor` | `#rrggbb`; at least 4.5:1 and 3:1 against `#f6f7f9`, the light page | those of the theme |
+| `primaryDarkColor`, `accentDarkColor` | `#rrggbb`; at least 4.5:1 and 3:1 against `#1c2026`, a card in dark mode | those of the theme |
 | `contactName`, `contactEmail`, `contactPhone` | The coordinator members can reach: at most 100 characters, an e-mail address, a phone number | none |
 | `groupUrl` | An invitation to a group in WhatsApp (`https://chat.whatsapp.com/…`) or Signal (`https://signal.group/#…`); `GET /api/v1/config` gives it to a logged-in member only | none |
+| `publicSpaceReportUrl` | An https address where the municipality takes reports about public space, such as litter or a broken street lamp; `GET /api/v1/config` gives it to a logged-in member only | none |
 | `mailSenderName` | The name mails come from, at most 100 characters; the address stays `MAILER_FROM` | the name of the association |
 | `welcomeTextNl`, `welcomeTextEn`, `emergencyTextNl`, `emergencyTextEn` | Plain text, at most 2,000 characters; an empty line starts a paragraph | the standard text in `translations/settings.<locale>.yaml` |
 | `privacyUrl`, `accessibilityUrl` | An https address of a page of the association | none |
@@ -65,6 +67,24 @@ admin sets it, also when it equals the default, and null removes it again.
 A colour is checked against the other colours and a minimum against the maximum as one set, so a refused value
 leaves every value of the patch unstored. The audit log names each setting that changed with its old and new value,
 except contact details, the group link and texts, which it names without a value.
+
+### Colour theme
+
+A theme sets the colours for light and dark mode in one choice, each with enough contrast; the device of the member
+decides which mode shows. The `GET` gives the four colours that count, whatever the theme.
+
+| Theme | `primaryColor` | `accentColor` | `primaryDarkColor` | `accentDarkColor` |
+| --- | --- | --- | --- | --- |
+| `blue` | `#1d4ed8` | `#1e3a8a` | `#93b4fc` | `#dbe5ff` |
+| `taupe` | `#6b5248` | `#2e221d` | `#d4b3a5` | `#f5ece8` |
+| `green` | `#3f6b2f` | `#1b2e1f` | `#a3cc8c` | `#eef5e6` |
+| `purple` | `#6e2c82` | `#2a0e33` | `#cfa6dc` | `#f4e9f7` |
+| `grey` | `#2e2e33` | `#111114` | `#d4d4d9` | `#ffffff` |
+
+- **Own colours**: a patch with one of the four colours makes the theme `custom`. A colour left open is that of `blue`.
+- **Back to a theme**: a patch with `colorTheme`, or with null for the default, removes the own colours. The audit log
+  keeps their values.
+- A patch with a theme other than `custom` and a colour is refused: 422 `invalid_setting`, with the colour in `setting`.
 
 ### MCP per member and API tokens
 
@@ -92,8 +112,8 @@ puts the default back with `DELETE`. What a file is follows from its content alo
 | `too_large`, `not_square`, `too_small` | at most 2048 × 2048 pixels, any proportion | square, from 512 × 512 to 2048 × 2048 pixels |
 | Stored as | PNG within 512 × 512 (screen) and within 512 × 128 (mail) | PNG of 512, 192, 180 (Apple) and 32 (favicon) pixels |
 
-Without an uploaded icon the app draws its own: a white house on the default primary colour. Without a logo the
-frontend shows the name of the association. `GET /api/v1/config` and the web app manifest give the paths of both.
+Without an uploaded icon the app uses its own logo, a white house, on the primary colour of the association. Without a
+logo the frontend shows the name of the association. `GET /api/v1/config` and the web app manifest give the paths of both.
 
 Every size is drawn afresh with GD, so only the pixels stay: no metadata such as the place a photo was taken, and
 nothing hidden after the image. A JPEG keeps the orientation of its pixels; GD ignores the rotation a phone notes
@@ -157,7 +177,7 @@ The input of a use case refuses a longer value; the column holds at least as muc
 | MCP sessions | Only for a client of the handshake era: the negotiated revision, one hour, in `var/cache/<env>/mcp-sessions/` | `config/packages/mcp.yaml` |
 | Invitation | `bpi_` and 64 hexadecimal characters, stored as SHA-256; 48 hours, once; a new invitation ends the earlier ones | `Invitation` |
 | Stay logged in | Cookie `__Host-buurtpreventie_remember` for 90 days: `Secure`, `HttpOnly`, `SameSite=Lax`, path `/`, no domain; ends with a new password or a deactivation | `config/packages/security.yaml` |
-| Recent login | 15 minutes after a login or confirmation; needed for a new password, a new API token, adding a member with a role, changing the e-mail address of a member, changing roles, erasing a member and seeing the secret of an invitation. A console command run as a member counts as recent | `TokenRecentAuthentication`, `RunAs` |
+| Recent login | 15 minutes after a login or a confirmation with a code or password; needed for a new password, a new API token, adding a member with a role, changing the e-mail address of a member, changing roles, erasing a member and seeing the secret of an invitation. A console command run as a member counts as recent | `TokenRecentAuthentication`, `RunAs` |
 | Own activity | 50 entries per page, newest first | `ListOwnActivityHandler::PAGE_SIZE` |
 | Audit log of the admin | 50 entries per page, newest first; as CSV every matching entry, at most 10,000, read 500 at a time | `ListAuditEntriesHandler` |
 | Audit fields | A field name containing `password`, `secret`, `token` or `hash` is refused | `AuditEntry` |

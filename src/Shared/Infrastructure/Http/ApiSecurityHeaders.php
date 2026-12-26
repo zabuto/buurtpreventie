@@ -40,6 +40,7 @@ final readonly class ApiSecurityHeaders
             'X-Content-Type-Options' => 'nosniff',
             'Referrer-Policy' => 'no-referrer',
             'Cross-Origin-Opener-Policy' => 'same-origin',
+            'X-Robots-Tag' => 'noindex, nofollow',
         ]);
         if ($this->hstsMaxAge > 0 && $request->isSecure()) {
             $headers->set('Strict-Transport-Security', 'max-age=' . $this->hstsMaxAge);

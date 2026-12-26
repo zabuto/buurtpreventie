@@ -181,6 +181,67 @@ jobs:
             fi
           done
 
+  # The three independent engines: Chromium, WebKit (Safari, and every browser on an iPhone) and Firefox. The app runs as
+  # an association runs it, on PHP's built-in server behind HTTPS (tests/browser/serve.js).
+  browser:
+    name: Browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: mysql://root:root@127.0.0.1:3306/buurtpreventie?serverVersion=10.11.0-MariaDB
+      MAILER_DSN: smtp://127.0.0.1:1025
+      MAILER_WEB_URL: http://127.0.0.1:8025
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The versions of compose.yaml, with the server collation that only the command line sets.
+      - name: Start the database and Mailpit
+        run: |
+          docker run --detach --name mailer --publish 1025:1025 --publish 8025:8025 axllent/mailpit:v1.35.0
+          docker run --detach --name database --publish 3306:3306 --env MARIADB_ROOT_PASSWORD=root \
+            mariadb:10.11 --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+          for attempt in $(seq 60); do
+            if docker exec database mariadb -h127.0.0.1 -uroot -proot -e 'SELECT 1' >/dev/null 2>&1; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs database
+          exit 1
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.4'
+          coverage: none
+          extensions: intl, mbstring, gd, fileinfo, pdo_mysql
+          tools: composer:v2
+
+      - name: Locate Composer cache
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      # Without install scripts: a package only gets to run code through the tests themselves.
+      - name: Install the test packages and browsers
+        working-directory: tests/browser
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx playwright install --with-deps chromium webkit firefox
+
+      - name: Run the browser tests
+        working-directory: tests/browser
+        run: npm test
+
   security-scan:
     name: Security scan
     runs-on: ubuntu-latest

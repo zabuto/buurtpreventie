@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\SampleData\Infrastructure\Fixtures;
 
+use App\Shared\Domain\Channel;
 use Random\Randomizer;
 
 /**
@@ -19,6 +20,9 @@ final readonly class DemoRound
 
     /** Every so many rounds one that was walked is cancelled after the start instead. */
     private const int CANCELLED_EVERY = 37;
+
+    /** The round whose report comes from an AI app: one with a note, by the member who has an API token. */
+    private const int REPORTED_IN_AI_APP = 26;
 
     private const array COMMENTS = ['Ik neem een zaklamp mee.', 'Wie neemt de hesjes mee?', 'Ik ben er tien minuten eerder.'];
     private const array REMARKS = [
@@ -48,6 +52,7 @@ final readonly class DemoRound
         public string $outcome,
         public ?string $note,
         public bool $cancelled,
+        public Channel $reportChannel,
     ) {
     }
 
@@ -79,6 +84,7 @@ final readonly class DemoRound
             $outcome,
             $note,
             ($index % self::CANCELLED_EVERY) === 11,
+            self::REPORTED_IN_AI_APP === $index ? Channel::Mcp : Channel::Console,
         );
     }
 

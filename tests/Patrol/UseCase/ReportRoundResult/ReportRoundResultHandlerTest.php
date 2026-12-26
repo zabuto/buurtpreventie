@@ -14,6 +14,7 @@ use App\Patrol\UseCase\ReportRoundResult\ReportRoundResultHandler;
 use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\Actor;
 use App\Shared\Domain\AuditedAction;
+use App\Shared\Domain\Channel;
 use App\Shared\Domain\Role;
 use App\Tests\Patrol\Domain\Round\RoundFixture;
 use App\Tests\Patrol\Fake\InMemoryOutcomeRepository;
@@ -68,6 +69,17 @@ final class ReportRoundResultHandlerTest extends TestCase
         );
     }
 
+    /**
+     * Readers of a report see that an AI app wrote it, so the report keeps how it came in.
+     */
+    #[Test]
+    public function it_keeps_the_channel_the_report_came_in_through(): void
+    {
+        $this->handler(channel: Channel::Mcp)(new ReportRoundResult($this->round->id()->toRfc4122(), $this->remarks->id()->toRfc4122()));
+
+        $this->assertSame(Channel::Mcp, $this->round->report()?->channel());
+    }
+
     #[Test]
     public function it_records_the_report(): void
     {
@@ -119,7 +131,7 @@ final class ReportRoundResultHandlerTest extends TestCase
         $this->assertSame([null, []], [$this->round->report(), $this->auditTrail->recorded]);
     }
 
-    private function handler(?FakeAuthorization $authorization = null): ReportRoundResultHandler
+    private function handler(?FakeAuthorization $authorization = null, Channel $channel = Channel::Web): ReportRoundResultHandler
     {
         return new ReportRoundResultHandler(
             $this->rounds,
@@ -128,7 +140,7 @@ final class ReportRoundResultHandlerTest extends TestCase
             $this->auditTrail,
             new ImmediateTransaction(),
             new MockClock(self::NOW),
-            new FixedExecutionContext(new Actor($this->jan, [Role::Walker])),
+            new FixedExecutionContext(new Actor($this->jan, [Role::Walker]), $channel),
         );
     }
 }

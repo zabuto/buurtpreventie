@@ -6,6 +6,7 @@ namespace App\Tests\Settings\Domain;
 
 use App\Settings\Domain\BrandImageFile;
 use App\Settings\Domain\BrandImageKind;
+use App\Settings\Domain\Color;
 use App\Settings\Domain\ImageFacts;
 use App\Settings\Domain\UnsupportedImage;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -74,7 +75,24 @@ final class BrandImageKindTest extends TestCase
     #[Test]
     public function it_has_a_default_icon_but_no_default_logo(): void
     {
-        $this->assertSame([true, null], [BrandImageFile::isVersion((string) BrandImageKind::Icon->defaultVersion()), BrandImageKind::Logo->defaultVersion()]);
+        $primary = Color::fromHex('#0b4f6c');
+
+        $this->assertSame(
+            [true, null],
+            [BrandImageFile::isVersion((string) BrandImageKind::Icon->defaultVersion($primary)), BrandImageKind::Logo->defaultVersion($primary)],
+        );
+    }
+
+    /**
+     * Browsers keep an image for a year under its name, so another colour needs another name.
+     */
+    #[Test]
+    public function it_gives_the_default_icon_another_version_per_colour(): void
+    {
+        $this->assertNotSame(
+            BrandImageKind::Icon->defaultVersion(Color::fromHex('#0b4f6c')),
+            BrandImageKind::Icon->defaultVersion(Color::fromHex('#6e2c82')),
+        );
     }
 
     #[Test]

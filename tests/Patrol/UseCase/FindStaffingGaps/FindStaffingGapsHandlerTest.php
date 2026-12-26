@@ -8,6 +8,7 @@ use App\Patrol\Domain\Catalogue\MeetingPoint;
 use App\Patrol\Domain\Round\Round;
 use App\Patrol\Domain\Round\RoundStart;
 use App\Patrol\Domain\Round\StaffingRule;
+use App\Patrol\Domain\Round\WalkerNames;
 use App\Patrol\UseCase\FindStaffingGaps\FindStaffingGaps;
 use App\Patrol\UseCase\FindStaffingGaps\FindStaffingGapsHandler;
 use App\Shared\Domain\AccessDenied;
@@ -16,6 +17,7 @@ use App\Shared\Domain\Role;
 use App\Tests\Patrol\Fake\InMemoryRoundRepository;
 use App\Tests\Shared\Fake\FakeAuthorization;
 use App\Tests\Shared\Fake\FixedExecutionContext;
+use App\Tests\Shared\Fake\FixedMemberDirectory;
 use DateTimeImmutable;
 use Override;
 use PHPUnit\Framework\Attributes\Test;
@@ -39,9 +41,11 @@ final class FindStaffingGapsHandlerTest extends TestCase
     #[Test]
     public function it_describes_a_gap_with_the_walkers_it_needs_in_local_time(): void
     {
-        $round = $this->round(new RoundStart(new DateTimeImmutable('2026-11-16T08:00:00+00:00'), MeetingPoint::create('Speeltuin')), walkers: 1);
+        $fay = Uuid::v7();
+        $start = new RoundStart(new DateTimeImmutable('2026-11-16T08:00:00+00:00'), MeetingPoint::create('Speeltuin'));
+        $round = $this->round($start, walkers: 1, firstWalker: $fay);
 
-        $output = $this->handler()(new FindStaffingGaps());
+        $output = $this->handler(directory: new FixedMemberDirectory([FixedMemberDirectory::activeProfile($fay, 'Fay T.')]))(new FindStaffingGaps());
 
         $this->assertSame(
             [
@@ -57,6 +61,7 @@ final class FindStaffingGapsHandlerTest extends TestCase
                     'openSpots' => 2,
                     'meetingPoint' => 'Speeltuin',
                     'signedUp' => false,
+                    'walkers' => ['Fay T.'],
                 ],
             ],
             $output->gaps,
@@ -168,10 +173,14 @@ final class FindStaffingGapsHandlerTest extends TestCase
         return $round;
     }
 
-    private function handler(?FakeAuthorization $authorization = null, ?Actor $actor = null): FindStaffingGapsHandler
-    {
+    private function handler(
+        ?FakeAuthorization $authorization = null,
+        ?Actor $actor = null,
+        FixedMemberDirectory $directory = new FixedMemberDirectory(),
+    ): FindStaffingGapsHandler {
         return new FindStaffingGapsHandler(
             $this->rounds,
+            new WalkerNames($directory),
             $authorization ?? FakeAuthorization::granting(),
             new FixedExecutionContext($actor),
             new MockClock(self::NOW),

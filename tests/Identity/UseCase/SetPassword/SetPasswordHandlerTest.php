@@ -61,9 +61,9 @@ final class SetPasswordHandlerTest extends TestCase
     #[Test]
     public function it_sets_a_passphrase_of_unrelated_words(): void
     {
-        $this->handler()(new SetPassword('fiets lamp regen', $this->memberId->toRfc4122()));
+        $this->handler()(new SetPassword('tafel wolk potlood', $this->memberId->toRfc4122()));
 
-        $this->assertTrue(PasswordHashers::cheap()->verify((string) $this->accounts->ofMember($this->memberId)?->passwordHash(), 'fiets lamp regen'));
+        $this->assertTrue(PasswordHashers::cheap()->verify((string) $this->accounts->ofMember($this->memberId)?->passwordHash(), 'tafel wolk potlood'));
     }
 
     /**

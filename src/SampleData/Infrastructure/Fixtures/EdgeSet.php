@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\SampleData\Infrastructure\Fixtures;
 
+use App\Patrol\UseCase\ReportRoundResult\ReportRoundResult;
 use App\Settings\UseCase\ChangeSettings\ChangeSettings;
 use App\Shared\Domain\LocalTime;
 use App\Shared\Domain\Role;
@@ -61,7 +62,7 @@ final readonly class EdgeSet implements FixtureSet
             $startsAt = SampleCalendar::day($clockChange, $days, '22:00');
             $round = $this->patrol->createRound($people['erik'], $startsAt->modify('-3 days'), $startsAt, $meetingPoint);
             $this->patrol->signUp($people['isil'], $startsAt->modify('-2 days'), $round);
-            $this->patrol->report($people['isil'], $startsAt->modify('+2 hours'), $round, $outcomes[PatrolSteps::NOTHING_TO_REPORT], null);
+            $this->patrol->report($people['isil'], $startsAt->modify('+2 hours'), new ReportRoundResult($round, $outcomes[PatrolSteps::NOTHING_TO_REPORT]));
         }
 
         $lonely = SampleCalendar::day($now, -3, '21:00');

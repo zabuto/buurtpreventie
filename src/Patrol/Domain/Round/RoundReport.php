@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Patrol\Domain\Round;
 
 use App\Patrol\Domain\Catalogue\Outcome;
+use App\Shared\Domain\Channel;
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
@@ -37,6 +38,8 @@ final readonly class RoundReport
         ?string $note,
         #[ORM\Column(type: 'utc_datetime_immutable')]
         private DateTimeImmutable $reportedAt,
+        #[ORM\Column(length: 10, nullable: true, enumType: Channel::class)]
+        private ?Channel $channel,
     ) {
         $note = \trim($note ?? '');
 
@@ -72,5 +75,15 @@ final readonly class RoundReport
     public function reportedAt(): DateTimeImmutable
     {
         return $this->reportedAt;
+    }
+
+    /**
+     * How it came in, so a reader sees when an AI app wrote it.
+     *
+     * @return Channel|null null when it was stored before the channel was kept
+     */
+    public function channel(): ?Channel
+    {
+        return $this->channel;
     }
 }

@@ -12,6 +12,7 @@ use App\Patrol\Domain\Round\StaffingRule;
 use App\Patrol\UseCase\SummariseRoundReports\SummariseRoundReports;
 use App\Patrol\UseCase\SummariseRoundReports\SummariseRoundReportsHandler;
 use App\Shared\Domain\AccessDenied;
+use App\Shared\Domain\Channel;
 use App\Tests\Patrol\Fake\InMemoryRoundRepository;
 use App\Tests\Shared\Fake\FakeAuthorization;
 use DateTimeImmutable;
@@ -82,7 +83,7 @@ final class SummariseRoundReportsHandlerTest extends TestCase
             new StaffingRule(minimumWalkers: 1, maximumWalkers: 3),
             new DateTimeImmutable('2026-09-01T12:00:00+00:00'),
         );
-        $round->submitReport($first, $outcome, $note, new DateTimeImmutable('2026-11-16T10:00:00+00:00'));
+        $round->submitReport($first, $outcome, $note, new DateTimeImmutable('2026-11-16T10:00:00+00:00'), Channel::Web);
         $this->rounds->add($round);
     }
 

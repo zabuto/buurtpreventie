@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Patrol\Domain\Round;
 
+use App\Shared\Domain\Channel;
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
@@ -29,6 +30,8 @@ final readonly class RoundComment
         private string $text,
         #[ORM\Column(type: 'utc_datetime_immutable')]
         private DateTimeImmutable $postedAt,
+        #[ORM\Column(length: 10, nullable: true, enumType: Channel::class)]
+        private ?Channel $channel,
     ) {
         $this->id = Uuid::v7();
     }
@@ -36,14 +39,14 @@ final readonly class RoundComment
     /**
      * @throws EmptyComment for a comment without text
      */
-    public static function post(Round $round, Uuid $authorId, string $text, DateTimeImmutable $now): self
+    public static function post(Round $round, Uuid $authorId, string $text, DateTimeImmutable $now, Channel $channel): self
     {
         $text = \trim($text);
         if ('' === $text) {
             throw new EmptyComment('A comment needs text.');
         }
 
-        return new self($round, $authorId, $text, $now);
+        return new self($round, $authorId, $text, $now, $channel);
     }
 
     public function id(): Uuid
@@ -69,5 +72,15 @@ final readonly class RoundComment
     public function postedAt(): DateTimeImmutable
     {
         return $this->postedAt;
+    }
+
+    /**
+     * How it came in, so a reader sees when an AI app wrote it.
+     *
+     * @return Channel|null null when it was stored before the channel was kept
+     */
+    public function channel(): ?Channel
+    {
+        return $this->channel;
     }
 }

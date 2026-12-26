@@ -6,6 +6,7 @@ namespace App\SampleData\Infrastructure\Fixtures;
 
 use App\Settings\UseCase\ChangeSettings\ChangeSettings;
 use App\Shared\Domain\Role;
+use App\Shared\Infrastructure\Image\HouseLogo;
 use DateTimeImmutable;
 use LogicException;
 use Override;
@@ -24,11 +25,8 @@ final readonly class DemoSet implements FixtureSet
 {
     private const int SEED = 20_261_115;
 
-    /** Green and amber, each above the contrast its role needs against the light and the dark background. */
-    private const string PRIMARY = '#2f6b3a';
-    private const string ACCENT = '#a14f00';
-    private const string PRIMARY_DARK = '#9ad3a5';
-    private const string ACCENT_DARK = '#f0a04b';
+    /** The colour of the screen designs (docs/design/), and the primary colour of the theme "blue". */
+    private const string LOGO_COLOR = '#1d4ed8';
 
     /**
      * The coordinator, who walks too: name, display name and e-mail address. A display name is the first name, with
@@ -147,17 +145,15 @@ final readonly class DemoSet implements FixtureSet
         $this->settings->change($admin, $at, new ChangeSettings(
             associationName: 'Buurtpreventie Voorbeeldwijk',
             associationShortName: 'Voorbeeldwijk',
-            primaryColor: self::PRIMARY,
-            accentColor: self::ACCENT,
-            primaryDarkColor: self::PRIMARY_DARK,
-            accentDarkColor: self::ACCENT_DARK,
+            colorTheme: 'blue',
             contactName: $name,
             contactEmail: $address . '@example.org',
             contactPhone: self::COORDINATOR_PHONE,
+            publicSpaceReportUrl: 'https://example.org/melden',
         ));
-        $brand = new SampleBrand(self::PRIMARY, self::ACCENT);
-        $this->settings->upload($admin, $at, 'logo', $brand->logo());
-        $this->settings->upload($admin, $at, 'icon', $brand->icon());
+        $house = new HouseLogo(self::LOGO_COLOR);
+        $this->settings->upload($admin, $at, 'logo', $house->logo());
+        $this->settings->upload($admin, $at, 'icon', $house->icon());
     }
 
     /**

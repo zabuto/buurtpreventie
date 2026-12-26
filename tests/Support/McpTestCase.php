@@ -267,12 +267,13 @@ abstract class McpTestCase extends ApiTestCase
 
         $piet = self::walker('Piet K.');
         $walked = self::round('2026-11-14T20:00:00+00:00', $piet, self::walker('Kees V.'));
-        $walked->submitReport($piet->id(), $outcome, 'Bel me terug op 06 1234 5678.', new DateTimeImmutable('2026-11-15T08:00:00+00:00'));
+        $walked->submitReport($piet->id(), $outcome, 'Bel me terug op 06 1234 5678.', new DateTimeImmutable('2026-11-15T08:00:00+00:00'), Channel::Web);
         self::service(InMemoryRoundCommentRepository::class)->add(RoundComment::post(
             $walked,
             $piet->id(),
             'Mail me: piet@example.org.',
             new DateTimeImmutable('2026-11-15T09:00:00+00:00'),
+            Channel::Web,
         ));
 
         return [

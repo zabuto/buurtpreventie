@@ -13,6 +13,7 @@ use App\Patrol\Domain\Round\StaffingRule;
 use App\Patrol\UseCase\RoundStatistics\RoundStatistics;
 use App\Patrol\UseCase\RoundStatistics\RoundStatisticsHandler;
 use App\Shared\Domain\AccessDenied;
+use App\Shared\Domain\Channel;
 use App\Tests\Patrol\Fake\InMemoryRoundRepository;
 use App\Tests\Shared\Fake\FakeAuthorization;
 use DateTimeImmutable;
@@ -143,7 +144,7 @@ final class RoundStatisticsHandlerTest extends TestCase
         }
 
         if ($incident) {
-            $round->submitReport($first, Outcome::create('Inbraak', OutcomeKind::Incident), null, new DateTimeImmutable(self::NOW));
+            $round->submitReport($first, Outcome::create('Inbraak', OutcomeKind::Incident), null, new DateTimeImmutable(self::NOW), Channel::Web);
         }
 
         $this->rounds->add($round);

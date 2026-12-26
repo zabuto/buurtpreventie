@@ -12,14 +12,14 @@ Bron: `docs/plans/phase-2.md` (beslissing 15, 16 en 20, T6 en T7), `docs/plans/p
 ## Doel en klaar-criterium
 
 Een lid kan geen wachtwoord instellen dat makkelijk te raden is: geen bekend wachtwoord, niet de eigen naam of het
-eigen e-mailadres, en niet te eenvoudig. Een wachtzin als "fiets lamp regen" blijft mogelijk.
+eigen e-mailadres, en niet te eenvoudig. Een wachtzin van losse woorden blijft mogelijk.
 
 Klaar als:
 
 - `PUT /me/password` een wachtwoord uit de meegeleverde lijst, met de eigen naam of met het deel vóór de @ van het
   eigen e-mailadres, of onder "medium" van Symfony's `PasswordStrength`, weigert met 422 en code `password_too_weak`;
 - de vergelijking met lijst, naam en e-mailadres hoofdletters en spaties negeert;
-- "fiets lamp regen" geaccepteerd wordt (test);
+- een wachtzin van losse woorden geaccepteerd wordt (test);
 - de OpenAPI-beschrijving de regels en `password_too_weak` noemt;
 - beslissing 34 in `docs/plans/phase-2.md` staat, Have I Been Pwned in de tabel "Privacy per externe dienst" in
   `docs/plans/plan.md`, en `docs/configuration.md` en `CHANGELOG.md` bijgewerkt zijn;
@@ -35,7 +35,7 @@ Klaar als:
 3. **Identity kent naam en e-mailadres niet zelf.** `Shared\Domain\MemberDirectory` geeft ze: `profilesOf()` (naam
    en weergavenaam) en `emailOf()`. Er is geen nieuwe interface nodig.
 4. **Symfony's sterkteschatting is los aan te roepen**: `PasswordStrengthValidator::estimateStrength()` is publiek en
-   statisch. Gemeten: "fiets lamp regen" 2 (medium), "correct horse battery" 2, "ditwachtwoordisgeheim" 2,
+   statisch. Gemeten: "tafel wolk potlood" 2 (medium), "correct horse battery" 2, "ditwachtwoordisgeheim" 2,
    "welkom123456" 1, "Welkom01!Welkom" 1. Dus "ditwachtwoordisgeheim" komt alleen via de lijst niet door.
 5. **`NotCompromisedPassword` vraagt `symfony/http-client`**, en die staat niet in `composer.json`.
 6. **Er is geen MCP-tool voor wachtwoorden**; alleen REST (`PUT /me/password`) en de voorbeelddata roepen
@@ -81,7 +81,8 @@ Komt direct na beslissing 16, onder "Inloggen", met het nummer 34 zodat de ander
 >       als "welkom123456" en "ditwachtwoordisgeheim"); de lijst staat in de repo, er gaat niets naar een externe
 >       dienst;
 >     - niet met de naam of het deel vóór de @ van het e-mailadres van het lid erin;
->     - minstens "medium" volgens Symfony's `PasswordStrength`, als extra vangnet; "fiets lamp regen" mag.
+>     - minstens "medium" volgens Symfony's `PasswordStrength`, als extra vangnet; een wachtzin van losse woorden
+>       mag.
 >
 >     Lijst, naam en e-mailadres worden vergeleken zonder hoofdletters en spaties. Elke weigering geeft 422 met één
 >     code, `password_too_weak`: welke regel het was, blijft buiten het antwoord. Een controle op uitgelekte
@@ -101,8 +102,8 @@ Komt direct na beslissing 16, onder "Inloggen", met het nummer 34 zodat de ander
 - Tests (`tests/Identity/Domain/GuessablePasswordsTest.php`, in memory, met een lijst en een schatter als fake):
   een wachtwoord uit de lijst wordt geweigerd, ook met andere hoofdletters en spaties; een wachtwoord met de eigen
   naam (voornaam, achternaam of weergavenaam) wordt geweigerd; een wachtwoord met het deel vóór de @ wordt geweigerd;
-  een wachtwoord onder "medium" wordt geweigerd; "fiets lamp regen" wordt geaccepteerd; een naamdeel korter dan
-  4 tekens telt niet mee (zie hieronder).
+  een wachtwoord onder "medium" wordt geweigerd; een wachtzin van losse woorden wordt geaccepteerd; een
+  naamdeel korter dan 4 tekens telt niet mee (zie hieronder).
 - Code:
   - `Identity\Domain\GuessablePasswords` (final readonly): `isGuessable(string $password, list<string>
     $personalWords): bool`. Normaliseren: `mb_strtolower`, alle witruimte weg. Naam en e-mailadres worden in delen
@@ -117,7 +118,7 @@ Komt direct na beslissing 16, onder "Inloggen", met het nummer 34 zodat de ander
 
 - Tests: `CommonPasswordListTest` leest het echte bestand en vindt "welkom123456", "ditwachtwoordisgeheim" en een
   Engels voorbeeld, genormaliseerd; slaat commentaarregels over. `SymfonyPasswordStrengthEstimateTest`:
-  "fiets lamp regen" is medium, "welkom123456" niet.
+  een wachtzin van losse woorden is medium, "welkom123456" niet.
 - Code: `Identity\Infrastructure\Password\common-passwords.txt` (één per regel, al genormaliseerd, kop met bron en
   licentie), `CommonPasswordList` (leest het bestand één keer per verzoek in een set) en
   `SymfonyPasswordStrengthEstimate` (`PasswordStrengthValidator::estimateStrength()` tegen
@@ -154,9 +155,7 @@ Komt direct na beslissing 16, onder "Inloggen", met het nummer 34 zodat de ander
   En dezelfde dienst in de tabel "Welke functie hangt waarvan af" (zonder de dienst: alleen de lijst in de repo).
 - `docs/configuration.md`: de rij Password noemt lijst, naam, e-mailadres en sterkte.
 - `CHANGELOG.md`: een regel.
-- De hulptekst "Minstens 15 tekens. Kies een paar woorden die niet bij elkaar horen, bijvoorbeeld “fiets lamp
-  regen”. Geen bekende zin, en niet je naam." staat in beslissing 34 als tekst voor het veld. Het scherm
-  `set-password` (canvas en afbeelding) toont nog "12" en de oude tekst: dat valt onder fase 5 en is hier buiten
+- De hulptekst bij het veld staat in beslissing 34. Het scherm `set-password` valt onder fase 5 en is hier buiten
   scope.
 
 ### T7. Verifiëren en opleveren

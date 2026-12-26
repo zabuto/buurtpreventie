@@ -10,6 +10,7 @@ use App\Patrol\UseCase\DeleteRoundComment\DeleteRoundComment;
 use App\Patrol\UseCase\DeleteRoundComment\DeleteRoundCommentHandler;
 use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\AuditedAction;
+use App\Shared\Domain\Channel;
 use App\Tests\Patrol\Domain\Round\RoundFixture;
 use App\Tests\Patrol\Fake\InMemoryRoundCommentRepository;
 use App\Tests\Shared\Fake\FakeAuthorization;
@@ -35,7 +36,7 @@ final class DeleteRoundCommentHandlerTest extends TestCase
         $this->auditTrail = new RecordingAuditTrail();
         $jan = Uuid::v7();
         $this->round = RoundFixture::withWalkers($jan, 1);
-        $this->comment = RoundComment::post($this->round, $jan, 'Ik neem een zaklamp mee', new DateTimeImmutable(RoundFixture::CREATED_AT));
+        $this->comment = RoundComment::post($this->round, $jan, 'Ik neem een zaklamp mee', new DateTimeImmutable(RoundFixture::CREATED_AT), Channel::Web);
         $this->comments->add($this->comment);
     }
 

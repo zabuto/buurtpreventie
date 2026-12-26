@@ -47,6 +47,7 @@ HTTP 200
 memberId: jsonpath "$.id"
 [Asserts]
 jsonpath "$.email" == "{{email}}"
+jsonpath "$.recentlyAuthenticated" == true
 
 PATCH {{baseUrl}}/api/v1/me
 {}
@@ -100,6 +101,8 @@ body not contains "{{apiToken}}"
 GET {{baseUrl}}/api/v1/me
 Authorization: Bearer {{apiToken}}
 HTTP 200
+[Asserts]
+jsonpath "$.recentlyAuthenticated" == false
 
 GET {{baseUrl}}/api/v1/me/tokens
 Authorization: Bearer {{apiToken}}
@@ -152,6 +155,16 @@ POST {{baseUrl}}/api/v1/auth/confirm
   "password": "{{password}}"
 }
 HTTP 204
+
+POST {{baseUrl}}/api/v1/auth/confirm
+{
+  "challengeId": "00000000000000000000000000000000",
+  "code": "000000"
+}
+HTTP 401
+[Asserts]
+header "Content-Type" contains "application/problem+json"
+jsonpath "$.type" == "urn:buurtpreventie:problem:login_code_ended"
 
 POST {{baseUrl}}/api/v1/auth/logout
 HTTP 204

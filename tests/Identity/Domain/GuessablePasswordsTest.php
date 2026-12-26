@@ -15,7 +15,7 @@ final class GuessablePasswordsTest extends TestCase
     #[Test]
     public function it_takes_a_passphrase_of_unrelated_words(): void
     {
-        $guessable = $this->passwords()->isGuessable('fiets lamp regen', ['Mila Jansen', 'Mila J.', 'mila.jansen@example.org']);
+        $guessable = $this->passwords()->isGuessable('tafel wolk potlood', ['Mila Jansen', 'Mila J.', 'mila.jansen@example.org']);
 
         $this->assertFalse($guessable);
     }

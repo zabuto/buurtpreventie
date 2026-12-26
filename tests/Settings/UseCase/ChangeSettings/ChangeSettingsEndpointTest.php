@@ -30,6 +30,7 @@ final class ChangeSettingsEndpointTest extends ApiTestCase
             'associationName' => 'Buurtpreventie Oost',
             'primaryColor' => '#0B4F6C',
             'contactName' => null,
+            'publicSpaceReportUrl' => 'https://example.org/report',
             'reminderDaysAhead' => 2,
             'openRoundsMailHour' => 18,
             'apiAccess' => false,
@@ -43,11 +44,12 @@ final class ChangeSettingsEndpointTest extends ApiTestCase
         /** @var array<string, mixed> $settings */
         $settings = self::json($client);
         self::assertSame(
-            ['Buurtpreventie Oost', '#0b4f6c', null, 2, 18, false, true, ['analyst', 'walker'], 'Buurtpreventie'],
+            ['Buurtpreventie Oost', '#0b4f6c', null, 'https://example.org/report', 2, 18, false, true, ['analyst', 'walker'], 'Buurtpreventie'],
             [
                 $settings['associationName'],
                 $settings['primaryColor'],
                 $settings['contactName'],
+                $settings['publicSpaceReportUrl'] ?? null,
                 $settings['reminderDaysAhead'],
                 $settings['openRoundsMailHour'],
                 $settings['apiAccess'],
@@ -58,6 +60,37 @@ final class ChangeSettingsEndpointTest extends ApiTestCase
         );
         self::assertIsString($settings['welcomeTextNl']);
         self::assertStringStartsWith('Welkom bij de buurtpreventie.', $settings['welcomeTextNl']);
+    }
+
+    #[Test]
+    public function it_gives_the_app_the_colours_of_the_chosen_theme(): void
+    {
+        $client = self::createClient();
+        $client->disableReboot();
+        self::actingAs($client, Role::Admin);
+
+        $client->jsonRequest('PATCH', '/api/v1/admin/settings', ['colorTheme' => 'purple']);
+        self::assertResponseStatusCodeSame(204);
+        $client->jsonRequest('GET', '/api/v1/admin/settings');
+        $settings = self::json($client);
+        $client->jsonRequest('GET', '/api/v1/config');
+        $config = self::json($client);
+
+        self::assertSame(['purple', '#6e2c82', '#cfa6dc'], [$settings['colorTheme'] ?? null, $config['primaryColor'], $config['primaryDarkColor']]);
+    }
+
+    #[Test]
+    public function it_names_the_colour_that_does_not_go_with_a_theme(): void
+    {
+        $client = self::createClient();
+        self::actingAs($client, Role::Admin);
+
+        $client->jsonRequest('PATCH', '/api/v1/admin/settings', ['colorTheme' => 'purple', 'accentColor' => '#1e3a8a']);
+
+        self::assertResponseStatusCodeSame(422);
+        $problem = self::json($client);
+        self::assertSame(['urn:buurtpreventie:problem:invalid_setting', 'brand.accent'], [$problem['type'], $problem['setting'] ?? null]);
+        self::assertSame([], self::service(InMemorySettingRepository::class)->all());
     }
 
     /**
@@ -84,8 +117,18 @@ final class ChangeSettingsEndpointTest extends ApiTestCase
     {
         yield 'empty name' => [['associationName' => ''], 'associationName'];
         yield 'short name too long' => [['associationShortName' => \str_repeat('a', 31)], 'associationShortName'];
+        yield 'theme that does not exist' => [['colorTheme' => 'pink'], 'colorTheme'];
         yield 'colour by name' => [['accentColor' => 'orange'], 'accentColor'];
         yield 'e-mail address without domain' => [['contactEmail' => 'anna'], 'contactEmail'];
+        yield 'address to report to the municipality over http' => [
+            ['publicSpaceReportUrl' => 'http://example.org/report'],
+            'publicSpaceReportUrl',
+        ];
+        yield 'empty address to report to the municipality' => [['publicSpaceReportUrl' => ''], 'publicSpaceReportUrl'];
+        yield 'address to report to the municipality too long' => [
+            ['publicSpaceReportUrl' => 'https://example.org/' . \str_repeat('a', 236)],
+            'publicSpaceReportUrl',
+        ];
         yield 'privacy page over http' => [['privacyUrl' => 'http://example.org/privacy'], 'privacyUrl'];
         yield 'reminder too far ahead' => [['reminderDaysAhead' => 8], 'reminderDaysAhead'];
         yield 'mail on open rounds at night' => [['openRoundsMailHour' => 21], 'openRoundsMailHour'];
@@ -120,13 +163,13 @@ final class ChangeSettingsEndpointTest extends ApiTestCase
         $client = self::createClient();
         self::actingAs($client, Role::Admin);
 
-        $client->jsonRequest('PATCH', '/api/v1/admin/settings', ['associationName' => 'Buurtpreventie Oost', 'primaryDarkColor' => '#7c7c7c']);
+        $client->jsonRequest('PATCH', '/api/v1/admin/settings', ['associationName' => 'Buurtpreventie Oost', 'primaryDarkColor' => '#868686']);
 
         self::assertResponseStatusCodeSame(422);
         /** @var array<string, mixed> $problem */
         $problem = self::json($client);
         self::assertSame(
-            ['urn:buurtpreventie:problem:insufficient_contrast', 'brand.primary_dark', 4.48, 4.5],
+            ['urn:buurtpreventie:problem:insufficient_contrast', 'brand.primary_dark', 4.49, 4.5],
             [$problem['type'], $problem['setting'], $problem['ratio'], $problem['required']],
         );
         self::assertSame([], self::service(InMemorySettingRepository::class)->all());

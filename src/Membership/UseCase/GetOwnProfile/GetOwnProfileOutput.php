@@ -8,6 +8,8 @@ final readonly class GetOwnProfileOutput
 {
     /**
      * @param list<string> $roles
+     * @param bool $recentlyAuthenticated whether a sensitive action goes ahead without POST /auth/confirm first;
+     *                                    never with an API token
      */
     public function __construct(
         public string $id,
@@ -21,6 +23,7 @@ final readonly class GetOwnProfileOutput
         public bool $notifyOpenRounds,
         public bool $certified,
         public bool $mcpAllowed,
+        public bool $recentlyAuthenticated,
     ) {
     }
 }

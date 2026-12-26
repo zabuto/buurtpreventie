@@ -178,7 +178,9 @@ Klaar als:
 
 11. **Vier kleuren: primair en accent, voor licht en donker.** Eén kleur kan niet tegelijk 4,5 : 1 halen tegen wit
     en tegen een donkere achtergrond (tegen wit vraagt een relatieve luminantie van hooguit 0,18, tegen `#121212`
-    minstens 0,20). Regels bij opslaan, met de vaste achtergronden van de frontend (wit en `#121212`):
+    minstens 0,20). Regels bij opslaan, met de vaste achtergronden van de frontend (wit en `#121212`; sinds 26 december
+    2026 de lichte pagina `#f6f7f9` in plaats van wit, zie `phase-5.md`, T7, en de donkere kaart `#1c2026` in plaats van
+    `#121212`, zie beslissing 71 daar):
     - primair: 4,5 : 1 tegen de achtergrond van zijn modus (tekst, links en knoppen met tekst in de
       achtergrondkleur);
     - accent: 3 : 1 tegen de achtergrond (randen en focus, WCAG 1.4.11);
@@ -633,12 +635,11 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code.
 - Uitgevoerd op 16 november 2026, met deze keuzes:
   - `SettingsSteps` voert `ChangeSettings` en `ChangeBrandImage` uit als de beheerder, op het moment van de tijdlijn,
     zoals `MemberSteps` en `PatrolSteps` dat voor leden en rondes doen;
-  - `demo`: naam "Buurtpreventie Voorbeeldwijk", korte naam "Voorbeeldwijk", groen en amber (`#2f6b3a`, `#a14f00`,
-    donker `#9ad3a5`, `#f0a04b`; elk boven de vereiste verhouding) en de coördinator als contact. `SampleBrand` tekent
-    met GD een huis en een maansikkel: een breed logo met transparante achtergrond en een vierkant icoon. **Ook het
-    icoon wordt geüpload** (kleine aanvulling op het plan, dat alleen een logo noemt): anders toont het manifest het
-    standaardicoon in de standaardkleur naast de eigen kleuren. Geen groepslink: een verzonnen uitnodiging wijst toch
-    naar een echte dienst;
+  - `demo`: naam "Buurtpreventie Voorbeeldwijk", korte naam "Voorbeeldwijk", het kleurthema Blauw (de kleur van het
+    ontwerp) en de coördinator als contact. `HouseLogo` tekent met GD het logo uit het ontwerp, een wit huis op
+    een afgerond vierkant, en een vierkant icoon. **Ook het icoon wordt geüpload** (kleine aanvulling op het plan, dat
+    alleen een logo noemt): zo laat de set ook een upload van het icoon zien.
+    Geen groepslink: een verzonnen uitnodiging wijst toch naar een echte dienst;
   - `edge`: een naam van precies 100 tekens (de grens) en korte naam "BP";
   - de keten na laden was al intact door T11 (leegmaken haalt kop en anker weg, de keten begint opnieuw); 
     `LoadedSettingsAndChainTest` legt het per set vast, naast de inrichting van `demo` en de namen van `edge`, en CI draait `app:audit:verify` na elke
@@ -753,9 +754,9 @@ Gemeld, niet in deze fase opgelost:
 
 - **`AUDIT_SECRET` vervangen** (bijvoorbeeld na een lek van `shared/.env.local`) vraagt een sleutel-id per regel of
   een nieuw anker met de oude sleutel; dat volgt als het nodig blijkt, uiterlijk met Onderhoud in fase 6b.
-- **Bewaartermijnen** als instelling en het opruimen zelf (auditlog, inlogregels, eenmalige links) horen bij de
-  scheduler in fase 6a. `pruneThrough()` staat klaar voor één termijn: het verwijdert alles tot en met één regel. De
-  kortere termijn van inlogregels vraagt een eigen oplossing in fase 6a.
+- **Bewaartermijnen** (vast, geen instelling; zie `plan.md`, Privacy en AVG) en het opruimen zelf (auditlog,
+  inlogregels, eenmalige links) horen bij de scheduler in fase 6b. `pruneThrough()` staat klaar voor één termijn: het
+  verwijdert alles tot en met één regel. De kortere termijn van inlogregels vraagt een eigen oplossing in fase 6b.
 - **De laatste mailfout** voor Onderhoud bewaren hoort bij fase 6b.
 - **`integrations.mcp`** is in fase 4 gebouwd.
 - **Een voorstel voor de standaardteksten** van privacy- en toegankelijkheidsverklaring, en het verwerkingsregister,
