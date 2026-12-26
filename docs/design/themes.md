@@ -25,8 +25,9 @@ so one choice covers both modes.
 | Purple | Paars | `#6e2c82` | `#2a0e33` | `#cfa6dc` | `#f4e9f7` |
 | Grey | Grijs | `#2e2e33` | `#111114` | `#d4d4d9` | `#ffffff` |
 
-The primary colour is for links, buttons and the active tab. The accent is for the focus ring. Backgrounds, text and
-the status colours (orange, teal, red) are the same in every theme.
+The primary colour is for links, buttons and the active tab. The accent is for the focus ring and for the initials in
+the top bar, which stand on the primary colour at 10%. Backgrounds, text and the status colours (orange, teal, red) are
+the same in every theme.
 
 - **Blue** is the colour of the screen designs.
 - **Teal** leans to blue on purpose: a greener one has the hue of "goed".
@@ -65,6 +66,8 @@ ratio, rounded down.
 | Green | 5.83 / 5.48 | 6.25 | 13.44 | 10.32 / 8.25 | 10.32 | 16.80 |
 | Purple | 8.35 / 7.84 | 8.95 | 16.20 | 9.04 / 7.23 | 9.04 | 15.91 |
 | Grey | 12.60 / 11.83 | 13.50 | 17.58 | 12.68 / 10.14 | 12.68 | 18.73 |
+
+The initials have at least 8.87 in light mode and 12.60 in dark mode.
 
 Start, the calendar page and the login page pass axe in all five themes, light and dark.
 

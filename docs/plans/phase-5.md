@@ -68,7 +68,9 @@ De README zegt wat goedgekeurd is, deze tabel wat gebouwd is:
 | T12 | `start-offline`, `update-available` | nee |
 
 `calendar-desktop` (pagina "Desktop", in het canvas "🟡 … · later (fase 5c)") hoort bij fase 5c en staat niet in die
-README; `flow` is een overzicht, geen scherm.
+README; `flow` en `kleuren` zijn overzichten, geen schermen. Vóór de goedkeuring van `calendar-desktop`: het blok van de
+eigen ronde krijgt `#E8EEFC` als achtergrond, en `#B9BEC7` wordt een van de
+[kleuren](../design/walker/mobile/README.md#colours-and-themes).
 
 ## Vastgesteld
 
@@ -1368,6 +1370,9 @@ betekent de drie schermen opnieuw bouwen zonder winst die de proef laat zien. Dr
 - Eerst een kleinere `app.js` (T7, voorwaarde 2). Gedaan op 26 december 2026.
 - De kaart op Start tijdens een ronde (beslissing 46) en de browsertest dat de doodlopende schermen geen 112 noemen
   (beslissing 61): gedaan op 26 december 2026. De rest van T9 wacht op goedgekeurde schermen.
+- **Vóór de goedkeuring** (canvas, 26 december 2026): de chip "Jij" in `round-alone`, `round-with-others` en
+  `round-in-progress` krijgt `#1E3A8A` op `#E8EEFC`; de stippelrand in `round-alone` en `round-buddy-needed` wordt
+  `#7A818C` in plaats van `#8C939E`. Zie de [kleuren](../design/walker/mobile/README.md#colours-and-themes).
 - De zeven toestanden van Ronde (`round-buddy-needed`, `round-open-spots`, `round-just-full`, `round-with-others`,
   `round-in-progress`, `round-alone`, `round-full`), Afgelopen ronde (`round-past`), Afmelden bevestigen (met de
   waarschuwing als de ronde daardoor een loopmaatje zoekt, en zonder ongedaan maken als de laatste loper zich afmeldt),
@@ -1388,6 +1393,10 @@ betekent de drie schermen opnieuw bouwen zonder winst die de proef laat zien. Dr
 
 ### T10. Kalender en ronde plannen (test eerst)
 
+- **Vóór de goedkeuring** (canvas, 26 december 2026): in `calendar` krijgt het blok van de eigen ronde `#E8EEFC` als
+  achtergrond; in `calendar-list` krijgt de chip "Jij" `#1E3A8A` op `#E8EEFC`; in `calendar-past` wordt `#8C939E`
+  `#7A818C`. De schaduw `rgba(22,25,29,0.12)` onder de gekozen knop van Week en Lijst, in alle drie, vervangen of
+  toevoegen aan de [kleuren](../design/walker/mobile/README.md#colours-and-themes).
 - De wissel Week en Lijst (beslissing 5), de week met dagdelen, de lijst per dag, vorige en volgende week,
   `calendar-list` en `calendar-past` met de namen uit beslissing 62; Ronde plannen vanuit de kalender en vanuit een leeg
   dagdeel; Ronde wijzigen en verwijderen.

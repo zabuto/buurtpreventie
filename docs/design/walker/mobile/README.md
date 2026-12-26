@@ -208,6 +208,46 @@ Six screens have an illustration, in `illustrations/` as an SVG with the name of
 - **Question mark:** in `error.svg`, `page-not-found.svg` and `not-found.svg` it is text in Inter, with the system font
   as fallback. The app does not ship Inter, so there it takes the system font.
 
+## Colours and themes
+
+Decided on 26 December 2026: these are the only colours in the screens, shown in the canvas on the page "Overzicht"
+(`kleuren.dc.html`). The approved screens use no others. They show the theme Blue in light mode; the other themes and
+the colours for dark mode are in [themes.md](../../themes.md#the-five-themes).
+
+**Accent**, which follows the theme. The canvas calls the primary colour "accent" and the accent "donker accent":
+
+| Colour | In the canvas | In the app | Used for |
+| --- | --- | --- | --- |
+| `#1D4ED8` | accent | primary colour | buttons, links, the active tab, the bar at "Je volgende ronde" |
+| `#1E3A8A` | donker accent | accent | the initials, the focus ring, a link under the mouse |
+| `#E8EEFC` | licht accent | primary colour at 10% | the circle behind the initials |
+
+The app works out the light accent, so a theme or an own colour needs no value for it. For Blue that gives `#E8EDFB`,
+which looks the same.
+
+**Base**, the same in every theme:
+
+| Colour | Used for |
+| --- | --- |
+| `#16191D` | text, the dark notice |
+| `#4F5661` | grey text |
+| `#FFFFFF` | cards, text on the accent |
+| `#F6F7F9` | the background of the page |
+| `#EEF0F3` | grey areas, counters |
+| `#DADDE3` | lines and borders of cards, as decoration only |
+| `#7A818C` | borders of fields and buttons |
+| `rgba(22,25,29,0.25)` | the shadow under the dark notice |
+| `rgba(255,255,255,0.14)` | an area on the dark notice |
+
+**Status**, the same in every theme and always with text and an icon:
+
+| Status | Area | Border | Text | Other |
+| --- | --- | --- | --- | --- |
+| Orange: to do | `#FDEFD9` | `#EDB676` | `#8A4204` | `#D9731A` for the bar |
+| Teal: good | `#E3F1EF` | `#8CC7BF` | `#0E5A53` | |
+| Teal: round under way | | | | `#2DD4BF` for the dot, only on the dark notice |
+| Red: error | `#FDECEA` | `#F3B4AD` | `#8F1D14` | `#B42318` for the border of a field with an error, the text of the error and a button with a risk ("Intrekken", "Ja, afmelden", "Bel 112") |
+
 ## Adding an approved screen
 
 1. Set the canvas title to "✅ <name> · goedgekeurd <date>".
