@@ -12,7 +12,7 @@ en vindt Spoed en contact.
 
 | Fase | Stappen klaar | Stand |
 | --- | --- | --- |
-| 1. API: Contact en melden | 0 van 5 | open |
+| 1. API: Contact en melden | 5 van 5 | klaar |
 | 2. API: teksten en versie in `GET /config` | 0 van 6 | open |
 | 3. API: de taal van een lid en Mijn activiteit | 0 van 6 | open |
 | 4. Basis van de schermen en Mijn account | 0 van 8 | open |
@@ -24,9 +24,10 @@ en vindt Spoed en contact.
 | 10. Mijn activiteit en App op de telefoon | 0 van 3 | open |
 | 11. Opleveren | 0 van 5 | open |
 
-- **Per**: 26 december 2026, `6d71057`, schone werkmap.
-- **Gestopt bij**: nog niet begonnen aan fase 1. De twee stappen die klaar zijn, zitten in `develop`.
-- **Volgende**: fase 1, de domeintests op de rijen van Contact en melden.
+- **Per**: 27 december 2026, `b6968f9`, schone werkmap.
+- **Gestopt bij**: fase 1 is klaar, op Hurl na: dat draait de sessie die de fasen aanstuurt. De twee stappen van fase 7
+  die klaar zijn, zitten in `develop`.
+- **Volgende**: fase 2, één instelling voor de welkomsttekst en één voor de spoedtekst.
 - **Wacht op een mens**: niets.
 - **Let op**: de app haalt `GET /config` één keer op, vóór het inloggen. Wat alleen een lid krijgt (`contact`,
   `contactLinks`, `version`), is er dan niet. Fase 4 lost dat op (Ontwerp, punt 1).
@@ -132,14 +133,16 @@ Elke stap begint met de test. "Met API" betekent: OpenAPI (`symfony composer ope
 
 Hangt af van: niets.
 
-- [ ] Domeintests op de regels van een rij en van de lijst (beslissing 74): nul, vijf en zes rijen, `http`, een
-  gebruikersnaam in het adres, `14 099`, `112`, een lege naam, en een naam en toelichting op en over de grens.
-- [ ] `contactLinks` in `ChangeSettings`, `GetSettings` en `GetPublicConfig`, in de plaats van `groupUrl` en
+- [x] Domeintests op de regels van een rij en van de lijst (beslissing 74): nul, vijf en zes rijen, `http`, een
+  gebruikersnaam in het adres, `14 099`, `112`, een lege naam, en een naam en toelichting op en over de grens. (`ContactLinksTest`)
+- [x] `contactLinks` in `ChangeSettings`, `GetSettings` en `GetPublicConfig`, in de plaats van `groupUrl` en
   `publicSpaceReportUrl`, met API, de test dat een anoniem verzoek `null` krijgt en de test dat de auditregel geen
-  waarde heeft. `GroupLink`, `GroupService` en `InvalidGroupLink` gaan weg.
-- [ ] De standaard-spoedtekst in `nl` en `en` met twee alinea's (beslissing 74).
-- [ ] `demo` met de drie rijen uit het canvas, met adressen op `example.org` en een verzonnen nummer.
-- [ ] `docs/glossary.md` (Groepslink en Meldadres van de gemeente worden Contact en melden, `ContactLink`) en
+  waarde heeft. `GroupLink`, `GroupService` en `InvalidGroupLink` gaan weg. (`ChangeSettingsEndpointTest`,
+  `ChangeSettingsHandlerTest`, `GetSettingsHandlerTest`, `GetPublicConfigHandlerTest`, `PublicConfigEndpointTest`)
+- [x] De standaard-spoedtekst in `nl` en `en` met twee alinea's (beslissing 74). (`TranslatedStandardTextsTest`)
+- [x] `demo` met de drie rijen uit het canvas, met adressen op `example.org` en een verzonnen nummer.
+  (`LoadedSettingsAndChainTest`)
+- [x] `docs/glossary.md` (Groepslink en Meldadres van de gemeente worden Contact en melden, `ContactLink`) en
   `CHANGELOG.md`.
 
 **Acceptatie**: de geraakte tests, `tests/Architecture` en `HttpMatrixTest` groen, Hurl groen, en
@@ -521,3 +524,11 @@ staat, en per beslissing die op de gebruiker wacht.
 
 | Fase | Soort | Wat | Waarom, en het alternatief | Waar |
 | --- | --- | --- | --- | --- |
+| 1 | Keuze | De fout bij een rij is 422 `invalid_contact_link` met `field`, zoals `contactLinks[1][link]`, geteld vanaf 0. Alleen een rij die geen object is, of een zesde rij, komt in `violations` | De regels staan zo één keer, in het domein, en gelden ook voor de voorbeelddata. Alternatief: elke regel ook als validatie op de invoer; dan krijgt elk veld een eigen melding, maar staan de regels er twee keer | `ContactLink`, `ChangeSettings` |
+| 1 | Keuze | `112` heeft een eigen foutcode, `emergency_number_as_contact_link`. Alleen de cijfers tellen, dus ook `1 1 2` en `+112` | Beslissing 74 vraagt een eigen foutmelding, en de titel hoort bij de code | `EmergencyNumberAsContactLink` |
+| 1 | Keuze | Een link is hooguit 255 tekens | Zoals `privacyUrl`; beslissing 74 noemt geen grens | `ContactLink::LONGEST_LINK` |
+| 1 | Keuze | Een telefoonnummer bestaat uit cijfers, spaties, haakjes en streepjes, met een plus vooraan | Dezelfde tekens als `PhoneNumber`; alleen het aantal cijfers verschilt | `ContactLink::PHONE_NUMBER` |
+| 1 | Keuze | Een lege toelichting wordt `null`, en spaties en regeleinden in een tekst worden één spatie | De app hoeft dan maar één geval te kennen. Alternatief: een lege tekst | `ContactLink` |
+| 1 | Keuze | Zonder rijen geeft de API een lege lijst: `GET /admin/settings`, en `GET /config` aan een lid. Een lege lijst opslaan waar er geen rijen waren, geeft geen auditregel | `null` in `GET /config` betekent dan alleen: niet ingelogd | `ContactLinks::NONE` |
+| 1 | Tekst | nl: "Dit veld klopt niet. Een naam is verplicht en heeft hooguit 40 tekens, een toelichting hooguit 100. Een link is een webadres met https of een telefoonnummer van minstens vijf cijfers." en: "This field is not right. A name is required and has at most 40 characters, an explanation at most 100. A link is a web address with https or a phone number of at least five digits." | Titel van `invalid_contact_link` | `translations/problems.*.yaml` |
+| 1 | Tekst | nl: "De app heeft al een knop om 112 te bellen. Kies een ander nummer." en: "The app already has a button to call 112. Choose another number." | Titel van `emergency_number_as_contact_link` | `translations/problems.*.yaml` |
