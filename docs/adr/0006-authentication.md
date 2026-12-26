@@ -80,8 +80,7 @@ the token storage, with the member and the channel.
 - **`Shared\Domain\RecentAuthentication`**: a session that logged in or confirmed with a password, code or
   invitation in the last 15 minutes is recent; a remembered session and an API token never are. `POST /auth/confirm`
   with a code by mail or the password makes a session recent. The app always asks for the code: one way that also
-  works for a member without a password, and that someone holding an unlocked phone cannot pass without the mail. The
-  password is for scripts, which read no mail. A new password, a new API token, adding a member with a role, changing the
+  works for a member without a password. The password is for scripts, which read no mail. A new password, a new API token, adding a member with a role, changing the
   e-mail address of a member, changing roles and erasing a member need it, otherwise the 403 problem
   `reauthentication_required`. An invitation goes out without it, but its secret stays out of the answer. An API token is never recent, so those actions run
   in the browser only. Symfony 8.4's sudo mode takes this over.

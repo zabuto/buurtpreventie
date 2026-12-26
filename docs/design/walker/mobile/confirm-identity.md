@@ -5,7 +5,7 @@ screen looks, this page says what it does.
 
 "Wachtwoord instellen" on Mijn gegevens opens this screen. The walker proves who they are with a code by mail and
 chooses a new password on the same screen. It never asks for the current password, so it works the same for a walker who
-has no password. Someone with an unlocked phone in their hands cannot set a password without the mail.
+has no password.
 
 `set-password.png` is another screen: it offers a password right after the first login, which is proof enough, so it
 asks for no code.

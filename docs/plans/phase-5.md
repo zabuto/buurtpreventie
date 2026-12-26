@@ -1281,6 +1281,10 @@ betekent de drie schermen opnieuw bouwen zonder winst die de proef laat zien. Dr
    `alert`, omdat de melding antwoord geeft op een tik van de loper. Voorstel: `alert` na een actie, `status` als het
    bereik uit zichzelf wegvalt.
 4. **De job "Browser" is geen verplichte controle** op `develop`. Voorstel: verplicht maken bij de merge van deze fase.
+5. **De hulptekst zegt "drie of vier losse woorden", maar drie korte woorden zijn vaak te zwak** voor de sterktecontrole
+   (fase 2, beslissing 34). In een steekproef van 20.000 combinaties van 3 uit 65 korte woorden weigerde die 47% van
+   wat lang genoeg was, zoals "kast wolk lepel"; bij vier woorden 1%. Voorstel: "Kies vier losse woorden". Alternatief:
+   een lagere grens; de lijst, de naam en het e-mailadres houden dan de slechtste wachtwoorden tegen.
 
 **Klein, voor een latere taak**
 
