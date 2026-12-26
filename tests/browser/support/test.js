@@ -103,7 +103,8 @@ export async function expectReflow(page) {
     const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(await overflow(), 'sideways scroll').toBeLessThanOrEqual(0);
 
-    await page.evaluate(() => document.documentElement.style.setProperty('font-size', '200%'));
+    // app.css sets 112.5%, so this is twice the size.
+    await page.evaluate(() => document.documentElement.style.setProperty('font-size', '225%'));
     expect(await overflow(), 'sideways scroll with text at 200%').toBeLessThanOrEqual(0);
     await page.evaluate(() => document.documentElement.style.removeProperty('font-size'));
 }

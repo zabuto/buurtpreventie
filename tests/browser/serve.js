@@ -66,8 +66,9 @@ run('openssl', [
     '-subj', '/CN=localhost', '-addext', 'subjectAltName=DNS:localhost', '-keyout', keyFile, '-out', certificateFile,
 ]);
 
-// A process group of its own, so the workers of the built-in server stop with it.
-const app = spawn(php, ['-S', `127.0.0.1:${APP_PORT}`, '-t', 'public', 'tests/browser/server.php'], {
+// Without the E in variables_order the built-in server hides the environment from Symfony, and a .env.local would decide
+// which database and mail server the tests use. A process group of its own lets the workers stop with the server.
+const app = spawn(php, ['-d', 'variables_order=EGPCS', '-S', `127.0.0.1:${APP_PORT}`, '-t', 'public', 'tests/browser/server.php'], {
     cwd: projectRoot,
     env: environmentFor('prod'),
     detached: true,
