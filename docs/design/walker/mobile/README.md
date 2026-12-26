@@ -210,7 +210,6 @@ in the look of the status "good". The image shows the steps for the iPhone.
 | `page-not-found.png` | Pagina niet gevonden | approved 2026-12-25 | 844 |
 | `under-construction.png` | In aanbouw | approved 2026-12-25 | 844 |
 | `help.png` | Hulp en spoed | draft | 1173 (scrolls) |
-| `privacy.png` | Privacyverklaring | later | 1255 (scrolls) |
 | `handbook.png` | Handleiding voor lopers | later | 999 (scrolls) |
 
 Why the groups are as they are:
@@ -218,15 +217,16 @@ Why the groups are as they are:
 - "Geen verbinding" and "Nieuwe versie beschikbaar" belong to Start: each is the start screen with a notice at the top.
 - "Ronde niet gevonden" and "Geen toegang" stand with the rounds, because a link to a round leads to them.
 - General holds the dead ends that can appear anywhere ("Hier liep iets mis", "Er ging iets mis", "Pagina niet
-  gevonden", "In aanbouw"), "Hulp en spoed" and the texts of the association.
+  gevonden", "In aanbouw"), "Hulp en spoed" and "Handleiding voor lopers".
 - The integration screens open from "Mijn account", but form a group of their own because they have their own flow:
   confirm, create, show the code once.
 
-"Privacyverklaring" and "Handleiding voor lopers" are designs for later. In the app, "Privacyverklaring" and
-"Toegankelijkheidsverklaring" open the association's own pages; without an address in the settings, the link is not
-there. "Handleiding voor lopers" opens "In aanbouw", which shows the name of the page it stands in for; the name in the
-image is an example. A screen without signing in shows no link to "In aanbouw", as that screen links to "Hulp en spoed",
-which needs a signed-in member.
+"Handleiding voor lopers" is a design for later. Its link opens "In aanbouw", which shows the name of the page it stands
+in for; the name in the image is an example. A screen without signing in shows no link to "In aanbouw", as that screen
+links to "Hulp en spoed", which needs a signed-in member.
+
+"Privacyverklaring" and "Toegankelijkheidsverklaring" have no screen in the app: each link opens a page of the
+association in a new tab, and is there only with an address in the settings.
 
 "Geen verbinding" and "Nieuwe versie beschikbaar" appear as a notice that slides down below the top bar; with reduced
 motion on, it appears without sliding. A notice with a button ("Ongedaan maken", "Vernieuwen") stays until the walker

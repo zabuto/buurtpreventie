@@ -538,7 +538,8 @@ gebruikt.
     - **Handleiding voor lopers**: de link staat op Hulp en spoed en gaat naar `#/handbook`, het scherm
       `under-construction`, want de tekst heeft nog geen bron. Dat scherm toont de naam van de pagina, een korte uitleg
       in B1 uit de vertalingen (nl en en) en een weg terug. "Privacyverklaring" in de afbeelding is een voorbeeld van
-      zo'n naam. Het ontwerp in het canvas (`privacy`, `handbook`) is de maat voor de fase die de tekst levert.
+      zo'n naam. Het ontwerp in het canvas (`handbook`) is de maat voor de fase die de tekst levert. Voor de
+      privacyverklaring is er geen scherm: de app linkt alleen naar de pagina van de vereniging (26 december 2026).
     - **Zonder inloggen geen link naar een scherm in aanbouw**: In aanbouw heeft een link naar Hulp en spoed, en die
       werkt pas na inloggen (beslissing 44).
     - **Geen kapotte link**: de browsertests volgen elke link naar `#/…` op elk scherm en falen als een link op Pagina
@@ -1122,7 +1123,7 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
   "Intrekken") en `my-account` (twee groepen en de rij Weergave, beslissing 41) terug naar concept, en kwam `display`
   erbij (beslissing 72). Die vijf, `welcome` (de tip, beslissing 73), `notifications`, `install-app` (beslissing 73),
   `not-found` en `no-access` zijn die dag goedgekeurd, en elk goedgekeurd scherm kreeg een export in licht en in donker.
-  De andere volgen, ook `help`, dat na zijn goedkeuring veranderde (beslissing 69); `privacy` en `handbook` komen later.
+  De andere volgen, ook `help`, dat na zijn goedkeuring veranderde (beslissing 69); `handbook` komt later.
 - Per goedgekeurd scherm: prompt B in de chat van het canvas (titels en een tabel), dan export via het menu van het
   canvas, dan prompt D in Claude Code met die tabel: de PNG's en de status in `docs/design/walker/mobile/`
   (beslissingen 1 en 2).
@@ -1209,8 +1210,8 @@ A. Welke schermen er zijn. Verwacht, op bestandsnaam:
    Mijn account: my-account, my-details, download-data, confirm-identity, my-activity, notifications, display,
    install-app.
    Koppelingen: integrations, confirm-identity-integration, new-integration, integration-created.
-   Algemeen: error, error-offline, page-not-found, under-construction, help. Met "· later" in de titel: privacy,
-   handbook; die controleer je alleen op hun titel. flow heeft geen status. Elk ander scherm heeft "· concept", tenzij
+   Algemeen: error, error-offline, page-not-found, under-construction, help. Met "· later" in de titel:
+   handbook; dat controleer je alleen op zijn titel. flow heeft geen status. Elk ander scherm heeft "· concept", tenzij
    ik het na deze controle goedkeurde.
 
 B. Navigatie
@@ -1511,9 +1512,11 @@ Gemeld, niet in deze fase opgelost:
 - **De testsessie met lopers** komt na de eerste release (beslissing 3).
 - **Opengrep scant geen JavaScript** (vastgesteld 12). Regels voor `frontend/` (bijvoorbeeld `innerHTML`,
   `unsafeHTML`, `eval`) kunnen erbij als de frontend groeit.
-- **Privacyverklaring en Handleiding voor lopers** (beslissing 34): de tekst en zijn bron, het A4 voor lopers in
-  `docs/user-guide/` met schermafbeeldingen uit de browsertests, de schermen volgens het canvas, en met de tekst de
-  link naar de Handleiding op de schermen zonder inloggen.
+- **Handleiding voor lopers** (beslissing 34): de tekst en zijn bron, het A4 voor lopers in `docs/user-guide/` met
+  schermafbeeldingen uit de browsertests, het scherm volgens het canvas, en met de tekst de link naar de Handleiding op
+  de schermen zonder inloggen.
+- **Privacyverklaring**: het voorstel voor de tekst komt in fase 6c, met
+  [phase-6c-privacy-statement.md](phase-6c-privacy-statement.md) als begin.
 - **Het statistiekscherm** op `/stats` blijft U5; offline terugmelden U6; pushmeldingen U4.
 - **De release kopieert `frontend/` naar `public/app/`** en de installer controleert de headers op een echte host:
   fase 6b.

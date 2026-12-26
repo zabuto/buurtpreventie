@@ -963,7 +963,7 @@ Na fase 2 tot en met 5c staat het model dat uitgebracht wordt; de conversie volg
 - [ ] Updater: handtekening controleren, back-up, nieuwe release naast de oude, migraties, omzetten, gezondheidscheck, automatisch terugzetten bij een fout; knop Terugzetten.
 - [ ] Overdracht mogelijk maken: updatebron en vertrouwde sleutels zijn te wijzigen via een ondertekende overdrachtsrelease, en met de hand in Onderhoud. Een echte overdracht is optioneel en nu niet aan de orde.
 - [ ] `docs/admin-guide/` in gewone taal: installeren, bijwerken, terugzetten, back-up terugzetten, PHP-versie, cron, testmail, datalek.
-- [ ] `docs/privacy/`: een voorstel voor de privacyverklaring en voor de toegankelijkheidsverklaring, en een sjabloon voor het verwerkingsregister, volgens Privacy en AVG. De vereniging past ze aan en zet de verklaringen op haar eigen pagina.
+- [ ] `docs/privacy/`: een voorstel voor de privacyverklaring en voor de toegankelijkheidsverklaring, en een sjabloon voor het verwerkingsregister, volgens Privacy en AVG. Een begin van de privacyverklaring staat in `docs/plans/phase-6c-privacy-statement.md`. De vereniging past ze aan en zet de verklaringen op haar eigen pagina.
 
 **Klaar als:** een update én een terugzetting op de proefinstallatie lukken met alleen de stappen uit `docs/admin-guide/`, en een test laat zien dat updatebron en sleutel via een overdrachtsrelease en via Onderhoud te wijzigen zijn. Een overdrachtsrelease naar een echte fork en de toets uit Overdraagbaarheid zijn optioneel. Daarmee is de MVP klaar.
 
