@@ -1,0 +1,65 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Workflows;
+
+use PHPUnit\Framework\Assert;
+use Symfony\Component\Yaml\Yaml;
+
+/**
+ * The jobs of ci.yml, and a way to run the script of a step outside GitHub.
+ */
+final readonly class CiWorkflow
+{
+    /**
+     * @return array<array<mixed>> the jobs by their key
+     */
+    public static function jobs(): array
+    {
+        $workflow = Yaml::parseFile(__DIR__ . '/../../.github/workflows/ci.yml');
+        Assert::assertIsArray($workflow);
+        $jobs = $workflow['jobs'] ?? null;
+        Assert::assertIsArray($jobs);
+        Assert::assertContainsOnlyArray($jobs);
+
+        return $jobs;
+    }
+
+    /**
+     * @param array<mixed> $job
+     *
+     * @return array<array<mixed>>
+     */
+    public static function steps(array $job): array
+    {
+        $steps = $job['steps'] ?? null;
+        Assert::assertIsArray($steps);
+        Assert::assertContainsOnlyArray($steps);
+
+        return $steps;
+    }
+
+    /**
+     * Runs the script of a step with the options GitHub gives `shell: bash`.
+     *
+     * @param array<mixed> $step
+     * @param array<string, string> $environment
+     */
+    public static function run(array $step, array $environment): int
+    {
+        $script = $step['run'] ?? null;
+        Assert::assertIsString($script);
+
+        $pipes = [];
+        $process = \proc_open(
+            ['bash', '--noprofile', '--norc', '-eo', 'pipefail', '-c', $script],
+            [1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']],
+            $pipes,
+            env_vars: [...['PATH' => (string) \getenv('PATH')], ...$environment],
+        );
+        Assert::assertIsResource($process, 'bash could not be started.');
+
+        return \proc_close($process);
+    }
+}

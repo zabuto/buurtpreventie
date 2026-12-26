@@ -19,7 +19,7 @@ These are not stored in files and must be set again on a fork or a recreated rep
 
 | Setting | Where | Why |
 | --- | --- | --- |
-| Branch protection on `develop`: pull request required, checks "Checks (PHP 8.4)", "Browser", "Security scan", "Database (MariaDB 10.11)", "Database (MariaDB 11.8)", "Database (MySQL 8.4)" and "Conventional Commit title" required | Settings → Branches | Auto-merge would not wait for green CI otherwise, an update that breaks the migrations or a query on one of the databases would merge, and a title outside Conventional Commits would become the commit message on `develop` |
+| Branch protection on `develop`: pull request required, checks "CI passed" and "Conventional Commit title" required, both from GitHub Actions | Settings → Branches | Auto-merge would not wait for green CI otherwise, an update that breaks the migrations or a query on one of the databases would merge, and a title outside Conventional Commits would become the commit message on `develop` |
 | Allow squash merging (default) and merge commits; no rebase merging | Settings → General | A pull request into `develop` lands as one commit; a release into `main` needs a merge commit |
 | Squash merge message: pull request title and description | Settings → General | The squash commit on `develop` carries the pull request title, which the commit convention expects, instead of the title of its first commit, and the description as its body |
 | Pull requests: collaborators only | Settings → General | The project takes no pull requests from others, as `.github/CONTRIBUTING.md` says |
@@ -36,6 +36,7 @@ These are not stored in files and must be set again on a fork or a recreated rep
 | `ci.yml`, database jobs "Database (MariaDB 10.11)", "Database (MariaDB 11.8)" and "Database (MySQL 8.4)" | Same | A fresh `APP_SECRET` and `AUDIT_SECRET` per run, migrations from an empty database, `doctrine:schema:validate`, every `down()` and up again, the database tests with `REQUIRE_DATABASE=1`, and every sample data set; see [testing.md](testing.md#database-tests) |
 | `ci.yml`, job "Browser" | Same | The frontend in Chromium, WebKit and Firefox, with axe-core; see [testing.md](testing.md#browser-tests) |
 | `ci.yml`, security scan job | Same | Opengrep with the rules in `.opengrep/rules/`; see [testing.md](testing.md#security-scan) |
+| `ci.yml`, job "CI passed" | Same, after the jobs above | Fails unless every other job of `ci.yml` succeeded; a failed, cancelled or skipped job counts as not succeeded. Branch protection requires this job and none of the others by name, so a job added to its `needs` is required without a change to the settings; `CiPassedJobTest` fails when one is missing there |
 | `pull-request-title.yml` | A pull request opened, edited, reopened or pushed to | The title is a Conventional Commit (`type(scope): summary`), because the squash merge makes it the commit message on `develop` |
 | `weekly.yml`, audit job | Monday 05:00 UTC and by hand | `composer audit` on `develop`; opens an issue on an advisory |
 | `weekly.yml`, look-ahead job | Same | Newest Symfony 8 on PHP 8.5, all checks; opens an issue on failure. Blocks nothing. Its checkout moves the release-line conflicts to `<8.0 \|\| >=9.0` and imports the logout routes through `security.route_loader`, which 7.4 lacks |
@@ -51,6 +52,17 @@ are pinned to a commit SHA; Dependabot keeps them up to date.
 `.github/dependabot.yml`: weekly for Composer, the npm packages of the browser tests (`tests/browser`), GitHub Actions
 and the images in `compose.yaml` (Mailpit; the database image is set through a variable, which Dependabot skips),
 targeting `develop`. Security updates target the default branch.
+
+**Images in CI.** Dependabot does not read the commands in `ci.yml`, and it skips every database image. So each image has
+one place that decides:
+
+| Image | Decided in | Kept equal by |
+| --- | --- | --- |
+| Mailpit in the job "Browser" | `compose.yaml`, updated by Dependabot | The job reads it (`docker compose config --images mailer`), so CI tests an update before it merges |
+| MariaDB in the job "Browser" | `compose.yaml`, by hand: the oldest supported line | `BrowserJobImagesTest`, which fails until `ci.yml` names the same line |
+| MariaDB and MySQL in the database jobs | `ci.yml`, by hand: the lines hosting packages offer | Nothing: these versions differ from development on purpose |
+
+A database image names the release line only, so every run gets its newest patch.
 
 **Cooldown.** Dependabot proposes a Composer or npm patch or minor only after 7 days and a major after 14;
 actions and images wait 7 days. No dependency is exempt; `DependabotCooldownTest` keeps it that way. Security
