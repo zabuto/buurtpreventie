@@ -157,7 +157,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   and keeping `AUDIT_SECRET`.
 - Every link in a mail starts at `DEFAULT_URI`, also when the app runs under a path such as
   `https://example.org/buurtpreventie`, with or without a trailing slash.
-- Dependabot also updates the Mailpit image in `compose.yaml`, after the same 7-day cooldown.
+- Dependabot also updates the Mailpit image in `compose.yaml`, after the same 7-day cooldown; the CI job "Browser"
+  reads its version from there.
 - Hurl files in `hurl/`, one per subject, that check a running app from the outside; none needs another, so they
   run in parallel.
 - Test coverage per class in the summary of the CI job "Checks" (`composer test:coverage`), as information only.

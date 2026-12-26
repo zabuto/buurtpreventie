@@ -8,7 +8,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Yaml\Yaml;
 
 /**
  * Branch protection requires the job "CI passed" and none of the other jobs of ci.yml by name, so a job this one does
@@ -22,7 +21,7 @@ final class CiPassedJobTest extends TestCase
     #[Test]
     public function it_waits_for_every_other_job_of_the_workflow(): void
     {
-        $others = \array_keys(\array_filter(self::jobs(), static fn(array $job): bool => self::NAME !== ($job['name'] ?? null)));
+        $others = \array_keys(\array_filter(CiWorkflow::jobs(), static fn(array $job): bool => self::NAME !== ($job['name'] ?? null)));
 
         $needs = self::ciPassed()['needs'] ?? null;
 
@@ -46,7 +45,7 @@ final class CiPassedJobTest extends TestCase
     #[Test]
     public function no_job_hides_its_failure(): void
     {
-        $hiding = \array_keys(\array_filter(self::jobs(), static fn(array $job): bool => \array_key_exists('continue-on-error', $job)));
+        $hiding = \array_keys(\array_filter(CiWorkflow::jobs(), static fn(array $job): bool => \array_key_exists('continue-on-error', $job)));
 
         self::assertSame([], $hiding);
     }
@@ -73,31 +72,15 @@ final class CiPassedJobTest extends TestCase
         yield 'no results at all' => ['results' => '', 'passes' => false];
     }
 
-    /**
-     * Runs the script of the job with the options GitHub gives `shell: bash`.
-     */
     private static function runScript(string $results): int
     {
-        $steps = self::ciPassed()['steps'] ?? null;
-        self::assertIsArray($steps);
+        $steps = CiWorkflow::steps(self::ciPassed());
         self::assertCount(1, $steps);
-        $step = $steps[0] ?? null;
-        self::assertIsArray($step);
+        $step = $steps[0] ?? [];
         self::assertSame(['RESULTS' => "\${{ join(needs.*.result, ' ') }}"], $step['env'] ?? null);
         self::assertSame('bash', $step['shell'] ?? null);
-        $script = $step['run'] ?? null;
-        self::assertIsString($script);
 
-        $pipes = [];
-        $process = \proc_open(
-            ['bash', '--noprofile', '--norc', '-eo', 'pipefail', '-c', $script],
-            [1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']],
-            $pipes,
-            env_vars: ['PATH' => (string) \getenv('PATH'), 'RESULTS' => $results],
-        );
-        self::assertIsResource($process, 'bash could not be started.');
-
-        return \proc_close($process);
+        return CiWorkflow::run($step, ['RESULTS' => $results]);
     }
 
     /**
@@ -105,23 +88,9 @@ final class CiPassedJobTest extends TestCase
      */
     private static function ciPassed(): array
     {
-        $job = \array_find(self::jobs(), static fn(array $job): bool => self::NAME === ($job['name'] ?? null));
+        $job = \array_find(CiWorkflow::jobs(), static fn(array $job): bool => self::NAME === ($job['name'] ?? null));
         self::assertNotNull($job, 'ci.yml has no job "CI passed", so the required check never reports and nothing merges.');
 
         return $job;
-    }
-
-    /**
-     * @return array<array<mixed>>
-     */
-    private static function jobs(): array
-    {
-        $workflow = Yaml::parseFile(__DIR__ . '/../../.github/workflows/ci.yml');
-        self::assertIsArray($workflow);
-        $jobs = $workflow['jobs'] ?? null;
-        self::assertIsArray($jobs);
-        self::assertContainsOnlyArray($jobs);
-
-        return $jobs;
     }
 }

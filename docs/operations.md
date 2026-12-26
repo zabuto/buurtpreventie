@@ -53,6 +53,17 @@ are pinned to a commit SHA; Dependabot keeps them up to date.
 and the images in `compose.yaml` (Mailpit; the database image is set through a variable, which Dependabot skips),
 targeting `develop`. Security updates target the default branch.
 
+**Images in CI.** Dependabot does not read the commands in `ci.yml`, and it skips every database image. So each image has
+one place that decides:
+
+| Image | Decided in | Kept equal by |
+| --- | --- | --- |
+| Mailpit in the job "Browser" | `compose.yaml`, updated by Dependabot | The job reads it (`docker compose config --images mailer`), so CI tests an update before it merges |
+| MariaDB in the job "Browser" | `compose.yaml`, by hand: the oldest supported line | `BrowserJobImagesTest`, which fails until `ci.yml` names the same line |
+| MariaDB and MySQL in the database jobs | `ci.yml`, by hand: the lines hosting packages offer | Nothing: these versions differ from development on purpose |
+
+A database image names the release line only, so every run gets its newest patch.
+
 **Cooldown.** Dependabot proposes a Composer or npm patch or minor only after 7 days and a major after 14;
 actions and images wait 7 days. No dependency is exempt; `DependabotCooldownTest` keeps it that way. Security
 updates are not subject to it. Composer itself withholds every release younger than 24 hours
