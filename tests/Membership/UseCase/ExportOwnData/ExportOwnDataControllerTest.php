@@ -78,22 +78,23 @@ final class ExportOwnDataControllerTest extends ApiTestCase
     }
 
     /**
-     * Whether a login is recent says something about the session, and the export holds what the app keeps.
+     * A field that joins the profile belongs in the export too (GDPR article 15). Whether a login is recent says
+     * something about the session, not about the member.
      */
     #[Test]
-    public function it_holds_the_whole_profile_without_the_state_of_the_session(): void
+    public function it_holds_every_field_of_the_profile_but_the_state_of_the_session(): void
     {
         $client = self::createClient();
+        $client->disableReboot();
         self::actingAs($client);
+        $client->request('GET', '/api/v1/me');
+        $profile = self::json($client);
+        self::assertArrayHasKey('recentlyAuthenticated', $profile);
+        unset($profile['recentlyAuthenticated']);
 
         $client->request('GET', '/api/v1/me/export');
 
-        /** @var array{profile: array<string, mixed>} $export */
-        $export = self::json($client);
-        self::assertSame(
-            ['id', 'email', 'name', 'displayName', 'phone', 'address', 'roles', 'consentContactShare', 'notifyOpenRounds', 'certified', 'mcpAllowed'],
-            \array_keys($export['profile']),
-        );
+        self::assertSame($profile, self::json($client)['profile'] ?? null);
     }
 
     #[Test]

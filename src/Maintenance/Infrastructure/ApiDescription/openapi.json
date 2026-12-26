@@ -6329,6 +6329,73 @@
                     },
                     "profile": {
                         "description": "The profile as GET /me gives it, without recentlyAuthenticated.",
+                        "required": [
+                            "id",
+                            "email",
+                            "name",
+                            "displayName",
+                            "phone",
+                            "address",
+                            "roles",
+                            "consentContactShare",
+                            "notifyOpenRounds",
+                            "certified",
+                            "mcpAllowed"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "format": "uuid"
+                            },
+                            "email": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "displayName": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "phone": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "address": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "roles": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
+                            "consentContactShare": {
+                                "type": "boolean"
+                            },
+                            "notifyOpenRounds": {
+                                "type": "boolean"
+                            },
+                            "certified": {
+                                "type": "boolean"
+                            },
+                            "mcpAllowed": {
+                                "type": "boolean"
+                            }
+                        },
                         "type": "object"
                     },
                     "account": {
