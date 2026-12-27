@@ -354,6 +354,9 @@ versions follow [Semantic Versioning](https://semver.org/).
   chooses otherwise. The device keeps the choice, also after logging out. On an iPhone the app follows the text size of
   the phone.
 - Taal (`#/account/language`): Dutch or English, for the app at once and for the mail to the member.
+- Mijn activiteit (`#/account/activity`): what the member did, newest first, each entry as a sentence with its day and
+  time, and "Meer laden" for older ones.
+- App op de telefoon (`#/account/install-app`): how to put the app on the home screen of an iPhone or an Android phone.
 - An error at a field of a form has an icon and the red of the border of that field.
 - The app starts in the language of the phone: Dutch, or English on a phone in any other language. After a login it
   speaks the language of the member. The first login keeps the language of the phone for the member, so their mail comes

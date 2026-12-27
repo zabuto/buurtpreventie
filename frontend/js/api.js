@@ -15,6 +15,7 @@ const ENDPOINTS = {
     integrations: ['GET', '/me/tokens'],
     createIntegration: ['POST', '/me/tokens'],
     revokeIntegration: ['DELETE', '/me/tokens/{tokenId}'],
+    activity: ['GET', '/me/activity'],
     myRounds: ['GET', '/me/rounds'],
     staffingGaps: ['GET', '/staffing-gaps'],
     signUp: ['PUT', '/rounds/{roundId}/walkers/me'],

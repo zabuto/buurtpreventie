@@ -23,6 +23,7 @@ supported browser is Safari 15.0, so the scripts are ES2021. Why Lit, and why wi
 | `js/paragraphs.js`, `js/phone-numbers.js` | The paragraphs of a text of the association, and the phone numbers in it that become a button |
 | `js/dates.js` | Moments, days, times and the greeting, on the clock of the Netherlands |
 | `js/scopes.js` | What an integration may do, in words |
+| `js/activity.js` | What an entry of the audit log says on Mijn activiteit, and when it happened |
 | `js/theme.js` | The colours of the association |
 | `js/components/app.js` | `<bp-app>`: everything around a screen, and which screen the address asks for |
 | `js/components/announcements.js` | `Announcements`: the notice above the tab bar and the problem below the top bar |
@@ -153,6 +154,24 @@ address: the code, unless the member is recent, the form, and the secret of what
   minute. The form offers tomorrow up to 365 days ahead, starts at 90 days, and leaves the refusal of a later day to
   the API.
 - What was filled in stays in the component when the API asks for a code after all, as the form makes way for that step.
+
+## Mijn activiteit
+
+The screen shows the entries of `/me/activity`, a page at a time. `js/activity.js` picks the line of each entry from a
+table with every action that the audit log records for a member, the lines of
+[my-activity.md](design/walker/mobile/my-activity.md). A handler that records a new action needs a line there and in both
+text files; `ActivityLinesTest` finds the actions in `src/` and fails without one. An action that the app does not know,
+as when the app is older than the API, reads "Iets gewijzigd" and never shows its code.
+
+A line about a round takes the date from `roundStartsAt` and says "een ronde" for a deleted round. "Meer laden" adds the
+next page and moves the focus to its first line. The screen fetches again on return to the app, unless the member loaded
+more: a new load would take those pages away.
+
+## App op de telefoon
+
+The page chooses the steps for Android when the browser says it is Android, and otherwise those for an iPhone; the member
+can switch. In the installed app, which iOS tells through `navigator.standalone` and other browsers through
+`display-mode: standalone`, it only says that the app is in use.
 
 ## Logging out
 

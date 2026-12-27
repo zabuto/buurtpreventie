@@ -10,11 +10,13 @@ import { Element } from './element.js';
 import { FocusInView } from './focus.js';
 import { icon } from './icons.js';
 import '../screens/account.js';
+import '../screens/activity.js';
 import '../screens/dead-end.js';
 import '../screens/details.js';
 import '../screens/display.js';
 import '../screens/download.js';
 import '../screens/help.js';
+import '../screens/install-app.js';
 import '../screens/integrations.js';
 import '../screens/language.js';
 import '../screens/login.js';
@@ -334,6 +336,10 @@ class App extends Element {
                 return html`<bp-integrations .config=${this.config} .member=${this.session.member}></bp-integrations>`;
             case 'new-integration':
                 return html`<bp-new-integration .config=${this.config} .member=${this.session.member}></bp-new-integration>`;
+            case 'activity':
+                return html`<bp-activity .config=${this.config} .member=${this.session.member}></bp-activity>`;
+            case 'install-app':
+                return html`<bp-install-app .config=${this.config} .member=${this.session.member}></bp-install-app>`;
             case 'help':
                 return html`<bp-help .config=${this.config} .member=${this.session.member} .failure=${this.failure}></bp-help>`;
             case 'welcome':

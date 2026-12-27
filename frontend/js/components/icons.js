@@ -9,6 +9,8 @@ const LINES = {
     close: svg`<path d="M6 6l12 12M18 6 6 18"></path>`,
     alert: svg`<circle cx="12" cy="12" r="9"></circle><path d="M12 7v6M12 16.5v.5"></path>`,
     warning: svg`<path d="M12 4 2.5 20h19zM12 10v4.5M12 17v.5"></path>`,
+    share: svg`<path d="M12 3v12M8 7l4-4 4 4M8 10H6v10h12V10h-2"></path>`,
+    add: svg`<rect x="4" y="4" width="16" height="16" rx="3"></rect><path d="M12 8v8M8 12h8"></path>`,
     copy: svg`<rect x="8.5" y="8.5" width="12" height="12" rx="2"></rect><path d="M4.5 15.5h-1V5a1.5 1.5 0 0 1 1.5-1.5h10.5v1"></path>`,
     offline: svg`<path d="M3 3l18 18M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.7M19 12.9a10 10 0 0 0-2.4-1.7M2 8.8a15 15 0 0 1 4.2-2.6M22 8.8A15 15 0 0 0 11 5M12 20h.01"></path>`,
     walker: svg`<circle cx="13.5" cy="4.5" r="2" fill="currentColor" stroke="none"></circle><path d="M9 21l2.5-6.5L14 17v4M11.5 14.5 13 9l-3.5 1.5L8 14M13 9l2 3.5 3 1"></path>`,

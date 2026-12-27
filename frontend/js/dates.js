@@ -50,6 +50,25 @@ export function formatDate(moment) {
     return `${day} ${month} ${year}`;
 }
 
+/** "donderdag 19 november" */
+export function formatDay(moment) {
+    const { weekday, day, month } = partsOf(new Date(moment), { weekday: 'long', day: 'numeric', month: 'long' });
+
+    return `${weekday} ${day} ${month}`;
+}
+
+/** When something happened before `now`: "Vandaag, 09:12", "12 november, 18:02", or with the year in another one. */
+export function formatPast(moment, now) {
+    const time = formatTime(moment);
+    if (isSameDay(moment, now)) {
+        return t('activity.today', { time });
+    }
+    const { day, month, year } = partsOf(new Date(moment), { day: 'numeric', month: 'long', year: 'numeric' });
+    const isThisYear = year === partsOf(new Date(now), { year: 'numeric' }).year;
+
+    return `${day} ${month}${isThisYear ? '' : ` ${year}`}, ${time}`;
+}
+
 /** The day of a moment, as a date field holds it: "2027-02-14". */
 export function dayOf(moment) {
     const { year, month, day } = partsOf(new Date(moment), { year: 'numeric', month: '2-digit', day: '2-digit' });

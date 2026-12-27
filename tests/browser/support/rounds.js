@@ -43,7 +43,10 @@ export function gap(startsAt, walkers, more = {}) {
     return round(startsAt, walkers, { walkersNeeded: 1, signedUp: false, ...more });
 }
 
-/** The answers behind Start, whose four lists are `current`, `upcoming`, `toReport` and `gaps`, and behind an empty Koppelingen. */
+/**
+ * The answers behind Start, whose four lists are `current`, `upcoming`, `toReport` and `gaps`, and behind an empty
+ * Koppelingen and Mijn activiteit.
+ */
 export function startAnswers({ current = [], upcoming = [], toReport = [], gaps = [], me = MARY } = {}) {
     const views = { all: current, upcoming, to_report: toReport };
 
@@ -52,5 +55,6 @@ export function startAnswers({ current = [], upcoming = [], toReport = [], gaps 
         'GET /me/rounds': (request) => ({ rounds: views[new URL(request.url()).searchParams.get('view')] }),
         'GET /staffing-gaps': { gaps },
         'GET /me/tokens': { tokens: [] },
+        'GET /me/activity': { entries: [], nextPage: null },
     };
 }

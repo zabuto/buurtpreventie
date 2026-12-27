@@ -11,6 +11,7 @@
     --muted: #4f5661;
     --line: #dadde3;
     --faint: #eef0f3;
+    --raised: #ffffff;
     --field-border: #7a818c;
     --orange-line: #edb676;
     --orange: #d9731a;
@@ -46,6 +47,7 @@
         --muted: #b4bac4;
         --line: #343a42;
         --faint: #262b32;
+        --raised: #434a54;
         --field-border: #939ba6;
         --orange-line: #8a5a1e;
         --orange: #f0a04b;
@@ -77,6 +79,7 @@
     --muted: #b4bac4;
     --line: #343a42;
     --faint: #262b32;
+    --raised: #434a54;
     --field-border: #939ba6;
     --orange-line: #8a5a1e;
     --orange: #f0a04b;
@@ -822,7 +825,9 @@ bp-password-field .hint {
 }
 
 /* A tint of the colour of the association; theme.js knows its strength. */
-.avatar::before {
+/* The number of a step has the same tint. */
+.avatar::before,
+.step-number::before {
     position: absolute;
     top: 0;
     right: 0;
@@ -1593,8 +1598,9 @@ bp-password-field .hint {
     color: var(--muted);
 }
 
-/* On Weergave and Taal that line belongs to the heading; on Meldingen it introduces the address. */
+/* On Weergave, Taal and App op de telefoon that line belongs to the heading; on Meldingen it introduces the address. */
 .screen-display h1 + p,
+.screen-install-app h1 + p,
 .screen-language h1 + p {
     margin-top: -0.5556rem;
 }
@@ -1700,6 +1706,126 @@ bp-password-field .hint {
 /* What it may do and until when belongs to the name above it. */
 .integration-terms {
     margin-top: -0.5556rem;
+}
+
+/* Mijn activiteit */
+
+/* The line between two entries runs from edge to edge. */
+.activity {
+    padding: 0;
+}
+
+.activity li {
+    padding: 0.7222rem 0.8889rem;
+}
+
+.activity-when {
+    color: var(--muted);
+    font-size: 0.8333rem;
+}
+
+/* App op de telefoon */
+
+/* A choice of two beside each other, or below each other with large text. */
+.segments {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2222rem;
+    padding: 0.2222rem;
+    border-radius: 0.7778rem;
+    background: var(--faint);
+}
+
+.segments .option {
+    flex: 1 1 6rem;
+}
+
+.segments .option + .option {
+    margin-top: 0;
+}
+
+.segments .option label {
+    justify-content: center;
+    min-height: 2.4444rem;
+    height: 100%;
+    padding: 0.2222rem 0.4444rem;
+    border: 1px solid transparent;
+    border-width: 0;
+    background: none;
+    color: var(--muted);
+    text-align: center;
+}
+
+.segments .option label::before,
+.segments .option label::after {
+    content: none;
+}
+
+/* The border shows the choice with forced colours, where the background and the shadow do not. */
+.segments .option input:checked + label {
+    padding: calc(0.2222rem - 1px) calc(0.4444rem - 1px);
+    border: 1px solid var(--line);
+    background: var(--raised);
+    box-shadow: 0 1px 3px rgba(22, 25, 29, 0.2);
+    color: var(--text);
+}
+
+.screen-install-app .card {
+    padding: 0.8889rem;
+}
+
+.screen-install-app .card .group-heading {
+    margin-bottom: 0.6667rem;
+}
+
+.screen-install-app > .hint {
+    font-size: 0.8333rem;
+}
+
+.steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.steps li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6667rem;
+}
+
+.steps li + li {
+    margin-top: 0.6667rem;
+}
+
+.step-number {
+    position: relative;
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.5556rem;
+    height: 1.5556rem;
+    overflow: hidden;
+    border-radius: 0.7778rem;
+    color: var(--initials);
+    font-size: 0.8333rem;
+    font-weight: 700;
+}
+
+.step-number span {
+    position: relative;
+}
+
+.step-text {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.step-text .icon {
+    width: 1.1111rem;
+    height: 1.1111rem;
+    vertical-align: -0.1667rem;
 }
 
 /* Signed out */
