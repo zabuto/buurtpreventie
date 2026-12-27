@@ -74,10 +74,13 @@ grootte van de app) in `docs/plans/phase-5.md`.
 
 ## Regels en risico's
 
-1. De app toont een knop alleen als `actions` hem noemt (beslissing 52). Ze rekent geen rechten uit. Op een ronde waar
-   het lid niet op staat, toont ze tot fase 5b alleen "Ik loop mee" (besloten op 27 december 2026): de API noemt voor
-   een coördinator daar ook wijzigen, verwijderen, melden, ging niet door en een opmerking plaatsen, en die knoppen
-   horen bij de schermen van de coördinator.
+1. De app toont een knop alleen als `actions` hem noemt (beslissing 52). Tot fase 5b ziet een coördinator op elke ronde
+   dezelfde knoppen als een loper (besloten op 27 december 2026), want `actions` noemt er voor een coördinator meer, en
+   die horen bij de schermen van de coördinator. Twee regels gelden daarom voor elk lid:
+   - Op een ronde waar het lid niet op staat, staat alleen "Ik loop mee". Wijzigen, verwijderen, melden, ging niet door en
+     een opmerking plaatsen vervallen.
+   - Op een eigen ronde staan wijzigen en verwijderen er alleen als het lid de enige loper is, zoals
+     `RoundPolicy::mayChange()` dat voor een loper bepaalt.
 2. Wie zich afmeldt, leest de opmerkingen van die ronde niet meer (beslissing 78): het scherm haalt de ronde opnieuw op
    en houdt niets van het vorige antwoord vast. Telefoonnummers, opmerkingen en toelichtingen uit `GET /rounds/{id}`
    staan alleen in het geheugen van het scherm: nooit in `localStorage`, een cache, een log of een adres (vastgesteld
@@ -193,7 +196,8 @@ Hangt af van: fase 1, Open vraag 1. Schermen: `round-buddy-needed`, `round-open-
 - [ ] De zes schermen op één component, met de tekst over de herinnering zonder aantal dagen (beslissing 53). (Open
   vraag 1)
 - [ ] De knoppen volgen `actions` (beslissing 52), met een browsertest per toestand, ook als `actions` leeg is, en voor
-  een coördinator op een ronde van anderen (Regels, punt 1). De knoppen van 3b openen In aanbouw. (Open vraag 1)
+  een coördinator op een ronde van anderen, op een eigen ronde alleen en op een eigen ronde met een loopmaatje (Regels,
+  punt 1). De knoppen van 3b openen In aanbouw. (Open vraag 1)
 - [ ] "Ik loop mee" met "Ongedaan maken", één verzoek bij dubbel tikken, een ronde die net vol is (Ontwerp, punt 3) en
   geen bereik. De code van Start wordt gedeeld, niet gekopieerd. (Open vraag 1)
 - [ ] De telefoonknop bij een loper die zijn nummer deelt, met de naam in de naam van de link, en zonder nummer geen
@@ -384,8 +388,8 @@ Mailpit en de Symfony-server, dan kan dit deel in één nacht. De opdracht voor 
 
 ### Prompt S: de conceptschermen gelijk aan de API
 
-Eenmalig, in de chat van het canvas. De prompt gaat over de schermen van deel 3a, 3b en 4 samen, zodat het
-canvas maar één keer verandert. Hij volgt de beslissingen 77 tot en met 84 in `docs/plans/phase-5.md`.
+Eenmalig, in de chat van het canvas. De prompt gaat over de schermen van deel 3a, 3b en 4 samen, met één
+scherm van deel 2, zodat het canvas maar één keer verandert. Hij volgt de beslissingen 77 tot en met 84 in `docs/plans/phase-5.md`.
 
 | Punt | Hoort bij |
 | --- | --- |
@@ -394,6 +398,7 @@ canvas maar één keer verandert. Hij volgt de beslissingen 77 tot en met 84 in 
 | 7 | beslissing 80 |
 | 8 tot en met 12 | Ontwerp van deel 3b, en beslissing 81 |
 | 13 | beslissing 82 |
+| 14 | de regel voor namen van knoppen in `docs/writing.md` |
 
 ````text
 Pas op de pagina Mobile de schermen hieronder aan. Lees eerst de bron van elk scherm opnieuw. Verander alleen wat hier
@@ -450,6 +455,10 @@ C. Zonder internet
    my-rounds. Elk een kopie, met onder de bovenbalk dezelfde zwarte melding als op start-offline. Een ronde is geen link
    en heeft geen pijl. Op calendar-offline zijn de plus in een dagdeel en de knop "Ronde plannen" weg. Op
    my-rounds-offline is "Resultaat melden" grijs, zoals "Ik loop mee" op start-offline.
+
+D. Mijn account
+14. install-app: in stap 2, "Tik onderin op Delen", komt "Delen" in vet, zoals "Zet op beginscherm" en "Voeg toe". Het
+   icoon ernaast blijft. De titel wordt "🔴 App op de telefoon · concept".
 
 Voeg aan het eind elk nieuw scherm toe aan flow, met dezelfde pijlen als hierboven. Zet nergens "goedgekeurd": dat doe
 ik zelf. Meld daarna in een tabel per bestand: nieuw of gewijzigd, de titel, de hoogte, en wat je niet kon doen. Voeg

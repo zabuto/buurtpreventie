@@ -43,8 +43,9 @@ daar. `docs/plans/phase-5-rounds.md` voor de toestanden van een ronde en voor pr
 aanpast.
 
 **Buiten dit deel**: een ronde plannen voor iemand anders, een loper van een ronde halen en een resultaat van een ander
-verwijderen. Dat zijn rechten van de coördinator (fase 5b). Tot die fase toont de app een coördinator ook geen knoppen
-van dit deel op een ronde waar die zelf niet op staat, al noemt `actions` ze (`phase-5-rounds.md`, Regels, punt 1).
+verwijderen. Dat zijn rechten van de coördinator (fase 5b). Tot die fase toont de app een coördinator
+dezelfde knoppen als een loper, al noemt `actions` er meer: geen op een ronde van anderen, en wijzigen en verwijderen
+alleen als enige loper van een eigen ronde (`phase-5-rounds.md`, Regels, punt 1).
 
 ## Open vragen
 
@@ -90,8 +91,8 @@ verwijderen) in `docs/plans/phase-5.md`.
 Punten 1 tot en met 9 vullen in wat de beslissingen openlaten. In `draft` kan de gebruiker ze nog wijzigen.
 
 1. **Elk scherm haalt eerst de ronde op en kijkt in `actions`.** Mag de actie niet (meer), dan opent de ronde, met een
-   melding in gewone taal. Zo werkt ook een adres dat een loper bewaarde. Hetzelfde geldt voor een coördinator op een
-   ronde van anderen.
+   melding in gewone taal. Zo werkt ook een adres dat een loper bewaarde. Hetzelfde geldt voor een coördinator bij
+   een knop die de app niet toont (`phase-5-rounds.md`, Regels, punt 1).
 2. **Na het opslaan vervangt de ronde het adres van het formulier**, met een melding. De terugknop komt dus niet op een
    verstuurd formulier uit. Bestaat de ronde niet meer (verwijderd, of de laatste loper meldde zich af), dan is dat Mijn
    rondes.

@@ -584,6 +584,8 @@ gebouwd scherm van dit deel staat op concept.
 - [x] De afbeeldingen, statussen en hoogtes staan in `docs/design/walker/mobile/`.
 - [x] Wat de gebruiker anders wil dan gebouwd, is aangepast in de app: `error-no-member` (beslissing 86) en de rondjes op
       `display`, `language` en `new-integration` (rand van 2 px, stip van 10 px).
+- [ ] `install-app`: "Delen" is vet in de app en nog niet in de afbeelding. Het canvas volgt met punt 14 van prompt S
+      ([phase-5-rounds.md](phase-5-rounds.md#prompt-s-de-conceptschermen-gelijk-aan-de-api)), daarna B en D.
 
 In de lijst staat alleen wat een eigen vormgeving heeft. Een verschil van een paar pixels, een regel die door het
 lettertype anders afbreekt, en een lege lijst of een laadtekst van één regel staan er niet in. De stappen voor Android en
