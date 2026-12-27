@@ -8,7 +8,7 @@ documentation and the texts users see.
 | Reader | Texts | Language |
 | --- | --- | --- |
 | Developer | Comments, docblocks, test names, assertion and log messages, developer exceptions, command output, identifiers, documentation | UK English |
-| User | Screen texts, labels, notifications, validation and error messages, e-mails, the installer | Dutch and English through translation files, at the levels below |
+| User | Screen texts, labels, notifications, validation and error messages, emails, the installer | Dutch and English through translation files, at the levels below |
 | Unclear | Such as an exception that may reach the screen | Decide explicitly: a text that can reach a user goes through the translation files |
 
 Which documents are Dutch and which English is listed in `AGENTS.md` (Language and naming).
@@ -99,3 +99,4 @@ follows what a text does, not where it sits.
   repository or the plan quotes; never restate law from memory.
 
 English user texts follow the same levels in plain English, and say "email" for the message and for the address.
+"E-mail" is the Dutch spelling: every English text, documentation and comments included, has "email".

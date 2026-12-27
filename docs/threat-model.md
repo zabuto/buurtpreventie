@@ -49,8 +49,8 @@ legacy import.
 - P11 Operator. Controls: the files, the secrets in `shared/`, console commands. Trusted for: everything.
 
 ## Assets
-- A1 Personal data of members: names, e-mail addresses, phone numbers and addresses; other members see a phone number
-  or address only with consent, and an e-mail address never.
+- A1 Personal data of members: names, email addresses, phone numbers and addresses; other members see a phone number
+  or address only with consent, and an email address never.
 - A2 Notes of reports and comments: free text by residents, not officers, about places and addresses, possibly
   indirectly about a person. Readable only by the walkers of the round, analysts and coordinators.
 - A3 Accounts and credentials: sessions, remember-me cookies, login codes, invitations, password hashes, API tokens.
@@ -109,7 +109,7 @@ legacy import.
 ### S1 Browser login and session
 - paths: `config/packages/security.yaml`, `config/routes/security.yaml`, `src/Identity/Infrastructure/Security/**`, `src/Identity/Infrastructure/*.php`, `src/Identity/Infrastructure/Password/**`, `src/Identity/Infrastructure/Persistence/**`, `src/Identity/UseCase/RequestLoginCode/**`, `src/Identity/UseCase/IssueInvitation/**`, `src/Identity/UseCase/SetPassword/**`, `src/Shared/Infrastructure/Security/TokenRecentAuthentication.php`
 - reached by: P1, P2, P8, P9, P10
-- input: e-mail address, password, login code with challenge id, invitation secret, `rememberMe`, cookies, `Origin`,
+- input: email address, password, login code with challenge id, invitation secret, `rememberMe`, cookies, `Origin`,
   `Referer`, `Sec-Fetch-Site` and `csrf-token` headers
 - invariants:
   - I1 A login refuses an unknown address, an inactive member, a member without a password and a wrong password alike:
@@ -123,7 +123,7 @@ legacy import.
     invitation or login code from before a deactivation works after a reactivation. Enforced: `MemberUserProvider`,
     `DeactivateMemberHandler`.
   - I5 A changing request under `/api/` without an `Authorization` header is same-origin. Enforced: `SameOriginGuard`.
-  - I6 Setting a password, creating a token, adding a member with a role, changing a member's e-mail address, changing
+  - I6 Setting a password, creating a token, adding a member with a role, changing a member's email address, changing
     roles, erasing a member and seeing the secret of an invitation need a login from the last 15 minutes, never a
     remember-me cookie or an API token. Enforced: `TokenRecentAuthentication::isRecent`, called in
     `SetPasswordHandler`, `CreateApiTokenHandler`, `AddMemberHandler`, `ChangeMemberHandler`,
@@ -170,7 +170,7 @@ legacy import.
     Enforced: `ApiTokenAuthenticator::rolesOnMcp`.
   - I18 A tool call needs `read` for a tool with `readOnlyHint: true` and `write` for any other, and a write counts
     towards the write limit. Enforced: `ScopedReferenceHandler::handle`.
-  - I19 No tool takes a member id, and no answer of a tool, resource or prompt holds a phone number, address, e-mail
+  - I19 No tool takes a member id, and no answer of a tool, resource or prompt holds a phone number, address, email
     address, report note or comment. Enforced: the `*Tool.php` classes; `tests/Shared/McpContactDetailsTest.php`.
   - I20 STDIO runs as the member of the token in `MCP_TOKEN`, checked once at start. Enforced: `StdioAuthentication`.
 - sinks: the Patrol handlers the tools call; text members typed, passed to an AI client
@@ -270,7 +270,7 @@ legacy import.
   - I40 The page to open after a login is a path behind the `#`, so a link never leads to another site. Enforced:
     `routeOf` and `replacePage` in `frontend/js/router.js`.
   - I41 `localStorage` holds no session, code, password or secret of an invitation or token: only the request for a
-    login code, also one to confirm a session, with its challenge id and the e-mail address, until a login, a
+    login code, also one to confirm a session, with its challenge id and the email address, until a login, a
     confirmation, another address or an hour; and the choices on Display (light or dark, text size), which say
     nothing about a member and stay after a logout. Enforced: `frontend/js/session.js`, `frontend/appearance.js`.
   - I42 The secret of a new token is on the page that made it and nowhere else in the browser, until the member leaves

@@ -15,7 +15,7 @@ POST {{baseUrl}}/api/v1/auth/confirm
 HTTP 204
 
 
-# Every member has these five keys and no e-mail address, and the first exactly these five.
+# Every member has these five keys and no email address, and the first exactly these five.
 GET {{baseUrl}}/api/v1/members
 HTTP 200
 [Asserts]

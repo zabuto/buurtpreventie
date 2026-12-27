@@ -19,7 +19,7 @@ use Symfony\Component\Security\Http\Authenticator\Passport\Credentials\CustomCre
 use Symfony\Component\Security\Http\Authenticator\Passport\Passport;
 
 /**
- * Logs a member in with e-mail address and password on POST /api/v1/auth/login. The member and the password are
+ * Logs a member in with email address and password on POST /api/v1/auth/login. The member and the password are
  * checked as passport steps, so the login throttling, which runs before them, stops an attempt before any hashing.
  * Every refusal gets the same answer, so it does not tell whether an address belongs to a member; PasswordCheck
  * keeps the timing equal.

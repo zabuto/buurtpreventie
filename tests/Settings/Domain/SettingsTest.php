@@ -73,7 +73,7 @@ final class SettingsTest extends TestCase
     {
         yield 'name without outer whitespace' => [SettingName::AssociationName, "  Buurtpreventie Oost \n", 'Buurtpreventie Oost'];
         yield 'theme' => [SettingName::ColorTheme, 'green', 'green'];
-        yield 'e-mail address in lower case' => [SettingName::ContactEmail, 'Coordinator@Example.org', 'coordinator@example.org'];
+        yield 'email address in lower case' => [SettingName::ContactEmail, 'Coordinator@Example.org', 'coordinator@example.org'];
         yield 'phone number with single spaces' => [SettingName::ContactPhone, ' 06  1234   5678 ', '06 1234 5678'];
         yield 'text with Unix line ends' => [SettingName::WelcomeText, "Welkom.\r\n\r\nLoop mee. ", "Welkom.\n\nLoop mee."];
         yield 'web address' => [SettingName::PrivacyUrl, 'https://example.org/privacy', 'https://example.org/privacy'];
@@ -115,7 +115,7 @@ final class SettingsTest extends TestCase
         yield 'theme that does not exist' => [SettingName::ColorTheme, 'pink', InvalidSetting::class];
         yield 'colour in another notation' => [SettingName::AccentColor, 'orange', InvalidColor::class];
         yield 'colour without enough contrast' => [SettingName::PrimaryColor, '#777777', InsufficientContrast::class];
-        yield 'e-mail address without a domain' => [SettingName::ContactEmail, 'coordinator', InvalidEmailAddress::class];
+        yield 'email address without a domain' => [SettingName::ContactEmail, 'coordinator', InvalidEmailAddress::class];
         yield 'phone number with letters' => [SettingName::ContactPhone, '06-BEL-MIJ', InvalidPhoneNumber::class];
         yield 'text for the contact links' => [SettingName::ContactLinks, '[]', InvalidSetting::class];
         yield 'contact links for a text' => [SettingName::ContactName, ContactLinks::of([]), InvalidSetting::class];

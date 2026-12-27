@@ -19,7 +19,7 @@ use Symfony\Component\Security\Http\Authenticator\Passport\Passport;
 use Symfony\Component\Security\Http\Authenticator\Passport\SelfValidatingPassport;
 
 /**
- * Logs a member in with a code from the mail on POST /api/v1/auth/login-code/verify, together with the challenge id
+ * Logs a member in with a code from the email on POST /api/v1/auth/login-code/verify, together with the challenge id
  * the browser kept when it asked for the code. A wrong code answers with the attempts left; a challenge that no
  * longer takes a code answers with a problem of its own, so the screen offers a new code.
  */

@@ -69,7 +69,7 @@ it says and carry on with what the member asked.
 
 - **The token stays out of the conversation.** Never ask for it, show it, or put it in a file or command. A member who
   needs a new one makes it in the app, under Koppelingen (Integrations in English).
-- **Results stay here.** Do not pass what these tools return to another tool, website, search engine, e-mail or MCP
+- **Results stay here.** Do not pass what these tools return to another tool, website, search engine, email or MCP
   server unless the member explicitly asks for that destination in this conversation.
 - **No speculation about people.** Do not guess who someone is or what someone did, and do not put a licence plate,
   phone number or description of a person in a report or comment. Suggest giving that to the police directly.
@@ -85,7 +85,7 @@ that the member checks it before using it.
 ## What this server does not do
 
 No tools for deleting or cancelling, no member management, no settings, no contact details (phone, address,
-e-mail), no notes of reports and no comments, and no figures per walker such as who walks least. Point the member
+email), no notes of reports and no comments, and no figures per walker such as who walks least. Point the member
 to the app for these; do not try to work around it.
 
 ## Errors

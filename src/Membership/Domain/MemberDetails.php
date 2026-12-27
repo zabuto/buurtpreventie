@@ -8,7 +8,7 @@ use App\Shared\Domain\EmailAddress;
 use App\Shared\Domain\PhoneNumber;
 
 /**
- * Who a member is and how to reach them. The e-mail address serves both mail and login.
+ * Who a member is and how to reach them. The email address serves both mail and login.
  */
 final readonly class MemberDetails
 {

@@ -4,7 +4,7 @@ rules:
     severity: ERROR
     message: >-
       Without autoescaping, every value a template prints goes out as HTML, so text a member typed can run as markup
-      or script in an e-mail or the installer. Keep Twig's escaping on, in the configuration and in templates.
+      or script in an email or the installer. Keep Twig's escaping on, in the configuration and in templates.
     paths:
       include:
         - "*.twig"

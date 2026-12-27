@@ -22,7 +22,7 @@ final class McpContactDetailsTest extends McpTestCase
 {
     /**
      * A coordinator who also analyses and walks sees the most; even then no tool, resource or prompt gives a phone
-     * number, address or e-mail address: of a walker who consented to sharing them, of the association, or typed into
+     * number, address or email address: of a walker who consented to sharing them, of the association, or typed into
      * a note or comment.
      */
     #[Test]
@@ -38,7 +38,7 @@ final class McpContactDetailsTest extends McpTestCase
     }
 
     /**
-     * The values above catch only what the sample data fill in. A field for a phone number, e-mail address, address or
+     * The values above catch only what the sample data fill in. A field for a phone number, email address, address or
      * full name fails here even when it is empty, and so does a note or comment with text, so a tool added later
      * cannot pass by answering a member whose details are blank.
      */

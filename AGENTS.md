@@ -28,7 +28,7 @@ The plan lives in docs/plans/plan.md and is leading. Read it before every phase.
   in their own folder. Modules use each other only through use cases or interfaces
   in Shared\Domain.
 - The frontend lives only in frontend/ and talks only to /api/v1.
-  Twig is used only for e-mails and the installer.
+  Twig is used only for emails and the installer.
 - PHPat rules must not fail; their messages point to docs/architecture.md.
 
 ## Definition of done for every task

@@ -62,7 +62,7 @@ The modules meet only through use cases or interfaces in `Shared\Domain`
   it and is what the app shows.
 - **`EmailAddress`** trims and lower-cases and keeps accents: with and without an accent are two
   mailboxes. The address is stored only in that form, in a `utf8mb4_bin` column.
-- **Unique for members: e-mail address and display name, not the full name.** Two members may share a
+- **Unique for members: email address and display name, not the full name.** Two members may share a
   full name. The display name is unique on its key, so "Jan H." and "jan h" clash. An erased member
   has no display name; a unique index in InnoDB allows any number of `NULL` keys on both databases.
 - **Meeting points and outcomes keep a unique name on the same key**, archived items included, since

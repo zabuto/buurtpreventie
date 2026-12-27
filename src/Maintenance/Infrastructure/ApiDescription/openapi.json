@@ -8,7 +8,7 @@
     "paths": {
         "/api/v1/auth/login": {
             "post": {
-                "summary": "Logs in with e-mail address and password and starts a session.",
+                "summary": "Logs in with email address and password and starts a session.",
                 "operationId": "post_auth_login",
                 "requestBody": {
                     "required": true,
@@ -60,7 +60,7 @@
         },
         "/api/v1/auth/login-code/verify": {
             "post": {
-                "summary": "Logs in with the code from the mail and the id of the request it belongs to.",
+                "summary": "Logs in with the code from the email and the id of the request it belongs to.",
                 "operationId": "post_auth_login_code_verify",
                 "requestBody": {
                     "required": true,
@@ -164,7 +164,7 @@
         },
         "/api/v1/auth/confirm": {
             "post": {
-                "summary": "Confirms the member with a code from the mail or the password, which makes the session recent for 15 minutes.",
+                "summary": "Confirms the member with a code from the email or the password, which makes the session recent for 15 minutes.",
                 "operationId": "post_auth_confirm",
                 "requestBody": {
                     "required": true,
@@ -914,7 +914,7 @@
                         "description": "The new password is set; every other remembered device has to log in again."
                     },
                     "422": {
-                        "description": "invalid_input when the password is shorter than 15 characters or longer than 4,096 bytes; password_too_weak when it is easy to guess: a common password, one holding the name or the part before the @ of the e-mail address of the member, or one too simple for a passphrase.",
+                        "description": "invalid_input when the password is shorter than 15 characters or longer than 4,096 bytes; password_too_weak when it is easy to guess: a common password, one holding the name or the part before the @ of the email address of the member, or one too simple for a passphrase.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1827,7 +1827,7 @@
         },
         "/api/v1/admin/members/{memberId}/invitation": {
             "post": {
-                "summary": "The secret is in the answer only for an admin with a recent login inviting a member who never logged in, to pass on\nby hand when no mail arrives; the frontend builds the link from it.",
+                "summary": "The secret is in the answer only for an admin with a recent login inviting a member who never logged in, to pass on\nby hand when no email arrives; the frontend builds the link from it.",
                 "operationId": "post_membership_invite_member",
                 "parameters": [
                     {
@@ -4940,7 +4940,7 @@
                 ],
                 "properties": {
                     "password": {
-                        "description": "At least 15 characters. Refused as password_too_weak when it is on the list of common passwords, holds the name of the member or the part of the e-mail address before the @ (capitals and spaces do not count), or is too simple.",
+                        "description": "At least 15 characters. Refused as password_too_weak when it is on the list of common passwords, holds the name of the member or the part of the email address before the @ (capitals and spaces do not count), or is too simple.",
                         "type": "string",
                         "maxLength": 4096,
                         "minLength": 15

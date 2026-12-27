@@ -28,7 +28,7 @@ use Symfony\Component\Uid\Uuid;
 
 /**
  * Consent, notifications and language go through their own use cases, so the audit log records them as the same actions
- * wherever they change. Name, display name and e-mail address stay with the admin: a hijacked session cannot move the
+ * wherever they change. Name, display name and email address stay with the admin: a hijacked session cannot move the
  * address a login code goes to.
  */
 #[WriteAction(authorization: 'member.change_contact_details', audit: 'member.contact_details_changed')]

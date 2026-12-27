@@ -6,7 +6,7 @@ namespace App\Beta\Infrastructure;
 
 use Twig\Environment;
 
-/** Violates the Twig rule: Twig outside e-mail and the installer. */
+/** Violates the Twig rule: Twig outside email and the installer. */
 final class Report
 {
     public function __construct(public Environment $twig)

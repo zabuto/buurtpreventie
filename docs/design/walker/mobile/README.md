@@ -260,8 +260,8 @@ both buttons. The text above them ends with the short name of the association:
 
 | In the settings | Buttons | Text above them |
 | --- | --- | --- |
-| Phone number and e-mail address | "Bellen" and "Mailen", side by side | "Vraag over een ronde? Bel of mail de coördinator van …" |
-| E-mail address only | "Mailen", full width | "Vraag over een ronde? Mail de coördinator van …" |
+| Phone number and email address | "Bellen" and "Mailen", side by side | "Vraag over een ronde? Bel of mail de coördinator van …" |
+| Email address only | "Mailen", full width | "Vraag over een ronde? Mail de coördinator van …" |
 | Phone number only | "Bellen", full width | "Vraag over een ronde? Bel de coördinator van …" |
 | Neither | none: the block is not there | none |
 

@@ -9,7 +9,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * How a member logs in. The e-mail address lives on the member, so the account holds only what proves who logs in.
+ * How a member logs in. The email address lives on the member, so the account holds only what proves who logs in.
  */
 #[ORM\Entity]
 #[ORM\UniqueConstraint(name: 'account_member', columns: ['member_id'])]

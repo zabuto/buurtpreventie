@@ -12,6 +12,6 @@ final class EmailAddressTaken extends DomainException implements StateConflict
 {
     public static function forAddress(EmailAddress $email): self
     {
-        return new self(\sprintf('Another member has the e-mail address %s.', $email->value));
+        return new self(\sprintf('Another member has the email address %s.', $email->value));
     }
 }

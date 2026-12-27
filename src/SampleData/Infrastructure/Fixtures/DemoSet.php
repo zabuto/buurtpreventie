@@ -30,7 +30,7 @@ final readonly class DemoSet implements FixtureSet
     private const string LOGO_COLOR = '#1d4ed8';
 
     /**
-     * The coordinator, who walks too: name, display name and e-mail address. A display name is the first name, with
+     * The coordinator, who walks too: name, display name and email address. A display name is the first name, with
      * an initial only where two share it, as in a group this size.
      *
      * @var array{string, string, string}

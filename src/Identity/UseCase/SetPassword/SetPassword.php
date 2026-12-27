@@ -15,7 +15,7 @@ final readonly class SetPassword
     public function __construct(
         #[OA\Property(
             description: 'At least 15 characters. Refused as password_too_weak when it is on the list of common '
-                . 'passwords, holds the name of the member or the part of the e-mail address before the @ (capitals and spaces '
+                . 'passwords, holds the name of the member or the part of the email address before the @ (capitals and spaces '
                 . 'do not count), or is too simple.',
         )]
         #[Assert\Length(min: 15)]

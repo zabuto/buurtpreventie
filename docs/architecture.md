@@ -20,7 +20,7 @@ src/
       Persistence/    Doctrine repositories: the only place for queries
       Security/       voters
       Mcp/            MCP resources and prompts, and the guards of the MCP server
-                      and other integrations: console commands, sample data, e-mail
+                      and other integrations: console commands, sample data, email
   Shared/
     Domain/           building blocks for every module: value objects and interfaces such as AuditTrail
     Infrastructure/   shared technical code: Doctrine types and transaction, Symfony authorization, problems,
@@ -164,7 +164,7 @@ A handler reaches storage, rights, the audit log and messages only through inter
 | `ExecutionContext`, `Channel` | The member performing the action with their roles (an `Actor`), or none for the system, and the channel (`web`, `api`, `mcp`, `cron`, `console`) | `Shared\Infrastructure\Security\TokenExecutionContext`, which reads Symfony's token storage; `RunAs` fills it for console commands and fixtures, an authenticator for HTTP and MCP. A member run through `RunAs` counts as a recent login: whoever runs a console command proved who they are by reaching the server |
 | `AuditTrail`, `AuditedAction` | Records an action; time, actor and channel come from the clock and the execution context | `Audit\Infrastructure\ChainedAuditTrail`, which links the entry to the hash chain as the last step of the transaction |
 | `MemberNames` | The display name of a member, or none for an erased one, so another module can record or show who acted | `Membership\Infrastructure\RepositoryMemberNames` |
-| `MemberDirectory`, `MemberProfile`, `MemberIdentity` | Whether a member is active, who wants to hear about open rounds, a member's names and phone number (only with consent), the address mail goes to (none for an inactive member), the language they read it in, and the identity the login works with, by id or e-mail address: id, current roles, whether the member may log in and `mcpAllowed` | `Membership\Infrastructure\RepositoryMemberDirectory` |
+| `MemberDirectory`, `MemberProfile`, `MemberIdentity` | Whether a member is active, who wants to hear about open rounds, a member's names and phone number (only with consent), the address mail goes to (none for an inactive member), the language they read it in, and the identity the login works with, by id or email address: id, current roles, whether the member may log in and `mcpAllowed` | `Membership\Infrastructure\RepositoryMemberDirectory` |
 | `RoundDirectory` | When rounds start, for a list of ids at once, so another module can date what it knows of a round; a deleted round is missing | `Patrol\Infrastructure\RepositoryRoundDirectory` |
 | `Authorization`, `AccessDenied` | `denyUnlessGranted()` asks the voters of every module and throws `AccessDenied` on a refusal | `Shared\Infrastructure\Security\SymfonyAuthorization` |
 | `Notifier`, `Notification` | Sends a member a message by type and parameters; the domain holds no texts. A mail reads each parameter through `Notification::text()` or `number()`, which refuse one the sender left out | `Shared\Infrastructure\Notification\AfterCommitNotifier`, which hands each message on after the commit, in a request once the response has left (`AfterResponse`), and logs a delivery that fails rather than throwing, as the change is stored by then; then `MailNotifier`, which mails every type in HTML and text through the `MailComposer` of its type; neither logs the parameters, which can hold a code or secret |
@@ -271,7 +271,7 @@ the cookie `__Host-buurtpreventie_remember` for 90 days, signed with `MemberUser
 the member's last new password or deactivation. Either one ends every remembered device and every session, because `MemberUser` is
 the same user
 only while that version is; the session that set it stays (`CurrentSession`), and so does its cookie. A login without
-an e-mail address is the 422 problem `invalid_input` with a field error. A login stamps the token with `authenticated_at`, which makes
+an email address is the 422 problem `invalid_input` with a field error. A login stamps the token with `authenticated_at`, which makes
 it recent for 15 minutes (`RecentAuthentication`); a session from the cookie and an API token never are.
 `POST /api/v1/auth/confirm` makes an existing session recent. It takes `{challengeId, code}` from
 `POST /api/v1/auth/login-code`, which the frontend uses, so it works for a member without a password too, or
@@ -328,7 +328,7 @@ consent, notifications about open rounds and the language, `nl` or `en`; null re
 text is refused. Consent, notifications and language go through `ChangeContactConsent`,
 `ChangeOpenRoundNotifications` and `ChangeLanguage`, so they are the same audit actions wherever they change. The
 language is null for a member who has none, such as before the first login, and nobody goes back to none. Name, display
-name and e-mail address stay with the admin, so a hijacked session cannot move the address a login code goes to. `PUT /me/password`
+name and email address stay with the admin, so a hijacked session cannot move the address a login code goes to. `PUT /me/password`
 (`SetPassword`) and `POST /me/tokens` (`CreateApiToken`) need a recent login, otherwise the 403 problem
 `reauthentication_required`; a login or confirmation with a code counts, which is how a member replaces a forgotten password.
 `GuessablePasswords` refuses a password that is easy to guess with 422 `password_too_weak`, one code for every rule so
@@ -417,22 +417,22 @@ not know is not found.
 
 **Members.** `GET /members` (`GetMemberSummaries`) lists the active members by display name for every member; a
 coordinator or admin sees the full name as well, and only their `search` matches on it. Phone number and address show only for a member who consents to share
-them, to everyone alike, and the e-mail address never does. The shape stays the same for every reader: `name`,
+them, to everyone alike, and the email address never does. The shape stays the same for every reader: `name`,
 `phone` and `address` are always there, null for what the reader may not see or what the member left empty, and the
 walkers in `GET /rounds/{id}` always carry `name` and `phone` too;
 there only a walker of the round and a coordinator get
 the phone number. The OpenAPI description names these fields
 with `#[OA\Property]` on the output, because Nelmio does not read an array shape from a docblock. Everything else about a member is under `/admin/members`,
 for the admin (voter attribute `member.view` and the other `member.*` attributes): `GET` lists every member that is
-not erased, deactivated ones included, and `GET /admin/members/{id}` (`GetMember`) shows one, both with e-mail
+not erased, deactivated ones included, and `GET /admin/members/{id}` (`GetMember`) shows one, both with email
 address, contact details, roles and choices (`ListMembers`); `POST` (`AddMember`) adds a member, `PATCH
-/admin/members/{id}` (`ChangeMember`) changes name, display name, e-mail address, contact details, certificate and
+/admin/members/{id}` (`ChangeMember`) changes name, display name, email address, contact details, certificate and
 `mcpAllowed` (MCP with every role of the member, whatever `mcpRoles` holds; erasing switches it off); a changed
 address ends the invitations and login codes mailed to the old one (`EndMailedLogins`, `account.end_mailed_logins`),
 `PUT /admin/members/{id}/roles` (`ChangeMemberRoles`) sets the roles, `POST` and `DELETE
 /admin/members/{id}/deactivation` (`DeactivateMember`, `ReactivateMember`) deactivate and reactivate, `DELETE
 /admin/members/{id}` (`EraseMember`) erases, and removes the account, API tokens, invitations and login codes with it
-(`EraseAccount`, `account.erase`). Adding a member with a role, changing an e-mail address, changing roles and erasing
+(`EraseAccount`, `account.erase`). Adding a member with a role, changing an email address, changing roles and erasing
 need a recent login, otherwise the 403 problem
 `reauthentication_required`. `POST /admin/members/{id}/invitation` (`InviteMember`) sends an invitation, also for a
 coordinator; the answer holds the secret only for an admin with a recent login inviting a member who never logged in, and the frontend
@@ -827,7 +827,7 @@ that has the knowledge implement it.
 Only classes in `<Module>\Infrastructure\Mail`, `Shared\Infrastructure\Mail` and
 `Maintenance\Infrastructure\Installer` use Twig.
 
-**Why.** Screens live in `frontend/` and use only the API. The backend renders e-mails and the one-off
+**Why.** Screens live in `frontend/` and use only the API. The backend renders emails and the one-off
 installer, nothing else.
 
 The installer is planned, not built.

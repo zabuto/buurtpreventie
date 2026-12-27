@@ -176,7 +176,7 @@ for the DNS rebinding protection and counts the requests of a token in an `Array
   reaches only the tools for every member.
 - `tests/Shared/McpContactDetailsTest.php` calls every tool, the resource and both prompts as a member who sees the
   most, with walkers who consented to sharing contact details and a note and comment that hold a phone number and an
-  e-mail address, and finds none of them. It also fails on a field for a phone number, e-mail
+  email address, and finds none of them. It also fails on a field for a phone number, email
   address, address or full name in any answer, empty or not, and on a note or comment with text, so a tool added
   later cannot slip one in that the sample data leave empty.
 - `tests/Identity/Infrastructure/Mcp/` covers the switch, the token-only firewall, both eras, the rate limit, the roles
@@ -252,7 +252,7 @@ change to the navigation or a form:
 
 - **Every message has a mail.** `MailNotifierTest` holds every notification type in `src/` against the composers, and
   `RoundMailsTest` renders each mail about a round in `nl` and `en` with the real Twig setup: the link stays under the
-  path of the base URL, and no name of another walker, phone number, address, e-mail address or note appears.
+  path of the base URL, and no name of another walker, phone number, address, email address or note appears.
   `TranslationKeysTest` requires the same keys in `nl` and `en` in every translation file.
 - **Nothing leaves before the commit.** `AfterCommitDeliveryTest` runs the notifier of the app against the real
   `DoctrineTransaction`: a mail after the commit and the response, none after a rollback.
@@ -345,7 +345,7 @@ in by itself and no file needs another, so Hurl runs them in parallel by default
 | `refusals.hurl` | The 401 problems of the login endpoints |
 | `account.hurl` | A login with a code from Mailpit, the own profile and its 422, a password too short, an API token created, listed without its secret, used, refused under `/me/tokens` and revoked, the admin's token list and revoke of a member's tokens, activity, export, logout, and the same code once more |
 | `rounds.hurl` | The rounds of the coming week, one round with walkers, one with a report, the gaps, the own rounds to report, the 422 for an open or too long period, the 404s, and the 403s of the admin for signing up, reports and history |
-| `members.hurl` | The member list without e-mail addresses, the admin list, one member, and the 422s and 404 |
+| `members.hurl` | The member list without email addresses, the admin list, one member, and the 422s and 404 |
 | `meeting-points-and-outcomes.hurl` | The lists for members and the admin, the 409 for a name that is taken, the 422 for half a position, the 404 for archiving |
 | `settings.hurl` | The settings, a patch without fields, the 422 for a weak colour, an unknown MCP role and text as a logo, the 404 for an image no setting names |
 | `audit-log.hurl` | The log as JSON and as CSV, and the 406 for another format |

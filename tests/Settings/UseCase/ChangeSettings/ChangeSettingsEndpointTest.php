@@ -143,7 +143,7 @@ final class ChangeSettingsEndpointTest extends ApiTestCase
         yield 'short name too long' => [['associationShortName' => \str_repeat('a', 31)], 'associationShortName'];
         yield 'theme that does not exist' => [['colorTheme' => 'pink'], 'colorTheme'];
         yield 'colour by name' => [['accentColor' => 'orange'], 'accentColor'];
-        yield 'e-mail address without domain' => [['contactEmail' => 'anna'], 'contactEmail'];
+        yield 'email address without domain' => [['contactEmail' => 'anna'], 'contactEmail'];
         yield 'six contact links' => [['contactLinks' => \array_fill(0, 6, self::CONTACT_LINK)], 'contactLinks'];
         yield 'text for the contact links' => [['contactLinks' => '14 0123'], 'contactLinks'];
         yield 'text for a contact link' => [['contactLinks' => [self::CONTACT_LINK, '14 0123']], 'contactLinks[1]'];

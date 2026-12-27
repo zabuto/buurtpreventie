@@ -14,7 +14,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * The e-mail address and the display name are unique, the full name is not: members who share it differ by display
+ * The email address and the display name are unique, the full name is not: members who share it differ by display
  * name. Erasing wipes what identifies the person but keeps the member, so every id other modules hold stays valid.
  */
 #[ORM\Entity]
@@ -203,7 +203,7 @@ final class Member
     }
 
     /**
-     * The details a member changes for themselves; name, display name and e-mail address stay with the admin.
+     * The details a member changes for themselves; name, display name and email address stay with the admin.
      *
      * @throws MemberErased
      */

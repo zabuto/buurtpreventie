@@ -35,7 +35,7 @@ value wins. Real secrets live only in `.env.local` or
 | `HSTS_MAX_AGE` | Seconds a browser keeps to HTTPS for this host after an API answer over HTTPS (`Strict-Transport-Security`), such as `31536000` for a year. Opt-in per installation: set it only once HTTPS works there, because a browser that has it refuses the site over HTTP until the time runs out, also when the certificate is lost. Covers this host only, not other subdomains of the domain | `0`, which sends no HSTS (in `config/services.yaml`) |
 | `SYMFONY_TRUSTED_PROXIES` | Only for an installation behind a proxy or CDN: the addresses of that proxy, comma-separated, each an IP address or a range such as `192.0.2.0/24`. The app then reads the client address from `X-Forwarded-For` and the scheme and port from `X-Forwarded-Proto` and `X-Forwarded-Port` (`SYMFONY_TRUSTED_HEADERS` names other headers). The client address counts toward the limits per IP address on login and login codes, and is stored shortened in the audit log. Behind a proxy without it, every visitor shares the address of the proxy, so one person can block logging in for everyone. Never set `REMOTE_ADDR` or `0.0.0.0/0`, nor trust a proxy while the server is also reachable directly: anyone then picks their own address, which defeats the limits per IP address | none: the client address is the address that connects |
 | `UPLOAD_DIR` | Absolute path of the folder for uploaded files, outside the web folder: the logo and icon go in `brand/` under it. The PHP user writes there, and a backup includes it | `var/uploads` in the project (in `config/services.yaml`) |
-| `DEFAULT_URI` | Base URL of the app for links outside a web request, such as in e-mails and from the console. A subdomain (`https://buurtpreventie.example.org`) or a path (`https://example.org/buurtpreventie`), without `/public`; a trailing slash makes no difference. Anything but an http or https address with a host and at most a path is an error as soon as the app sends a message. Its host is the only host the MCP server answers (DNS rebinding protection) | `http://localhost` (in `config/services.yaml`) |
+| `DEFAULT_URI` | Base URL of the app for links outside a web request, such as in emails and from the console. A subdomain (`https://buurtpreventie.example.org`) or a path (`https://example.org/buurtpreventie`), without `/public`; a trailing slash makes no difference. Anything but an http or https address with a host and at most a path is an error as soon as the app sends a message. Its host is the only host the MCP server answers (DNS rebinding protection) | `http://localhost` (in `config/services.yaml`) |
 
 ## Settings of the association
 
@@ -50,7 +50,7 @@ admin sets it, also when it equals the default, and null removes it again.
 | `colorTheme` | `blue`, `taupe`, `green`, `purple`, `grey` or `custom`; see [Colour theme](#colour-theme) | `blue` |
 | `primaryColor`, `accentColor` | `#rrggbb`; at least 4.5:1 and 3:1 against `#f6f7f9`, the light page | those of the theme |
 | `primaryDarkColor`, `accentDarkColor` | `#rrggbb`; at least 4.5:1 and 3:1 against `#1c2026`, a card in dark mode | those of the theme |
-| `contactName`, `contactEmail`, `contactPhone` | The coordinator members can reach: at most 100 characters, an e-mail address, a phone number | none |
+| `contactName`, `contactEmail`, `contactPhone` | The coordinator members can reach: at most 100 characters, an email address, a phone number | none |
 | `contactLinks` | The places to share or report something: a list of at most five rows in the order members see, always sent whole; see [Contact links](#contact-links). `GET /api/v1/config` gives it to a logged-in member only | an empty list |
 | `mailSenderName` | The name mails come from, at most 100 characters; the address stays `MAILER_FROM` | the name of the association |
 | `welcomeText`, `emergencyText` | Plain text in one or more languages, at most 2,000 characters; see [Welcome and emergency text](#welcome-and-emergency-text) | the standard text in `translations/settings.<locale>.yaml` |
@@ -182,7 +182,7 @@ The input of a use case refuses a longer value; the column holds at least as muc
 
 | Field | Maximum (characters) |
 | --- | --- |
-| E-mail address | 180 |
+| Email address | 180 |
 | Full name, display name | 100 |
 | Phone number | 30, with at least 6 digits; digits, spaces, brackets, hyphens and a leading `+` only |
 | Address | 255 |
@@ -192,7 +192,7 @@ The input of a use case refuses a longer value; the column holds at least as muc
 | Comment | 2,000 |
 | Note of a round report | 5,000 |
 | Name of an API token | 100 |
-| Password | at least 15 characters (NIST SP 800-63B for a password as the only factor), at most 4,096 bytes; any kind of character. Not on the list of common passwords in `src/Identity/Infrastructure/Password/common-passwords.txt`, not holding the member's name or the part of the e-mail address before the @ (a part shorter than 4 characters does not count), and at least medium on Symfony's `PasswordStrength`; capitals and spaces do not count |
+| Password | at least 15 characters (NIST SP 800-63B for a password as the only factor), at most 4,096 bytes; any kind of character. Not on the list of common passwords in `src/Identity/Infrastructure/Password/common-passwords.txt`, not holding the member's name or the part of the email address before the @ (a part shorter than 4 characters does not count), and at least medium on Symfony's `PasswordStrength`; capitals and spaces do not count |
 
 ### Other values
 
@@ -211,7 +211,7 @@ The input of a use case refuses a longer value; the column holds at least as muc
 | MCP sessions | Only for a client of the handshake era: the negotiated revision, one hour, in `var/cache/<env>/mcp-sessions/` | `config/packages/mcp.yaml` |
 | Invitation | `bpi_` and 64 hexadecimal characters, stored as SHA-256; 48 hours, once; a new invitation ends the earlier ones | `Invitation` |
 | Stay logged in | Cookie `__Host-buurtpreventie_remember` for 90 days: `Secure`, `HttpOnly`, `SameSite=Lax`, path `/`, no domain; ends with a new password or a deactivation | `config/packages/security.yaml` |
-| Recent login | 15 minutes after a login or a confirmation with a code or password; needed for a new password, a new API token, adding a member with a role, changing the e-mail address of a member, changing roles, erasing a member and seeing the secret of an invitation. A console command run as a member counts as recent | `TokenRecentAuthentication`, `RunAs` |
+| Recent login | 15 minutes after a login or a confirmation with a code or password; needed for a new password, a new API token, adding a member with a role, changing the email address of a member, changing roles, erasing a member and seeing the secret of an invitation. A console command run as a member counts as recent | `TokenRecentAuthentication`, `RunAs` |
 | Own activity | 50 entries per page, newest first | `ListOwnActivityHandler::PAGE_SIZE` |
 | Audit log of the admin | 50 entries per page, newest first; as CSV every matching entry, at most 10,000, read 500 at a time | `ListAuditEntriesHandler` |
 | Audit fields | A field name containing `password`, `secret`, `token` or `hash` is refused | `AuditEntry` |
