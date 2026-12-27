@@ -19,7 +19,7 @@
 | `tests/browser/` | The browser tests, on Node and Playwright; see [Browser tests](#browser-tests) |
 | `tests/Hosting/` | The front controller in the project root, which `.htaccess` uses where the project sits in the web root, and `robots.txt` |
 | `tests/Release/` | What `git archive` puts in the release: only the files the app runs on, without tests, tools or sample data |
-| `tests/Workflows/` | The job "CI passed" waits for every other job of `ci.yml` and passes only when all of them succeeded; the job "Browser" starts Mailpit and the database line of `compose.yaml`, and runs every engine and part |
+| `tests/Workflows/` | The job "CI passed" waits for every other job of `ci.yml` and passes only when all of them succeeded; the job `browser` starts Mailpit and the database line of `compose.yaml`, and runs every engine and part |
 
 ## Kinds of tests
 
@@ -206,7 +206,7 @@ for every route of the app, and no row without a route.
 ## Browser tests
 
 `tests/browser/` tests the frontend in the three independent engines: Chromium, WebKit (Safari, and every browser on an
-iPhone) and Firefox. The CI job "Browser" runs all of them on every pull request, divided over nine jobs at the same
+iPhone) and Firefox. The CI job `browser` runs all of them on every pull request, divided over nine jobs at the same
 time: three parts per engine.
 
 | Folder | Runs | For |
@@ -307,7 +307,7 @@ A test passes or fails for one reason only, every time:
 
 ## Checks
 
-`composer check` runs what the CI job "Checks" runs, in the order below. The database jobs (see
+`composer check` runs what the CI job `checks` runs, in the order below. The database jobs (see
 [Sample data in CI](#sample-data-in-ci)), the [browser tests](#browser-tests) and the [security scan](#security-scan)
 are CI jobs of their own.
 
@@ -329,7 +329,7 @@ Locally you can also run them one by one: `composer test`, `vendor/bin/phpstan a
 
 ### Coverage
 
-The CI job "Checks" also runs `composer test:coverage` with pcov and puts the totals and the coverage per class in
+The CI job `checks` also runs `composer test:coverage` with pcov and puts the totals and the coverage per class in
 the job summary. It is information only: no threshold, and a failure there never fails the run. That job has no
 database, so the Doctrine repositories count low. Locally the same script needs pcov or Xdebug (`XDEBUG_MODE=coverage`)
 and writes `var/coverage/coverage.txt`.
@@ -396,7 +396,7 @@ commands, save the cookies of a run with `-c "$TMPDIR/session.txt"` (for example
 
 ## Security scan
 
-The "Security scan" job in `ci.yml` runs Opengrep with the rules in `.opengrep/rules/`. It runs only
+The job `security-scan` in `ci.yml` runs Opengrep with the rules in `.opengrep/rules/`. It runs only
 in CI, because verifying the downloaded binary needs Cosign. It first runs the rule tests, then scans
 `src/`, `config/`, `templates/`, `public/`, `bin/` and `tools/`; any finding fails the job.
 

@@ -66,7 +66,7 @@ er anders gaat dan in beslissing 32) in `docs/plans/phase-5.md`.
 5. Elk scherm uit `docs/design/walker/mobile/README.md`, behalve die met status "later", goedgekeurd en gebouwd is.
 6. `ACCESSIBILITY.md` alleen noemt wat getest is.
 7. axe-core op elke toestand van dit deel geen overtreding vindt en de hoofdtaken met alleen het toetsenbord lukken, in
-   de job "Browser" (beslissing 29).
+   de job `browser` (beslissing 29).
 8. Elke controle onder Controles groen is, en CI groen op de laatste commit van de pull request naar `develop`. De merge
    volgt na akkoord van de beheerder van de repo.
 

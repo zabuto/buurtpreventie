@@ -61,7 +61,7 @@ verwijderen) in `docs/plans/phase-5.md`.
    (test per actie).
 4. Een formulier bij een fout, bij een 5xx en zonder bereik blijft staan met wat de loper invulde (beslissing 44).
 5. axe-core op elk scherm en elke toestand geen overtreding vindt, en een ronde plannen en een resultaat melden met
-   alleen het toetsenbord lukt, in de job "Browser" (beslissing 29).
+   alleen het toetsenbord lukt, in de job `browser` (beslissing 29).
 6. Elke controle onder Controles groen is, en CI groen op de laatste commit van de pull request naar `develop`. De merge
    volgt na akkoord van de beheerder van de repo.
 

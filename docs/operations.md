@@ -30,12 +30,15 @@ These are not stored in files and must be set again on a fork or a recreated rep
 
 ## CI
 
+The jobs of `ci.yml` start at the same time. Their names say how long they take: "Quick" is a few minutes at most, and
+"Long" is up to ten. GitHub lists them in the order of the table.
+
 | Workflow | When | What |
 | --- | --- | --- |
-| `ci.yml`, checks job | Every pull request, every push to `develop` and `main` | `composer check` on PHP 8.4; see [testing.md](testing.md) |
-| `ci.yml`, database jobs "Database (MariaDB 10.11)", "Database (MariaDB 11.8)" and "Database (MySQL 8.4)" | Same | A fresh `APP_SECRET` and `AUDIT_SECRET` per run, migrations from an empty database, `doctrine:schema:validate`, every `down()` and up again, the database tests with `REQUIRE_DATABASE=1`, and every sample data set; see [testing.md](testing.md#database-tests) |
-| `ci.yml`, job "Browser" | Same | The frontend in Chromium, WebKit and Firefox, with axe-core; see [testing.md](testing.md#browser-tests) |
-| `ci.yml`, security scan job | Same | Opengrep with the rules in `.opengrep/rules/`; see [testing.md](testing.md#security-scan) |
+| `ci.yml`, job `security-scan`: "Quick: security scan" | Every pull request, every push to `develop` and `main` | Opengrep with the rules in `.opengrep/rules/`; see [testing.md](testing.md#security-scan) |
+| `ci.yml`, job `checks`: "Quick: code and API (PHP 8.4)" | Same | `composer check` on PHP 8.4; see [testing.md](testing.md) |
+| `ci.yml`, job `database`: "Quick: database (…)", for MariaDB 10.11, MariaDB 11.8 and MySQL 8.4 | Same | A fresh `APP_SECRET` and `AUDIT_SECRET` per run, migrations from an empty database, `doctrine:schema:validate`, every `down()` and up again, the database tests with `REQUIRE_DATABASE=1`, and every sample data set; see [testing.md](testing.md#database-tests) |
+| `ci.yml`, job `browser`: "Long: app in … (part 1 of 3)" | Same | The frontend in Chromium, WebKit and Firefox, with axe-core; see [testing.md](testing.md#browser-tests) |
 | `ci.yml`, job "CI passed" | Same, after the jobs above | Fails unless every other job of `ci.yml` succeeded; a failed, cancelled or skipped job counts as not succeeded. Branch protection requires this job and none of the others by name, so a job added to its `needs` is required without a change to the settings; `CiPassedJobTest` fails when one is missing there |
 | `pull-request-title.yml` | A pull request opened, edited, reopened or pushed to | The title is a Conventional Commit (`type(scope): summary`), because the squash merge makes it the commit message on `develop` |
 | `weekly.yml`, audit job | Monday 05:00 UTC and by hand | `composer audit` on `develop`; opens an issue on an advisory |
@@ -58,8 +61,8 @@ one place that decides:
 
 | Image | Decided in | Kept equal by |
 | --- | --- | --- |
-| Mailpit in the job "Browser" | `compose.yaml`, updated by Dependabot | The job reads it (`docker compose config --images mailer`), so CI tests an update before it merges |
-| MariaDB in the job "Browser" | `compose.yaml`, by hand: the oldest supported line | `BrowserJobImagesTest`, which fails until `ci.yml` names the same line |
+| Mailpit in the job `browser` | `compose.yaml`, updated by Dependabot | The job reads it (`docker compose config --images mailer`), so CI tests an update before it merges |
+| MariaDB in the job `browser` | `compose.yaml`, by hand: the oldest supported line | `BrowserJobImagesTest`, which fails until `ci.yml` names the same line |
 | MariaDB and MySQL in the database jobs | `ci.yml`, by hand: the lines hosting packages offer | Nothing: these versions differ from development on purpose |
 
 A database image names the release line only, so every run gets its newest patch.

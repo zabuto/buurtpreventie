@@ -157,11 +157,11 @@ versions follow [Semantic Versioning](https://semver.org/).
   and keeping `AUDIT_SECRET`.
 - Every link in a mail starts at `DEFAULT_URI`, also when the app runs under a path such as
   `https://example.org/buurtpreventie`, with or without a trailing slash.
-- Dependabot also updates the Mailpit image in `compose.yaml`, after the same 7-day cooldown; the CI job "Browser"
+- Dependabot also updates the Mailpit image in `compose.yaml`, after the same 7-day cooldown; the CI job `browser`
   reads its version from there.
 - Hurl files in `hurl/`, one per subject, that check a running app from the outside; none needs another, so they
   run in parallel.
-- Test coverage per class in the summary of the CI job "Checks" (`composer test:coverage`), as information only.
+- Test coverage per class in the summary of the CI job `checks` (`composer test:coverage`), as information only.
 - CI jobs on MariaDB 10.11, MariaDB 11.8 and MySQL 8.4: migrations from an empty database, schema validation,
   every `down()`, the database tests and every sample data set.
 - Opengrep rules against queries outside a repository, query builder parts built from strings, predictable random
@@ -330,7 +330,7 @@ versions follow [Semantic Versioning](https://semver.org/).
   dark mode, a page for an unknown address and for a failure, a notice for browsers that are too old, and security
   headers with a strict Content-Security-Policy. When a failure leaves unknown who is there, its page names no
   association and has no link, only the line about 112.
-- Browser tests in Chromium, WebKit and Firefox (`tests/browser/`, CI job "Browser") with axe-core for WCAG 2.2 A and AA.
+- Browser tests in Chromium, WebKit and Firefox (`tests/browser/`, CI job `browser`) with axe-core for WCAG 2.2 A and AA.
 - `robots.txt` and `X-Robots-Tag` keep search engines out of the app and the API.
 - The first screens of the app for walkers: logging in with a password or a code from the mail, and Start with the next
   round, a report still to write and the rounds that need a buddy, with one tap to join and to undo.

@@ -31,7 +31,7 @@ final class BrowserJobMatrixTest extends TestCase
         $parts = self::matrix('part');
         $count = \count($parts);
 
-        self::assertSame(\array_map(static fn(int $part): string => \sprintf('%d/%d', $part, $count), \range(1, $count)), $parts);
+        self::assertSame(\array_map(static fn(int $part): string => \sprintf('%d of %d', $part, $count), \range(1, $count)), $parts);
     }
 
     /**

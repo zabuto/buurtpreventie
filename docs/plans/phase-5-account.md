@@ -79,7 +79,7 @@ Geen. Wat het plan openliet, is ingevuld onder Ontwerp.
 2. Geen link naar `#/account`, een onderdeel daarvan, `#/help` of `#/welcome/<geheim>` op In aanbouw uitkomt; alleen de
    Handleiding voor lopers doet dat (beslissing 34).
 3. axe-core op elk scherm en elke toestand van dit deel geen overtreding vindt en de hoofdtaken met alleen het
-   toetsenbord lukken, in de job "Browser" (beslissing 29).
+   toetsenbord lukken, in de job `browser` (beslissing 29).
 4. Elke controle onder Controles groen is.
 5. CI groen is op de laatste commit van de pull request naar `develop`. De merge volgt na akkoord van de beheerder van
    de repo.
@@ -365,7 +365,7 @@ Hangt af van: elke fase die klaar is. Blijft er een fase open, dan beschrijft de
 - [x] `docs/`, `CHANGELOG.md`, `docs/glossary.md` en `docs/threat-model.md` opnieuw gelezen tegen de code en bijgewerkt.
   (`glossary.md` en `threat-model.md` aangevuld, `phase-3.md` verwijst naar beslissingen 74 en 76; `CHANGELOG.md`,
   `architecture.md`, `configuration.md`, `frontend.md` en `testing.md` kloppen; `testing.md` noemt hoe de
-  CI-job "Browser" verdeeld is)
+  CI-job `browser` verdeeld is)
 - [x] In `docs/plans/phase-5.md` de tabel onder Schermen, vastgesteld 2 en 5, en de kolom "Ontbreekt" bij vastgesteld
   19; in `docs/plans/plan.md` "Fasen en stand". (`4d4f157`, `6bade6f`)
 - [x] `composer test` zonder database, elke controle onder Controles, en CI groen op de pull request. (`composer test`
@@ -853,4 +853,4 @@ staat, en per beslissing die op de gebruiker wacht.
 | Review | Keuze | Een tik met Ctrl, Cmd of Shift op "Wachtwoord instellen" of "Nieuwe koppeling maken" verstuurt geen code | De pagina opent dan in een ander tabblad, dat van de tik niets weet. Daar staat hoe je een code krijgt | `askForCode()` in `confirmation.js` |
 | Review | Tekst | nl: "Tik op "Stuur een nieuwe code". Je krijgt dan een mail op {email} met een code van 6 cijfers. Zo weten we zeker dat jij het bent." en: "Tap "Send a new code". You will then get an email at {email} with a six-digit code. That way we know for sure that it is you." | Staat er als er geen code onderweg is; de goedgekeurde tekst belooft dan een mail die niet komt | `confirm.not_sent` |
 | Review | Tekst | nl: "Tik op "Opnieuw proberen". Lukt het dan nog niet? Kom later terug." en: "Tap "Try again". Does it still not work? Come back later." | Besloten op 27 december 2026: een tekst die een knop letterlijk noemt, zet de naam tussen aanhalingstekens (`docs/writing.md`) | `error.advice` |
-| Review | Keuze | De CI-job "Browser" is gesplitst in negen: Chromium, WebKit en Firefox, elk in drie delen | Besloten op 27 december 2026: in één job duurden ze ruim een half uur, in zes jobs hooguit 9 minuten, waarvan ruim 80% testtijd. Branch protection kijkt alleen naar "CI passed" | `ci.yml`, `BrowserJobMatrixTest` |
+| Review | Keuze | De CI-job `browser` is gesplitst in negen: Chromium, WebKit en Firefox, elk in drie delen | Besloten op 27 december 2026: in één job duurden ze ruim een half uur, in zes jobs hooguit 9 minuten, waarvan ruim 80% testtijd. Branch protection kijkt alleen naar "CI passed" | `ci.yml`, `BrowserJobMatrixTest` |

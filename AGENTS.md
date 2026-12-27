@@ -94,7 +94,7 @@ The plan lives in docs/plans/plan.md and is leading. Read it before every phase.
 - Test: composer test (all; database tests skip), symfony composer test (all, with the database),
   composer test:unit (in-memory unit tests only), composer test:coverage (coverage per class in
   var/coverage/coverage.txt; needs pcov or Xdebug)
-- The CI job "Checks": composer check (validate, audit, container lint, deprecations, Mago format,
+- The CI job `checks`: composer check (validate, audit, container lint, deprecations, Mago format,
   lint and analyze, Rector dry run, PHPStan level max with PHPat, PHPUnit). The database jobs, the browser
   tests and the Opengrep security scan are CI jobs of their own (docs/testing.md).
 - Browser tests: symfony run npm run test:chromium in tests/browser, with the database and Mailpit running

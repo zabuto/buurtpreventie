@@ -67,7 +67,7 @@ grootte van de app) in `docs/plans/phase-5.md`.
 4. Geen link in de app op Pagina niet gevonden uitkomt, en In aanbouw alleen opent voor de Handleiding en de schermen
    van deel 3b.
 5. axe-core op elk scherm en elke toestand geen overtreding vindt, en een ronde vinden en meelopen met alleen het
-   toetsenbord lukt, in de job "Browser" (beslissing 29).
+   toetsenbord lukt, in de job `browser` (beslissing 29).
 6. Elke controle onder Controles groen is, en CI groen op de laatste commit van de pull request naar `develop`. De merge
    volgt na akkoord van de beheerder van de repo.
 
