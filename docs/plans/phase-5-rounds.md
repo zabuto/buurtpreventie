@@ -35,17 +35,17 @@ Een loper opent een ronde, loopt met één tik mee, ziet de eigen rondes en vind
 
 | Groep in `docs/design/walker/mobile/README.md` | Schermen | Ontwerp |
 | --- | --- | --- |
-| Round | alle zeven | concept |
-| Result | alleen `round-past` | concept |
-| My rounds | beide | concept |
-| Calendar | alle drie | concept |
+| Round | alle acht | concept |
+| Result | `round-past`, `round-past-unreported` | concept |
+| My rounds | `my-rounds`, `my-rounds-empty` | concept |
+| Calendar | `calendar`, `calendar-list`, `calendar-past` | concept |
 | Errors with a round | `not-found`, `no-access` | goedgekeurd |
-| nieuw, uit prompt S | `round-started-alone`, `round-past-unreported` | nog te maken |
 
 Bronnen: `docs/plans/phase-5.md` voor de feiten (vastgesteld 1 tot en met 29), de beslissingen (1 tot en met 86), de
 afspraken en [de lessen uit deel 2](phase-5.md#lessen-uit-deel-2); een beslissing zonder bestandsnaam hieronder staat
 daar. `docs/design/walker/mobile/` voor de afbeeldingen en de README. De conceptschermen zijn op 27 december 2026 naast
-de API gelegd, in versie `1798323193-982e` van het canvas; wat niet klopt, staat in prompt S (Bijlagen).
+de API gelegd, in versie `1798323193-982e` van het canvas; wat niet klopte, is die dag
+aangepast met prompt S (Bijlagen).
 
 **Buiten dit deel**: alles met een formulier of een bevestiging, dus afmelden, een opmerking plaatsen, resultaat melden,
 ging niet door, plannen, wijzigen en verwijderen (`docs/plans/phase-5-round-actions.md`), en offline
@@ -53,7 +53,7 @@ ging niet door, plannen, wijzigen en verwijderen (`docs/plans/phase-5-round-acti
 
 ## Open vragen
 
-1. **De schermen goedkeuren.** De gebruiker, na prompt S. Blokkeert: fase 2 tot en met 6, elk alleen voor de eigen
+1. **De schermen goedkeuren.** De gebruiker. Blokkeert: fase 2 tot en met 6, elk alleen voor de eigen
    schermen.
 
 De andere vragen zijn beantwoord op 27 december 2026: beslissing 77 (splitsen), 78 (wie een opmerking leest) en 79 (de
@@ -302,7 +302,6 @@ Hangt af van: elke fase die klaar is. Blijft er een fase open, dan beschrijft de
 | Wat | Blokkeert | Hoe |
 | --- | --- | --- |
 | Pull request #105 mergen | ja, alles | Alleen de beheerder van de repo |
-| Prompt S in het canvas | ja, fase 2 tot en met 6 | Staat onder Bijlagen |
 | De schermen goedkeuren en exporteren | ja, elke fase voor haar eigen schermen | Met prompt B en D uit `phase-5.md` |
 | Database, Mailpit en de Symfony-server starten | ja, voor browsertests | Staan ze uit, dan meldt de sessie welke |
 | De dev-database vullen met `demo` | ja, voor Hurl na fase 1 | Met akkoord, want elke sessie deelt hem |
@@ -388,8 +387,9 @@ Mailpit en de Symfony-server, dan kan dit deel in één nacht. De opdracht voor 
 
 ### Prompt S: de conceptschermen gelijk aan de API
 
-Eenmalig, in de chat van het canvas. De prompt gaat over de schermen van deel 3a, 3b en 4 samen, met één
-scherm van deel 2, zodat het canvas maar één keer verandert. Hij volgt de beslissingen 77 tot en met 84 in `docs/plans/phase-5.md`.
+Op 27 december 2026 in de chat van het canvas gegeven (versie `1798380939-439a`), en hier te lezen tot de schermen zijn
+goedgekeurd. De prompt gaat over de schermen van deel 3a, 3b en 4 samen, met één scherm van deel 2, zodat het canvas
+maar één keer verandert. Hij volgt de beslissingen 77 tot en met 84 in `docs/plans/phase-5.md`.
 
 | Punt | Hoort bij |
 | --- | --- |

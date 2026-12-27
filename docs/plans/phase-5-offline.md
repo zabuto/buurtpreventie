@@ -38,7 +38,7 @@ De app opent zonder bereik met de laatst opgehaalde rondes en meldt een nieuwe v
 | Groep in `docs/design/walker/mobile/README.md` | Schermen | Ontwerp |
 | --- | --- | --- |
 | Start | `start-offline`, `update-available` | goedgekeurd |
-| nieuw, uit prompt S | `calendar-offline`, `my-rounds-offline` | nog te maken |
+| Calendar, My rounds | `calendar-offline`, `my-rounds-offline` | concept |
 
 Bronnen: `docs/plans/phase-5.md` voor de feiten (vastgesteld 1 tot en met 29), de beslissingen (1 tot en met 86), de
 afspraken en [de lessen uit deel 2](phase-5.md#lessen-uit-deel-2); een beslissing zonder bestandsnaam hieronder staat
@@ -49,7 +49,7 @@ en de release die `frontend/` naar `public/app/` kopieert (fase 6b).
 
 ## Open vragen
 
-1. **`calendar-offline` en `my-rounds-offline` goedkeuren.** De gebruiker, na prompt S. Blokkeert: in fase 3 de stappen
+1. **`calendar-offline` en `my-rounds-offline` goedkeuren.** De gebruiker. Blokkeert: in fase 3 de stappen
    over die twee schermen.
 
 De andere vragen zijn beantwoord op 27 december 2026: beslissing 82 (de offline modus), 83 (het eigen icoon) en 84 (wat
@@ -272,7 +272,7 @@ Hangt af van: elke fase die klaar is. Blijft er een fase open, dan beschrijft de
 | Wat | Blokkeert | Hoe |
 | --- | --- | --- |
 | Deel 3b mergen | ja, alles | Alleen de beheerder van de repo |
-| `calendar-offline` en `my-rounds-offline` goedkeuren en exporteren | ja, twee stappen van fase 3 | Prompt S uit `phase-5-rounds.md`, daarna B en D uit `phase-5.md` |
+| `calendar-offline` en `my-rounds-offline` goedkeuren en exporteren | ja, twee stappen van fase 3 | Met prompt B en D uit `phase-5.md` |
 | Database, Mailpit en de Symfony-server starten | ja, voor browsertests en Hurl | Staan ze uit, dan meldt de sessie welke |
 | De dev-database vullen met `demo` | ja, voor Hurl na fase 5 | Met akkoord, want elke sessie deelt hem |
 | De app installeren op een Android-telefoon en een iPhone, en het icoon en de start zonder bereik bekijken | nee | Met de hand; geen browsertest ziet een beginscherm |

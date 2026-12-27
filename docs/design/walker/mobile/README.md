@@ -84,6 +84,7 @@ What Start does and which rules it follows: [start.md](start.md).
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
 | `calendar.png` | Kalender | draft | 844 |
+| `calendar-offline.png` | Kalender — offline | draft | 946 (scrolls) |
 | `calendar-list.png` | Kalender — lijst | draft | 1213 (scrolls) |
 | `calendar-past.png` | Kalender — vorige week | draft | 1028 (scrolls) |
 
@@ -91,9 +92,10 @@ What Start does and which rules it follows: [start.md](start.md).
 
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
-| `plan-round.png` | Ronde plannen | draft | 844 |
-| `form-error.png` | Ronde plannen — fout | draft | 846 (scrolls) |
-| `change-round.png` | Ronde wijzigen | draft | 844 |
+| `plan-round.png` | Ronde plannen | draft | 860 (scrolls) |
+| `form-error.png` | Ronde plannen — fout | draft | 900 (scrolls) |
+| `change-round.png` | Ronde wijzigen | draft | 899 (scrolls) |
+| `delete-round.png` | Ronde verwijderen | draft | 844 |
 
 ### Round
 
@@ -104,7 +106,8 @@ What Start does and which rules it follows: [start.md](start.md).
 | `round-just-full.png` | Ronde — net vol | draft | 870 (scrolls) |
 | `round-with-others.png` | Ronde — jij en andere loper(s) | draft | 844 |
 | `round-in-progress.png` | Ronde — nu bezig | draft | 844 |
-| `round-alone.png` | Ronde — alleen jij | draft | 886 (scrolls) |
+| `round-started-alone.png` | Ronde — begonnen, te weinig lopers | draft | 844 |
+| `round-alone.png` | Ronde — alleen jij | draft | 912 (scrolls) |
 | `round-full.png` | Ronde — vol | draft | 844 |
 
 ### Comment and withdrawal
@@ -112,7 +115,9 @@ What Start does and which rules it follows: [start.md](start.md).
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
 | `add-comment.png` | Opmerking toevoegen | draft | 844 |
+| `delete-comment.png` | Opmerking verwijderen | draft | 844 |
 | `confirm-withdrawal.png` | Afmelden bevestigen | draft | 844 |
+| `confirm-withdrawal-enough.png` | Afmelden — genoeg lopers over | draft | 844 |
 | `confirm-withdrawal-last.png` | Afmelden als enige loper | draft | 844 |
 
 ### Result
@@ -122,12 +127,14 @@ What Start does and which rules it follows: [start.md](start.md).
 | `report-result.png` | Resultaat melden | draft | 844 |
 | `round-not-walked.png` | Ronde ging niet door | draft | 844 |
 | `round-past.png` | Afgelopen ronde | draft | 844 |
+| `round-past-unreported.png` | Afgelopen ronde — nog niet gemeld | draft | 844 |
 
 ### My rounds
 
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
-| `my-rounds.png` | Mijn rondes | draft | 1092 (scrolls) |
+| `my-rounds.png` | Mijn rondes | draft | 1124 (scrolls) |
+| `my-rounds-offline.png` | Mijn rondes — offline | draft | 1241 (scrolls) |
 | `my-rounds-empty.png` | Mijn rondes — leeg | draft | 844 |
 
 ### Errors with a round
@@ -154,7 +161,7 @@ The order is that of the menu on Mijn account: first the settings, then the info
 | `help.png` | Spoed en contact | approved 2026-12-27 | 1112 (scrolls) |
 | `help-error.png` | Spoed en contact — fout | approved 2026-12-27 | 844 |
 | `handbook.png` | Handleiding voor lopers | later | 999 (scrolls) |
-| `install-app.png` | App op de telefoon | approved 2026-12-26 | 844 |
+| `install-app.png` | App op de telefoon | draft | 844 |
 | `my-activity.png` | Mijn activiteit | approved 2026-12-26 | 850 (scrolls) |
 
 What setting a password from Mijn gegevens does and which rules it follows: [confirm-identity.md](confirm-identity.md).

@@ -32,10 +32,9 @@ Een loper plant, wijzigt en verwijdert een ronde, meldt zich af, plaatst een opm
 
 | Groep in `docs/design/walker/mobile/README.md` | Schermen | Ontwerp |
 | --- | --- | --- |
-| Comment and withdrawal | alle drie | concept |
+| Comment and withdrawal | alle vijf | concept |
 | Result | `report-result`, `round-not-walked` | concept |
-| Planning a round | alle drie | concept |
-| nieuw, uit prompt S | `confirm-withdrawal-enough`, `delete-round`, `delete-comment` | nog te maken |
+| Planning a round | alle vier | concept |
 
 Bronnen: `docs/plans/phase-5.md` voor de feiten (vastgesteld 1 tot en met 29), de beslissingen (1 tot en met 86), de
 afspraken en [de lessen uit deel 2](phase-5.md#lessen-uit-deel-2); een beslissing zonder bestandsnaam hieronder staat
@@ -49,7 +48,7 @@ alleen als enige loper van een eigen ronde (`phase-5-rounds.md`, Regels, punt 1)
 
 ## Open vragen
 
-1. **De schermen goedkeuren.** De gebruiker, na prompt S. Blokkeert: fase 1 tot en met 5, elk alleen voor de eigen
+1. **De schermen goedkeuren.** De gebruiker. Blokkeert: fase 1 tot en met 5, elk alleen voor de eigen
    schermen.
 
 De andere vragen zijn beantwoord op 27 december 2026: beslissing 80 (waar spreken jullie af) en 81 (bevestigen vóór
@@ -242,7 +241,7 @@ Hangt af van: elke fase die klaar is. Blijft er een fase open, dan beschrijft de
 | Wat | Blokkeert | Hoe |
 | --- | --- | --- |
 | Deel 3a mergen | ja, alles | Alleen de beheerder van de repo |
-| De schermen goedkeuren en exporteren | ja, elke fase voor haar eigen schermen | Prompt S uit `phase-5-rounds.md`, daarna B en D uit `phase-5.md` |
+| De schermen goedkeuren en exporteren | ja, elke fase voor haar eigen schermen | Met prompt B en D uit `phase-5.md` |
 | Database, Mailpit en de Symfony-server starten | ja, voor browsertests | Staan ze uit, dan meldt de sessie welke |
 | De pull request van draft halen en mergen | nee | Alleen de beheerder van de repo |
 | VoiceOver en een echte telefoon | nee | Met de hand, en geen voorwaarde (`docs/testing.md`, By hand) |

@@ -576,16 +576,16 @@ Tot die tijd staat de oude afbeelding in de repo.
 
 Goedgekeurd op 27 december 2026, met een afbeelding in de repo: `error`, `error-no-member`, `help`, `help-error`,
 `login-code`, `login-code-error`, `session-expired`, `confirm-identity`, `confirm-identity-no-code`, `notifications`,
-`display`, `language`, `new-integration`, `revoke-integration`, `integrations-off` en `integrations-expired`. Geen
-gebouwd scherm van dit deel staat op concept.
+`display`, `language`, `new-integration`, `revoke-integration`, `integrations-off` en `integrations-expired`. Van
+de gebouwde schermen staat alleen `install-app` op concept.
 
 - [x] Elke afwijking en elke toestand zonder afbeelding staat in het canvas.
 - [x] De gebruiker heeft de schermen goedgekeurd en opnieuw geëxporteerd, licht en donker.
 - [x] De afbeeldingen, statussen en hoogtes staan in `docs/design/walker/mobile/`.
 - [x] Wat de gebruiker anders wil dan gebouwd, is aangepast in de app: `error-no-member` (beslissing 86) en de rondjes op
       `display`, `language` en `new-integration` (rand van 2 px, stip van 10 px).
-- [ ] `install-app`: "Delen" is vet in de app en nog niet in de afbeelding. Het canvas volgt met punt 14 van prompt S
-      ([phase-5-rounds.md](phase-5-rounds.md#prompt-s-de-conceptschermen-gelijk-aan-de-api)), daarna B en D.
+- [ ] `install-app`: "Delen" is vet in de app en in het canvas, en nog niet in de afbeelding in de repo. De gebruiker
+      keurt het scherm goed en exporteert het, met prompt B en D.
 
 In de lijst staat alleen wat een eigen vormgeving heeft. Een verschil van een paar pixels, een regel die door het
 lettertype anders afbreekt, en een lege lijst of een laadtekst van één regel staan er niet in. De stappen voor Android en
