@@ -34,9 +34,12 @@
     --tint: 0.1;
 }
 
-/* The colours of the association are checked against the surface, as the page behind it is darker. */
+/*
+ * The colours of the association are checked against the surface, as the page behind it is darker. Dark follows the
+ * phone, unless a member chose on Weergave; without nesting, the dark colours stand once for each.
+ */
 @media (prefers-color-scheme: dark) {
-    :root {
+    :root:not([data-scheme='light']) {
         --page: #121418;
         --surface: #1c2026;
         --text: #e8eaed;
@@ -67,15 +70,68 @@
     }
 }
 
+:root[data-scheme='dark'] {
+    --page: #121418;
+    --surface: #1c2026;
+    --text: #e8eaed;
+    --muted: #b4bac4;
+    --line: #343a42;
+    --faint: #262b32;
+    --field-border: #939ba6;
+    --orange-line: #8a5a1e;
+    --orange: #f0a04b;
+    --orange-faint: #3a2810;
+    --orange-text: #f6c48a;
+    --error-faint: #3a1614;
+    --error-line: #b5544a;
+    --error-text: #ffb4ab;
+    --error-field: #f97066;
+    --ok-faint: #0f2e2b;
+    --ok-text: #8fd9cf;
+    --ok-edge: #2e6e66;
+    --ok-line: #2e6e66;
+    --notice: #e8eaed;
+    --on-notice: #16191d;
+    --notice-tint: 0.1;
+    --primary: var(--primary-in-dark, #93b4fc);
+    --on-primary: #121418;
+    --accent: var(--accent-in-dark, #dbe5ff);
+    --initials: var(--initials-in-dark, var(--accent));
+    --tint: 0.2;
+}
+
+:root[data-scheme='light'] {
+    color-scheme: light;
+}
+
+:root[data-scheme='dark'] {
+    color-scheme: dark;
+}
+
 *,
 *::before,
 *::after {
     box-sizing: border-box;
 }
 
+/* 18px by default; appearance.js puts the text size of an iPhone in --phone-size, and Weergave the scale. */
 html {
-    font-size: 112.5%;
+    font-size: calc(var(--phone-size, 112.5%) * var(--text-scale, 1));
     -webkit-text-size-adjust: 100%;
+}
+
+/* 21px and 24px on a phone as it is set up. */
+:root[data-text-size='large'] {
+    --text-scale: calc(7 / 6);
+}
+
+:root[data-text-size='extra-large'] {
+    --text-scale: calc(4 / 3);
+}
+
+/* The body text of an iPhone, which follows its setting; appearance.js reads its size. */
+:root.reads-phone-text {
+    font: -apple-system-body;
 }
 
 body {
@@ -412,6 +468,13 @@ button {
     outline-offset: 2px;
 }
 
+.option-detail {
+    margin: 0.1667rem 0 0.2222rem;
+    color: var(--muted);
+    font-size: 0.8333rem;
+    font-weight: 400;
+}
+
 .form-actions {
     display: flex;
     flex-direction: column;
@@ -682,11 +745,17 @@ bp-password-field .hint {
  * outwards as a shadow: with padding, the logo itself would be smaller than in light mode.
  */
 @media (prefers-color-scheme: dark) {
-    .logo {
+    :root:not([data-scheme='light']) .logo {
         border-radius: 0.1111rem;
         background: #ffffff;
         box-shadow: 0 0 0 0.2222rem #ffffff;
     }
+}
+
+:root[data-scheme='dark'] .logo {
+    border-radius: 0.1111rem;
+    background: #ffffff;
+    box-shadow: 0 0 0 0.2222rem #ffffff;
 }
 
 .brand-kind,
@@ -1208,8 +1277,10 @@ bp-password-field .hint {
     border-top: 1px solid var(--faint);
 }
 
+/* With large text the text takes a line of its own, between the icons, so no word sticks out. */
 .row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.7778rem;
     width: 100%;
@@ -1224,7 +1295,7 @@ bp-password-field .hint {
 }
 
 .row > span {
-    flex: 1 1 0;
+    flex: 1 1 4em;
     min-width: 0;
     -webkit-hyphens: auto;
     hyphens: auto;
@@ -1509,6 +1580,48 @@ bp-password-field .hint {
 .button-with-icon .icon {
     width: 1.1111rem;
     height: 1.1111rem;
+}
+
+/* Meldingen, Weergave and Taal */
+
+.screen-settings {
+    gap: 0.8889rem;
+    padding: 1rem 1.1111rem 1.1111rem;
+}
+
+.screen-settings h1 + p {
+    color: var(--muted);
+}
+
+/* On Weergave and Taal that line belongs to the heading; on Meldingen it introduces the address. */
+.screen-display h1 + p,
+.screen-language h1 + p {
+    margin-top: -0.5556rem;
+}
+
+.screen-settings .consent {
+    border-radius: 0.8889rem;
+    padding: 0.8889rem;
+}
+
+.screen-settings .group-heading {
+    margin-bottom: 0.3889rem;
+    font-size: 0.8333rem;
+}
+
+.screen-display .options legend {
+    margin-bottom: 0.5556rem;
+    font-size: 1.1111rem;
+}
+
+.example {
+    padding: 0.8889rem;
+    border-radius: 0.8889rem;
+    background: var(--faint);
+}
+
+.screen-settings .example .group-heading {
+    margin-bottom: 0.0556rem;
 }
 
 /* Koppelingen, and the steps to a new one */

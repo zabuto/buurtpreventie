@@ -175,6 +175,20 @@ export class Session {
         return this.endedInvitation || (this.expiredEmail ? t('login.expired') : '');
     }
 
+    /**
+     * Shows the app in another language and keeps it for the mails. Nothing changes when the texts, the settings or the
+     * saving fail.
+     */
+    async chooseLanguage(wanted) {
+        const settings = await this.app.loadSettings(wanted);
+        await call('changeMe', { body: { language: wanted } });
+        // A member who logged out in the meantime keeps the settings of a visitor.
+        if (this.member) {
+            this.app.applySettings(settings);
+            this.changeMember({ language: wanted });
+        }
+    }
+
     /** Takes over what the member changed, so the next screen has it without another request. */
     changeMember(changes) {
         if (this.member) {

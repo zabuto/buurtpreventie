@@ -21,9 +21,9 @@ const ROUTES = [
     { pattern: '/account/details', screen: 'details', name: 'page.details', back: ACCOUNT },
     { pattern: '/account/details/password', screen: 'new-password', name: 'page.new_password', back: DETAILS, isModal: true },
     { pattern: '/account/details/download', screen: 'download', name: 'page.download', back: DETAILS },
-    { pattern: '/account/notifications', screen: 'under-construction', name: 'page.notifications' },
-    { pattern: '/account/display', screen: 'under-construction', name: 'page.display' },
-    { pattern: '/account/language', screen: 'under-construction', name: 'page.language' },
+    { pattern: '/account/notifications', screen: 'notifications', name: 'page.notifications', back: ACCOUNT },
+    { pattern: '/account/display', screen: 'display', name: 'page.display', back: ACCOUNT },
+    { pattern: '/account/language', screen: 'language', name: 'page.language', back: ACCOUNT },
     { pattern: '/account/integrations', screen: 'integrations', name: 'page.integrations', back: ACCOUNT },
     {
         pattern: '/account/integrations/new',

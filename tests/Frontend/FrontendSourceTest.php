@@ -64,6 +64,21 @@ final class FrontendSourceTest extends TestCase
     }
 
     /**
+     * A choice for dark on Weergave counts on a light phone too, and without nesting the colours stand a second time.
+     */
+    #[Test]
+    public function a_chosen_dark_mode_has_the_colours_of_a_dark_phone(): void
+    {
+        $css = FrontendFiles::withExtension('css')['app.css'] ?? '';
+
+        $ofPhone = self::declarations(':root:not\(\[data-scheme=\'light\'\]\)', $css);
+        $chosen = self::declarations('\n:root\[data-scheme=\'dark\'\]', $css);
+
+        $this->assertNotSame([], $ofPhone);
+        $this->assertSame($ofPhone, $chosen);
+    }
+
+    /**
      * The style sheet has the colours of its own until the settings of the association arrive. With others than the
      * default theme, the app would change colour on every visit.
      */
@@ -74,7 +89,10 @@ final class FrontendSourceTest extends TestCase
         \preg_match_all('/var\(--(primary|accent)-in-(light|dark), (#[0-9a-f]{6})\)/', $css, $fallbacks);
 
         $theme = ColorTheme::DEFAULT->palette();
-        $this->assertSame([$theme->primary->hex, $theme->accent->hex, $theme->primaryDark->hex, $theme->accentDark->hex], $fallbacks[3]);
+        $light = [$theme->primary->hex, $theme->accent->hex];
+        $dark = [$theme->primaryDark->hex, $theme->accentDark->hex];
+        // Dark stands once for a dark phone and once for a choice on Weergave.
+        $this->assertSame([...$light, ...$dark, ...$dark], $fallbacks[3]);
     }
 
     #[Test]
@@ -141,6 +159,17 @@ final class FrontendSourceTest extends TestCase
         $files = FrontendFiles::matching('/\bconsole\./', FrontendFiles::withExtension('js'));
 
         $this->assertSame([], $files);
+    }
+
+    /**
+     * @return list<string> the variables that the first rule of a selector sets
+     */
+    private static function declarations(string $selector, string $css): array
+    {
+        \preg_match('/' . $selector . ' {([^}]*)}/', $css, $rule);
+        \preg_match_all('/--[a-z-]+: [^;]+;/', $rule[1] ?? '', $declarations);
+
+        return $declarations[0];
     }
 
     private static function variable(string $name, string $css): ?string

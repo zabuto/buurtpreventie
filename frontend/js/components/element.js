@@ -1,4 +1,5 @@
 import { LitElement } from '../../vendor/lit-core.min.js';
+import { language } from '../i18n.js';
 
 /**
  * The base of every component. It renders into the page itself instead of a shadow root, so app.css styles it, and a
@@ -16,7 +17,7 @@ let isFirstPage = true;
  * The base of every screen. A screen gives its `pageTitle`; when that or the address changes, the tab of the browser
  * gets the title and the focus goes to the heading, which tells a screen reader that the page is another one. The
  * heading may stand in the top bar, outside the screen. The page a visit starts with keeps the focus where the browser
- * puts it.
+ * puts it, and so does a title that changes with the language.
  */
 export class Screen extends Element {
     static get properties() {
@@ -25,13 +26,15 @@ export class Screen extends Element {
 
     updated(changed) {
         super.updated(changed);
+        const isTranslated = this.shownLanguage !== undefined && this.shownLanguage !== language();
+        this.shownLanguage = language();
         const page = `${location.hash} ${this.pageTitle}`;
         if (page === this.shownPage) {
             return;
         }
         this.shownPage = page;
         document.title = this.config ? `${this.pageTitle} - ${this.config.associationName}` : this.pageTitle;
-        if (!isFirstPage) {
+        if (!isFirstPage && !isTranslated) {
             document.querySelector('h1').focus();
         }
         isFirstPage = false;

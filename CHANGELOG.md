@@ -348,6 +348,12 @@ versions follow [Semantic Versioning](https://semver.org/).
   was last used, with a button to revoke it. A new one takes a code from the mail, unless the member logged in or
   confirmed less than fifteen minutes ago. It only reads and works for 90 days unless the member chooses otherwise, and
   the app shows its secret once.
+- Meldingen (`#/account/notifications`): where mail goes, which mail always comes, and a box for the mail about rounds
+  that need a buddy.
+- Weergave (`#/account/display`): light or dark and the size of the text, each as the phone has it unless the member
+  chooses otherwise. The device keeps the choice, also after logging out. On an iPhone the app follows the text size of
+  the phone.
+- Taal (`#/account/language`): Dutch or English, for the app at once and for the mail to the member.
 - An error at a field of a form has an icon and the red of the border of that field.
 - The app starts in the language of the phone: Dutch, or English on a phone in any other language. After a login it
   speaks the language of the member. The first login keeps the language of the phone for the member, so their mail comes

@@ -12,13 +12,16 @@ import { icon } from './icons.js';
 import '../screens/account.js';
 import '../screens/dead-end.js';
 import '../screens/details.js';
+import '../screens/display.js';
 import '../screens/download.js';
 import '../screens/help.js';
 import '../screens/integrations.js';
+import '../screens/language.js';
 import '../screens/login.js';
 import '../screens/login-code.js';
 import '../screens/new-integration.js';
 import '../screens/new-password.js';
+import '../screens/notifications.js';
 import '../screens/set-password.js';
 import '../screens/start.js';
 import '../screens/welcome.js';
@@ -37,6 +40,8 @@ function forVisitor(config) {
 /**
  * Everything around a screen: the settings of the association and which screen the address asks for. `session` knows who
  * is logged in, `announcements` what to tell outside a screen.
+ *
+ * Taal alone gets a function, `choose`, as it has to know whether the choice held.
  *
  * A screen tells what happened with an event: "signed-in" ({ returnTo }), "invitation-ended" ({ text }),
  * "code-requested", "session-ended", "log-out", "member-changed" (the fields that changed), "done" ({ path, text }),
@@ -316,6 +321,15 @@ class App extends Element {
                 return html`<bp-new-password .config=${this.config} .member=${this.session.member}></bp-new-password>`;
             case 'download':
                 return html`<bp-download .config=${this.config} .member=${this.session.member}></bp-download>`;
+            case 'notifications':
+                return html`<bp-notifications .config=${this.config} .member=${this.session.member}></bp-notifications>`;
+            case 'display':
+                return html`<bp-display .config=${this.config} .member=${this.session.member}></bp-display>`;
+            case 'language':
+                return html`
+                    <bp-language .config=${this.config} .member=${this.session.member}
+                        .choose=${(wanted) => this.session.chooseLanguage(wanted)}></bp-language>
+                `;
             case 'integrations':
                 return html`<bp-integrations .config=${this.config} .member=${this.session.member}></bp-integrations>`;
             case 'new-integration':

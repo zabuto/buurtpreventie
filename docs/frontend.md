@@ -13,6 +13,7 @@ supported browser is Safari 15.0, so the scripts are ES2021. Why Lit, and why wi
 | `load-failure.js`, `unsupported.js` | The notices for an app that cannot load and a browser too old for it, both ES5 |
 | `syntax-check.js` | One line of ES2021: a browser that cannot read it gets `unsupported.js` instead of an empty page |
 | `app.css` | All styles; colours are variables, sizes are in rem |
+| `appearance.js` | Light or dark and the text size a member chose, applied before the first paint; ES5 |
 | `js/api.js` | The only file that calls the API, with every endpoint in one table |
 | `js/router.js` | The table of pages behind the `#` of the address |
 | `js/session.js` | `Session`: who is logged in and the way in and out; the request for a code that the device keeps |
@@ -56,7 +57,8 @@ supported browser is Safari 15.0, so the scripts are ES2021. Why Lit, and why wi
   screen reports with `this.send('notice', …)`; the comment above the class `App` lists the events. A screen never
   changes the member, the notice or another screen itself. `Session` and `Announcements` belong to `<bp-app>` and
   listen to the events that are theirs; after a change they ask it to render with `requestUpdate()`. A screen that saved
-  something about the member sends `member-changed` with those fields, so the next screen has them.
+  something about the member sends `member-changed` with those fields, so the next screen has them. Taal alone gets a
+  function, `choose`, because it has to know whether the choice held.
 - **Reactive properties** stand in `static get properties()` and get their first value in the constructor, because
   class fields are not in ES2021 and would hide the accessors of Lit. A property for the component alone has
   `state: true`.
@@ -85,6 +87,10 @@ After a logout, or when a session ends, the app returns to the language of the p
 login page then needs no connection, the memory holds nothing meant for members, and Welkom has its standard text in the
 language of the phone. A field that `GET /config` gives to members only also goes in `forVisitor()` in
 `js/components/app.js`.
+
+A choice on Taal goes through `Session.chooseLanguage()`: the texts and `GET /config` in that language first, then
+`PATCH /me`, and only then the screen changes. When one of them fails, nothing changes and the radio of the language on
+the screen is checked again. A choice made while another is under way follows it.
 
 The language of the association (`language` in `GET /config`) decides nothing here. It is the language of what the
 association writes itself.
@@ -203,7 +209,8 @@ reason) or `NoConnection`. `fetchFile(name)` does the same for a file and gives 
 
 ## Focus and announcements
 
-- `Screen` moves the focus to the `<h1>` when the address or the title changes, except on the first page of a visit.
+- `Screen` moves the focus to the `<h1>` when the address or the title changes, except on the first page of a visit and
+  when the title changes with the language, so a member who chooses on Taal stays among the choices.
   The title of Start is "Start" and not the greeting, so a new hour does not move the focus.
 - When the element with the focus disappears, the code moves the focus: to the heading above the list after a sign-up,
   to the `<h1>` after closing a message, revoking an integration or a next step on the same address, to the next button
@@ -226,15 +233,21 @@ reason) or `NoConnection`. `fetchFile(name)` does the same for a file and gives 
 
 ## What the device keeps
 
-`localStorage` holds one thing: the request for a code, to log in or to confirm (its id, the e-mail address, the time
-and the page to open), because a phone may close the app while its owner reads the mail. It goes after a login, a
+`localStorage` holds the choices on Weergave, which stay after a logout, and the request for a code, to log in or to
+confirm (its id, the e-mail address, the time and the page to open), because a phone may close the app while its owner reads the mail. It goes after a login, a
 confirmation or a logout, with "Ander e-mailadres", and at the first visit after an hour.
 The session itself is a cookie that scripts cannot read.
 
 ## Appearance
 
-- Sizes are in rem: 1rem is 18 pixels by default and follows the text size of the browser. Every screen fits at 320
-  pixels wide with text at twice its size.
+- Sizes are in rem: 1rem is 18 pixels by default and follows the text size of the browser. "Groot" and "Extra groot"
+  on Weergave make it 21 and 24 pixels. Every screen fits at 320 pixels wide with text at twice its size, also with
+  "Extra groot".
+- The text size of an iPhone reaches a page through `font: -apple-system-body` alone, which gives 17 pixels where the
+  design has 18. `appearance.js` reads that size, on iOS only, and hands it to `app.css` as `--phone-size`, so the scale
+  of Weergave comes on top of it. Safari on a Mac knows the font too, with a much smaller size.
+- Light or dark follows the phone unless a member chose on Weergave, as `data-scheme` on `<html>`. The dark colours
+  stand twice in `app.css`, once for each; `FrontendSourceTest` holds them equal.
 - The colours of the association reach the styles as `--primary` and `--accent`, each checked by the API against the
   light page and a dark card. The notice has the reverse of both, so the focus ring on it takes the colour of its text.
   The initials in the top bar have the accent, on a tint of the primary colour: 10% in light mode, 20% in dark mode.
