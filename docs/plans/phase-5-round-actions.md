@@ -1,7 +1,5 @@
 ---
-status: draft
-branch: feature/phase-5-round-actions
----
+status: draft branch: feature/phase-5-round-actions ---
 
 # Fase 5, deel 3b: een ronde plannen, wijzigen en melden (T9 en T10)
 
@@ -11,11 +9,11 @@ Een loper plant, wijzigt en verwijdert een ronde, meldt zich af, plaatst een opm
 
 | Fase | Stappen klaar | Stand |
 | --- | --- | --- |
-| 1. Basis voor een scherm van één stap, en afmelden | 0 van 6 | Open vragen 1 en 3 |
-| 2. Opmerking plaatsen en verwijderen | 0 van 4 | Open vragen 1 en 4 |
+| 1. Basis voor een scherm van één stap, en afmelden | 0 van 5 | Open vraag 1 |
+| 2. Opmerking plaatsen en verwijderen | 0 van 4 | Open vragen 1 en 3 |
 | 3. Resultaat melden en ging niet door | 0 van 6 | Open vraag 1 |
 | 4. Ronde plannen | 0 van 6 | Open vragen 1 en 2 |
-| 5. Ronde wijzigen en verwijderen | 0 van 4 | Open vragen 1, 2 en 4 |
+| 5. Ronde wijzigen en verwijderen | 0 van 4 | Open vragen 1, 2 en 3 |
 | 6. Opleveren | 0 van 5 | open |
 
 - **Per**: 27 december 2026, `develop`; dit deel begint als deel 3a gemergd is.
@@ -56,15 +54,7 @@ verwijderen. Dat zijn rechten van de coördinator (fase 5b).
      ronde al bij "Start:". Een opmerking plaatsen kan daarna op de ronde zelf. De API heeft het veld al, bij plannen en
      bij wijzigen.
    - **Alternatief**: het veld houden zoals het is, met een zin die zegt wie het leest.
-3. **Mag de app groter worden dan 100 KB?** De gebruiker beslist. Blokkeert: fase 1.
-   - De app is 77 KB gecomprimeerd op 27 december 2026. Deel 2 voegde met 17 schermen 39 KB toe. Naar schatting komt
-     deel 3a op 95 KB, 3b op 110 en deel 4 op 120.
-   - **Advies: de grens naar 130 KB.** Op een trage 4G-verbinding (1,6 Mbit/s) scheelt 30 KB ongeveer 0,15 seconde, één
-     keer, en na deel 4 komt de app uit de cache van de telefoon.
-   - **Alternatief**: elk scherm pas laden als het nodig is. Dan blijft de start klein, maar elk scherm kan apart
-     mislukken zonder bereik, en dat vraagt een extra foutscherm en extra tests. Of de commentaren uit de bestanden
-     halen; dat vraagt een buildstap, en die wil de app niet (ADR 0010).
-4. **Vraagt de app om een bevestiging bij het verwijderen van een ronde en van een eigen opmerking?** De gebruiker
+3. **Vraagt de app om een bevestiging bij het verwijderen van een ronde en van een eigen opmerking?** De gebruiker
    beslist. Blokkeert: fase 2 en 5.
    - Het canvas zegt bij Opmerking toevoegen "Je kunt hem later weer verwijderen", maar heeft daar geen knop voor.
      "Ronde verwijderen" werkt in het canvas zonder vraag.
@@ -122,10 +112,11 @@ Punten 1 tot en met 9 vullen in wat de beslissingen openlaten. In `draft` kan de
 5. **Afmelden heeft drie teksten**, naar wat er overblijft: niemand (de ronde vervalt), minder dan het minimum (de ronde
    zoekt weer een loopmaatje, en de anderen krijgen bericht) of genoeg lopers. Het aantal en de namen komen uit de
    ronde, niet uit de tekst van het canvas: met een minimum van drie blijven er twee over die "nog" zoeken.
-6. **Begintijd is een lijst per half uur binnen het dagdeel**: ochtend 6:00 tot en met 11:30, middag 12:00 tot en met
+6. **Begintijd is een lijst per half uur binnen het dagdeel**: ochtend 0:00 tot en met 11:30, middag 12:00 tot en met
    17:30, avond 18:00 tot en met 23:30, met 10:00, 14:00 en 20:00 vooraf gekozen. Vandaag vallen tijden die voorbij zijn
-   weg. Een bestaande ronde op een andere tijd, zoals 19:45 of 5:00, houdt die tijd als keuze. Alternatief: het tijdveld
-   van de telefoon; dat ziet er op elk toestel anders uit en kent het dagdeel niet.
+   weg. De nacht hoort bij de ochtend, want de API rekent ook zo (`Daypart`). Een bestaande ronde op een andere tijd,
+   zoals 19:45, houdt die tijd als keuze. Alternatief: het tijdveld van de telefoon; dat ziet er op elk toestel anders
+   uit en kent het dagdeel niet.
 7. **De datum is het datumveld van de telefoon** (`<input type="date">`) met vandaag als eerste dag. Safari 15 kent het
    veld, maar niet elke browser houdt de grens tegen bij typen, dus de fout uit `form-error` blijft nodig.
 8. **Het dagdeel is een hulp bij het kiezen** en gaat niet naar de API: die rekent het uit de begintijd.
@@ -151,14 +142,13 @@ Elke stap begint met de test.
 
 ### Fase 1: Basis voor een scherm van één stap, en afmelden
 
-Hangt af van: deel 3a in `develop`, Open vragen 1 en 3. Schermen: `confirm-withdrawal`, `confirm-withdrawal-enough`,
+Hangt af van: deel 3a in `develop`, Open vraag 1. Schermen: `confirm-withdrawal`, `confirm-withdrawal-enough`,
 `confirm-withdrawal-last`.
 
-- [ ] De grens in `AppShellSizeTest` en in `docs/plans/phase-5.md` (Klaar als) volgens het antwoord. (Open vraag 3)
 - [ ] Wat elk scherm van dit deel deelt: de ronde ophalen, `actions` controleren, één verzoek tegelijk, en na afloop het
   adres vervangen (Ontwerp, punten 1 en 2). (Open vraag 1)
-- [ ] Een lijst met de routes van dit deel in `router.js`, met `isModal` en een "Annuleren" dat naar de ronde gaat, ook
-  als de loper het adres zelf opent. (Open vraag 1)
+- [ ] De routes van dit deel, die sinds deel 3a In aanbouw openen, krijgen `isModal` en een "Annuleren" dat naar de
+  ronde gaat, ook als de loper het adres zelf opent. (Open vraag 1)
 - [ ] Afmelden met de drie teksten (Ontwerp, punt 5), ook met een minimum van drie lopers. (Open vraag 1)
 - [ ] "Ongedaan maken" na afmelden, niet voor de laatste loper, en een ronde die intussen vol is. (Open vraag 1)
 - [ ] De ronde begint terwijl het scherm open staat: de API weigert, en de ronde zegt waarom. (Open vraag 1)
@@ -168,15 +158,15 @@ afbeeldingen naast de schermen gelegd.
 
 ### Fase 2: Opmerking plaatsen en verwijderen
 
-Hangt af van: fase 1, Open vragen 1 en 4. Schermen: `add-comment`, `delete-comment`.
+Hangt af van: fase 1, Open vragen 1 en 3. Schermen: `add-comment`, `delete-comment`.
 
 - [ ] Opmerking toevoegen met de hint, gekoppeld met `aria-describedby` (beslissing 23): leeg, alleen spaties, en over
   de 2000 tekens. (Open vraag 1)
 - [ ] Geen bereik bij het plaatsen (Ontwerp, punt 4): de tekst blijft staan en de melding wijst naar de ronde. (Open
   vraag 1)
 - [ ] "Verwijderen" bij een eigen opmerking: de `authorId` is de eigen `id`. `actions` noemt dit niet, en de API weigert
-  het bij die van een ander. (Open vraag 4)
-- [ ] Opmerking verwijderen met de vraag vooraf, ook als hij al weg is. (Open vraag 4)
+  het bij die van een ander. (Open vraag 3)
+- [ ] Opmerking verwijderen met de vraag vooraf, ook als hij al weg is. (Open vraag 3)
 
 **Acceptatie**: als fase 1.
 
@@ -194,7 +184,7 @@ Hangt af van: fase 1, Open vraag 1. Schermen: `report-result`, `round-not-walked
       vraag 1)
 - [ ] Melden met alleen het toetsenbord, tegen de echte API. (Open vraag 1)
 
-**Acceptatie**: als fase 1, met `hurl/rounds.hurl` groen.
+**Acceptatie**: als fase 1.
 
 ### Fase 4: Ronde plannen
 
@@ -213,7 +203,7 @@ Hangt af van: fase 1, Open vragen 1 en 2. Schermen: `plan-round`, `form-error`.
 
 ### Fase 5: Ronde wijzigen en verwijderen
 
-Hangt af van: fase 4, Open vragen 1, 2 en 4. Schermen: `change-round`, `delete-round`.
+Hangt af van: fase 4, Open vragen 1, 2 en 3. Schermen: `change-round`, `delete-round`.
 
 - [ ] Hetzelfde formulier met de waarden van de ronde, dat alleen verstuurt wat veranderde (JSON Merge Patch): een leeg
   veld wist, een veld dat gelijk bleef gaat niet mee. (Open vraag 1)
@@ -221,7 +211,7 @@ Hangt af van: fase 4, Open vragen 1, 2 en 4. Schermen: `change-round`, `delete-r
       2)
 - [ ] Een loopmaatje meldt zich aan terwijl het formulier open staat: de API weigert, en de ronde zegt waarom. (Open
   vraag 1)
-- [ ] Verwijderen met de vraag vooraf, daarna Mijn rondes. (Open vraag 4)
+- [ ] Verwijderen met de vraag vooraf, daarna Mijn rondes. (Open vraag 3)
 
 **Acceptatie**: als fase 1.
 
@@ -246,16 +236,15 @@ Hangt af van: elke fase die klaar is. Blijft er een fase open, dan beschrijft de
 | --- | --- | --- |
 | Deel 3a mergen | ja, alles | Alleen de beheerder van de repo |
 | De schermen goedkeuren en exporteren | ja, elke fase voor haar eigen schermen | Prompt S uit `phase-5-rounds.md`, daarna B en D uit `phase-5.md` |
-| Database, Mailpit en de Symfony-server starten | ja, voor browsertests en Hurl | Staan ze uit, dan meldt de sessie welke |
-| De dev-database vullen met `demo` | ja, voor Hurl | Met akkoord, want elke sessie deelt hem |
+| Database, Mailpit en de Symfony-server starten | ja, voor browsertests | Staan ze uit, dan meldt de sessie welke |
 | De pull request van draft halen en mergen | nee | Alleen de beheerder van de repo |
 | VoiceOver en een echte telefoon | nee | Met de hand, en geen voorwaarde (`docs/testing.md`, By hand) |
 
 ### Controles
 
-De commando's staan in [phase-5-account.md](phase-5-account.md#controles), met Hurl na fase 3 en 5. Voor dit deel komt
-erbij wat onder Controles in [phase-5-rounds.md](phase-5-rounds.md#controles) staat: nieuwe specs ook in WebKit en
-Firefox, en de grootte van de app.
+De commando's staan in [phase-5-account.md](phase-5-account.md#controles), met Hurl alleen als een stap toch de API
+raakt. Voor dit deel komt erbij wat onder Controles in [phase-5-rounds.md](phase-5-rounds.md#controles) staat: nieuwe
+specs ook in WebKit en Firefox, en de grootte van de app.
 
 **Vooraf nodig**: `test -f frontend/js/screens/round.js` op `develop`, `git rev-list --count HEAD..origin/develop` geeft
 0, en van elk scherm dat een fase noemt staan de afbeelding en `dark/` in `docs/design/walker/mobile/`, met status
@@ -274,12 +263,31 @@ Firefox, en de grootte van de app.
 
 ### Opdracht per fase
 
-De opdracht uit [phase-5-rounds.md](phase-5-rounds.md#opdracht-per-fase), met dit bestand in de eerste regel:
+Eén opdracht voor elke fase, met het nummer ingevuld:
 
 ```
 Lees /Users/anke.heijnen/Sites/buurtpreventie/docs/plans/phase-5-round-actions.md en voer fase <n> uit, en niets anders.
-Volg daarbij elke regel van "Opdracht per fase" in
-/Users/anke.heijnen/Sites/buurtpreventie/docs/plans/phase-5-rounds.md, waarbij "dit plan" phase-5-round-actions.md is.
+Lees ook AGENTS.md, docs/frontend.md, uit docs/plans/phase-5.md "Lessen uit deel 2" en alleen de beslissingen die onder
+Modellen bij fase <n> staan, en uit docs/plans/phase-5-account.md alleen "Controles".
+
+- Het plan is het goedgekeurde ontwerp: begin geen ontwerp- of planworkflow. Beslissingen, regels en de volgorde van de
+  stappen staan vast. Namen en aantallen haal je uit de code als die afwijkt van het plan.
+- Sla een stap over die een open vraag noemt, en bouw geen scherm zonder status "approved" in
+  docs/design/walker/mobile/README.md.
+- Controleer eerst de vinkjes van deze fase tegen de code.
+- Test eerst, volgens anke:writing-tests. Schrijf de code volgens anke:code-elegance.
+- Maak aan het eind met Playwright een schermafbeelding van elke toestand op 390 px, licht en donker, bekijk die naast
+  de goedgekeurde en herstel de verschillen. Wat bewust afwijkt, gaat in "Schermen terug naar concept" van dit plan. De
+  schermafbeeldingen blijven buiten de repo.
+- Zet elke keuze die het plan openliet, en elke tekst zonder goedgekeurd scherm, in de bijlage "Keuzes en teksten".
+- Is er een beslissing nodig die alleen de gebruiker kan nemen, zet dan status op paused, schrijf in Stand welke, en
+  stop vóór dat deel.
+- Raak de dev-database niet aan, push niet en gebruik gh niet. Start of stop geen services, lees geen .env.local, en
+  verander niets aan het canvas. Een geweigerd commando omzeil je niet: meld het.
+- Draai aan het eind de controles en commit pas als ze groen zijn, volgens anke:commit-message. Geen commit hoort bij
+  twee fasen.
+- Vink de stappen af met hun bewijs en herschrijf Stand, in de laatste commit van de fase.
+- Meld kort: de commits, elke controle met de uitslag, de keuzes, en wat er openbleef.
 ```
 
 ### Opdracht voor de review
@@ -298,7 +306,7 @@ een bestand.
 
 ### Zonder toezicht
 
-Unattended: no, because Open vragen 1 tot en met 4 blokkeren fase 1 tot en met 5. Zijn ze beantwoord, is deel 3a
+Unattended: no, because Open vragen 1 tot en met 3 blokkeren fase 1 tot en met 5. Zijn ze beantwoord, is deel 3a
 gemergd, is elk scherm goedgekeurd en draaien de database, Mailpit en de Symfony-server, dan kan dit deel in één nacht,
 met de opdracht uit [phase-5-account.md](phase-5-account.md#zonder-toezicht) als basis.
 

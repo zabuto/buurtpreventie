@@ -1,7 +1,5 @@
 ---
-status: draft
-branch: feature/phase-5-rounds
----
+status: draft branch: feature/phase-5-rounds ---
 
 # Fase 5, deel 3a: rondes bekijken en meelopen (T9 en T10)
 
@@ -11,7 +9,7 @@ Een loper opent een ronde, loopt met één tik mee, ziet de eigen rondes en vind
 
 | Fase | Stappen klaar | Stand |
 | --- | --- | --- |
-| 1. Basis voor de schermen van een ronde | 0 van 5 | open |
+| 1. Basis voor de schermen van een ronde | 0 van 7 | Open vraag 1; één stap: Open vraag 4 |
 | 2. Ronde vóór de start, en meelopen | 0 van 6 | Open vragen 2 en 3 |
 | 3. Ronde tijdens en na de start | 0 van 6 | Open vraag 2 |
 | 4. Mijn rondes | 0 van 4 | Open vraag 2 |
@@ -71,6 +69,15 @@ ging niet door, plannen, wijzigen en verwijderen (`docs/plans/phase-5-round-acti
      die ziet elk lid (zie ook Open vraag 2 van deel 3b). Prompt S haalt de opmerking weg.
    - **Alternatief**: opmerkingen openzetten voor elk lid. Dan leest de hele groep mee met wat lopers onderling
      afspreken.
+4. **Mag de app groter worden dan 100 KB?** De gebruiker beslist. Blokkeert: de stap over
+   de grens in fase 1.
+   - De app is 77 KB gecomprimeerd op 27 december 2026. Deel 2 voegde met 17 schermen 39 KB toe. Naar schatting komt
+     deel 3a op 95 KB, 3b op 110 en deel 4 op 120.
+   - **Advies: de grens naar 130 KB.** Op een trage 4G-verbinding (1,6 Mbit/s) scheelt 30 KB ongeveer 0,15 seconde, één
+     keer, en na deel 4 komt de app uit de cache van de telefoon.
+   - **Alternatief**: elk scherm pas laden als het nodig is. Dan blijft de start klein, maar elk scherm kan apart
+     mislukken zonder bereik, en dat vraagt een extra foutscherm en extra tests. Of de commentaren uit de bestanden
+     halen; dat vraagt een buildstap, en die wil de app niet (ADR 0010).
 
 ## Klaar als
 
@@ -101,12 +108,12 @@ ging niet door, plannen, wijzigen en verwijderen (`docs/plans/phase-5-round-acti
 | --- | --- | --- |
 | Een laat antwoord van een vorige ronde of week | De loper ziet de verkeerde ronde onder het goede adres | Alleen het antwoord bij het huidige adres telt, met een test die het eerste antwoord vasthoudt |
 | De toestand volgt uit status, tijd, aantal lopers en wie kijkt | Een combinatie zonder scherm | Eén functie met een test per rij van de tabel onder Ontwerp, punt 1 |
-| De app-shell groeit: 77 van 100 KB op 27 december 2026, en deel 2 voegde 39 KB toe | `AppShellSizeTest` wordt rood | De test draait in elke fase. Naar schatting blijft 3a eronder; de grens zelf is Open vraag 3 van deel 3b |
+| De app-shell groeit: 77 van 100 KB op 27 december 2026, en deel 2 voegde 39 KB toe | `AppShellSizeTest` wordt rood | De test draait in elke fase. De grens is Open vraag 4 |
 | Een week heeft 21 vakken van 65 px breed op 320 px | Tekst loopt eruit, of een vak is te klein om te raken | Uiterlijktests op 320 px met Extra groot en tekst op 200% |
 
 ## Ontwerp
 
-Punten 1 tot en met 9 vullen in wat de beslissingen openlaten. In `draft` kan de gebruiker ze nog wijzigen.
+Punten 1 tot en met 11 vullen in wat de beslissingen openlaten. In `draft` kan de gebruiker ze nog wijzigen.
 
 1. **Eén scherm Ronde, één functie die de toestand kiest**, in `rounds.js`, uit het antwoord, de eigen `id` en de klok.
    De eerste rij die past, telt:
@@ -116,7 +123,7 @@ Punten 1 tot en met 9 vullen in wat de beslissingen openlaten. In `draft` kan de
    | `round-past`, "Niet doorgegaan" | `status` is `cancelled` |
    | `round-past`, met de uitkomst | er is een `report` |
    | `round-in-progress` | begonnen, hooguit 4 uur geleden, en `walked` |
-   | `round-started-alone` | begonnen, hooguit 4 uur geleden, `not_walked`, en de loper staat erop |
+   | `round-started-alone` | begonnen, hooguit 4 uur geleden, `not_walked`, en de loper staat erop, alleen of met te weinig anderen |
    | `round-past`, "Niet gelopen" | begonnen en `not_walked` |
    | `round-past-unreported` | langer dan 4 uur geleden begonnen, zonder terugmelding |
    | `round-alone` | niet begonnen, de loper staat er als enige op |
@@ -174,6 +181,9 @@ Hangt af van: deel 2 in `develop`, en Open vraag 1. Deze fase heeft geen goedgek
 - [ ] `getRound` en `listRounds` in `ENDPOINTS`, elk vanaf de fase die ze gebruikt, en `roundAnswers()` in
   `tests/browser/support/rounds.js` met antwoorden zoals de echte API ze geeft: een `status` uit `RoundStatus`, en
   `actions` die daarbij past.
+- [ ] Elke route van deel 3b in `router.js`, op In aanbouw, met de naam van de pagina in `nl.json` en `en.json`. De
+  tabel staat onder Ontwerp in `phase-5-round-actions.md`. Zonder deze stap komt "Afmelden" op Pagina niet gevonden uit.
+- [ ] De grens in `AppShellSizeTest` en in `docs/plans/phase-5.md` (Klaar als). (Open vraag 4)
 - [ ] `docs/frontend.md`: hoe een scherm met een id in het adres laadt.
 
 **Acceptatie**: `router.spec.js`, `start.spec.js`, `start-during-round.spec.js` en `tests/Frontend` groen, en Start is
@@ -358,7 +368,7 @@ misgaat en hoe zeker je bent. Een kwetsbaarheid meld je alleen hier, niet in een
 
 ### Zonder toezicht
 
-Unattended: no, because Open vragen 1 tot en met 3 blokkeren fase 1 tot en met 6. Zijn ze beantwoord, is elk scherm
+Unattended: no, because Open vragen 1 tot en met 4 blokkeren fase 1 tot en met 6. Zijn ze beantwoord, is elk scherm
 goedgekeurd en draaien de database, Mailpit en de Symfony-server, dan kan dit deel in één nacht. De opdracht voor de
 nacht uit [phase-5-account.md](phase-5-account.md#zonder-toezicht) is dan de basis.
 
@@ -375,7 +385,7 @@ punt aan dat erbij hoort.
 | 1 | Open vraag 3 van dit deel |
 | 2 tot en met 5 | Ontwerp, punten 1, 7 en 9 van dit deel |
 | 6 | Open vraag 2 van deel 3b |
-| 7 tot en met 11 | Ontwerp en Open vraag 4 van deel 3b |
+| 7 tot en met 11 | Ontwerp en Open vraag 3 van deel 3b |
 | 12 | Open vraag 1 van deel 4 |
 
 ````text
@@ -388,11 +398,12 @@ naast het scherm waar het bij hoort. Maak elk kader zo hoog als zijn inhoud.
 A. Een ronde bekijken
 1. round-buddy-needed: haal de opmerking van Joost weg uit het blok AFSPRAAK. De regel "Start: ..." blijft. Een loper
    die nog niet meeloopt, ziet geen opmerkingen.
-2. Nieuw: round-started-alone, "Ronde — begonnen, alleen jij", naast round-in-progress. Een kopie van round-in-progress
-   met deze verschillen. Het label "Nu bezig, gestart om 20:00" wordt "Begonnen om 20:00", grijs. In het blok LOPERS
-   staat alleen "Mila (jij)". Onder het blok AFSPRAAK komt de tekst: Er kwam geen loopmaatje bij, dus deze ronde telt
-   niet als gelopen. De knop onderaan heet "De ronde ging niet door", in de stijl van die knop op report-result, en gaat
-   naar round-not-walked. "Resultaat melden" is er niet. "Spoed en contact" blijft in de bovenbalk.
+2. Nieuw: round-started-alone, "Ronde — begonnen, te weinig lopers", naast round-in-progress. Een kopie van
+   round-in-progress met deze verschillen. Het label "Nu bezig, gestart om 20:00" wordt "Begonnen om 20:00", grijs. In
+   het blok LOPERS staat alleen "Mila (jij)". Onder het blok AFSPRAAK komt de tekst: Er zijn te weinig lopers, dus deze
+   ronde telt niet als gelopen. De knop onderaan heet "De ronde ging niet door", in de stijl van die knop op
+   report-result, en gaat naar round-not-walked. "Resultaat melden" is er niet. "Spoed en contact" blijft in de
+   bovenbalk.
 3. Nieuw: round-past-unreported, "Afgelopen ronde — nog niet gemeld", naast round-past. Een kopie van round-past. Het
    label is "Nog niet gemeld", oranje, zoals in calendar-past. In het blok RESULTAAT staat: Er is nog geen resultaat
    gemeld. Onderaan komt een vaste balk met de knop "Resultaat melden", zoals op round-in-progress. Die gaat naar

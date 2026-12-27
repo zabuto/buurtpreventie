@@ -1,7 +1,5 @@
 ---
-status: draft
-branch: feature/phase-5-offline
----
+status: draft branch: feature/phase-5-offline ---
 
 # Fase 5, deel 4: offline en afronding (T12 en T13)
 
@@ -12,7 +10,7 @@ De app opent zonder bereik met de laatst opgehaalde rondes en meldt een nieuwe v
 | Fase | Stappen klaar | Stand |
 | --- | --- | --- |
 | 1. De app in de cache van de telefoon | 0 van 6 | open |
-| 2. Wat de telefoon bewaart, en wissen | 0 van 6 | open |
+| 2. Wat de telefoon bewaart, en wissen | 0 van 6 | Open vraag 3 |
 | 3. Start, Kalender en Mijn rondes zonder bereik | 0 van 5 | open; twee stappen: Open vraag 1 |
 | 4. Nieuwe versie beschikbaar | 0 van 4 | open |
 | 5. Iconen voor het beginscherm | 0 van 3 | open; één stap: Open vraag 2 |
@@ -62,6 +60,15 @@ en de release die `frontend/` naar `public/app/` kopieert (fase 6b).
    - **Alternatieven**: de server zet een eigen icoon verkleind op een vlak in de hoofdkleur; dat kan lelijk uitvallen
      bij een logo met een eigen achtergrond. Of een tweede upload; dat is een instelling meer die bijna niemand
      begrijpt.
+3. **Mag de app beslissing 32 op drie punten anders uitvoeren?** De gebruiker beslist. Blokkeert: fase 2. Wat de
+   telefoon bewaart en wanneer dat weggaat, blijft gelijk.
+   - **De app bewaart de rondes, niet de service worker** (Ontwerp, punt 1): een cache op adres vindt een deel van Start
+     nooit terug.
+   - **De initialen staan niet apart** (Ontwerp, punt 4): ze volgen uit de weergavenaam, die er al staat.
+   - **De bewaarde taal is die van het lid, niet die van de vereniging** (Ontwerp, punt 5): anders opent een lid dat
+     Engels koos de app zonder bereik in het Nederlands. De taal van een lid kwam pas na beslissing 32 (beslissing 76).
+   - **Advies: ja, alle drie.** Alternatief: beslissing 32 letterlijk, met een eigen regel voor Start in de service
+     worker.
 
 ## Klaar als
 
@@ -98,11 +105,12 @@ en de release die `frontend/` naar `public/app/` kopieert (fase 6b).
 | Een verzoek dat via de service worker loopt, komt niet langs `mockApi()` | Bestaande browsertests falen of praten met de echte API | De bestaande projecten krijgen `serviceWorkers: 'block'`; alleen de specs van dit deel laten hem toe |
 | De versie in `sw.js` loopt achter op een gewijzigd bestand | Lopers houden de oude app | `ServiceWorkerVersionTest` in `composer check`, en één commando dat de versie schrijft |
 | Twee branches wijzigen allebei `frontend/` | Een conflict in de versieregel | Het commando opnieuw draaien; de regel wordt nooit met de hand samengevoegd |
-| De app groeit over de grens | `AppShellSizeTest` wordt rood | De grens uit Open vraag 3 van deel 3b; de test telt `sw.js` mee |
+| De app groeit over de grens | `AppShellSizeTest` wordt rood | De grens uit Open vraag 4 van deel 3a; de test telt `sw.js` mee |
 
 ## Ontwerp
 
-Punten 1 tot en met 8 vullen in wat beslissing 32 openlaat. In `draft` kan de gebruiker ze nog wijzigen.
+Punten 2, 3 en 6 tot en met 8 vullen in wat beslissing 32 openlaat. Punten 1, 4 en 5 wijken ervan af en gelden pas na
+antwoord op Open vraag 3.
 
 1. **De service worker bewaart alleen de bestanden van de app en het logo; de rondes bewaart de app zelf**, met de Cache
    API, vanuit `api.js`.
@@ -110,6 +118,8 @@ Punten 1 tot en met 8 vullen in wat beslissing 32 openlaat. In `draft` kan de ge
      die op het adres zoekt, vindt dat antwoord nooit terug en groeit bij elke start. De app weet wél waar een verzoek
      voor is.
    - Wissen staat dan op één plek, bij de sessie, en `mockApi()` blijft de API nabootsen.
+   - Zonder service worker (iOS 15) bewaart de app geen lijsten: dezelfde controle op `HTMLScriptElement.supports` geldt
+     voor allebei. Een open pagina toont daar dus `error-offline` en nooit `start-offline`.
    - Alternatief: alles in de service worker, met een eigen regel per adres; dan staat de kennis over Start in twee
      bestanden.
 2. **Elke lijst heeft een vaste naam**, met de tijd van het antwoord erbij. De melding noemt de oudste tijd van wat er
@@ -175,15 +185,16 @@ Hangt af van: deel 3b in `develop`.
 
 ### Fase 2: Wat de telefoon bewaart, en wissen
 
-Hangt af van: fase 1.
+Hangt af van: fase 1, Open vraag 3.
 
 - [ ] De lijsten uit Ontwerp, punt 2, bewaren na elk goed antwoord en lezen zonder bereik, met een test dat een 5xx
-  niets uit de opslag toont.
-- [ ] De velden in `localStorage` (Ontwerp, punten 3 tot en met 5), ververst na elk goed antwoord.
-- [ ] Het logo in de cache; zonder service worker staat er alleen de naam.
-- [ ] De test uit Klaar als, punt 2: alles wat er staat, bij naam, na een bezoek aan elk scherm.
+  niets uit de opslag toont, en dat er zonder `supports` niets bewaard wordt. (Open vraag 3)
+- [ ] De velden in `localStorage` (Ontwerp, punten 3 tot en met 5), ververst na elk goed antwoord. (Open vraag 3)
+- [ ] Het logo in de cache; zonder service worker staat er alleen de naam. (Open vraag 3)
+- [ ] De test uit Klaar als, punt 2: alles wat er staat, bij naam, na een bezoek aan elk scherm. (Open vraag 3)
 - [ ] Wissen bij uitloggen, bij een 401 en bij een login door een ander lid, met een antwoord dat pas daarna binnenkomt.
-- [ ] Een browser die opslag weigert of vol is: de app werkt, zonder offline.
+  (Open vraag 3)
+- [ ] Een browser die opslag weigert of vol is: de app werkt, zonder offline. (Open vraag 3)
 
 **Acceptatie**: als fase 1, met `logout.spec.js` en `messages.spec.js` groen.
 
@@ -290,12 +301,31 @@ wat onder Controles in [phase-5-rounds.md](phase-5-rounds.md#controles) staat, e
 
 ### Opdracht per fase
 
-De opdracht uit [phase-5-rounds.md](phase-5-rounds.md#opdracht-per-fase), met dit bestand in de eerste regel:
+Eén opdracht voor elke fase, met het nummer ingevuld:
 
 ```
-Lees /Users/anke.heijnen/Sites/buurtpreventie/docs/plans/phase-5-offline.md en voer fase <n> uit, en niets anders. Volg
-daarbij elke regel van "Opdracht per fase" in /Users/anke.heijnen/Sites/buurtpreventie/docs/plans/phase-5-rounds.md,
-waarbij "dit plan" phase-5-offline.md is.
+Lees /Users/anke.heijnen/Sites/buurtpreventie/docs/plans/phase-5-offline.md en voer fase <n> uit, en niets anders. Lees
+ook AGENTS.md, docs/frontend.md, uit docs/plans/phase-5.md "Lessen uit deel 2" en alleen de beslissingen die onder
+Modellen bij fase <n> staan, en uit docs/plans/phase-5-account.md alleen "Controles".
+
+- Het plan is het goedgekeurde ontwerp: begin geen ontwerp- of planworkflow. Beslissingen, regels en de volgorde van de
+  stappen staan vast. Namen en aantallen haal je uit de code als die afwijkt van het plan.
+- Sla een stap over die een open vraag noemt, en bouw geen scherm zonder status "approved" in
+  docs/design/walker/mobile/README.md.
+- Controleer eerst de vinkjes van deze fase tegen de code.
+- Test eerst, volgens anke:writing-tests. Schrijf de code volgens anke:code-elegance.
+- Maak aan het eind met Playwright een schermafbeelding van elke toestand op 390 px, licht en donker, bekijk die naast
+  de goedgekeurde en herstel de verschillen. Wat bewust afwijkt, gaat in "Schermen terug naar concept" van dit plan. De
+  schermafbeeldingen blijven buiten de repo.
+- Zet elke keuze die het plan openliet, en elke tekst zonder goedgekeurd scherm, in de bijlage "Keuzes en teksten".
+- Is er een beslissing nodig die alleen de gebruiker kan nemen, zet dan status op paused, schrijf in Stand welke, en
+  stop vóór dat deel.
+- Raak de dev-database niet aan, push niet en gebruik gh niet. Start of stop geen services, lees geen .env.local, en
+  verander niets aan het canvas. Een geweigerd commando omzeil je niet: meld het.
+- Draai aan het eind de controles en commit pas als ze groen zijn, volgens anke:commit-message. Geen commit hoort bij
+  twee fasen.
+- Vink de stappen af met hun bewijs en herschrijf Stand, in de laatste commit van de fase.
+- Meld kort: de commits, elke controle met de uitslag, de keuzes, en wat er openbleef.
 ```
 
 ### Opdracht voor de review
@@ -314,9 +344,9 @@ bestand.
 
 ### Zonder toezicht
 
-Unattended: no, because Open vragen 1 en 2 blokkeren stappen in fase 3 en 5, en deel 3b is er nog niet. Zijn ze
-beantwoord, zijn de twee nieuwe schermen goedgekeurd en draaien de database, Mailpit en de Symfony-server, dan kan dit
-deel in één nacht, met de opdracht uit [phase-5-account.md](phase-5-account.md#zonder-toezicht) als basis.
+Unattended: no, because Open vragen 1 tot en met 3 blokkeren fase 2 en stappen in fase 3 en 5, en deel 3b is er nog
+niet. Zijn ze beantwoord, zijn de twee nieuwe schermen goedgekeurd en draaien de database, Mailpit en de Symfony-server,
+dan kan dit deel in één nacht, met de opdracht uit [phase-5-account.md](phase-5-account.md#zonder-toezicht) als basis.
 
 ## Bijlagen
 

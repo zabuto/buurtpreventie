@@ -50,8 +50,8 @@ Klaar is deel 1 als:
 - inloggen en aanmelden met alleen het toetsenbord lukken (test);
 - geen enkel scherm een CSP-overtreding geeft (test), en `frontend/.htaccess` de headers van beslissing 31 zet;
 - zoekmachines de app niet crawlen of indexeren (beslissing 35, test);
-- de app-shell inclusief Lit onder 100 KB gecomprimeerd blijft (test), ook in de delen hierna (voor deel 3b en 4 een
-  open vraag, zie [phase-5-round-actions.md](phase-5-round-actions.md));
+- de app-shell inclusief Lit onder 100 KB gecomprimeerd blijft (test), ook in de delen hierna (een
+  open vraag vanaf deel 3a, zie [phase-5-rounds.md](phase-5-rounds.md));
 - de evaluatie van Lit in een ADR staat;
 - `symfony composer check` groen is, `composer test` zonder database ook, en pull request #100 groen en gemergd is.
 
