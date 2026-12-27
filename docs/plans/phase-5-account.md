@@ -64,8 +64,9 @@ Bronnen: `docs/plans/phase-5.md` voor de feiten (vastgesteld 1 tot en met 29), d
 afspraken; een beslissing zonder bestandsnaam hieronder staat daar. `docs/design/walker/mobile/` voor de afbeeldingen,
 de teksten in de README, `confirm-identity.md` en `my-activity.md`. Dit plan heet in andere documenten T11.
 
-**Buiten dit deel**: rondes en kalender (`docs/plans/phase-5-rounds.md`), offline (`docs/plans/phase-5-offline.md`), het
-beheerscherm voor deze instellingen (fase 5b) en de Handleiding voor lopers, die In aanbouw blijft (beslissing 34).
+**Buiten dit deel**: rondes en kalender (`docs/plans/phase-5-rounds.md` en `docs/plans/phase-5-round-actions.md`),
+offline (`docs/plans/phase-5-offline.md`), het beheerscherm voor deze instellingen (fase 5b) en de Handleiding voor
+lopers, die In aanbouw blijft (beslissing 34).
 
 ## Open vragen
 

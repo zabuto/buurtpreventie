@@ -28,8 +28,9 @@ Buurtpreventie v4 wordt een Symfony 7.4 LTS-backend met een echte REST-API (`/ap
 | 5 | Frontend voor de loper, mobiel (Lit, PWA, WCAG 2.2 AA), in vier delen | bezig |
 | 5, deel 1 | Basis en proef met Lit: inloggen, Start, doodlopende schermen, velden in de API, kleurthema's (`docs/plans/phase-5.md`) | klaar, in `develop` |
 | 5, deel 2 | Welkom en account, met Koppelingen en Spoed en contact (`docs/plans/phase-5-account.md`) | gebouwd, op `feature/phase-5-account` |
-| 5, deel 3 | Rondes, resultaat en kalender (`docs/plans/phase-5-rounds.md`) | open; bijna alle schermen wachten op goedkeuring |
-| 5, deel 4 | Offline en afronding (`docs/plans/phase-5-offline.md`) | open; het ontwerp is goedgekeurd |
+| 5, deel 3a | Rondes bekijken en meelopen, Mijn rondes en kalender (`docs/plans/phase-5-rounds.md`) | plan in concept; de schermen wachten op goedkeuring |
+| 5, deel 3b | Afmelden, opmerking, resultaat, ronde plannen en wijzigen (`docs/plans/phase-5-round-actions.md`) | plan in concept; de schermen wachten op goedkeuring |
+| 5, deel 4 | Offline en afronding (`docs/plans/phase-5-offline.md`) | plan in concept; de twee schermen zijn goedgekeurd |
 | 5b | Frontend voor coördinator, analist en beheerder | open |
 | 5c | Frontend op tablet en desktop | open |
 | 6a | Conversie v3 → v4 | open |
@@ -886,13 +887,14 @@ Fase 3, 4 en 5 hangen alleen van de API af; MCP (fase 4) gaat vóór de frontend
 **Eerst ontwerp.** De schermen voor de loper op telefoonformaat staan in een ontwerp-canvas; het taakplan
 (`docs/plans/phase-5.md`) beschrijft hoe een scherm goedgekeurd wordt; alleen een goedgekeurd scherm wordt gebouwd. De schermen en hun status staan in `docs/design/walker/mobile/README.md`. Andere rollen en brede schermen volgen in fase 5b en 5c.
 
-**Vier delen** (besloten op 26 december 2026), elk met een eigen branch en pull request: basis en proef (`docs/plans/phase-5.md`, ook de beslissingen voor alle delen), welkom en account (`docs/plans/phase-5-account.md`), rondes, resultaat en kalender (`docs/plans/phase-5-rounds.md`), en offline en afronding (`docs/plans/phase-5-offline.md`). Account gaat vóór de rondes, omdat het ontwerp daarvan bijna helemaal goedgekeurd is.
+**Vier delen** (besloten op 26 december 2026), elk met een eigen branch en pull request: basis en proef (`docs/plans/phase-5.md`, ook de beslissingen voor alle delen), welkom en account (`docs/plans/phase-5-account.md`), rondes, resultaat en kalender (`docs/plans/phase-5-rounds.md` en `docs/plans/phase-5-round-actions.md`; de splitsing in 3a en 3b is een voorstel van 27 december 2026), en offline en afronding (`docs/plans/phase-5-offline.md`). Account gaat vóór de rondes, omdat het ontwerp daarvan bijna helemaal goedgekeurd is.
 
 - [x] `frontend/`: buildless app (ES-modules, gevendorde Lit-bundel, geen importmap), die alleen `/api/v1` aanroept. Begin met een proef (inloggen en "Zoekt een loopmaatje") om Lit te leren kennen, met de gebruikte patronen in docs/frontend.md.
 - [x] Deel 1: inloggen, code, start (ook tijdens een ronde) en de doodlopende schermen; axe-core in CI.
 - [x] Deel 1: de ADR over Lit (`docs/adr/0010-lit-frontend.md`).
 - [x] Deel 2: uitnodiging en wachtwoord instellen, mijn gegevens, meldingen, weergave (licht of donker, tekstgrootte), taal, app op de telefoon (uitleg om te installeren), koppelingen (tokens), activiteit, spoed en contact, een link naar de handleiding (geen ledenlijst voor de loper, fase 5 beslissing 43).
-- [ ] Deel 3: ronde (aan-/afmelden, plannen, wijzigen, opmerking, niet doorgegaan), terugmelden, mijn rondes, kalender (week met dagdelen, en een lijst).
+- [ ] Deel 3a: ronde bekijken en meelopen, mijn rondes, kalender (week met dagdelen, en een lijst).
+- [ ] Deel 3b: afmelden, opmerking, terugmelden, niet doorgegaan, ronde plannen, wijzigen en verwijderen.
 - [ ] Deel 4: PWA met service worker en offline lezen; geen kapotte links.
 - [ ] Alle delen: mobiel eerst en WCAG 2.2 AA (zie Frontend).
 - [ ] Deel 4: `ACCESSIBILITY.md` in het Engels met een korte Nederlandse samenvatting, met een link in de README: het doel (WCAG 2.2 AA), hoe het getest is en op welke toestellen, wat nog niet werkt en hoe het dan wel kan, en hoe je een probleem meldt. Alleen wat echt getest is, dus pas als de schermen er zijn, en zonder belofte van een antwoord of oplossing (`.github/CONTRIBUTING.md`). Daarbij een eigen issueformulier, `.github/ISSUE_TEMPLATE/accessibility.yml`, dat vraagt naar toestel, browser, hulpmiddel en wat er niet lukt. Elke release loopt de lijst met bekende beperkingen na.

@@ -10,9 +10,13 @@ Op 26 december 2026 gesplitst in vier delen, elk met een eigen branch en pull re
 | Deel | Plan | Inhoud | Stand |
 | --- | --- | --- | --- |
 | 1 | dit plan (T1 tot en met T8, het begin van T9, T14 tot en met T16) | de basis, de proef met Lit, inloggen, Start, de doodlopende schermen, de velden in de API en de kleurthema's | klaar, in `develop` (pull request #100) |
-| 2 | [phase-5-account.md](phase-5-account.md) (T11, in elf fasen) | welkom, wachtwoord instellen, Mijn account, Koppelingen, Spoed en contact | open |
-| 3 | [phase-5-rounds.md](phase-5-rounds.md) (T9 en T10) | ronde, afmelden, opmerking, resultaat, Mijn rondes, kalender, ronde plannen | open |
-| 4 | [phase-5-offline.md](phase-5-offline.md) (T12 en T13) | offline, nieuwe versie, geen kapotte links, `ACCESSIBILITY.md` | open |
+| 2 | [phase-5-account.md](phase-5-account.md) (T11, in elf fasen) | welkom, wachtwoord instellen, Mijn account, Koppelingen, Spoed en contact | gebouwd, in pull request #105 |
+| 3a | [phase-5-rounds.md](phase-5-rounds.md) (T9 en T10, bekijken en meelopen) | ronde, afgelopen ronde, Mijn rondes, kalender | plan in concept; de schermen wachten op goedkeuring |
+| 3b | [phase-5-round-actions.md](phase-5-round-actions.md) (T9 en T10, wijzigen) | afmelden, opmerking, resultaat, ging niet door, ronde plannen, wijzigen en verwijderen | plan in concept; de schermen wachten op goedkeuring |
+| 4 | [phase-5-offline.md](phase-5-offline.md) (T12 en T13) | offline, nieuwe versie, geen kapotte links, `ACCESSIBILITY.md` | plan in concept; de twee schermen zijn goedgekeurd |
+
+Deel 3 in tweeën is een voorstel van 27 december 2026; de gebruiker beslist (Open vragen, punt 1, in
+[phase-5-rounds.md](phase-5-rounds.md)).
 
 Vastgesteld, de beslissingen en de afspraken staan alleen in dit plan en gelden voor alle delen. T2, de schermen
 goedkeuren, loopt naast alle delen door. "Deze fase" betekent in de beslissingen alle vier de delen.
@@ -46,7 +50,8 @@ Klaar is deel 1 als:
 - inloggen en aanmelden met alleen het toetsenbord lukken (test);
 - geen enkel scherm een CSP-overtreding geeft (test), en `frontend/.htaccess` de headers van beslissing 31 zet;
 - zoekmachines de app niet crawlen of indexeren (beslissing 35, test);
-- de app-shell inclusief Lit onder 100 KB gecomprimeerd blijft (test), ook in de delen hierna;
+- de app-shell inclusief Lit onder 100 KB gecomprimeerd blijft (test), ook in de delen hierna (voor deel 3b en 4 een
+  open vraag, zie [phase-5-round-actions.md](phase-5-round-actions.md));
 - de evaluatie van Lit in een ADR staat;
 - `symfony composer check` groen is, `composer test` zonder database ook, en pull request #100 groen en gemergd is.
 
@@ -77,8 +82,10 @@ De README zegt wat goedgekeurd is, deze tabel wat gebouwd is:
 | 1 | T6 | `login`, `login-error`, `session-expired`, `login-code`, `login-code-error`, `start`, `start-empty`, `no-connection`, `error`, `error-offline`, `page-not-found`, `under-construction` | ja |
 | 1 | T9 | `start-during-round` | ja |
 | 2 | T11 | `welcome`, `set-password`, `set-password-error`, `help`, de schermen onder Account en Integrations | ja |
-| 3 | T9 | de schermen onder Round, Comment and withdrawal, Result, My rounds en Errors with a round | nee |
-| 3 | T10 | de schermen onder Calendar en Planning a round | nee |
+| 3a | T9 | de schermen onder Round, My rounds en Errors with a round, en `round-past` | nee |
+| 3a | T10 | de schermen onder Calendar | nee |
+| 3b | T9 | de schermen onder Comment and withdrawal, en `report-result` en `round-not-walked` | nee |
+| 3b | T10 | de schermen onder Planning a round | nee |
 | 4 | T12 | `start-offline`, `update-available` | nee |
 
 `calendar-desktop` (pagina "Desktop", in het canvas "🟡 … · later (fase 5c)") hoort bij fase 5c en staat niet in die
@@ -1573,8 +1580,9 @@ betekent de drie schermen opnieuw bouwen zonder winst die de proef laat zien. Dr
 - De kaart op Start tijdens een ronde (beslissing 46) en de browsertest dat de doodlopende schermen geen 112 noemen
   (beslissing 61): gedaan op 26 december 2026.
 
-De rest van T9, en T10, staan in [phase-5-rounds.md](phase-5-rounds.md), T11 in [phase-5-account.md](phase-5-account.md),
-T12 en T13 in [phase-5-offline.md](phase-5-offline.md).
+De rest van T9, en T10, staan in [phase-5-rounds.md](phase-5-rounds.md) (bekijken en meelopen) en
+[phase-5-round-actions.md](phase-5-round-actions.md) (wijzigen), T11 in [phase-5-account.md](phase-5-account.md), T12 en
+T13 in [phase-5-offline.md](phase-5-offline.md).
 
 ### T14. Documentatie
 
@@ -1587,8 +1595,8 @@ T12 en T13 in [phase-5-offline.md](phase-5-offline.md).
 ### T15. Plan bijwerken
 
 - `plan.md`: de vier delen, de tabel "Fasen en stand", de afwijkingen van dit deel en de endpointtabel. Klaar op 26
-  december 2026. De kalender als week en de vaste hint bij een notitie volgen in deel 3, wat de app offline bewaart in
-  deel 4.
+  december 2026. De kalender als week volgt in deel 3a, de vaste hint bij een notitie in deel 3b, en wat de app offline
+  bewaart in deel 4.
 
 ### T16. Verifiëren en opleveren
 
@@ -1621,6 +1629,55 @@ T12 en T13 in [phase-5-offline.md](phase-5-offline.md).
 8. Na elke wijziging aan een route, invoer of uitvoer van de API draait Claude `symfony composer openapi`. De app
    serveert het gebouwde `src/Maintenance/Infrastructure/ApiDescription/openapi.json`; dat gaat mee in dezelfde commit.
    Zonder nieuwe build faalt `CommittedDescriptionTest`.
+
+## Lessen uit deel 2
+
+Ze gelden voor elk deel hierna. Een plan herhaalt ze niet; de opdracht per fase verwijst hierheen.
+
+### Vóór het bouwen
+
+1. **Leg elk conceptscherm naast de API en de code vóór de goedkeuring.** Een veld dat de API niet geeft, een toestand
+   zonder afbeelding of een knop zonder vervolg kost in het canvas één zin, en na de goedkeuring een nieuwe ronde.
+2. **Beslis open keuzes vooraf.** Een run zonder toezicht kiest zelf wat het makkelijkst terug te draaien is, en dat
+   bouw je daarna om. Een keuze voor de gebruiker staat dus onder Open vragen, met een advies.
+3. **Een actie die je niet kunt terugdraaien, vraagt eerst om een bevestiging**, met de gevolgen in gewone woorden. Kan
+   het wel terug, dan volgt een melding met "Ongedaan maken".
+4. **Zeg vóór het formulier dat iets niet kan**, en niet pas na het versturen.
+5. **Een knop die een tekst letterlijk noemt, staat tussen aanhalingstekens** (`docs/writing.md`).
+
+### Een nieuw scherm
+
+6. Zijn rij in `router.js`: `back` voor de link terug, `isModal` voor een scherm van één stap ("Annuleren", geen
+   tabbalk). Het scherm onder "Annuleren" is altijd bekend, ook als de loper het adres zelf opent.
+7. In `router.spec.js` gaat de route uit `LATER` en komt ze in `BUILT`. `LATER` is een patroon: maak het smaller, zodat
+   het geen gebouwde route meer dekt.
+8. Haalt het scherm iets op, dan staat het antwoord ook in `startAnswers()`: `router.spec.js` en `display.spec.js`
+   bezoeken elk scherm. `display.spec.js` krijgt een regel voor elk nieuw scherm (Extra groot, tekst op 200%).
+9. Elke toestand die een loper kan zien, krijgt een test met `expectGoodAppearance()`, ook een fout en een lege lijst.
+10. Een veld dat `GET /config` alleen aan een lid geeft, staat ook in `forVisitor()` in `app.js`.
+
+### Tests in de browser
+
+11. Dubbel tikken test je met `clickTwice()`, dat het antwoord van de API vasthoudt. Twee gewone klikken na elkaar
+    bewijzen niets: het eerste antwoord is er dan vaak al.
+12. Een nagebootst antwoord is een antwoord dat de API zo kan geven. Neem de velden over uit de echte API, en laat ten
+    minste één test per scherm tegen de echte API lopen.
+13. Draai een nieuw of gewijzigd bestand vóór een push ook lokaal in WebKit en Firefox; CI vindt het anders pas na
+    tien minuten.
+14. Nooit twee runs van de browsertests tegelijk: ze delen de database `buurtpreventie_browser`.
+15. Leg elke toestand naast de goedgekeurde afbeelding, licht en donker, op de dag dat het scherm klaar is. Wat afwijkt,
+    herstel je of zet je direct in de lijst "Schermen terug naar concept" van het plan, met de reden.
+
+### Draaien en opleveren
+
+16. Bewijs uit een achtergrondtaak lees je op de regel die het script aan het eind schrijft, niet op een woord dat ook in
+    het script zelf staat.
+17. Lees CI vóór de volgende push: een nieuwe push breekt de vorige run af.
+18. Een tekst of aantal dat je wijzigt, zoek je daarna in heel `docs/`. Vooral Stand, `docs/frontend.md` en
+    `docs/testing.md` lopen achter.
+19. Elke tekst zonder goedgekeurd scherm en elke keuze staat in de bijlage "Keuzes en teksten" van het plan, met het
+    alternatief en de plek in de code.
+20. `composer test` werkt zonder database; een kale `vendor/bin/phpunit` over alles loopt tegen de geheugengrens aan.
 
 ## Open punten
 
