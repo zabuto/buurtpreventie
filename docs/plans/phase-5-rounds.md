@@ -164,7 +164,8 @@ Hangt af van: deel 2 in `develop`. Deze fase heeft geen goedgekeurd scherm nodig
   `actions` die daarbij past.
 - [ ] Elke route van deel 3b in `router.js`, op In aanbouw, met de naam van de pagina in `nl.json` en `en.json`. De
   tabel staat onder Ontwerp in `phase-5-round-actions.md`. Zonder deze stap komt "Afmelden" op Pagina niet gevonden uit.
-- [ ] De grens in `AppShellSizeTest` naar 130 KB (beslissing 79), met de 100 KB in `docs/adr/0009-system-font.md`.
+- [ ] De grens in `AppShellSizeTest` naar 130 KB (beslissing 79), ook waar `docs/adr/0009-system-font.md` en
+  `docs/adr/0010-lit-frontend.md` de 100 KB noemen.
 - [ ] Een analist leest geen opmerkingen meer, de notitie bij een resultaat nog wel (beslissing 78): een eigen regel in
   `ReportReadingPolicy` en `GetRoundHandler`, in een eigen commit. Een test per lezer: een loper van de ronde, een loper
   die zich afmeldde, een loper van een andere ronde, een analist, een analist die meeloopt, een coördinator en een
