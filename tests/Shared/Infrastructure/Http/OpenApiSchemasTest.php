@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Shared\Infrastructure\Http;
 
+use App\Identity\Domain\TokenScope;
+use App\Shared\Domain\Role;
 use App\Tests\Support\OpenApiNodes;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -38,6 +40,29 @@ final class OpenApiSchemasTest extends TestCase
         });
 
         $this->assertSame([], \array_keys($refusing));
+    }
+
+    /**
+     * @return iterable<string, array{string, string, list<string>}>
+     */
+    public static function listsOfChoices(): iterable
+    {
+        yield 'scopes of a new API token' => ['CreateApiToken', 'scopes', TokenScope::values()];
+        yield 'roles of a new member' => ['AddMember', 'roles', Role::values()];
+        yield 'roles of a member' => ['ChangeMemberRoles', 'roles', Role::values()];
+        yield 'roles on MCP' => ['ChangeSettings', 'mcpRoles', Role::values()];
+    }
+
+    /**
+     * @param list<string> $values
+     */
+    #[DataProvider('listsOfChoices')]
+    #[Test]
+    public function a_list_of_choices_names_every_value_it_takes(string $schema, string $field, array $values): void
+    {
+        $items = OpenApiNodes::all()['/components/schemas/' . $schema . '/properties/' . $field . '/items'] ?? [];
+
+        $this->assertEqualsCanonicalizing($values, $items['enum'] ?? null);
     }
 
     /**
