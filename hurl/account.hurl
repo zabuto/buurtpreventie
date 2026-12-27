@@ -116,6 +116,7 @@ GET {{baseUrl}}/api/v1/me/tokens
 HTTP 200
 [Asserts]
 jsonpath "$.tokens[?@.id == '{{tokenId}}']" exists
+jsonpath "$.apiAccess" == true
 body not contains "{{apiToken}}"
 
 # The member of this file is the admin, who sees the new token among every active token, without its secret.

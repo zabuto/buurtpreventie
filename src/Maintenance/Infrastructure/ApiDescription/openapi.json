@@ -6055,7 +6055,8 @@
             },
             "ListApiTokensOutput": {
                 "required": [
-                    "tokens"
+                    "tokens",
+                    "apiAccess"
                 ],
                 "properties": {
                     "tokens": {
@@ -6079,6 +6080,9 @@
                                 ]
                             }
                         }
+                    },
+                    "apiAccess": {
+                        "type": "boolean"
                     }
                 },
                 "type": "object"

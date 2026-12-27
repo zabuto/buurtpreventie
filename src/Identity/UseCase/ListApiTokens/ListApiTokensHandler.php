@@ -6,6 +6,8 @@ namespace App\Identity\UseCase\ListApiTokens;
 
 use App\Identity\Domain\ApiToken;
 use App\Identity\Domain\ApiTokenRepository;
+use App\Settings\UseCase\GetApiTokenAccess\GetApiTokenAccess;
+use App\Settings\UseCase\GetApiTokenAccess\GetApiTokenAccessHandler;
 use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\ExecutionContext;
 use App\Shared\Domain\LocalTime;
@@ -22,6 +24,7 @@ final readonly class ListApiTokensHandler
     public function __construct(
         private ApiTokenRepository $tokens,
         private ExecutionContext $executionContext,
+        private GetApiTokenAccessHandler $access,
     ) {
     }
 
@@ -38,7 +41,10 @@ final readonly class ListApiTokensHandler
         ));
         \usort($tokens, static fn(ApiToken $a, ApiToken $b): int => $b->createdAt() <=> $a->createdAt());
 
-        return new ListApiTokensOutput(\array_map(self::summary(...), $tokens));
+        return new ListApiTokensOutput(
+            \array_map(self::summary(...), $tokens),
+            ($this->access)(new GetApiTokenAccess())->allowed,
+        );
     }
 
     /**
