@@ -46,10 +46,10 @@ This is the only list of walker screens on a phone; the phase plan points here. 
 gets a row here with status "draft" and its height in the same change. Canvas titles are quoted from the canvas,
 without the mark in front and the status after the "·".
 
-As of 27 December 2026. Eight screens went back to "draft" on that day, because the app differs from them: `error`,
-`help`, `login-code`, `login-code-error`, `notifications`, `display`, `language` and `new-integration`. They are built,
-and their images show the version approved before. What differs is in [the
-plan](../../../plans/phase-5-account.md#schermen-terug-naar-concept).
+As of 27 December 2026. Eight screens are "draft" while the app has them: `error`, `help`, `login-code`,
+`login-code-error`, `notifications`, `display`, `language` and `new-integration`. Their images differ from the app;
+[the plan](../../../plans/phase-5-account.md#schermen-terug-naar-concept) names what differs and how each gets a new
+approval.
 
 ### Sign-in
 

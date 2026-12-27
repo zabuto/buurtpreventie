@@ -75,8 +75,8 @@ supported browser is Safari 15.0, so the scripts are ES2021. Why Lit, and why wi
    picks the language of a standard text in the settings.
 3. A member with another language gets the texts and `GET /config` in that language. A visitor keeps the language of the
    phone.
-4. When `GET /config` fails, the app asks `GET /me` all the same: a member then has the way to Spoed en contact, the one
-   page that shows without the settings.
+4. When `GET /config` fails, the app asks `GET /me` all the same: Spoed en contact shows without the settings. The link to
+   it is there for a member, and when `GET /me` fails too and nobody knows who is there. A visitor has none.
 5. For a member without a language the app sends the one on the screen with `PATCH /me`, once per start or login. When
    that fails, nobody is told and the next start tries it.
 

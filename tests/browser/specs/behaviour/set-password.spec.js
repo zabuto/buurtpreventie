@@ -144,7 +144,27 @@ test('a password saved after the fifteen minutes asks for a code on the same pag
     expect(saved(calls)).toHaveLength(2);
 });
 
-test('a code that cannot be sent is told on the page, and "Nu niet" still leads to the app', async ({ page }) => {
+test('a page opened after the fifteen minutes tells how to get a code, and sends none by itself', async ({ page }) => {
+    const calls = await mockApi(page, {
+        ...startAnswers(),
+        'PUT /me/password': [204],
+        'POST /auth/login-code': [202, { challengeId: CHALLENGE }],
+        'POST /auth/confirm': [204],
+    });
+    await page.goto('/app/#/welcome');
+    await expect(page.getByText('Tik op "Stuur een nieuwe code".')).toBeVisible();
+    expect(calls.filter(({ key }) => key === 'POST /auth/login-code')).toEqual([]);
+
+    await page.getByRole('button', { name: 'Stuur een nieuwe code' }).click();
+    await code(page).fill('482913');
+    await password(page).fill(FIFTEEN);
+    await save(page).click();
+
+    await expect(start(page)).toBeVisible();
+    expect(saved(calls)).toEqual([{ password: FIFTEEN }]);
+});
+
+test('a code that cannot be sent is told on the page, and "Nu niet" leads to the app', async ({ page }) => {
     await openSetPassword(page, {
         'PUT /me/password': refused('reauthentication_required', {}, 403),
         'POST /auth/login-code': [500, {}],
