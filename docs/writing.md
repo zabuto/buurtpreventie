@@ -72,7 +72,7 @@ follows what a text does, not where it sits.
   kan toch niet". A sentence that tells the reader which button to tap puts the name of the button
   between quotation marks, exactly as the button has it: Tik op "Opnieuw proberen". Without them a
   reader at B1 reads the name as part of the sentence. The steps of App op de telefoon have such a name
-  in bold instead, except "Delen", which has the icon of the button next to it. Write out an
+  in bold instead. Write out an
   abbreviation at its first use on a screen or in a message ("Algemene
   verordening gegevensbescherming (AVG)"). The domain terms from the glossary stay as they are.
 - **Wordplay only on a dead-end screen with an illustration** (an error, a page not found, a page under

@@ -28,7 +28,7 @@ test.describe('on an iPhone', () => {
             'Kies Zet op beginscherm . Zie je dat niet? Scroll dan omlaag.',
             'Tik rechtsboven op Voeg toe.',
         ]);
-        await expect(page.getByRole('main').locator('strong')).toHaveText(['Zet op beginscherm', 'Voeg toe']);
+        await expect(page.getByRole('main').locator('strong')).toHaveText(['Delen', 'Zet op beginscherm', 'Voeg toe']);
         await expect(note(page, 'Op een iPhone log je in de app één keer opnieuw in. Daarna blijf je ingelogd.')).toBeVisible();
     });
 });
@@ -77,6 +77,7 @@ test('the steps are in English for a member who reads English', async ({ page })
         'Choose Add to Home Screen . Do you not see it? Then scroll down.',
         'Tap Add at the top right.',
     ]);
+    await expect(page.getByRole('main').locator('strong')).toHaveText(['Share', 'Add to Home Screen', 'Add']);
 });
 
 // iOS tells an installed app through navigator.standalone, other browsers through the display mode.
