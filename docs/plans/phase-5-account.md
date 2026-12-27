@@ -22,11 +22,11 @@ en vindt Spoed en contact.
 | 8. Koppelingen | 5 van 5 | klaar |
 | 9. Meldingen, Weergave en Taal | 6 van 6 | klaar |
 | 10. Mijn activiteit en App op de telefoon | 3 van 3 | klaar |
-| 11. Opleveren | 4 van 5 | open: CI op de pull request |
+| 11. Opleveren | 5 van 5 | klaar |
 
-- **Per**: 27 december 2026, schone werkmap.
-- **Gestopt bij**: alle fasen zijn gebouwd en de review is verwerkt. CI is nog niet gelezen op die laatste stand.
-- **Volgende**: CI lezen en de laatste stap van fase 11 afvinken; daarna leest de gebruiker de pull request na.
+- **Per**: 27 december 2026, `b9f18c5`, schone werkmap.
+- **Gestopt bij**: alle fasen zijn gebouwd, de review is verwerkt en CI is groen.
+- **Volgende**: de gebruiker leest de pull request na en haalt die van draft.
 - **Wacht op een mens**: de punten "Wacht op de gebruiker" in de bijlage.
 - **Let op**: een scherm onder Mijn account krijgt zijn link terug met `back: ACCOUNT` in zijn rij in `router.js`.
   `<bp-app>` tekent dan de bovenbalk; het scherm houdt zijn eigen `<h1>`.
@@ -365,11 +365,9 @@ Hangt af van: elke fase die klaar is. Blijft er een fase open, dan beschrijft de
   de CI-job "Browser", 60 minuten)
 - [x] In `docs/plans/phase-5.md` de tabel onder Schermen, vastgesteld 2 en 5, en de kolom "Ontbreekt" bij vastgesteld
   19; in `docs/plans/plan.md` "Fasen en stand". (`4d4f157`, `6bade6f`)
-- [ ] `composer test` zonder database, elke controle onder Controles, en CI groen op de pull request. (Lokaal groen op 27
-  december 2026: `composer test` met 3444 tests, waarvan 205 overgeslagen zonder database, elk onderdeel onder
-  Controles, en 1078 browsertests in Chromium, en `router.spec.js` en `account.spec.js` ook in WebKit. CI faalde op
-  `8d5a4a4` in Firefox: op een trage machine kwam een dubbelklik na het antwoord. `clickTwice()` in `support/test.js` wacht
-  op beide klikken)
+- [x] `composer test` zonder database, elke controle onder Controles, en CI groen op de pull request. (`composer test`
+  met 3444 tests, waarvan 205 overgeslagen zonder database, op `8d5a4a4`; elk onderdeel onder Controles, 1083
+  browsertests in Chromium en Hurl op `b9f18c5`; CI groen op `b9f18c5`, met de browsertests in drie engines)
 
 **Acceptatie**: Klaar als, punten 1 tot en met 5.
 
