@@ -81,7 +81,7 @@ dezelfde naam.
 | Samenvatting terugmeldingen | `SummariseRoundReports`, `report_summary` | Aantallen terugmeldingen per uitkomst en incidenten per maand, zonder notities of namen |
 | Statistieken | `RoundStatistics`, `round_statistics`, `RoundTally` | Hoe de rondes van een periode gingen, per maand, weekdag of dagdeel, naast de periode ervoor; nooit per loper |
 | Loopmaatje gezocht | `FindStaffingGaps`, `staffing_gaps` | Komende rondes die nog lopers nodig hebben |
-| API-token | `ApiToken` | Persoonlijke sleutel voor scripts en MCP, met scopes `read`, `write` en `admin`; alleen de hash wordt bewaard |
+| API-token | `ApiToken` | Persoonlijke sleutel voor scripts en MCP, met scopes `read`, `write` en `admin`; alleen de hash wordt bewaard. De app voor lopers noemt hem een koppeling |
 | Tijdtrigger, tick | `app:scheduler:run`, `POST /api/v1/system/tick` | Gepland, niet gebouwd: start taken op een vast moment |
 | Gezondheidscheck | `CheckHealth`, `GET /api/v1/health` | Antwoordt `ok` als de app draait |
 

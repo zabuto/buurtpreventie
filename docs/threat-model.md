@@ -273,6 +273,9 @@ legacy import.
     nothing about a member and stay after a logout. Enforced: `frontend/js/session.js`, `frontend/appearance.js`.
   - I42 The secret of a new token is on the page that made it and nowhere else in the browser, until the member leaves
     that page; only the member copies it. Enforced: `frontend/js/screens/new-integration.js`, tested in `new-integration.spec.js`.
+  - I43 A link that the page builds from a contact link or a phone number in a text of the settings opens only an
+    `https:` or a `tel:` address. Enforced: `ContactLink`, `frontend/js/screens/help.js`,
+    `frontend/js/phone-numbers.js`.
 - sinks: the page of a logged-in member, requests with their cookies
 
 ## Global invariants

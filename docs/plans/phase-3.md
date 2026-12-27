@@ -92,14 +92,18 @@ Klaar als:
    | `brand.logo`, `brand.icon` (bestandsnaam, beslissing 8) | geen logo; neutraal icoon uit de repo | ja |
    | `brand.primary`, `brand.accent`, `brand.primary_dark`, `brand.accent_dark` | neutrale kleuren die de contrastregels halen | ja |
    | `contact.name`, `contact.email`, `contact.phone` | leeg | alleen ingelogd (beslissing 4) |
-   | `community.group_url` (beslissing 4a) | leeg | alleen ingelogd (beslissing 4a) |
+   | `community.group_url` (beslissing 4a; zie onder de tabel) | leeg | alleen ingelogd (beslissing 4a) |
    | `mail.sender_name` | `association.name` | nee |
-   | `text.welcome.<taal>`, `text.emergency.<taal>` | neutrale tekst in `nl` en `en` | ja |
+   | `text.welcome.<taal>`, `text.emergency.<taal>` (zie onder de tabel) | neutrale tekst in `nl` en `en` | ja |
    | `text.privacy_url`, `text.accessibility_url` | leeg | ja |
    | `patrol.minimum_walkers`, `patrol.maximum_walkers` | 2 en 7 (bestaand) | ja |
    | `patrol.reminder_days_ahead` | 1, van 1 tot en met 7 | nee |
    | `app.language` | `nl` | ja |
    | `integrations.api_tokens` | aan | nee |
+
+   `docs/plans/phase-5.md` wijzigt deze catalogus: `community.contact_links` (`contactLinks`) staat in de plaats van
+   `community.group_url` (beslissing 74), en `welcomeText` en `emergencyText`, elk één veld voor alle talen, in de
+   plaats van de teksten per taal (beslissing 76). `docs/configuration.md` beschrijft de instellingen die gelden.
 
 2. **De tijdzone wordt geen instelling.** Afwijking van het plan: `Europe/Amsterdam` zit in elke regel over
    dagdelen en kalenderdagen (vastgesteld 11), en elke vereniging zit in Nederland. Een instelling vraagt dat elke

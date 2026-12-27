@@ -76,7 +76,7 @@ De README zegt wat goedgekeurd is, deze tabel wat gebouwd is:
 | 1 | T5 | `browser-unsupported` | ja |
 | 1 | T6 | `login`, `login-error`, `session-expired`, `login-code`, `login-code-error`, `start`, `start-empty`, `no-connection`, `error`, `error-offline`, `page-not-found`, `under-construction` | ja |
 | 1 | T9 | `start-during-round` | ja |
-| 2 | T11 | `welcome`, `set-password`, `set-password-error`, `help`, de schermen onder Account en Integrations | nee |
+| 2 | T11 | `welcome`, `set-password`, `set-password-error`, `help`, de schermen onder Account en Integrations | ja |
 | 3 | T9 | de schermen onder Round, Comment and withdrawal, Result, My rounds en Errors with a round | nee |
 | 3 | T10 | de schermen onder Calendar en Planning a round | nee |
 | 4 | T12 | `start-offline`, `update-available` | nee |
@@ -90,17 +90,18 @@ README; `flow` en `kleuren` zijn overzichten, geen schermen.
 
 1. **`frontend/` staat naast `public/`**, en `public/app` is een symlink ernaartoe (beslissing 15). De release-workflow
    van fase 6b kopieert `frontend/` naar `public/app/` (plan, Architectuur).
-2. **De e-mails linken al naar hash-routes**: `app/#/rounds/<id>`, `app/#/account` en `app/#/welcome/<geheim>`
-   (`RoundFacts`, `BuddyNeededMail`, `WalkerWithdrawnMail`, `InvitationMail`). De router moet die drie dus kennen;
-   `#/account` opent het scherm Mijn account (beslissing 41). De mails over een nieuw token en over de daggrens van een token
-   hebben bewust geen link.
+2. **De e-mails linken naar hash-routes**: `app/#/rounds/<id>`, `app/#/account/notifications` en
+   `app/#/welcome/<geheim>` (`RoundFacts`, `BuddyNeededMail`, `InvitationMail`). De router moet die drie dus kennen;
+   `#/account/notifications` opent Meldingen, waar een lid de mail over open rondes uitzet. De mails over een nieuw
+   token en over de daggrens van een token hebben bewust geen link.
 3. **Het manifest staat op `GET /api/v1/manifest.webmanifest`** met `start_url` en `scope` op `<pad>/app/` (fase 3,
    beslissing 13). De frontend linkt er relatief naar (`../api/v1/manifest.webmanifest`).
 4. **CSRF**: `SameOriginGuard` weigert een schrijvend verzoek van de browserfirewall zonder `Sec-Fetch-Site`, `Origin`
    of `Referer`, tenzij een `csrf-token`-header van minstens 24 tekens meekomt. Safari op iOS 15 stuurt geen van de
    drie; zonder die header is een lid daar overal buitengesloten (ADR 0006).
-5. **`GET /config`** geeft vier kleuren, logo, iconen, taal, welkomst- en spoedtekst, privacy- en
-   toegankelijkheids-URL, minimum en maximum lopers; `contact` en `group` alleen voor een ingelogd lid.
+5. **`GET /config`** geeft de naam en korte naam, vier kleuren, logo, iconen, de taal van de vereniging, welkomst- en
+   spoedtekst elk in delen met hun taal, privacy- en toegankelijkheids-URL en het minimum en maximum aantal lopers;
+   `contact`, `contactLinks` en `version` alleen voor een ingelogd lid.
 6. **Geen instelling voor de hint bij een notitie**: de catalogus (`SettingName`) heeft welkomst- en spoedtekst, niets
    voor het terugmeldformulier.
 7. **Iedereen ziet de uitkomst van een terugmelding**: `GetRound` geeft `report.outcomeKind` aan elk lid, alleen de
@@ -161,16 +162,16 @@ README; `flow` en `kleuren` zijn overzichten, geen schermen.
     | Resultaat melden | `GET /outcomes`, `POST /rounds/{id}/reports`, `DELETE /reports/{id}` (ongedaan maken) | niets; de hint is een vaste tekst (beslissing 23) |
     | Ronde ging niet door | `POST /rounds/{id}/cancellation` | niets |
     | Mijn rondes | `GET /me/rounds?view=upcoming\|to_report\|all` | niets, sinds T8 (beslissingen 21 en 51) |
-    | Mijn account | `GET /config` (privacy-URL, toegankelijkheids-URL, versie), `POST /auth/logout` | **de versie** (beslissing 42) |
+    | Mijn account | `GET /config` (privacy-URL, toegankelijkheids-URL, versie), `POST /auth/logout` | niets, sinds T11 |
     | Mijn gegevens | `GET`/`PATCH /me`, `GET /me/export` | niets |
-    | Mijn gegevens downloaden | `GET /me/export` | **datum en tijd in de bestandsnaam** (`plan.md`, Rechten van leden) |
+    | Mijn gegevens downloaden | `GET /me/export` | niets, sinds T11 |
     | Wachtwoord instellen (via Mijn gegevens) en Nieuwe koppeling — bevestigen | `POST /auth/login-code`, `POST /auth/confirm`, bij Wachtwoord instellen daarna `PUT /me/password`; `GET /me` | niets, sinds T8 (beslissing 68) |
-    | Mijn activiteit | `GET /me/activity` | **de datum van een ronde** (beslissing 70) |
+    | Mijn activiteit | `GET /me/activity` | niets, sinds T11 |
     | Koppelingen | `GET`/`POST`/`DELETE /me/tokens` | niets |
     | Meldingen | `GET`/`PATCH /me` (`notifyOpenRounds`) | niets |
-    | Taal | `GET`/`PATCH /me` | **de taal van een lid** (beslissing 76) |
+    | Taal | `GET`/`PATCH /me` | niets, sinds T11 |
     | App op de telefoon | geen | niets |
-    | Spoed en contact | `GET /config` (spoedtekst, contact, rijen van Contact en melden) | **`contactLinks`** (beslissing 74) |
+    | Spoed en contact | `GET /config` (spoedtekst, contact, rijen van Contact en melden) | niets, sinds T11 |
     | Privacyverklaring | `GET /config` (`privacyUrl`, de link naar buiten; zonder dat geen link, beslissing 34) | de tekst in de app, later |
     | Toegankelijkheidsverklaring | `GET /config` (`accessibilityUrl`, de link naar buiten; zonder dat geen link, beslissing 34) | niets |
     | Handleiding voor lopers | geen in deze fase (beslissing 34) | de tekst: geen endpoint, `docs/user-guide/` heeft alleen `mcp.md` |
