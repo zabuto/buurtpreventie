@@ -337,6 +337,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   the association and the address of the app to copy, and security headers with a strict Content-Security-Policy. When a failure leaves unknown who is there, its page names no
   association and has no link, only the line about 112.
 - Browser tests in Chromium, WebKit and Firefox (`tests/browser/`, CI job `browser`) with axe-core for WCAG 2.2 A and AA.
+  A stall of the runner of a few seconds fails no test: CI waits longer than a run on your own machine and keeps the
+  test database in memory. The trace of a failed test stays with the run for seven days.
 - `robots.txt` and `X-Robots-Tag` keep search engines out of the app and the API.
 - The first screens of the app for walkers: logging in with a password or a code from the mail, and Start with the next
   round, a report still to write and the rounds that need a buddy, with one tap to join and to undo.

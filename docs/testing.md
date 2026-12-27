@@ -224,6 +224,11 @@ time: three parts per engine.
 - **Mocked answers** (`mockApi()`) give a screen a state the sample data do not have, such as a failure of the API.
 - **A double click** goes through `clickTwice()`, which holds the answer of the API until both clicks are there. On a slow
   machine the second click would otherwise come after the answer, and count as a new action.
+- **A stall of the runner** of a few seconds fails no test: in CI a test waits 15 seconds for a result and may take 60,
+  against 5 and 30 locally, and the database keeps its data in memory. A failed test gets no second try, which would hide a fault that
+  shows only now and then.
+- **A failed test in CI** leaves its trace with the run for seven days, as `traces <engine> <part>` under Artifacts.
+  `npx playwright show-trace <trace.zip>` shows each step and how long each request took.
 - **Members of its own per test.** `support/backend.js` makes a walker through the API, with an invitation and a
   password or with the invitation alone, and reads a login code from Mailpit.
 - **A fixed clock** (`page.clock`) decides what "Today" and the greeting are.
