@@ -12,7 +12,7 @@ const save = (page) => page.getByRole('button', { name: 'Wachtwoord opslaan' });
 const start = (page) => page.getByRole('region', { name: 'Loopmaatje nodig' });
 const saved = (calls) => calls.filter(({ key }) => key === 'PUT /me/password').map(({ body }) => body);
 
-/** Mary, just logged in with her invitation. */
+/** Mary, just logged in with an invitation. */
 async function openSetPassword(page, answers = {}) {
     let member = null;
     const calls = await mockApi(page, {
@@ -56,7 +56,7 @@ test('a saved password leads to Start, which says so, and the back button does n
     await expect(heading(page)).toHaveCount(0);
 });
 
-test('"Nu niet, ga naar de app" saves nothing', async ({ page }) => {
+test('"Not now, go to the app" saves nothing', async ({ page }) => {
     const calls = await openSetPassword(page);
     await password(page).fill(FIFTEEN);
 
@@ -166,7 +166,7 @@ test('a page opened after the fifteen minutes tells how to get a code, and sends
     expect(saved(calls)).toEqual([{ password: FIFTEEN }]);
 });
 
-test('a code that cannot be sent is told on the page, and "Nu niet" leads to the app', async ({ page }) => {
+test('a code that cannot be sent is told on the page, and "Not now" leads to the app', async ({ page }) => {
     await openSetPassword(page, {
         'PUT /me/password': refused('reauthentication_required', {}, 403),
         'POST /auth/login-code': [500, {}],

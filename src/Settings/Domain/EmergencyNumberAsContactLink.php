@@ -10,7 +10,7 @@ use InvalidArgumentException;
 use Override;
 
 /**
- * A row under "Contact en melden" that calls 112. The app has one button for that number, which no setting changes.
+ * A row under "Contact and reporting" that calls 112. The app has one button for that number, which no setting changes.
  */
 final class EmergencyNumberAsContactLink extends InvalidArgumentException implements InvalidValue, RuleViolationDetails
 {

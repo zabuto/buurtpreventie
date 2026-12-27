@@ -69,7 +69,7 @@ except contact details, the contact links and texts, which it names without a va
 
 ### Contact links
 
-The rows under "Contact en melden" on the screen "Spoed en contact": a group in WhatsApp or Signal, the site or app where
+The rows under "Contact and reporting" on the screen "SOS and contact": a group in WhatsApp or Signal, the site or app where
 the municipality takes reports, or a phone number. Each row holds plain text:
 
 | Field | Takes | Example |

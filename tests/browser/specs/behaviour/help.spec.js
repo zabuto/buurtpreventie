@@ -144,7 +144,7 @@ for (const [failure, answer, message] of [
     ['there is no connection', 'no connection', 'Geen internet. Probeer het opnieuw als je weer internet hebt.'],
 ]) {
     for (const [who, me] of [['a member', MARY], ['somebody the app cannot recognise', answer]]) {
-        test(`${who} can call 112 when ${failure}, and gets the rest with "Opnieuw proberen"`, async ({ page }) => {
+        test(`${who} can call 112 when ${failure}, and gets the rest with "Try again"`, async ({ page }) => {
             let hasFailed = true;
             await mockApi(page, {
                 ...startAnswers(),
@@ -241,7 +241,7 @@ test('a member can call 112 when the settings fail right after the login', async
     await expect(callsTo112(page)).toHaveCount(1);
 });
 
-test('a member can call 112 when the settings fail once more after "Opnieuw proberen"', async ({ page }) => {
+test('a member can call 112 when the settings fail once more after "Try again"', async ({ page }) => {
     const calls = await logInWithoutSettings(page);
     const settingsAsked = () => calls.filter(({ key }) => key === 'GET /config').length;
     const askedBefore = settingsAsked();
@@ -266,7 +266,7 @@ test('without the settings a member reaches 112 from any page, and no page break
     await expect(callsTo112(page)).toHaveCount(1);
 });
 
-test('"Opnieuw proberen" that fails too leaves the page as it is', async ({ page }) => {
+test('"Try again" that fails too leaves the page as it is', async ({ page }) => {
     const calls = await mockApi(page, { ...startAnswers(), 'GET /config': [500, {}] });
     await page.goto('/app/#/account');
 
@@ -299,7 +299,7 @@ const ROWS = [
     { name: 'Wijkagent', link: '+31 99-123 45 67', explanation: null },
 ];
 
-test('the rows under "Contact en melden" stand in the order of the association', async ({ page }) => {
+test('the rows under "Contact and reporting" stand in the order of the association', async ({ page }) => {
     await openHelp(page, { contactLinks: ROWS });
 
     const rows = await contact(page).getByRole('link').evaluateAll((links) => links.map((link) => ({
@@ -318,7 +318,7 @@ test('the rows under "Contact en melden" stand in the order of the association',
     await expect(contact(page).getByRole('link', { name: 'Wijkagent', exact: true })).toBeVisible();
 });
 
-test('without rows there is no block "Contact en melden"', async ({ page }) => {
+test('without rows there is no block "Contact and reporting"', async ({ page }) => {
     await openHelp(page, { contactLinks: [] });
 
     await expect(emergency(page)).toBeVisible();

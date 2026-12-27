@@ -70,7 +70,7 @@ test('a tap sends one code and asks for it alone, on a page without tabs', async
     expect(asked(calls)).toEqual([{ email: 'mary@example.org' }]);
 });
 
-test('"Annuleren" returns to Koppelingen', async ({ page }) => {
+test('"Cancel" returns to Integrations', async ({ page }) => {
     const calls = await openNewIntegration(page);
 
     await back(page, 'Annuleren').click();
@@ -305,7 +305,7 @@ async function replaceClipboard(page, { refuses = false } = {}) {
     }, refuses);
 }
 
-test('"Kopiëren" copies the code and says so', async ({ page }) => {
+test('"Copy" copies the code and says so', async ({ page }) => {
     await replaceClipboard(page);
     await openCreated(page);
 
@@ -333,7 +333,7 @@ for (const [way, leave] of [
         await expect(heading(page, 'Koppelingen')).toBeVisible();
         await page.goForward();
     }],
-    ['"Klaar" and the back button', async (page) => {
+    ['"Done" and the back button', async (page) => {
         await page.getByRole('link', { name: 'Klaar' }).click();
         await expect(heading(page, 'Koppelingen')).toBeVisible();
         await page.goBack();
@@ -363,7 +363,7 @@ test('the browser keeps the code of a new integration nowhere', async ({ page })
     await expect(secret(page)).toHaveAttribute('autocomplete', 'off');
 });
 
-test('"Klaar" leads to the list with the new integration', async ({ page }) => {
+test('"Done" leads to the list with the new integration', async ({ page }) => {
     let tokens = [];
     await openCreated(page, { 'GET /me/tokens': () => ({ tokens }) });
     tokens = [integration(1, { name: 'Claude on laptop' })];

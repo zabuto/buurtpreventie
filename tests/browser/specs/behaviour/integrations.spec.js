@@ -100,7 +100,7 @@ async function openQuestion(page, name, tokens, answers) {
     return calls;
 }
 
-test('"Intrekken" in the list asks first, on a page without tabs that names the integration', async ({ page }) => {
+test('"Revoke" in the list asks first, on a page without tabs that names the integration', async ({ page }) => {
     const calls = await openQuestion(page, 'Weekly script', { tokens: [TABLET, SCRIPT] });
 
     await expect(question(page)).toBeFocused();
@@ -111,7 +111,7 @@ test('"Intrekken" in the list asks first, on a page without tabs that names the 
     expect(revoked(calls)).toEqual([]);
 });
 
-test('"Annuleren" returns to the list and revokes nothing', async ({ page }) => {
+test('"Cancel" returns to the list and revokes nothing', async ({ page }) => {
     const calls = await openQuestion(page, 'Weekly script', { tokens: [TABLET, SCRIPT] });
 
     await page.getByRole('link', { name: 'Annuleren' }).click();

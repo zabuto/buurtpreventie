@@ -47,7 +47,7 @@ test('the page for somebody the app cannot recognise tells nothing of an associa
     await expect(page.locator('img, .avatar')).toHaveCount(0);
 });
 
-test('the page for somebody the app cannot recognise has no link, so none to Spoed en contact', async ({ page }) => {
+test('the page for somebody the app cannot recognise has no link, so none to SOS and contact', async ({ page }) => {
     await openUnrecognised(page);
 
     await expect(page.locator('a')).toHaveCount(0);
@@ -74,7 +74,7 @@ test('the bars are as high for somebody the app cannot recognise as for a member
     expect(heights).toEqual([await heightOf(topBar(page)), await heightOf(bottomBar(page))]);
 });
 
-test('"Opnieuw proberen" loads the page that somebody the app could not recognise asked for', async ({ page }) => {
+test('"Try again" loads the page that somebody the app could not recognise asked for', async ({ page }) => {
     let me = FAILURE;
     await openUnrecognised(page, { 'GET /me': () => me });
     me = MARY;
@@ -85,7 +85,7 @@ test('"Opnieuw proberen" loads the page that somebody the app could not recognis
     await expect(page.getByRole('navigation', { name: 'Hoofdmenu' })).toBeVisible();
 });
 
-test('a visitor keeps the page of a visitor while "Opnieuw proberen" waits for an answer', async ({ page }) => {
+test('a visitor keeps the page of a visitor while "Try again" waits for an answer', async ({ page }) => {
     let config = FAILURE;
     let me = NO_SESSION;
     const calls = await mockApi(page, { 'GET /config': () => config, 'GET /me': () => me });
@@ -103,7 +103,7 @@ test('a visitor keeps the page of a visitor while "Opnieuw proberen" waits for a
     await expect(topBar(page)).toHaveCount(0);
 });
 
-test('a visitor whom the app cannot recognise after "Opnieuw proberen" gets the page without an association', async ({ page }) => {
+test('a visitor whom the app cannot recognise after "Try again" gets the page without an association', async ({ page }) => {
     let config = FAILURE;
     let me = NO_SESSION;
     await mockApi(page, { 'GET /config': () => config, 'GET /me': () => me });

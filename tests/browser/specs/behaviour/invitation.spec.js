@@ -172,7 +172,7 @@ for (const [state, answer, message] of [
     });
 }
 
-test('a login that worked while the app then failed goes on with "Opnieuw proberen"', async ({ page }) => {
+test('a login that worked while the app then failed goes on with "Try again"', async ({ page }) => {
     let isDown = false;
     let member = null;
     const calls = await openInvitation(page, {

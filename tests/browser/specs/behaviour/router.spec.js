@@ -24,7 +24,7 @@ for (const [hash, title, tab] of [
     ['#/rounds/0193a000-0000-7000-8000-000000000001', 'Ronde', null],
     ['#/unknown', 'Pagina niet gevonden', null],
 ]) {
-    test(`a visit that starts on ${hash} shows "${title}" with the right tab`, async ({ page }) => {
+    test(`a visit that starts on ${hash} shows that page with the right tab`, async ({ page }) => {
         await mockApi(page, startAnswers());
 
         await page.goto(`/app/${hash}`);
@@ -76,7 +76,7 @@ test('another page moves the focus to its heading and keeps the tab the walker c
     await expect(activeTab(page)).toHaveText(['Start']);
 });
 
-test('"Terug" goes to the previous page, or to Start when there is none', async ({ page }) => {
+test('"Back" goes to the previous page, or to Start when there is none', async ({ page }) => {
     await mockApi(page, startAnswers());
     await page.goto('/app/#/calendar');
     await page.getByRole('link', { name: /Mijn account/ }).click();
@@ -91,7 +91,7 @@ test('"Terug" goes to the previous page, or to Start when there is none', async 
     await expect(page.getByRole('region', { name: 'Loopmaatje nodig' })).toBeVisible();
 });
 
-test('"Terug" goes to Start after going back to the first page of a visit', async ({ page }) => {
+test('"Back" goes to Start after going back to the first page of a visit', async ({ page }) => {
     await mockApi(page, startAnswers());
     await page.goto('/app/#/handbook');
     await page.getByRole('link', { name: 'Kalender' }).click();
@@ -124,7 +124,7 @@ for (const [state, answer, title] of [
 }
 
 // A page that shows before the app knows who is logged in would fetch its data twice.
-test('"Opnieuw proberen" shows the page once the app is ready, which then fetches its data once', async ({ page }) => {
+test('"Try again" shows the page once the app is ready, which then fetches its data once', async ({ page }) => {
     let gaps = [500, {}];
     const calls = await mockApi(page, { ...startAnswers(), 'GET /staffing-gaps': () => gaps });
     const fetched = () => calls.filter(({ key }) => key === 'GET /staffing-gaps').length;
@@ -149,7 +149,7 @@ for (const [state, hash, more] of [
     ['a failure of the app', '#/', { 'GET /staffing-gaps': [500, {}] }],
     ['no connection', '#/', { 'GET /staffing-gaps': 'no connection' }],
 ]) {
-    test(`a walker who is logged in finds 112 under Spoed en contact alone, not on the page for ${state}`, async ({ page }) => {
+    test(`a walker who is logged in finds 112 under SOS and contact alone, not on the page for ${state}`, async ({ page }) => {
         await mockApi(page, { ...startAnswers(), ...more });
 
         await page.goto(`/app/${hash}`);
@@ -169,7 +169,7 @@ test('a failure to read who is logged in is not taken for a visitor', async ({ p
     await expect(page.getByLabel('Wachtwoord', { exact: true })).toHaveCount(0);
 });
 
-// The pages a later part builds, and the handbook, which is under construction on purpose.
+// The pages that are under construction, the handbook on purpose.
 const LATER = /^#\/(calendar|my-rounds|handbook|rounds\/.+|report\/.+)$/;
 
 // Every page about the account and help, with the element that draws it. The mails link to "#/welcome/<secret>" and to
@@ -202,7 +202,7 @@ for (const [hash, element] of BUILT) {
     });
 }
 
-test('no link of the app leads to a page it does not know, or to one of this part that is not built', async ({ page }) => {
+test('no link of the app leads to a page it does not know, or to an unexpected one under construction', async ({ page }) => {
     await mockApi(page, startAnswers({
         upcoming: [round('2099-11-19T19:00:00Z', ['Mary']), round('2099-11-20T19:00:00Z', ['Mary'])],
         toReport: [round('2026-11-12T19:00:00Z', ['Mary'])],

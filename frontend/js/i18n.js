@@ -33,7 +33,7 @@ export function language() {
     return locale;
 }
 
-/** "Anna, Fatima en Peter" */
+/** "Anna, Fatima and Peter" */
 export function listOf(words) {
     return words.length > 1 ? `${words.slice(0, -1).join(', ')} ${t('names.and')} ${words[words.length - 1]}` : words.join('');
 }

@@ -226,7 +226,7 @@ time: three parts per engine.
   machine the second click would otherwise come after the answer, and count as a new action.
 - **Members of its own per test.** `support/backend.js` makes a walker through the API, with an invitation and a
   password or with the invitation alone, and reads a login code from Mailpit.
-- **A fixed clock** (`page.clock`) decides what "Vandaag" and the greeting are.
+- **A fixed clock** (`page.clock`) decides what "Today" and the greeting are.
 - **An address per test.** The app counts failed logins per IP address, so each test sends its own in
   `X-Forwarded-For`.
 - **Safari on iOS 15** runs nowhere in CI. `syntax.test.js` and `FrontendSourceTest` refuse what it lacks, and the
@@ -241,8 +241,8 @@ Optional, and no condition for a merge or a release: the standards and the tests
 change to the navigation or a form:
 
 - the keyboard alone: Tab, Shift+Tab, Enter and the space bar;
-- the text size setting of an iPhone, which no engine of Playwright has, also with "Extra groot" on Weergave;
-- the steps of App op de telefoon on an iPhone and on an Android phone, with the names of their buttons, and the
+- the text size setting of an iPhone, which no engine of Playwright has, also with "Extra large" on Display;
+- the steps of App on your phone on an iPhone and on an Android phone, with the names of their buttons, and the
   installed app;
 - VoiceOver on an iPhone, NVDA on Windows;
 - the contrast themes of Windows (`forced-colors`);

@@ -18,7 +18,7 @@ final readonly class GetPublicConfigOutput
      * @param ?string                                                 $logoUrl       the logo within 512 × 512, as a path from the root of the host; null without a logo
      * @param list<array{size: int, url: string}>                     $icons         every size of the app icon, as a path from the root of the host
      * @param array{name: ?string, email: ?string, phone: ?string}    $contact       the coordinator, for a logged-in member only
-     * @param list<array{name: string, link: string, explanation: ?string}>|null $contactLinks the rows under "Contact en melden", for a logged-in member only
+     * @param list<array{name: string, link: string, explanation: ?string}>|null $contactLinks the rows under "Contact and reporting", for a logged-in member only
      * @param ?string                                                 $version       such as `v4.0.0`, or `unknown`; for a logged-in member only
      */
     public function __construct(

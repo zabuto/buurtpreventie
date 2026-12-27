@@ -12,7 +12,7 @@ export function changedTo(values) {
     return Object.fromEntries(Object.entries(values).map(([field, value]) => [field, { old: null, new: value }]));
 }
 
-/** The five lines of the approved image, on Monday 16 November 2026. */
+/** The five lines of the design image, on Monday 16 November 2026. */
 export const AS_IN_THE_DESIGN = [
     entry('participation.signed_up', { occurredAt: '2026-11-16T09:12:00+01:00', roundStartsAt: NEXT_ROUND }),
     entry('account.logged_in', { occurredAt: '2026-11-16T09:10:00+01:00', changes: changedTo({ method: 'code' }) }),

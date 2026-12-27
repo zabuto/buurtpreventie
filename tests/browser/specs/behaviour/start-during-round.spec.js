@@ -127,7 +127,7 @@ test('the round on the card is not the next round as well', async ({ page }) => 
     await expect(page.getByRole('region', { name: 'Je volgende ronde' })).toHaveCount(0);
 });
 
-test('the round on the card is not in "Nog te doen" as well, and an older one is', async ({ page }) => {
+test('the round on the card is not in "To do" as well, and an older one is', async ({ page }) => {
     const current = round(EIGHT_O_CLOCK, ['Mary', 'Daan'], { status: 'walked', reported: false });
     const older = round('2026-11-12T19:00:00Z', ['Mary', 'Joost'], { status: 'walked', reported: false });
     await openStart(page, '19:30:00', { current: [current], toReport: [current, older] });

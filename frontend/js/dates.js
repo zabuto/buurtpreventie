@@ -43,21 +43,21 @@ export function timeAfter(seconds) {
     return formatTime(Date.now() + seconds * 1000);
 }
 
-/** "14 februari 2027" */
+/** "14 February 2027" */
 export function formatDate(moment) {
     const { day, month, year } = partsOf(new Date(moment), { day: 'numeric', month: 'long', year: 'numeric' });
 
     return `${day} ${month} ${year}`;
 }
 
-/** "donderdag 19 november" */
+/** "Thursday 19 November" */
 export function formatDay(moment) {
     const { weekday, day, month } = partsOf(new Date(moment), { weekday: 'long', day: 'numeric', month: 'long' });
 
     return `${weekday} ${day} ${month}`;
 }
 
-/** When something happened before `now`: "Vandaag, 09:12", "12 november, 18:02", or with the year in another one. */
+/** When something happened before `now`: "Today, 09:12", "12 November, 18:02", or with the year in another one. */
 export function formatPast(moment, now) {
     const time = formatTime(moment);
     if (isSameDay(moment, now)) {

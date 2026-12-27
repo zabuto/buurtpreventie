@@ -68,7 +68,7 @@ test('each language names itself for a screen reader', async ({ page }) => {
     await expect(page.locator('label', { hasText: 'English' })).toHaveAttribute('lang', 'en');
 });
 
-test('the rows under Contact en melden stay as the association wrote them', async ({ page }) => {
+test('the rows under "Contact and reporting" stay as the association wrote them', async ({ page }) => {
     await openLanguage(page);
     await radio(page, 'English').check();
     await expect(heading(page, 'Language')).toBeVisible();

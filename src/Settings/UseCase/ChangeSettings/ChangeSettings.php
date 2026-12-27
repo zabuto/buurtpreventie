@@ -64,7 +64,7 @@ final readonly class ChangeSettings implements GroupSequenceProviderInterface
         #[Assert\Length(max: 30, groups: ['contactPhone'])]
         public string|Unchanged|null $contactPhone = Unchanged::Field,
         /**
-         * The rows under "Contact en melden", always the whole list in the order members see.
+         * The rows under "Contact and reporting", always the whole list in the order members see.
          *
          * @var list<array<string, mixed>>|Unchanged|null
          */

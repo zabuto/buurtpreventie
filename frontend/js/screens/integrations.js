@@ -12,7 +12,7 @@ function hasExpired({ expiresAt }) {
     return new Date(expiresAt) <= new Date();
 }
 
-/** "laatst gebruikt gisteren" */
+/** "last used yesterday" */
 function lastUse({ lastUsedAt }) {
     if (!lastUsedAt) {
         return t('integrations.never_used');

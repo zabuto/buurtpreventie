@@ -37,7 +37,7 @@ for (const [state, wantsMail] of [['wants', true], ['does not want', false]]) {
     });
 }
 
-test('the box counts only after "Opslaan", which sends it once', async ({ page }) => {
+test('the box counts only after "Save", which sends it once', async ({ page }) => {
     const calls = await openNotifications(page);
     await openRounds(page).uncheck();
     expect(changed(calls)).toEqual([]);

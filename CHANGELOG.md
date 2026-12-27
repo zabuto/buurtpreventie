@@ -338,38 +338,38 @@ versions follow [Semantic Versioning](https://semver.org/).
 - `robots.txt` and `X-Robots-Tag` keep search engines out of the app and the API.
 - The first screens of the app for walkers: logging in with a password or a code from the mail, and Start with the next
   round, a report still to write and the rounds that need a buddy, with one tap to join and to undo.
-- Mijn account, behind the initials (`#/account`): the way to every setting and every page with information, to the
+- My account, behind the initials (`#/account`): the way to every setting and every page with information, to the
   privacy and accessibility statements of the association when it has them, to logging out, and the version of the app.
-- Spoed en contact (`#/help`): the emergency text of the association with one button for 112, which is there without the
-  settings too, and buttons for 0900 numbers and for 14 with an area code; the rows under "Contact en melden"; and the
+- SOS and contact (`#/help`): the emergency text of the association with one button for 112, which is there without the
+  settings too, and buttons for 0900 numbers and for 14 with an area code; the rows under "Contact and reporting"; and the
   coordinator, by phone and by mail as far as the settings have them.
-- The link in an invitation opens Welkom, with the welcome text of the association, how long the invitation works and a
+- The link in an invitation opens the page Welcome, with the welcome text of the association, how long the invitation works and a
   tip about the home screen of the phone. The button logs in, and the next page offers a password, which a member can
   skip; more than fifteen minutes after the login it asks for a code from the mail first. An ended invitation leads to
   the login page, which says so.
-- Mijn gegevens (`#/account/details`): what the admin keeps, the phone number and address a member changes, and a
+- My details (`#/account/details`): what the admin keeps, the phone number and address a member changes, and a
   preview of what other walkers see. From there a member sets a password, after a code from the mail unless they logged
   in less than fifteen minutes ago, and downloads their own data.
-- Koppelingen (`#/account/integrations`): the API tokens of the member, what each may do, until when it works and when
+- Integrations (`#/account/integrations`): the API tokens of the member, what each may do, until when it works and when
   it was last used, with a way to revoke it, which asks for a confirmation. The page says when the admin has tokens
   switched off (`apiAccess` in `GET /me/tokens`). A new one takes a code from the mail, unless the member logged in or
   confirmed less than fifteen minutes ago. It only reads and works for 90 days unless the member chooses otherwise, and
   the app shows its secret once.
-- Meldingen (`#/account/notifications`): where mail goes, which mail always comes, and a box for the mail about rounds
+- Notifications (`#/account/notifications`): where mail goes, which mail always comes, and a box for the mail about rounds
   that need a buddy.
-- Weergave (`#/account/display`): light or dark and the size of the text, each as the phone has it unless the member
+- Display (`#/account/display`): light or dark and the size of the text, each as the phone has it unless the member
   chooses otherwise. The device keeps the choice, also after logging out. On an iPhone the app follows the text size of
   the phone.
-- Taal (`#/account/language`): Dutch or English, for the app at once and for the mail to the member.
-- Mijn activiteit (`#/account/activity`): what the member did, newest first, each entry as a sentence with its day and
-  time, and "Meer laden" for older ones.
-- App op de telefoon (`#/account/install-app`): how to put the app on the home screen of an iPhone or an Android phone.
+- Language (`#/account/language`): Dutch or English, for the app at once and for the mail to the member.
+- My activity (`#/account/activity`): what the member did, newest first, each entry as a sentence with its day and
+  time, and "Load more" for older ones.
+- App on your phone (`#/account/install-app`): how to put the app on the home screen of an iPhone or an Android phone.
 - An error at a field of a form has an icon and the red of the border of that field.
 - The app starts in the language of the phone: Dutch, or English on a phone in any other language. After a login it
   speaks the language of the member. The first login keeps the language of the phone for the member, so their mail comes
   in it too. After a logout, or when a session ends, it returns to the settings and texts of a visitor.
-- The mail about open rounds links to Mijn account → Meldingen, where a member turns it off, and the mails about a token
-  name Mijn account → Koppelingen.
+- The mail about open rounds links to My account → Notifications, where a member turns it off, and the mails about a token
+  name My account → Integrations.
 - During a round, Start opens with a card that leads to it: from 15 minutes before the start until its report, or four
   hours after the start.
 - A wide logo of the association keeps its height in the app: up to 220 pixels wide on the pages for logging in and 96

@@ -29,15 +29,15 @@ shows five of them, this page has them all.
 | `account.logged_in`, `method` is `code` | Ingelogd met een code | Logged in with a code |
 | `account.logged_in`, `method` is `password` | Ingelogd met een wachtwoord | Logged in with a password |
 | `account.logged_in`, `method` is `invitation` | Ingelogd met een uitnodiging | Logged in with an invitation |
-| `account.login_code_requested` | Code gevraagd per mail | Code requested by mail |
+| `account.login_code_requested` | Code gevraagd per mail | Code requested by email |
 | `account.password_changed` | Wachtwoord ingesteld | Password set |
 | `member.contact_details_changed`, `phone` | Telefoonnummer gewijzigd | Phone number changed |
 | `member.contact_details_changed`, `address` | Adres gewijzigd | Address changed |
 | `member.contact_details_changed`, both | Telefoonnummer en adres gewijzigd | Phone number and address changed |
 | `member.consent_changed` to `true` | Telefoon en adres zichtbaar gemaakt voor andere lopers | Phone and address made visible to other walkers |
 | `member.consent_changed` to `false` | Telefoon en adres verborgen voor andere lopers | Phone and address hidden from other walkers |
-| `member.open_round_notifications_changed` to `true` | Mail over open rondes aangezet | Mail about open rounds turned on |
-| `member.open_round_notifications_changed` to `false` | Mail over open rondes uitgezet | Mail about open rounds turned off |
+| `member.open_round_notifications_changed` to `true` | Mail over open rondes aangezet | Email about open rounds turned on |
+| `member.open_round_notifications_changed` to `false` | Mail over open rondes uitgezet | Email about open rounds turned off |
 | `member.language_changed` to `nl` | Taal ingesteld op Nederlands | Language set to Dutch |
 | `member.language_changed` to `en` | Taal ingesteld op Engels | Language set to English |
 | `api_token.created` | Koppeling gemaakt | Integration created |

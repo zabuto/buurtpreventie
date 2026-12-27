@@ -26,7 +26,7 @@ invalid_staffing_defaults: The number of walkers is not valid. The maximum must 
 insufficient_contrast: This colour is hard to see on its background. Choose a darker or lighter colour.
 invalid_color: Write a colour as # with six characters, such as #1f5f8b.
 invalid_setting: This value does not fit this setting.
-invalid_contact_link: This field is not right. A name is required and has at most 40 characters, an explanation at most 100. A link is a web address with https or a phone number of at least five digits.
+invalid_contact_link: This field is not right. A name is required, with at most 40 characters. An explanation has at most 100 characters. A link is a web address with https or a phone number of at least five digits.
 emergency_number_as_contact_link: The app already has a button to call 112. Choose another number.
 unsupported_image: The app cannot use this image. Check which images fit and choose another one.
 invalid_email_address: This e-mail address is not valid.

@@ -208,7 +208,7 @@ for (const [name, hash] of [['the login page', ''], ['the page behind an invitat
     });
 }
 
-test('"Wachtwoord vergeten?" sends a code, and asks for the address when it is missing', async ({ page }) => {
+test('"Forgotten your password?" sends a code, and asks for the address when it is missing', async ({ page }) => {
     const calls = await mockApi(page, { ...VISITOR, ...CHALLENGE });
     await page.goto('/app/');
     const forgotten = page.getByRole('button', { name: 'Wachtwoord vergeten?' });
@@ -305,13 +305,13 @@ test('who asked for too many codes reads until when to wait', async ({ page }) =
     await expect(email(page)).toHaveValue('mary@example.org');
 });
 
-test('"Ander e-mailadres" is an underlined link', async ({ page }) => {
+test('"Other email address" is an underlined link', async ({ page }) => {
     await askForCode(page);
 
     await expect(page.getByRole('link', { name: 'Ander e-mailadres' })).toHaveCSS('text-decoration-line', 'underline');
 });
 
-test('"Ander e-mailadres" forgets the code that was asked for', async ({ page }) => {
+test('"Other email address" forgets the code that was asked for', async ({ page }) => {
     await askForCode(page);
 
     await page.getByRole('link', { name: 'Ander e-mailadres' }).click();
@@ -393,7 +393,7 @@ test('too many tries with a code say how long to wait', async ({ page }) => {
     await expect(page.getByRole('alert')).toHaveText('Te vaak een verkeerde code. Wacht tot 19:30 en probeer het opnieuw.');
 });
 
-test('tapping "Inloggen" twice sends a code once', async ({ page }) => {
+test('tapping "Log in" twice sends a code once', async ({ page }) => {
     let member = VISITOR['GET /me'];
     const calls = await askForCode(page, {
         ...startAnswers(),

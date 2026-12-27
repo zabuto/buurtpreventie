@@ -5667,7 +5667,7 @@
                         "maxLength": 30
                     },
                     "contactLinks": {
-                        "title": "The rows under \"Contact en melden\", always the whole list in the order members see.",
+                        "title": "The rows under \"Contact and reporting\", always the whole list in the order members see.",
                         "items": {
                             "$ref": "#/components/schemas/ContactLink"
                         },

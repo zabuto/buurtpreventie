@@ -45,7 +45,7 @@ function forVisitor(config) {
  * Everything around a screen: the settings of the association and which screen the address asks for. `session` knows who
  * is logged in, `announcements` what to tell outside a screen.
  *
- * Language alone gets a function, `choose`, as it has to know whether the choice held.
+ * The page Language alone gets a function, `choose`, as it has to know whether the choice held.
  *
  * A screen tells what happened with an event: "signed-in" ({ returnTo }), "invitation-ended" ({ text }),
  * "code-requested", "session-ended", "log-out", "member-changed" (the fields that changed), "done" ({ path, text }),

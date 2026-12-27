@@ -89,12 +89,12 @@ test('the account has one heading of the first level, which gets the focus', asy
 });
 
 // The walks that set a password, create an integration and choose a language start at these pages.
-for (const [row, title] of [
-    ['Mijn gegevens', 'Mijn gegevens'],
-    ['Koppelingen', 'Koppelingen'],
-    ['Taal', 'Taal'],
+for (const [english, title] of [
+    ['My details', 'Mijn gegevens'],
+    ['Integrations', 'Koppelingen'],
+    ['Language', 'Taal'],
 ]) {
-    test(`a walker goes from Start to ${title} with the keyboard alone`, async ({ page }) => {
+    test(`a walker goes from Start to ${english} with the keyboard alone`, async ({ page }) => {
         await mockApi(page, { ...startAnswers(), 'GET /config': MEMBER_CONFIG, 'GET /me/tokens': { tokens: [] } });
         await page.goto('/app/');
         await expect(page.getByRole('region', { name: 'Loopmaatje nodig' })).toBeVisible();
@@ -102,7 +102,7 @@ for (const [row, title] of [
         await tabTo(page, page.getByRole('link', { name: /^Mijn account/ }));
         await page.keyboard.press('Enter');
         await expect(page.getByRole('heading', { level: 1, name: 'Mijn account' })).toBeFocused();
-        await tabTo(page, page.getByRole('region', { name: 'Instellingen' }).getByRole('link', { name: row, exact: true }));
+        await tabTo(page, page.getByRole('region', { name: 'Instellingen' }).getByRole('link', { name: title, exact: true }));
         await page.keyboard.press('Enter');
 
         await expect(page.getByRole('heading', { level: 1, name: title, exact: true })).toBeFocused();

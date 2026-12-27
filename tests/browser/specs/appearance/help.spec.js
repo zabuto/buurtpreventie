@@ -24,7 +24,7 @@ for (const [state, answers] of [
     ['without the settings', { 'GET /config': [500, {}] }],
     ['without a connection', { 'GET /config': 'no connection', 'GET /me': 'no connection' }],
 ]) {
-    test(`Spoed en contact ${state}`, async ({ page }) => {
+    test(`SOS and contact ${state}`, async ({ page }) => {
         await mockApi(page, { ...startAnswers(), 'GET /config': EVERYTHING, ...answers });
         await page.goto('/app/#/help');
         await expect(page.locator('a[href="tel:112"]')).toBeVisible();

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Settings\Domain;
 
 /**
- * The rows under "Contact en melden", in the order the admin gave them, stored as JSON. Few enough to keep the screen
+ * The rows under "Contact and reporting", in the order the admin gave them, stored as JSON. Few enough to keep the screen
  * that also holds 112 short.
  */
 final readonly class ContactLinks

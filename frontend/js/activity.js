@@ -1,7 +1,7 @@
 import { formatDay, formatPast, formatTime } from './dates.js';
 import { t } from './i18n.js';
 
-/** A round that was deleted has no date; its line says "een ronde". */
+/** A round that was deleted has no date; its line says "a round". */
 const ofRound = (dated, undated) => ({ roundStartsAt }) => (roundStartsAt ? dated : undated);
 
 /** The line that the new value of a field picks. */
@@ -79,7 +79,7 @@ export function happened(entry) {
     return t(key || 'activity.unknown', roundStartsAt ? { date: formatDay(roundStartsAt), time: formatTime(roundStartsAt) } : {});
 }
 
-/** When it happened: "Vandaag, 09:12" or "12 november, 18:02". */
+/** When it happened: "Today, 09:12" or "12 November, 18:02". */
 export function whenOf({ occurredAt }) {
     return formatPast(occurredAt, new Date());
 }

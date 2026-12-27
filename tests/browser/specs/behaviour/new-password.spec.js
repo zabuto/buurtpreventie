@@ -58,7 +58,7 @@ test('a tap sends one code and opens a page without tabs, which says where the c
     expect(asked(calls)).toEqual([{ email: 'mary@example.org' }]);
 });
 
-test('"Annuleren" returns to Mijn gegevens and changes nothing', async ({ page }) => {
+test('"Cancel" returns to My details and changes nothing', async ({ page }) => {
     const calls = await openNewPassword(page);
     await fillIn(page);
 
@@ -96,7 +96,7 @@ test('a page cancelled before the app knows whether it needs a code sends none',
     expect(asked(calls)).toEqual([]);
 });
 
-test('the right code and a good password lead to Mijn gegevens, which says so, and the back button does not lead back', async ({ page }) => {
+test('the right code and a good password lead to My details, which says so, and the back button does not lead back', async ({ page }) => {
     const calls = await openNewPassword(page);
     await fillIn(page, { code: '482 913' });
 

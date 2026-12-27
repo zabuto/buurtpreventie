@@ -14,7 +14,7 @@ use OpenApi\Attributes as OA;
 final readonly class GetSettingsOutput
 {
     /**
-     * @param list<array{name: string, link: string, explanation: ?string}> $contactLinks the rows under "Contact en melden", in the order members see
+     * @param list<array{name: string, link: string, explanation: ?string}> $contactLinks the rows under "Contact and reporting", in the order members see
      * @param list<string> $mcpRoles the roles a member keeps on the MCP server, in alphabetical order
      * @param list<string> $defaults the names of the settings that hold their default, without the uploaded images
      */

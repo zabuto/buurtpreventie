@@ -23,7 +23,7 @@ supported browser is Safari 15.0, so the scripts are ES2021. Why Lit, and why wi
 | `js/paragraphs.js`, `js/phone-numbers.js` | The paragraphs of a text of the association, and the phone numbers in it that become a button |
 | `js/dates.js` | Moments, days, times and the greeting, on the clock of the Netherlands |
 | `js/scopes.js` | What an integration may do, in words |
-| `js/activity.js` | What an entry of the audit log says on Mijn activiteit, and when it happened |
+| `js/activity.js` | What an entry of the audit log says on My activity, and when it happened |
 | `js/theme.js` | The colours of the association |
 | `js/components/app.js` | `<bp-app>`: everything around a screen, and which screen the address asks for |
 | `js/components/announcements.js` | `Announcements`: the notice above the tab bar and the problem below the top bar |
@@ -43,10 +43,10 @@ supported browser is Safari 15.0, so the scripts are ES2021. Why Lit, and why wi
 4. Add its endpoints to `ENDPOINTS` in `js/api.js`, one per line: `FrontendApiContractTest` holds each row to the API
    description.
 5. Add its texts to both files in `i18n/`: `FrontendTextsTest` refuses a missing and an unused text.
-6. Give a page below the tabs or Mijn account a way back: the app on a home screen has no back button of a browser. With
+6. Give a page below the tabs or My account a way back: the app on a home screen has no back button of a browser. With
    `back` in its row, `<bp-app>` renders a link to that page in the top bar. On a page that is under construction, the
-   button "Terug" is that way. `router.spec.js` checks each address. A page for one step, such as Wachtwoord instellen,
-   also has `isModal`: the link reads "Annuleren" and the tabs are gone. A page that has `confirmsFirst` is so only while
+   button "Back" is that way. `router.spec.js` checks each address. A page for one step, such as "Set a password",
+   also has `isModal`: the link reads "Cancel" and the tabs are gone. A page that has `confirmsFirst` is so only while
    it asks for a code.
 7. Test what it does in `tests/browser/specs/behaviour/`, and each of its states in `specs/appearance/` with
    `expectGoodAppearance()` ([browser tests](testing.md#browser-tests)).
@@ -57,10 +57,10 @@ supported browser is Safari 15.0, so the scripts are ES2021. Why Lit, and why wi
   `<label>` or `aria-describedby` reaches a field in another component. An `id` therefore has to be unique on the page.
 - **Properties go down, events go up.** `<bp-app>` gives a screen its `config` and `member` with `.member=${…}`. A
   screen reports with `this.send('notice', …)`; the comment above the class `App` lists the events. A screen never
-  changes the member, the notice or another screen itself. `Session` and `Announcements` belong to `<bp-app>` and
-  listen to the events that are theirs; after a change they ask it to render with `requestUpdate()`. A screen that saved
-  something about the member sends `member-changed` with those fields, so the next screen has them. Taal alone gets a
-  function, `choose`, because it has to know whether the choice held.
+  changes the member, the notice or another screen itself. `Session` and `Announcements` belong to `<bp-app>` and listen
+  to the events that are theirs; after a change they ask it to render with `requestUpdate()`. A screen that saved
+  something about the member sends `member-changed` with those fields, so the next screen has them. The page Language
+  alone gets a function, `choose`, because it has to know whether the choice held.
 - **Reactive properties** stand in `static get properties()` and get their first value in the constructor, because
   class fields are not in ES2021 and would hide the accessors of Lit. A property for the component alone has
   `state: true`.
@@ -76,10 +76,10 @@ supported browser is Safari 15.0, so the scripts are ES2021. Why Lit, and why wi
    `Accept-Language`, which picks the language of a standard text in the settings.
 3. A member with another language gets the texts and `GET /config` in that language. A visitor keeps the language of the
    phone.
-4. When `GET /config` fails, the app asks `GET /me` all the same: Spoed en contact shows without the settings, and a
-   member has the link to it. When `GET /me` fails, nobody knows who is there (`isUnrecognised` in `js/components/app.js`):
-   Hier liep iets mis then shows without an association, a member or a link. Without a connection the link is there. A
-   visitor has none.
+4. When `GET /config` fails, the app asks `GET /me` all the same: SOS and contact shows without the settings, and a
+   member has the link to it. When `GET /me` fails, nobody knows who is there (`isUnrecognised` in
+   `js/components/app.js`): "Something went wrong here" then shows without an association, a member or a link. Without a
+   connection the link is there. A visitor has none.
 5. For a member without a language the app sends the one on the screen with `PATCH /me`, once per start or login. When
    that fails, nobody is told and the next start tries it.
 
@@ -93,45 +93,45 @@ kept with the request for a code, as a damaged link in an invitation holds its s
 
 After a logout, or when a session ends, the app returns to the language of the phone and to the settings of a visitor.
 `loadSettings()` keeps those from the latest answer in that language, without the fields that only a member gets: the
-login page then needs no connection, the memory holds nothing meant for members, and Welkom has its standard text in the
-language of the phone. A field that `GET /config` gives to members only also goes in `forVisitor()` in
+login page then needs no connection, the memory holds nothing meant for members, and the page Welcome has its standard
+text in the language of the phone. A field that `GET /config` gives to members only also goes in `forVisitor()` in
 `js/components/app.js`.
 
-A choice on Taal goes through `Session.chooseLanguage()`: the texts and `GET /config` in that language first, then
-`PATCH /me`, and only then the screen changes. When one of them fails, nothing changes and the radio of the language on
-the screen is checked again. A choice made while another is under way follows it.
+A choice on the page Language goes through `Session.chooseLanguage()`: the texts and `GET /config` in that language
+first, then `PATCH /me`, and only then the screen changes. When one of them fails, nothing changes and the radio of the
+language on the screen is checked again. A choice made while another is under way follows it.
 
 The language of the association (`language` in `GET /config`) decides nothing here. It is the language of what the
 association writes itself.
 
 ## An invitation
 
-- The link in the mail opens Welkom on `#/welcome/<secret>`. The secret works once, so only the button sends it: a
-  scanner or a preview that opens the page uses nothing up.
+- The link in the mail opens the page Welcome on `#/welcome/<secret>`. The secret works once, so only the button sends
+  it: a scanner or a preview that opens the page uses nothing up.
 - Once the API has accepted the secret, `#/welcome` takes the place of the address, before anything else can fail. That
   is the page to choose a password on. For fifteen minutes the login is proof enough; after those the page asks for a
   code in the same form. A reload keeps the page.
 - An ended invitation (used, expired or replaced) leads to the login page, with the reason of the API. There a new code
   is one tap away. Without a connection or with a failure of the app, the page and its address stay, to try it again.
-- Welkom looks the same to a member who is logged in, as a phone may be shared: the button logs in the member of the
-  invitation. When that invitation has ended, the page leads to Start.
+- The page Welcome looks the same to a member who is logged in, as a phone may be shared: the button logs in the member
+  of the invitation. When that invitation has ended, the page leads to Start.
 - Both pages have the frame of the login pages (`loginFrame` in `js/router.js`), without tabs.
 
-## Spoed en contact
+## SOS and contact
 
 - The page has exactly one button for 112, whatever the text of the association says and whatever fails. It stands below
   the first paragraph that names 112, or above the text when none does. No other page has one, so nobody calls 112 by
   accident.
-- When the settings or the member cannot be fetched, `#/help` shows that button with the message and "Opnieuw
-  proberen", also to somebody the app cannot recognise. Every other page is a dead end then. A member has the link to
-  Spoed en contact there, and so has somebody without a connection. A visitor of whom the API says that nobody is logged
+- When the settings or the member cannot be fetched, `#/help` shows that button with the message and "Try
+  again", also to somebody the app cannot recognise. Every other page is a dead end then. A member has the link to
+  SOS and contact there, and so has somebody without a connection. A visitor of whom the API says that nobody is logged
   in gets neither the page nor the link.
 - The first screen waits for `GET /config` and `GET /me`, so both go through `callInTime()`: ten seconds without an
   answer count as no connection. Without that limit the page stays empty for as long as a request hangs.
 - `phoneNumbersIn()` decides which other numbers in the text get a button: 0900 numbers and 14 with an area code. Any
   other number stays text.
-- An address under "Contact en melden" that does not start with `https://` counts as a phone number, so a link never runs
-  a script.
+- An address under "Contact and reporting" that does not start with `https://` counts as a phone number, so a link never
+  runs a script.
 - A text of the association has a `lang` of its own: that of the paragraph for the emergency text, and `language` of
   `GET /config` for the rows and the name of the coordinator.
 
@@ -149,49 +149,49 @@ in [confirm-identity.md](design/walker/mobile/confirm-identity.md).
   password or another field is refused.
 - When the API answers `reauthentication_required`, the page calls `require()`: it sends a code, says why and keeps what
   was filled in.
-- `Confirmation` tells the app with `member-changed` whether the member is recent, so a page with `confirmsFirst` gets its
-  tabs once the code is right.
+- `Confirmation` tells the app with `member-changed` whether the member is recent, so a page with `confirmsFirst` gets
+  its tabs once the code is right.
 
 ## Integrations
 
-An integration is an API token (`/me/tokens`). Koppelingen lists those of the member; an expired one stays in the list,
-so the member sees why a program stopped. Nieuwe koppeling maken has three steps on one address: the code, unless the
-member is recent, the form, and the secret of what was made.
+An integration is an API token (`/me/tokens`). The page Integrations lists those of the member; an expired one stays in
+the list, so the member sees why a program stopped. "Create a new integration" has three steps on one address: the code,
+unless the member is recent, the form, and the secret of what was made.
 
-- **Revoking asks first**, on a page of its own (`#/account/integrations/<id>/revoke`), as it cannot be undone. That page
-  has no tabs, and its address alone revokes nothing.
-- **While the admin has tokens switched off** (`apiAccess` in `GET /me/tokens`), Koppelingen says so and has no button
-  for a new one. Revoking keeps working.
+- **Revoking asks first**, on a page of its own (`#/account/integrations/<id>/revoke`), as it cannot be undone. That
+  page has no tabs, and its address alone revokes nothing.
+- **While the admin has tokens switched off** (`apiAccess` in `GET /me/tokens`), the page Integrations says so and has no
+  button for a new one. Revoking keeps working.
 - **The secret is shown once.** Only the component of the page holds it: not `localStorage`, the address or the history.
   A reload, another page of the app and the back button all lead to an empty form. The page also starts anew on
   `pagehide`, because a browser may keep a page in memory and show it as it was. The field has `autocomplete="off"`, or
   a browser saves its value with the open tabs.
-- **An integration works until the start of its last day** in the Netherlands, so "werkt tot 14 februari" holds to the
+- **An integration works until the start of its last day** in the Netherlands, so "works until 14 February" holds to the
   minute. The form offers tomorrow up to 365 days ahead, starts at 90 days, and leaves the refusal of a later day to
   the API.
 - What was filled in stays in the component when the API asks for a code after all, as the form makes way for that step.
 
-## Mijn activiteit
+## My activity
 
 The screen shows the entries of `/me/activity`, a page at a time. `js/activity.js` picks the line of each entry from a
 table with every action that the audit log records for a member, the lines of
-[my-activity.md](design/walker/mobile/my-activity.md). A handler that records a new action needs a line there and in both
-text files; `ActivityLinesTest` finds the actions in `src/` and fails without one. An action that the app does not know,
-as when the app is older than the API, reads "Iets gewijzigd" and never shows its code.
+[my-activity.md](design/walker/mobile/my-activity.md). A handler that records a new action needs a line there and in
+both text files; `ActivityLinesTest` finds the actions in `src/` and fails without one. An action that the app does not
+know, as when the app is older than the API, reads "Something changed" and never shows its code.
 
-A line about a round takes the date from `roundStartsAt` and says "een ronde" for a deleted round. "Meer laden" adds the
+A line about a round takes the date from `roundStartsAt` and says "a round" for a deleted round. "Load more" adds the
 next page and moves the focus to its first line. The screen fetches again on return to the app, unless the member loaded
 more: a new load would take those pages away.
 
-## App op de telefoon
+## App on your phone
 
-The page chooses the steps for Android when the browser says it is Android, and otherwise those for an iPhone; the member
-can switch. In the installed app, which iOS tells through `navigator.standalone` and other browsers through
+The page chooses the steps for Android when the browser says it is Android, and otherwise those for an iPhone; the
+member can switch. In the installed app, which iOS tells through `navigator.standalone` and other browsers through
 `display-mode: standalone`, it only says that the app is in use.
 
 ## Logging out
 
-The button "Uitloggen" is on `#/account`.
+The button "Log out" is on `#/account`.
 `Session.logOut()` ends the session at the API and opens the login page without an address, and a login from there leads
 to Start. When the API does not answer, the walker stays logged in and the message says so. No address of the app logs
 out by itself: a link on another site could open it.
@@ -218,20 +218,20 @@ reason) or `NoConnection`. `fetchFile(name)` does the same for a file and gives 
 | What happens | What the walker sees |
 |---|---|
 | 401, while fetching or on a change | The login page with the reason (`session-ended`); the address stays, so the login leads back to the page |
-| A failure while fetching, with nothing on the screen | A page of its own with "Opnieuw proberen" (`failure`); Spoed en contact keeps its button for 112 |
+| A failure while fetching, with nothing on the screen | A page of its own with "Try again" (`failure`); SOS and contact keeps its button for 112 |
 | A failure while fetching, with data on the screen | The data, with a message below the top bar (`problem`) |
-| A change that fails | The same message, which also says what still holds: "Je loopt nog niet mee met de ronde." |
+| A change that fails | The same message, which also says what still holds: "You are not on the round yet." |
 | A change without a connection | The same message, as an `alert`, because it answers a tap |
 | A change the API refuses (404, 409) | The message of the API, and fresh data |
-| A file of the app that does not arrive | "De app kan niet laden", from `index.html` |
-| A form that fails | The message in the form, with what was filled in. On Mijn gegevens, Wachtwoord instellen and Meldingen, which can be longer than the screen, and on Taal, which has no button, it stands below the top bar (`problem`) |
+| A file of the app that does not arrive | "The app cannot load", from `index.html` |
+| A form that fails | The message in the form, with what was filled in. On "My details", "Set a password" and "Notifications", which can be longer than the screen, and on "Language", which has no button, it stands below the top bar (`problem`) |
 
 ## Forms
 
 - A form has `novalidate` and a submit handler, so Enter and password managers work and the messages are those of the
   app.
 - Fields are read when the form is sent. Binding each keystroke to a property would render the form at every letter.
-  Mijn gegevens does so all the same, because its preview follows the form.
+  My details does so all the same, because its preview follows the form.
 - A form that reports with `problem` sends `attempt` first, which takes the message about the try before it away.
 - An error stands below its field with `id="<field>-error"`; the field gets `aria-invalid` and `aria-describedby`, and
   the first wrong field gets the focus. An error about the whole form is one message with `role="alert"`.
@@ -245,7 +245,7 @@ reason) or `NoConnection`. `fetchFile(name)` does the same for a file and gives 
 ## Focus and announcements
 
 - `Screen` moves the focus to the `<h1>` when the address or the title changes, except on the first page of a visit and
-  when the title changes with the language, so a member who chooses on Taal stays among the choices.
+  when the title changes with the language, so a member who chooses a language stays among the choices.
   The title of Start is "Start" and not the greeting, so a new hour does not move the focus.
 - When the element with the focus disappears, the code moves the focus: to the heading above the list after a sign-up,
   to the `<h1>` after closing a message, finding an integration gone or a next step on the same address, to the next
@@ -262,25 +262,25 @@ reason) or `NoConnection`. `fetchFile(name)` does the same for a file and gives 
 - `t('group.key', { name })` fills in `{name}`. With a `count`, the keys end in `.one` and `.other`.
 - The key is written out in the script, never put together from parts, because `FrontendTextsTest` searches for it. A
   value of the API picks its key from a table, such as `DAYPARTS` in `js/screens/start.js`.
-- Dates always go through `js/dates.js`. A round is walked in the Netherlands, so "Vandaag" and the times follow
+- Dates always go through `js/dates.js`. A round is walked in the Netherlands, so "Today" and the times follow
   `Europe/Amsterdam`, whatever the phone says.
 
 ## What the device keeps
 
-`localStorage` holds the choices on Weergave, which stay after a logout, and the request for a code, to log in or to
-confirm (its id, the e-mail address, the time and the page to open), because a phone may close the app while its owner reads the mail. It goes after a login, a
-confirmation or a logout, with "Ander e-mailadres", and at the first visit after an hour.
-The session itself is a cookie that scripts cannot read.
+`localStorage` holds the choices on Display, which stay after a logout, and the request for a code, to log in or to
+confirm (its id, the e-mail address, the time and the page to open), because a phone may close the app while its owner
+reads the mail. It goes after a login, a confirmation or a logout, with "Other email address", and at the first visit
+after an hour. The session itself is a cookie that scripts cannot read.
 
 ## Appearance
 
-- Sizes are in rem: 1rem is 18 pixels by default and follows the text size of the browser. "Groot" and "Extra groot"
-  on Weergave make it 21 and 24 pixels. Every screen fits at 320 pixels wide with text at twice its size, also with
-  "Extra groot".
+- Sizes are in rem: 1rem is 18 pixels by default and follows the text size of the browser. "Large" and "Extra large"
+  on Display make it 21 and 24 pixels. Every screen fits at 320 pixels wide with text at twice its size, also with
+  "Extra large".
 - The text size of an iPhone reaches a page through `font: -apple-system-body` alone, which gives 17 pixels where the
   design has 18. `appearance.js` reads that size, on iOS only, and hands it to `app.css` as `--phone-size`, so the scale
-  of Weergave comes on top of it. Safari on a Mac knows the font too, with a much smaller size.
-- Light or dark follows the phone unless a member chose on Weergave, as `data-scheme` on `<html>`. The dark colours
+  of Display comes on top of it. Safari on a Mac knows the font too, with a much smaller size.
+- Light or dark follows the phone unless a member chose on Display, as `data-scheme` on `<html>`. The dark colours
   stand twice in `app.css`, once for each; `FrontendSourceTest` holds them equal.
 - The colours of the association reach the styles as `--primary` and `--accent`, each checked by the API against the
   light page and a dark card. The notice has the reverse of both, so the focus ring on it takes the colour of its text.

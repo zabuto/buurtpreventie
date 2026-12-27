@@ -35,7 +35,7 @@ test('the app follows the phone until a member chooses otherwise', async ({ page
 });
 
 for (const [phone, name, colour, own] of [['light', 'Donker', DARK_PAGE, 'dark'], ['dark', 'Licht', LIGHT_PAGE, 'light']]) {
-    test(`"${name}" counts at once on a phone set to ${phone}, and "Zoals mijn telefoon" undoes it`, async ({ page }) => {
+    test(`a choice for ${own} counts at once on a phone set to ${phone}, and "Like my phone" undoes it`, async ({ page }) => {
         await page.emulateMedia({ colorScheme: phone });
         await openDisplay(page);
         const before = await pageColour(page);
@@ -60,8 +60,8 @@ test('a dark logo stands on white when a member chooses dark on a light phone', 
     await expect(page.locator('.logo')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
 });
 
-for (const [name, pixels] of [['Groot', '21px'], ['Extra groot', '24px']]) {
-    test(`"${name}" makes the text ${pixels} at once, and "Zoals mijn telefoon" undoes it`, async ({ page }) => {
+for (const [english, name, pixels] of [['Large', 'Groot', '21px'], ['Extra large', 'Extra groot', '24px']]) {
+    test(`"${english}" makes the text ${pixels} at once, and "Like my phone" undoes it`, async ({ page }) => {
         await openDisplay(page);
 
         await choice(size(page), name).check();
@@ -137,8 +137,11 @@ async function pretendToBeAnIphone(page) {
 }
 
 // The design has 18 pixels where iOS has 17.
-for (const [name, pixels] of [['Zoals mijn telefoon', 23 * 18 / 17], ['Extra groot', 23 * 18 / 17 * 4 / 3]]) {
-    test(`on an iPhone "${name}" starts from the text size of the phone`, async ({ page }) => {
+for (const [english, name, pixels] of [
+    ['Like my phone', 'Zoals mijn telefoon', 23 * 18 / 17],
+    ['Extra large', 'Extra groot', 23 * 18 / 17 * 4 / 3],
+]) {
+    test(`on an iPhone "${english}" starts from the text size of the phone`, async ({ page }) => {
         await pretendToBeAnIphone(page);
         await openDisplay(page);
 
@@ -168,7 +171,7 @@ test('a browser that is no iPhone keeps its own text size', async ({ page }) => 
     await expect(page.locator('html')).not.toHaveAttribute('style', /--phone-size/);
 });
 
-test.describe('with "Extra groot" on a screen of 320 pixels', () => {
+test.describe('with "Extra large" on a screen of 320 pixels', () => {
     test.use({ viewport: { width: 320, height: 568 } });
 
     test.beforeEach(async ({ page }) => {

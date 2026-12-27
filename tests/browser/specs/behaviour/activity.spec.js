@@ -59,15 +59,15 @@ const LINES = [
     [entry('account.logged_in', { changes: changedTo({ method: 'code' }) }), 'Ingelogd met een code', 'Logged in with a code'],
     [entry('account.logged_in', { changes: changedTo({ method: 'password' }) }), 'Ingelogd met een wachtwoord', 'Logged in with a password'],
     [entry('account.logged_in', { changes: changedTo({ method: 'invitation' }) }), 'Ingelogd met een uitnodiging', 'Logged in with an invitation'],
-    [entry('account.login_code_requested'), 'Code gevraagd per mail', 'Code requested by mail'],
+    [entry('account.login_code_requested'), 'Code gevraagd per mail', 'Code requested by email'],
     [entry('account.password_changed'), 'Wachtwoord ingesteld', 'Password set'],
     [entry('member.contact_details_changed', { changes: changedTo({ phone: null }) }), 'Telefoonnummer gewijzigd', 'Phone number changed'],
     [entry('member.contact_details_changed', { changes: changedTo({ address: null }) }), 'Adres gewijzigd', 'Address changed'],
     [entry('member.contact_details_changed', { changes: changedTo({ phone: null, address: null }) }), 'Telefoonnummer en adres gewijzigd', 'Phone number and address changed'],
     [entry('member.consent_changed', { changes: changedTo({ consentContactShare: true }) }), 'Telefoon en adres zichtbaar gemaakt voor andere lopers', 'Phone and address made visible to other walkers'],
     [entry('member.consent_changed', { changes: changedTo({ consentContactShare: false }) }), 'Telefoon en adres verborgen voor andere lopers', 'Phone and address hidden from other walkers'],
-    [entry('member.open_round_notifications_changed', { changes: changedTo({ notifyOpenRounds: true }) }), 'Mail over open rondes aangezet', 'Mail about open rounds turned on'],
-    [entry('member.open_round_notifications_changed', { changes: changedTo({ notifyOpenRounds: false }) }), 'Mail over open rondes uitgezet', 'Mail about open rounds turned off'],
+    [entry('member.open_round_notifications_changed', { changes: changedTo({ notifyOpenRounds: true }) }), 'Mail over open rondes aangezet', 'Email about open rounds turned on'],
+    [entry('member.open_round_notifications_changed', { changes: changedTo({ notifyOpenRounds: false }) }), 'Mail over open rondes uitgezet', 'Email about open rounds turned off'],
     [entry('member.language_changed', { changes: changedTo({ language: 'nl' }) }), 'Taal ingesteld op Nederlands', 'Language set to Dutch'],
     [entry('member.language_changed', { changes: changedTo({ language: 'en' }) }), 'Taal ingesteld op Engels', 'Language set to English'],
     [entry('api_token.created'), 'Koppeling gemaakt', 'Integration created'],
@@ -107,7 +107,7 @@ for (const [language, column] of [['nl', 1], ['en', 2]]) {
 }
 
 // The log holds the id of a round, and a deleted round has no date.
-test('a line about a deleted round says "een ronde"', async ({ page }) => {
+test('a line about a deleted round says "a round"', async ({ page }) => {
     const actions = [
         'participation.signed_up', 'participation.withdrawn', 'participation.walker_removed', 'participation.withdrawn_automatically',
         'round.created', 'round.changed', 'round.cancelled', 'comment.added', 'comment.deleted', 'report.submitted', 'report.deleted',
@@ -135,14 +135,14 @@ for (const [state, unknown] of [
     ['a way to log in that the app does not know', entry('account.logged_in', { changes: changedTo({ method: 'passkey' }) })],
     ['a change of details that names neither phone nor address', entry('member.contact_details_changed')],
 ]) {
-    test(`${state} reads "Iets gewijzigd", not its code`, async ({ page }) => {
+    test(`${state} reads "Something changed", not its code`, async ({ page }) => {
         await openActivity(page, { entries: [unknown], nextPage: null });
 
         await expect(lines(page)).toHaveText(['Iets gewijzigd']);
     });
 }
 
-test('"Meer laden" adds the next page and moves the focus to its first line', async ({ page }) => {
+test('"Load more" adds the next page and moves the focus to its first line', async ({ page }) => {
     const calls = await openActivity(page, pages({ entries: [entry('api_token.revoked')], nextPage: null }));
     await expect(items(page)).toHaveCount(50);
 
@@ -159,7 +159,7 @@ for (const [state, answer, message] of [
     ['the app fails', [500, {}], 'Er ging iets mis. Probeer het opnieuw.'],
     ['there is no connection', 'no connection', 'Geen internet. Probeer het opnieuw als je weer internet hebt.'],
 ]) {
-    test(`the list stays, with "Meer laden", when ${state} on the next page`, async ({ page }) => {
+    test(`the list stays, with "Load more", when ${state} on the next page`, async ({ page }) => {
         await openActivity(page, pages(answer));
 
         await more(page).click();
