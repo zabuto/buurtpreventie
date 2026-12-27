@@ -20,14 +20,13 @@ en vindt Spoed en contact.
 | 6. Welkom en Wachtwoord instellen | 4 van 4 | klaar |
 | 7. Mijn gegevens en bevestigen met een code | 7 van 7 | klaar |
 | 8. Koppelingen | 5 van 5 | klaar |
-| 9. Meldingen, Weergave en Taal | 0 van 6 | open |
+| 9. Meldingen, Weergave en Taal | 6 van 6 | klaar |
 | 10. Mijn activiteit en App op de telefoon | 0 van 3 | open |
 | 11. Opleveren | 0 van 5 | open |
 
-- **Per**: 27 december 2026, `6ed0445`, schone werkmap.
-- **Gestopt bij**: fase 1 tot en met 8 zijn klaar. Fase 8 wijzigt de API en `hurl/` niet; of Hurl na fase 7 groen is,
-  controleert de sessie die de fasen aanstuurt.
-- **Volgende**: fase 9, Meldingen, Weergave en Taal.
+- **Per**: 27 december 2026, `5773fe8`, schone werkmap.
+- **Gestopt bij**: fase 1 tot en met 9 zijn klaar. Fase 9 wijzigt de API, OpenAPI en `hurl/` niet.
+- **Volgende**: fase 10, Mijn activiteit en App op de telefoon.
 - **Wacht op een mens**: niets.
 - **Let op**: fase 3 voegt een kolom toe. De sessie die de fasen aanstuurt, migreert eerst de dev-database, vult die
   opnieuw en draait dan Hurl. De migratie is heen en terug gedraaid op één lokale database; de drie databases van CI
@@ -38,17 +37,21 @@ en vindt Spoed en contact.
   `<bp-app>` tekent dan de bovenbalk; het scherm houdt zijn eigen `<h1>`.
 - **Let op**: mislukt `GET /config`, dan leest de app toch wie is ingelogd. `config` is dan leeg, en elk scherm behalve
   Spoed en contact wordt Hier liep iets mis (`isDeadEnd` in `app.js`).
-- **Let op**: een keuze uit een paar mogelijkheden heeft de klassen `options` en `option` uit `app.css`, zoals op Nieuwe
-  koppeling maken. Fase 9 heeft ze nodig bij Weergave en Taal.
+- **Let op**: een keuze uit een paar mogelijkheden heeft de klassen `options` en `option` uit `app.css`; App op de
+  telefoon kiest zo tussen iPhone en Android. Een scherm met instellingen heeft de klasse `screen-settings`.
 - **Let op**: `startAnswers()` in `tests/browser/support/rounds.js` geeft ook een lege lijst koppelingen. Haalt een nieuw
   scherm iets op, zet dat er dan bij: `router.spec.js` bezoekt elk scherm.
 - **Let op**: een scherm voor één stap, met "Annuleren" en zonder tabbalk, krijgt `isModal` en `back` in zijn rij in
   `router.js`, en de klasse `screen-modal`.
 - **Let op**: bewaart een scherm iets van het lid, dan stuurt het `member-changed` met die velden. Zo heeft het volgende
-  scherm ze ook (fase 9: meldingen en taal).
+  scherm ze ook.
 - **Let op**: geeft `GET /config` een nieuw veld alleen aan een lid, zet het dan ook in `forVisitor()` in `app.js`.
-- **Let op**: na de eerste keer inloggen blijft `member.language` in de app `null` tot de volgende `GET /me`. Fase 9
-  kiest het rondje op Taal daarom met `language()` uit `i18n.js`.
+- **Let op**: `display.spec.js` bezoekt elk scherm met Extra groot en tekst op 200%, ook `#/account/activity` en
+  `#/account/install-app`. `expectReflow()` verdubbelt de maat die op het scherm staat.
+- **Let op**: `integrations.spec.js:46` ("the integrations after a failure") was in fase 9 op `chromium 320 dark` twee
+  keer achter elkaar rood op de focus na Shift+Tab: in de volledige run en bij het opnieuw draaien van dat bestand.
+  Daarna 72 van 72 groen met herhalen, ook met de `app.css` van voor fase 9, en de volledige run groen. De oorzaak is
+  niet gevonden.
 
 ## Doel
 
@@ -320,17 +323,21 @@ Hangt af van: fase 7.
 
 Hangt af van: fase 3 en 4.
 
-- [ ] Meldingen met de teksten uit de beslissingen 49 en 53 en de mails die altijd gaan (vastgesteld 29).
-- [ ] Weergave (beslissing 72): licht of donker overstemt `prefers-color-scheme` in `app.css`, ook in `color-scheme`, en
+- [x] Meldingen met de teksten uit de beslissingen 49 en 53 en de mails die altijd gaan (vastgesteld 29).
+  (`behaviour/notifications.spec.js`, ook tegen de echte API)
+- [x] Weergave (beslissing 72): licht of donker overstemt `prefers-color-scheme` in `app.css`, ook in `color-scheme`, en
   staat er vóór de eerste weergave. Een los script, want de Content-Security-Policy weigert script in de pagina.
-- [ ] De tekstgrootte zet de basismaat op `<html>`, met alle maten in `rem`. Op een iPhone volgt de app de tekstgrootte
+  (`appearance.js`, `behaviour/display.spec.js`, `FrontendSourceTest`)
+- [x] De tekstgrootte zet de basismaat op `<html>`, met alle maten in `rem`. Op een iPhone volgt de app de tekstgrootte
   van de telefoon met `font: -apple-system-body` (beslissing 4), want "Zoals mijn telefoon" belooft het.
-- [ ] Browsertests bij Weergave: elke keuze werkt meteen, geldt na herladen en blijft na uitloggen (`localStorage`),
+  (`behaviour/display.spec.js`, met een nagebootste iPhone; een echte iPhone is niet geprobeerd)
+- [x] Browsertests bij Weergave: elke keuze werkt meteen, geldt na herladen en blijft na uitloggen (`localStorage`),
   "Zoals mijn telefoon" volgt de browser, en met Extra groot scrolt geen scherm horizontaal op 320 px, ook met tekst op
-  200%. `docs/frontend.md` en I41 in `docs/threat-model.md` noemen het nieuwe veld.
-- [ ] Taal (beslissing 76), met de teksten uit de README van het ontwerp en browsertests: een keuze werkt meteen, ook in
+  200%. `docs/frontend.md` en I41 in `docs/threat-model.md` noemen het nieuwe veld. (`behaviour/display.spec.js`)
+- [x] Taal (beslissing 76), met de teksten uit de README van het ontwerp en browsertests: een keuze werkt meteen, ook in
   de link terug en de tabbalk, en geldt na herladen; de rijen van Contact en melden blijven gelijk.
-- [ ] De uiterlijktests voor de drie schermen.
+  (`behaviour/language-choice.spec.js`, ook tegen de echte API)
+- [x] De uiterlijktests voor de drie schermen. (`appearance/settings.spec.js`)
 
 **Acceptatie**: de browsertests in Chromium en `tests/Frontend` groen, en de afbeeldingen naast de schermen gelegd.
 
@@ -688,3 +695,17 @@ staat, en per beslissing die op de gebruiker wacht.
 | 8 | Tekst | en: "An integration gives another program, such as an AI app, access to all rounds. You choose: read only, or change too.", "Every integration has a secret code. Give it to nobody.", "Active", "expires {date}", "last used yesterday", "Revoke" en "You confirm with a code by email first. An integration works for a year at most." | Vertaling van de afbeelding | `integrations.*` in `en.json` |
 | 8 | Tekst | en: "Confirm", "Name", "For example: Claude", "What can the integration do?", "Read only", "Read and change", "Works until", "A year ahead at most." en "Create integration" | Vertaling van de afbeelding | `integration.*` en `scope.*` in `en.json` |
 | 8 | Tekst | en: "works until {date}", "The integration is created.", "You will get an email about it too.", "You see this code only once. Paste it into your AI app or program now. Lost it? Revoke the integration and create a new one.", "Code for the integration", "Copy", "Share the code with nobody. Whoever has it can use your integration." en "Done" | Vertaling van de afbeelding | `integration.*` in `en.json` |
+| 9 | Keuze | `appearance.js` zet `data-scheme` en `data-text-size` op `<html>`; in `app.css` staan de donkere kleuren daardoor twee keer, en een test houdt ze gelijk | Zonder nesten en zonder `light-dark()` (Safari 15.0) kan het niet in één keer. Alternatief: het script kiest altijd licht of donker; dan is er zonder script geen donker | `app.css`, `FrontendSourceTest` |
+| 9 | Keuze | Groot is 21 px en Extra groot 24 px, dus 7/6 en 4/3 | De maten uit de README; beslissing 72 zegt "ongeveer" 115% en 135% | `--text-scale` in `app.css` |
+| 9 | Keuze | De app leest de tekstgrootte van een iPhone met `font: -apple-system-body` en zet die maal 18/17 als basismaat, alleen op iOS | iOS geeft 17 px waar het ontwerp 18 px heeft. Safari op een Mac kent het lettertype ook, maar dan veel kleiner. Alternatief: het lettertype direct op `<html>`; dan is alles 6% kleiner dan het ontwerp en werkt Groot niet. Niet geprobeerd op een echte iPhone | `followPhone()` in `appearance.js` |
+| 9 | Keuze | Een rij in een lijst mag afbreken: bij grote tekst staat de tekst onder het eerste pictogram | Met Extra groot en tekst op 200% liep Mijn account in WebKit 7 px zijwaarts | `.row` in `app.css` |
+| 9 | Keuze | Na een keuze op Taal blijft de focus bij de keuze en gaat hij niet naar de kop | Wie met het toetsenbord kiest, staat anders opeens bovenaan. Dit geldt voor elke titel die alleen door de taal verandert | `Screen.updated()` |
+| 9 | Keuze | De app haalt eerst de teksten en `GET /config`, bewaart dan de taal en wisselt pas daarna. Lukt iets niet, dan blijft alles zoals het was | Scherm en mail lopen zo niet uiteen. Kiest de loper intussen opnieuw, dan telt de laatste keuze | `Session.chooseLanguage()`, `switchTo()` in `language.js` |
+| 9 | Keuze | "Opslaan" op Meldingen stuurt alleen een gewijzigd vinkje, en toont "Je gegevens zijn opgeslagen." | Zoals op Mijn gegevens; een eigen zin staat in geen scherm | `notifications.js` |
+| 9 | Tekst | en: "Messages come by email to {email}.", "You always get these", "A reminder before your round.", "A message when your buddy drops out.", "A code when you ask for one to log in.", "A message when a round of yours is off." en "A message about your integrations, for example when there is a new one." | Vertaling van de afbeelding | `notifications.*` in `en.json` |
+| 9 | Tekst | en: "Your choice works at once.", "Light or dark", "Like my phone", "Now: light", "Now: dark", "Light", "Dark", "Text size", "Large", "Extra large", "Example" en "Your next round is Thursday 19 November at 20:00, with Daan." | Vertaling van de afbeelding | `display.*` in `en.json` |
+| 9 | Keuze | Het scherm Taal krijgt een functie, `choose`, in plaats van een event te sturen | Het moet weten of de keuze is gelukt, om anders het rondje terug te zetten. Alternatief: een event met een functie voor de fout | `renderScreen()` in `app.js`, `language.js` |
+| 9 | Keuze | Mislukt een keuze op Taal of "Opslaan" op Meldingen, dan staat de melding onder de bovenbalk. Op Taal gaat het rondje terug, op Meldingen blijft het vinkje zoals gezet | Taal heeft geen knop, en het rondje moet kloppen met het scherm. Op Meldingen kan de loper nog een keer op "Opslaan" tikken. "Opslaan" zonder wijziging meldt ook dat het is opgeslagen | `language.js`, `notifications.js` |
+| 9 | Keuze | Weigert de browser opslag, dan geldt de keuze op Weergave tot de pagina sluit, zonder melding | Zoals bij het verzoek om een code | `appearance.js` |
+| 9 | Keuze | `expectReflow()`, van alle uiterlijktests, verdubbelt de maat die op het scherm staat in plaats van 225% te zetten | 225% haalde de keuze van Weergave weg, zodat Extra groot met 200% niet werd getest. Zonder keuze is de maat gelijk, 36 px | `tests/browser/support/test.js` |
+| 9 | Keuze | Wat op 390 px nog afwijkt van de afbeeldingen: het vinkje op Meldingen heeft een rand van 2 px, lege rondjes en vinkjes zijn in donker niet grijs gevuld, en op Meldingen begint de lijst ongeveer 3 px lager | Het vinkje en de rondjes zijn die van Mijn gegevens en Nieuwe koppeling. Het lettertype van de afbeeldingen breekt regels soms anders af | `.check-box`, `.option`, `.screen-settings` in `app.css` |
