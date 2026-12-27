@@ -10,10 +10,10 @@ Gesplitst in vijf delen, elk met een eigen branch en pull request:
 | Deel | Plan | Inhoud | Stand |
 | --- | --- | --- | --- |
 | 1 | dit plan (T1 tot en met T8, het begin van T9, T14 tot en met T16) | de basis, de proef met Lit, inloggen, Start, de doodlopende schermen, de velden in de API en de kleurthema's | klaar, in `develop` (pull request #100) |
-| 2 | [phase-5-account.md](phase-5-account.md) (T11, in elf fasen) | welkom, wachtwoord instellen, Mijn account, Koppelingen, Spoed en contact | gebouwd, in pull request #105 |
+| 2 | [phase-5-account.md](phase-5-account.md) (T11, in elf fasen) | welkom, wachtwoord instellen, Mijn account, Koppelingen, Spoed en contact | klaar, in `develop` (pull request #105) |
 | 3a | [phase-5-rounds.md](phase-5-rounds.md) (T9 en T10, bekijken en meelopen) | ronde, afgelopen ronde, Mijn rondes, kalender | plan in concept; de schermen wachten op goedkeuring |
 | 3b | [phase-5-round-actions.md](phase-5-round-actions.md) (T9 en T10, wijzigen) | afmelden, opmerking, resultaat, ging niet door, ronde plannen, wijzigen en verwijderen | plan in concept; de schermen wachten op goedkeuring |
-| 4 | [phase-5-offline.md](phase-5-offline.md) (T12 en T13) | offline, nieuwe versie, geen kapotte links, `ACCESSIBILITY.md` | plan in concept; de twee schermen zijn goedgekeurd |
+| 4 | [phase-5-offline.md](phase-5-offline.md) (T12 en T13) | offline, nieuwe versie, geen kapotte links, `ACCESSIBILITY.md` | plan in concept; twee schermen zijn goedgekeurd, twee wachten op goedkeuring |
 
 Deel 3 is op 27 december 2026 verder gesplitst in 3a en 3b (beslissing 77).
 
@@ -1309,8 +1309,8 @@ december 2026 waren dat `@playwright/test` 1.66.0, en op 25 december 1.66.1 (17 
 | `axe-core` (indirect, `~4.14.0`) | De regels van axe | MPL-2.0 | 4.14.0 (5 okt 2026), vastgezet in de lockfile | ja; 4.14.1 (16 nov, 2 dagen) nog niet |
 | `acorn` | ES2021- en ES5-controle | MIT | 8.19.0 (5 okt 2026, 44 dagen) | ja |
 
-- De browsers haalt `npx playwright install` in CI, per job één. Alleen WebKit krijgt daar extra systeempakketten
-  (`npx playwright install-deps webkit`).
+- Chromium en Firefox haalt `npx playwright install` in CI, per job één. WebKit draait daar in de image van Playwright,
+  die de systeempakketten al heeft.
 - MPL-2.0 geldt per bestand en alleen bij verspreiden; axe-core draait in CI en wordt niet verspreid.
 - Lit 3.3.3 (BSD-3-Clause) is geen pakket maar een gevendord bestand (beslissingen 6 en 7); de licentie staat in de
   kop van het bestand en in `vendor.json`.

@@ -63,6 +63,7 @@ one place that decides:
 | --- | --- | --- |
 | Mailpit in the job `browser` | `compose.yaml`, updated by Dependabot | The job reads it (`docker compose config --images mailer`), so CI tests an update before it merges |
 | MariaDB in the job `browser` | `compose.yaml`, by hand: the oldest supported line | `BrowserJobImagesTest`, which fails until `ci.yml` names the same line |
+| Playwright in the job `browser`, for WebKit | `tests/browser/package-lock.json`, updated by Dependabot with the npm package | The job reads the version there, so CI tests an update before it merges |
 | MariaDB and MySQL in the database jobs | `ci.yml`, by hand: the lines hosting packages offer | Nothing: these versions differ from development on purpose |
 
 A database image names the release line only, so every run gets its newest patch.

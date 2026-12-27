@@ -19,7 +19,7 @@
 | `tests/browser/` | The browser tests, on Node and Playwright; see [Browser tests](#browser-tests) |
 | `tests/Hosting/` | The front controller in the project root, which `.htaccess` uses where the project sits in the web root, and `robots.txt` |
 | `tests/Release/` | What `git archive` puts in the release: only the files the app runs on, without tests, tools or sample data |
-| `tests/Workflows/` | The job "CI passed" waits for every other job of `ci.yml` and passes only when all of them succeeded; the job `browser` starts Mailpit and the database line of `compose.yaml`, runs every engine and part, and tries the system packages of WebKit three times |
+| `tests/Workflows/` | The job "CI passed" waits for every other job of `ci.yml` and passes only when all of them succeeded; the job `browser` starts Mailpit and the database line of `compose.yaml`, runs every engine and part, and starts WebKit in the version of the installed Playwright |
 
 ## Kinds of tests
 
@@ -227,6 +227,9 @@ time: three parts per engine.
 - **A stall of the runner** of a few seconds fails no test: in CI a test waits 15 seconds for a result and may take 60,
   against 5 and 30 locally, and the database keeps its data in memory. A failed test gets no second try, which would
   hide a fault that shows only now and then.
+- **WebKit in CI** runs in the image of Playwright, which has the system libraries that the runner lacks. The tests, the
+  app and the database run on the runner; `WEBKIT_SERVER` gives the tests the address of the browser. Without it they
+  start the WebKit of the machine itself.
 - **A failed test in CI** leaves its trace with the run for seven days, as `traces <engine> <part>` under Artifacts.
   `npx playwright show-trace <trace.zip>` shows each step and how long each request took.
 - **Members of its own per test.** `support/backend.js` makes a walker through the API, with an invitation and a

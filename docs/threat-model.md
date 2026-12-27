@@ -30,8 +30,9 @@ legacy import.
   (assumed). Controls: every file the account can read or write, `shared/` and `var/` included. Trusted for: nothing.
 - P5 Upstream maintainer of a Composer package, a GitHub Action or a service image in `compose.yaml`. Controls: the
   code of a release Dependabot proposes; `dependabot-automerge.yml` merges a patch, or a minor update from 1.0 on, once
-  CI is green. The CI job `browser` runs the Mailpit image a pull request proposes, with a token that only reads the
-  repository and without secrets. Every image reaches developer machines. Trusted for: that release.
+  CI is green. The CI job `browser` runs the Mailpit image a pull request proposes, and the image of Playwright in the
+  version of the npm package, with a token that only reads the repository and without secrets. Every image of
+  `compose.yaml` reaches developer machines. Trusted for: that release.
 - P6 Holder of an API token, leaked ones included. Controls: method, path, body and MCP tool arguments. Trusted for:
   what its member may do, narrowed by its scopes and, on MCP, by `mcpRoles` unless the member has `mcpAllowed`.
 - P7 AI client of a member: reads text other members typed (names, meeting points, outcomes, `startNote`,
