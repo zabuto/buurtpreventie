@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
+import { actAsOldBrowser } from '../../support/old-browser.js';
 import { CONFIG, expect, mockApi, test } from '../../support/test.js';
 
 const projectRoot = path.resolve(import.meta.dirname, '../../../..');
@@ -66,17 +67,11 @@ test('the icon of the association is the only one of the page', async ({ page })
     await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', url);
 });
 
-// No engine in CI is this old. In such a browser every file with newer syntax fails to parse, and one that knows no
-// modules skips the app altogether.
 for (const knowsModules of [true, false]) {
     test.describe(`in a browser too old for the app that knows ${knowsModules ? 'modules' : 'no modules'}`, () => {
         test.use({ allowedErrors: ['SyntaxError'] });
 
-        test.beforeEach(async ({ page }) => {
-            const contentType = 'text/javascript; charset=UTF-8';
-            await page.route('**/app/syntax-check.js', (route) => route.fulfill({ contentType, body: 'too new for it' }));
-            await page.route('**/app/js/main.js', (route) => route.fulfill({ contentType, body: knowsModules ? 'too new for it' : '' }));
-        });
+        test.beforeEach(({ page }) => actAsOldBrowser(page, { knowsModules }));
 
         test('the page says how to go on, with the address to copy', async ({ page }) => {
             await mockApi(page, {});

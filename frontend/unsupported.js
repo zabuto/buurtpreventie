@@ -36,6 +36,19 @@
         return element;
     }
 
+    // Two sheets, as on the other pages; decoration, so a screen reader passes it over.
+    function addCopyIcon(parent) {
+        var namespace = 'http://www.w3.org/2000/svg';
+        var icon = document.createElementNS(namespace, 'svg');
+        icon.setAttribute('class', 'icon');
+        icon.setAttribute('viewBox', '0 0 24 24');
+        icon.setAttribute('aria-hidden', 'true');
+        var lines = document.createElementNS(namespace, 'path');
+        lines.setAttribute('d', 'M11 9h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM5 15V5a2 2 0 0 1 2-2h8');
+        icon.appendChild(lines);
+        parent.appendChild(icon);
+    }
+
     function copy(text) {
         var field = add(document.body, 'textarea', text, 'visually-hidden');
         field.setAttribute('readonly', '');
@@ -53,15 +66,21 @@
         page.className = 'signed-out';
 
         var brand = add(page, 'header', '', 'brand-block');
+        if (config && config.logoUrl) {
+            var logo = add(brand, 'img', '', 'logo');
+            logo.alt = '';
+            logo.src = config.logoUrl;
+        }
         add(brand, 'span', texts['app.name'], 'brand-kind');
         if (config) {
             add(brand, 'span', config.associationShortName, 'brand-name');
         }
 
-        var main = add(page, 'main', '', 'screen');
-        add(main, 'h1', texts['unsupported.title']);
-        add(main, 'p', texts['unsupported.intro']);
-        var card = add(main, 'section', '', 'card card-plain');
+        // The element right below main fills the height of the page, so the blocks stand in one of their own.
+        var screen = add(add(page, 'main', ''), 'div', '', 'screen');
+        add(screen, 'h1', texts['unsupported.title']);
+        add(screen, 'p', texts['unsupported.intro']);
+        var card = add(screen, 'section', '', 'card card-plain');
         add(card, 'h2', texts['unsupported.what_to_do']);
         var list = add(card, 'ul', '');
         var update = add(list, 'li', texts['unsupported.update']);
@@ -69,7 +88,9 @@
         var button = add(update, 'button', '', 'copy-address');
         button.type = 'button';
         add(button, 'strong', address);
-        var hint = add(button, 'span', texts['unsupported.copy']);
+        var line = add(button, 'span', '', 'copy-hint');
+        addCopyIcon(line);
+        var hint = add(line, 'span', texts['unsupported.copy']);
         hint.setAttribute('role', 'status');
         button.onclick = function () {
             if (copy('https://' + address)) {
@@ -85,6 +106,8 @@
         emergency.appendChild(document.createTextNode('.'));
 
         document.title = texts['unsupported.title'];
+        // The app never starts here, and its element would keep the height of a page empty.
+        document.querySelector('bp-app').hidden = true;
         document.body.insertBefore(page, document.body.firstChild);
     }
 

@@ -1994,10 +1994,19 @@ bp-password-field .hint {
     text-align: left;
 }
 
-.copy-address span {
-    display: block;
+.copy-hint {
+    display: flex;
+    align-items: center;
+    gap: 0.3333rem;
+    margin-top: 0.1111rem;
     color: var(--muted);
     font-size: 0.8333rem;
+    font-weight: 500;
+}
+
+.copy-hint .icon {
+    width: 1rem;
+    height: 1rem;
 }
 
 /* Drawings of the dead-end screens */
