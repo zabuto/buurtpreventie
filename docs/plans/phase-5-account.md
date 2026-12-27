@@ -24,17 +24,10 @@ en vindt Spoed en contact.
 | 10. Mijn activiteit en App op de telefoon | 3 van 3 | klaar |
 | 11. Opleveren | 4 van 5 | open: CI op de pull request |
 
-- **Per**: 27 december 2026, `6bade6f`, schone werkmap.
-- **Gestopt bij**: fase 1 tot en met 10 zijn klaar. Van fase 11 is alles lokaal gedaan; alleen CI op de pull request is
-  niet gelezen.
-- **Volgende**: de sessie die de fasen aanstuurt, pusht, leest CI, vinkt de laatste stap van fase 11 af en laat de
-  review draaien (Opdracht voor de review).
-- **Wacht op een mens**: niets voor de laatste stap. De punten "Wacht op de gebruiker" staan in de bijlage.
-- **Let op**: fase 3 voegt een kolom toe. De sessie die de fasen aanstuurt, migreert eerst de dev-database, vult die
-  opnieuw en draait dan Hurl. De migratie is heen en terug gedraaid op één lokale database; de drie databases van CI
-  volgen na de push.
-- **Let op**: `tools/Version/GitVersion.php` staat als uitzondering in de Opengrep-regel `command-execution`. Die scan
-  draait alleen in CI, dus dat hij slaagt, blijkt pas daar.
+- **Per**: 27 december 2026, schone werkmap.
+- **Gestopt bij**: alle fasen zijn gebouwd en de review is verwerkt. CI is nog niet gelezen op die laatste stand.
+- **Volgende**: CI lezen en de laatste stap van fase 11 afvinken; daarna leest de gebruiker de pull request na.
+- **Wacht op een mens**: de punten "Wacht op de gebruiker" in de bijlage.
 - **Let op**: een scherm onder Mijn account krijgt zijn link terug met `back: ACCOUNT` in zijn rij in `router.js`.
   `<bp-app>` tekent dan de bovenbalk; het scherm houdt zijn eigen `<h1>`.
 - **Let op**: mislukt `GET /config`, dan leest de app toch wie is ingelogd. `config` is dan leeg, en elk scherm behalve
@@ -374,8 +367,9 @@ Hangt af van: elke fase die klaar is. Blijft er een fase open, dan beschrijft de
   19; in `docs/plans/plan.md` "Fasen en stand". (`4d4f157`, `6bade6f`)
 - [ ] `composer test` zonder database, elke controle onder Controles, en CI groen op de pull request. (Lokaal groen op 27
   december 2026: `composer test` met 3444 tests, waarvan 205 overgeslagen zonder database, elk onderdeel onder
-  Controles, en 1078 browsertests in Chromium, en `router.spec.js` en `account.spec.js` ook in WebKit. CI leest de sessie die de
-  fasen aanstuurt; Hurl wijzigt niet)
+  Controles, en 1078 browsertests in Chromium, en `router.spec.js` en `account.spec.js` ook in WebKit. CI faalde op
+  `8d5a4a4` in Firefox: op een trage machine kwam een dubbelklik na het antwoord. `clickTwice()` in `support/test.js` wacht
+  op beide klikken)
 
 **Acceptatie**: Klaar als, punten 1 tot en met 5.
 
@@ -738,3 +732,7 @@ staat, en per beslissing die op de gebruiker wacht.
 | 11 | Keuze | De test voor Klaar als, punt 2, kijkt per route welk scherm er staat, niet welke kop | In aanbouw toont dezelfde kop als het scherm, dus een test op de kop slaagt ook zonder scherm. Alternatief: kijken of de tekst van In aanbouw ontbreekt; dat slaagt ook voordat er iets staat | `BUILT` in `router.spec.js` |
 | 11 | Keuze | Voor de vier hoofdtaken blijven de bestaande toetsenbordtests; er is alleen een test bij voor de weg van Start naar Mijn gegevens, Koppelingen en Taal | Elke taak is al met het toetsenbord gedaan, vanaf haar eigen pagina. Alternatief: elke test bij Start laten beginnen; dan herhalen drie tests dezelfde weg met de echte API | `account.spec.js` |
 | 11 | Keuze | `plan.md` noemt deel 2 "gebouwd, op `feature/phase-5-account`" en vinkt het af | De pull request is niet gemergd. Alternatief: "klaar, in `develop`" alvast in deze pull request schrijven | `docs/plans/plan.md` |
+| Review | Keuze | `GET /config` en `GET /me` krijgen bij het starten en bij het inloggen tien seconden; daarna telt het als geen internet | Zonder grens blijft Spoed en contact leeg zolang een verzoek hangt, dus zonder knop voor 112. Samen duurt het hooguit twintig seconden. Alternatief: korter, dan ziet iemand met traag internet vaker een foutscherm | `ANSWER_WITHIN` in `api.js` |
+| Review | Keuze | Inloggen op een adres dat de app niet kent, leidt naar Start | Een beschadigde link uit een uitnodiging bevat het geheim, en dat hoort niet in de opslag van de telefoon. Alternatief: het adres tonen als Pagina niet gevonden, zonder het te bewaren | `returnPath()` in `session.js` |
+| Review | Keuze | Een tik met Ctrl, Cmd of Shift op "Wachtwoord instellen" of "Nieuwe koppeling maken" verstuurt geen code | De pagina opent dan in een ander tabblad, dat van de tik niets weet. Daar staat hoe je een code krijgt | `askForCode()` in `confirmation.js` |
+| Review | Tekst | nl: "Tik op "Stuur een nieuwe code". Je krijgt dan een mail op {email} met een code van 6 cijfers. Zo weten we zeker dat jij het bent." en: "Tap "Send a new code". You will then get an email at {email} with a six-digit code. That way we know for sure that it is you." | Staat er als er geen code onderweg is; de goedgekeurde tekst belooft dan een mail die niet komt | `confirm.not_sent` |
