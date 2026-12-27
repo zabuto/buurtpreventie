@@ -495,7 +495,7 @@ button {
     font-size: 0.8889rem;
 }
 
-bp-password-field .hint {
+.field .hint {
     font-size: 0.8333rem;
 }
 
@@ -1115,7 +1115,7 @@ bp-password-field .hint {
     right: 1rem;
     left: 1.2222rem;
     height: 1px;
-    background: var(--line);
+    background: var(--faint);
     content: '';
 }
 
@@ -1289,6 +1289,7 @@ bp-password-field .hint {
     margin-bottom: 0.4444rem;
     color: var(--muted);
     font-size: 0.8333rem;
+    font-weight: 600;
     letter-spacing: 0.02em;
     text-transform: uppercase;
 }
@@ -1341,7 +1342,7 @@ bp-password-field .hint {
 
 .version {
     color: var(--muted);
-    font-size: 0.8333rem;
+    font-size: 0.7778rem;
     text-align: center;
 }
 
@@ -1364,6 +1365,10 @@ bp-password-field .hint {
 
 .help-block h2 {
     font-size: 1.1111rem;
+}
+
+.help-block .lead {
+    font-weight: 700;
 }
 
 .help-emergency {
@@ -1640,6 +1645,7 @@ bp-password-field .hint {
 .screen-display .options legend {
     margin-bottom: 0.5556rem;
     font-size: 1.1111rem;
+    font-weight: 700;
 }
 
 .example {
@@ -1672,8 +1678,7 @@ bp-password-field .hint {
     overflow-wrap: anywhere;
 }
 
-.screen-integrations .hint,
-.screen-integration .field .hint {
+.screen-integrations .hint {
     font-size: 0.8333rem;
 }
 
@@ -1775,6 +1780,7 @@ bp-password-field .hint {
     border-width: 0;
     background: none;
     color: var(--muted);
+    font-size: 0.8889rem;
     text-align: center;
 }
 
@@ -1788,7 +1794,7 @@ bp-password-field .hint {
     padding: calc(0.2222rem - 1px) calc(0.4444rem - 1px);
     border: 1px solid var(--line);
     background: var(--raised);
-    box-shadow: 0 1px 3px rgba(22, 25, 29, 0.2);
+    box-shadow: 0 1px 3px rgba(22, 25, 29, 0.12);
     color: var(--text);
 }
 
@@ -1800,7 +1806,8 @@ bp-password-field .hint {
     margin-bottom: 0.6667rem;
 }
 
-.screen-install-app > .hint {
+.screen-install-app > .hint,
+.screen-language > .hint {
     font-size: 0.8333rem;
 }
 
@@ -1966,6 +1973,14 @@ bp-password-field .hint {
     border: 1px solid var(--line);
     border-radius: 0.8889rem;
     background: var(--surface);
+}
+
+.screen-unsupported {
+    gap: 1rem;
+}
+
+.screen-unsupported .card {
+    padding: 0.8889rem;
 }
 
 .card-plain h2 {

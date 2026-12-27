@@ -33,7 +33,7 @@ export function helpWithoutPage() {
 
 /** Something to know before filling in a form. */
 export function infoMessage(text) {
-    return html`<p class="message" role="status">${icon('clock')}<span>${text}</span></p>`;
+    return html`<p class="message lead" role="status">${icon('clock')}<span>${text}</span></p>`;
 }
 
 /** What to tell when a form could not be sent; the form keeps what was filled in. */

@@ -77,7 +77,7 @@
         }
 
         // The element right below main fills the height of the page, so the blocks stand in one of their own.
-        var screen = add(add(page, 'main', ''), 'div', '', 'screen');
+        var screen = add(add(page, 'main', ''), 'div', '', 'screen screen-unsupported');
         add(screen, 'h1', texts['unsupported.title']);
         add(screen, 'p', texts['unsupported.intro']);
         var card = add(screen, 'section', '', 'card card-plain');
