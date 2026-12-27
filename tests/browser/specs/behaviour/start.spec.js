@@ -240,6 +240,17 @@ test('Start says that the rounds are on their way while the answer is slow', asy
     await expect(waiting).toHaveCount(0);
 });
 
+for (const roles of [['admin'], ['analyst'], []]) {
+    test(`a member with ${roles.join(' and ') || 'no'} role reads which rounds need a buddy, without a button that would be refused`, async ({ page }) => {
+        const wanted = gap('2026-11-16T19:00:00Z', ['Peter']);
+
+        await openStart(page, { gaps: [wanted], me: { ...MARY, roles } });
+
+        await expect(open(page).getByRole('article').getByRole('link')).toHaveAttribute('href', `#/rounds/${wanted.id}`);
+        await expect(page.getByRole('button', { name: /Ik loop mee/ })).toHaveCount(0);
+    });
+}
+
 test('two rounds joined on a slow connection both count', async ({ page }) => {
     const [first, second] = [gap('2026-11-16T19:00:00Z', ['Peter']), gap('2026-11-17T19:00:00Z', ['Fatima'])];
     const calls = await openStart(page, { gaps: [first, second] }, MONDAY_EVENING, {

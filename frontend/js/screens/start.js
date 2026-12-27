@@ -165,6 +165,7 @@ class Start extends Screen {
         `;
     }
 
+    /** The API lets only a member with the role walker sign themselves up. */
     renderOpenRound(round) {
         return html`
             <article class="open-round">
@@ -175,8 +176,10 @@ class Start extends Screen {
                         <span>${[this.daypart(round), listOf(round.walkers)].filter(Boolean).join(' · ')}</span>
                     </span>
                 </a>
-                <button class="button" type="button" aria-label="${t('start.sign_up')}, ${formatMoment(round.startsAt, 'sentence')}"
-                    @click=${() => this.signUp(round)}>${t('start.sign_up')}</button>
+                ${this.member.roles.includes('walker') ? html`
+                    <button class="button" type="button" aria-label="${t('start.sign_up')}, ${formatMoment(round.startsAt, 'sentence')}"
+                        @click=${() => this.signUp(round)}>${t('start.sign_up')}</button>
+                ` : nothing}
             </article>
         `;
     }

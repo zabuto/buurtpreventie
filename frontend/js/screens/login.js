@@ -132,7 +132,7 @@ class Login extends Screen {
             this.querySelector('#password').value = '';
             this.querySelector('#password').focus();
         } else if (error.status === 429) {
-            this.message = t('login.blocked');
+            this.message = t('login.blocked', { time: timeAfter(error.retryAfter) });
             this.block(error.retryAfter);
             await this.updateComplete;
             this.querySelector('.button-outline').focus();

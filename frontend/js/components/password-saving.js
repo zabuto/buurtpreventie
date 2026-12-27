@@ -46,7 +46,7 @@ export class PasswordSaving {
             await this.showFailure(error);
             return;
         }
-        this.host.send('done', { path: this.path, text: t('password.saved') });
+        this.host.finish(this.path, t('password.saved'));
     }
 
     async showFieldError(text) {

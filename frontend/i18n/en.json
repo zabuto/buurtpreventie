@@ -156,7 +156,7 @@
     "login.send_code": "Email me a code",
     "login.forgotten": "Forgotten your password?",
     "login.failed": "The email address or password is not correct. Try again.",
-    "login.blocked": "Too many wrong passwords. Wait a quarter of an hour, or log in with a code.",
+    "login.blocked": "Too many wrong passwords. Wait until {time}, or log in with a code.",
     "login.expired": "You have not been active for a while. Log in again.",
     "code.title": "Enter the code",
     "code.sent": "Is this address known to us? Then you will get an email with a six-digit code.",

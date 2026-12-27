@@ -3,6 +3,8 @@ import { language, t } from './i18n.js';
 // Rounds are walked in the Netherlands, whatever the time zone of the phone.
 const ZONE = 'Europe/Amsterdam';
 
+const MINUTE = 60 * 1000;
+
 const FORMATS = {
     /** Do 19 november, 20:00 */
     card: { weekday: 'short', month: 'long' },
@@ -38,9 +40,9 @@ export function formatTime(moment) {
     return `${hour}:${minute}`;
 }
 
-/** The time a number of seconds from this moment: "10:42". */
+/** The time a number of seconds from this moment, rounded up to a whole minute, so it is never too early: "10:42". */
 export function timeAfter(seconds) {
-    return formatTime(Date.now() + seconds * 1000);
+    return formatTime(Math.ceil((Date.now() + seconds * 1000) / MINUTE) * MINUTE);
 }
 
 /** "14 February 2027" */

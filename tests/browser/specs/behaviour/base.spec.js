@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { actAsOldBrowser } from '../../support/old-browser.js';
+import { MARY, startAnswers } from '../../support/rounds.js';
 import { CONFIG, expect, mockApi, test } from '../../support/test.js';
 
 const projectRoot = path.resolve(import.meta.dirname, '../../../..');
@@ -40,6 +41,32 @@ for (const [colorScheme, color] of [['light', 'rgb(122, 31, 92)'], ['dark', 'rgb
         await expect(page.getByRole('link', { name: 'Naar Start' })).toHaveCSS('background-color', color);
     });
 }
+
+test('texts that never arrive show the notice that the app does not load after ten seconds', async ({ page }) => {
+    await page.clock.install();
+    await mockApi(page, {});
+    const asked = page.waitForRequest('**/i18n/nl.json');
+    await page.route('**/i18n/nl.json', () => {});
+    await page.goto('/app/');
+    await asked;
+
+    await page.clock.runFor(10_000);
+
+    await expect(page.locator('#load-failure')).toBeVisible();
+});
+
+test('texts of the member that never arrive leave a page to try again on', async ({ page }) => {
+    await page.clock.install();
+    await mockApi(page, startAnswers({ me: { ...MARY, language: 'en' } }));
+    const asked = page.waitForRequest('**/i18n/en.json');
+    await page.route('**/i18n/en.json', () => {});
+    await page.goto('/app/');
+    await asked;
+
+    await page.clock.runFor(10_000);
+
+    await expect(page.getByRole('button', { name: 'Opnieuw proberen' })).toBeVisible();
+});
 
 // Without an icon in the page itself, a browser asks for /favicon.ico, which the app does not have.
 test('the page names an icon before the settings of the association arrive', async ({ request }) => {

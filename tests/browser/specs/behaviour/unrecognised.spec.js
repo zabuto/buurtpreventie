@@ -85,6 +85,25 @@ test('"Try again" loads the page that somebody the app could not recognise asked
     await expect(page.getByRole('navigation', { name: 'Hoofdmenu' })).toBeVisible();
 });
 
+test('an earlier try that fails late leaves the page that a later try loaded', async ({ page }) => {
+    let me = FAILURE;
+    let fail;
+    const calls = await openUnrecognised(page, { 'GET /config': { ...CONFIG, loggedIn: true }, 'GET /me': () => me });
+    me = new Promise((resolve) => { fail = () => resolve('no connection'); });
+    await retry(page).click();
+    await expect.poll(() => calls.filter(({ key }) => key === 'GET /me').length).toBe(2);
+    const early = page.waitForEvent('requestfailed', (request) => request.url().endsWith('/api/v1/me'));
+    me = MARY;
+    await retry(page).click();
+    await expect(page.getByRole('region', { name: 'Loopmaatje nodig' })).toBeVisible();
+
+    fail();
+    await early;
+    await page.evaluate(() => new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(resolve)); }));
+
+    await expect(page.getByRole('region', { name: 'Loopmaatje nodig' })).toBeVisible();
+});
+
 test('somebody the app could not recognise reaches Start with the keyboard alone', async ({ page }) => {
     let me = FAILURE;
     await openUnrecognised(page, { 'GET /me': () => me });

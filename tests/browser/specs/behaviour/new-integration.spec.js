@@ -1,7 +1,7 @@
 import { createWalker, mailedCode } from '../../support/backend.js';
 import { CREATED, integration, SECRET } from '../../support/integrations.js';
 import { MARY, MONDAY_EVENING, startAnswers } from '../../support/rounds.js';
-import { clickTwice, CONFIG, expect, mockApi, tabTo, test } from '../../support/test.js';
+import { clickTwice, CONFIG, expect, hold, mockApi, tabTo, test } from '../../support/test.js';
 
 const CHALLENGE = '0123456789abcdef0123456789abcdef';
 const RECENT = { ...MARY, recentlyAuthenticated: true };
@@ -56,6 +56,24 @@ async function openCreated(page, answers) {
 
     return calls;
 }
+
+test('an integration made after the member left the page leaves the title and the focus of the next page alone', async ({ page }) => {
+    await openForm(page);
+    const release = await hold(page, '**/api/v1/me/tokens');
+    await name(page).fill('Claude on laptop');
+    await create(page).click();
+    await back(page).click();
+    await expect(open(page)).toBeVisible();
+    await open(page).focus();
+
+    const late = page.waitForResponse((response) => response.request().method() === 'POST' && response.url().endsWith('/me/tokens'));
+    release();
+    await (await late).finished();
+    await page.evaluate(() => new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(resolve)); }));
+
+    await expect(page).toHaveTitle('Koppelingen - Neighbourhood Watch Example');
+    await expect(open(page)).toBeFocused();
+});
 
 test('a tap sends one code and asks for it alone, on a page without tabs', async ({ page }) => {
     const calls = await openNewIntegration(page);

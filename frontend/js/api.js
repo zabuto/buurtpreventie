@@ -102,18 +102,23 @@ export async function call(name, options) {
     return response.status === 204 ? null : response.json();
 }
 
+/** As `call()`, for a request that the first screen waits for. */
+export function callInTime(name, options) {
+    return inTime((signal) => call(name, { ...options, signal }));
+}
+
 /**
- * As `call()`, for a request that the first screen waits for: without an answer in time it counts as no connection, so
- * the button for 112 shows on a poor connection too. Not for a change, which may have been made when the time is over.
- * `AbortSignal.timeout()` is missing in Safari 15.
+ * Runs a request that the first screen waits for, with the signal that ends it: without an answer in time it counts as
+ * no connection, so the button for 112 shows on a poor connection too. Not for a change, which may have been made when
+ * the time is over. `AbortSignal.timeout()` is missing in Safari 15.
  *
  * @throws {ApiError|NoConnection}
  */
-export async function callInTime(name, options) {
+export async function inTime(request) {
     const limit = new AbortController();
     const timer = setTimeout(() => limit.abort(), ANSWER_WITHIN);
     try {
-        return await call(name, { ...options, signal: limit.signal });
+        return await request(limit.signal);
     } catch (error) {
         throw limit.signal.aborted ? new NoConnection(error.message) : error;
     } finally {

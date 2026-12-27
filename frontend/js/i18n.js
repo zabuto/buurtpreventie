@@ -1,3 +1,5 @@
+import { inTime } from './api.js';
+
 /** The texts fetched so far, by language: a language that was on the screen returns without a connection. */
 const textsByLanguage = {};
 let locale = 'nl';
@@ -12,11 +14,14 @@ export async function loadTexts(language) {
     if (textsByLanguage[language]) {
         return;
     }
-    const response = await fetch(`i18n/${language}.json`);
-    if (!response.ok) {
-        throw new Error(`The texts answered ${response.status}.`);
-    }
-    textsByLanguage[language] = await response.json();
+    textsByLanguage[language] = await inTime(async (signal) => {
+        const response = await fetch(`i18n/${language}.json`, { signal });
+        if (!response.ok) {
+            throw new Error(`The texts answered ${response.status}.`);
+        }
+
+        return response.json();
+    });
 }
 
 /** Switches to a language that `loadTexts()` fetched, and names it on the page for screen readers and hyphenation. */

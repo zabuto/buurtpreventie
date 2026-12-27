@@ -86,7 +86,7 @@ class RevokeIntegration extends Screen {
         this.send('attempt');
         try {
             await call('revokeIntegration', { parameters: { tokenId: integrationId } });
-            this.send('done', { path: '/account/integrations', text: t('integrations.revoked', { name }) });
+            this.finish('/account/integrations', t('integrations.revoked', { name }));
         } catch (error) {
             await this.showFailure(error, { integrationId, name });
         } finally {
