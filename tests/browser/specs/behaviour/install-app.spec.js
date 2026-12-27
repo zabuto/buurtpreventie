@@ -1,5 +1,5 @@
 import { MARY, startAnswers } from '../../support/rounds.js';
-import { expect, mockApi, test } from '../../support/test.js';
+import { expect, mockApi, tabTo, test } from '../../support/test.js';
 
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
 const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36';
@@ -55,7 +55,7 @@ test('a device that is neither gets the steps for an iPhone, and can switch with
     await openInstallApp(page);
     await expect(phone(page, 'iPhone')).toBeChecked();
 
-    await phone(page, 'iPhone').focus();
+    await tabTo(page, phone(page, 'iPhone'));
     await page.keyboard.press('ArrowRight');
 
     await expect(phone(page, 'Android')).toBeChecked();

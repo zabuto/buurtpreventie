@@ -107,6 +107,15 @@ export async function mockApi(page, answers) {
     return calls;
 }
 
+/** Holds back the answer to a request until the test releases it. Comes after mockApi(), which otherwise answers first. */
+export async function hold(page, address) {
+    let release;
+    const held = new Promise((resolve) => { release = resolve; });
+    await page.route(address, async (route) => { await held; await route.fallback(); }, { times: 1 });
+
+    return release;
+}
+
 /** Clicks twice while the app waits for the answer to the first click, however slow the machine is. */
 export async function clickTwice(page, target) {
     let answer;

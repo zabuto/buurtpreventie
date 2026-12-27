@@ -1,7 +1,7 @@
 import { json } from 'node:stream/consumers';
 import { createWalker } from '../../support/backend.js';
 import { startAnswers } from '../../support/rounds.js';
-import { expect, mockApi, test } from '../../support/test.js';
+import { clickTwice, expect, mockApi, tabTo, test } from '../../support/test.js';
 
 const EXPORT = [200, { profile: { name: 'Mary Vermeer' } }, { 'Content-Disposition': 'attachment; filename=buurtpreventie-gegevens-2026-12-25-2047.json' }];
 
@@ -40,6 +40,33 @@ test('the file has the name the API gives it, and the page stays', async ({ page
     expect(file.suggestedFilename()).toBe('buurtpreventie-gegevens-2026-12-25-2047.json');
     expect(await json(await file.createReadStream())).toEqual(EXPORT[1]);
     await expect(heading(page)).toBeVisible();
+});
+
+test('a second tap while the answer is slow downloads the file once', async ({ page }) => {
+    const calls = await openDownload(page);
+    const files = [];
+    page.on('download', (file) => files.push(file));
+
+    await Promise.all([page.waitForEvent('download'), clickTwice(page, download(page))]);
+    await page.getByRole('link', { name: 'Start', exact: true }).click();
+    await expect(heading(page)).toHaveCount(0);
+
+    expect(files).toHaveLength(1);
+    expect(calls.filter(({ key }) => key === 'GET /me/export')).toHaveLength(1);
+});
+
+test('a walker gets the file with the keyboard alone', async ({ page }) => {
+    await mockApi(page, { ...startAnswers(), 'GET /me/export': EXPORT });
+    await page.goto('/app/#/account/details');
+    await tabTo(page, page.getByRole('link', { name: 'Mijn gegevens downloaden' }));
+    await page.keyboard.press('Enter');
+    await expect(heading(page)).toBeFocused();
+
+    await tabTo(page, download(page));
+    const [file] = await Promise.all([page.waitForEvent('download'), page.keyboard.press('Enter')]);
+
+    expect(await json(await file.createReadStream())).toEqual(EXPORT[1]);
+    await expect(download(page)).toBeFocused();
 });
 
 for (const [state, answer, message] of [

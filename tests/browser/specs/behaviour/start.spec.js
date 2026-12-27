@@ -1,4 +1,4 @@
-import { expect, mockApi, tabTo, test } from '../../support/test.js';
+import { expect, hold, mockApi, tabTo, test } from '../../support/test.js';
 import { gap, MARY, MONDAY_EVENING, round, startAnswers } from '../../support/rounds.js';
 
 const next = (page) => page.getByRole('region', { name: 'Je volgende ronde' });
@@ -225,15 +225,6 @@ test('tapping "I\'ll join" twice signs up once', async ({ page }) => {
 
     expect(calls.filter((call) => call.key.startsWith('PUT'))).toHaveLength(1);
 });
-
-/** Holds back the answer to a request until the test releases it. */
-async function hold(page, address) {
-    let release;
-    const held = new Promise((resolve) => { release = resolve; });
-    await page.route(address, async (route) => { await held; await route.fallback(); }, { times: 1 });
-
-    return release;
-}
 
 test('Start says that the rounds are on their way while the answer is slow', async ({ page }) => {
     await mockApi(page, startAnswers());

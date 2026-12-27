@@ -1,5 +1,5 @@
 import { MARY, startAnswers } from '../../support/rounds.js';
-import { expect, mockApi, test } from '../../support/test.js';
+import { expect, mockApi, tabTo, test } from '../../support/test.js';
 
 const NOTHING = 'rgba(0, 0, 0, 0)';
 const COLOURS = {
@@ -66,10 +66,10 @@ for (const [screen, first, second] of [
     ['display', /^Zoals mijn telefoon Nu/, 'Licht'],
     ['integrations/new', 'Alleen lezen', 'Lezen en wijzigen'],
 ]) {
-    test(`the arrows of the keyboard move the choice on the page ${screen}`, async ({ page }) => {
+    test(`Tab reaches the choice on the page ${screen}, and the arrows move it`, async ({ page }) => {
         await openScreen(page, screen, 'dark');
         const next = page.getByRole('radio', { name: second, exact: true });
-        await page.getByRole('radio', { name: first }).focus();
+        await tabTo(page, page.getByRole('radio', { name: first }));
 
         await page.keyboard.press('ArrowDown');
 

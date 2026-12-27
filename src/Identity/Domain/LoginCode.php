@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Identity\Domain;
 
+use SensitiveParameter;
+
 /**
  * A one-time login code of six digits. Digits only, so 0 and O or 1 and l never get mixed up and a phone offers
  * its number pad.
@@ -13,7 +15,7 @@ final readonly class LoginCode
     /**
      * The code as typed or pasted, without the spaces and hyphens a member adds or copies along.
      */
-    public static function typed(string $input): string
+    public static function typed(#[SensitiveParameter] string $input): string
     {
         return (string) \preg_replace('/[\s\x{00A0}-]+/u', '', $input);
     }
@@ -21,7 +23,7 @@ final readonly class LoginCode
     /**
      * The code in two groups of three, as the mail shows it.
      */
-    public static function shown(string $code): string
+    public static function shown(#[SensitiveParameter] string $code): string
     {
         return \substr($code, 0, 3) . ' ' . \substr($code, 3);
     }
