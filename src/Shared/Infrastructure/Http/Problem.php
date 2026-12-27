@@ -10,6 +10,7 @@ use App\Shared\Domain\NotFound;
 use App\Shared\Domain\ReauthenticationRequired;
 use App\Shared\Domain\RuleViolationDetails;
 use App\Shared\Domain\StateConflict;
+use App\Shared\Domain\Unchanged;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\Validator\Exception\ValidationFailedException;
 use Throwable;
@@ -98,6 +99,9 @@ final readonly class Problem
     }
 
     /**
+     * A message about the type of a value names every type of the field, and `Unchanged` stands for a field left out,
+     * which no client can send.
+     *
      * @return list<array{field: string, message: string}>
      */
     private static function violations(Throwable $throwable): array
@@ -109,7 +113,10 @@ final readonly class Problem
 
         $violations = [];
         foreach ($failure->getViolations() as $violation) {
-            $violations[] = ['field' => $violation->getPropertyPath(), 'message' => (string) $violation->getMessage()];
+            $violations[] = [
+                'field' => $violation->getPropertyPath(),
+                'message' => \str_replace(Unchanged::class . '|', '', (string) $violation->getMessage()),
+            ];
         }
 
         return $violations;

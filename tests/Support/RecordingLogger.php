@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Support;
 
+use App\Shared\Infrastructure\Log\SingleLineFormat;
 use Override;
 use Psr\Log\AbstractLogger;
 use Stringable;
@@ -23,5 +24,16 @@ final class RecordingLogger extends AbstractLogger
     public function log(mixed $level, string|Stringable $message, array $context = []): void
     {
         $this->records[] = ['level' => \is_string($level) ? $level : 'unknown', 'message' => (string) $message, 'context' => $context];
+    }
+
+    /**
+     * @return list<string> each record as the error log shows it, which is without a value the message does not name
+     */
+    public function lines(): array
+    {
+        return \array_map(
+            static fn(array $record): string => new SingleLineFormat()($record['level'], $record['message'], $record['context'], false),
+            $this->records,
+        );
     }
 }

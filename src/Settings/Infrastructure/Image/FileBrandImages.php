@@ -8,6 +8,7 @@ use App\Settings\Domain\BrandImageFile;
 use App\Settings\Domain\BrandImageKind;
 use App\Settings\Domain\BrandImages;
 use App\Settings\Domain\Rendition;
+use App\Shared\Infrastructure\Log\Cause;
 use Override;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -59,9 +60,10 @@ final readonly class FileBrandImages implements BrandImages
                 $kind->renditions(),
             ));
         } catch (IOException $exception) {
-            $this->logger->error('Brand image {kind} version {version} not removed', [
+            $this->logger->error('Brand image {kind} version {version} not removed: {cause}', [
                 'kind' => $kind->value,
                 'version' => $version,
+                'cause' => Cause::of($exception),
                 'exception' => $exception,
             ]);
         }

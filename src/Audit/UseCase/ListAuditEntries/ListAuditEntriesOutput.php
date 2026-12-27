@@ -14,7 +14,7 @@ final readonly class ListAuditEntriesOutput
      * Where a spreadsheet reads a formula: at the start of a cell, which for one that splits on semicolons is also after
      * a semicolon or line break inside a cell of this file.
      */
-    private const string FORMULA_START = '/(^|[;\n])(?=[=+\-@\t\r])/';
+    private const string FORMULA_START = '/(^|[;\n]|(?<!^)\r)(?=[=+\-@\t\r])/';
 
     /**
      * @param iterable<int, array{

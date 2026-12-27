@@ -49,6 +49,6 @@ final readonly class ChangeMember implements GroupSequenceProviderInterface
     #[Ignore]
     public function getGroupSequence(): array
     {
-        return [[self::class, ...Unchanged::fieldsSetIn($this)]];
+        return Unchanged::validationGroups($this);
     }
 }

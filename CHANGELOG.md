@@ -467,4 +467,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Requests at the same moment each count toward the limits on logins, login codes and API tokens, through a lock on a
   file (`symfony/lock`).
 - The error log of PHP holds one line per mail that the mail server accepted, with the type of the mail and the id of
-  the member. `docs/operations.md` states what that does not tell.
+  the member. `docs/operations.md` states what that does not tell. The line of a mail that failed, or of an image that could
+  not be removed, names the kind of failure and its code.
+- An error about the type of a value names only types a client can send, and a `PATCH` checks the id of what it changes
+  like any other field.

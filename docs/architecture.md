@@ -364,7 +364,8 @@ the input is typed as, say, `string|null|Unchanged` with `Shared\Domain\Unchange
 serializer leaves a field it does not find at that default. The handler applies only the fields that are not
 `Unchanged`, and the audit entry names only what changed. A constraint such as `Length` cannot read `Unchanged`, so
 each field's constraints sit in a validation group named after the field, and the input is a
-`GroupSequenceProviderInterface` that validates only the groups of the fields sent (`Unchanged::fieldsSetIn()`).
+`GroupSequenceProviderInterface` that validates only the groups of the fields sent, and the constraints without a group
+(`Unchanged::validationGroups()`).
 `MergePatchFieldsProcessor` describes such a field in the OpenAPI description by what a client sends, without
 `Unchanged`. Latitude and longitude of a meeting point go as a pair: both left out, both null or both a number,
 otherwise the 422 problem `invalid_coordinates`.
