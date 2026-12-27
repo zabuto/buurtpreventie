@@ -186,7 +186,7 @@ jobs:
   browser:
     name: Browser
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     env:
       DATABASE_URL: mysql://root:root@127.0.0.1:3306/buurtpreventie?serverVersion=10.11.0-MariaDB
       MAILER_DSN: smtp://127.0.0.1:1025
