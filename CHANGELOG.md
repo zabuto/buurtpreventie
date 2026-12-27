@@ -345,8 +345,9 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Mijn gegevens (`#/account/details`): what the admin keeps, the phone number and address a member changes, and a
   preview of what other walkers see. From there a member sets a password, after a code from the mail unless they logged
   in less than fifteen minutes ago, and downloads their own data.
-- Koppelingen (`#/account/integrations`): the API tokens of the member, what each may do, until when it works and when it
-  was last used, with a button to revoke it. A new one takes a code from the mail, unless the member logged in or
+- Koppelingen (`#/account/integrations`): the API tokens of the member, what each may do, until when it works and when
+  it was last used, with a way to revoke it, which asks for a confirmation. The page says when the admin has tokens
+  switched off (`apiAccess` in `GET /me/tokens`). A new one takes a code from the mail, unless the member logged in or
   confirmed less than fifteen minutes ago. It only reads and works for 90 days unless the member chooses otherwise, and
   the app shows its secret once.
 - Meldingen (`#/account/notifications`): where mail goes, which mail always comes, and a box for the mail about rounds

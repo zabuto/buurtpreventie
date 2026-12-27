@@ -206,7 +206,7 @@ test('a value the API refuses is told at its field', async ({ page }) => {
 for (const [state, answer, message] of [
     ['the app fails', [500, {}], 'Er ging iets mis. Probeer het opnieuw.'],
     ['there is no connection', 'no connection', 'Geen internet. Probeer het opnieuw als je weer internet hebt.'],
-    ['the admin switched integrations off', refused('api_tokens_disabled', { title: 'De beheerder heeft tokens uitgezet.' }, 409), 'De beheerder heeft tokens uitgezet.'],
+    ['the admin switched integrations off', refused('api_tokens_disabled', {}, 409), 'De beheerder heeft koppelingen uitgezet. Ze werken nu niet, en je kunt geen nieuwe maken.'],
 ]) {
     test(`the form keeps what was filled in when ${state}`, async ({ page }) => {
         let next = answer;
@@ -413,8 +413,11 @@ test('a walker who stayed logged in makes and revokes integrations with the keyb
     await expect(heading(page, 'Weekly script')).toBeVisible();
     await page.getByRole('link', { name: 'Klaar' }).click();
 
-    const revoke = page.getByRole('button', { name: 'Intrekken, Claude on laptop' });
+    const revoke = page.getByRole('link', { name: 'Intrekken, Claude on laptop' });
     await tabTo(page, revoke);
+    await page.keyboard.press('Enter');
+    await expect(heading(page, 'Koppeling intrekken?')).toBeFocused();
+    await tabTo(page, page.getByRole('button', { name: 'Intrekken' }));
     await page.keyboard.press('Enter');
     await expect(page.getByRole('status')).toHaveText('De koppeling Claude on laptop is ingetrokken.');
     await page.reload();

@@ -24,6 +24,7 @@ import '../screens/login-code.js';
 import '../screens/new-integration.js';
 import '../screens/new-password.js';
 import '../screens/notifications.js';
+import '../screens/revoke-integration.js';
 import '../screens/set-password.js';
 import '../screens/start.js';
 import '../screens/welcome.js';
@@ -336,6 +337,11 @@ class App extends Element {
                 return html`<bp-integrations .config=${this.config} .member=${this.session.member}></bp-integrations>`;
             case 'new-integration':
                 return html`<bp-new-integration .config=${this.config} .member=${this.session.member}></bp-new-integration>`;
+            case 'revoke-integration':
+                return html`
+                    <bp-revoke-integration .config=${this.config} .member=${this.session.member} .integrationId=${this.route.parameter}>
+                    </bp-revoke-integration>
+                `;
             case 'activity':
                 return html`<bp-activity .config=${this.config} .member=${this.session.member}></bp-activity>`;
             case 'install-app':

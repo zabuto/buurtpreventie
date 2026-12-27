@@ -2,6 +2,7 @@ import { html, nothing } from '../../vendor/lit-core.min.js';
 import { call, NoConnection } from '../api.js';
 import { askForCode } from '../components/confirmation.js';
 import { Screen } from '../components/element.js';
+import { icon } from '../components/icons.js';
 import { failureText } from '../components/message.js';
 import { Refresh } from '../components/refresh.js';
 import { dayOf, daysAfter, formatDate } from '../dates.js';
@@ -27,19 +28,20 @@ function lastUse({ lastUsedAt }) {
 }
 
 /**
- * The integrations of the member, each of which can be revoked, and the way to a new one. An expired one stays in the
- * list, so the member sees why a program stopped. Sends "attempt", "notice", "problem", "failure" or "session-ended".
+ * The integrations of the member, each with the way to revoke it, and the way to a new one unless the admin switched
+ * them off. An expired one stays in the list, so the member sees why a program stopped. Sends "problem", "failure" or
+ * "session-ended".
  */
 class Integrations extends Screen {
     static get properties() {
-        return { ...super.properties, integrations: { state: true } };
+        return { ...super.properties, integrations: { state: true }, isSwitchedOff: { state: true } };
     }
 
     constructor() {
         super();
         this.integrations = null;
         this.latestLoad = null;
-        this.isRevoking = false;
+        this.isSwitchedOff = false;
         this.refresh = new Refresh(this, () => this.load());
     }
 
@@ -58,9 +60,10 @@ class Integrations extends Screen {
         this.latestLoad = load;
         const isOutdated = () => this.latestLoad !== load || !this.isConnected;
         try {
-            const { tokens } = await call('integrations');
+            const { tokens, apiAccess } = await call('integrations');
             if (!isOutdated()) {
                 this.integrations = tokens;
+                this.isSwitchedOff = apiAccess === false;
                 this.refresh.done();
             }
         } catch (error) {
@@ -87,10 +90,17 @@ class Integrations extends Screen {
                 <h1 tabindex="-1">${this.pageTitle}</h1>
                 <p class="tile-detail">${t('integrations.intro')}</p>
                 <p class="tile-detail">${t('integrations.secret')}</p>
+                ${this.isSwitchedOff ? html`<p class="message message-warning">${icon('warning')}<span>${t('integrations.switched_off')}</span></p>` : nothing}
                 ${this.integrations ? this.renderIntegrations() : html`<p class="hint">${t('integrations.loading')}</p>`}
-                <a class="button" href="#/account/integrations/new" @click=${askForCode}>${t('page.new_integration')}</a>
-                <p class="hint">${t('integrations.new_hint')}</p>
+                ${this.isSwitchedOff ? nothing : this.renderNew()}
             </div>
+        `;
+    }
+
+    renderNew() {
+        return html`
+            <a class="button" href="#/account/integrations/new" @click=${askForCode}>${t('page.new_integration')}</a>
+            <p class="hint">${t('integrations.new_hint')}</p>
         `;
     }
 
@@ -117,7 +127,7 @@ class Integrations extends Screen {
     }
 
     renderIntegration(integration) {
-        const { name, scopes, expiresAt } = integration;
+        const { id, name, scopes, expiresAt } = integration;
         const date = formatDate(expiresAt);
         const details = hasExpired(integration)
             ? [describeScopes(scopes), t('integrations.expired_on', { date })]
@@ -129,55 +139,10 @@ class Integrations extends Screen {
                     <p class="lead">${name}</p>
                     <p class="integration-details">${details.join(' · ')}</p>
                 </div>
-                <button class="button button-outline button-remove" type="button" aria-label="${t('integrations.revoke')}, ${name}"
-                    @click=${() => this.revoke(integration)}>${t('integrations.revoke')}</button>
+                <a class="button button-outline button-remove" href="#/account/integrations/${id}/revoke"
+                    aria-label="${t('integrations.revoke')}, ${name}">${t('integrations.revoke')}</a>
             </li>
         `;
-    }
-
-    async revoke({ id, name }) {
-        if (this.isRevoking) {
-            return;
-        }
-        this.isRevoking = true;
-        this.send('attempt');
-        try {
-            await call('revokeIntegration', { parameters: { tokenId: id } });
-            this.send('notice', { text: t('integrations.revoked', { name }) });
-            await this.loadAfterChange();
-        } catch (error) {
-            this.showRevokeFailure(error, t('integrations.not_revoked', { name }));
-            if (error.status === 404) {
-                await this.loadAfterChange();
-            }
-        } finally {
-            this.isRevoking = false;
-        }
-    }
-
-    /** The button that was tapped goes with its integration, so the focus moves to the heading. */
-    async loadAfterChange() {
-        if (!this.isConnected) {
-            return;
-        }
-        await this.load();
-        await this.updateComplete;
-        const heading = this.querySelector('h1');
-        if (heading) {
-            heading.focus();
-        }
-    }
-
-    /** `state` says what still holds: a member who thinks that a program lost its access would leave it there. */
-    showRevokeFailure(error, state) {
-        if (error.status === 401) {
-            this.send('session-ended');
-        } else if (error.status === 404) {
-            this.send('problem', { text: error.problem.title });
-        } else {
-            const isOffline = error instanceof NoConnection;
-            this.send('problem', { text: t(isOffline ? 'failure.no_connection_change' : 'failure.app_change', { state }), isOffline });
-        }
     }
 }
 customElements.define('bp-integrations', Integrations);

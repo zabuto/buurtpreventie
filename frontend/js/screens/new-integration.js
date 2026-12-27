@@ -236,7 +236,7 @@ class NewIntegration extends Screen {
         } else if (error.code === 'reauthentication_required') {
             await this.requireCode();
         } else if (error.code === 'api_tokens_disabled') {
-            this.send('problem', { text: error.problem.title });
+            this.send('problem', { text: t('integrations.switched_off') });
         } else {
             this.send('problem', { text: failureText(error), isOffline: error instanceof NoConnection });
         }

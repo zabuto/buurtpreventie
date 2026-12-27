@@ -144,16 +144,19 @@ in [confirm-identity.md](design/walker/mobile/confirm-identity.md).
   password or another field is refused.
 - When the API answers `reauthentication_required`, the page calls `require()`: it sends a code, says why and keeps what
   was filled in.
-
 - `Confirmation` tells the app with `member-changed` whether the member is recent, so a page with `confirmsFirst` gets its
   tabs once the code is right.
 
 ## Integrations
 
-An integration is an API token (`/me/tokens`). Koppelingen lists those of the member and revokes one with one tap; an
-expired one stays in the list, so the member sees why a program stopped. Nieuwe koppeling maken has three steps on one
-address: the code, unless the member is recent, the form, and the secret of what was made.
+An integration is an API token (`/me/tokens`). Koppelingen lists those of the member; an expired one stays in the list,
+so the member sees why a program stopped. Nieuwe koppeling maken has three steps on one address: the code, unless the
+member is recent, the form, and the secret of what was made.
 
+- **Revoking asks first**, on a page of its own (`#/account/integrations/<id>/revoke`), as it cannot be undone. That page
+  has no tabs, and its address alone revokes nothing.
+- **While the admin has tokens switched off** (`apiAccess` in `GET /me/tokens`), Koppelingen says so and has no button
+  for a new one. Revoking keeps working.
 - **The secret is shown once.** Only the component of the page holds it: not `localStorage`, the address or the history.
   A reload, another page of the app and the back button all lead to an empty form. The page also starts anew on
   `pagehide`, because a browser may keep a page in memory and show it as it was. The field has `autocomplete="off"`, or
@@ -240,9 +243,8 @@ reason) or `NoConnection`. `fetchFile(name)` does the same for a file and gives 
   when the title changes with the language, so a member who chooses on Taal stays among the choices.
   The title of Start is "Start" and not the greeting, so a new hour does not move the focus.
 - When the element with the focus disappears, the code moves the focus: to the heading above the list after a sign-up,
-  to the `<h1>` after closing a message, revoking an integration or a next step on the same address, to the next button
-  when a code has ended. Do this after
-  `await this.updateComplete`.
+  to the `<h1>` after closing a message, finding an integration gone or a next step on the same address, to the next
+  button when a code has ended. Do this after `await this.updateComplete`.
 - `FocusInView` scrolls what Tab reaches clear of the message at the top and the notice and tab bar at the bottom, which
   Safari and Firefox do not do by themselves.
 - The live region for notices (`role="status"`) is on the page before there is a notice, because a screen reader reads

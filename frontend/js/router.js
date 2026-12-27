@@ -32,6 +32,13 @@ const ROUTES = [
         back: INTEGRATIONS,
         confirmsFirst: true,
     },
+    {
+        pattern: '/account/integrations/:id/revoke',
+        screen: 'revoke-integration',
+        name: 'page.revoke_integration',
+        back: INTEGRATIONS,
+        isModal: true,
+    },
     { pattern: '/account/activity', screen: 'activity', name: 'page.activity', back: ACCOUNT },
     { pattern: '/account/install-app', screen: 'install-app', name: 'page.install_app', back: ACCOUNT },
     { pattern: '/help', screen: 'help', name: 'page.help', back: ACCOUNT },

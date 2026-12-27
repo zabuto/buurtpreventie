@@ -1,6 +1,6 @@
 import { integration } from '../../support/integrations.js';
 import { MONDAY_EVENING, startAnswers } from '../../support/rounds.js';
-import { clickTwice, expect, mockApi, test } from '../../support/test.js';
+import { clickTwice, expect, mockApi, tabTo, test } from '../../support/test.js';
 
 const TABLET = integration(1);
 const SCRIPT = integration(2, { name: 'Weekly script', scopes: ['read', 'write'], lastUsedAt: null });
@@ -9,7 +9,9 @@ const refused = (code, more = {}, status = 401) => [status, { type: `urn:buurtpr
 const heading = (page) => page.getByRole('heading', { level: 1, name: 'Koppelingen', exact: true });
 const active = (page) => page.getByRole('region', { name: 'Actief' }).getByRole('listitem');
 const expired = (page) => page.getByRole('region', { name: 'Verlopen' }).getByRole('listitem');
-const revoke = (page, name) => page.getByRole('button', { name: `Intrekken, ${name}` });
+const revoke = (page, name) => page.getByRole('link', { name: `Intrekken, ${name}` });
+const question = (page) => page.getByRole('heading', { level: 1, name: 'Koppeling intrekken?', exact: true });
+const confirm = (page) => page.getByRole('button', { name: 'Intrekken', exact: true });
 const lists = (calls) => calls.filter(({ key }) => key === 'GET /me/tokens').length;
 const revoked = (calls) => calls.filter(({ key }) => key.startsWith('DELETE')).map(({ key }) => key);
 
@@ -63,6 +65,18 @@ test('an integration that expired stands apart, with the day it stopped', async 
     await expect(expired(page).getByRole('paragraph')).toHaveText(['Weekly script', 'Lezen en wijzigen · verlopen op 16 november 2026']);
 });
 
+for (const [who, tokens] of [['with an integration', [TABLET]], ['without one', []]]) {
+    test(`a member ${who} reads that the admin switched integrations off, before starting a new one`, async ({ page }) => {
+        await openIntegrations(page, { tokens, apiAccess: false });
+
+        await expect(page.getByText('De beheerder heeft koppelingen uitgezet. Ze werken nu niet, en je kunt geen nieuwe maken.')).toBeVisible();
+
+        await expect(page.getByRole('link', { name: 'Nieuwe koppeling maken' })).toHaveCount(0);
+        await expect(page.getByText('Je bevestigt eerst met een code per mail.')).toHaveCount(0);
+        await expect(page.getByRole('link', { name: 'Intrekken, Claude on tablet' })).toHaveCount(tokens.length);
+    });
+}
+
 test('a member without an integration reads that', async ({ page }) => {
     await openIntegrations(page, { tokens: [] });
 
@@ -77,14 +91,42 @@ test('a name with the marks of HTML stays text', async ({ page }) => {
     await expect(page.getByRole('main').locator('img, b')).toHaveCount(0);
 });
 
-test('revoking takes one integration away, says so and moves the focus to the heading', async ({ page }) => {
+/** The page that asks whether to revoke an integration, after a tap in the list. */
+async function openQuestion(page, name, tokens, answers) {
+    const calls = await openIntegrations(page, tokens, answers);
+    await revoke(page, name).click();
+    await expect(confirm(page)).toBeVisible();
+
+    return calls;
+}
+
+test('"Intrekken" in the list asks first, on a page without tabs that names the integration', async ({ page }) => {
+    const calls = await openQuestion(page, 'Weekly script', { tokens: [TABLET, SCRIPT] });
+
+    await expect(question(page)).toBeFocused();
+    await expect(page).toHaveTitle('Koppeling intrekken? - Neighbourhood Watch Example');
+    await expect(page.getByText('De koppeling Weekly script werkt daarna niet meer. Je kunt dit niet terugdraaien.')).toBeVisible();
+    await expect(page.getByRole('navigation')).toHaveCount(0);
+    expect(revoked(calls)).toEqual([]);
+});
+
+test('"Annuleren" returns to the list and revokes nothing', async ({ page }) => {
+    const calls = await openQuestion(page, 'Weekly script', { tokens: [TABLET, SCRIPT] });
+
+    await page.getByRole('link', { name: 'Annuleren' }).click();
+
+    await expect(heading(page)).toBeFocused();
+    await expect(active(page)).toHaveCount(2);
+    expect(revoked(calls)).toEqual([]);
+});
+
+test('revoking takes one integration away, once, and leads to the list, which says so', async ({ page }) => {
     let tokens = [TABLET, SCRIPT];
-    const calls = await openIntegrations(page, () => ({ tokens }), {
+    const calls = await openQuestion(page, 'Weekly script', () => ({ tokens }), {
         [`DELETE /me/tokens/${SCRIPT.id}`]: () => { tokens = [TABLET]; return [204]; },
     });
-    await expect(active(page)).toHaveCount(2);
 
-    await clickTwice(page, revoke(page, 'Weekly script'));
+    await clickTwice(page, confirm(page));
 
     await expect(page.getByRole('status')).toHaveText('De koppeling Weekly script is ingetrokken.');
     await expect(active(page)).toHaveCount(1);
@@ -93,36 +135,61 @@ test('revoking takes one integration away, says so and moves the focus to the he
     expect(revoked(calls)).toEqual([`DELETE /me/tokens/${SCRIPT.id}`]);
 });
 
+test('an integration is revoked with the keyboard alone', async ({ page }) => {
+    let tokens = [TABLET];
+    await openIntegrations(page, () => ({ tokens }), {
+        [`DELETE /me/tokens/${TABLET.id}`]: () => { tokens = []; return [204]; },
+    });
+    await expect(active(page)).toHaveCount(1);
+
+    await tabTo(page, revoke(page, 'Claude on tablet'));
+    await page.keyboard.press('Enter');
+    await expect(question(page)).toBeFocused();
+    await tabTo(page, confirm(page));
+    await page.keyboard.press('Enter');
+
+    await expect(page.getByText('Je hebt geen koppelingen.')).toBeVisible();
+});
+
 for (const [state, answer, message] of [
     ['the app fails', [500, {}], 'Er ging iets mis. De koppeling Claude on tablet werkt nog. Probeer het opnieuw.'],
     ['there is no connection', 'no connection', 'Geen internet. De koppeling Claude on tablet werkt nog. Probeer het opnieuw als je weer internet hebt.'],
 ]) {
-    test(`an integration stays when ${state} while revoking it`, async ({ page }) => {
+    test(`the question stays when ${state} while revoking, and works after that`, async ({ page }) => {
         let next = answer;
-        const calls = await openIntegrations(page, { tokens: [TABLET] }, { [`DELETE /me/tokens/${TABLET.id}`]: () => next });
+        const calls = await openQuestion(page, 'Claude on tablet', { tokens: [TABLET] }, { [`DELETE /me/tokens/${TABLET.id}`]: () => next });
 
-        await revoke(page, 'Claude on tablet').click();
+        await confirm(page).click();
 
         await expect(page.getByRole('alert')).toHaveText(message);
-        await expect(active(page)).toHaveCount(1);
+        await expect(question(page)).toBeVisible();
         next = [204];
-        await revoke(page, 'Claude on tablet').click();
+        await confirm(page).click();
         await expect(page.getByRole('status')).toHaveText('De koppeling Claude on tablet is ingetrokken.');
         await expect(page.getByRole('alert')).toHaveCount(0);
         expect(revoked(calls)).toHaveLength(2);
     });
 }
 
-test('an integration the API does not know leaves the list, with the reason', async ({ page }) => {
-    let tokens = [TABLET];
-    await openIntegrations(page, () => ({ tokens }), {
-        [`DELETE /me/tokens/${TABLET.id}`]: () => { tokens = []; return refused('not_found', { title: 'Dit bestaat niet of niet meer.' }, 404); },
+test('an integration that another device revoked first is told to be gone, without a button', async ({ page }) => {
+    await openQuestion(page, 'Claude on tablet', { tokens: [TABLET] }, {
+        [`DELETE /me/tokens/${TABLET.id}`]: refused('not_found', { title: 'Dit bestaat niet of niet meer.' }, 404),
     });
 
-    await revoke(page, 'Claude on tablet').click();
+    await confirm(page).click();
 
-    await expect(page.getByRole('alert')).toHaveText('Dit bestaat niet of niet meer.');
-    await expect(page.getByText('Je hebt geen koppelingen.')).toBeVisible();
+    await expect(page.getByText('Deze koppeling is er niet meer.')).toBeVisible();
+    await expect(confirm(page)).toHaveCount(0);
+    await expect(question(page)).toBeFocused();
+});
+
+test('the address of an integration the member does not have offers nothing to revoke', async ({ page }) => {
+    await mockApi(page, startAnswers());
+
+    await page.goto(`/app/#/account/integrations/${TABLET.id}/revoke`);
+
+    await expect(page.getByText('Deze koppeling is er niet meer.')).toBeVisible();
+    await expect(confirm(page)).toHaveCount(0);
 });
 
 for (const [state, answer, title] of [
@@ -150,6 +217,7 @@ for (const [moment, answers] of [
 
         if (moment === 'revoking') {
             await revoke(page, 'Claude on tablet').click();
+            await confirm(page).click();
         }
 
         await expect(page.getByText('Je bent een tijd niet actief geweest. Log opnieuw in.')).toBeVisible();
