@@ -575,16 +575,15 @@ in het canvas, dan beoordeelt de gebruiker het opnieuw en exporteert het, met pr
 Tot die tijd staat de oude afbeelding in de repo.
 
 Goedgekeurd op 27 december 2026, met een afbeelding in de repo: `error`, `error-no-member`, `help`, `help-error`,
-`login-code`, `login-code-error`, `confirm-identity-no-code`, `notifications`, `display`, `language`,
-`new-integration`, `revoke-integration`, `integrations-off` en `integrations-expired`.
+`login-code`, `login-code-error`, `session-expired`, `confirm-identity`, `confirm-identity-no-code`, `notifications`,
+`display`, `language`, `new-integration`, `revoke-integration`, `integrations-off` en `integrations-expired`. Geen
+gebouwd scherm van dit deel staat op concept.
 
 - [x] Elke afwijking en elke toestand zonder afbeelding staat in het canvas.
-- [ ] De gebruiker heeft de schermen goedgekeurd en opnieuw geëxporteerd, licht en donker. In het canvas staan
-      `session-expired`, `login-code`, `confirm-identity`, `confirm-identity-no-code`, `display`, `language` en
-      `new-integration` weer op concept, met andere maten.
-- [ ] De afbeeldingen, statussen en hoogtes van die zeven staan in `docs/design/walker/mobile/`.
-- [ ] Wat de gebruiker anders wil dan gebouwd, is aangepast in de app. Klaar: `error-no-member` (beslissing 86) en de
-      rondjes op `display`, `language` en `new-integration` (rand van 2 px, stip van 10 px).
+- [x] De gebruiker heeft de schermen goedgekeurd en opnieuw geëxporteerd, licht en donker.
+- [x] De afbeeldingen, statussen en hoogtes staan in `docs/design/walker/mobile/`.
+- [x] Wat de gebruiker anders wil dan gebouwd, is aangepast in de app: `error-no-member` (beslissing 86) en de rondjes op
+      `display`, `language` en `new-integration` (rand van 2 px, stip van 10 px).
 
 In de lijst staat alleen wat een eigen vormgeving heeft. Een verschil van een paar pixels, een regel die door het
 lettertype anders afbreekt, en een lege lijst of een laadtekst van één regel staan er niet in. De stappen voor Android en

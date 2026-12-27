@@ -1349,9 +1349,9 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
   (beslissing 75) opnieuw goedgekeurd, met een nieuwe export. Daarna kwam `language` erbij (beslissing 76), en is het
   die dag goedgekeurd met `my-account` en `help`, die na hun goedkeuring veranderd waren (beslissingen 69, 74, 75 en
   76). `language` kreeg diezelfde dag een duidelijkere zin over teksten van de vereniging en is opnieuw goedgekeurd. Op
-  27 december 2026 zijn veertien schermen van deel 2 goedgekeurd met een nieuwe export; welke, staat in
-  [phase-5-account.md](phase-5-account.md#schermen-terug-naar-concept). De andere volgen; `handbook`
-  komt later.
+  27 december 2026 zijn zestien schermen goedgekeurd met een nieuwe export; welke, staat in
+  [phase-5-account.md](phase-5-account.md#schermen-terug-naar-concept). De schermen van deel 3a, 3b en 4 volgen, en
+  `handbook` komt later.
 - Per goedgekeurd scherm: prompt B in de chat van het canvas (titels en een tabel), dan export via het menu van het
   canvas, dan prompt D in Claude Code met die tabel: de PNG's en de status in `docs/design/walker/mobile/`
   (beslissingen 1 en 2).
