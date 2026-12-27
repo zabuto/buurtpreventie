@@ -1,5 +1,5 @@
 import { ApiError, call, NoConnection } from './api.js';
-import { deviceLanguage, language, speak, t } from './i18n.js';
+import { deviceLanguage, language, t } from './i18n.js';
 
 const CODE_REQUEST = 'buurtpreventie.code-request';
 const CODE_VALIDITY = 60 * 60 * 1000;
@@ -16,9 +16,9 @@ export async function loadMember() {
     }
 }
 
-/** A member reads the app in their own language, a visitor in that of the phone. */
+/** A member who chose no language yet reads the app in that of the phone, as a visitor does. */
 function languageOf(member) {
-    return (member && member.language) || deviceLanguage();
+    return member.language || deviceLanguage();
 }
 
 /**
@@ -111,18 +111,25 @@ export class Session {
     async restore() {
         this.isVisitor = false;
         this.member = await loadMember();
-        this.isVisitor = this.member === null;
+        if (!this.member) {
+            this.welcomeVisitor();
+            return;
+        }
         const own = languageOf(this.member);
         if (this.app.config && own !== language()) {
             this.app.applySettings(await this.app.loadSettings(own));
         }
         this.app.clearFailure();
         this.app.requestUpdate();
-        if (this.member) {
-            keepLanguage(this.member);
-            this.leaveLogin();
-        } else if (this.app.route.path === '/' && codeRequest()) {
-            // A phone that closed the app while its owner read the mail opens it at the first page.
+        keepLanguage(this.member);
+        this.leaveLogin();
+    }
+
+    /** A phone that closed the app while its owner read the mail opens it at the first page. */
+    welcomeVisitor() {
+        this.showVisitor();
+        this.app.clearFailure();
+        if (this.app.route.path === '/' && codeRequest()) {
             this.app.moveTo('/login/code');
         }
     }
@@ -162,11 +169,11 @@ export class Session {
         this.showVisitor();
     }
 
-    /** The texts in the language of the phone are there since the start. */
+    /** The settings and texts in the language of the phone are there since the start. */
     showVisitor() {
         this.member = null;
         this.isVisitor = true;
-        speak(deviceLanguage());
+        this.app.showVisitorSettings();
         this.app.requestUpdate();
     }
 

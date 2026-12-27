@@ -22,6 +22,11 @@ const TABS = [
     { name: 'my-rounds', icon: 'check', href: '#/my-rounds', label: 'page.my_rounds' },
 ];
 
+/** The settings as a visitor gets them: GET /config gives these fields to a member alone. */
+function forVisitor(config) {
+    return { ...config, contact: { name: null, email: null, phone: null }, contactLinks: null, version: null };
+}
+
 /**
  * Everything around a screen: the settings of the association and which screen the address asks for. `session` knows who
  * is logged in, `announcements` what to tell outside a screen.
@@ -43,6 +48,7 @@ class App extends Element {
         super();
         this.isReady = false;
         this.tab = null;
+        this.visitorSettings = null;
         this.session = new Session(this);
         this.announcements = new Announcements(this);
         new FocusInView(this);
@@ -110,9 +116,15 @@ class App extends Element {
         this.isReady = true;
     }
 
-    /** What `applySettings()` needs to show the app in a language: the settings and the texts. */
+    /**
+     * What `applySettings()` needs to show the app in a language: the settings and the texts. Those in the language of
+     * the phone are kept for a visitor too, so a logout needs no connection.
+     */
     async loadSettings(wanted) {
         const [config] = await Promise.all([call('config', { language: wanted }), loadTexts(wanted)]);
+        if (wanted === deviceLanguage()) {
+            this.visitorSettings = { config: forVisitor(config), language: wanted };
+        }
 
         return { config, language: wanted };
     }
@@ -122,6 +134,13 @@ class App extends Element {
         speak(settings.language);
         this.config = settings.config;
         applyTheme(settings.config);
+    }
+
+    /** Leaves nothing in memory that only a member gets. Without settings from the start, there is nothing to replace. */
+    showVisitorSettings() {
+        if (this.visitorSettings) {
+            this.applySettings(this.visitorSettings);
+        }
     }
 
     /** Without the settings no page but Spoed en contact can show, so that failure stays. */

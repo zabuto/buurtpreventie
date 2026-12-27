@@ -72,7 +72,13 @@ supported browser is Safari 15.0, so the scripts are ES2021. Why Lit, and why wi
 
 After a login the app always fetches `GET /config` anew: only a member gets the coordinator, the contact links and the
 version. `Session.open()` waits for all of it before the screen changes, or the login page would show in the language of
-the member first. After a logout, or when a session ends, the app returns to the language of the phone.
+the member first.
+
+After a logout, or when a session ends, the app returns to the language of the phone and to the settings of a visitor.
+`loadSettings()` keeps those from the latest answer in that language, without the fields that only a member gets: the
+login page then needs no connection, the memory holds nothing meant for members, and Welkom has its standard text in the
+language of the phone. A field that `GET /config` gives to members only also goes in `forVisitor()` in
+`js/components/app.js`.
 
 The language of the association (`language` in `GET /config`) decides nothing here. It is the language of what the
 association writes itself.

@@ -339,7 +339,7 @@ versions follow [Semantic Versioning](https://semver.org/).
   coordinator, by phone and by mail as far as the settings have them.
 - The app starts in the language of the phone: Dutch, or English on a phone in any other language. After a login it
   speaks the language of the member. The first login keeps the language of the phone for the member, so their mail comes
-  in it too.
+  in it too. After a logout, or when a session ends, it returns to the settings and texts of a visitor.
 - The mail about open rounds links to Mijn account → Meldingen, where a member turns it off, and the mails about a token
   name Mijn account → Koppelingen.
 - During a round, Start opens with a card that leads to it: from 15 minutes before the start until its report, or four
