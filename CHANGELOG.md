@@ -337,6 +337,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Spoed en contact (`#/help`): the emergency text of the association with one button for 112, which is there without the
   settings too, and buttons for 0900 numbers and for 14 with an area code; the rows under "Contact en melden"; and the
   coordinator, by phone and by mail as far as the settings have them.
+- The link in an invitation opens Welkom, with the welcome text of the association, how long the invitation works and a
+  tip about the home screen of the phone. The button logs in, and the next page offers a password, which a member can
+  skip. An ended invitation leads to the login page, which says so.
+- An error at a field of a form has an icon and the red of the border of that field.
 - The app starts in the language of the phone: Dutch, or English on a phone in any other language. After a login it
   speaks the language of the member. The first login keeps the language of the phone for the member, so their mail comes
   in it too. After a logout, or when a session ends, it returns to the settings and texts of a visitor.

@@ -118,6 +118,26 @@ for (const [state, answer, title] of [
     });
 }
 
+// A page that shows before the app knows who is logged in would fetch its data twice.
+test('"Opnieuw proberen" shows the page once the app is ready, which then fetches its data once', async ({ page }) => {
+    let gaps = [500, {}];
+    const calls = await mockApi(page, { ...startAnswers(), 'GET /staffing-gaps': () => gaps });
+    const fetched = () => calls.filter(({ key }) => key === 'GET /staffing-gaps').length;
+    await page.goto('/app/');
+    await expect(heading(page, 'Hier liep iets mis')).toBeVisible();
+    expect(fetched()).toBe(1);
+
+    await page.getByRole('button', { name: 'Opnieuw proberen' }).click();
+    await expect.poll(() => calls.filter(({ key }) => key === 'GET /me').length).toBe(2);
+    await expect.poll(fetched).toBe(2);
+    await expect(heading(page, 'Hier liep iets mis')).toBeVisible();
+    gaps = { gaps: [] };
+    await page.getByRole('button', { name: 'Opnieuw proberen' }).click();
+
+    await expect(page.getByRole('region', { name: 'Loopmaatje nodig' })).toBeVisible();
+    expect(fetched()).toBe(3);
+});
+
 for (const [state, hash, more] of [
     ['a page that is not there yet', '#/calendar', {}],
     ['a page that does not exist', '#/unknown', {}],

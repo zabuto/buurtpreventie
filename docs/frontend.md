@@ -24,13 +24,14 @@ supported browser is Safari 15.0, so the scripts are ES2021. Why Lit, and why wi
 | `js/theme.js` | The colours of the association |
 | `js/components/app.js` | `<bp-app>`: everything around a screen, and which screen the address asks for |
 | `js/components/announcements.js` | `Announcements`: the notice above the tab bar and the problem below the top bar |
-| `js/components/` | `Element` and `Screen`, the bases of every component; messages in a form, icons, fetching data again, the time, focus clear of the bars |
+| `js/components/` | `Element` and `Screen`, the bases of every component; the password field and messages in a form, icons, fetching data again, the time, focus clear of the bars |
 | `js/screens/` | One component per screen |
 
 ## Adding a screen
 
 1. Give the row of the page in `ROUTES` (`js/router.js`) the name of the screen; a page without a screen has
-   `under-construction`. A page a visitor may open has `signedOut`.
+   `under-construction`. A page a visitor may open has `signedOut`. A screen gets the part of the address at a `:name`
+   as `parameter` of the route.
 2. Make `js/screens/<name>.js` with a class that extends `Screen`. It gives a `pageTitle` and renders one
    `<h1 tabindex="-1">`. A page with `titleInBar` in its row has its heading in the top bar, where `<bp-app>` renders it.
 3. Import the file in `js/components/app.js` and add the screen to `renderScreen()`.
@@ -82,6 +83,18 @@ language of the phone. A field that `GET /config` gives to members only also goe
 
 The language of the association (`language` in `GET /config`) decides nothing here. It is the language of what the
 association writes itself.
+
+## An invitation
+
+- The link in the mail opens Welkom on `#/welcome/<secret>`. The secret works once, so only the button sends it: a
+  scanner or a preview that opens the page uses nothing up.
+- Once the API has accepted the secret, `#/welcome` takes the place of the address, before anything else can fail. That
+  is the page to choose a password on, which asks for no code: the login is proof enough. A reload keeps the page.
+- An ended invitation (used, expired or replaced) leads to the login page, with the reason of the API. There a new code
+  is one tap away. Without a connection or with a failure of the app, the page and its address stay, to try it again.
+- Welkom looks the same to a member who is logged in, as a phone may be shared: the button logs in the member of the
+  invitation. When that invitation has ended, the page leads to Start.
+- Both pages have the frame of the login pages (`loginFrame` in `js/router.js`), without tabs.
 
 ## Spoed en contact
 
@@ -142,6 +155,10 @@ reason) or `NoConnection`.
 - Fields are read when the form is sent. Binding each keystroke to a property would render the form at every letter.
 - An error stands below its field with `id="<field>-error"`; the field gets `aria-invalid` and `aria-describedby`, and
   the first wrong field gets the focus. An error about the whole form is one message with `role="alert"`.
+- `<bp-password-field>` is a password with its label, hint, error and the button that shows it. The form reads and
+  focuses `#password` itself, so there is one on a page.
+- A form whose page has no more use after it sends `done` ({ path, text }): the page at `path` takes its place in the
+  history, with `text` as the notice.
 - When a handler changes the text of a field, as the code field does, it sets both the property and
   `event.target.value`: Lit compares with the value it set before and skips one that looks the same.
 

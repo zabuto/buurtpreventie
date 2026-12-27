@@ -3,7 +3,8 @@ const ACCOUNT = { href: '#/account', label: 'page.account' };
 // `signedOut` marks a page for a visitor; on any other page a visitor gets the login page. `tab` is the tab a page
 // belongs to; 'origin' keeps the tab the walker came from. `name` is the key of the page name. `titleInBar` puts that name
 // in the top bar, as the heading of the page, where other pages have the name of the association. `back` puts a link to
-// another page there: the app on a home screen has no back button of a browser.
+// another page there: the app on a home screen has no back button of a browser. `loginFrame` shows a page like those of
+// the login, without tabs, to a member too.
 const ROUTES = [
     { pattern: '/', screen: 'start', tab: 'start' },
     { pattern: '/login', screen: 'login', signedOut: true },
@@ -24,7 +25,8 @@ const ROUTES = [
     { pattern: '/account/install-app', screen: 'under-construction', name: 'page.install_app' },
     { pattern: '/help', screen: 'help', name: 'page.help', back: ACCOUNT },
     { pattern: '/handbook', screen: 'under-construction', name: 'page.handbook' },
-    { pattern: '/welcome/:secret', screen: 'under-construction', name: 'page.welcome', signedOut: true },
+    { pattern: '/welcome/:secret', screen: 'welcome', signedOut: true, loginFrame: true },
+    { pattern: '/welcome', screen: 'set-password', loginFrame: true },
 ];
 
 const UNKNOWN = { screen: 'page-not-found', tab: 'origin' };
@@ -37,11 +39,20 @@ function matches(pattern, path) {
         && expected.every((part, index) => (part.startsWith(':') ? actual[index] !== '' : part === actual[index]));
 }
 
+/** The part of the path that stands in the place of a ":name" in the pattern. */
+function parameterOf(pattern, path) {
+    const position = pattern.split('/').findIndex((part) => part.startsWith(':'));
+
+    return position === -1 ? null : path.split('/')[position];
+}
+
 /** The route of a hash. A hash that is not a path of the app counts as Start, so no link leads out of the app. */
 export function routeOf(hash) {
     const path = hash.startsWith('#/') ? hash.slice(1) : '/';
 
-    return { path, ...(ROUTES.find((route) => matches(route.pattern, path)) || UNKNOWN) };
+    const route = ROUTES.find(({ pattern }) => matches(pattern, path));
+
+    return route ? { path, parameter: parameterOf(route.pattern, path), ...route } : { path, ...UNKNOWN };
 }
 
 // How many pages of this visit lie before the current one. It is kept with each page in the history of the browser, so

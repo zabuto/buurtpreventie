@@ -97,8 +97,10 @@ export class Session {
         /** Whether the API said that nobody is logged in; without a member and without this, it could not be asked. */
         this.isVisitor = false;
         this.expiredEmail = '';
+        this.endedInvitation = '';
         this.isLoggingOut = false;
         app.addEventListener('signed-in', (event) => this.open(event.detail));
+        app.addEventListener('invitation-ended', (event) => this.refuseInvitation(event.detail.text));
         app.addEventListener('code-requested', () => this.openCodePage());
         app.addEventListener('session-ended', () => this.end());
         app.addEventListener('log-out', () => this.logOut());
@@ -150,6 +152,7 @@ export class Session {
             const settings = await this.app.loadSettings(languageOf(member));
             forgetCodeRequest();
             this.expiredEmail = '';
+            this.endedInvitation = '';
             this.app.moveTo(path);
             this.app.applySettings(settings);
             this.member = member;
@@ -158,6 +161,17 @@ export class Session {
         } catch (error) {
             this.app.showFailure(error);
         }
+    }
+
+    /** A member who is logged in needs no invitation; `moveTo()` leads them on to Start. */
+    refuseInvitation(reason) {
+        this.endedInvitation = this.member ? '' : reason;
+        this.app.moveTo('/login');
+    }
+
+    /** Why the login page shows, when a visitor did not ask for it. */
+    get loginReason() {
+        return this.endedInvitation || (this.expiredEmail ? t('login.expired') : '');
     }
 
     end() {

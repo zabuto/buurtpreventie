@@ -8,6 +8,11 @@ export function errorMessage(id, text) {
     return html`<p class="message message-error" id=${id} role="alert">${icon('alert')}<span>${text}</span></p>`;
 }
 
+/** What is wrong with one field, below it; `id` is what aria-describedby of the field names. */
+export function fieldError(id, text) {
+    return html`<p class="field-error" id=${id}>${icon('alert')}<span>${text}</span></p>`;
+}
+
 /** Something to know before filling in a form. */
 export function infoMessage(text) {
     return html`<p class="message" role="status">${icon('clock')}<span>${text}</span></p>`;

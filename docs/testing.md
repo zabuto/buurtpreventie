@@ -222,7 +222,7 @@ iPhone) and Firefox. The CI job "Browser" runs all of them on every pull request
   refuses the session cookie without it. The development database stays untouched.
 - **Mocked answers** (`mockApi()`) give a screen a state the sample data do not have, such as a failure of the API.
 - **Members of its own per test.** `support/backend.js` makes a walker through the API, with an invitation and a
-  password, and reads a login code from Mailpit.
+  password or with the invitation alone, and reads a login code from Mailpit.
 - **A fixed clock** (`page.clock`) decides what "Vandaag" and the greeting are.
 - **An address per test.** The app counts failed logins per IP address, so each test sends its own in
   `X-Forwarded-For`.

@@ -96,3 +96,14 @@ test('a walker who logs out just before the connection goes gets the login page'
     await expect(heading(page, 'Inloggen')).toBeFocused();
     await expect(page.getByRole('alert')).toHaveCount(0);
 });
+
+test('an invitation opened after a member logged out shows the standard text in the language of the phone', async ({ page }) => {
+    await mockSettings(page);
+    await page.goto('/app/#/account');
+    await page.getByRole('button', { name: 'Log out' }).click();
+    await expect(heading(page, 'Inloggen')).toBeVisible();
+
+    await page.evaluate(() => { location.hash = '#/welcome/bpi_0123456789abcdef'; });
+
+    await expect(page.getByRole('main').getByText(WELCOME.nl)).toHaveAttribute('lang', 'nl');
+});

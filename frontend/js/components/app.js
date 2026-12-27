@@ -14,7 +14,9 @@ import '../screens/dead-end.js';
 import '../screens/help.js';
 import '../screens/login.js';
 import '../screens/login-code.js';
+import '../screens/set-password.js';
 import '../screens/start.js';
+import '../screens/welcome.js';
 
 const TABS = [
     { name: 'start', icon: 'home', href: '#/', label: 'page.start' },
@@ -31,8 +33,9 @@ function forVisitor(config) {
  * Everything around a screen: the settings of the association and which screen the address asks for. `session` knows who
  * is logged in, `announcements` what to tell outside a screen.
  *
- * A screen tells what happened with an event: "signed-in" ({ returnTo }), "code-requested", "session-ended", "log-out",
- * "notice" ({ text, action }), "problem" ({ text, isOffline }), "failure" ({ error }) and "retry".
+ * A screen tells what happened with an event: "signed-in" ({ returnTo }), "invitation-ended" ({ text }),
+ * "code-requested", "session-ended", "log-out", "done" ({ path, text }), "notice" ({ text, action }),
+ * "problem" ({ text, isOffline }), "failure" ({ error }) and "retry".
  */
 class App extends Element {
     static get properties() {
@@ -54,7 +57,8 @@ class App extends Element {
         new FocusInView(this);
         this.openRoute = this.openRoute.bind(this);
         this.addEventListener('failure', (event) => this.showFailure(event.detail.error));
-        this.addEventListener('retry', () => this.start());
+        this.addEventListener('retry', () => this.retry());
+        this.addEventListener('done', (event) => this.leavePage(event.detail));
         this.openRoute();
     }
 
@@ -86,6 +90,22 @@ class App extends Element {
             replacePage(path);
             this.openRoute();
         }
+    }
+
+    /** For a page that has no more use: another one takes its place, and tells what was done. */
+    async leavePage({ path, text }) {
+        this.moveTo(path);
+        // A screen reader reads the notice only in an area that is there before it.
+        await this.updateComplete;
+        this.announcements.showNotice({ text });
+    }
+
+    /** A login with an invitation changes the address before the app can fail, and leaves the page to open to this. */
+    retry() {
+        if (routeOf(location.hash).path !== this.route.path) {
+            this.openRoute();
+        }
+        this.start();
     }
 
     /** The language of the phone comes first: it tells a failure too, and is what a visitor reads. */
@@ -159,7 +179,7 @@ class App extends Element {
             return nothing;
         }
 
-        return this.session.member ? this.renderPage() : this.renderSignedOut();
+        return this.session.member && !this.route.loginFrame ? this.renderPage() : this.renderLoginFrame();
     }
 
     /** Spoed en contact shows whatever fails, because it has the only button for 112; only a visitor has to log in. */
@@ -211,7 +231,8 @@ class App extends Element {
         `;
     }
 
-    renderSignedOut() {
+    /** Around every page for a visitor, and around choosing a password after an invitation. */
+    renderLoginFrame() {
         return html`
             <div class="signed-out">
                 <header class="brand-block">
@@ -223,10 +244,15 @@ class App extends Element {
                 <footer class="signed-out-footer">
                     <p>${t('signed_out.help')}</p>
                     <p>${t('signed_out.emergency')} <strong>112</strong>.</p>
-                    ${this.config && this.config.privacyUrl ? this.renderPrivacyLink() : nothing}
+                    ${this.config && this.config.privacyUrl && !this.isInvitation ? this.renderPrivacyLink() : nothing}
                 </footer>
             </div>
         `;
+    }
+
+    /** A visitor on the page to choose a password gets the login page instead. */
+    get isInvitation() {
+        return Boolean(this.route.loginFrame && (this.route.signedOut || this.session.member));
     }
 
     renderPrivacyLink() {
@@ -261,7 +287,7 @@ class App extends Element {
         if (this.isDeadEnd) {
             return this.renderDeadEnd(this.failure);
         }
-        if (!this.failure && !this.session.member && !(this.route.signedOut && this.route.screen === 'under-construction')) {
+        if (!this.failure && !this.session.member && this.route.screen !== 'welcome') {
             return this.renderLogin();
         }
 
@@ -272,6 +298,10 @@ class App extends Element {
                 return html`<bp-account .config=${this.config} .member=${this.session.member}></bp-account>`;
             case 'help':
                 return html`<bp-help .config=${this.config} .member=${this.session.member} .failure=${this.failure}></bp-help>`;
+            case 'welcome':
+                return html`<bp-welcome .config=${this.config} .secret=${this.route.parameter}></bp-welcome>`;
+            case 'set-password':
+                return html`<bp-set-password .config=${this.config} .member=${this.session.member}></bp-set-password>`;
             case 'under-construction':
                 return this.renderDeadEnd('under-construction', this.route.name);
             default:
@@ -288,7 +318,7 @@ class App extends Element {
 
         return html`
             <bp-login .config=${this.config} .email=${expiredEmail || (request && request.email) || ''}
-                .returnTo=${this.session.returnPath()} .hasExpired=${expiredEmail !== ''}></bp-login>
+                .returnTo=${this.session.returnPath()} .reason=${this.session.loginReason}></bp-login>
         `;
     }
 
