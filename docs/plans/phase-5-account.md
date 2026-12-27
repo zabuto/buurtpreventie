@@ -24,7 +24,7 @@ en vindt Spoed en contact.
 | 10. Mijn activiteit en App op de telefoon | 3 van 3 | klaar |
 | 11. Opleveren | 5 van 5 | klaar |
 
-- **Per**: 27 december 2026, `677e51c`.
+- **Per**: 27 december 2026, `182f196`.
 - **Gestopt bij**: alle fasen zijn gebouwd, en de review, de keuzes van de gebruiker en de controle van app, ontwerp en
   documenten van 27 december zijn verwerkt.
 - **Volgende**: de gebruiker leest de pull request na en haalt die van draft.

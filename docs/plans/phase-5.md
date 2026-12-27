@@ -550,7 +550,7 @@ gebruikt.
       tekst, dus "in aanbouw" zou iets beloven wat niet komt zolang de beheerder niets invult. De routes `#/privacy` en
       `#/accessibility` bestaan niet.
     - **Waar ze staan**: Privacyverklaring op Inloggen, op Code invullen en in Mijn account, Toegankelijkheidsverklaring
-      in Mijn account (beslissing 41). Een notitie in het canvas zegt bij beide schermen wanneer de link er staat.
+      in Mijn account (beslissing 41). Een notitie in het canvas zegt wanneer de link er staat.
     - **AVG**: de vereniging informeert haar lopers over hun privacy (artikel 13). Hoe ze dat doet, is aan haar;
       `privacyUrl` is één manier, dus de app waarschuwt niet als die leeg is.
     - **Handleiding voor lopers**: de link staat in Mijn account (beslissing 75) en gaat naar `#/handbook`, het scherm
@@ -564,8 +564,8 @@ gebruikt.
       niet gevonden uitkomt (beslissing 44).
     - **Alternatief**: de link laten staan en zonder adres In aanbouw tonen; dan leest de loper dat er iets komt,
       terwijl alleen een instelling leeg is.
-    - **Tests**: met `privacyUrl` en `accessibilityUrl` wijzen de links daarheen; is één van de twee leeg, dan
-      ontbreekt alleen die link, in Mijn account en op Inloggen. Zonder inloggen staat er nergens een link naar
+    - **Tests**: met `privacyUrl` en `accessibilityUrl` wijzen de links daarheen; is één van de twee leeg, dan ontbreekt
+      alleen die link, in Mijn account, op Inloggen en op Code invullen. Zonder inloggen staat er nergens een link naar
       `#/handbook`; wie die route dan opent, komt op Inloggen en daarna op die route (beslissing 44).
 
 ### Zoekmachines
