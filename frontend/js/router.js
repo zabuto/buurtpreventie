@@ -1,10 +1,11 @@
 const ACCOUNT = { href: '#/account', label: 'page.account' };
+const DETAILS = { href: '#/account/details', label: 'page.details' };
 
 // `signedOut` marks a page for a visitor; on any other page a visitor gets the login page. `tab` is the tab a page
 // belongs to; 'origin' keeps the tab the walker came from. `name` is the key of the page name. `titleInBar` puts that name
 // in the top bar, as the heading of the page, where other pages have the name of the association. `back` puts a link to
-// another page there: the app on a home screen has no back button of a browser. `loginFrame` shows a page like those of
-// the login, without tabs, to a member too.
+// another page there: the app on a home screen has no back button of a browser. On a page that `isModal` that link is
+// "Cancel" and there are no tabs. `loginFrame` shows a page like those of the login, without tabs, to a member too.
 const ROUTES = [
     { pattern: '/', screen: 'start', tab: 'start' },
     { pattern: '/login', screen: 'login', signedOut: true },
@@ -15,7 +16,9 @@ const ROUTES = [
     { pattern: '/rounds/:id', screen: 'under-construction', tab: 'origin', name: 'page.round' },
     { pattern: '/report/:id', screen: 'under-construction', tab: 'origin', name: 'page.report' },
     { pattern: '/account', screen: 'account', name: 'page.account', titleInBar: true },
-    { pattern: '/account/details', screen: 'under-construction', name: 'page.details' },
+    { pattern: '/account/details', screen: 'details', name: 'page.details', back: ACCOUNT },
+    { pattern: '/account/details/password', screen: 'new-password', name: 'page.new_password', back: DETAILS, isModal: true },
+    { pattern: '/account/details/download', screen: 'download', name: 'page.download', back: DETAILS },
     { pattern: '/account/notifications', screen: 'under-construction', name: 'page.notifications' },
     { pattern: '/account/display', screen: 'under-construction', name: 'page.display' },
     { pattern: '/account/language', screen: 'under-construction', name: 'page.language' },

@@ -22,6 +22,7 @@ const LINES = {
     lifebuoy: svg`<circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4"></circle><path d="m5.6 5.6 3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6"></path>`,
     book: svg`<path d="M20 17V2H6.5a2.5 2.5 0 0 0-2.5 2.5v15A2.5 2.5 0 0 0 6.5 22H20v-5H6.5A2.5 2.5 0 0 0 4 19.5"></path>`,
     phone: svg`<rect x="6" y="3" width="12" height="18" rx="2"></rect><path d="M11 17.5h2"></path>`,
+    download: svg`<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4.5 20h15"></path>`,
     call: svg`<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"></path>`,
     mail: svg`<rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7.5 9 6 9-6"></path>`,
     history: svg`<path d="M2 4v6h6M3.5 15a9 9 0 1 0 2-9.400L2 10M12 7v5l4 2"></path>`,

@@ -1,13 +1,11 @@
 import { html, nothing } from '../../vendor/lit-core.min.js';
 import { call } from '../api.js';
+import { CODE_LENGTH, codeField, newCodeButton, readDigits } from '../components/code-field.js';
 import { Screen } from '../components/element.js';
 import { errorMessage, failureText } from '../components/message.js';
 import { timeAfter } from '../dates.js';
 import { t } from '../i18n.js';
 import { codeRequest, forgetCodeRequest, remembersDevice, requestCode } from '../session.js';
-
-const LENGTH = 6;
-const WAIT = 60 * 1000;
 
 /** What a code that ended says; both make way for a new code. */
 const ENDINGS = { expired: 'code.expired', 'used-up': 'code.used_up' };
@@ -63,15 +61,13 @@ class LoginCode extends Screen {
                 <h1 tabindex="-1">${this.pageTitle}</h1>
                 <p><strong class="block">${this.request.email}</strong>${t('code.sent')}</p>
                 <div class="field">
-                    <label for="code">${t('code.label')}</label>
-                    <div class="code ${this.isInvalid ? 'is-wrong' : ''} ${this.ending ? 'is-ended' : ''}">
-                        <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" .value=${this.digits}
-                            ?readonly=${this.ending !== null} aria-invalid=${this.isInvalid ? 'true' : nothing}
-                            aria-describedby=${this.message ? 'code-error' : 'code-hint'} @input=${this.readDigits}>
-                        ${Array.from({ length: LENGTH }, (_, index) => html`
-                            <span aria-hidden="true" class=${index === this.digits.length ? 'is-active' : ''}>${this.digits.charAt(index)}</span>
-                        `)}
-                    </div>
+                    ${codeField({
+                        digits: this.digits,
+                        isInvalid: this.isInvalid,
+                        isEnded: this.ending !== null,
+                        descriptionId: this.message ? 'code-error' : 'code-hint',
+                        onInput: this.changeDigits,
+                    })}
                     ${this.message ? nothing : html`<p class="hint" id="code-hint">${t('code.hint')}</p>`}
                 </div>
                 ${this.message ? errorMessage('code-error', this.message) : nothing}
@@ -95,21 +91,14 @@ class LoginCode extends Screen {
     }
 
     renderNewCode() {
-        const seconds = Math.ceil((this.request.requestedAt + WAIT - Date.now()) / 1000);
-        const wait = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
-
         return html`
             ${this.message ? nothing : html`<p class="hint">${t('code.not_received')}</p>`}
-            <button class="button button-outline" type="button" ?disabled=${seconds > 0} @click=${this.sendNewCode}>
-                ${seconds > 0 ? t('code.send_new_in', { time: wait }) : t('code.send_new')}
-            </button>
+            ${newCodeButton({ requestedAt: this.request.requestedAt, onSend: this.sendNewCode })}
         `;
     }
 
-    /** A code pasted from the mail has a space in it. The field is set here too: Lit skips a value it set before. */
-    readDigits(event) {
-        this.digits = event.target.value.replace(/\D/g, '').slice(0, LENGTH);
-        event.target.value = this.digits;
+    changeDigits(event) {
+        this.digits = readDigits(event.target);
         this.message = '';
         this.isInvalid = false;
     }
@@ -119,7 +108,7 @@ class LoginCode extends Screen {
         if (this.isSending || this.ending) {
             return;
         }
-        if (this.digits.length < LENGTH) {
+        if (this.digits.length < CODE_LENGTH) {
             this.showInvalid(t('code.incomplete'));
             return;
         }

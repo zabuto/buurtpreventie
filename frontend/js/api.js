@@ -7,9 +7,11 @@ const ENDPOINTS = {
     requestCode: ['POST', '/auth/login-code'],
     acceptInvitation: ['POST', '/auth/invitation'],
     verifyCode: ['POST', '/auth/login-code/verify'],
+    confirm: ['POST', '/auth/confirm'],
     me: ['GET', '/me'],
     changeMe: ['PATCH', '/me'],
     setPassword: ['PUT', '/me/password'],
+    exportMe: ['GET', '/me/export'],
     myRounds: ['GET', '/me/rounds'],
     staffingGaps: ['GET', '/staffing-gaps'],
     signUp: ['PUT', '/rounds/{roundId}/walkers/me'],
@@ -59,13 +61,8 @@ async function problemOf(response) {
     }
 }
 
-/**
- * Calls an endpoint of the table and gives its answer, or null for an answer without a body. The API answers in
- * `language`, that of the page unless the caller asks for another.
- *
- * @throws {ApiError|NoConnection}
- */
-export async function call(name, { parameters = {}, query = {}, body, language = document.documentElement.lang } = {}) {
+/** @throws {ApiError|NoConnection} */
+async function answerOf(name, { parameters = {}, query = {}, body, language = document.documentElement.lang } = {}) {
     const [method, path] = ENDPOINTS[name];
     const headers = { Accept: 'application/json', 'Accept-Language': language };
     if (method !== 'GET') {
@@ -85,5 +82,29 @@ export async function call(name, { parameters = {}, query = {}, body, language =
         throw new ApiError(response.status, await problemOf(response), Number(response.headers.get('Retry-After')) || 0);
     }
 
+    return response;
+}
+
+/**
+ * Calls an endpoint of the table and gives its answer, or null for an answer without a body. The API answers in
+ * `language`, that of the page unless the caller asks for another.
+ *
+ * @throws {ApiError|NoConnection}
+ */
+export async function call(name, options) {
+    const response = await answerOf(name, options);
+
     return response.status === 204 ? null : response.json();
+}
+
+/**
+ * Fetches a file, with the name the API gives it.
+ *
+ * @throws {ApiError|NoConnection}
+ */
+export async function fetchFile(name) {
+    const response = await answerOf(name);
+    const [, fileName] = /filename="?([^";]+)/.exec(response.headers.get('Content-Disposition')) || [];
+
+    return { fileName, contents: await response.blob() };
 }

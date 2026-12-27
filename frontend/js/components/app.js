@@ -11,9 +11,12 @@ import { FocusInView } from './focus.js';
 import { icon } from './icons.js';
 import '../screens/account.js';
 import '../screens/dead-end.js';
+import '../screens/details.js';
+import '../screens/download.js';
 import '../screens/help.js';
 import '../screens/login.js';
 import '../screens/login-code.js';
+import '../screens/new-password.js';
 import '../screens/set-password.js';
 import '../screens/start.js';
 import '../screens/welcome.js';
@@ -34,8 +37,8 @@ function forVisitor(config) {
  * is logged in, `announcements` what to tell outside a screen.
  *
  * A screen tells what happened with an event: "signed-in" ({ returnTo }), "invitation-ended" ({ text }),
- * "code-requested", "session-ended", "log-out", "done" ({ path, text }), "notice" ({ text, action }),
- * "problem" ({ text, isOffline }), "failure" ({ error }) and "retry".
+ * "code-requested", "session-ended", "log-out", "member-changed" (the fields that changed), "done" ({ path, text }),
+ * "notice" ({ text, action }), "problem" ({ text, isOffline }), "attempt", "failure" ({ error }) and "retry".
  */
 class App extends Element {
     static get properties() {
@@ -187,12 +190,17 @@ class App extends Element {
         return Boolean(this.failure) && (this.route.screen !== 'help' || this.session.isVisitor);
     }
 
+    /** A page for one step has one way out besides finishing it. */
+    get isModal() {
+        return Boolean(this.route.isModal) && !this.isDeadEnd;
+    }
+
     renderPage() {
         return html`
             ${this.renderTopBar()}
             ${this.announcements.renderProblem()}
             <main>${this.renderScreen()}</main>
-            <div class="bottom">${this.announcements.renderNotice()}${this.renderTabs()}</div>
+            <div class="bottom">${this.announcements.renderNotice()}${this.isModal ? nothing : this.renderTabs()}</div>
         `;
     }
 
@@ -226,7 +234,8 @@ class App extends Element {
     renderBackBar({ href, label }) {
         return html`
             <header class="top-bar top-bar-back">
-                <a class="back-link" href=${href}>${icon('back')}<span>${t(label)}</span></a>${this.renderAccountLink()}
+                <a class="back-link" href=${href}>${this.isModal ? t('action.cancel') : html`${icon('back')}<span>${t(label)}</span>`}</a>
+                ${this.renderAccountLink()}
             </header>
         `;
     }
@@ -296,6 +305,12 @@ class App extends Element {
                 return html`<bp-start .config=${this.config} .member=${this.session.member}></bp-start>`;
             case 'account':
                 return html`<bp-account .config=${this.config} .member=${this.session.member}></bp-account>`;
+            case 'details':
+                return html`<bp-details .config=${this.config} .member=${this.session.member}></bp-details>`;
+            case 'new-password':
+                return html`<bp-new-password .config=${this.config} .member=${this.session.member}></bp-new-password>`;
+            case 'download':
+                return html`<bp-download .config=${this.config} .member=${this.session.member}></bp-download>`;
             case 'help':
                 return html`<bp-help .config=${this.config} .member=${this.session.member} .failure=${this.failure}></bp-help>`;
             case 'welcome':

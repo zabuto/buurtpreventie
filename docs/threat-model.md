@@ -268,8 +268,8 @@ legacy import.
   - I40 The page to open after a login is a path behind the `#`, so a link never leads to another site. Enforced:
     `routeOf` and `replacePage` in `frontend/js/router.js`.
   - I41 `localStorage` holds no session, code, password or secret of an invitation: only the request for a login code,
-    with its challenge id and the e-mail address, until a login, another address or an hour. Enforced:
-    `frontend/js/session.js`.
+    also one to confirm a session, with its challenge id and the e-mail address, until a login, a confirmation, another
+    address or an hour. Enforced: `frontend/js/session.js`.
 - sinks: the page of a logged-in member, requests with their cookies
 
 ## Global invariants

@@ -341,6 +341,9 @@ versions follow [Semantic Versioning](https://semver.org/).
 - The link in an invitation opens Welkom, with the welcome text of the association, how long the invitation works and a
   tip about the home screen of the phone. The button logs in, and the next page offers a password, which a member can
   skip. An ended invitation leads to the login page, which says so.
+- Mijn gegevens (`#/account/details`): what the admin keeps, the phone number and address a member changes, and a
+  preview of what other walkers see. From there a member sets a password, after a code from the mail unless they logged
+  in less than fifteen minutes ago, and downloads their own data.
 - An error at a field of a form has an icon and the red of the border of that field.
 - The app starts in the language of the phone: Dutch, or English on a phone in any other language. After a login it
   speaks the language of the member. The first login keeps the language of the phone for the member, so their mail comes

@@ -40,8 +40,8 @@ export function remembersDevice() {
 let requestInMemory = null;
 
 /**
- * Keeps the request for a login code on the device: a phone may close the app while its owner reads the mail, and the
- * code opens nothing without this request.
+ * Keeps the request for a code on the device: a phone may close the app while its owner reads the mail, and the code
+ * opens nothing without this request. A code to confirm a session is a login code too, so both have this one place.
  */
 export function keepCodeRequest(request) {
     requestInMemory = request;
@@ -103,6 +103,7 @@ export class Session {
         app.addEventListener('invitation-ended', (event) => this.refuseInvitation(event.detail.text));
         app.addEventListener('code-requested', () => this.openCodePage());
         app.addEventListener('session-ended', () => this.end());
+        app.addEventListener('member-changed', (event) => this.changeMember(event.detail));
         app.addEventListener('log-out', () => this.logOut());
     }
 
@@ -172,6 +173,14 @@ export class Session {
     /** Why the login page shows, when a visitor did not ask for it. */
     get loginReason() {
         return this.endedInvitation || (this.expiredEmail ? t('login.expired') : '');
+    }
+
+    /** Takes over what the member changed, so the next screen has it without another request. */
+    changeMember(changes) {
+        if (this.member) {
+            this.member = { ...this.member, ...changes };
+            this.app.requestUpdate();
+        }
     }
 
     end() {

@@ -15,7 +15,7 @@ supported browser is Safari 15.0, so the scripts are ES2021. Why Lit, and why wi
 | `app.css` | All styles; colours are variables, sizes are in rem |
 | `js/api.js` | The only file that calls the API, with every endpoint in one table |
 | `js/router.js` | The table of pages behind the `#` of the address |
-| `js/session.js` | `Session`: who is logged in and the way in and out; the request for a login code that the device keeps |
+| `js/session.js` | `Session`: who is logged in and the way in and out; the request for a code that the device keeps |
 | `js/i18n.js`, `i18n/*.json` | The texts, in Dutch and English, and which of the two the app speaks |
 | `js/initials.js` | The initials of a member |
 | `js/rounds.js` | When a round is under way |
@@ -24,7 +24,8 @@ supported browser is Safari 15.0, so the scripts are ES2021. Why Lit, and why wi
 | `js/theme.js` | The colours of the association |
 | `js/components/app.js` | `<bp-app>`: everything around a screen, and which screen the address asks for |
 | `js/components/announcements.js` | `Announcements`: the notice above the tab bar and the problem below the top bar |
-| `js/components/` | `Element` and `Screen`, the bases of every component; the password field and messages in a form, icons, fetching data again, the time, focus clear of the bars |
+| `js/components/confirmation.js` | `Confirmation`: the part of a page that asks for a code from the mail before a sensitive action |
+| `js/components/` | `Element` and `Screen`, the bases of every component; the password field, the code field and messages in a form, icons, fetching data again, the time, focus clear of the bars |
 | `js/screens/` | One component per screen |
 
 ## Adding a screen
@@ -40,7 +41,8 @@ supported browser is Safari 15.0, so the scripts are ES2021. Why Lit, and why wi
 5. Add its texts to both files in `i18n/`: `FrontendTextsTest` refuses a missing and an unused text.
 6. Give a page below the tabs or Mijn account a way back: the app on a home screen has no back button of a browser. With
    `back` in its row, `<bp-app>` renders a link to that page in the top bar. On a page that is under construction, the
-   button "Terug" is that way. `router.spec.js` checks each address.
+   button "Terug" is that way. `router.spec.js` checks each address. A page for one step, such as Wachtwoord instellen,
+   also has `isModal`: the link reads "Annuleren" and the tabs are gone.
 7. Test what it does in `tests/browser/specs/behaviour/`, and each of its states in `specs/appearance/` with
    `expectGoodAppearance()` ([browser tests](testing.md#browser-tests)).
 
@@ -51,7 +53,8 @@ supported browser is Safari 15.0, so the scripts are ES2021. Why Lit, and why wi
 - **Properties go down, events go up.** `<bp-app>` gives a screen its `config` and `member` with `.member=${…}`. A
   screen reports with `this.send('notice', …)`; the comment above the class `App` lists the events. A screen never
   changes the member, the notice or another screen itself. `Session` and `Announcements` belong to `<bp-app>` and
-  listen to the events that are theirs; after a change they ask it to render with `requestUpdate()`.
+  listen to the events that are theirs; after a change they ask it to render with `requestUpdate()`. A screen that saved
+  something about the member sends `member-changed` with those fields, so the next screen has them.
 - **Reactive properties** stand in `static get properties()` and get their first value in the constructor, because
   class fields are not in ES2021 and would hide the accessors of Lit. A property for the component alone has
   `state: true`.
@@ -111,6 +114,20 @@ association writes itself.
 - A text of the association has a `lang` of its own: that of the paragraph for the emergency text, and `language` of
   `GET /config` for the rows and the name of the coordinator.
 
+## Confirming with a code
+
+A sensitive action needs a login or a confirmation of at most fifteen minutes ago. A page for such an action makes a
+`Confirmation`, renders its parts once `isReady`, and goes on when `confirm()` gives true. The rules a walker sees are
+in [confirm-identity.md](design/walker/mobile/confirm-identity.md).
+
+- The link to the page has `@click=${askForCode}`: that tap asks `GET /me` whether a code is needed and sends the mail.
+  Opening the address in another way sends none, because an address gets three codes an hour and a link on another site
+  could use them up.
+- The code is checked before the rest of the form. It works once, so after it the page asks for no code, also when the
+  password or another field is refused.
+- When the API answers `reauthentication_required`, the page calls `require()`: it sends a code, says why and keeps what
+  was filled in.
+
 ## Logging out
 
 The button "Uitloggen" is on `#/account`.
@@ -121,7 +138,7 @@ out by itself: a link on another site could open it.
 ## Fetching and changing data
 
 `call(name, { parameters, query, body })` gives the answer, or throws an `ApiError` (the API refused; `code` names the
-reason) or `NoConnection`.
+reason) or `NoConnection`. `fetchFile(name)` does the same for a file and gives its name and contents.
 
 - A screen fetches its data in `load()`, called from `connectedCallback()`. Lit makes a new component when another
   screen takes its place, but keeps the component when only the address changes: a screen with an id in its address has
@@ -146,13 +163,15 @@ reason) or `NoConnection`.
 | A change without a connection | The same message, as an `alert`, because it answers a tap |
 | A change the API refuses (404, 409) | The message of the API, and fresh data |
 | A file of the app that does not arrive | "De app kan niet laden", from `index.html` |
-| A form that fails | The message in the form, with what was filled in |
+| A form that fails | The message in the form, with what was filled in. On Mijn gegevens and Wachtwoord instellen, which can be longer than the screen, it stands below the top bar (`problem`) |
 
 ## Forms
 
 - A form has `novalidate` and a submit handler, so Enter and password managers work and the messages are those of the
   app.
 - Fields are read when the form is sent. Binding each keystroke to a property would render the form at every letter.
+  Mijn gegevens does so all the same, because its preview follows the form.
+- A form that reports with `problem` sends `attempt` first, which takes the message about the try before it away.
 - An error stands below its field with `id="<field>-error"`; the field gets `aria-invalid` and `aria-describedby`, and
   the first wrong field gets the focus. An error about the whole form is one message with `role="alert"`.
 - `<bp-password-field>` is a password with its label, hint, error and the button that shows it. The form reads and
@@ -186,9 +205,10 @@ reason) or `NoConnection`.
 
 ## What the device keeps
 
-`localStorage` holds one thing: the request for a login code (its id, the e-mail address, the time and the page to
-open), because a phone may close the app while its owner reads the mail. It goes after a login, with "Ander
-e-mailadres", and at the first visit after an hour. The session itself is a cookie that scripts cannot read.
+`localStorage` holds one thing: the request for a code, to log in or to confirm (its id, the e-mail address, the time
+and the page to open), because a phone may close the app while its owner reads the mail. It goes after a login, a
+confirmation or a logout, with "Ander e-mailadres", and at the first visit after an hour.
+The session itself is a cookie that scripts cannot read.
 
 ## Appearance
 

@@ -7,7 +7,8 @@ const NOTICE_TIME = 6000;
 
 /**
  * What the app tells outside a screen: a `notice` says what an action did ({ text, action }, with an optional button
- * { label, run }), a `problem` what went wrong ({ text, isOffline }). Both leave with the page; there is one of each.
+ * { label, run }), a `problem` what went wrong ({ text, isOffline }). Both leave with the page; there is one of each. An
+ * `attempt` takes the problem of the one before away.
  */
 export class Announcements {
     constructor(app) {
@@ -17,6 +18,7 @@ export class Announcements {
         app.addController(this);
         app.addEventListener('notice', (event) => this.showNotice(event.detail));
         app.addEventListener('problem', (event) => this.showProblem(event.detail));
+        app.addEventListener('attempt', () => this.set({ problem: null }));
     }
 
     hostDisconnected() {

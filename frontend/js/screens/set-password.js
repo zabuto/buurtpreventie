@@ -3,11 +3,8 @@ import { call } from '../api.js';
 import { Screen } from '../components/element.js';
 import { icon } from '../components/icons.js';
 import { errorMessage, failureText } from '../components/message.js';
-import '../components/password-field.js';
+import { isTooShort, refusedPassword } from '../components/password-field.js';
 import { t } from '../i18n.js';
-
-/** As the API asks it; checked here too, so a short password gets its answer without a request. */
-const SHORTEST_PASSWORD = 15;
 
 /**
  * Offers a password to a member who just logged in with an invitation, which is proof enough: it asks for no code.
@@ -58,7 +55,7 @@ class SetPassword extends Screen {
         }
         const password = this.querySelector('#password').value;
         this.message = '';
-        if (Array.from(password).length < SHORTEST_PASSWORD) {
+        if (isTooShort(password)) {
             await this.showFieldError(t('password.too_short'));
             return;
         }
@@ -82,13 +79,11 @@ class SetPassword extends Screen {
     }
 
     async showFailure(error) {
-        const violation = (error.violations || []).find(({ field }) => field === 'password');
+        const refusal = refusedPassword(error);
         if (error.status === 401) {
             this.send('session-ended');
-        } else if (error.code === 'password_too_weak') {
-            await this.showFieldError(error.problem.title);
-        } else if (violation) {
-            await this.showFieldError(violation.message);
+        } else if (refusal) {
+            await this.showFieldError(refusal);
         } else {
             this.message = error.code === 'reauthentication_required' ? t('password.too_late') : failureText(error);
         }

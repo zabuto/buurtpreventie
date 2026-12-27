@@ -9,6 +9,8 @@ for (const [hash, title, tab] of [
     ['#/my-rounds', 'Mijn rondes', 'Mijn rondes'],
     ['#/account', 'Mijn account', null],
     ['#/account/details', 'Mijn gegevens', null],
+    ['#/account/details/password', 'Wachtwoord instellen', null],
+    ['#/account/details/download', 'Mijn gegevens downloaden', null],
     ['#/account/notifications', 'Meldingen', null],
     ['#/account/display', 'Weergave', null],
     ['#/account/language', 'Taal', null],
@@ -35,27 +37,29 @@ for (const [hash, title, tab] of [
 }
 
 // The app on a home screen has no back button of a browser.
-for (const hash of [
-    '#/rounds/new',
-    '#/rounds/0193a000-0000-7000-8000-000000000001',
-    '#/report/0193a000-0000-7000-8000-000000000001',
-    '#/account/details',
-    '#/account/notifications',
-    '#/account/display',
-    '#/account/language',
-    '#/account/integrations',
-    '#/account/integrations/new',
-    '#/account/activity',
-    '#/account/install-app',
-    '#/help',
-    '#/handbook',
+for (const [hash, back = 'Mijn account'] of [
+    ['#/rounds/new'],
+    ['#/rounds/0193a000-0000-7000-8000-000000000001'],
+    ['#/report/0193a000-0000-7000-8000-000000000001'],
+    ['#/account/details'],
+    ['#/account/details/password', 'Annuleren'],
+    ['#/account/details/download', 'Mijn gegevens'],
+    ['#/account/notifications'],
+    ['#/account/display'],
+    ['#/account/language'],
+    ['#/account/integrations'],
+    ['#/account/integrations/new'],
+    ['#/account/activity'],
+    ['#/account/install-app'],
+    ['#/help'],
+    ['#/handbook'],
 ]) {
     test(`${hash} has a way back of its own`, async ({ page }) => {
         await mockApi(page, startAnswers());
 
         await page.goto(`/app/${hash}`);
 
-        const link = page.getByRole('banner').getByRole('link', { name: 'Mijn account', exact: true });
+        const link = page.getByRole('banner').getByRole('link', { name: back, exact: true });
         await expect(link.or(page.getByRole('main').getByRole('button', { name: 'Terug' }))).toBeVisible();
     });
 }
@@ -189,8 +193,8 @@ test('no link of the app leads to a page it does not know', async ({ page }) => 
     }
 
     expect([...visited]).toEqual(expect.arrayContaining([
-        '#/calendar', '#/my-rounds', '#/account', '#/account/details', '#/account/notifications', '#/account/display',
-        '#/account/language', '#/account/integrations', '#/account/activity', '#/account/install-app', '#/help', '#/handbook',
+        '#/calendar', '#/my-rounds', '#/account', '#/account/details', '#/account/details/password',
+        '#/account/details/download', '#/account/notifications', '#/account/display', '#/account/language', '#/account/integrations', '#/account/activity', '#/account/install-app', '#/help', '#/handbook',
     ]));
 });
 
