@@ -37,7 +37,7 @@ final readonly class AddRoundCommentHandler
         $authorId = $actor->memberId;
 
         return $this->transaction->run(function () use ($input, $authorId): AddRoundCommentOutput {
-            $round = $this->rounds->get(Uuid::fromString($input->roundId));
+            $round = $this->rounds->getForUpdate(Uuid::fromString($input->roundId));
             $this->authorization->denyUnlessGranted('comment.add', $round);
 
             $comment = RoundComment::post($round, $authorId, $input->text, $this->clock->now(), $this->executionContext->channel());

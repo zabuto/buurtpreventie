@@ -38,6 +38,14 @@ interface RoundRepository
     public function between(DateTimeImmutable $from, DateTimeImmutable $to): array;
 
     /**
+     * Like between(), with the rounds locked for writing until the running transaction ends and read as they stand, so
+     * a change or a deletion waits and a second run at the same moment sees what the first one did.
+     *
+     * @return list<Round>
+     */
+    public function betweenForUpdate(DateTimeImmutable $from, DateTimeImmutable $to): array;
+
+    /**
      * @return list<Round> the rounds that have not started, by start
      */
     public function upcoming(DateTimeImmutable $now): array;

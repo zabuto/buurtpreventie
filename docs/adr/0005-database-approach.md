@@ -82,10 +82,10 @@ The modules meet only through use cases or interfaces in `Shared\Domain`
   error the check gives (`EmailAddressTaken`, `DisplayNameTaken`, `MeetingPointNameTaken`,
   `OutcomeNameTaken`). A failed flush closes the entity manager, so the catalogue repositories read
   the item holding the name through the connection, with a locking read that sees the latest commit.
-- **Signing up, withdrawing, changing, deleting, cancelling and reporting lock the round first.**
+- **Signing up, withdrawing, changing, deleting, cancelling, reporting and commenting lock the round first.**
   `RoundRepository::getForUpdate()` reads the round with its walkers in one `SELECT ... FOR UPDATE`
   before any plain read of the transaction. The second sign-up for the last spot waits for the first,
-  counts it and gets "round is full"; a sign-up that waited for a withdrawal that deleted the round gets "not
+  counts it and gets "round is full"; a sign-up or a comment that waited for the round to be deleted gets "not
   found"; a report that waited for a cancellation finds the round not walked, and the reverse finds it
   reported. An owner who changes or deletes a round while a buddy signs up is refused, as only a
   coordinator changes a round of two.
@@ -95,7 +95,11 @@ The modules meet only through use cases or interfaces in `Shared\Domain`
   the order of `getForUpdate()`, so the two cannot deadlock.
 - **A buddy call claims its day and then locks the rounds it goes out for** (`BuddyMailDays::claim()`,
   `upcomingForBuddyCall()`), in the same order. A second run at the same moment waits for the day, finds it taken and
-  mails nothing.
+  mails nothing. The reminders lock the rounds of their day (`betweenForUpdate()`), so of two runs at once the second
+  finds every walker reminded.
+- **Planning a round at a meeting point locks the point** (`MeetingPointRepository::getForUpdate()`), after the member or
+  the round, and archiving locks it before it counts the upcoming rounds there. Of the two at the same moment, one is
+  refused: the round finds the point archived, or the point is in use.
 - **A write to a member locks the member first** (`MemberRepository::getForUpdate()`), so nothing lands
   on a member another request erased. Planning a round and signing up lock the member before the round
   (`MemberDirectory::isActiveUntilCommit()`), the order of a deactivation, so nobody signs up while being

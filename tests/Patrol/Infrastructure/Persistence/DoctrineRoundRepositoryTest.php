@@ -218,6 +218,23 @@ final class DoctrineRoundRepositoryTest extends KernelTestCase
         $this->assertEquals([$atFrom, $between], $this->idsOf($found, $justBefore, $atFrom, $atTo, $between));
     }
 
+    #[Test]
+    public function it_locks_the_rounds_from_the_first_instant_up_to_the_last_by_start(): void
+    {
+        $justBefore = $this->stored('2026-11-19T22:59:59+00:00');
+        $atFrom = $this->stored('2026-11-19T23:00:00+00:00');
+        $atTo = $this->stored('2026-11-20T23:00:00+00:00');
+        $between = $this->stored('2026-11-20T21:00:00+00:00');
+        $this->entityManager->clear();
+
+        $found = $this->entityManager->wrapInTransaction(fn(): array => $this->repository->betweenForUpdate(
+            new DateTimeImmutable('2026-11-19T23:00:00+00:00'),
+            new DateTimeImmutable('2026-11-20T23:00:00+00:00'),
+        ));
+
+        $this->assertEquals([$atFrom, $between], $this->idsOf($found, $justBefore, $atFrom, $atTo, $between));
+    }
+
     /**
      * forWalker() reads the meeting point after the round, and Doctrine then sets its id a second time; a readonly id
      * refuses that, and every list of a walker's rounds with such a round fails.

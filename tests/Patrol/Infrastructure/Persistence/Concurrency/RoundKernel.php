@@ -14,18 +14,24 @@ use App\Membership\UseCase\EraseMember\EraseMemberHandler;
 use App\Membership\UseCase\ResetMcpAllowed\ResetMcpAllowedHandler;
 use App\Patrol\Domain\Round\BuddyCaller;
 use App\Patrol\Domain\Round\BuddyMailDays;
+use App\Patrol\Domain\Round\Reminders;
 use App\Patrol\Domain\Round\RoundRepository;
 use App\Patrol\Infrastructure\Persistence\DoctrineBuddyMailDays;
+use App\Patrol\UseCase\AddRoundComment\AddRoundCommentHandler;
+use App\Patrol\UseCase\ArchiveMeetingPoint\ArchiveMeetingPointHandler;
 use App\Patrol\UseCase\CancelRound\CancelRoundHandler;
 use App\Patrol\UseCase\ChangeRound\ChangeRoundHandler;
+use App\Patrol\UseCase\CreateRound\CreateRoundHandler;
 use App\Patrol\UseCase\DeleteRound\DeleteRoundHandler;
 use App\Patrol\UseCase\NotifyBuddyNeeded\NotifyBuddyNeededHandler;
 use App\Patrol\UseCase\ReportRoundResult\ReportRoundResultHandler;
+use App\Patrol\UseCase\SendReminders\SendRemindersHandler;
 use App\Patrol\UseCase\SignUpForRound\SignUpForRoundHandler;
 use App\Patrol\UseCase\WithdrawFromRound\WithdrawFromRoundHandler;
 use App\Settings\Domain\SettingRepository;
 use App\Settings\UseCase\ChangeSettings\ChangeSettingsHandler;
 use App\Settings\UseCase\GetOpenRoundsMailHour\GetOpenRoundsMailHourHandler;
+use App\Settings\UseCase\GetReminderLeadTime\GetReminderLeadTimeHandler;
 use App\Shared\Domain\AuditTrail;
 use App\Shared\Domain\Authorization;
 use App\Shared\Domain\MemberDirectory;
@@ -55,6 +61,9 @@ abstract class RoundKernel extends KernelTestCase
             self::service(ReportRoundResultHandler::class),
             self::service(ChangeRoundHandler::class),
             self::service(DeleteRoundHandler::class),
+            self::service(CreateRoundHandler::class),
+            self::service(AddRoundCommentHandler::class),
+            self::service(ArchiveMeetingPointHandler::class),
             self::service(DeactivateMemberHandler::class),
             self::service(EraseMemberHandler::class),
             self::service(ChangeMemberRolesHandler::class),
@@ -67,6 +76,7 @@ abstract class RoundKernel extends KernelTestCase
             self::service(MemberDirectory::class),
             self::buddyMailDays(),
             self::notifyBuddyNeeded(),
+            self::sendReminders(),
             self::service(SettingRepository::class),
             self::service(RunAs::class),
         );
@@ -87,6 +97,24 @@ abstract class RoundKernel extends KernelTestCase
             self::service(AuditTrail::class),
             self::service(Transaction::class),
             new MockClock(self::BUDDY_MAIL_AT),
+        );
+    }
+
+    /**
+     * Built by hand for the same reasons, on the clock of the buddy mail.
+     */
+    private static function sendReminders(): SendRemindersHandler
+    {
+        return new SendRemindersHandler(
+            self::service(RoundRepository::class),
+            self::service(MemberDirectory::class),
+            new Reminders(),
+            self::service(Authorization::class),
+            self::service(AuditTrail::class),
+            self::service(Notifier::class),
+            self::service(Transaction::class),
+            new MockClock(self::BUDDY_MAIL_AT),
+            new GetReminderLeadTimeHandler(self::service(SettingRepository::class)),
         );
     }
 

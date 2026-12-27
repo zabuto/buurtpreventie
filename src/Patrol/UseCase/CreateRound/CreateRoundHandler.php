@@ -96,7 +96,7 @@ final readonly class CreateRoundHandler
             return null;
         }
 
-        return $this->meetingPoints->get(Uuid::fromString($id));
+        return $this->meetingPoints->getForUpdate(Uuid::fromString($id));
     }
 
     private function comment(Round $round, Uuid $authorId, string $text, DateTimeImmutable $now): void

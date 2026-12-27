@@ -6,6 +6,7 @@ namespace App\Tests\Patrol\Infrastructure\Persistence\Concurrency;
 
 use App\Membership\Domain\Member;
 use App\Membership\Domain\MemberDetails;
+use App\Patrol\Domain\Catalogue\MeetingPoint;
 use App\Patrol\Domain\Catalogue\Outcome;
 use App\Patrol\Domain\Catalogue\OutcomeKind;
 use App\Patrol\Domain\Round\Round;
@@ -57,6 +58,9 @@ abstract class RoundRaceTestCase extends KernelTestCase
     /** @var list<Uuid> */
     private array $outcomeIds = [];
 
+    /** @var list<Uuid> */
+    private array $meetingPointIds = [];
+
     #[Override]
     protected function setUp(): void
     {
@@ -82,10 +86,21 @@ abstract class RoundRaceTestCase extends KernelTestCase
             $this->connection->rollBack();
         }
 
-        $rounds = \array_map(static fn(Uuid $id): string => $id->toBinary(), $this->roundIds);
+        $meetingPoints = \array_map(static fn(Uuid $id): string => $id->toBinary(), $this->meetingPointIds);
+        $roundsAtMeetingPoints = $this->connection->fetchFirstColumn(
+            'SELECT id FROM round WHERE meeting_point_id IN (?)',
+            [$meetingPoints],
+            [ArrayParameterType::BINARY],
+        );
+        $rounds = [...\array_map(static fn(Uuid $id): string => $id->toBinary(), $this->roundIds), ...$roundsAtMeetingPoints];
         $members = \array_map(static fn(Uuid $id): string => $id->toBinary(), $this->memberIds);
-        $this->connection->executeStatement('DELETE FROM audit_entry WHERE subject_id IN (?)', [[...$rounds, ...$members]], [ArrayParameterType::BINARY]);
+        $this->connection->executeStatement(
+            'DELETE FROM audit_entry WHERE subject_id IN (?)',
+            [[...$rounds, ...$members, ...$meetingPoints]],
+            [ArrayParameterType::BINARY],
+        );
         $this->connection->executeStatement('DELETE FROM round WHERE id IN (?)', [$rounds], [ArrayParameterType::BINARY]);
+        $this->connection->executeStatement('DELETE FROM meeting_point WHERE id IN (?)', [$meetingPoints], [ArrayParameterType::BINARY]);
         $this->connection->executeStatement('DELETE FROM buddy_mail_day');
         $this->connection->executeStatement('DELETE FROM login_challenge WHERE member_id IN (?)', [$members], [ArrayParameterType::BINARY]);
         $this->connection->executeStatement('DELETE FROM invitation WHERE member_id IN (?)', [$members], [ArrayParameterType::BINARY]);
@@ -250,6 +265,17 @@ abstract class RoundRaceTestCase extends KernelTestCase
         $this->roundIds[] = $round->id();
 
         return $round->id();
+    }
+
+    final protected function meetingPoint(): Uuid
+    {
+        $meetingPoint = MeetingPoint::create('Playground ' . Uuid::v7()->toBase58());
+        $this->entityManager->persist($meetingPoint);
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+        $this->meetingPointIds[] = $meetingPoint->id();
+
+        return $meetingPoint->id();
     }
 
     final protected function outcome(): Uuid

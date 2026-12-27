@@ -88,6 +88,21 @@ final readonly class DoctrineRoundRepository implements RoundRepository
         ;
     }
 
+    /**
+     * A plain read picks the rounds; the locking read refreshes them in place, so one that moved to another day or is
+     * gone drops out.
+     */
+    #[Override]
+    public function betweenForUpdate(DateTimeImmutable $from, DateTimeImmutable $to): array
+    {
+        $ids = \array_map(static fn(Round $round): string => $round->id()->toBinary(), $this->between($from, $to));
+
+        return \array_values(\array_filter(
+            $this->lockedForUpdate($ids),
+            static fn(Round $round): bool => $round->startsAt() >= $from && $round->startsAt() < $to,
+        ));
+    }
+
     #[Override]
     public function upcoming(DateTimeImmutable $now): array
     {

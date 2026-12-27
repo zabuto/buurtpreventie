@@ -13,11 +13,15 @@ use App\Membership\UseCase\DeactivateMember\DeactivateMemberHandler;
 use App\Membership\UseCase\EraseMember\EraseMemberHandler;
 use App\Membership\UseCase\ResetMcpAllowed\ResetMcpAllowedHandler;
 use App\Patrol\Domain\Round\BuddyMailDays;
+use App\Patrol\UseCase\AddRoundComment\AddRoundCommentHandler;
+use App\Patrol\UseCase\ArchiveMeetingPoint\ArchiveMeetingPointHandler;
 use App\Patrol\UseCase\CancelRound\CancelRoundHandler;
 use App\Patrol\UseCase\ChangeRound\ChangeRoundHandler;
+use App\Patrol\UseCase\CreateRound\CreateRoundHandler;
 use App\Patrol\UseCase\DeleteRound\DeleteRoundHandler;
 use App\Patrol\UseCase\NotifyBuddyNeeded\NotifyBuddyNeededHandler;
 use App\Patrol\UseCase\ReportRoundResult\ReportRoundResultHandler;
+use App\Patrol\UseCase\SendReminders\SendRemindersHandler;
 use App\Patrol\UseCase\SignUpForRound\SignUpForRoundHandler;
 use App\Patrol\UseCase\WithdrawFromRound\WithdrawFromRoundHandler;
 use App\Settings\Domain\SettingRepository;
@@ -38,6 +42,9 @@ final readonly class RoundHandlers
         public ReportRoundResultHandler $report,
         public ChangeRoundHandler $change,
         public DeleteRoundHandler $delete,
+        public CreateRoundHandler $create,
+        public AddRoundCommentHandler $comment,
+        public ArchiveMeetingPointHandler $archiveMeetingPoint,
         public DeactivateMemberHandler $deactivate,
         public EraseMemberHandler $erase,
         public ChangeMemberRolesHandler $changeRoles,
@@ -50,6 +57,7 @@ final readonly class RoundHandlers
         public MemberDirectory $members,
         public BuddyMailDays $buddyMailDays,
         public NotifyBuddyNeededHandler $notifyBuddyNeeded,
+        public SendRemindersHandler $sendReminders,
         public SettingRepository $settings,
         public RunAs $runAs,
     ) {

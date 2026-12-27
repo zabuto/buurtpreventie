@@ -28,7 +28,8 @@ use Symfony\Component\Uid\Uuid;
 
 /**
  * Reminds every active walker once of their rounds of the local calendar day as many days ahead as the association
- * set. Each participation remembers its reminder, so a second run on the same day sends nothing.
+ * set. Each participation remembers its reminder and the rounds are locked, so a second run on the same day sends
+ * nothing, also one at the same moment.
  */
 #[WriteAction(authorization: 'round.send_reminders', audit: 'participation.reminded')]
 final readonly class SendRemindersHandler
@@ -57,7 +58,7 @@ final readonly class SendRemindersHandler
                 $day = $day->next();
             }
 
-            $rounds = $this->rounds->between($day->startsAt(), $day->endsAt());
+            $rounds = $this->rounds->betweenForUpdate($day->startsAt(), $day->endsAt());
 
             foreach ($this->reminders->due($rounds, $this->activeWalkerIds($rounds)) as $reminder) {
                 $this->remind($reminder, $now);

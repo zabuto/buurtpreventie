@@ -67,7 +67,7 @@ final readonly class ChangeRoundHandler
             return null;
         }
 
-        return $this->meetingPoints->get(Uuid::fromString($id));
+        return $this->meetingPoints->getForUpdate(Uuid::fromString($id));
     }
 
     /**
