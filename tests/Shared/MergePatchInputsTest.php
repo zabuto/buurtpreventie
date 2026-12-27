@@ -10,7 +10,6 @@ use App\Patrol\UseCase\ChangeMeetingPoint\ChangeMeetingPoint;
 use App\Patrol\UseCase\ChangeOutcome\ChangeOutcome;
 use App\Patrol\UseCase\ChangeRound\ChangeRound;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Validator\Validation;
@@ -19,7 +18,6 @@ use Symfony\Component\Validator\Validation;
  * A merge patch validates only the groups of the fields sent. The id of what it changes is in no group of its own, so
  * a sequence that leaves out the group of the input itself lets any text through to the handler.
  */
-#[Group('integration')]
 final class MergePatchInputsTest extends TestCase
 {
     /**
