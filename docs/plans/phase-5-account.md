@@ -24,7 +24,7 @@ en vindt Spoed en contact.
 | 10. Mijn activiteit en App op de telefoon | 3 van 3 | klaar |
 | 11. Opleveren | 4 van 5 | open: CI op de pull request |
 
-- **Per**: 27 december 2026, `4d4f157`, schone werkmap.
+- **Per**: 27 december 2026, `6bade6f`, schone werkmap.
 - **Gestopt bij**: fase 1 tot en met 10 zijn klaar. Van fase 11 is alles lokaal gedaan; alleen CI op de pull request is
   niet gelezen.
 - **Volgende**: de sessie die de fasen aanstuurt, pusht, leest CI, vinkt de laatste stap van fase 11 af en laat de
@@ -368,12 +368,14 @@ Hangt af van: elke fase die klaar is. Blijft er een fase open, dan beschrijft de
   `account.spec.js`)
 - [x] `docs/`, `CHANGELOG.md`, `docs/glossary.md` en `docs/threat-model.md` opnieuw gelezen tegen de code en bijgewerkt.
   (`glossary.md` en `threat-model.md` aangevuld, `phase-3.md` verwijst naar beslissingen 74 en 76; `CHANGELOG.md`,
-  `architecture.md`, `configuration.md`, `frontend.md` en `testing.md` kloppen)
+  `architecture.md`, `configuration.md`, `frontend.md` en `testing.md` kloppen; geen document noemt de tijdslimiet van
+  de CI-job "Browser", 60 minuten)
 - [x] In `docs/plans/phase-5.md` de tabel onder Schermen, vastgesteld 2 en 5, en de kolom "Ontbreekt" bij vastgesteld
-  19; in `docs/plans/plan.md` "Fasen en stand". (`4d4f157`)
+  19; in `docs/plans/plan.md` "Fasen en stand". (`4d4f157`, `6bade6f`)
 - [ ] `composer test` zonder database, elke controle onder Controles, en CI groen op de pull request. (Lokaal groen op 27
   december 2026: `composer test` met 3444 tests, waarvan 205 overgeslagen zonder database, elk onderdeel onder
-  Controles, en 1078 browsertests in Chromium. CI leest de sessie die de fasen aanstuurt; Hurl wijzigt niet)
+  Controles, en 1078 browsertests in Chromium, en `router.spec.js` en `account.spec.js` ook in WebKit. CI leest de sessie die de
+  fasen aanstuurt; Hurl wijzigt niet)
 
 **Acceptatie**: Klaar als, punten 1 tot en met 5.
 
