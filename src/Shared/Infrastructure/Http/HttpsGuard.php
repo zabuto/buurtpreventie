@@ -18,7 +18,7 @@ use Symfony\Component\HttpKernel\KernelEvents;
  * and firewall after it get the same refusal. The error page outside the API renders the refusal in a sub-request,
  * which passes.
  */
-#[AsEventListener(event: KernelEvents::REQUEST, priority: 33)]
+#[AsEventListener(event: KernelEvents::REQUEST, priority: 34)]
 final readonly class HttpsGuard
 {
     public function __construct(

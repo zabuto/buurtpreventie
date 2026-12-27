@@ -17,6 +17,9 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\PersistingStoreInterface;
+use Symfony\Component\Lock\Store\InMemoryStore;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -33,6 +36,8 @@ final class TokenLimitTraceTest extends TestCase
 
     private MockClock $clock;
 
+    private ArrayAdapter $traced;
+
     private TokenLimitTrace $trace;
 
     protected function setUp(): void
@@ -41,7 +46,8 @@ final class TokenLimitTraceTest extends TestCase
         $this->auditTrail = new RecordingAuditTrail();
         $this->notifier = new RecordingNotifier();
         $this->clock = new MockClock('2026-11-16T10:00:00+00:00');
-        $this->trace = new TokenLimitTrace($this->tokens, $this->auditTrail, $this->notifier, new ImmediateTransaction(), $this->clock, new ArrayAdapter());
+        $this->traced = new ArrayAdapter();
+        $this->trace = $this->trace(new InMemoryStore());
     }
 
     #[Test]
@@ -96,6 +102,34 @@ final class TokenLimitTraceTest extends TestCase
         $this->trace->dailyLimitReached($this->token()->id()->toRfc4122());
 
         self::assertSame([2, 2], [\count($this->auditTrail->recorded), \count($this->notifier->sent)]);
+    }
+
+    /**
+     * The other request holds the lock until it has left its trace, which is when this one gets it.
+     */
+    #[Test]
+    public function it_leaves_no_second_trace_after_waiting_for_a_request_at_the_same_moment(): void
+    {
+        $tokenId = $this->token()->id()->toRfc4122();
+        $store = $this->createStub(PersistingStoreInterface::class);
+        $store->method('save')->willReturnCallback(fn() => $this->trace->dailyLimitReached($tokenId));
+
+        $this->trace($store)->dailyLimitReached($tokenId);
+
+        self::assertSame([1, 1], [\count($this->auditTrail->recorded), \count($this->notifier->sent)]);
+    }
+
+    private function trace(PersistingStoreInterface $locks): TokenLimitTrace
+    {
+        return new TokenLimitTrace(
+            $this->tokens,
+            $this->auditTrail,
+            $this->notifier,
+            new ImmediateTransaction(),
+            $this->clock,
+            $this->traced,
+            new LockFactory($locks),
+        );
     }
 
     private function token(): ApiToken

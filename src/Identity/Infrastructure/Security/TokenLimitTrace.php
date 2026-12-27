@@ -15,12 +15,13 @@ use DateTimeInterface;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Uid\Uuid;
 
 /**
  * Makes a token that reaches its daily limit visible, the first time on each local day: an audit entry with the
  * name of the token and the channel of the request, and a mail to its member, who can tell whether it was them. A
- * system event, not a change by a member, so no voter asks. Reading itself stays out of the audit log: that would
+ * system event, not a change by a member, so no voter asks. A lock lets requests at the same moment leave one trace. Reading itself stays out of the audit log: that would
  * turn the log into a reading history of every member.
  */
 final readonly class TokenLimitTrace
@@ -33,10 +34,22 @@ final readonly class TokenLimitTrace
         private ClockInterface $clock,
         #[Autowire(service: 'cache.token_requests')]
         private CacheItemPoolInterface $traced,
+        private LockFactory $locks,
     ) {
     }
 
     public function dailyLimitReached(string $tokenId): void
+    {
+        $lock = $this->locks->createLock('token_limit_trace-' . $tokenId);
+        $lock->acquire(blocking: true);
+        try {
+            $this->traceOnce($tokenId);
+        } finally {
+            $lock->release();
+        }
+    }
+
+    private function traceOnce(string $tokenId): void
     {
         $now = $this->clock->now();
         $marker = $this->traced->getItem('limit_reached.' . $tokenId . '.' . LocalTime::of($now)->format('Y-m-d'));

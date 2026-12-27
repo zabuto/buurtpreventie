@@ -465,6 +465,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 - In `prod` a refused login, API token or action reaches the error log of PHP, each message on one line, and so does
   the cause of an MCP tool that fails.
 - Requests at the same moment each count toward the limits on logins, login codes and API tokens, through a lock on a
-  file (`symfony/lock`).
+  file (`symfony/lock`). A token that reaches its daily limit in several requests at once leaves one entry and one mail.
+- A password or API token asked for while its member is deactivated or erased is refused, not stored afterwards.
+- While MCP is off, `/mcp` gives the same 404 to every method.
 - The error log of PHP holds one line per mail that the mail server accepted, with the type of the mail and the id of
   the member. `docs/operations.md` states what that does not tell.

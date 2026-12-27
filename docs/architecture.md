@@ -287,6 +287,7 @@ request without a token, such as a request for a code, also runs on `web`, witho
 once, and a changed role counts from the next request without a new login (`MemberUser` is the same user as long as
 the member is). Deactivating also ends every session, remembered device, invitation and login code
 (`EndRememberedLogins`, `EndMailedLogins`), so a reactivation brings back only the password.
+Creating a token and setting a password lock the member first, so neither is stored after a deactivation or erasure.
 
 `HttpsGuard` runs right after `AcceptLanguageLocale`, before the router, every other guard and the firewalls: in
 `prod` it refuses every request over plain HTTP with the 403 problem `https_required`, so a password, login code or
@@ -316,7 +317,7 @@ read, any other method a write, and every message in a request to `/mcp` a read;
 the write limit too, in `ScopedReferenceHandler`. Above a limit the 429 problem `too_many_requests` with `Retry-After`;
 a tool call above the write limit is a tool error with the same problem and the seconds in `retryAfter`. The paths share
 the limits, so a token stopped on one cannot carry on along the other; a browser session does not count. The first time
-on a local day that a token reaches its daily limit, `TokenLimitTrace` records `api_token.limit_reached` with the name
+on a local day that a token reaches its daily limit, `TokenLimitTrace` records, under a lock of its own, `api_token.limit_reached` with the name
 of the token and the channel of the request, and mails the member (`account.token_limit_reached`) which token and when,
 and to revoke it and tell the coordinator when it was not them. Like the mail about a new token, it holds no link: a
 security warning with one is what a phishing mail looks like, so the member opens the app themselves. Later refusals
@@ -618,8 +619,8 @@ missing.
 
 **A request to `/mcp`** passes, in this order:
 
-1. `McpSwitch`, before the firewall: with `mcpAccess` off every request is the 404 problem `not_found`, and no token
-   is looked up.
+1. `McpSwitch`, before the router and the firewall: with `mcpAccess` off every request, whatever its method, is the 404
+   problem `not_found`, and no token is looked up.
 2. The `mcp` firewall: an API token only. Without one, or with a session cookie alone, an empty 401 with
    `WWW-Authenticate: Bearer`; a session would let another site act as the member. A member without `mcpAllowed`
    and without a role in `mcpRoles` gets the 403 problem `mcp_not_for_role` here.

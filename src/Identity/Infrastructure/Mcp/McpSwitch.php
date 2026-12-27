@@ -15,10 +15,11 @@ use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 
 /**
- * Answers every request to the MCP server with 404 while the association keeps MCP off. Runs before the firewall, so
- * a token is neither looked up nor marked as used, and an association without MCP shows no sign of one.
+ * Answers every request to the MCP server with 404 while the association keeps MCP off. Runs before the router and the
+ * firewall: a wrong method gets the same 404 instead of a 405 that names the right ones, a token is neither looked up nor
+ * marked as used, and an association without MCP shows no sign of one.
  */
-#[AsEventListener(event: KernelEvents::REQUEST, priority: 16)]
+#[AsEventListener(event: KernelEvents::REQUEST, priority: 33)]
 final readonly class McpSwitch
 {
     public const string PATH = RequestPath::MCP;

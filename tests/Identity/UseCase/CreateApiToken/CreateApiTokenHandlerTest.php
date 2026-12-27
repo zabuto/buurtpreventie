@@ -15,6 +15,7 @@ use App\Settings\UseCase\GetApiTokenAccess\GetApiTokenAccessHandler;
 use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\Actor;
 use App\Shared\Domain\AuditedAction;
+use App\Shared\Domain\MemberProfile;
 use App\Shared\Domain\Notification;
 use App\Shared\Domain\ReauthenticationRequired;
 use App\Tests\Identity\Fake\FixedSecretGenerator;
@@ -22,6 +23,7 @@ use App\Tests\Identity\Fake\InMemoryApiTokenRepository;
 use App\Tests\Settings\Fake\InMemorySettingRepository;
 use App\Tests\Shared\Fake\FakeAuthorization;
 use App\Tests\Shared\Fake\FixedExecutionContext;
+use App\Tests\Shared\Fake\FixedMemberDirectory;
 use App\Tests\Shared\Fake\FixedRecentAuthentication;
 use App\Tests\Shared\Fake\ImmediateTransaction;
 use App\Tests\Shared\Fake\RecordingAuditTrail;
@@ -181,8 +183,30 @@ final class CreateApiTokenHandlerTest extends TestCase
         $this->handler(withActor: false)(new CreateApiToken('Script', ['read'], self::IN_90_DAYS));
     }
 
-    private function handler(?FakeAuthorization $authorization = null, bool $recent = true, bool $withActor = true): CreateApiTokenHandler
+    /**
+     * A deactivation revokes the tokens of the member, so one stored after it would work once the member is active again.
+     */
+    #[Test]
+    public function it_creates_no_token_for_a_member_who_was_deactivated_since_the_request_came_in(): void
     {
+        $refusal = null;
+        try {
+            $this->handler(active: false)(new CreateApiToken('Script', ['read'], self::IN_90_DAYS));
+        } catch (AccessDenied $exception) {
+            $refusal = $exception;
+        }
+
+        $this->assertNotNull($refusal);
+        $this->assertNull($this->tokens->bySecretHash(ApiToken::hash('bpt_0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef')));
+        $this->assertSame([[], []], [$this->auditTrail->recorded, $this->notifier->sent]);
+    }
+
+    private function handler(
+        ?FakeAuthorization $authorization = null,
+        bool $recent = true,
+        bool $withActor = true,
+        bool $active = true,
+    ): CreateApiTokenHandler {
         return new CreateApiTokenHandler(
             $this->tokens,
             new FixedSecretGenerator(),
@@ -194,6 +218,7 @@ final class CreateApiTokenHandlerTest extends TestCase
             new ImmediateTransaction(),
             new MockClock(self::NOW),
             new GetApiTokenAccessHandler($this->settings),
+            new FixedMemberDirectory([new MemberProfile($this->memberId, 'Mila J.', 'Mila J. Bakker', null, $active)]),
         );
     }
 }

@@ -32,6 +32,7 @@ final class McpSwitchTest extends ApiTestCase
         yield 'GET' => ['GET'];
         yield 'POST' => ['POST'];
         yield 'DELETE' => ['DELETE'];
+        yield 'a method without a route' => ['PUT'];
     }
 
     #[DataProvider('methods')]
