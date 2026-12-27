@@ -419,7 +419,7 @@ Oudere toestellen test CI: browsertests in Chromium, WebKit en Firefox, en de co
 | Inloggen | Wachtwoordmanager en plakken toegestaan, geen puzzels of captcha |
 | Vaste hulp | Spoed en contact (contact coördinator en wat te doen bij spoed) staat telkens op dezelfde plek: in Mijn account, op elk foutscherm en tijdens een ronde in de bovenbalk (`docs/plans/phase-5.md`, beslissingen 44 en 46) |
 | Contrast | Tekst 4,5 : 1, knoppen en randen 3 : 1; brandingkleuren worden bij opslaan gecontroleerd, ook in donkere modus |
-| Taal | `lang="nl"` of `"en"` op de pagina, afhankelijk van de instelling; een lid kiest op Taal een eigen taal (`docs/plans/phase-5.md`, beslissing 76) |
+| Taal | `lang="nl"` of `"en"` op de pagina: de taal van de telefoon, en na het inloggen die van het lid, dat op Taal zelf kiest (`docs/plans/phase-5.md`, beslissing 76) |
 
 Uitzondering: mislukt inloggen met e-mailadres en wachtwoord. Dan staat er één melding boven beide velden: "E-mailadres of wachtwoord klopt niet. Probeer het opnieuw." De melding zegt niet welk veld fout was. Anders kan iemand uitproberen welke e-mailadressen een account hebben. Beide velden krijgen `aria-invalid="true"` en verwijzen met `aria-describedby` naar die ene melding. De melding heeft `role="alert"`. Na een mislukte poging blijft het e-mailadres staan en is het wachtwoordveld leeg. De server doet hetzelfde (`docs/plans/phase-2.md`, T5): een fout wachtwoord, een onbekend adres en een gedeactiveerd lid geven dezelfde 401, en de tijd verraadt niets. Zo geven scherm en server samen niets prijs.
 
@@ -701,11 +701,11 @@ De repo bevat geen enkele verwijzing naar een specifieke vereniging: technische 
 | Afzendernaam van de e-mail | `Setting`; het afzenderadres blijft `MAILER_FROM` | de naam van de vereniging |
 | Contact coördinator (naam, e-mail, telefoon) | `Setting`, alleen voor ingelogde leden in `/config` | leeg |
 | Rijen onder "Contact en melden" op Spoed en contact: naam, link (`https` of telefoonnummer) en korte toelichting, hooguit vijf, zoals een WhatsApp-groep, BuitenBeter of 14 met het netnummer (besloten op 26 december 2026, `docs/plans/phase-5.md` beslissing 74); in de API `contactLinks` | `Setting` (lijst), alleen voor ingelogde leden in `/config` | leeg (geen blok) |
-| Teksten: welkom, "wat te doen bij spoed" | `Setting` (platte tekst, per taal) | neutrale standaardtekst in `nl` en `en` |
+| Teksten: welkom, "wat te doen bij spoed" | `Setting` (platte tekst, één veld per tekst met de talen onder elkaar; `docs/plans/phase-5.md`, beslissing 76) | neutrale standaardtekst in `nl` en `en` |
 | Privacyverklaring en toegankelijkheidsverklaring | `Setting` (URL naar een pagina van de vereniging) | leeg |
 | Minimum- en maximumaantal lopers, herinnering N dagen vooraf | `Setting` | 2, 7 en 1 |
 | Uur van de mail over open rondes (`openRoundsMailHour`), 7 tot en met 20 | `Setting` | 9:00 |
-| Taal | `Setting` | `nl` |
+| Taal van de teksten van de vereniging, en van de mail aan een lid zonder eigen taal | `Setting` | `nl` |
 | API-tokens aan of uit (`apiAccess`) | `Setting` | aan |
 | MCP aan of uit (`mcpAccess`) | `Setting` | uit |
 | Rollen die een lid via MCP houdt (`mcpRoles`) | `Setting` | alle vier |
