@@ -1,4 +1,4 @@
-import { expect, mockApi, test } from '../../support/test.js';
+import { expect, mockApi, tabTo, test } from '../../support/test.js';
 import { gap, MARY, round, startAnswers } from '../../support/rounds.js';
 
 const heading = (page, name) => page.getByRole('heading', { level: 1, name });
@@ -122,6 +122,40 @@ for (const [state, answer, title] of [
         await expect(page.getByRole('region', { name: 'Loopmaatje nodig' })).toBeVisible();
     });
 }
+
+for (const [state, answer, title] of [
+    ['the app fails', [500, {}], 'Hier liep iets mis'],
+    ['there is no connection', 'no connection', 'Er ging iets mis'],
+]) {
+    test(`the keyboard alone leads from the page that shows when ${state} to SOS and contact and to Start`, async ({ page }) => {
+        let gaps = answer;
+        await mockApi(page, { ...startAnswers(), 'GET /staffing-gaps': () => gaps });
+        await page.goto('/app/');
+        await expect(heading(page, title)).toBeFocused();
+
+        await tabTo(page, page.getByRole('link', { name: 'Spoed en contact' }));
+        await page.keyboard.press('Enter');
+        await expect(heading(page, 'Spoed en contact')).toBeFocused();
+        await page.goBack();
+        await expect(heading(page, title)).toBeFocused();
+        gaps = { gaps: [] };
+        await tabTo(page, page.getByRole('button', { name: 'Opnieuw proberen' }));
+        await page.keyboard.press('Enter');
+
+        await expect(page.getByRole('region', { name: 'Loopmaatje nodig' })).toBeVisible();
+    });
+}
+
+test('the keyboard alone leads from a page that does not exist to Start', async ({ page }) => {
+    await mockApi(page, startAnswers());
+    await page.goto('/app/#/unknown');
+    await expect(heading(page, 'Pagina niet gevonden')).toBeVisible();
+
+    await tabTo(page, page.getByRole('link', { name: 'Naar Start' }));
+    await page.keyboard.press('Enter');
+
+    await expect(page.getByRole('region', { name: 'Loopmaatje nodig' })).toBeVisible();
+});
 
 // A page that shows before the app knows who is logged in would fetch its data twice.
 test('"Try again" shows the page once the app is ready, which then fetches its data once', async ({ page }) => {

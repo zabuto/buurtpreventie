@@ -1,4 +1,4 @@
-import { CONFIG, expect, expectReflow, mockApi, test } from '../../support/test.js';
+import { CONFIG, expect, expectReflow, mockApi, tabTo, test } from '../../support/test.js';
 import { MARY, startAnswers } from '../../support/rounds.js';
 
 const STANDARD_NL = 'Is er gevaar, of zie je een misdrijf of iets verdachts? Bel 112.\n\nGeen spoed, wel de politie nodig? Bel 0900-8844.';
@@ -388,4 +388,53 @@ test('a coordinator without a phone number and an address is not on the page', a
     await expect(emergency(page)).toBeVisible();
     await expect(coordinator(page)).toHaveCount(0);
     await expect(page.getByText('Sanne Visser')).toHaveCount(0);
+});
+
+test('a member reaches every number and address with the keyboard alone', async ({ page }) => {
+    await openHelp(page, {
+        emergencyText: dutch(STANDARD_NL),
+        contactLinks: [ROWS[1]],
+        contact: { name: 'Sanne Visser', email: 'sanne@example.org', phone: '06 1234 5678' },
+    });
+
+    for (const target of [
+        emergency(page).getByRole('link', { name: 'Bel 112' }),
+        emergency(page).getByRole('link', { name: 'Bel 0900-8844' }),
+        contact(page).getByRole('link', { name: /Gemeente bellen/ }),
+        coordinator(page).getByRole('link', { name: 'Bellen' }),
+        coordinator(page).getByRole('link', { name: 'Mailen' }),
+    ]) {
+        await tabTo(page, target);
+        await expect(target).toHaveCSS('outline-style', 'solid');
+    }
+});
+
+test('a member gets the rest of the page with the keyboard alone', async ({ page }) => {
+    let config = 'no connection';
+    await mockApi(page, { ...startAnswers(), 'GET /config': () => config });
+    await page.goto('/app/#/help');
+    await expect(callsTo112(page)).toBeVisible();
+    config = { ...CONFIG, contactLinks: [], emergencyText: dutch(STANDARD_NL) };
+
+    await tabTo(page, page.getByRole('button', { name: 'Opnieuw proberen' }));
+    await page.keyboard.press('Enter');
+
+    await expect(emergency(page)).toContainText('Geen spoed, wel de politie nodig?');
+    await expect(heading(page, 'Spoed en contact')).toBeFocused();
+});
+
+test('the button for 112 stays while the answer to "Try again" is slow', async ({ page }) => {
+    let config = [500, {}];
+    const calls = await mockApi(page, { ...startAnswers(), 'GET /config': () => config });
+    await page.goto('/app/#/help');
+    await expect(callsTo112(page)).toHaveCount(1);
+    let answer;
+    config = new Promise((resolve) => { answer = resolve; });
+
+    await page.getByRole('button', { name: 'Opnieuw proberen' }).click();
+
+    await expect.poll(() => calls.filter(({ key }) => key === 'GET /config').length).toBe(2);
+    await expect(callsTo112(page)).toBeVisible();
+    answer({ ...CONFIG, contactLinks: [], emergencyText: dutch(STANDARD_NL) });
+    await expect(emergency(page)).toContainText('Geen spoed, wel de politie nodig?');
 });

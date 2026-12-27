@@ -235,6 +235,20 @@ async function hold(page, address) {
     return release;
 }
 
+test('Start says that the rounds are on their way while the answer is slow', async ({ page }) => {
+    await mockApi(page, startAnswers());
+    const release = await hold(page, '**/staffing-gaps?*');
+    const waiting = page.getByText('Even geduld, je rondes komen eraan.');
+
+    await page.goto('/app/');
+
+    await expect(waiting).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Hoofdmenu' })).toBeVisible();
+    release();
+    await expect(open(page)).toBeVisible();
+    await expect(waiting).toHaveCount(0);
+});
+
 test('two rounds joined on a slow connection both count', async ({ page }) => {
     const [first, second] = [gap('2026-11-16T19:00:00Z', ['Peter']), gap('2026-11-17T19:00:00Z', ['Fatima'])];
     const calls = await openStart(page, { gaps: [first, second] }, MONDAY_EVENING, {

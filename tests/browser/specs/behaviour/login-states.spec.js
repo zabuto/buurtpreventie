@@ -1,4 +1,4 @@
-import { CONFIG, expect, mockApi, tabKey, tabTo, test } from '../../support/test.js';
+import { clickTwice, CONFIG, expect, mockApi, tabKey, tabTo, test } from '../../support/test.js';
 import { MARY, startAnswers } from '../../support/rounds.js';
 
 const VISITOR = { 'GET /me': [401, { type: 'urn:buurtpreventie:problem:unauthorized' }] };
@@ -160,6 +160,20 @@ for (const [failure, answer, message] of [
         await expect(page.getByRole('alert')).toHaveText(message);
         await expect(email(page)).toHaveValue('mary@example.org');
         await expect(password(page)).toHaveValue('lantern bicycle harbour');
+    });
+}
+
+for (const [name, request] of [['Inloggen', 'POST /auth/login'], ['Stuur me een code per mail', 'POST /auth/login-code']]) {
+    test(`tapping "${name}" twice on a slow connection sends one request`, async ({ page }) => {
+        const calls = await mockApi(page, { ...VISITOR, [request]: [500, {}] });
+        await page.goto('/app/');
+        await email(page).fill('mary@example.org');
+        await password(page).fill('lantern bicycle harbour');
+
+        await clickTwice(page, page.getByRole('button', { name }));
+
+        await expect(page.getByRole('alert')).toBeVisible();
+        expect(calls.filter(({ key }) => key.startsWith('POST')).map(({ key }) => key)).toEqual([request]);
     });
 }
 
@@ -409,6 +423,21 @@ test('too many tries with a code say how long to wait', async ({ page }) => {
     await logIn(page).click();
 
     await expect(page.getByRole('alert')).toHaveText('Te vaak een verkeerde code. Wacht tot 19:30 en probeer het opnieuw.');
+});
+
+test('a code that meets no connection stays filled in, and works on a second try', async ({ page }) => {
+    let member = VISITOR['GET /me'];
+    let answer = 'no connection';
+    await askForCode(page, { ...startAnswers(), 'GET /me': () => member, 'POST /auth/login-code/verify': () => answer });
+    await code(page).fill('482913');
+
+    await logIn(page).click();
+
+    await expect(page.getByRole('alert')).toHaveText('Geen internet. Probeer het opnieuw als je weer internet hebt.');
+    await expect(code(page)).toHaveValue('482913');
+    [member, answer] = [MARY, [204]];
+    await logIn(page).click();
+    await expect(page.getByRole('region', { name: 'Loopmaatje nodig' })).toBeVisible();
 });
 
 test('tapping "Log in" twice sends a code once', async ({ page }) => {

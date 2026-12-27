@@ -1,4 +1,4 @@
-import { CONFIG, expect, mockApi, test } from '../../support/test.js';
+import { CONFIG, expect, mockApi, tabTo, test } from '../../support/test.js';
 import { MARY, startAnswers } from '../../support/rounds.js';
 
 const FAILURE = [500, {}];
@@ -83,6 +83,18 @@ test('"Try again" loads the page that somebody the app could not recognise asked
 
     await expect(page.getByRole('region', { name: 'Loopmaatje nodig' })).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Hoofdmenu' })).toBeVisible();
+});
+
+test('somebody the app could not recognise reaches Start with the keyboard alone', async ({ page }) => {
+    let me = FAILURE;
+    await openUnrecognised(page, { 'GET /me': () => me });
+    me = MARY;
+
+    await tabTo(page, retry(page));
+    await expect(retry(page)).toHaveCSS('outline-style', 'solid');
+    await page.keyboard.press('Space');
+
+    await expect(page.getByRole('region', { name: 'Loopmaatje nodig' })).toBeVisible();
 });
 
 test('a visitor keeps the page of a visitor while "Try again" waits for an answer', async ({ page }) => {
