@@ -177,7 +177,7 @@ jsonpath "$.entries[0].roundStartsAt" == null
 GET {{baseUrl}}/api/v1/me/export
 HTTP 200
 [Asserts]
-header "Content-Disposition" contains "attachment"
+header "Content-Disposition" matches /^attachment; filename=buurtpreventie-gegevens-\d{4}-\d{2}-\d{2}-\d{4}\.json$/
 jsonpath "$.profile.email" == "{{email}}"
 jsonpath "$.profile.language" == "nl"
 

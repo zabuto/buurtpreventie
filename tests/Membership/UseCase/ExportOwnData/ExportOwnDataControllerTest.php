@@ -28,6 +28,7 @@ use App\Tests\Support\ApiTestCase;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Symfony\Component\Clock\MockClock;
 
 #[Group('functional')]
 final class ExportOwnDataControllerTest extends ApiTestCase
@@ -45,7 +46,6 @@ final class ExportOwnDataControllerTest extends ApiTestCase
         $client->request('GET', '/api/v1/me/export');
 
         self::assertResponseIsSuccessful();
-        self::assertResponseHeaderSame('Content-Disposition', 'attachment; filename=buurtpreventie-export.json');
         /** @var array{profile: array{email: string}, patrol: array{rounds: list<mixed>, comments: list<mixed>}, tokens: array{tokens: list<array{name: string}>}, activity: list<array{action: string}>} $export */
         $export = self::json($client);
         self::assertSame(
@@ -58,6 +58,23 @@ final class ExportOwnDataControllerTest extends ApiTestCase
                 \array_column($export['activity'], 'action'),
             ],
         );
+    }
+
+    /**
+     * Two files on one phone show which is the newest, on the clock the member lives by.
+     */
+    #[Test]
+    public function it_names_the_file_after_the_moment_of_the_export_in_the_netherlands(): void
+    {
+        $client = self::createClient();
+        $client->disableReboot();
+        self::actingAs($client);
+        self::service(MockClock::class)->modify('2026-12-25T23:47:59+00:00');
+
+        $client->request('GET', '/api/v1/me/export');
+
+        self::assertResponseHeaderSame('Content-Disposition', 'attachment; filename=buurtpreventie-gegevens-2026-12-26-0047.json');
+        self::assertSame('2026-12-26T00:47:59+01:00', self::json($client)['exportedAt'] ?? null);
     }
 
     #[Test]

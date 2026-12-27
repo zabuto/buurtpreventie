@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Membership\UseCase\ExportOwnData;
 
+use DateTimeImmutable;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\HeaderUtils;
@@ -27,9 +28,16 @@ final readonly class ExportOwnDataController
     )]
     public function __invoke(): JsonResponse
     {
+        $export = ($this->handler)(new ExportOwnData());
+
         return new JsonResponse(
-            ($this->handler)(new ExportOwnData()),
-            headers: ['Content-Disposition' => HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_ATTACHMENT, 'buurtpreventie-export.json')],
+            $export,
+            headers: ['Content-Disposition' => HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_ATTACHMENT, self::fileNameOf($export))],
         );
+    }
+
+    private static function fileNameOf(ExportOwnDataOutput $export): string
+    {
+        return \sprintf('buurtpreventie-gegevens-%s.json', new DateTimeImmutable($export->exportedAt)->format('Y-m-d-Hi'));
     }
 }
