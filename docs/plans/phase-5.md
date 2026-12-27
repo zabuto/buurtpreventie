@@ -1219,6 +1219,7 @@ Alle besloten op 27 december 2026.
     - Op trage 4G (1,6 Mbit/s) kost 30 KB ongeveer 0,15 seconde, één keer.
     - De release van fase 6b haalt het commentaar uit de bestanden; dat scheelt ongeveer 15 KB (`plan.md`, Fase 6b). De
       grens blijft gelden voor de bestanden in de repository.
+    - Wordt het toch meer, dan volgt het reserveplan uit beslissing 85.
     - Alternatief: elk scherm pas laden als het nodig is. Dan kan elk scherm apart mislukken zonder bereik.
 80. **Bij het plannen en wijzigen heet het tekstveld "Waar spreken jullie af?"** en gaat het naar `startNote`. Elk lid
     leest het, en dat staat onder het veld. Een opmerking zou het gezochte loopmaatje niet zien (beslissing 78).
@@ -1244,6 +1245,32 @@ Alle besloten op 27 december 2026.
     | Wie de rondes bewaart | de service worker, op adres | de app zelf, onder een vaste naam per lijst; de service worker bewaart alleen de bestanden van de app en het logo | Start vraagt de ronde van nu op met een adres dat elke minuut anders is, dus een cache op adres vindt dat antwoord nooit terug |
     | De initialen | apart bewaard, twee letters | niet apart; ze volgen uit de bewaarde weergavenaam | een tweede veld kan alleen maar gaan afwijken |
     | De taal | die van de vereniging, uit `/config` | die van het lid | anders opent een lid dat Engels koos de app zonder bereik in het Nederlands; een lid heeft pas een eigen taal sinds beslissing 76 |
+
+85. **De app heeft kernschermen: wat een loper buiten of met haast nodig heeft, en wat moet werken als iets anders
+    misgaat.** Ze zijn het belangrijkst voor de app, niet alleen voor de grootte.
+
+    | Kernscherm | Waarom | Deel |
+    | --- | --- | --- |
+    | Spoed en contact | de enige plek met de knop voor 112; mag nooit mislukken | 2 |
+    | Start | het eerste scherm, met "Ik loop mee" | 1 |
+    | Inloggen en Code invoeren | zonder deze twee komt een loper er niet in | 1 |
+    | de foutschermen | anders is er niets te tonen als een ander scherm mislukt | 1 |
+    | Ronde | wie loopt mee, waar en hoe laat, vaak buiten gelezen | 3a |
+    | Mijn rondes en Kalender | de tabbalk, en leesbaar zonder bereik (beslissing 82) | 3a |
+    | Afmelden en Resultaat melden | anderen wachten erop | 3b |
+
+    De andere schermen zijn geen kern: Mijn account en alles daaronder, Koppelingen, Welkom, een wachtwoord instellen,
+    een ronde plannen, wijzigen of verwijderen, en een opmerking plaatsen of verwijderen.
+    - **Bij het bouwen en nakijken gaat de kern voor**: een fout op een kernscherm wordt hersteld vóór een pull request
+      van draft gaat. Moet er iets af, dan eerst buiten de kern.
+    - **Bij het testen**: elk kernscherm heeft een browsertest met alleen het toetsenbord, met een traag antwoord en
+      zonder bereik. Op een echte telefoon en in de testsessie na de eerste release komen ze als eerste aan de beurt.
+    - **Voor de grootte is dit het reserveplan.** Komt de app na deel 3b boven 130 KB (beslissing 79), dan laadt ze de
+      kern meteen, en haalt ze de andere schermen op de achtergrond op zodra Start in beeld staat. Op 27 december 2026
+      is dat ongeveer 52 van de 77 KB. Dat gebeurt dan in deel 4, samen met de service worker: die voorkomt dat een app
+      die open bleef, na een update een nieuw scherm bij oude bestanden laadt. Op iOS 15 is er geen service worker, dus
+      daar vraagt dat een eigen oplossing.
+    - Alternatief: alle schermen even belangrijk. Dan zegt niets welke fout het eerst hersteld wordt.
 
 ## Nieuwe afhankelijkheden (goedgekeurd op 18 november 2026)
 

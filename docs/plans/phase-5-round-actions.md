@@ -37,7 +37,7 @@ Een loper plant, wijzigt en verwijdert een ronde, meldt zich af, plaatst een opm
 | Planning a round | alle drie | concept |
 | nieuw, uit prompt S | `confirm-withdrawal-enough`, `delete-round`, `delete-comment` | nog te maken |
 
-Bronnen: `docs/plans/phase-5.md` voor de feiten (vastgesteld 1 tot en met 29), de beslissingen (1 tot en met 84), de
+Bronnen: `docs/plans/phase-5.md` voor de feiten (vastgesteld 1 tot en met 29), de beslissingen (1 tot en met 85), de
 afspraken en [de lessen uit deel 2](phase-5.md#lessen-uit-deel-2); een beslissing zonder bestandsnaam hieronder staat
 daar. `docs/plans/phase-5-rounds.md` voor de toestanden van een ronde en voor prompt S, die ook de schermen van dit deel
 aanpast.
@@ -246,9 +246,9 @@ specs ook in WebKit en Firefox, en de grootte van de app.
 
 | Fase | Model | Omdat | Beslissingen |
 | --- | --- | --- | --- |
-| 1 | `opus` | het patroon voor elk formulier erna, en een ronde die verdwijnt | 36, 37, 44, 52, 78 |
+| 1 | `opus` | het patroon voor elk formulier erna, en een ronde die verdwijnt | 36, 37, 44, 52, 78, 85 |
 | 2 | `sonnet` | een formulier volgens het patroon | 23, 38, 44, 58, 81 |
-| 3 | `opus` | wat elk lid leest, en twee lopers die tegelijk melden | 23, 37, 44, 52, 54, 58, 62 |
+| 3 | `opus` | wat elk lid leest, en twee lopers die tegelijk melden | 23, 37, 44, 52, 54, 58, 62, 85 |
 | 4 | `opus` | rekenen met tijd, en een fout per veld | 23, 44, 58, 80 |
 | 5 | `opus` | een wijziging die de ronde van een ander kan raken | 44, 52, 80, 81 |
 | 6 | `sonnet` | documenten en controles, daarna leest `opus` alles na | 23, 29, 34 |

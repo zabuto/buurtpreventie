@@ -40,7 +40,7 @@ De app opent zonder bereik met de laatst opgehaalde rondes en meldt een nieuwe v
 | Start | `start-offline`, `update-available` | goedgekeurd |
 | nieuw, uit prompt S | `calendar-offline`, `my-rounds-offline` | nog te maken |
 
-Bronnen: `docs/plans/phase-5.md` voor de feiten (vastgesteld 1 tot en met 29), de beslissingen (1 tot en met 84), de
+Bronnen: `docs/plans/phase-5.md` voor de feiten (vastgesteld 1 tot en met 29), de beslissingen (1 tot en met 85), de
 afspraken en [de lessen uit deel 2](phase-5.md#lessen-uit-deel-2); een beslissing zonder bestandsnaam hieronder staat
 daar. Prompt S staat in [phase-5-rounds.md](phase-5-rounds.md#prompt-s-de-conceptschermen-gelijk-aan-de-api).
 
@@ -284,7 +284,7 @@ wat onder Controles in [phase-5-rounds.md](phase-5-rounds.md#controles) staat, e
 | --- | --- | --- | --- |
 | 1 | `opus` | een fout hier houdt lopers op een oude versie | 27, 29, 32, 33 |
 | 2 | `opus` | wat er op een verloren telefoon staat | 32, 41, 42, 74, 84 |
-| 3 | `opus` | de volgorde bij het starten verandert | 32, 36, 37, 44, 46, 82, 84 |
+| 3 | `opus` | de volgorde bij het starten verandert | 32, 36, 37, 44, 46, 82, 84, 85 |
 | 4 | `opus` | twee versies van de app tegelijk | 32, 37, 44 |
 | 5 | `sonnet` | een veld in een bestaand antwoord | 73, 83 |
 | 6 | `opus` | een openbare verklaring die moet kloppen | 24, 29, 30, 34, 44, 50 |

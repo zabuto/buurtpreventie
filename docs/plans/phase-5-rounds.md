@@ -41,7 +41,7 @@ Een loper opent een ronde, loopt met één tik mee, ziet de eigen rondes en vind
 | Errors with a round | `not-found`, `no-access` | goedgekeurd |
 | nieuw, uit prompt S | `round-started-alone`, `round-past-unreported` | nog te maken |
 
-Bronnen: `docs/plans/phase-5.md` voor de feiten (vastgesteld 1 tot en met 29), de beslissingen (1 tot en met 84), de
+Bronnen: `docs/plans/phase-5.md` voor de feiten (vastgesteld 1 tot en met 29), de beslissingen (1 tot en met 85), de
 afspraken en [de lessen uit deel 2](phase-5.md#lessen-uit-deel-2); een beslissing zonder bestandsnaam hieronder staat
 daar. `docs/design/walker/mobile/` voor de afbeeldingen en de README. De conceptschermen zijn op 27 december 2026 naast
 de API gelegd, in versie `1798323193-982e` van het canvas; wat niet klopt, staat in prompt S (Bijlagen).
@@ -304,12 +304,12 @@ in de README.
 
 | Fase | Model | Omdat | Beslissingen |
 | --- | --- | --- | --- |
-| 1 | `opus` | de toestand van een ronde en het patroon voor elk scherm erna; wie een opmerking leest | 44, 46, 52, 78, 79 |
-| 2 | `opus` | wie wat van een ander ziet, en een wedloop om de laatste plek | 22, 36, 37, 44, 48, 52, 53, 61, 78 |
-| 3 | `opus` | spoedhulp tijdens een ronde, en de toelichting die niet iedereen mag lezen | 38, 46, 54, 61, 62, 64 |
-| 4 | `sonnet` | een lijst volgens het patroon, bewezen door browsertests | 21, 36, 51, 54, 57, 62 |
-| 5 | `opus` | rekenen met weken en tijdzones, en een tabel op 320 px | 5, 21, 36, 54, 62 |
-| 6 | `sonnet` | dezelfde gegevens in een andere vorm | 5, 21, 62 |
+| 1 | `opus` | de toestand van een ronde en het patroon voor elk scherm erna; wie een opmerking leest | 44, 46, 52, 78, 79, 85 |
+| 2 | `opus` | wie wat van een ander ziet, en een wedloop om de laatste plek | 22, 36, 37, 44, 48, 52, 53, 61, 78, 85 |
+| 3 | `opus` | spoedhulp tijdens een ronde, en de toelichting die niet iedereen mag lezen | 38, 46, 54, 61, 62, 64, 85 |
+| 4 | `sonnet` | een lijst volgens het patroon, bewezen door browsertests | 21, 36, 51, 54, 57, 62, 85 |
+| 5 | `opus` | rekenen met weken en tijdzones, en een tabel op 320 px | 5, 21, 36, 54, 62, 85 |
+| 6 | `sonnet` | dezelfde gegevens in een andere vorm | 5, 21, 62, 85 |
 | 7 | `sonnet` | documenten en controles, daarna leest `opus` alles na | 5, 29 |
 
 ### Opdracht per fase
