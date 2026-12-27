@@ -21,12 +21,12 @@ en vindt Spoed en contact.
 | 7. Mijn gegevens en bevestigen met een code | 7 van 7 | klaar |
 | 8. Koppelingen | 5 van 5 | klaar |
 | 9. Meldingen, Weergave en Taal | 6 van 6 | klaar |
-| 10. Mijn activiteit en App op de telefoon | 0 van 3 | open |
+| 10. Mijn activiteit en App op de telefoon | 3 van 3 | klaar |
 | 11. Opleveren | 0 van 5 | open |
 
-- **Per**: 27 december 2026, `5773fe8`, schone werkmap.
-- **Gestopt bij**: fase 1 tot en met 9 zijn klaar. Fase 9 wijzigt de API, OpenAPI en `hurl/` niet.
-- **Volgende**: fase 10, Mijn activiteit en App op de telefoon.
+- **Per**: 27 december 2026, `6fe7da3`, schone werkmap.
+- **Gestopt bij**: fase 1 tot en met 10 zijn klaar. Fase 10 wijzigt de API, OpenAPI en `hurl/` niet.
+- **Volgende**: fase 11, Opleveren.
 - **Wacht op een mens**: niets.
 - **Let op**: fase 3 voegt een kolom toe. De sessie die de fasen aanstuurt, migreert eerst de dev-database, vult die
   opnieuw en draait dan Hurl. De migratie is heen en terug gedraaid op één lokale database; de drie databases van CI
@@ -341,11 +341,13 @@ Hangt af van: fase 3 en 4.
 
 Hangt af van: fase 3 en 4.
 
-- [ ] Mijn activiteit met de teksten uit `my-activity.md` in `nl.json` en `en.json`, en een test dat elke actie die op
-  naam van een lid in het auditlog komt een eigen tekst heeft (beslissing 70).
-- [ ] App op de telefoon (beslissing 73), met een browsertest op de vooraf gekozen telefoon bij een iPhone en bij
-  Android, op het wisselen, en op "Je gebruikt de app al." in de geïnstalleerde app.
-- [ ] De uiterlijktests voor de twee schermen.
+- [x] Mijn activiteit met de teksten uit `my-activity.md` in `nl.json` en `en.json`, en een test dat elke actie die op
+  naam van een lid in het auditlog komt een eigen tekst heeft (beslissing 70). (`ActivityLinesTest` leest de acties uit
+  `src/`; `behaviour/activity.spec.js` elke regel in beide talen)
+- [x] App op de telefoon (beslissing 73), met een browsertest op de vooraf gekozen telefoon bij een iPhone en bij
+  Android, op het wisselen, en op "Je gebruikt de app al." in de geïnstalleerde app. (`behaviour/install-app.spec.js`,
+  met een nagebootste telefoon; een echte is niet geprobeerd)
+- [x] De uiterlijktests voor de twee schermen. (`appearance/activity.spec.js`, `appearance/install-app.spec.js`)
 
 **Acceptatie**: de browsertests in Chromium en `tests/Frontend` groen, en de afbeeldingen naast de schermen gelegd.
 
@@ -705,3 +707,17 @@ staat, en per beslissing die op de gebruiker wacht.
 | 9 | Keuze | Weigert de browser opslag, dan geldt de keuze op Weergave tot de pagina sluit, zonder melding | Zoals bij het verzoek om een code | `appearance.js` |
 | 9 | Keuze | `expectReflow()`, van alle uiterlijktests, verdubbelt de maat die op het scherm staat in plaats van 225% te zetten | 225% haalde de keuze van Weergave weg, zodat Extra groot met 200% niet werd getest. Zonder keuze is de maat gelijk, 36 px | `tests/browser/support/test.js` |
 | 9 | Keuze | Wat op 390 px nog afwijkt van de afbeeldingen: het vinkje op Meldingen heeft een rand van 2 px, lege rondjes en vinkjes zijn in donker niet grijs gevuld, en op Meldingen begint de lijst ongeveer 3 px lager | Het vinkje en de rondjes zijn die van Mijn gegevens en Nieuwe koppeling. Het lettertype van de afbeeldingen breekt regels soms anders af | `.check-box`, `.option`, `.screen-settings` in `app.css` |
+| 10 | Keuze | Een actie zonder regel, ook een bekende actie met een wijziging die de app niet kent, leest "Iets gewijzigd". `ActivityLinesTest` zoekt de acties in `src/`; die via een variabele komen, staan in de test | Zo toont een oudere app nooit een code. Alternatief: een vaste lijst in de test; die loopt achter zonder dat iets faalt | `js/activity.js`, `ActivityLinesTest` |
+| 10 | Keuze | Onder een regel staat "Vandaag, 09:12" of "12 november, 18:02", en bij een ander jaar ook het jaar. "Gisteren" komt niet voor. De datum van de ronde in de regel zelf heeft nooit een jaar | De afbeelding toont alleen vandaag en een datum; regels blijven twee jaar, dus zonder jaar zijn twee dagen niet te onderscheiden | `formatPast()` in `dates.js` |
+| 10 | Keuze | "Meer laden" zet de focus op de eerste nieuwe regel | Een schermlezer leest daar verder, en op de laatste pagina verdwijnt de knop. Alternatief: de focus op de knop laten | `loadMore()` in `activity.js` |
+| 10 | Keuze | Bij terugkeer in de app haalt het scherm de lijst opnieuw op, behalve na "Meer laden" | Een nieuwe keer ophalen haalt de extra regels weg. Alternatief: alle geladen paginas opnieuw ophalen | `screens/activity.js` |
+| 10 | Keuze | App op de telefoon kiest Android als de browser dat zegt, en anders iPhone, ook op een computer | De afbeelding toont de iPhone gekozen. Alternatief: niets kiezen | `screens/install-app.js` |
+| 10 | Keuze | De keuze tussen iPhone en Android is een keuzerondje in de vorm van twee vakken naast elkaar | Zoals de afbeelding, en met het toetsenbord en een schermlezer een gewone keuze. In donker heeft het gekozen vak een eigen kleur, `--raised` | `.segments` in `app.css` |
+| 10 | Keuze | In de geïnstalleerde app blijft de inleiding staan; de keuze, de stappen en de zin eronder vervallen | Het ontwerp vervangt "de keuze en de stappen"; de zin eronder hoort bij de stappen | `screens/install-app.js` |
+| 10 | Keuze | De stappen voor Android hebben geen pictogram; "Toevoegen aan startscherm", "App installeren" en "Installeren" zijn vet | Op de afbeelding staat alleen de iPhone, met zijn knoppen vet. "Tik op Delen" is daar niet vet en blijft zo | `install.android_*` in `i18n/` |
+| 10 | Wacht op de gebruiker | Mijn activiteit zegt "Inloggen wordt 90 dagen bewaard, de rest twee jaar", maar niets ruimt het auditlog al op; dat komt in fase 6b | De zin staat op de goedgekeurde afbeelding en is zo gebouwd. Advies: houden, en fase 6b vóór de eerste release met echte leden bouwen; anders de zin tot dan aanpassen | `activity.intro` in `i18n/` |
+| 10 | Tekst | nl: "Afgemeld voor een ronde", "Loper afgemeld voor een ronde", "Loper automatisch afgemeld voor een ronde", "Een ronde gepland", "Een ronde gewijzigd", "Gemeld dat een ronde niet doorging", "Opmerking geplaatst bij een ronde", "Opmerking verwijderd bij een ronde", "Resultaat gemeld van een ronde" en "Resultaat verwijderd van een ronde" en: "Signed up for a round", "Withdrawn from a round", "Walker removed from a round", "Walker automatically withdrawn from a round", "A round planned", "A round changed", "Reported that a round did not take place", "Comment added to a round", "Comment deleted from a round", "Result reported of a round" en "Result deleted of a round" | Bij een verwijderde ronde; `my-activity.md` geeft alleen "Aangemeld voor een ronde" | `activity.*_some` |
+| 10 | Tekst | nl: "Even geduld, je activiteit komt eraan." en "Er staat nog niets in je activiteit." en: "One moment, your activity is on its way." en "There is nothing in your activity yet." | Toestanden die niet op de afbeelding staan | `activity.loading`, `activity.none` |
+| 10 | Tekst | en: "What you did in the app lately. Logins are kept for 90 days, the rest for two years.", "Today, {time}" en "Load more" | Vertaling van de afbeelding | `activity.*` in `en.json` |
+| 10 | Tekst | nl: "Welke telefoon heb je?" en: "Which phone do you have?" | De naam van de keuze voor een schermlezer; niet in beeld | `install.which` |
+| 10 | Tekst | en: "Put this app on the home screen of your phone. Then you open it with one tap, like any other app. You do not have to download anything.", "iPhone, with Safari", "Open this website in Safari.", "Tap Share at the bottom.", "Choose Add to Home Screen. Do you not see it? Then scroll down.", "Tap Add at the top right.", "On an iPhone you log in once more in the app. After that you stay logged in.", "Android, with Chrome", "Open this website in Chrome.", "Tap the menu at the top right.", "Choose Add to Home screen or Install app.", "Tap Install.", "Do you not see the choice? Then update Chrome in the Play Store." en "You are already using the app." | Vertaling van de README en de afbeelding. De namen van de knoppen van iOS en Chrome zijn niet op een telefoon nagekeken | `install.*` in `en.json` |
