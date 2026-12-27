@@ -94,6 +94,8 @@ export class Session {
     constructor(app) {
         this.app = app;
         this.member = null;
+        /** Whether the API said that nobody is logged in; without a member and without this, it could not be asked. */
+        this.isVisitor = false;
         this.expiredEmail = '';
         this.isLoggingOut = false;
         app.addEventListener('signed-in', (event) => this.open(event.detail));
@@ -107,7 +109,9 @@ export class Session {
      * their language arrive, and without any settings: a failure of those leaves the way to Spoed en contact.
      */
     async restore() {
+        this.isVisitor = false;
         this.member = await loadMember();
+        this.isVisitor = this.member === null;
         const own = languageOf(this.member);
         if (this.app.config && own !== language()) {
             this.app.applySettings(await this.app.loadSettings(own));
@@ -130,6 +134,7 @@ export class Session {
      */
     async open(detail) {
         const path = (detail && detail.returnTo) || this.returnPath();
+        this.isVisitor = false;
         try {
             const member = await loadMember();
             if (!member) {
@@ -160,6 +165,7 @@ export class Session {
     /** The texts in the language of the phone are there since the start. */
     showVisitor() {
         this.member = null;
+        this.isVisitor = true;
         speak(deviceLanguage());
         this.app.requestUpdate();
     }

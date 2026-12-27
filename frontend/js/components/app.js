@@ -143,9 +143,9 @@ class App extends Element {
         return this.session.member ? this.renderPage() : this.renderSignedOut();
     }
 
-    /** Spoed en contact shows whatever fails, because it has the only button for 112. */
+    /** Spoed en contact shows whatever fails, because it has the only button for 112; only a visitor has to log in. */
     get isDeadEnd() {
-        return Boolean(this.failure) && this.route.screen !== 'help';
+        return Boolean(this.failure) && (this.route.screen !== 'help' || this.session.isVisitor);
     }
 
     renderPage() {

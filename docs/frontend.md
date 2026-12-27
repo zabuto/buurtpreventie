@@ -83,7 +83,8 @@ association writes itself.
   the first paragraph that names 112, or above the text when none does. No other page has one, so nobody calls 112 by
   accident.
 - When the settings or the member cannot be fetched, `#/help` shows that button with the message and "Opnieuw
-  proberen", also to somebody the app cannot recognise. Every other page is a dead end then.
+  proberen", also to somebody the app cannot recognise. Every other page is a dead end then, and so is this one for a
+  visitor of whom the API says that nobody is logged in.
 - `phoneNumbersIn()` decides which other numbers in the text get a button: 0900 numbers and 14 with an area code. Any
   other number stays text.
 - An address under "Contact en melden" that does not start with `https://` counts as a phone number, so a link never runs

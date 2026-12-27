@@ -168,6 +168,33 @@ for (const [failure, answer, message] of [
     }
 }
 
+test('a visitor who is not logged in gets no button for 112 when the settings fail', async ({ page }) => {
+    await mockApi(page, { 'GET /config': [500, {}], 'GET /me': [401, { type: 'urn:buurtpreventie:problem:unauthorized' }] });
+
+    await page.goto('/app/#/help');
+
+    await expect(heading(page, 'Hier liep iets mis')).toBeVisible();
+    await expect(page.locator('a[href^="tel:"]')).toHaveCount(0);
+    await expect(page.getByRole('contentinfo')).toContainText('Bel direct 112.');
+});
+
+test('a member can call 112 when the settings fail right after the login', async ({ page }) => {
+    let me = [401, { type: 'urn:buurtpreventie:problem:unauthorized' }];
+    await mockApi(page, {
+        'GET /config': () => (me === MARY ? [500, {}] : CONFIG),
+        'GET /me': () => me,
+        'POST /auth/login': () => { me = MARY; return [204]; },
+    });
+    await page.goto('/app/#/help');
+    await page.getByLabel('E-mailadres').fill('mary@example.org');
+    await page.getByLabel('Wachtwoord', { exact: true }).fill('lantern bicycle harbour');
+
+    await page.getByRole('button', { name: 'Inloggen' }).click();
+
+    await expect(heading(page, 'Spoed en contact')).toBeVisible();
+    await expect(callsTo112(page)).toHaveCount(1);
+});
+
 test('without the settings a member reaches 112 from any page, and no page breaks', async ({ page }) => {
     await mockApi(page, { ...startAnswers(), 'GET /config': [500, {}] });
     await page.goto('/app/');
@@ -210,7 +237,7 @@ test('a member whose settings fail in their own language can use the app in that
 const ROWS = [
     { name: 'WhatsApp-groep van de buurt', link: 'https://example.org/groep?a=1&b=2', explanation: 'Deel hier wat je in de buurt ziet.' },
     { name: 'Gemeente bellen', link: '14 0123', explanation: 'Lukt online melden niet? Bel 14 0123.' },
-    { name: 'Wijkagent', link: '+31 (0)99-123 45 67', explanation: null },
+    { name: 'Wijkagent', link: '+31 99-123 45 67', explanation: null },
 ];
 
 test('the rows under "Contact en melden" stand in the order of the association', async ({ page }) => {
@@ -226,7 +253,7 @@ test('the rows under "Contact en melden" stand in the order of the association',
     expect(rows).toEqual([
         { texts: ['WhatsApp-groep van de buurt', 'Deel hier wat je in de buurt ziet.'], href: 'https://example.org/groep?a=1&b=2', target: '_blank', rel: 'noopener' },
         { texts: ['Gemeente bellen', 'Lukt online melden niet? Bel 14 0123.'], href: 'tel:140123', target: null, rel: null },
-        { texts: ['Wijkagent'], href: 'tel:+310991234567', target: null, rel: null },
+        { texts: ['Wijkagent'], href: 'tel:+31991234567', target: null, rel: null },
     ]);
     await expect(contact(page).getByRole('link', { name: 'WhatsApp-groep van de buurt Deel hier wat je in de buurt ziet. (opent in een nieuw tabblad)' })).toBeVisible();
     await expect(contact(page).getByRole('link', { name: 'Wijkagent', exact: true })).toBeVisible();
