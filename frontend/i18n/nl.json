@@ -54,6 +54,7 @@
     "role.none": "Geen",
     "confirm.loading": "Even geduld.",
     "confirm.sent": "Je krijgt een mail op {email} met een code van 6 cijfers. Zo weten we zeker dat jij het bent.",
+    "confirm.not_sent": "Tik op \"Stuur een nieuwe code\". Je krijgt dan een mail op {email} met een code van 6 cijfers. Zo weten we zeker dat jij het bent.",
     "confirm.wrong": "Deze code klopt niet. Je kunt het nog {count} keer proberen.",
     "confirm.ended": "Deze code werkt niet meer. Vraag een nieuwe code aan.",
     "confirm.too_many_requests": "Je hebt te vaak een code gevraagd. Vanaf {time} kun je een nieuwe code vragen.",

@@ -81,7 +81,11 @@ supported browser is Safari 15.0, so the scripts are ES2021. Why Lit, and why wi
 
 After a login the app always fetches `GET /config` anew: only a member gets the coordinator, the contact links and the
 version. `Session.open()` waits for all of it before the screen changes, or the login page would show in the language of
-the member first.
+the member first. It lets go of the member before it starts: an invitation can open a session in the place of that of
+another member.
+
+The page to open after a login is the one in the address. An address the app does not know leads to Start and is not
+kept with the request for a code, as a damaged link in an invitation holds its secret.
 
 After a logout, or when a session ends, the app returns to the language of the phone and to the settings of a visitor.
 `loadSettings()` keeps those from the latest answer in that language, without the fields that only a member gets: the
@@ -116,6 +120,8 @@ association writes itself.
 - When the settings or the member cannot be fetched, `#/help` shows that button with the message and "Opnieuw
   proberen", also to somebody the app cannot recognise. Every other page is a dead end then, and so is this one for a
   visitor of whom the API says that nobody is logged in.
+- The first screen waits for `GET /config` and `GET /me`, so both go through `callInTime()`: ten seconds without an
+  answer count as no connection. Without that limit the page stays empty for as long as a request hangs.
 - `phoneNumbersIn()` decides which other numbers in the text get a button: 0900 numbers and 14 with an area code. Any
   other number stays text.
 - An address under "Contact en melden" that does not start with `https://` counts as a phone number, so a link never runs
@@ -131,7 +137,8 @@ in [confirm-identity.md](design/walker/mobile/confirm-identity.md).
 
 - The link to the page has `@click=${askForCode}`: that tap asks `GET /me` whether a code is needed and sends the mail.
   Opening the address in another way sends none, because an address gets three codes an hour and a link on another site
-  could use them up.
+  could use them up. Without a request for a code on the device the page tells how to get one, instead of promising a
+  mail.
 - The code is checked before the rest of the form. It works once, so after it the page asks for no code, also when the
   password or another field is refused.
 - When the API answers `reauthentication_required`, the page calls `require()`: it sends a code, says why and keeps what

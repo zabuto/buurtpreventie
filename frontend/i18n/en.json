@@ -54,6 +54,7 @@
     "role.none": "None",
     "confirm.loading": "One moment.",
     "confirm.sent": "You will get an email at {email} with a six-digit code. That way we know for sure that it is you.",
+    "confirm.not_sent": "Tap \"Send a new code\". You will then get an email at {email} with a six-digit code. That way we know for sure that it is you.",
     "confirm.wrong": "This code is not correct. Tries left: {count}.",
     "confirm.ended": "This code no longer works. Ask for a new code.",
     "confirm.too_many_requests": "You asked for a code too often. You can ask for a new one from {time}.",

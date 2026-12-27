@@ -25,6 +25,7 @@ const ENDPOINTS = {
 // Relative to the page, so the app also works in a folder of a website.
 const BASE = '../api/v1';
 const PROBLEM_TYPE = 'urn:buurtpreventie:problem:';
+const ANSWER_WITHIN = 10_000;
 
 /** The API refused the request; `code` names the reason, as docs/architecture.md lists them. */
 export class ApiError extends Error {
@@ -66,7 +67,7 @@ async function problemOf(response) {
 }
 
 /** @throws {ApiError|NoConnection} */
-async function answerOf(name, { parameters = {}, query = {}, body, language = document.documentElement.lang } = {}) {
+async function answerOf(name, { parameters = {}, query = {}, body, language = document.documentElement.lang, signal } = {}) {
     const [method, path] = ENDPOINTS[name];
     const headers = { Accept: 'application/json', 'Accept-Language': language };
     if (method !== 'GET') {
@@ -78,7 +79,7 @@ async function answerOf(name, { parameters = {}, query = {}, body, language = do
 
     let response;
     try {
-        response = await fetch(address(path, parameters, query), { method, headers, body: body && JSON.stringify(body) });
+        response = await fetch(address(path, parameters, query), { method, headers, body: body && JSON.stringify(body), signal });
     } catch (error) {
         throw new NoConnection(error.message);
     }
@@ -99,6 +100,25 @@ export async function call(name, options) {
     const response = await answerOf(name, options);
 
     return response.status === 204 ? null : response.json();
+}
+
+/**
+ * As `call()`, for a request that the first screen waits for: without an answer in time it counts as no connection, so
+ * the button for 112 shows on a poor connection too. Not for a change, which may have been made when the time is over.
+ * `AbortSignal.timeout()` is missing in Safari 15.
+ *
+ * @throws {ApiError|NoConnection}
+ */
+export async function callInTime(name, options) {
+    const limit = new AbortController();
+    const timer = setTimeout(() => limit.abort(), ANSWER_WITHIN);
+    try {
+        return await call(name, { ...options, signal: limit.signal });
+    } catch (error) {
+        throw limit.signal.aborted ? new NoConnection(error.message) : error;
+    } finally {
+        clearTimeout(timer);
+    }
 }
 
 /**

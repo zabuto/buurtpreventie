@@ -32,7 +32,7 @@ test('the login page is what a visitor sees on any address, and a login leads to
     await expect(page.getByRole('heading', { level: 1, name: 'Spoed en contact' })).toBeFocused();
 });
 
-for (const [hash, name] of [['#https://example.org/', 'another site'], ['#/login', 'the login page itself']]) {
+for (const [hash, name] of [['#https://example.org/', 'another site'], ['#/login', 'the login page itself'], ['#/no-such-page', 'a page the app does not know']]) {
     test(`a login on an address of ${name} leads to Start`, async ({ page }) => {
         let member = VISITOR['GET /me'];
         await mockApi(page, { ...startAnswers(), 'GET /me': () => member, 'POST /auth/login': () => { member = MARY; return [204]; } });
@@ -46,6 +46,23 @@ for (const [hash, name] of [['#https://example.org/', 'another site'], ['#/login
         expect(new URL(page.url()).pathname).toBe('/app/');
     });
 }
+
+test('the device keeps nothing of an address the app does not know', async ({ page }) => {
+    await mockApi(page, {
+        ...startAnswers(),
+        ...VISITOR,
+        'POST /auth/login-code': [202, { challengeId: '0123456789abcdef0123456789abcdef' }],
+    });
+    await page.goto('/app/#/welcome/bpi_0123456789abcdef/');
+    await email(page).fill('mary@example.org');
+    await page.getByRole('button', { name: 'Stuur me een code per mail' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Vul de code in' })).toBeVisible();
+
+    const kept = await page.evaluate(() => JSON.stringify({ ...localStorage }));
+
+    expect(kept).toContain('mary@example.org');
+    expect(kept).not.toContain('bpi_0123456789abcdef');
+});
 
 for (const [width, rememberMe] of [[320, true], [360, true], [390, true], [768, false]]) {
     test(`at ${width} pixels wide the app asks to remember the device: ${rememberMe}`, async ({ page }) => {

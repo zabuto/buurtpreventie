@@ -10,10 +10,11 @@ let isAsked = false;
 
 /**
  * For the tap on a link to a page with a `Confirmation`: the mail with the code leaves with that tap. Opening the page in
- * another way, such as from a link on another site, sends none, as an address gets only three an hour.
+ * another way, such as from a link on another site, sends none, as an address gets only three an hour. A tap with a key
+ * that opens a new tab leaves this page where it is.
  */
-export function askForCode() {
-    isAsked = true;
+export function askForCode({ ctrlKey, metaKey, shiftKey }) {
+    isAsked = !(ctrlKey || metaKey || shiftKey);
 }
 
 /**
@@ -89,12 +90,12 @@ export class Confirmation {
         }
     }
 
-    /** What the mail is for, and the field for its code. */
+    /** What the mail is for, and the field for its code. Without a code on its way the text tells how to get one. */
     renderCode() {
         if (!this.isNeeded) {
             return nothing;
         }
-        const [before, after] = t('confirm.sent').split('{email}');
+        const [before, after] = t(this.isSending || codeRequest() ? 'confirm.sent' : 'confirm.not_sent').split('{email}');
 
         return html`
             <p>${before}<strong>${this.host.member.email}</strong>${after}</p>

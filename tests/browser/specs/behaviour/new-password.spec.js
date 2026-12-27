@@ -345,15 +345,29 @@ test('a page that was closed takes the code from the mail and sends no second on
     expect(confirmed(calls)).toEqual([{ challengeId: CHALLENGE, code: '482913' }]);
 });
 
+test('a tap that opens the page in a new tab leaves no code to send in this one', async ({ page, context }) => {
+    const calls = await openDetails(page);
+    const opened = context.waitForEvent('page');
+    await open(page).click({ modifiers: ['ControlOrMeta'] });
+    await opened;
+
+    await page.goto('/app/#/account/details/password');
+
+    await expect(password(page)).toBeVisible();
+    expect(asked(calls)).toEqual([]);
+});
+
 test('the address of the page alone sends no code', async ({ page }) => {
     const calls = await mockApi(page, { ...startAnswers(), 'POST /auth/login-code': CODE_SENT });
     await page.goto('/app/#/account/details/password');
     await expect(password(page)).toBeVisible();
+    await expect(page.getByText('Tik op "Stuur een nieuwe code". Je krijgt dan een mail op mary@example.org')).toBeVisible();
     expect(asked(calls)).toEqual([]);
 
     await newCode(page).click();
 
     await expect(newCode(page)).toBeDisabled();
+    await expect(page.getByText('Je krijgt een mail op mary@example.org met een code van 6 cijfers.')).toBeVisible();
     expect(asked(calls)).toHaveLength(1);
 });
 

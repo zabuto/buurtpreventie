@@ -199,6 +199,25 @@ test('an invitation opened on a phone where another member is logged in logs in 
     await expect(page.getByLabel('E-mailadres')).toHaveValue('mary@example.org');
 });
 
+test('nothing of the member before is left when the app fails after a login with an invitation', async ({ page }) => {
+    let me = PETER;
+    await openInvitation(page, {
+        'GET /me': () => me,
+        'POST /auth/invitation': () => { me = [500, {}]; return [204]; },
+    });
+    await logIn(page).click();
+    await expect(heading(page, 'Hier liep iets mis')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Spoed en contact' })).toHaveCount(0);
+
+    await page.goto('/app/#/account/details');
+
+    await expect(heading(page, 'Hier liep iets mis')).toBeVisible();
+    await expect(page.getByText('peter@example.org')).toHaveCount(0);
+    me = MARY;
+    await page.getByRole('button', { name: 'Opnieuw proberen' }).click();
+    await expect(page.getByRole('main')).toContainText('mary@example.org');
+});
+
 test('an ended invitation leads a member who is logged in to Start', async ({ page }) => {
     await openInvitation(page, { member: PETER, 'POST /auth/invitation': ENDED });
 

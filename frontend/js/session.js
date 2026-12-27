@@ -1,4 +1,4 @@
-import { ApiError, call, NoConnection } from './api.js';
+import { ApiError, call, callInTime, NoConnection } from './api.js';
 import { deviceLanguage, language, t } from './i18n.js';
 
 const CODE_REQUEST = 'buurtpreventie.code-request';
@@ -7,7 +7,7 @@ const CODE_VALIDITY = 60 * 60 * 1000;
 /** The member logged in, or null for a visitor. */
 export async function loadMember() {
     try {
-        return await call('me');
+        return await callInTime('me');
     } catch (error) {
         if (error instanceof ApiError && error.status === 401) {
             return null;
@@ -140,10 +140,12 @@ export class Session {
     /**
      * Opens the page a visitor asked for, which is in the address or, for a login with a code, in the request. The
      * settings are fetched once more, as only a member gets all of them. Everything is there before the screen changes,
-     * so the page of the login never shows in the language of the member.
+     * so the page of the login never shows in the language of the member. An invitation can take the place of the session
+     * of another member, whose details must not show on that of the new one when a request fails.
      */
     async open(detail) {
         const path = (detail && detail.returnTo) || this.returnPath();
+        this.member = null;
         this.isVisitor = false;
         try {
             const member = await loadMember();
@@ -260,10 +262,14 @@ export class Session {
         }
     }
 
-    /** The page to open after a login. */
+    /** The page to open after a login. An address the app does not know may hold a secret, so it is not kept. */
     returnPath() {
-        if (!this.app.route.signedOut) {
-            return this.app.route.path;
+        const { screen, signedOut, path } = this.app.route;
+        if (screen === 'page-not-found') {
+            return '/';
+        }
+        if (!signedOut) {
+            return path;
         }
         const request = codeRequest();
 

@@ -168,6 +168,22 @@ for (const [failure, answer, message] of [
     }
 }
 
+test('a phone whose requests get no answer shows the button for 112 after ten seconds for each', async ({ page }) => {
+    const silence = () => new Promise(() => {});
+    await page.clock.install();
+    const calls = await mockApi(page, { 'GET /config': silence, 'GET /me': silence });
+    const isAsked = (key) => expect.poll(() => calls.some((call) => call.key === key)).toBe(true);
+    await page.goto('/app/#/help');
+    await isAsked('GET /config');
+
+    await page.clock.runFor(10_000);
+    await isAsked('GET /me');
+    await page.clock.runFor(10_000);
+
+    await expect(callsTo112(page)).toHaveText(['Bel 112']);
+    await expect(page.getByRole('alert')).toHaveText('Geen internet. Probeer het opnieuw als je weer internet hebt.');
+});
+
 test('a visitor who is not logged in gets no button for 112 when the settings fail', async ({ page }) => {
     await mockApi(page, { 'GET /config': [500, {}], 'GET /me': [401, { type: 'urn:buurtpreventie:problem:unauthorized' }] });
 

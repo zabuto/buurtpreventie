@@ -1,5 +1,5 @@
 import { html, nothing } from '../../vendor/lit-core.min.js';
-import { call, NoConnection } from '../api.js';
+import { callInTime, NoConnection } from '../api.js';
 import { deviceLanguage, hasTexts, language, loadTexts, speak, t } from '../i18n.js';
 import { initials } from '../initials.js';
 import { replacePage, routeOf } from '../router.js';
@@ -153,7 +153,7 @@ class App extends Element {
      * the phone are kept for a visitor too, so a logout needs no connection.
      */
     async loadSettings(wanted) {
-        const [config] = await Promise.all([call('config', { language: wanted }), loadTexts(wanted)]);
+        const [config] = await Promise.all([callInTime('config', { language: wanted }), loadTexts(wanted)]);
         if (wanted === deviceLanguage()) {
             this.visitorSettings = { config: forVisitor(config), language: wanted };
         }
