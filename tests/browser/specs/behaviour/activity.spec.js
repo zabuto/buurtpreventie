@@ -1,7 +1,7 @@
 import { AS_IN_THE_DESIGN, changedTo, entry, NEXT_ROUND } from '../../support/activity.js';
 import { createWalker } from '../../support/backend.js';
 import { MARY, MONDAY_EVENING, startAnswers } from '../../support/rounds.js';
-import { expect, mockApi, test } from '../../support/test.js';
+import { clickTwice, expect, hold, mockApi, tabTo, test } from '../../support/test.js';
 
 const heading = (page) => page.getByRole('heading', { level: 1, name: 'Mijn activiteit' });
 const items = (page) => page.getByRole('main').getByRole('listitem');
@@ -153,6 +153,45 @@ test('"Load more" adds the next page and moves the focus to its first line', asy
     await expect(items(page).nth(50)).toContainText('Koppeling ingetrokken');
     await expect(more(page)).toHaveCount(0);
     expect(calls.filter(({ key }) => key === 'GET /me/activity').map(({ query }) => query)).toEqual(['?page=1', '?page=2']);
+});
+
+test('the page says that the list is on its way while the answer is slow', async ({ page }) => {
+    await page.clock.setFixedTime(MONDAY_EVENING);
+    await mockApi(page, { ...startAnswers(), 'GET /me/activity': { entries: AS_IN_THE_DESIGN, nextPage: null } });
+    const release = await hold(page, '**/me/activity?*');
+    const waiting = page.getByText('Even geduld, je activiteit komt eraan.');
+
+    await page.goto('/app/#/account/activity');
+
+    await expect(waiting).toBeVisible();
+    await expect(heading(page)).toBeVisible();
+    release();
+    await expect(items(page)).toHaveCount(5);
+    await expect(waiting).toHaveCount(0);
+});
+
+test('a second tap on "Load more" while the answer is slow adds the next page once', async ({ page }) => {
+    const calls = await openActivity(page, pages({ entries: [entry('api_token.revoked')], nextPage: null }));
+    await expect(items(page)).toHaveCount(50);
+
+    await clickTwice(page, more(page));
+
+    await expect(items(page)).toHaveCount(51);
+    expect(calls.filter(({ key }) => key === 'GET /me/activity').map(({ query }) => query)).toEqual(['?page=1', '?page=2']);
+});
+
+test('a member opens the list and loads more with the keyboard alone', async ({ page }) => {
+    await page.clock.setFixedTime(MONDAY_EVENING);
+    await mockApi(page, { ...startAnswers(), 'GET /me/activity': pages({ entries: [entry('api_token.revoked')], nextPage: null }) });
+    await page.goto('/app/#/account');
+    await tabTo(page, page.getByRole('link', { name: 'Mijn activiteit' }));
+    await page.keyboard.press('Enter');
+    await expect(heading(page)).toBeFocused();
+
+    await tabTo(page, more(page));
+    await page.keyboard.press('Enter');
+
+    await expect(items(page).nth(50)).toBeFocused();
 });
 
 for (const [state, answer, message] of [
