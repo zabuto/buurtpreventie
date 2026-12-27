@@ -221,6 +221,8 @@ iPhone) and Firefox. The CI job "Browser" runs all of them on every pull request
   the headers of `frontend/.htaccess`. HTTPS stands in front, with a certificate made for the run, because a browser
   refuses the session cookie without it. The development database stays untouched.
 - **Mocked answers** (`mockApi()`) give a screen a state the sample data do not have, such as a failure of the API.
+- **A double click** goes through `clickTwice()`, which holds the answer of the API until both clicks are there. On a slow
+  machine the second click would otherwise come after the answer, and count as a new action.
 - **Members of its own per test.** `support/backend.js` makes a walker through the API, with an invitation and a
   password or with the invitation alone, and reads a login code from Mailpit.
 - **A fixed clock** (`page.clock`) decides what "Vandaag" and the greeting are.

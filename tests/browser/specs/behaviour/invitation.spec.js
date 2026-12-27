@@ -1,6 +1,6 @@
 import { inviteWalker, PASSWORD } from '../../support/backend.js';
 import { MARY, startAnswers } from '../../support/rounds.js';
-import { CONFIG, expect, mockApi, tabTo, test } from '../../support/test.js';
+import { CONFIG, clickTwice, expect, mockApi, tabTo, test } from '../../support/test.js';
 
 const SECRET = 'bpi_0123456789abcdef';
 const NO_SESSION = [401, { type: 'urn:buurtpreventie:problem:unauthorized' }];
@@ -90,7 +90,7 @@ test('the secret of an invitation leaves the phone only with the button, once, a
     await expect(heading(page, 'Welkom')).toBeVisible();
     expect(withSecret()).toBe(0);
 
-    await logIn(page).dblclick();
+    await clickTwice(page, logIn(page));
 
     await expect(heading(page, 'Je bent ingelogd.')).toBeFocused();
     expect(accepted(calls)).toEqual([{ secret: SECRET, rememberMe: true }]);

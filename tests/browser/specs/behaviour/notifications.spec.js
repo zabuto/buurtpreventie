@@ -1,6 +1,6 @@
 import { createWalker } from '../../support/backend.js';
 import { MARY, startAnswers } from '../../support/rounds.js';
-import { expect, mockApi, tabTo, test } from '../../support/test.js';
+import { clickTwice, expect, mockApi, tabTo, test } from '../../support/test.js';
 
 const heading = (page) => page.getByRole('heading', { level: 1, name: 'Meldingen' });
 const openRounds = (page) => page.getByRole('checkbox', { name: 'Mail over rondes die een loopmaatje zoeken' });
@@ -42,7 +42,7 @@ test('the box counts only after "Opslaan", which sends it once', async ({ page }
     await openRounds(page).uncheck();
     expect(changed(calls)).toEqual([]);
 
-    await save(page).dblclick();
+    await clickTwice(page, save(page));
 
     await expect(page.getByRole('status')).toHaveText('Je gegevens zijn opgeslagen.');
     expect(changed(calls)).toEqual([{ notifyOpenRounds: false }]);

@@ -76,7 +76,7 @@ export async function mockApi(page, answers) {
             throw new Error(`The test has no answer for ${key}.`);
         }
 
-        const answer = typeof known[key] === 'function' ? known[key](request) : known[key];
+        const answer = typeof known[key] === 'function' ? await known[key](request) : known[key];
         if (answer === 'no connection') {
             return route.abort('internetdisconnected');
         }
@@ -91,6 +91,18 @@ export async function mockApi(page, answers) {
     });
 
     return calls;
+}
+
+/** Clicks twice while the app waits for the answer to the first click, however slow the machine is. */
+export async function clickTwice(page, target) {
+    let answer;
+    const bothClicks = new Promise((resolve) => { answer = resolve; });
+    await page.route('**/api/v1/**', async (route) => {
+        await bothClicks;
+        await route.fallback();
+    });
+    await target.dblclick();
+    answer();
 }
 
 /** Every tap area is at least 44 by 44 pixels, except a link within a sentence. */

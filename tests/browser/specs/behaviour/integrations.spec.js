@@ -1,6 +1,6 @@
 import { integration } from '../../support/integrations.js';
 import { MONDAY_EVENING, startAnswers } from '../../support/rounds.js';
-import { expect, mockApi, test } from '../../support/test.js';
+import { clickTwice, expect, mockApi, test } from '../../support/test.js';
 
 const TABLET = integration(1);
 const SCRIPT = integration(2, { name: 'Weekly script', scopes: ['read', 'write'], lastUsedAt: null });
@@ -84,7 +84,7 @@ test('revoking takes one integration away, says so and moves the focus to the he
     });
     await expect(active(page)).toHaveCount(2);
 
-    await revoke(page, 'Weekly script').dblclick();
+    await clickTwice(page, revoke(page, 'Weekly script'));
 
     await expect(page.getByRole('status')).toHaveText('De koppeling Weekly script is ingetrokken.');
     await expect(active(page)).toHaveCount(1);

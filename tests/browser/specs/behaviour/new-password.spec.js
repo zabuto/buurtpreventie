@@ -1,6 +1,6 @@
 import { createWalker, mailedCode } from '../../support/backend.js';
 import { MARY, startAnswers } from '../../support/rounds.js';
-import { expect, mockApi, tabTo, test } from '../../support/test.js';
+import { clickTwice, expect, mockApi, tabTo, test } from '../../support/test.js';
 
 const FIFTEEN = 'lantern bicycle';
 const CHALLENGE = '0123456789abcdef0123456789abcdef';
@@ -100,7 +100,7 @@ test('the right code and a good password lead to Mijn gegevens, which says so, a
     const calls = await openNewPassword(page);
     await fillIn(page, { code: '482 913' });
 
-    await save(page).dblclick();
+    await clickTwice(page, save(page));
 
     await expect(heading(page, 'Mijn gegevens')).toBeFocused();
     await expect(page.getByRole('status')).toHaveText('Je wachtwoord is opgeslagen.');

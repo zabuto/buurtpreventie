@@ -1,7 +1,7 @@
 import { createWalker, mailedCode } from '../../support/backend.js';
 import { CREATED, integration, SECRET } from '../../support/integrations.js';
 import { MARY, MONDAY_EVENING, startAnswers } from '../../support/rounds.js';
-import { expect, mockApi, tabTo, test } from '../../support/test.js';
+import { clickTwice, expect, mockApi, tabTo, test } from '../../support/test.js';
 
 const CHALLENGE = '0123456789abcdef0123456789abcdef';
 const RECENT = { ...MARY, recentlyAuthenticated: true };
@@ -143,7 +143,7 @@ test('an integration gets the right and the day the member chooses, once', async
     await readAndChange(page).check();
     await until(page).fill('2027-07-01');
 
-    await create(page).dblclick();
+    await clickTwice(page, create(page));
 
     await expect(heading(page, 'Weekly script')).toBeFocused();
     await expect(page.getByText('Lezen en wijzigen · werkt tot 1 juli 2027')).toBeVisible();

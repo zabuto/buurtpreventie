@@ -1,5 +1,5 @@
 import { MARY, startAnswers } from '../../support/rounds.js';
-import { expect, mockApi, test } from '../../support/test.js';
+import { clickTwice, expect, mockApi, test } from '../../support/test.js';
 
 const FIFTEEN = 'lantern bicycle';
 const refused = (code, more = {}, status = 422) => [status, { type: `urn:buurtpreventie:problem:${code}`, ...more }];
@@ -45,7 +45,7 @@ test('a saved password leads to Start, which says so, and the back button does n
     const calls = await openSetPassword(page);
     await password(page).fill(FIFTEEN);
 
-    await save(page).dblclick();
+    await clickTwice(page, save(page));
 
     await expect(start(page)).toBeVisible();
     await expect(page.getByRole('status')).toHaveText('Je wachtwoord is opgeslagen.');

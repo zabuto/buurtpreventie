@@ -1,6 +1,6 @@
 import { createWalker } from '../../support/backend.js';
 import { MARY, startAnswers } from '../../support/rounds.js';
-import { expect, mockApi, tabTo, test } from '../../support/test.js';
+import { clickTwice, expect, mockApi, tabTo, test } from '../../support/test.js';
 
 const WITH_PHONE = { ...MARY, displayName: 'Mary V.', phone: '06 00 00 00 00', address: 'Example Lane 1', consentContactShare: true };
 const refused = (code, more = {}, status = 422) => [status, { type: `urn:buurtpreventie:problem:${code}`, ...more }];
@@ -90,7 +90,7 @@ test('only what changed is saved, once, and an emptied field is removed', async 
     await phone(page).fill(' 099  123 45 67 ');
     await address(page).fill('');
 
-    await save(page).dblclick();
+    await clickTwice(page, save(page));
 
     await expect(page.getByRole('status')).toHaveText('Je gegevens zijn opgeslagen.');
     await expect(phone(page)).toHaveValue('099 123 45 67');
