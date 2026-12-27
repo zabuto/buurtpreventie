@@ -238,6 +238,7 @@ Optional, and no condition for a merge or a release: the standards and the tests
 change to the navigation or a form:
 
 - the keyboard alone: Tab, Shift+Tab, Enter and the space bar;
+- the text size setting of an iPhone, which no engine of Playwright has, also with "Extra groot" on Weergave;
 - VoiceOver on an iPhone, NVDA on Windows;
 - the contrast themes of Windows (`forced-colors`);
 - 400% zoom.

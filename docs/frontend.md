@@ -189,7 +189,7 @@ reason) or `NoConnection`. `fetchFile(name)` does the same for a file and gives 
 | A change without a connection | The same message, as an `alert`, because it answers a tap |
 | A change the API refuses (404, 409) | The message of the API, and fresh data |
 | A file of the app that does not arrive | "De app kan niet laden", from `index.html` |
-| A form that fails | The message in the form, with what was filled in. On Mijn gegevens and Wachtwoord instellen, which can be longer than the screen, it stands below the top bar (`problem`) |
+| A form that fails | The message in the form, with what was filled in. On Mijn gegevens, Wachtwoord instellen and Meldingen, which can be longer than the screen, and on Taal, which has no button, it stands below the top bar (`problem`) |
 
 ## Forms
 
