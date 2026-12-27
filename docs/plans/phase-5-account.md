@@ -28,8 +28,6 @@ en vindt Spoed en contact.
 - **Gestopt bij**: alle fasen zijn gebouwd, de review is verwerkt, en de keuzes van de gebruiker van 27 december zijn
   uitgevoerd.
 - **Volgende**: de gebruiker leest de pull request na en haalt die van draft.
-- **Wacht op een mens**: `set-password-code` in het canvas goedkeuren en exporteren, zie
-  [Schermen terug naar concept](#schermen-terug-naar-concept).
 - **Let op**: een scherm onder Mijn account krijgt zijn link terug met `back: ACCOUNT` in zijn rij in `router.js`.
   `<bp-app>` tekent dan de bovenbalk; het scherm houdt zijn eigen `<h1>`.
 - **Let op**: mislukt `GET /config`, dan leest de app toch wie is ingelogd. `config` is dan leeg, en elk scherm behalve
@@ -56,7 +54,7 @@ en vindt Spoed en contact.
 
 | Groep in `docs/design/walker/mobile/README.md` | Schermen | Ontwerp |
 | --- | --- | --- |
-| Sign-in | `welcome`, `set-password`, `set-password-error`, `set-password-code` | goedgekeurd, behalve `set-password-code` |
+| Sign-in | `welcome`, `set-password`, `set-password-error` | goedgekeurd |
 | Account | alle, behalve `handbook` (later) | goedgekeurd |
 | Integrations | alle | goedgekeurd |
 | General | `error-no-member` | goedgekeurd |
@@ -578,14 +576,13 @@ uit [phase-5.md](phase-5.md). Tot die tijd staat de oude afbeelding in de repo.
 
 Goedgekeurd op 27 december 2026, met een afbeelding in de repo: `error`, `error-no-member`, `help`, `help-error`,
 `login-code`, `login-code-error`, `confirm-identity-no-code`, `notifications`, `display`, `language`,
-`new-integration`, `revoke-integration`, `integrations-off` en `integrations-expired`. Nog concept:
-`set-password-code`.
+`new-integration`, `revoke-integration`, `integrations-off` en `integrations-expired`.
 
 - [x] Prompt R is verwerkt in het canvas (alle schermen uit de twee tabellen staan erin).
-- [ ] De gebruiker heeft de schermen goedgekeurd en opnieuw geëxporteerd, licht en donker. Alleen `set-password-code`
-      ontbreekt nog.
-- [ ] De afbeeldingen, statussen en hoogtes staan in `docs/design/walker/mobile/`. Alleen `set-password-code`
-      ontbreekt nog.
+- [ ] De gebruiker heeft de schermen goedgekeurd en opnieuw geëxporteerd, licht en donker. In het canvas staan
+      `session-expired`, `login-code`, `confirm-identity`, `confirm-identity-no-code`, `display`, `language` en
+      `new-integration` weer op concept, met andere maten.
+- [ ] De afbeeldingen, statussen en hoogtes van die zeven staan in `docs/design/walker/mobile/`.
 - [ ] Wat de gebruiker anders wil dan gebouwd, is aangepast in de app. Klaar: `error-no-member` (beslissing 86) en de
       rondjes op `display`, `language` en `new-integration` (rand van 2 px, stip van 10 px).
 
@@ -607,7 +604,6 @@ Goedgekeurd op 27 december 2026, met een afbeelding in de repo: `error`, `error-
 | `revoke-integration` | Koppeling intrekken | De vraag na "Intrekken" op Koppelingen |
 | `integrations-off` | Koppelingen — uitgezet | De beheerder heeft koppelingen uitgezet |
 | `integrations-expired` | Koppelingen — verlopen | Een eigen blok voor een verlopen koppeling |
-| `set-password-code` | Wachtwoord instellen (mag) — code nodig | Meer dan een kwartier na het inloggen met de uitnodiging |
 | `confirm-identity-no-code` | Wachtwoord instellen (via Mijn gegevens) — nog geen code | Er is nog geen code onderweg |
 | `error-no-member` | Hier liep iets mis — onbekend wie | De app weet niet wie er is ingelogd; de vorm staat in beslissing 86 |
 | `help-error` | Spoed en contact — fout | De instellingen zijn niet op te halen; "Bel 112" werkt wel |
@@ -616,7 +612,7 @@ In de lijst staat alleen wat een eigen vormgeving heeft. Een verschil van een pa
 lettertype anders afbreekt, en een lege lijst of een laadtekst van één regel staan er niet in. De stappen voor Android en
 "Je gebruikt de app al." bestaan in het canvas als toestand van `install-app`.
 
-**Prompt R** (eenmalig, in de chat van het canvas; verwerkt op 27 december 2026). Voor punt 11 geldt daarna
+**Prompt R** (eenmalig, in de chat van het canvas; verwerkt op 27 december 2026). Voor punt 10 geldt daarna
 beslissing 86 uit [phase-5.md](phase-5.md): een boven- en onderbalk, en geen link naar Spoed en contact.
 
 ````text
@@ -651,26 +647,15 @@ scherm waar het bij hoort, met de titel "🔴 <naam> · concept".
 8. integrations-expired, "Koppelingen — verlopen": een kopie van integrations. Onder het blok ACTIEF komt een tweede blok
    in dezelfde stijl, met de kop VERLOPEN en één koppeling: Weekschema, met daaronder: Alleen lezen · verlopen op 1
    november 2026. Rechts ervan de knop "Intrekken", zoals in het blok ACTIEF.
-9. set-password-code, "Wachtwoord instellen (mag) — code nodig": een kopie van set-password. Onder de alinea "Het hoeft
-   niet. ..." komt, in deze volgorde:
-   - een rode melding met het foutpictogram: Het is te lang geleden dat je inlogde. Vul eerst de code in die je per mail
-     krijgt.
-   - de tekst: Je krijgt een mail op mila@example.org met een code van 6 cijfers. Zo weten we zeker dat jij het bent. Het
-     adres is vet.
-   - het label Code uit de e-mail met de zes vakjes, daaronder: De code plakken mag ook.
-   - in dezelfde grijze stijl: Geen code gekregen? Kijk ook in je spam.
-   Daarna volgen de velden E-mailadres en Nieuw wachtwoord. Het wachtwoord is al ingevuld, met bolletjes. Tussen
-   "Wachtwoord opslaan" en "Nu niet, ga naar de app" komt de knop: Stuur een nieuwe code (over 0:48), in de stijl van
-   login-code. Maak het kader zo hoog als de inhoud.
-10. confirm-identity-no-code, "Wachtwoord instellen (via Mijn gegevens) — nog geen code": een kopie van confirm-identity.
+9. confirm-identity-no-code, "Wachtwoord instellen (via Mijn gegevens) — nog geen code": een kopie van confirm-identity.
    De alinea onder de kop wordt: Tik op "Stuur een nieuwe code". Je krijgt dan een mail op mila@example.org met een code
    van 6 cijfers. Zo weten we zeker dat jij het bent. Het adres is vet. De onderste knop heet: Stuur een nieuwe code. Hij
    telt niet af, dus hij heeft een witte achtergrond en zwarte tekst, zoals "Klaar" op integration-created.
-11. error-no-member, "Hier liep iets mis — onbekend wie": de inhoud van error in de vorm van login. Geen bovenbalk, geen
+10. error-no-member, "Hier liep iets mis — onbekend wie": de inhoud van error in de vorm van login. Geen bovenbalk, geen
    tabbalk. Bovenaan in het midden alleen BUURTPREVENTIE, zonder logo en zonder naam van de vereniging. Daaronder de kop,
    de illustratie en de twee alinea's van error, dan de knop "Opnieuw proberen", de link Spoed en contact, en de twee
    regels die onderaan login staan: Lukt het niet? Vraag het je coördinator. en: Spoed of gevaar? Bel direct 112.
-12. help-error, "Spoed en contact — fout": help zonder de instellingen van de vereniging. In het blok Spoed of gevaar
+11. help-error, "Spoed en contact — fout": help zonder de instellingen van de vereniging. In het blok Spoed of gevaar
    staan alleen de kop en de rode knop "Bel 112", zonder tekst. Eronder een rode melding met het foutpictogram: Er ging
    iets mis. Probeer het opnieuw. Daaronder de knop "Opnieuw proberen" in de primaire kleur. Contact en melden en
    Coördinator staan er niet.
@@ -751,7 +736,7 @@ staat, en per beslissing die op de gebruiker wacht.
 | 6 | Keuze | Op Welkom en Wachtwoord instellen staat geen link naar de privacyverklaring | Beslissing 34 noemt alleen Inloggen en Mijn account, en de afbeeldingen hebben hem niet. Op Code invullen staat hij wel als het adres is ingevuld, terwijl die afbeelding hem ook niet heeft; dat is niet gewijzigd | `isInvitation` in `app.js` |
 | 6 | Keuze | "Je bent ingelogd." is de kop van niveau 1 en "Wil je een wachtwoord?" die van niveau 2; de titel van het tabblad is "Wil je een wachtwoord?" | Een schermlezer begint zo bij het nieuws. Alternatief: andersom; dan slaat de focus het groene vak over | `set-password.js` |
 | 6 | Keuze | De app controleert zelf op 15 tekens, vóór het versturen. Een leeg veld krijgt dezelfde melding | Zoals `docs/plans/phase-2-guessable-passwords.md`, open vraag 2 | `SHORTEST_PASSWORD` in `password-field.js` |
-| 6 | Keuze | Meer dan een kwartier na het inloggen vraagt Wachtwoord instellen een code in hetzelfde formulier; het wachtwoord blijft staan | Besloten op 27 december 2026, zodat de loper niet naar Mijn gegevens hoeft. Het werkt zoals daar | `PasswordSaving` |
+| 6 | Keuze | Meer dan een kwartier na het inloggen komt eerst Code invullen, en daarna het gewone Wachtwoord instellen. De mail vertrekt als de pagina opent, tenzij er al een code van dit lid onderweg is. Een lid ziet daar "Nu niet, ga naar de app" in plaats van "Ander e-mailadres" en "Inloggen met wachtwoord" | Besloten door de gebruiker op 27 december 2026: zo is er geen eigen scherm voor nodig. Een wachtwoord dat al was ingevuld, typt de loper opnieuw | `needsCode` in `app.js`, `login-code.js` |
 | 6 | Keuze | Na het opslaan volgt Start met de melding "Je wachtwoord is opgeslagen.", en de terugknop slaat Wachtwoord instellen over | Net als de bevestiging op Mijn gegevens (`confirm-identity.md`) | `leavePage()` in `app.js` |
 | 6 | Keuze | Een fout bij een veld heeft overal een pictogram en het rood `#B42318`, ook op Inloggen | Zo staat het op `set-password-error` en in de README onder Kleuren. Alternatief: alleen op Wachtwoord instellen | `fieldError()` in `message.js`, `.field-error` in `app.css` |
 | 6 | Keuze | Het veld voor een wachtwoord is één component, ook voor Inloggen | Fase 7 heeft hetzelfde veld nodig | `password-field.js` |

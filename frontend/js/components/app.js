@@ -293,9 +293,16 @@ class App extends Element {
         `;
     }
 
-    /** A visitor on the page to choose a password gets the login page instead. */
+    /** A visitor on the page to choose a password gets the login page instead, and a member the page for a code. */
     get isInvitation() {
-        return Boolean(this.route.loginFrame && (this.route.signedOut || this.session.member));
+        return Boolean(this.route.loginFrame && (this.route.signedOut || (this.session.member && !this.needsCode)));
+    }
+
+    /** Whether the login of a member is too long ago to choose a password after an invitation. */
+    get needsCode() {
+        const { member } = this.session;
+
+        return Boolean(this.route.screen === 'set-password' && member && !member.recentlyAuthenticated);
     }
 
     renderPrivacyLink() {
@@ -372,7 +379,9 @@ class App extends Element {
             case 'welcome':
                 return html`<bp-welcome .config=${this.config} .secret=${this.route.parameter}></bp-welcome>`;
             case 'set-password':
-                return html`<bp-set-password .config=${this.config} .member=${this.session.member}></bp-set-password>`;
+                return this.needsCode
+                    ? html`<bp-login-code .config=${this.config} .member=${this.session.member}></bp-login-code>`
+                    : html`<bp-set-password .config=${this.config} .member=${this.session.member}></bp-set-password>`;
             case 'under-construction':
                 return this.renderDeadEnd('under-construction', this.route.name);
             default:

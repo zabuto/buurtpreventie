@@ -63,10 +63,9 @@ for (const [state, answer, message] of [
     ['before a password', null, null],
     ['after a password that is easy to guess', refused('password_too_weak', { title: 'Dit wachtwoord is te makkelijk te raden. Kies andere woorden.' }), /te makkelijk te raden/],
     ['after a failure', [500, {}], /Er ging iets mis/],
-    ['after the fifteen minutes', refused('reauthentication_required', {}, 403), /Het is te lang geleden/],
 ]) {
     test(`the page to choose a password ${state}`, async ({ page }) => {
-        await openInvitation(page, { 'PUT /me/password': answer, 'POST /auth/login-code': [202, { challengeId: '0123456789abcdef0123456789abcdef' }] });
+        await openInvitation(page, { 'PUT /me/password': answer });
         await logIn(page);
         await expect(page.getByRole('heading', { level: 1, name: 'Je bent ingelogd.' })).toBeVisible();
         if (answer) {
@@ -78,3 +77,18 @@ for (const [state, answer, message] of [
         await expectGoodAppearance(page);
     });
 }
+
+test('the page for the code before a password looks as it does for a visitor', async ({ page }) => {
+    const privacyUrl = 'https://example.org/privacy';
+    await mockApi(page, {
+        ...startAnswers(),
+        'GET /config': { ...CONFIG, privacyUrl },
+        'POST /auth/login-code': [202, { challengeId: '0123456789abcdef0123456789abcdef' }],
+    });
+    await page.goto('/app/#/welcome');
+
+    await expect(page.getByRole('heading', { level: 1, name: 'Vul de code in' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Privacyverklaring' })).toBeVisible();
+    await expect(page.getByRole('navigation')).toHaveCount(0);
+    await expectGoodAppearance(page);
+});

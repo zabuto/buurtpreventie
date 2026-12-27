@@ -13,11 +13,17 @@ const ENDINGS = { expired: 'code.expired', 'used-up': 'code.used_up' };
 /**
  * Filling in the code from the mail. It never says whether a mail was sent: that would tell a stranger which addresses
  * belong to a member. Sends "signed-in" with the page to open.
+ *
+ * With a `member` the code confirms the session there is, as a new login would end "stay logged in" after a wrong code.
+ * The page sends the mail itself then, unless one is on its way, so a link on another site cannot use up the codes of an
+ * hour. It offers the app instead of another way to log in. Sends "member-changed" once the member is confirmed, or
+ * "session-ended".
  */
 class LoginCode extends Screen {
     static get properties() {
         return {
             ...super.properties,
+            request: { state: true },
             digits: { state: true },
             message: { state: true },
             isInvalid: { state: true },
@@ -44,6 +50,10 @@ class LoginCode extends Screen {
     connectedCallback() {
         super.connectedCallback();
         this.ticking = setInterval(() => this.requestUpdate(), 1000);
+        if (this.member && !this.hasOwnRequest) {
+            this.request = null;
+            this.sendCode();
+        }
     }
 
     disconnectedCallback() {
@@ -55,11 +65,20 @@ class LoginCode extends Screen {
         return t('code.title');
     }
 
+    /** A request that stayed on the device can be of somebody else. */
+    get hasOwnRequest() {
+        return Boolean(this.request) && this.request.email === this.member.email;
+    }
+
+    get email() {
+        return this.member ? this.member.email : this.request.email;
+    }
+
     render() {
         return html`
             <form class="screen" novalidate @submit=${this.logIn}>
                 <h1 tabindex="-1">${this.pageTitle}</h1>
-                <p><strong class="block">${this.request.email}</strong>${t('code.sent')}</p>
+                <p><strong class="block">${this.email}</strong>${t('code.sent')}</p>
                 <div class="field">
                     ${codeField({
                         digits: this.digits,
@@ -74,7 +93,9 @@ class LoginCode extends Screen {
                 ${this.ending ? this.renderEnded() : html`<button class="button" type="submit">${t('login.submit')}</button>`}
                 <div class="screen-actions">
                     ${this.ending ? nothing : this.renderNewCode()}
-                    <a class="button-link" href="#/login" @click=${forgetCodeRequest}>${t('code.other_address')}</a>
+                    ${this.member ? html`<a class="button-link" href="#/">${t('password.not_now')}</a>` : html`
+                        <a class="button-link" href="#/login" @click=${forgetCodeRequest}>${t('code.other_address')}</a>
+                    `}
                 </div>
             </form>
         `;
@@ -82,18 +103,21 @@ class LoginCode extends Screen {
 
     renderEnded() {
         const mustWait = this.waitUntil > Date.now();
+        const canUsePassword = !this.member;
 
         return html`
             ${mustWait ? nothing : html`<button class="button" type="button" @click=${this.sendNewCode}>${t('code.send_new')}</button>`}
-            ${this.ending === 'used-up' && !mustWait ? html`<p class="message">${t('code.limit')}</p>` : nothing}
-            ${this.ending === 'used-up' || mustWait ? html`<a class="button button-outline" href="#/login">${t('code.use_password')}</a>` : nothing}
+            ${canUsePassword && this.ending === 'used-up' && !mustWait ? html`<p class="message">${t('code.limit')}</p>` : nothing}
+            ${canUsePassword && (this.ending === 'used-up' || mustWait) ? html`<a class="button button-outline" href="#/login">${t('code.use_password')}</a>` : nothing}
         `;
     }
 
     renderNewCode() {
+        const { requestedAt } = this.request || {};
+
         return html`
             ${this.message ? nothing : html`<p class="hint">${t('code.not_received')}</p>`}
-            ${newCodeButton({ requestedAt: this.request.requestedAt, onSend: this.sendNewCode })}
+            ${newCodeButton({ requestedAt, onSend: this.sendNewCode })}
         `;
     }
 
@@ -112,18 +136,32 @@ class LoginCode extends Screen {
             this.showInvalid(t('code.incomplete'));
             return;
         }
+        if (!this.request) {
+            await this.end('expired');
+            return;
+        }
 
         this.isSending = true;
         this.message = '';
         try {
-            const { challengeId, returnTo } = this.request;
-            await call('verifyCode', { body: { challengeId, code: this.digits, rememberMe: remembersDevice() } });
             // The form stays closed: a code works once, and another page takes its place.
-            this.send('signed-in', { returnTo });
+            await (this.member ? this.confirm() : this.openSession());
         } catch (error) {
             this.isSending = false;
             await this.showFailure(error);
         }
+    }
+
+    async openSession() {
+        const { challengeId, returnTo } = this.request;
+        await call('verifyCode', { body: { challengeId, code: this.digits, rememberMe: remembersDevice() } });
+        this.send('signed-in', { returnTo });
+    }
+
+    async confirm() {
+        await call('confirm', { body: { challengeId: this.request.challengeId, code: this.digits } });
+        forgetCodeRequest();
+        this.send('member-changed', { recentlyAuthenticated: true });
     }
 
     showInvalid(message) {
@@ -137,9 +175,9 @@ class LoginCode extends Screen {
         if (error.code === 'login_code_wrong' && attemptsLeft > 0) {
             this.showInvalid(t('code.wrong', { count: attemptsLeft }));
         } else if (error.code === 'login_code_wrong' || error.code === 'login_code_ended') {
-            this.ending = error.code === 'login_code_ended' ? 'expired' : 'used-up';
-            this.message = t(ENDINGS[this.ending]);
-            await this.focusNextStep();
+            await this.end(error.code === 'login_code_ended' ? 'expired' : 'used-up');
+        } else if (this.member && error.status === 401) {
+            this.send('session-ended');
         } else if (error.status === 429) {
             this.message = t('code.too_many_tries', { time: timeAfter(error.retryAfter) });
         } else {
@@ -147,32 +185,46 @@ class LoginCode extends Screen {
         }
     }
 
+    async end(ending) {
+        this.ending = ending;
+        this.message = t(ENDINGS[ending]);
+        await this.focusNextStep();
+    }
+
     /** The button that was tapped is gone, so the focus moves to the one in its place. */
     async focusNextStep() {
         await this.updateComplete;
-        this.querySelector('form > .button').focus();
+        this.querySelector('form > .button, .screen-actions > a').focus();
     }
 
     async sendNewCode() {
-        if (this.isSending) {
-            return;
-        }
-        this.isSending = true;
-        try {
-            await requestCode(this.request.email, this.request.returnTo);
-            this.request = codeRequest();
+        if (await this.sendCode()) {
             this.reset();
             await this.updateComplete;
             this.querySelector('#code').focus();
+        }
+    }
+
+    /** Whether the request for a mail was accepted. */
+    async sendCode() {
+        if (this.isSending) {
+            return false;
+        }
+        this.isSending = true;
+        try {
+            await requestCode(this.email, this.member ? location.hash.slice(1) : this.request.returnTo);
+            this.request = codeRequest();
+            return true;
         } catch (error) {
             if (error.status === 429) {
                 this.ending = this.ending || 'expired';
                 this.waitUntil = Date.now() + error.retryAfter * 1000;
-                this.message = t('code.too_many_requests', { time: timeAfter(error.retryAfter) });
+                this.message = t(this.member ? 'confirm.too_many_requests' : 'code.too_many_requests', { time: timeAfter(error.retryAfter) });
                 await this.focusNextStep();
             } else {
                 this.message = failureText(error);
             }
+            return false;
         } finally {
             this.isSending = false;
         }

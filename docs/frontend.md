@@ -109,8 +109,13 @@ association writes itself.
 - The link in the mail opens the page Welcome on `#/welcome/<secret>`. The secret works once, so only the button sends
   it: a scanner or a preview that opens the page uses nothing up.
 - Once the API has accepted the secret, `#/welcome` takes the place of the address, before anything else can fail. That
-  is the page to choose a password on. For fifteen minutes the login is proof enough; after those the page asks for a
-  code in the same form. A reload keeps the page.
+  is the page to choose a password on. For fifteen minutes the login is proof enough. A reload keeps the page.
+- After those fifteen minutes the app shows the page Enter the code on that address first, as after "Send me a code by
+  email", and then the page to choose a password. The code goes to `POST /auth/confirm`: a wrong one at
+  `POST /auth/login-code/verify` would end "stay logged in". The mail leaves when the page opens, unless a request of
+  this member is on the device already, so a link on another site cannot use up the three codes of an hour. Instead of
+  the links to the login, a member gets "Not now, go to the app". A password typed when the fifteen minutes pass is
+  not kept.
 - An ended invitation (used, expired or replaced) leads to the login page, with the reason of the API. There a new code
   is one tap away. Without a connection or with a failure of the app, the page and its address stay, to try it again.
 - The page Welcome looks the same to a member who is logged in, as a phone may be shared: the button logs in the member

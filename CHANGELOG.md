@@ -345,8 +345,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   coordinator, by phone and by mail as far as the settings have them.
 - The link in an invitation opens the page Welcome, with the welcome text of the association, how long the invitation works and a
   tip about the home screen of the phone. The button logs in, and the next page offers a password, which a member can
-  skip; more than fifteen minutes after the login it asks for a code from the mail first. An ended invitation leads to
-  the login page, which says so.
+  skip; more than fifteen minutes after the login, the page for a code from the mail comes first. An ended
+  invitation leads to the login page, which says so.
 - My details (`#/account/details`): what the admin keeps, the phone number and address a member changes, and a
   preview of what other walkers see. From there a member sets a password, after a code from the mail unless they logged
   in less than fifteen minutes ago, and downloads their own data.

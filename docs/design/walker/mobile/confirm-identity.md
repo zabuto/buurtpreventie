@@ -8,7 +8,7 @@ chooses a new password on the same screen. It never asks for the current passwor
 has no password.
 
 `set-password.png` is another screen: it offers a password right after the first login, which is proof enough for 15
-minutes. After those it asks for a code in the same form, with the parts of this screen.
+minutes. After those the app shows `login-code.png` first.
 
 ## What is on it
 

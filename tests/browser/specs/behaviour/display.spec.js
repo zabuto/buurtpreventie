@@ -1,4 +1,4 @@
-import { startAnswers } from '../../support/rounds.js';
+import { MARY, startAnswers } from '../../support/rounds.js';
 import { CONFIG, expect, expectReflow, mockApi, test } from '../../support/test.js';
 
 const LIGHT_PAGE = 'rgb(246, 247, 249)';
@@ -185,7 +185,7 @@ test.describe('with "Extra large" on a screen of 320 pixels', () => {
         '#/help', '#/handbook', '#/welcome', '#/welcome/0123456789abcdef', '#/unknown',
     ]) {
         test(`${hash} does not scroll sideways, also with text at 200%`, async ({ page }) => {
-            await mockApi(page, startAnswers());
+            await mockApi(page, startAnswers({ me: { ...MARY, recentlyAuthenticated: hash === '#/welcome' } }));
 
             await page.goto(`/app/${hash}`);
 

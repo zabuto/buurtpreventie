@@ -1,5 +1,5 @@
 import { inviteWalker, PASSWORD } from '../../support/backend.js';
-import { MARY, startAnswers } from '../../support/rounds.js';
+import { MARY as MARY_LATER, startAnswers } from '../../support/rounds.js';
 import { CONFIG, clickTwice, expect, mockApi, tabTo, test } from '../../support/test.js';
 
 const SECRET = 'bpi_0123456789abcdef';
@@ -8,7 +8,9 @@ const ENDED = [401, {
     type: 'urn:buurtpreventie:problem:invitation_ended',
     title: 'Deze uitnodiging werkt niet meer. Vraag een inlogcode aan, of vraag de beheerder om een nieuwe uitnodiging.',
 }];
-const PETER = { ...MARY, id: '0193a000-0000-7000-8000-000000000002', email: 'peter@example.org', name: 'Peter Example', displayName: 'Peter' };
+/** Mary, just logged in with the invitation. */
+const MARY = { ...MARY_LATER, recentlyAuthenticated: true };
+const PETER = { ...MARY_LATER, id: '0193a000-0000-7000-8000-000000000002', email: 'peter@example.org', name: 'Peter Example', displayName: 'Peter' };
 
 const heading = (page, name) => page.getByRole('heading', { level: 1, name });
 const logIn = (page) => page.getByRole('button', { name: 'Inloggen' });

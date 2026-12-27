@@ -173,7 +173,7 @@ test('a failure to read who is logged in is not taken for a visitor', async ({ p
 const LATER = /^#\/(calendar|my-rounds|handbook|rounds\/.+|report\/.+)$/;
 
 // Every page about the account and help, with the element that draws it. The mails link to "#/welcome/<secret>" and to
-// "#/account/notifications"; "#/welcome" is where an invitation ends.
+// "#/account/notifications"; "#/welcome" is where an invitation ends, for a member who just logged in.
 const BUILT = [
     ['#/account', 'bp-account'],
     ['#/account/details', 'bp-details'],
@@ -194,7 +194,7 @@ const BUILT = [
 
 for (const [hash, element] of BUILT) {
     test(`a link to ${hash} opens a built page`, async ({ page }) => {
-        await mockApi(page, startAnswers());
+        await mockApi(page, startAnswers({ me: { ...MARY, recentlyAuthenticated: hash === '#/welcome' } }));
 
         await page.goto(`/app/${hash}`);
 

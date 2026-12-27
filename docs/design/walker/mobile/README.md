@@ -46,8 +46,7 @@ This is the only list of walker screens on a phone; the phase plan points here. 
 gets a row here with status "draft" and its height in the same change. Canvas titles are quoted from the canvas,
 without the mark in front and the status after the "·".
 
-As of 27 December 2026. One screen is "draft" while the app has it: `set-password-code`, which has no image. The plan
-says [how it gets its approval](../../../plans/phase-5-account.md#schermen-terug-naar-concept).
+As of 27 December 2026.
 
 ### Sign-in
 
@@ -60,7 +59,6 @@ says [how it gets its approval](../../../plans/phase-5-account.md#schermen-terug
 | `session-expired.png` | Opnieuw inloggen | approved 2026-12-25 | 848 (scrolls) |
 | `welcome.png` | Welkom (uitnodiging) | approved 2026-12-26 | 844 |
 | `set-password.png` | Wachtwoord instellen (mag) | approved 2026-12-26 | 911 (scrolls) |
-| `set-password-code.png` | Wachtwoord instellen (mag) — code nodig | draft | 1336 (scrolls) |
 | `set-password-error.png` | Wachtwoord instellen — fout | approved 2026-12-26 | 963 (scrolls) |
 
 **Welkom** has a tip below the box about the invitation, with a phone icon and without a button: "Tip: je kunt

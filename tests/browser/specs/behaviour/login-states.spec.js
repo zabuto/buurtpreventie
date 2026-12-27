@@ -32,6 +32,24 @@ test('the login page is what a visitor sees on any address, and a login leads to
     await expect(page.getByRole('heading', { level: 1, name: 'Spoed en contact' })).toBeFocused();
 });
 
+for (const [returnTo, shown] of [['https://example.org/', 'Loopmaatje nodig'], ['//example.org/', 'Pagina niet gevonden'], ['javascript:alert(1)', 'Loopmaatje nodig']]) {
+    test(`a code leads to a page of the app when the request on the device says ${returnTo}`, async ({ page }) => {
+        let member = VISITOR['GET /me'];
+        await page.addInitScript((path) => localStorage.setItem('buurtpreventie.code-request', JSON.stringify(
+            { challengeId: '0123456789abcdef0123456789abcdef', email: 'mary@example.org', returnTo: path, requestedAt: Date.now() },
+        )), returnTo);
+        await mockApi(page, { ...startAnswers(), 'GET /me': () => member, 'POST /auth/login-code/verify': () => { member = MARY; return [204]; } });
+        await page.goto('/app/#/login/code');
+        const app = page.url().split('#')[0];
+
+        await code(page).fill('482913');
+        await logIn(page).click();
+
+        await expect(page.getByRole('heading', { name: shown })).toBeVisible();
+        expect(page.url().split('#')[0]).toBe(app);
+    });
+}
+
 for (const [hash, name] of [['#https://example.org/', 'another site'], ['#/login', 'the login page itself'], ['#/no-such-page', 'a page the app does not know']]) {
     test(`a login on an address of ${name} leads to Start`, async ({ page }) => {
         let member = VISITOR['GET /me'];

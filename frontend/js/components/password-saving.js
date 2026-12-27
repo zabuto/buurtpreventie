@@ -1,21 +1,20 @@
 import { call, NoConnection } from '../api.js';
 import { t } from '../i18n.js';
-import { Confirmation } from './confirmation.js';
 import { failureText } from './message.js';
 import { isTooShort, refusedPassword } from './password-field.js';
 
 /**
- * Saves the password of a page with a `<bp-password-field>`: first the code of its `confirmation`, when one is needed,
- * then the password. `fieldError` is what is wrong with the password. Sends "done" with the page to open at `path`,
+ * Saves the password of a page with a `<bp-password-field>`: first its `confirmation`, then the password.
+ * `fieldError` is what is wrong with the password. Sends "done" with the page to open at `path`,
  * "attempt", "problem" or "session-ended".
  */
 export class PasswordSaving {
-    constructor(host, path) {
+    constructor(host, path, confirmation) {
         this.host = host;
         this.path = path;
         this.fieldError = '';
         this.isSaving = false;
-        this.confirmation = new Confirmation(host);
+        this.confirmation = confirmation;
     }
 
     async save(event) {

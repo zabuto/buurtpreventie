@@ -1,4 +1,5 @@
 import { html } from '../../vendor/lit-core.min.js';
+import { Confirmation } from '../components/confirmation.js';
 import { Screen } from '../components/element.js';
 import { PasswordSaving } from '../components/password-saving.js';
 import { t } from '../i18n.js';
@@ -10,7 +11,7 @@ import { t } from '../i18n.js';
 class NewPassword extends Screen {
     constructor() {
         super();
-        this.saving = new PasswordSaving(this, '/account/details');
+        this.saving = new PasswordSaving(this, '/account/details', new Confirmation(this));
     }
 
     get pageTitle() {

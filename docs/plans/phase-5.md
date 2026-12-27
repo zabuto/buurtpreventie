@@ -1337,8 +1337,8 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
   die dag goedgekeurd met `my-account` en `help`, die na hun goedkeuring veranderd waren (beslissingen 69, 74, 75 en
   76). `language` kreeg diezelfde dag een duidelijkere zin over teksten van de vereniging en is opnieuw goedgekeurd. Op
   27 december 2026 zijn veertien schermen van deel 2 goedgekeurd met een nieuwe export; welke, staat in
-  [phase-5-account.md](phase-5-account.md#schermen-terug-naar-concept). `set-password-code` is nog concept. De andere
-  volgen; `handbook` komt later.
+  [phase-5-account.md](phase-5-account.md#schermen-terug-naar-concept). De andere volgen; `handbook`
+  komt later.
 - Per goedgekeurd scherm: prompt B in de chat van het canvas (titels en een tabel), dan export via het menu van het
   canvas, dan prompt D in Claude Code met die tabel: de PNG's en de status in `docs/design/walker/mobile/`
   (beslissingen 1 en 2).
@@ -1412,7 +1412,7 @@ notitie. Lees de bron van elk scherm opnieuw en ga niet af op wat je eerder deed
 
 A. Welke schermen er zijn. Verwacht, op bestandsnaam:
    Inloggen: login, login-error, session-expired, login-code, login-code-error, welcome, set-password,
-   set-password-error, set-password-code.
+   set-password-error.
    Start: Main (Start), start-during-round, start-empty, start-offline, no-connection, update-available.
    Kalender: calendar, calendar-list, calendar-past.
    Ronde plannen: plan-round, form-error, change-round.
