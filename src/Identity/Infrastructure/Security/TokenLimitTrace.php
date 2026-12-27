@@ -21,7 +21,7 @@ use Symfony\Component\Uid\Uuid;
 /**
  * Makes a token that reaches its daily limit visible, the first time on each local day: an audit entry with the
  * name of the token and the channel of the request, and a mail to its member, who can tell whether it was them. A
- * system event, not a change by a member, so no voter asks. A lock lets requests at the same moment leave one trace. Reading itself stays out of the audit log: that would
+ * system event, not a change by a member, so no voter asks. Reading itself stays out of the audit log: that would
  * turn the log into a reading history of every member.
  */
 final readonly class TokenLimitTrace
@@ -38,10 +38,16 @@ final readonly class TokenLimitTrace
     ) {
     }
 
+    /**
+     * Leaves nothing while another request holds the lock, as that one leaves the trace.
+     */
     public function dailyLimitReached(string $tokenId): void
     {
         $lock = $this->locks->createLock('token_limit_trace-' . $tokenId);
-        $lock->acquire(blocking: true);
+        if (!$lock->acquire()) {
+            return;
+        }
+
         try {
             $this->traceOnce($tokenId);
         } finally {
