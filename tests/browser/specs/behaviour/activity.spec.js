@@ -1,4 +1,5 @@
 import { AS_IN_THE_DESIGN, changedTo, entry, NEXT_ROUND } from '../../support/activity.js';
+import { createWalker } from '../../support/backend.js';
 import { MARY, MONDAY_EVENING, startAnswers } from '../../support/rounds.js';
 import { expect, mockApi, test } from '../../support/test.js';
 
@@ -220,4 +221,24 @@ test('a member who loaded more keeps that list on return to the app', async ({ p
 
     await page.getByRole('link', { name: 'Start' }).click();
     expect(calls.filter(({ key }) => key === 'GET /me/activity')).toHaveLength(2);
+});
+
+// The lines come from what the API puts in the log, so one walk goes without answers of a test.
+test('a walker finds the login and a changed setting in the list', async ({ page }) => {
+    const walker = await createWalker('Mary');
+    await page.goto('/app/#/account/notifications');
+    await page.getByLabel('E-mailadres').fill(walker.email);
+    await page.getByLabel('Wachtwoord', { exact: true }).fill(walker.password);
+    await page.keyboard.press('Enter');
+    await page.getByRole('checkbox').check();
+    await page.getByRole('button', { name: 'Opslaan' }).click();
+    await expect(page.getByRole('status')).toHaveText('Je gegevens zijn opgeslagen.');
+
+    await page.getByRole('link', { name: 'Mijn account', exact: true }).click();
+    await page.getByRole('link', { name: 'Mijn activiteit' }).click();
+
+    await expect(lines(page).filter({ hasText: 'Mail over open rondes aangezet' })).toHaveCount(1);
+    await expect(lines(page).filter({ hasText: 'Ingelogd met een wachtwoord' })).not.toHaveCount(0);
+    await expect(lines(page).filter({ hasText: 'Ingelogd met een uitnodiging' })).toHaveCount(1);
+    await expect(lines(page).filter({ hasText: 'Iets gewijzigd' })).toHaveCount(0);
 });

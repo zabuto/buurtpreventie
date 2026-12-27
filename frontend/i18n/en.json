@@ -317,7 +317,7 @@
     "install.android": "Android",
     "install.iphone_heading": "iPhone, with Safari",
     "install.iphone_browser": "Open this website in Safari.",
-    "install.iphone_share": "Tap Share at the bottom [share].",
+    "install.iphone_share": "Tap Share [share] at the bottom.",
     "install.iphone_choose": "Choose *Add to Home Screen* [add]. Do you not see it? Then scroll down.",
     "install.iphone_add": "Tap *Add* at the top right.",
     "install.iphone_note": "On an iPhone you log in once more in the app. After that you stay logged in.",

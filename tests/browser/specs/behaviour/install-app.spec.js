@@ -73,7 +73,7 @@ test('the steps are in English for a member who reads English', async ({ page })
 
     await expect(steps(page, 'iPhone, with Safari')).toHaveText([
         'Open this website in Safari.',
-        'Tap Share at the bottom .',
+        'Tap Share at the bottom.',
         'Choose Add to Home Screen . Do you not see it? Then scroll down.',
         'Tap Add at the top right.',
     ]);
