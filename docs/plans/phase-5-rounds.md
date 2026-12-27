@@ -11,11 +11,11 @@ Een loper opent een ronde, loopt met één tik mee, ziet de eigen rondes en vind
 
 | Fase | Stappen klaar | Stand |
 | --- | --- | --- |
-| 1. Basis voor de schermen van een ronde | 0 van 8 | open |
-| 2. Ronde vóór de start, en meelopen | 0 van 6 | Open vraag 1 |
-| 3. Ronde tijdens en na de start | 0 van 6 | Open vraag 1 |
-| 4. Mijn rondes | 0 van 4 | Open vraag 1 |
-| 5. Kalender: de week | 0 van 6 | Open vraag 1 |
+| 1. Basis voor de schermen van een ronde | 0 van 9 | open |
+| 2. Ronde vóór de start, en meelopen | 0 van 8 | Open vraag 1 |
+| 3. Ronde tijdens en na de start | 0 van 7 | Open vraag 1 |
+| 4. Mijn rondes | 0 van 5 | Open vraag 1 |
+| 5. Kalender: de week | 0 van 8 | Open vraag 1 |
 | 6. Kalender: de lijst | 0 van 3 | Open vraag 1 |
 | 7. Opleveren | 0 van 4 | open |
 
@@ -23,8 +23,9 @@ Een loper opent een ronde, loopt met één tik mee, ziet de eigen rondes en vind
 - **Gestopt bij**: nog niet begonnen.
 - **Volgende**: fase 1, eerste stap.
 - **Wacht op een mens**: geen, buiten de open vragen.
-- **Let op**: alleen de stap over beslissing 78 in fase 1 wijzigt PHP. De andere gegevens komen uit bestaande endpoints;
-  lijkt een andere stap PHP nodig te hebben, kijk dan eerst bij vastgesteld 19 in `phase-5.md`.
+- **Let op**: alleen twee stappen in fase 1 wijzigen PHP: die over beslissing 78 en die over een verborgen toelichting.
+  De andere gegevens komen uit bestaande endpoints; lijkt een andere stap PHP nodig te hebben, kijk dan eerst bij
+  vastgesteld 19 in `phase-5.md`.
 
 ## Doel
 
@@ -41,7 +42,7 @@ Een loper opent een ronde, loopt met één tik mee, ziet de eigen rondes en vind
 | Errors with a round | `not-found`, `no-access` | goedgekeurd |
 | nieuw, uit prompt S | `round-started-alone`, `round-past-unreported` | nog te maken |
 
-Bronnen: `docs/plans/phase-5.md` voor de feiten (vastgesteld 1 tot en met 29), de beslissingen (1 tot en met 85), de
+Bronnen: `docs/plans/phase-5.md` voor de feiten (vastgesteld 1 tot en met 29), de beslissingen (1 tot en met 86), de
 afspraken en [de lessen uit deel 2](phase-5.md#lessen-uit-deel-2); een beslissing zonder bestandsnaam hieronder staat
 daar. `docs/design/walker/mobile/` voor de afbeeldingen en de README. De conceptschermen zijn op 27 december 2026 naast
 de API gelegd, in versie `1798323193-982e` van het canvas; wat niet klopt, staat in prompt S (Bijlagen).
@@ -73,7 +74,10 @@ grootte van de app) in `docs/plans/phase-5.md`.
 
 ## Regels en risico's
 
-1. De app toont een knop alleen als `actions` hem noemt (beslissing 52). Ze rekent geen rechten uit.
+1. De app toont een knop alleen als `actions` hem noemt (beslissing 52). Ze rekent geen rechten uit. Op een ronde waar
+   het lid niet op staat, toont ze tot fase 5b alleen "Ik loop mee" (besloten op 27 december 2026): de API noemt voor
+   een coördinator daar ook wijzigen, verwijderen, melden, ging niet door en een opmerking plaatsen, en die knoppen
+   horen bij de schermen van de coördinator.
 2. Wie zich afmeldt, leest de opmerkingen van die ronde niet meer (beslissing 78): het scherm haalt de ronde opnieuw op
    en houdt niets van het vorige antwoord vast. Telefoonnummers, opmerkingen en toelichtingen uit `GET /rounds/{id}`
    staan alleen in het geheugen van het scherm: nooit in `localStorage`, een cache, een log of een adres (vastgesteld
@@ -96,8 +100,8 @@ grootte van de app) in `docs/plans/phase-5.md`.
 
 Punten 1 tot en met 11 vullen in wat de beslissingen openlaten. In `draft` kan de gebruiker ze nog wijzigen.
 
-1. **Eén scherm Ronde, één functie die de toestand kiest**, in `rounds.js`, uit het antwoord, de eigen `id` en de klok.
-   De eerste rij die past, telt:
+1. **Eén scherm Ronde (`frontend/js/screens/round.js`), één functie die de toestand kiest**, in `frontend/js/rounds.js`,
+   uit het antwoord, de eigen `id` en de klok. De eerste rij die past, telt:
 
    | Toestand | Als |
    | --- | --- |
@@ -164,13 +168,18 @@ Hangt af van: deel 2 in `develop`. Deze fase heeft geen goedgekeurd scherm nodig
   `actions` die daarbij past.
 - [ ] Elke route van deel 3b in `router.js`, op In aanbouw, met de naam van de pagina in `nl.json` en `en.json`. De
   tabel staat onder Ontwerp in `phase-5-round-actions.md`. Zonder deze stap komt "Afmelden" op Pagina niet gevonden uit.
-- [ ] De grens in `AppShellSizeTest` naar 130 KB (beslissing 79), ook waar `docs/adr/0009-system-font.md` en
-  `docs/adr/0010-lit-frontend.md` de 100 KB noemen.
+- [ ] De grens in `AppShellSizeTest` naar 130 KB (beslissing 79), ook waar `docs/adr/0009-system-font.md`,
+  `docs/adr/0010-lit-frontend.md`, `docs/plans/plan.md` (Frontend, "Klein en snel") en `docs/plans/phase-5.md`
+  (beslissing 33) de 100 KB noemen.
 - [ ] Een analist leest geen opmerkingen meer, de notitie bij een resultaat nog wel (beslissing 78): een eigen regel in
   `ReportReadingPolicy` en `GetRoundHandler`, in een eigen commit. Een test per lezer: een loper van de ronde, een loper
   die zich afmeldde, een loper van een andere ronde, een analist, een analist die meeloopt, een coördinator en een
   beheerder. Met de documenten die de regel beschrijven: `docs/architecture.md`, `docs/threat-model.md` (I13) en
   `CHANGELOG.md`.
+- [ ] `GET /rounds/{id}` zegt bij een terugmelding dat er een toelichting is die de lezer niet mag lezen, in een eigen
+  veld (`noteHidden`) naast `note` (besloten op 27 december 2026). `note` is `null` als de toelichting leeg is en ook
+  als ze verborgen is, en de app kan die twee anders niet uit elkaar houden. In een eigen commit, met OpenAPI, de
+  MCP-tool, `hurl/rounds.hurl`, `CHANGELOG.md` en een test per lezer uit de stap hierboven, met en zonder toelichting.
 - [ ] `docs/frontend.md`: hoe een scherm met een id in het adres laadt.
 
 **Acceptatie**: `router.spec.js`, `start.spec.js`, `start-during-round.spec.js`, `tests/Frontend`, `tests/Patrol` en
@@ -183,8 +192,8 @@ Hangt af van: fase 1, Open vraag 1. Schermen: `round-buddy-needed`, `round-open-
 
 - [ ] De zes schermen op één component, met de tekst over de herinnering zonder aantal dagen (beslissing 53). (Open
   vraag 1)
-- [ ] De knoppen volgen `actions` (beslissing 52), met een browsertest per toestand, ook als `actions` leeg is. De
-  knoppen van 3b openen In aanbouw. (Open vraag 1)
+- [ ] De knoppen volgen `actions` (beslissing 52), met een browsertest per toestand, ook als `actions` leeg is, en voor
+  een coördinator op een ronde van anderen (Regels, punt 1). De knoppen van 3b openen In aanbouw. (Open vraag 1)
 - [ ] "Ik loop mee" met "Ongedaan maken", één verzoek bij dubbel tikken, een ronde die net vol is (Ontwerp, punt 3) en
   geen bereik. De code van Start wordt gedeeld, niet gekopieerd. (Open vraag 1)
 - [ ] De telefoonknop bij een loper die zijn nummer deelt, met de naam in de naam van de link, en zonder nummer geen
@@ -193,6 +202,9 @@ Hangt af van: fase 1, Open vraag 1. Schermen: `round-buddy-needed`, `round-open-
   44). (Open vraag 1)
 - [ ] Ronde niet gevonden bij een 404 en Geen toegang bij een 403, met 112 nergens op het scherm (beslissing 61), en een
   link uit een mail die na het inloggen de ronde opent.
+- [ ] Terug in de app na een minuut haalt de ronde opnieuw op (beslissing 36). (Open vraag 1)
+- [ ] Ronde is een kernscherm (beslissing 85): een test met alleen het toetsenbord, een met een traag antwoord en een
+  zonder bereik. (Open vraag 1)
 
 **Acceptatie**: de browsertests in Chromium, WebKit en Firefox voor de nieuwe bestanden, `tests/Frontend`, en de
 afbeeldingen naast de schermen gelegd.
@@ -210,8 +222,11 @@ Hangt af van: fase 2, Open vraag 1. Schermen: `round-in-progress`, `round-starte
   op de naam van beide links (beslissing 64). (Open vraag 1)
 - [ ] Afgelopen ronde met de vijf uitkomsten, "Niet doorgegaan" met de reden en "Niet gelopen" zonder (beslissing 62),
   en de ronde die nog niet gemeld is. (Open vraag 1)
-- [ ] De toelichting alleen voor wie haar mag lezen: geeft de API `note` niet, dan staat er geen leeg blok maar de regel
-  uit het ontwerp. (Open vraag 1)
+- [ ] De toelichting alleen voor wie haar mag lezen: zegt de API dat ze verborgen is, dan staat er geen leeg blok maar
+  de regel uit het ontwerp. Is er geen toelichting, dan staat die regel er niet. (Open vraag 1)
+- [ ] De opmerkingen op een afgelopen ronde, met "Opmerking" voor een loper van de ronde, en "De ronde ging niet door"
+  op "Niet gelopen" (Ontwerp, punt 2). Wie de opmerkingen niet mag lezen, ziet het blok niet (beslissing 78). (Open
+  vraag 1)
 - [ ] Het label "via een AI-app" bij `channel` `mcp` (beslissing 38), met een nagebootst antwoord: de browsertests
   draaien op de set `test`, en de terugmelding via `mcp` zit alleen in `demo`. (Open vraag 1)
 
@@ -226,6 +241,8 @@ Hangt af van: fase 1, Open vraag 1. Schermen: `my-rounds`, `my-rounds-empty`.
 - [ ] De uitkomst per ronde met de namen uit beslissing 54 en 62, met een test per uitkomst. (Open vraag 1)
 - [ ] Leeg: geen enkele ronde, en alleen eerdere rondes. (Open vraag 1)
 - [ ] Terug in de app na een minuut haalt de lijst opnieuw op (beslissing 36). (Open vraag 1)
+- [ ] Mijn rondes is een kernscherm (beslissing 85): een test met alleen het toetsenbord, een met een traag antwoord en
+  een zonder bereik. (Open vraag 1)
 
 **Acceptatie**: als fase 2.
 
@@ -243,6 +260,9 @@ Hangt af van: fase 1, Open vraag 1. Schermen: `calendar`, `calendar-past`.
 - [ ] De week als tabel voor een schermlezer, met dagen en dagdelen als koppen, en elke link met de volledige uitkomst
   als naam. (Open vraag 1)
 - [ ] Een laat antwoord van een andere week telt niet, met een test die het antwoord vasthoudt. (Open vraag 1)
+- [ ] Terug in de app na een minuut haalt de week opnieuw op (beslissing 36). (Open vraag 1)
+- [ ] Kalender is een kernscherm (beslissing 85): een test met alleen het toetsenbord, een met een traag antwoord en een
+  zonder bereik. (Open vraag 1)
 
 **Acceptatie**: als fase 2, met de week op 320 px, Extra groot en tekst op 200%.
 
@@ -370,10 +390,10 @@ canvas maar één keer verandert. Hij volgt de beslissingen 77 tot en met 84 in 
 | Punt | Hoort bij |
 | --- | --- |
 | 1 | beslissing 78 |
-| 2 tot en met 5 | Ontwerp, punten 1, 7 en 9 van dit deel |
-| 6 | beslissing 80 |
-| 7 tot en met 11 | Ontwerp van deel 3b, en beslissing 81 |
-| 12 | beslissing 82 |
+| 2 tot en met 6 | Ontwerp, punten 1, 2, 7 en 9 van dit deel |
+| 7 | beslissing 80 |
+| 8 tot en met 12 | Ontwerp van deel 3b, en beslissing 81 |
+| 13 | beslissing 82 |
 
 ````text
 Pas op de pagina Mobile de schermen hieronder aan. Lees eerst de bron van elk scherm opnieuw. Verander alleen wat hier
@@ -391,37 +411,42 @@ A. Een ronde bekijken
    ronde telt niet als gelopen. De knop onderaan heet "De ronde ging niet door", in de stijl van die knop op
    report-result, en gaat naar round-not-walked. "Resultaat melden" is er niet. "Spoed en contact" blijft in de
    bovenbalk.
-3. Nieuw: round-past-unreported, "Afgelopen ronde — nog niet gemeld", naast round-past. Een kopie van round-past. Het
-   label is "Nog niet gemeld", oranje, zoals in calendar-past. In het blok RESULTAAT staat: Er is nog geen resultaat
-   gemeld. Onderaan komt een vaste balk met de knop "Resultaat melden", zoals op round-in-progress. Die gaat naar
-   report-result.
-4. my-rounds: onder de kop "Eerder" komt in de grijze tekststijl: Je ziet de laatste 3 maanden.
-5. calendar-past: voeg op zaterdag 14 november, in de avond, een ronde van anderen toe: 20:00, met daaronder "Niet
+3. round-past: onder het blok RESULTAAT, WAAROM NIET of "Er was geen loopmaatje." komt een blok in dezelfde stijl, met
+   de kop OPMERKINGEN en rechts de link "Opmerking" met het plusje, zoals bij AFSPRAAK op round-in-progress. Hij gaat
+   naar add-comment. Erin staat, in de stijl van een opmerking op round-in-progress: Jij: "Het hek bij de speeltuin
+   stond open." Alleen in de toestand "Niet gelopen" komt onderaan een vaste balk met de knop "De ronde ging niet door",
+   in de stijl van die knop op report-result. Hij gaat naar round-not-walked.
+4. Nieuw: round-past-unreported, "Afgelopen ronde — nog niet gemeld", naast round-past. Een kopie van round-past na punt
+   3, zonder de knop "De ronde ging niet door". Het label is "Nog niet gemeld", oranje, zoals in calendar-past. In het
+   blok RESULTAAT staat: Er is nog geen resultaat gemeld. Onderaan komt een vaste balk met de knop "Resultaat melden",
+   zoals op round-in-progress. Die gaat naar report-result.
+5. my-rounds: onder de kop "Eerder" komt in de grijze tekststijl: Je ziet de laatste 3 maanden.
+6. calendar-past: voeg op zaterdag 14 november, in de avond, een ronde van anderen toe: 20:00, met daaronder "Niet
    gemeld". Dezelfde stijl als "Melden" (oranje, gestreepte rand). Hij gaat naar round-past-unreported. "Melden" blijft
    voor de ronde waar Mila zelf op stond.
 
 B. Een ronde wijzigen
-6. plan-round, form-error en change-round: het veld "Opmerking (mag leeg blijven)" wordt "Waar spreken jullie af? (mag
+7. plan-round, form-error en change-round: het veld "Opmerking (mag leeg blijven)" wordt "Waar spreken jullie af? (mag
    leeg blijven)", met als voorbeeldtekst: Bijvoorbeeld: bij de bakker. Eronder komt in de grijze tekststijl: Elk lid
    kan dit lezen. Daaronder blijft de hint "Schrijf geen namen, ..." staan. Op change-round is dit veld nieuw, onder
    Startpunt.
-7. round-not-walked: onder het veld "Waarom niet? (mag leeg blijven)" komt in de grijze tekststijl: Elk lid kan dit
+8. round-not-walked: onder het veld "Waarom niet? (mag leeg blijven)" komt in de grijze tekststijl: Elk lid kan dit
    lezen. Daaronder: Schrijf geen namen, kentekens of signalementen. Zag je iets strafbaars? Geef het direct door aan de
    politie.
-8. Nieuw: confirm-withdrawal-enough, "Afmelden — genoeg lopers over", naast confirm-withdrawal. Een kopie. De tekst
+9. Nieuw: confirm-withdrawal-enough, "Afmelden — genoeg lopers over", naast confirm-withdrawal. Een kopie. De tekst
    wordt: Er blijven genoeg lopers over. De ronde gaat gewoon door.
-9. Nieuw: delete-round, "Ronde verwijderen", naast change-round. Een kopie van confirm-withdrawal-last. "Annuleren" gaat
-   naar change-round. De kop wordt: Ronde verwijderen? De tekst wordt: De ronde van dinsdag 24 november, 20:00
+10. Nieuw: delete-round, "Ronde verwijderen", naast change-round. Een kopie van confirm-withdrawal-last. "Annuleren"
+   gaat naar change-round. De kop wordt: Ronde verwijderen? De tekst wordt: De ronde van dinsdag 24 november, 20:00
    verdwijnt. Je kunt dit niet terugdraaien. De rode knop heet "Verwijderen". "Ronde verwijderen" op change-round opent
    dit scherm.
-10. round-with-others, round-in-progress en round-alone: bij een opmerking van Mila zelf ("Jij: ...") komt rechts de
-   link "Verwijderen", in de rode tekstkleur, minstens 44 px hoog. Hij gaat naar delete-comment.
-11. Nieuw: delete-comment, "Opmerking verwijderen", naast add-comment. Een kopie van delete-round. "Annuleren" gaat naar
+11. round-with-others, round-in-progress, round-alone en round-past: bij een opmerking van Mila zelf ("Jij: ...") komt
+   rechts de link "Verwijderen", in de rode tekstkleur, minstens 44 px hoog. Hij gaat naar delete-comment.
+12. Nieuw: delete-comment, "Opmerking verwijderen", naast add-comment. Een kopie van delete-round. "Annuleren" gaat naar
    round-with-others. De kop wordt: Opmerking verwijderen? De tekst wordt: "Ik ben er om 19:55." Daaronder: Je kunt dit
    niet terugdraaien. De rode knop heet "Verwijderen".
 
 C. Zonder internet
-12. Nieuw: calendar-offline, "Kalender — offline", naast calendar, en my-rounds-offline, "Mijn rondes — offline", naast
+13. Nieuw: calendar-offline, "Kalender — offline", naast calendar, en my-rounds-offline, "Mijn rondes — offline", naast
    my-rounds. Elk een kopie, met onder de bovenbalk dezelfde zwarte melding als op start-offline. Een ronde is geen link
    en heeft geen pijl. Op calendar-offline zijn de plus in een dagdeel en de knop "Ronde plannen" weg. Op
    my-rounds-offline is "Resultaat melden" grijs, zoals "Ik loop mee" op start-offline.

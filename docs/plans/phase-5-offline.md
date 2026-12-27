@@ -11,9 +11,9 @@ De app opent zonder bereik met de laatst opgehaalde rondes en meldt een nieuwe v
 
 | Fase | Stappen klaar | Stand |
 | --- | --- | --- |
-| 1. De app in de cache van de telefoon | 0 van 6 | open |
+| 1. De app in de cache van de telefoon | 0 van 8 | open |
 | 2. Wat de telefoon bewaart, en wissen | 0 van 6 | open |
-| 3. Start, Kalender en Mijn rondes zonder bereik | 0 van 6 | open; twee stappen: Open vraag 1 |
+| 3. Start, Kalender en Mijn rondes zonder bereik | 0 van 7 | open; twee stappen: Open vraag 1 |
 | 4. Nieuwe versie beschikbaar | 0 van 4 | open |
 | 5. Iconen voor het beginscherm | 0 van 3 | open |
 | 6. Links en `ACCESSIBILITY.md` | 0 van 4 | open |
@@ -40,7 +40,7 @@ De app opent zonder bereik met de laatst opgehaalde rondes en meldt een nieuwe v
 | Start | `start-offline`, `update-available` | goedgekeurd |
 | nieuw, uit prompt S | `calendar-offline`, `my-rounds-offline` | nog te maken |
 
-Bronnen: `docs/plans/phase-5.md` voor de feiten (vastgesteld 1 tot en met 29), de beslissingen (1 tot en met 85), de
+Bronnen: `docs/plans/phase-5.md` voor de feiten (vastgesteld 1 tot en met 29), de beslissingen (1 tot en met 86), de
 afspraken en [de lessen uit deel 2](phase-5.md#lessen-uit-deel-2); een beslissing zonder bestandsnaam hieronder staat
 daar. Prompt S staat in [phase-5-rounds.md](phase-5-rounds.md#prompt-s-de-conceptschermen-gelijk-aan-de-api).
 
@@ -58,7 +58,7 @@ er anders gaat dan in beslissing 32) in `docs/plans/phase-5.md`.
 ## Klaar als
 
 1. `start-offline`, `calendar-offline`, `my-rounds-offline` en `update-available` gebouwd zijn, en elk ander scherm
-   zonder bereik voldoet aan beslissing 82.
+   zonder bereik voldoet aan beslissing 82, met Spoed en contact als uitzondering (Ontwerp, punt 7).
 2. Een test de hele opslag van de browser (`localStorage`, `sessionStorage` en elke cache) naast de lijst onder Ontwerp,
    punt 3, legt, en na uitloggen en na een 401 alleen overblijft wat daar "blijft" heet.
 3. De app zonder `HTMLScriptElement.supports` (iOS 15) geen service worker heeft en zonder bereik `error-offline` toont.
@@ -146,7 +146,8 @@ Punten 1, 4 en 5 werken beslissing 84 uit, en de andere punten beslissing 32 en 
      erbij: "zoals ze gisteren om 18:42 waren" of "zoals ze op 12 november om 18:42 waren".
    - Een ronde is geen link, want de ronde zelf wordt niet bewaard. Een knop die internet nodig heeft, is grijs of weg,
      zoals op de afbeelding.
-   - Een scherm zonder bewaarde gegevens toont `error-offline`.
+   - Een scherm zonder bewaarde gegevens toont `error-offline`. Spoed en contact is de uitzondering: dat blijft staan,
+     met de knop "Bel 112", ook als de app niet weet wie er is (beslissing 86, `isDeadEnd` in `app.js`).
 8. **Een nieuwe versie wacht** tot de loper op "Vernieuwen" tikt. Op een scherm met een formulier komt de melding pas
    als de loper het verlaat. Het kruisje haalt hem weg tot de volgende start. De eerste keer dat de service worker zich
    installeert, is geen nieuwe versie en toont niets.
@@ -165,8 +166,15 @@ Hangt af van: deel 3b in `develop`.
   specs van dit deel, dat in elke engine en in elk deel van de CI-job meedraait.
 - [ ] `composer frontend:version` schrijft in `sw.js` de lijst van bestanden en de SHA-256 erover, met
   `ServiceWorkerVersionTest` (beslissing 32). De test faalt bij een gewijzigd, een nieuw en een verwijderd bestand.
+- [ ] `FrontendSourceTest` verbiedt het woord `importmap` in elk bestand van de app, en de controle in de stap hierna
+  gebruikt dat woord. Beperk het patroon tot een import map in HTML (`<script type="importmap"`), met een voorbeeld dat
+  wel en een dat niet mag.
 - [ ] De app registreert de service worker alleen als `HTMLScriptElement.supports?.('importmap')` waar is.
 - [ ] De app opent zonder bereik, in beide talen, met het hele scherm en zonder CSP-overtreding.
+- [ ] Alleen als de app na deel 3b groter is dan 130 KB (`AppShellSizeTest`): de kernschermen laden meteen, en de andere
+  op de achtergrond zodra Start in beeld staat (beslissing 85). Een app die openstaat, haalt na een update nooit een
+  nieuw scherm bij oude bestanden, ook niet op iOS 15, waar geen service worker is. Is de app kleiner, dan vervalt deze
+  stap, met de gemeten grootte erbij.
 - [ ] `docs/frontend.md`: het commando na een wijziging in `frontend/`, en `AGENTS.md` onder Commands.
 
 **Acceptatie**: de browsertests in Chromium groen, ook de bestaande, `tests/Frontend` groen, en
@@ -193,6 +201,7 @@ Hangt af van: fase 2. Schermen: `start-offline`, en na Open vraag 1 `calendar-of
 
 - [ ] Starten zonder bereik, met en zonder bewaarde gegevens, en het bereik dat terugkomt (Ontwerp, punt 6), ook als de
   sessie intussen voorbij is.
+- [ ] Spoed en contact zonder bereik houdt "Bel 112", met en zonder bewaarde gegevens (Ontwerp, punt 7).
 - [ ] Start zonder bereik zoals de afbeelding: de tijd in de melding, geen pijlen en geen links, "Ik loop mee" uit met
   de zin eronder. De melding is `role="status"` als het bereik uit zichzelf wegvalt (T7, besluit 3).
 - [ ] De ronde die nu bezig is, op Start zonder bereik: de klok loopt door.
@@ -282,9 +291,9 @@ wat onder Controles in [phase-5-rounds.md](phase-5-rounds.md#controles) staat, e
 
 | Fase | Model | Omdat | Beslissingen |
 | --- | --- | --- | --- |
-| 1 | `opus` | een fout hier houdt lopers op een oude versie | 27, 29, 32, 33 |
+| 1 | `opus` | een fout hier houdt lopers op een oude versie | 27, 29, 32, 33, 79, 85 |
 | 2 | `opus` | wat er op een verloren telefoon staat | 32, 41, 42, 74, 84 |
-| 3 | `opus` | de volgorde bij het starten verandert | 32, 36, 37, 44, 46, 82, 84, 85 |
+| 3 | `opus` | de volgorde bij het starten verandert | 32, 36, 37, 44, 46, 82, 84, 85, 86 |
 | 4 | `opus` | twee versies van de app tegelijk | 32, 37, 44 |
 | 5 | `sonnet` | een veld in een bestaand antwoord | 73, 83 |
 | 6 | `opus` | een openbare verklaring die moet kloppen | 24, 29, 30, 34, 44, 50 |

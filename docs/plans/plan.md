@@ -25,12 +25,12 @@ Buurtpreventie v4 wordt een Symfony 7.4 LTS-backend met een echte REST-API (`/ap
 | 2 | REST-API v1 met inloggen en API-tokens | klaar, in `develop` |
 | 3 | Branding en configuratie | klaar, in `develop` |
 | 4 | MCP-server | klaar, in `develop` |
-| 5 | Frontend voor de loper, mobiel (Lit, PWA, WCAG 2.2 AA), in vier delen | bezig |
+| 5 | Frontend voor de loper, mobiel (Lit, PWA, WCAG 2.2 AA), in vijf delen | bezig |
 | 5, deel 1 | Basis en proef met Lit: inloggen, Start, doodlopende schermen, velden in de API, kleurthema's (`docs/plans/phase-5.md`) | klaar, in `develop` |
 | 5, deel 2 | Welkom en account, met Koppelingen en Spoed en contact (`docs/plans/phase-5-account.md`) | gebouwd, op `feature/phase-5-account` |
 | 5, deel 3a | Rondes bekijken en meelopen, Mijn rondes en kalender (`docs/plans/phase-5-rounds.md`) | plan in concept; de schermen wachten op goedkeuring |
 | 5, deel 3b | Afmelden, opmerking, resultaat, ronde plannen en wijzigen (`docs/plans/phase-5-round-actions.md`) | plan in concept; de schermen wachten op goedkeuring |
-| 5, deel 4 | Offline en afronding (`docs/plans/phase-5-offline.md`) | plan in concept; de twee schermen zijn goedgekeurd |
+| 5, deel 4 | Offline en afronding (`docs/plans/phase-5-offline.md`) | plan in concept; `start-offline` en `update-available` zijn goedgekeurd, `calendar-offline` en `my-rounds-offline` moeten nog gemaakt worden |
 | 5b | Frontend voor coördinator, analist en beheerder | open |
 | 5c | Frontend op tablet en desktop | open |
 | 6a | Conversie v3 → v4 | open |
@@ -368,7 +368,7 @@ De frontend ís de PWA: dezelfde app krijgt een manifest en een service worker, 
 **Responsive.**
 
 - Mobiel eerst; bruikbaar vanaf 320 px breed en bij 400% zoom zonder horizontaal scrollen.
-- De kalender wordt op een telefoon een lijst per dag; het maandraster alleen op brede schermen. Zeven kolommen op 360 px zijn niet te lezen of aan te tikken.
+- De kalender toont op een telefoon een week, met een rij per dag en de drie dagdelen ernaast, of een lijst; het maandraster alleen op brede schermen. Zeven kolommen op 360 px zijn niet te lezen of aan te tikken.
 - Tikdoelen minstens 44 × 44 px (WCAG vraagt 24), knoppen voor de hoofdacties 52 px hoog.
 - Volgt systeeminstellingen: donkere modus en minder beweging.
 
@@ -378,7 +378,7 @@ De frontend ís de PWA: dezelfde app krijgt een manifest en een service worker, 
 - **Per ronde een regel in tekst**: "Avond 20:00 · 2 lopers" of "Avond 21:00 · zoekt loopmaatje", met een icoon; kleur komt erbij, niet in plaats van.
 - **Na afloop**: "Gelopen, geen bijzonderheden", "Gelopen, met opmerkingen", "Incident gemeld" of "Nog niet gemeld"; "Niet gelopen" als er geen loopmaatje was en "Niet doorgegaan" voor een geannuleerde ronde (`docs/plans/phase-5.md`, beslissingen 54 en 62).
 - **Eigen rondes** krijgen "Je loopt mee" en vallen op zonder geel als enige signaal.
-- **Telefoon**: lijst per dag met alleen dagen waarop iets gepland staat, en een knop "Ronde toevoegen" per dag. **Breed scherm**: maandraster met de dagdelen als gelabelde regels in elke dag.
+- **Telefoon**: een week met drie dagdelen per dag, met een plus in een dagdeel om daar een ronde te plannen, of een lijst met alleen de dagen waarop iets gepland staat. **Breed scherm**: maandraster met de dagdelen als gelabelde regels in elke dag.
 - **Ronde toevoegen**: dag, tijd, en optioneel startpunt en opmerking ("start bij de school, route via het park"); een routekaart volgt eventueel in uitbreiding U9.
 
 **Voor elke loper, ook met een oudere telefoon.** Lopers verschillen sterk in digitale vaardigheid, en niet iedereen heeft het nieuwste toestel. De app wordt ontworpen voor de minst ervaren loper.
@@ -405,7 +405,7 @@ Eenvoud in gebruik:
 - **Bevestiging in woorden na elke actie**, met ongedaan maken waar het kan ("Afgemeld. Ongedaan maken").
 - **Inloggen zonder gedoe:** "ingelogd blijven" voor 90 dagen, op een telefoon altijd aan en zonder vinkje (een telefoon is persoonlijk), op een breed scherm vanaf 768 px met een vinkje dat standaard uit staat; uitloggen staat altijd onder Mijn account. Inloggen kan ook met een code van zes cijfers per mail; "wachtwoord vergeten" is inloggen met een code. Een wachtwoord kan, maar is nooit verplicht. Een nieuw lid krijgt een uitnodiging: een link die één keer werkt. E-mails hebben een directe knop naar de ronde.
 - **Hulp van de coördinator:** een nieuwe uitnodiging laten sturen, zonder de link zelf te zien, en een loper die het zelf niet lukt namens die loper aan- of afmelden; dat staat als "namens" in het auditlog.
-- **Handleiding voor lopers:** één A4 met schermafbeeldingen in `docs/user-guide/`, en dezelfde uitleg in de app onder "Hoe werkt het?".
+- **Handleiding voor lopers:** één A4 met schermafbeeldingen in `docs/user-guide/`, en dezelfde uitleg in de app onder "Handleiding voor lopers".
 
 Oudere toestellen test CI: browsertests in Chromium, WebKit en Firefox, en de controle dat de eigen code niets gebruikt wat Safari 15 mist. Een release wacht niet op een test op een echt toestel. De ontwikkelaar zoekt geen lopers of toestellen; lopers testen pas na de eerste release (zie Testsessie na de eerste release).
 
@@ -418,7 +418,7 @@ Oudere toestellen test CI: browsertests in Chromium, WebKit en Firefox, en de co
 | Statusmeldingen | "Aangemeld voor ronde 21:00" via een `aria-live`-regio, zodat schermlezers het voorlezen |
 | Formulieren | Zichtbare labels, foutmelding in tekst bij het veld, gekoppeld met `aria-describedby`; ingevulde gegevens niet opnieuw vragen |
 | Inloggen | Wachtwoordmanager en plakken toegestaan, geen puzzels of captcha |
-| Vaste hulp | Spoed en contact (contact coördinator en wat te doen bij spoed) staat telkens op dezelfde plek: in Mijn account, op elk foutscherm en tijdens een ronde in de bovenbalk (`docs/plans/phase-5.md`, beslissingen 44 en 46) |
+| Vaste hulp | Spoed en contact (contact coördinator en wat te doen bij spoed) staat telkens op dezelfde plek: in Mijn account, op elk foutscherm en tijdens een ronde in de bovenbalk (`docs/plans/phase-5.md`, beslissingen 44 en 46). Eén foutscherm heeft de link niet: weet de app door een fout niet wie er is, dan staat er alleen de regel over 112 (beslissing 86) |
 | Contrast | Tekst 4,5 : 1, knoppen en randen 3 : 1; brandingkleuren worden bij opslaan gecontroleerd, ook in donkere modus |
 | Taal | `lang="nl"` of `"en"` op de pagina: de taal van de telefoon, en na het inloggen die van het lid, dat op Taal zelf kiest (`docs/plans/phase-5.md`, beslissing 76) |
 
@@ -598,7 +598,7 @@ Elke wijziging door een lid wordt vastgelegd als regel in een alleen-toevoegen-l
 
 | Rol | Ziet | Waar |
 | --- | --- | --- |
-| Lid | Eigen activiteit | Account → "Mijn activiteit" (`GET /api/v1/me/activity`) |
+| Lid | Eigen activiteit | Mijn account → "Mijn activiteit" (`GET /api/v1/me/activity`) |
 | Coördinator | Geschiedenis van rondes en aanmeldingen | Ronde → "Geschiedenis" (`GET /api/v1/rounds/{id}/history`) |
 | Beheerder | Alles, met filters op lid, actie en periode, plus CSV-export | Beheer → "Auditlog" (`GET /api/v1/admin/audit`) |
 

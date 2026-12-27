@@ -13,7 +13,9 @@ Start is the first screen for a signed-in walker. It shows what is waiting for t
   of the other walkers. The values in the image are examples.
 - **Greeting:** follows the hour in `Europe/Amsterdam`: "Goedemorgen" from 6:00, "Goedemiddag" from 12:00,
   "Goedenavond" from 18:00 and "Goedenacht" from midnight until 6:00. In English, "Good evening" lasts until 6:00,
-  because "Good night" is a goodbye.
+  because "Good night" is a goodbye. The name after it is the display name of the member, as on Mijn gegevens: a member
+  shown as "Mila V." reads "Goedenavond, Mila V.". The app has no separate first name, so the "Mila" in the image is an
+  example.
 
 ## Blocks
 

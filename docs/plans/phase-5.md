@@ -79,7 +79,7 @@ De README zegt wat goedgekeurd is, deze tabel wat gebouwd is:
 | 1 | T5 | `browser-unsupported` | ja |
 | 1 | T6 | `login`, `login-error`, `session-expired`, `login-code`, `login-code-error`, `start`, `start-empty`, `no-connection`, `error`, `error-offline`, `page-not-found`, `under-construction` | ja |
 | 1 | T9 | `start-during-round` | ja |
-| 2 | T11 | `welcome`, `set-password`, `set-password-error`, `help`, de schermen onder Account en Integrations | ja |
+| 2 | T11 | `welcome`, `set-password`, `set-password-error`, `help`, `error-no-member`, de schermen onder Account (behalve `handbook`, dat later komt) en Integrations | ja |
 | 3a | T9 | de schermen onder Round, My rounds en Errors with a round, en `round-past` | nee |
 | 3a | T10 | de schermen onder Calendar | nee |
 | 3b | T9 | de schermen onder Comment and withdrawal, en `report-result` en `round-not-walked` | nee |
@@ -549,8 +549,8 @@ gebruikt.
       `rel="noopener"`, zodat de app open blijft. Is het adres leeg, dan staat de link er niet: de app heeft geen eigen
       tekst, dus "in aanbouw" zou iets beloven wat niet komt zolang de beheerder niets invult. De routes `#/privacy` en
       `#/accessibility` bestaan niet.
-    - **Waar ze staan**: Privacyverklaring op Inloggen en in Mijn account, Toegankelijkheidsverklaring in Mijn account
-      (beslissing 41). Een notitie in het canvas zegt bij beide schermen wanneer de link er staat.
+    - **Waar ze staan**: Privacyverklaring op Inloggen, op Code invullen en in Mijn account, Toegankelijkheidsverklaring
+      in Mijn account (beslissing 41). Een notitie in het canvas zegt bij beide schermen wanneer de link er staat.
     - **AVG**: de vereniging informeert haar lopers over hun privacy (artikel 13). Hoe ze dat doet, is aan haar;
       `privacyUrl` is één manier, dus de app waarschuwt niet als die leeg is.
     - **Handleiding voor lopers**: de link staat in Mijn account (beslissing 75) en gaat naar `#/handbook`, het scherm
@@ -584,7 +584,8 @@ gebruikt.
 
 ### Actuele gegevens en beweging
 
-36. **Terug in de app haalt het scherm zijn gegevens opnieuw op** (besloten op 21 november 2026). Een app op het
+36. **Terug in de app haalt een scherm met een lijst zijn gegevens opnieuw op** (besloten op 21 november 2026): Start,
+    Koppelingen en Mijn activiteit, en vanaf deel 3a Ronde, Mijn rondes en Kalender. Een app op het
     beginscherm blijft uren in het geheugen staan; zonder nieuwe gegevens toont Start nog "Maatje nodig" bij een ronde
     die al vol is. Bij `visibilitychange` naar zichtbaar en bij `pageshow` met `persisted` (terug uit de cache van de
     browser, ook op iOS 15) vraagt het huidige scherm zijn gegevens opnieuw op als de laatste keer ophalen langer dan
@@ -595,11 +596,14 @@ gebruikt.
 37. **Geen vaste wachttijd bepaalt wat een scherm toont, en beweging volgt `prefers-reduced-motion`** (besloten op 21
     november 2026). De toestand van een scherm volgt uit het antwoord van de API of uit een handeling van de loper,
     nooit uit `setTimeout`: op een trage telefoon lopen een vaste wachttijd en de echte toestand uit elkaar. Een timer
-    mag twee dingen (besloten op 19 december 2026):
+    mag vier dingen (de eerste twee besloten op 19 december 2026):
     - een melding zonder knop laten verdwijnen ("Aangemeld voor ronde 21:00"). Wat die zegt, staat ook op het scherm
       zelf ("Je loopt mee"), en `role="status"` leest hem voor (WCAG 4.1.3);
     - een venster opnieuw uitrekenen dat aan de klok hangt (beslissing 46). De toestand volgt dan uit de gegevens van
-      de API en de klok, niet uit een wachttijd na een handeling.
+      de API en de klok, niet uit een wachttijd na een handeling;
+    - een verzoek stoppen dat na 10 seconden geen antwoord heeft (`ANSWER_WITHIN` in `api.js`). Het scherm toont dan
+      hetzelfde als zonder bereik;
+    - een wachttijd aftellen die de API oplegt: wachten na te veel pogingen, en de knop "Stuur een nieuwe code".
     Een melding met een knop ("Afgemeld. Ongedaan maken", "Nieuwe versie beschikbaar, vernieuwen") verdwijnt nooit
     vanzelf: hij blijft staan tot de loper iets anders doet of naar een ander scherm gaat. Verdwijnt hij na een paar
     seconden, dan is dat in onze lezing een tijdslimiet op een handeling, waarvoor WCAG 2.2.1 (niveau A) een manier
@@ -640,28 +644,29 @@ gebruikt.
 
 ### Account
 
-41. **Mijn account zit achter het rondje met initialen rechtsboven, en `#/account` opent het** (besloten op 26
-    november 2026, rechtsboven op 28 november 2026). Rechtsboven in de bovenbalk van elk scherm waar de loper is
-    ingelogd staat een rondje met de initialen van de loper, als link naar `#/account`, met "Mijn account" als naam
-    voor schermlezers en een tikvlak van minstens 44 × 44 px. Het scherm heet "Mijn account" en heeft twee groepen met
-    een kop (besloten op 26 december 2026): INSTELLINGEN met Mijn gegevens, Meldingen, Weergave (beslissing 72),
-    Taal (beslissing 76) en Koppelingen, en INFORMATIE met Spoed en contact, Handleiding voor lopers (beslissing 75),
-    App op de telefoon (beslissing 73), Mijn activiteit, Privacyverklaring en Toegankelijkheidsverklaring (beslissing
-    34). Uitloggen staat los daaronder, met onderaan de versie van de app (beslissing 42); geen Lopers (beslissing 43).
-    De navigatie onderaan heeft geen tabblad voor Mijn account (beslissing 44). De onderdelen staan onder `#/account/…`:
-    `#/account/details`, `#/account/notifications`, `#/account/display`, `#/account/language`, `#/account/install-app`,
-    `#/account/integrations`, `#/account/activity`. Zo opent de link `app/#/account` in een mail die al verstuurd is het
-    scherm dat de mail noemt, zonder doorverwijzing. De mails en schermen wijzen het pad met de naam van het scherm: de
-    mail over een ronde die een loopmaatje zoekt (`BuddyNeededMail`) zegt "Zet het dan uit bij Mijn account → Meldingen"
-    ("under My account → Notifications") en linkt naar `app/#/account/notifications`; de mails over een token zeggen
-    "Trek het token in bij Mijn account → Koppelingen" ("under My account → Integrations"), zonder link; `set-password`
-    zegt "Later instellen kan via Mijn account → Mijn gegevens.". In het canvas heet het bestand `my-account`.
-    Alternatieven: een tabblad Account onderaan, en een bel voor Meldingen rechtsboven. Een tabblad Account maakt het
-    rondje dubbel en de tabbalk voller voor een scherm dat de loper zelden opent. Een bel leest als een inbox met
-    ongelezen berichten, met een teller; Meldingen is een schakelaar voor mails, en de app heeft geen berichten om te
-    lezen tot pushmeldingen (U4). Een apart scherm Instellingen zet dezelfde rijen een tik dieper en laat Mijn account
-    bijna leeg achter. Een pad als "rechtsboven bij je initialen → Meldingen" is concreter, maar te lang voor een mail
-    en klopt niet meer zodra de bovenbalk verandert; de naam "Mijn account" staat als kop op het scherm.
+41. **Mijn account zit achter het rondje met initialen rechtsboven, en `#/account` opent het** (besloten op 26 november
+    2026, rechtsboven op 28 november 2026). Rechtsboven in de bovenbalk van elk scherm waar de loper is ingelogd staat
+    een rondje met de initialen van de loper, als link naar `#/account`, met "Mijn account" en de initialen als naam
+    voor schermlezers ("Mijn account, MV"), en een tikvlak van minstens 44 × 44 px. Het scherm heet "Mijn account" en
+    heeft twee groepen met een kop (besloten op 26 december 2026): INSTELLINGEN met Mijn gegevens, Meldingen, Weergave
+    (beslissing 72), Taal (beslissing 76) en Koppelingen, en INFORMATIE met Spoed en contact, Handleiding voor lopers
+    (beslissing 75), App op de telefoon (beslissing 73), Mijn activiteit, Privacyverklaring en
+    Toegankelijkheidsverklaring (beslissing 34). Uitloggen staat los daaronder, met onderaan de versie van de app
+    (beslissing 42); geen Lopers (beslissing 43). De navigatie onderaan heeft geen tabblad voor Mijn account (beslissing
+    44). De onderdelen staan onder `#/account/…`: `#/account/details`, `#/account/notifications`, `#/account/display`,
+    `#/account/language`, `#/account/install-app`, `#/account/integrations`, `#/account/activity`. Zo opent de link
+    `app/#/account` in een mail die al verstuurd is het scherm dat de mail noemt, zonder doorverwijzing. De mails en
+    schermen wijzen het pad met de naam van het scherm: de mail over een ronde die een loopmaatje zoekt
+    (`BuddyNeededMail`) zegt "Zet het dan uit bij Mijn account → Meldingen" ("under My account → Notifications") en
+    linkt naar `app/#/account/notifications`; de mails over een token zeggen "Trek het token in bij Mijn account →
+    Koppelingen" ("under My account → Integrations"), zonder link; `set-password` zegt "Later instellen kan via Mijn
+    account → Mijn gegevens.". In het canvas heet het bestand `my-account`. Alternatieven: een tabblad Account onderaan,
+    en een bel voor Meldingen rechtsboven. Een tabblad Account maakt het rondje dubbel en de tabbalk voller voor een
+    scherm dat de loper zelden opent. Een bel leest als een inbox met ongelezen berichten, met een teller; Meldingen is
+    een schakelaar voor mails, en de app heeft geen berichten om te lezen tot pushmeldingen (U4). Een apart scherm
+    Instellingen zet dezelfde rijen een tik dieper en laat Mijn account bijna leeg achter. Een pad als "rechtsboven bij
+    je initialen → Meldingen" is concreter, maar te lang voor een mail en klopt niet meer zodra de bovenbalk verandert;
+    de naam "Mijn account" staat als kop op het scherm.
 42. **De versie onderaan Mijn account komt uit de git-tag** (besloten op 26 november 2026). Een getagde commit op
     `main` heet naar zijn tag (`v4.0.0`); elke andere build naar de nieuwste releasetag met de korte hash van de
     commit als build-metadata (`v4.0.0+74466b0`), en vóór de eerste tag `v0.0.0+<hash>`. De nieuwste tag in de hele
@@ -722,7 +727,8 @@ gebruikt.
       volgorde, "Lukt het niet? Vraag het je coördinator." en "Spoed of gevaar? Bel direct 112.", als gewone tekst:
       zonder inloggen staat er geen belknop op het scherm, ook niet voor 112. Een belknop is snel per ongeluk aangetikt,
       en wie een scherm zonder inloggen opent, is nog geen lid van wie we weten wie het is; de belknop is er voor een
-      ingelogde loper.
+      ingelogde loper. De uitzondering staat in beslissing 86: zonder verbinding weet de app niet of er iemand is
+      ingelogd, en dan opent Spoed en contact met de knop "Bel 112".
     - **Knoppen van een ronde** (onder meer Resultaat melden en Afmelden) staan in een vaste balk direct boven de
       tabbalk; de inhoud scrolt erachter. Met de tabbalk erbij is een ronde langer dan 844 px, en anders staat de
       belangrijkste actie onder de vouw. `scroll-padding-bottom` houdt een element met focus boven de twee balken
@@ -730,11 +736,13 @@ gebruikt.
     - **Doodlopende schermen**: Pagina niet gevonden, Ronde niet gevonden, Geen toegang, Hier liep iets mis, Er ging
       iets mis (zonder bereik) en In aanbouw. Elk heeft dezelfde opbouw: de kop (`h1`), een illustratie als versiering
       (`aria-hidden`), een korte uitleg in B1 (wat er aan de hand is, dan wat de loper kan doen), één hoofdknop en een
-      link naar Spoed en contact, zonder regel of link voor 112 (beslissing 61). Een woordgrap mag hier, en alleen hier
-      (`docs/writing.md`). De illustraties staan als SVG in `docs/design/walker/mobile/illustrations/`; de README
-      daarboven zegt welke bij welk scherm hoort en hoe je ze gebruikt. De bestanden hebben geen commentaar, want dat
-      gaat bij inline gebruik mee in de app. De accentkleur is `#1D4ED8` en mag in de app de variabele van de
-      accentkleur worden; `under-construction.svg` heeft geen accentkleur. De hoofdknop:
+      link naar Spoed en contact, zonder regel of link voor 112 (beslissing 61). Weet de app door een fout niet wie er
+      is, dan is die link er niet, en staat de regel over 112 er als tekst (`error-no-member`, beslissing 86). Een
+      woordgrap mag hier, en alleen hier (`docs/writing.md`). De illustraties staan als SVG in
+      `docs/design/walker/mobile/illustrations/`; de README daarboven zegt welke bij welk scherm hoort en hoe je ze
+      gebruikt. De bestanden hebben geen commentaar, want dat gaat bij inline gebruik mee in de app. De accentkleur is
+      `#1D4ED8` en mag in de app de variabele van de accentkleur worden; `under-construction.svg` heeft geen
+      accentkleur. De hoofdknop:
 
       | Scherm | Hoofdknop |
       | --- | --- |
@@ -969,8 +977,10 @@ de schermen van de beheerder in fase 5b.
     staan. De Handleiding voor lopers (`handbook`, later) noemt 112 alleen voor acuut gevaar of spoed, als gewone tekst:
     "Bij acuut gevaar of spoed: bel altijd eerst 112." De loper opent Spoed en contact en belt daar: de link staat op
     elk doodlopend scherm, en tijdens een ronde in de bovenbalk (beslissing 46). Zonder inloggen is Spoed en contact
-    niet te openen; daar blijft "Spoed of gevaar? Bel direct 112." staan, als gewone tekst (beslissing 44). Alternatief:
-    112 als link in een regel op die schermen; dat scheelt een scherm, maar één verkeerde tik belt het alarmnummer.
+    niet te openen; daar blijft "Spoed of gevaar? Bel direct 112." staan, als gewone tekst (beslissing 44). Beslissing
+    86 heeft twee uitzonderingen: `error-no-member` heeft geen link, en zonder verbinding opent Spoed en contact ook als
+    de app niet weet wie er is. Alternatief: 112 als link in een regel op die schermen; dat scheelt een scherm, maar één
+    verkeerde tik belt het alarmnummer.
 62. **Een afgelaste ronde heet "Niet doorgegaan", een ronde zonder loopmaatje "Niet gelopen"** (vastgesteld 28), in
     Kalender, Mijn rondes en Afgelopen ronde. Op Mijn rondes staan ze met de gelopen rondes onder de kop "Eerder".
     "Ronde ging niet door" zegt al dat de ronde de status "niet doorgegaan" krijgt. Alternatief: één naam voor beide;
@@ -1177,8 +1187,9 @@ de schermen van de beheerder in fase 5b.
       voorbeeld.
     - **Voor schermlezers** (WCAG 3.1.2) krijgt elke alinea van deze twee teksten `lang`. De server leest de codes, en
       `GET /config` geeft elke tekst als een lijst van delen met elk een taal; een standaardtekst is één deel in de taal
-      van de loper. De andere teksten van de vereniging krijgen als `lang` de taal van de vereniging. Een tekst van een
-      loper krijgt geen `lang`: de app weet de taal niet.
+      van de loper. De andere teksten van de vereniging krijgen als `lang` de taal van de vereniging. Een eigennaam,
+      zoals de naam van de vereniging, heeft geen `lang` nodig: WCAG 3.1.2 maakt daarvoor een uitzondering. Een tekst
+      van een loper krijgt geen `lang`: de app weet de taal niet.
     - **Alternatief voor de code**: de app herkent de taal zelf. Dat gaat mis bij korte zinnen, juist in een spoedtekst.
     - **Alternatief**: een veld per taal, zoals in de code. Dan moet de app kiezen wat een loper leest als één veld leeg
       is, en ziet de beheerder niet in één keer wat elke loper leest.
@@ -1228,7 +1239,8 @@ Alle besloten op 27 december 2026.
     - De loper leest de laatst opgehaalde rondes. Een ronde openen, meelopen, plannen en melden kan niet, en dat is te
       zien: geen link, en een knop die grijs of weg is.
     - Komt het bereik terug, dan ververst de app de gegevens en verdwijnt de melding vanzelf.
-    - Elk ander scherm toont `error-offline`. Een open formulier blijft staan met wat de loper invulde (beslissing 44).
+    - Elk ander scherm toont `error-offline`, behalve Spoed en contact: dat blijft staan, met de knop "Bel 112"
+      (beslissing 86). Een open formulier blijft staan met wat de loper invulde (beslissing 44).
     - Op iOS 15 is er geen offline modus (beslissing 32).
     - Alternatief: alleen Start zonder bereik. Dan ziet een loper buiten niet wanneer de ronde van volgende week is.
 83. **Alleen het standaardicoon krijgt een maskable versie.** Een icoon van de vereniging zelf blijft heel: Android zet
@@ -1275,6 +1287,11 @@ Alle besloten op 27 december 2026.
       dat is. De regel over 112 blijft staan, als tekst.
     - Zonder verbinding blijft de link staan, zoals op het goedgekeurde scherm `error-offline`, ook als de app niet weet
       wie er is. Spoed en contact toont dan alleen de knop "Bel 112", de melding en "Opnieuw proberen".
+    - Weet de app zonder verbinding niet wie er is, dan heeft Er ging iets mis de vorm van Inloggen, en niet die van de
+      afbeelding: bovenaan BUURTPREVENTIE (met logo en naam als de instellingen er al zijn), geen bovenbalk, initialen
+      of tabbalk, de link naar Spoed en contact, en onderaan "Lukt het niet? Vraag het je coördinator." en "Spoed of
+      gevaar? Bel direct 112.". Zo is de knop voor 112 te bereiken, en belooft het scherm geen tabbladen die niet
+      openen.
     - Alternatief: de vorm van Inloggen met een link naar Spoed en contact, voor de knop "Bel 112".
 
 ## Nieuwe afhankelijkheden (goedgekeurd op 18 november 2026)
@@ -1431,10 +1448,11 @@ B. Navigatie
       belknop en geen link om te bellen. Onderaan, in deze volgorde: "Lukt het niet? Vraag het je coördinator." en
       "Spoed of gevaar? Bel direct 112.". error-no-member heeft die twee regels ook, met een bovenbalk met alleen
       BUURTPREVENTIE en een lege onderbalk: geen logo, vereniging, initialen, tabblad of link.
-   2. Ingelogd: rechtsboven een rondje met initialen naar my-account, met "Mijn account" als naam voor schermlezers.
-   3. Tabbalk met precies Start, Kalender, Mijn rondes op elk ingelogd scherm, behalve de modale. Geen gemarkeerd tabblad
-      op my-account en de schermen daaronder, help, help-error, page-not-found, not-found, no-access, error, error-offline en
-      under-construction.
+   2. Ingelogd: rechtsboven een rondje met initialen naar my-account, met "Mijn account, MV" als naam voor schermlezers.
+   3. Tabbalk met precies Start, Kalender, Mijn rondes op elk ingelogd scherm, behalve de modale. Geen gemarkeerd
+      tabblad op my-account en de schermen daaronder, help, help-error, page-not-found, not-found, no-access, error,
+      error-offline en under-construction: in het canvas is niet te zien waar de loper vandaan kwam. In de app markeert
+      een foutscherm het tabblad van de route (beslissing 44).
    4. Modaal: plan-round, form-error, change-round, report-result, add-comment, confirm-withdrawal,
       confirm-withdrawal-last, round-not-walked, confirm-identity, confirm-identity-no-code, confirm-identity-integration,
       revoke-integration. Geen tabbalk, precies één "Annuleren" en die staat
@@ -1613,7 +1631,8 @@ betekent de drie schermen opnieuw bouwen zonder winst die de proef laat zien. Dr
    `alert`, omdat de melding antwoord geeft op een tik van de loper. Voorstel: `alert` na een actie, `status` als het
    bereik uit zichzelf wegvalt. De tweede melding komt met het offline lezen in T12.
 4. **De job "Browser" is geen verplichte controle** op `develop`. Voorstel: verplicht maken bij de merge van deze fase.
-   Niet eerder: een andere pull request naar `develop` heeft die job nog niet en zou erop blijven wachten.
+   Niet eerder: een andere pull request naar `develop` heeft die job nog niet en zou erop blijven wachten. Opgelost: de
+   verplichte controle "CI passed" slaagt alleen als deze job slaagt.
 5. **De hulptekst zegt "drie of vier losse woorden", maar drie korte woorden zijn vaak te zwak** voor de sterktecontrole
    (fase 2, beslissing 34). In een steekproef van 20.000 combinaties van 3 uit 65 korte woorden weigerde die 47% van
    wat lang genoeg was, zoals "kast wolk lepel"; bij vier woorden 1%. Voorstel: "Kies vier losse woorden". Alternatief:
@@ -1622,7 +1641,8 @@ betekent de drie schermen opnieuw bouwen zonder winst die de proef laat zien. Dr
 
 **Klein, voor een latere taak**
 
-- "Opnieuw proberen" dat weer mislukt, verandert niets op het scherm, en een verzoek heeft geen tijdslimiet.
+- "Opnieuw proberen" dat weer mislukt, verandert niets op het scherm.
+- Een verzoek heeft geen tijdslimiet. Opgelost: `api.js` stopt na 10 seconden (`ANSWER_WITHIN`).
 - "Wacht een kwartier" klopt niet bij de limiet per IP-adres, die een uur telt.
 - Een telefoon die op zijn kant ligt, is breder dan 768 px en blijft dan niet ingelogd (tot het vinkje uit fase 5c).
 - Wie een link opent, met een code inlogt en op "Terug" tikt, moet twee keer tikken.

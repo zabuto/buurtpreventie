@@ -11,9 +11,9 @@ Een loper plant, wijzigt en verwijdert een ronde, meldt zich af, plaatst een opm
 
 | Fase | Stappen klaar | Stand |
 | --- | --- | --- |
-| 1. Basis voor een scherm van één stap, en afmelden | 0 van 5 | Open vraag 1 |
+| 1. Basis voor een scherm van één stap, en afmelden | 0 van 6 | Open vraag 1 |
 | 2. Opmerking plaatsen en verwijderen | 0 van 4 | Open vraag 1 |
-| 3. Resultaat melden en ging niet door | 0 van 6 | Open vraag 1 |
+| 3. Resultaat melden en ging niet door | 0 van 7 | Open vraag 1 |
 | 4. Ronde plannen | 0 van 6 | Open vraag 1 |
 | 5. Ronde wijzigen en verwijderen | 0 van 4 | Open vraag 1 |
 | 6. Opleveren | 0 van 5 | open |
@@ -37,13 +37,14 @@ Een loper plant, wijzigt en verwijdert een ronde, meldt zich af, plaatst een opm
 | Planning a round | alle drie | concept |
 | nieuw, uit prompt S | `confirm-withdrawal-enough`, `delete-round`, `delete-comment` | nog te maken |
 
-Bronnen: `docs/plans/phase-5.md` voor de feiten (vastgesteld 1 tot en met 29), de beslissingen (1 tot en met 85), de
+Bronnen: `docs/plans/phase-5.md` voor de feiten (vastgesteld 1 tot en met 29), de beslissingen (1 tot en met 86), de
 afspraken en [de lessen uit deel 2](phase-5.md#lessen-uit-deel-2); een beslissing zonder bestandsnaam hieronder staat
 daar. `docs/plans/phase-5-rounds.md` voor de toestanden van een ronde en voor prompt S, die ook de schermen van dit deel
 aanpast.
 
 **Buiten dit deel**: een ronde plannen voor iemand anders, een loper van een ronde halen en een resultaat van een ander
-verwijderen. Dat zijn rechten van de coördinator (fase 5b).
+verwijderen. Dat zijn rechten van de coördinator (fase 5b). Tot die fase toont de app een coördinator ook geen knoppen
+van dit deel op een ronde waar die zelf niet op staat, al noemt `actions` ze (`phase-5-rounds.md`, Regels, punt 1).
 
 ## Open vragen
 
@@ -89,19 +90,27 @@ verwijderen) in `docs/plans/phase-5.md`.
 Punten 1 tot en met 9 vullen in wat de beslissingen openlaten. In `draft` kan de gebruiker ze nog wijzigen.
 
 1. **Elk scherm haalt eerst de ronde op en kijkt in `actions`.** Mag de actie niet (meer), dan opent de ronde, met een
-   melding in gewone taal. Zo werkt ook een adres dat een loper bewaarde.
+   melding in gewone taal. Zo werkt ook een adres dat een loper bewaarde. Hetzelfde geldt voor een coördinator op een
+   ronde van anderen.
 2. **Na het opslaan vervangt de ronde het adres van het formulier**, met een melding. De terugknop komt dus niet op een
    verstuurd formulier uit. Bestaat de ronde niet meer (verwijderd, of de laatste loper meldde zich af), dan is dat Mijn
    rondes.
 3. **"Ongedaan maken"** staat in de melding na afmelden (opnieuw aanmelden) en na een resultaat (`DELETE /reports/{id}`,
-   beslissing 54). Is de ronde intussen vol, dan zegt de melding dat. Na het afmelden van de laatste loper, na ging niet
-   door en na verwijderen is er geen weg terug, dus daar vraagt het scherm het vooraf.
-4. **Geen bereik bij het versturen van een nieuwe ronde of opmerking**: de app weet niet of die bewaard is. De melding
-   zegt: "Je hebt geen internet. Kijk eerst bij Mijn rondes of je ronde er al staat." Bij een resultaat en bij ging niet
-   door hoeft dat niet: een tweede keer weigert de API.
-5. **Afmelden heeft drie teksten**, naar wat er overblijft: niemand (de ronde vervalt), minder dan het minimum (de ronde
-   zoekt weer een loopmaatje, en de anderen krijgen bericht) of genoeg lopers. Het aantal en de namen komen uit de
-   ronde, niet uit de tekst van het canvas: met een minimum van drie blijven er twee over die "nog" zoeken.
+   vastgesteld 19). Is de ronde intussen vol, dan zegt de melding dat. Na het afmelden van de laatste loper, na ging
+   niet door en na verwijderen is er geen weg terug, dus daar vraagt het scherm het vooraf.
+4. **Geen bereik bij het versturen van een nieuwe ronde of opmerking**: de app weet niet of die bewaard is.
+   - Bij een ronde zegt de melding: "Je hebt geen internet. Kijk eerst bij Mijn rondes of je ronde er al staat."
+   - Bij een opmerking: "Je hebt geen internet. Kijk eerst bij de ronde of je opmerking er al staat."
+   - Bij een resultaat en bij ging niet door hoeft dat niet, want er komt nooit een dubbele. Een tweede resultaat
+     weigert de API (`RoundAlreadyReported`). Een tweede "ging niet door" neemt ze aan zonder iets te wijzigen: de
+     eerste reden blijft staan. Na het versturen toont de ronde daarom de reden die de API geeft (`cancelReason`), niet
+     wat de loper typte.
+5. **Afmelden heeft drie teksten**, naar wat er overblijft: niemand (de ronde vervalt), minder dan het minimum, of
+   genoeg lopers. Het aantal en de namen komen uit de ronde, niet uit de tekst van het canvas: met een minimum van drie
+   blijven er twee over die "nog" zoeken.
+   - De zin over de status en het bericht staat er alleen als de ronde eerst genoeg lopers had: alleen dan krijgt ze die
+     status opnieuw en gaat er een mail (`Withdrawal::DroppedBelowMinimum`). Zocht de ronde al een loopmaatje, dan
+     blijft alleen over wie er nog loopt: "Daan loopt dan nog alleen."
 6. **Begintijd is een lijst per half uur binnen het dagdeel**: ochtend 0:00 tot en met 11:30, middag 12:00 tot en met
    17:30, avond 18:00 tot en met 23:30, met 10:00, 14:00 en 20:00 vooraf gekozen. Vandaag vallen tijden die voorbij zijn
    weg. De nacht hoort bij de ochtend, want de API rekent ook zo (`Daypart`). Een bestaande ronde op een andere tijd,
@@ -113,18 +122,19 @@ Punten 1 tot en met 9 vullen in wat de beslissingen openlaten. In `draft` kan de
 9. **Toelichting verdwijnt bij een uitkomst zonder toelichting** (beslissing 54). Kiest de loper daarna weer een andere
    uitkomst, dan staat de tekst er nog; alleen wat in beeld is, gaat mee.
 
-| Route | Scherm | Fase |
-| --- | --- | --- |
-| `#/rounds/<id>/withdraw` | `confirm-withdrawal`, `-enough`, `-last` | 1 |
-| `#/rounds/<id>/comment` | `add-comment` | 2 |
-| `#/rounds/<id>/comments/<comment>/delete` | `delete-comment` | 2 |
-| `#/report/<id>` | `report-result` | 3 |
-| `#/rounds/<id>/cancel` | `round-not-walked` | 3 |
-| `#/rounds/new`, `#/rounds/new/<dag>/<dagdeel>` | `plan-round`, `form-error` | 4 |
-| `#/rounds/<id>/change` | `change-round`, `form-error` | 5 |
-| `#/rounds/<id>/delete` | `delete-round` | 5 |
+| Route | Scherm | "Annuleren" gaat naar | Fase |
+| --- | --- | --- | --- |
+| `#/rounds/<id>/withdraw` | `confirm-withdrawal`, `-enough`, `-last` | de ronde | 1 |
+| `#/rounds/<id>/comment` | `add-comment` | de ronde | 2 |
+| `#/rounds/<id>/comments/<comment>/delete` | `delete-comment` | de ronde | 2 |
+| `#/report/<id>` | `report-result` | de ronde | 3 |
+| `#/rounds/<id>/cancel` | `round-not-walked` | de ronde | 3 |
+| `#/rounds/new`, `#/rounds/new/<dag>/<dagdeel>` | `plan-round`, `form-error` | Kalender, in de week van `<dag>` | 4 |
+| `#/rounds/<id>/change` | `change-round`, `form-error` | de ronde | 5 |
+| `#/rounds/<id>/delete` | `delete-round` | Ronde wijzigen | 5 |
 
-`#/report/<id>` staat al in `router.js`, en Start linkt ernaartoe.
+"Annuleren" heeft per route één vast doel, dus het werkt ook als de loper het adres zelf opent. Een nieuwe ronde heeft
+nog geen ronde om naar terug te gaan. `#/report/<id>` staat al in `router.js`, en Start linkt ernaartoe.
 
 ## Stappen
 
@@ -137,12 +147,14 @@ Hangt af van: deel 3a in `develop`, Open vraag 1. Schermen: `confirm-withdrawal`
 
 - [ ] Wat elk scherm van dit deel deelt: de ronde ophalen, `actions` controleren, één verzoek tegelijk, en na afloop het
   adres vervangen (Ontwerp, punten 1 en 2). (Open vraag 1)
-- [ ] De routes van dit deel, die sinds deel 3a In aanbouw openen, krijgen `isModal` en een "Annuleren" dat naar de
-  ronde gaat, ook als de loper het adres zelf opent. (Open vraag 1)
-- [ ] Afmelden met de drie teksten (Ontwerp, punt 5), ook met een minimum van drie lopers. Daarna staan de opmerkingen
-  niet meer op de ronde (beslissing 78). (Open vraag 1)
+- [ ] De routes van dit deel, die sinds deel 3a In aanbouw openen, krijgen `isModal` en een "Annuleren" met het doel uit
+  de tabel onder Ontwerp, ook als de loper het adres zelf opent. (Open vraag 1)
+- [ ] Afmelden met de drie teksten (Ontwerp, punt 5), ook met een minimum van drie lopers, en van twee naar één terwijl
+  de ronde al een loopmaatje zocht. Daarna staan de opmerkingen niet meer op de ronde (beslissing 78). (Open vraag 1)
 - [ ] "Ongedaan maken" na afmelden, niet voor de laatste loper, en een ronde die intussen vol is. (Open vraag 1)
 - [ ] De ronde begint terwijl het scherm open staat: de API weigert, en de ronde zegt waarom. (Open vraag 1)
+- [ ] Afmelden is een kernscherm (beslissing 85): een test met alleen het toetsenbord, een met een traag antwoord en een
+  zonder bereik. (Open vraag 1)
 
 **Acceptatie**: de browsertests in Chromium, WebKit en Firefox voor de nieuwe bestanden, `tests/Frontend`, en de
 afbeeldingen naast de schermen gelegd.
@@ -153,8 +165,8 @@ Hangt af van: fase 1, Open vraag 1. Schermen: `add-comment`, `delete-comment`.
 
 - [ ] Opmerking toevoegen met de hint, gekoppeld met `aria-describedby` (beslissing 23): leeg, alleen spaties, en over
   de 2000 tekens. (Open vraag 1)
-- [ ] Geen bereik bij het plaatsen (Ontwerp, punt 4): de tekst blijft staan en de melding wijst naar de ronde. (Open
-  vraag 1)
+- [ ] Geen bereik bij het plaatsen: de tekst blijft staan en de melding voor een opmerking wijst naar de ronde (Ontwerp,
+  punt 4). (Open vraag 1)
 - [ ] "Verwijderen" bij een eigen opmerking: de `authorId` is de eigen `id`. `actions` noemt dit niet, en de API weigert
   het bij die van een ander. (Open vraag 1)
 - [ ] Opmerking verwijderen met de vraag vooraf (beslissing 81), ook als hij al weg is. (Open vraag 1)
@@ -170,10 +182,12 @@ Hangt af van: fase 1, Open vraag 1. Schermen: `report-result`, `round-not-walked
 - [ ] Toelichting alleen bij `remarks` en `incident` (Ontwerp, punt 9), met een test op wat er verstuurd wordt. (Open
   vraag 1)
 - [ ] Versturen, de melding met "Ongedaan maken", en een ronde die een ander net meldde. (Open vraag 1)
-- [ ] Ging niet door, met de reden en de zin dat elk lid die leest (vastgesteld 28). (Open vraag 1)
-- [ ] De weg vanaf Start, Mijn rondes, de kalender en een ronde, en "Annuleren" terug naar waar de loper was. (Open
-  vraag 1)
+- [ ] Ging niet door, met de reden en de zin dat elk lid die leest (vastgesteld 28), en een ronde die een ander net zo
+  meldde met een andere reden: de ronde toont de bewaarde reden (Ontwerp, punt 4). (Open vraag 1)
+- [ ] De weg vanaf Start, Mijn rondes, de kalender en een ronde, en "Annuleren" naar de ronde. (Open vraag 1)
 - [ ] Melden met alleen het toetsenbord, tegen de echte API. (Open vraag 1)
+- [ ] Resultaat melden is een kernscherm (beslissing 85): ook een test met een traag antwoord en een zonder bereik.
+  (Open vraag 1)
 
 **Acceptatie**: als fase 1.
 
