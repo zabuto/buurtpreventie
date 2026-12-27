@@ -24,7 +24,7 @@ dezelfde naam.
 | Loopmaatje | buddy | Tweede loper bij een ronde; een ronde gaat alleen door met loopmaatje |
 | Aanmelding | `Participation` | Een loper bij een ronde; ronde en lid samen zijn uniek |
 | Namens | `onBehalfOf` | Aanmelding door de coördinator voor een loper |
-| Terugmelding | `RoundReport` | Uitkomst en notitie van een gelopen ronde, één per ronde, door een loper of de coördinator |
+| Terugmelding, resultaat | `RoundReport` | Uitkomst en notitie van een gelopen ronde, één per ronde, door een loper of de coördinator. Teksten voor lopers zeggen "resultaat", in het Engels "result" |
 | Via een AI-app | `channel` `mcp` | De terugmelding of opmerking is via MCP gemaakt |
 | Uitkomst | `Outcome` | Soort terugmelding: `nothing_to_report`, `remarks`, `incident` |
 | Startpunt | `MeetingPoint` | Optionele plek om te verzamelen |

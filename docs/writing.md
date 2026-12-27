@@ -65,7 +65,7 @@ follows what a text does, not where it sits.
 
 - **Explanations at B1** (help texts, instructions, labels, option and status names, notifications,
   error and validation messages): at most 20 words and one point per sentence, common words, active
-  voice, and the imperative for an action ("Meld je aan", "Stuur de terugmelding"). No technical words
+  voice, and the imperative for an action ("Meld je aan", "Meld het resultaat"). No technical words
   such as "sessie". "Token" is the exception, in texts about connecting an AI app through MCP: the
   member makes one in the app and pastes it into the AI app, which calls it that too, and a plain word
   such as "koppeling" would read as the connection itself. Buttons say what they do: "Ik loop mee", "Ik
@@ -97,4 +97,4 @@ follows what a text does, not where it sits.
   such as a retention period in the privacy statement. Compare it only with a source that the
   repository or the plan quotes; never restate law from memory.
 
-English user texts follow the same levels in plain English.
+English user texts follow the same levels in plain English, and say "email" for the message and for the address.

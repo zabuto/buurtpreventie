@@ -1,7 +1,7 @@
 # Buurtpreventie plugin
 
 Plan neighbourhood watch rounds from Claude Code: find rounds that need a buddy, sign up or withdraw, plan a round,
-report back after a round, and give counts for coordinators and analysts. The plugin connects to the MCP server of
+report the result of a round, and give counts for coordinators and analysts. The plugin connects to the MCP server of
 your own Buurtpreventie app and adds a skill on when and how to use its tools.
 
 ## Before you install
@@ -26,7 +26,7 @@ it proposes before you say yes. What it reads goes to the company behind the AI 
 
 The plugin holds no data, runs no code and sends nothing itself. Claude Code connects straight to the app of your
 association, with the address and token you give at install; both stay on your computer. The developers of this
-repository (`zabuto/buurtpreventie`) get nothing from your association: no rounds, names, reports or tokens. GitHub
+repository (`zabuto/buurtpreventie`) get nothing from your association: no rounds, names, results or tokens. GitHub
 sees that someone downloads the plugin, and shows the developers only how many times, not by whom. Your association's privacy statement applies, and the
 [Privacy](https://github.com/zabuto/buurtpreventie/blob/main/docs/user-guide/mcp.md#privacy) part of the user guide lists
 what the AI client gets.
@@ -40,8 +40,8 @@ non-commercial use. The plugin and the app come as is, without warranty or suppo
 
 Met deze plugin plan je buurtpreventierondes vanuit Claude Code, via de MCP-server van de app van je eigen
 vereniging. Je hebt een API-token uit de app nodig, en de beheerder moet MCP voor je openzetten. Een AI-app kan
-fouten maken: wat hij voor je aanmeldt, afmeldt of terugmeldt, gebeurt op jouw naam. Lees dus eerst wat hij
+fouten maken: als hij je aanmeldt, afmeldt of een resultaat meldt, gebeurt dat op jouw naam. Lees dus eerst wat hij
 voorstelt en zeg dan pas ja. Wat de AI-app leest, gaat naar het bedrijf achter die app, onder de voorwaarden
 van dat bedrijf. De makers van deze repository krijgen niets van je vereniging te zien: geen rondes, namen,
-terugmeldingen of tokens. De plugin en de app zijn gratis voor niet-commercieel gebruik. Je krijgt ze zoals ze zijn,
+resultaten of tokens. De plugin en de app zijn gratis voor niet-commercieel gebruik. Je krijgt ze zoals ze zijn,
 zonder garantie of hulp.

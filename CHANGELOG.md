@@ -320,6 +320,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   `PATCH /api/v1/me` and in the export, with the audit entry `member.language_changed`. It is empty before the first
   login; mail then uses the language of the association. Erasing a member removes it. In the `demo` set one walker has
   English.
+- Errors, mails and the guide for an AI client use the words of the app: a walker reports a result, and in English the
+  message and the address are both "email".
 - `GET /api/v1/me/activity` gives `roundStartsAt` per entry, the start of the round it is about: null for a deleted
   round and for an entry about anything else.
 - `GET /api/v1/config` gives a logged-in member the version of the app: the release tag, or the newest one with the hash

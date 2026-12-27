@@ -11,7 +11,7 @@ outcome_archived: Deze uitkomst wordt niet meer gebruikt.
 outcome_name_taken: Er is al een uitkomst met deze naam.
 member_inactive: Dit lid is niet actief.
 invitee_inactive: Dit lid is niet actief. Een uitnodiging heeft dan geen zin.
-round_already_reported: Er is al een terugmelding voor deze ronde.
+round_already_reported: Deze ronde heeft al een resultaat.
 round_has_started: Deze ronde is al begonnen.
 round_is_full: Deze ronde is vol.
 round_not_started: Deze ronde is nog niet begonnen.

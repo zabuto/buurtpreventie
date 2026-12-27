@@ -22,7 +22,7 @@ final class PasswordAuthenticatorTest extends PasswordLoginTestCase
 {
     private const array LOGIN_FAILED = [
         'type' => 'urn:buurtpreventie:problem:login_failed',
-        'title' => 'The e-mail address or password is not correct.',
+        'title' => 'The email address or password is not correct.',
         'status' => 401,
     ];
 
