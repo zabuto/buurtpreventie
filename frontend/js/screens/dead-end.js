@@ -1,6 +1,7 @@
 import { html, nothing } from '../../vendor/lit-core.min.js';
 import { drawing } from '../components/icons.js';
 import { Screen } from '../components/element.js';
+import { helpWithoutPage } from '../components/message.js';
 import { t } from '../i18n.js';
 import { goBack } from '../router.js';
 
@@ -13,12 +14,20 @@ const KINDS = {
 
 /**
  * A page where the walker cannot go on: what is the matter, one button that helps and the way to Spoed en contact. An
- * under-construction page carries the name of the page to come in `name`. "Try again" sends the event "retry". Only a
- * visitor has no Spoed en contact (`isVisitor`); somebody the app cannot recognise does.
+ * under-construction page carries the name of the page to come in `name`. "Try again" sends the event "retry".
+ *
+ * Spoed en contact shows the details of an association, so a visitor (`isVisitor`) has no way to it, and neither has
+ * somebody the app cannot recognise (`isUnrecognised`).
  */
 class DeadEnd extends Screen {
     static get properties() {
-        return { ...super.properties, kind: { type: String }, name: { type: String }, isVisitor: { attribute: false } };
+        return {
+            ...super.properties,
+            kind: { type: String },
+            name: { type: String },
+            isVisitor: { attribute: false },
+            isUnrecognised: { attribute: false },
+        };
     }
 
     get pageTitle() {
@@ -36,10 +45,18 @@ class DeadEnd extends Screen {
                 ${texts.map((key) => html`<p>${t(key)}</p>`)}
                 <div class="screen-actions">
                     ${this.renderAction(action)}
-                    ${this.isVisitor ? nothing : html`<a class="help-link" href="#/help">${t('page.help')}</a>`}
+                    ${this.renderHelp()}
                 </div>
             </div>
         `;
+    }
+
+    renderHelp() {
+        if (this.isUnrecognised) {
+            return html`<div class="help-lines">${helpWithoutPage()}</div>`;
+        }
+
+        return this.isVisitor ? nothing : html`<a class="help-link" href="#/help">${t('page.help')}</a>`;
     }
 
     renderAction(action) {

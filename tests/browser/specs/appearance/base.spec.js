@@ -6,6 +6,7 @@ for (const [state, address, heading, answers] of [
     ['an unknown page', '#/unknown', 'Pagina niet gevonden', {}],
     ['a page that has yet to come', '#/calendar', 'Kalender', {}],
     ['a failure of the app', '#/', 'Hier liep iets mis', { 'GET /config': [500, {}] }],
+    ['a failure to read who is logged in', '#/', 'Hier liep iets mis', { 'GET /me': [500, {}] }],
     ['no connection', '#/', 'Er ging iets mis', { 'GET /config': 'no connection' }],
 ]) {
     test(`${state} is accessible and fits the screen`, async ({ page }) => {

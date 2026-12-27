@@ -168,6 +168,18 @@ for (const [failure, answer, message] of [
     }
 }
 
+test('without the settings the page has no number but 112, and nothing of the association', async ({ page }) => {
+    await mockApi(page, { ...startAnswers(), 'GET /config': [500, {}] });
+
+    await page.goto('/app/#/help');
+
+    await expect(page.getByRole('alert')).toHaveText('Er ging iets mis. Probeer het opnieuw.');
+    expect(await partsOf(emergency(page))).toEqual(['Spoed of gevaar', 'Bel 112']);
+    await expect(page.locator('a[href^="tel:"], a[href^="mailto:"]')).toHaveCount(1);
+    await expect(contact(page)).toHaveCount(0);
+    await expect(coordinator(page)).toHaveCount(0);
+});
+
 test('a phone whose requests get no answer shows the button for 112 after ten seconds for each', async ({ page }) => {
     const silence = () => new Promise(() => {});
     await page.clock.install();
@@ -184,10 +196,10 @@ test('a phone whose requests get no answer shows the button for 112 after ten se
     await expect(page.getByRole('alert')).toHaveText('Geen internet. Probeer het opnieuw als je weer internet hebt.');
 });
 
-test('somebody the app cannot recognise reaches the button for 112 from the page that failed', async ({ page }) => {
-    await mockApi(page, { 'GET /config': [500, {}], 'GET /me': [500, {}] });
+test('somebody the app cannot recognise without a connection reaches the button for 112 from the page that says so', async ({ page }) => {
+    await mockApi(page, { 'GET /config': 'no connection', 'GET /me': 'no connection' });
     await page.goto('/app/');
-    await expect(heading(page, 'Hier liep iets mis')).toBeVisible();
+    await expect(heading(page, 'Er ging iets mis')).toBeVisible();
 
     await page.getByRole('link', { name: 'Spoed en contact' }).click();
 

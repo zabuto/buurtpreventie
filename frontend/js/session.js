@@ -112,12 +112,18 @@ export class Session {
      * their language arrive, and without any settings: a failure of those leaves the way to Spoed en contact.
      */
     async restore() {
-        this.isVisitor = false;
-        this.member = await loadMember();
+        try {
+            this.member = await loadMember();
+        } catch (error) {
+            this.isVisitor = false;
+            this.app.requestUpdate();
+            throw error;
+        }
         if (!this.member) {
             this.welcomeVisitor();
             return;
         }
+        this.isVisitor = false;
         const own = languageOf(this.member);
         if (this.app.config && own !== language()) {
             this.app.applySettings(await this.app.loadSettings(own));

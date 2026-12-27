@@ -23,6 +23,14 @@ export async function showFieldErrors(form, errors) {
     }
 }
 
+/** For somebody who cannot open Spoed en contact. The number is text: only that page has a button for it. */
+export function helpWithoutPage() {
+    return html`
+        <p>${t('signed_out.help')}</p>
+        <p>${t('signed_out.emergency')} <strong>112</strong>.</p>
+    `;
+}
+
 /** Something to know before filling in a form. */
 export function infoMessage(text) {
     return html`<p class="message" role="status">${icon('clock')}<span>${text}</span></p>`;

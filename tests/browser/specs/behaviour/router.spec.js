@@ -167,7 +167,6 @@ test('a failure to read who is logged in is not taken for a visitor', async ({ p
 
     await expect(heading(page, 'Hier liep iets mis')).toBeVisible();
     await expect(page.getByLabel('Wachtwoord', { exact: true })).toHaveCount(0);
-    await expect(page.getByRole('contentinfo')).toContainText('Bel direct 112.');
 });
 
 // The pages a later part builds, and the handbook, which is under construction on purpose.

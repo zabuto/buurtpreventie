@@ -328,7 +328,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   the page too; the dark ones against a card in dark mode, `#1c2026`, instead of `#121212`.
 - The base of the frontend in `frontend/`, served on `/app/`: the settings and colours of the association,
   dark mode, a page for an unknown address and for a failure, a notice for browsers that are too old, and security
-  headers with a strict Content-Security-Policy.
+  headers with a strict Content-Security-Policy. When a failure leaves unknown who is there, its page names no
+  association and has no link, only the line about 112.
 - Browser tests in Chromium, WebKit and Firefox (`tests/browser/`, CI job "Browser") with axe-core for WCAG 2.2 A and AA.
 - `robots.txt` and `X-Robots-Tag` keep search engines out of the app and the API.
 - The first screens of the app for walkers: logging in with a password or a code from the mail, and Start with the next

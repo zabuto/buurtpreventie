@@ -9,6 +9,7 @@ import { Announcements } from './announcements.js';
 import { Element } from './element.js';
 import { FocusInView } from './focus.js';
 import { icon } from './icons.js';
+import { helpWithoutPage } from './message.js';
 import '../screens/account.js';
 import '../screens/activity.js';
 import '../screens/dead-end.js';
@@ -192,7 +193,16 @@ class App extends Element {
             return nothing;
         }
 
+        if (this.isUnrecognised) {
+            return this.renderUnrecognised();
+        }
+
         return this.session.member && !this.route.loginFrame ? this.renderPage() : this.renderLoginFrame();
+    }
+
+    /** The app failed, and could not find out who is there: a member, or a visitor. */
+    get isUnrecognised() {
+        return this.failure === 'error' && this.isDeadEnd && !this.session.member && !this.session.isVisitor;
     }
 
     /** Spoed en contact shows whatever fails, because it has the only button for 112; only a visitor has to log in. */
@@ -214,6 +224,15 @@ class App extends Element {
             ${this.announcements.renderProblem()}
             <main>${this.renderScreen()}</main>
             <div class="bottom">${this.announcements.renderNotice()}${this.isModal ? nothing : this.renderTabs()}</div>
+        `;
+    }
+
+    /** The bars of a page without what is in them: that belongs to one association or one member. */
+    renderUnrecognised() {
+        return html`
+            <header class="top-bar"><div class="brand brand-bare"><span class="brand-kind">${t('app.name')}</span></div></header>
+            <main><bp-dead-end .kind=${this.failure} .isUnrecognised=${true}></bp-dead-end></main>
+            <div class="bottom"><div class="tabs tabs-empty" aria-hidden="true"></div></div>
         `;
     }
 
@@ -264,8 +283,7 @@ class App extends Element {
                 </header>
                 <main>${this.renderScreen()}</main>
                 <footer class="signed-out-footer">
-                    <p>${t('signed_out.help')}</p>
-                    <p>${t('signed_out.emergency')} <strong>112</strong>.</p>
+                    ${helpWithoutPage()}
                     ${this.config && this.config.privacyUrl && !this.isInvitation ? this.renderPrivacyLink() : nothing}
                 </footer>
             </div>

@@ -721,6 +721,11 @@ bp-password-field .hint {
     min-width: 0;
 }
 
+/* As high as the initials, which a bar for somebody the app cannot recognise does not have. */
+.brand-bare {
+    min-height: 2.4444rem;
+}
+
 /* Wide enough for the name; with large text it moves below the logo. */
 .brand > div {
     flex: 1 1 8rem;
@@ -884,6 +889,12 @@ bp-password-field .hint {
     font-weight: 700;
 }
 
+/* As high as a bar with tabs. */
+.tabs-empty::before {
+    min-height: 3.1111rem;
+    content: '';
+}
+
 /* Zoomed in, or on its side, a phone has no height to spare for a bar that stays. */
 @media (max-height: 24em) {
     .bottom,
@@ -927,6 +938,17 @@ bp-password-field .hint {
     min-height: 2.4444rem;
     padding: 0 0.4444rem;
     font-weight: 600;
+}
+
+.help-lines {
+    margin-top: 0.6667rem;
+    color: var(--muted);
+    font-size: 0.8333rem;
+    text-align: center;
+}
+
+.help-lines p + p {
+    margin-top: 0.2222rem;
 }
 
 .notice-page {

@@ -75,8 +75,10 @@ supported browser is Safari 15.0, so the scripts are ES2021. Why Lit, and why wi
    picks the language of a standard text in the settings.
 3. A member with another language gets the texts and `GET /config` in that language. A visitor keeps the language of the
    phone.
-4. When `GET /config` fails, the app asks `GET /me` all the same: Spoed en contact shows without the settings. The link to
-   it is there for a member, and when `GET /me` fails too and nobody knows who is there. A visitor has none.
+4. When `GET /config` fails, the app asks `GET /me` all the same: Spoed en contact shows without the settings, and a
+   member has the link to it. When `GET /me` fails, nobody knows who is there (`isUnrecognised` in `js/components/app.js`):
+   Hier liep iets mis then shows without an association, a member or a link. Without a connection the link is there. A
+   visitor has none.
 5. For a member without a language the app sends the one on the screen with `PATCH /me`, once per start or login. When
    that fails, nobody is told and the next start tries it.
 
@@ -120,8 +122,9 @@ association writes itself.
   the first paragraph that names 112, or above the text when none does. No other page has one, so nobody calls 112 by
   accident.
 - When the settings or the member cannot be fetched, `#/help` shows that button with the message and "Opnieuw
-  proberen", also to somebody the app cannot recognise. Every other page is a dead end then, with the link to Spoed en
-  contact. A visitor of whom the API says that nobody is logged in gets neither the page nor the link.
+  proberen", also to somebody the app cannot recognise. Every other page is a dead end then. A member has the link to
+  Spoed en contact there, and so has somebody without a connection. A visitor of whom the API says that nobody is logged
+  in gets neither the page nor the link.
 - The first screen waits for `GET /config` and `GET /me`, so both go through `callInTime()`: ten seconds without an
   answer count as no connection. Without that limit the page stays empty for as long as a request hangs.
 - `phoneNumbersIn()` decides which other numbers in the text get a button: 0900 numbers and 14 with an area code. Any
