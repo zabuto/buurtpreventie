@@ -1,5 +1,7 @@
 ---
-status: draft branch: feature/phase-5-round-actions ---
+status: draft
+branch: feature/phase-5-round-actions
+---
 
 # Fase 5, deel 3b: een ronde plannen, wijzigen en melden (T9 en T10)
 
@@ -10,15 +12,15 @@ Een loper plant, wijzigt en verwijdert een ronde, meldt zich af, plaatst een opm
 | Fase | Stappen klaar | Stand |
 | --- | --- | --- |
 | 1. Basis voor een scherm van één stap, en afmelden | 0 van 5 | Open vraag 1 |
-| 2. Opmerking plaatsen en verwijderen | 0 van 4 | Open vragen 1 en 3 |
+| 2. Opmerking plaatsen en verwijderen | 0 van 4 | Open vraag 1 |
 | 3. Resultaat melden en ging niet door | 0 van 6 | Open vraag 1 |
-| 4. Ronde plannen | 0 van 6 | Open vragen 1 en 2 |
-| 5. Ronde wijzigen en verwijderen | 0 van 4 | Open vragen 1, 2 en 3 |
+| 4. Ronde plannen | 0 van 6 | Open vraag 1 |
+| 5. Ronde wijzigen en verwijderen | 0 van 4 | Open vraag 1 |
 | 6. Opleveren | 0 van 5 | open |
 
 - **Per**: 27 december 2026, `develop`; dit deel begint als deel 3a gemergd is.
 - **Gestopt bij**: nog niet begonnen.
-- **Volgende**: geen stap is vrij; eerst de open vragen.
+- **Volgende**: geen stap is vrij; eerst Open vraag 1.
 - **Wacht op een mens**: geen, buiten de open vragen.
 - **Let op**: de API weigert al wat niet mag. Een scherm hier voegt geen regel toe, maar legt een weigering uit.
 
@@ -35,7 +37,7 @@ Een loper plant, wijzigt en verwijdert een ronde, meldt zich af, plaatst een opm
 | Planning a round | alle drie | concept |
 | nieuw, uit prompt S | `confirm-withdrawal-enough`, `delete-round`, `delete-comment` | nog te maken |
 
-Bronnen: `docs/plans/phase-5.md` voor de feiten (vastgesteld 1 tot en met 29), de beslissingen (1 tot en met 76), de
+Bronnen: `docs/plans/phase-5.md` voor de feiten (vastgesteld 1 tot en met 29), de beslissingen (1 tot en met 84), de
 afspraken en [de lessen uit deel 2](phase-5.md#lessen-uit-deel-2); een beslissing zonder bestandsnaam hieronder staat
 daar. `docs/plans/phase-5-rounds.md` voor de toestanden van een ronde en voor prompt S, die ook de schermen van dit deel
 aanpast.
@@ -47,21 +49,9 @@ verwijderen. Dat zijn rechten van de coördinator (fase 5b).
 
 1. **De schermen goedkeuren.** De gebruiker, na prompt S. Blokkeert: fase 1 tot en met 5, elk alleen voor de eigen
    schermen.
-2. **Waar komt de tekst terecht die een loper bij het plannen typt?** De gebruiker beslist. Blokkeert: fase 4 en 5.
-   - Het canvas heeft een veld "Opmerking". De API bewaart dat als opmerking, en die ziet alleen wie al op de ronde
-     staat. Het loopmaatje dat de loper zoekt, leest hem dus niet.
-   - **Advies: het veld wordt "Waar spreken jullie af?"** en gaat naar `startNote`. Die ziet elk lid, en hij staat op de
-     ronde al bij "Start:". Een opmerking plaatsen kan daarna op de ronde zelf. De API heeft het veld al, bij plannen en
-     bij wijzigen.
-   - **Alternatief**: het veld houden zoals het is, met een zin die zegt wie het leest.
-3. **Vraagt de app om een bevestiging bij het verwijderen van een ronde en van een eigen opmerking?** De gebruiker
-   beslist. Blokkeert: fase 2 en 5.
-   - Het canvas zegt bij Opmerking toevoegen "Je kunt hem later weer verwijderen", maar heeft daar geen knop voor.
-     "Ronde verwijderen" werkt in het canvas zonder vraag.
-   - **Advies: ja, beide**, zoals bij het intrekken van een koppeling: het kan niet terug. Prompt S maakt de twee
-     schermen.
-   - **Alternatief**: bij een opmerking direct verwijderen met "Ongedaan maken". De app plaatst hem dan opnieuw, met een
-     andere tijd en onderaan de lijst. Dat is geen echte weg terug.
+
+De andere vragen zijn beantwoord op 27 december 2026: beslissing 80 (waar spreken jullie af) en 81 (bevestigen vóór
+verwijderen) in `docs/plans/phase-5.md`.
 
 ## Klaar als
 
@@ -149,7 +139,8 @@ Hangt af van: deel 3a in `develop`, Open vraag 1. Schermen: `confirm-withdrawal`
   adres vervangen (Ontwerp, punten 1 en 2). (Open vraag 1)
 - [ ] De routes van dit deel, die sinds deel 3a In aanbouw openen, krijgen `isModal` en een "Annuleren" dat naar de
   ronde gaat, ook als de loper het adres zelf opent. (Open vraag 1)
-- [ ] Afmelden met de drie teksten (Ontwerp, punt 5), ook met een minimum van drie lopers. (Open vraag 1)
+- [ ] Afmelden met de drie teksten (Ontwerp, punt 5), ook met een minimum van drie lopers. Daarna staan de opmerkingen
+  niet meer op de ronde (beslissing 78). (Open vraag 1)
 - [ ] "Ongedaan maken" na afmelden, niet voor de laatste loper, en een ronde die intussen vol is. (Open vraag 1)
 - [ ] De ronde begint terwijl het scherm open staat: de API weigert, en de ronde zegt waarom. (Open vraag 1)
 
@@ -158,15 +149,15 @@ afbeeldingen naast de schermen gelegd.
 
 ### Fase 2: Opmerking plaatsen en verwijderen
 
-Hangt af van: fase 1, Open vragen 1 en 3. Schermen: `add-comment`, `delete-comment`.
+Hangt af van: fase 1, Open vraag 1. Schermen: `add-comment`, `delete-comment`.
 
 - [ ] Opmerking toevoegen met de hint, gekoppeld met `aria-describedby` (beslissing 23): leeg, alleen spaties, en over
   de 2000 tekens. (Open vraag 1)
 - [ ] Geen bereik bij het plaatsen (Ontwerp, punt 4): de tekst blijft staan en de melding wijst naar de ronde. (Open
   vraag 1)
 - [ ] "Verwijderen" bij een eigen opmerking: de `authorId` is de eigen `id`. `actions` noemt dit niet, en de API weigert
-  het bij die van een ander. (Open vraag 3)
-- [ ] Opmerking verwijderen met de vraag vooraf, ook als hij al weg is. (Open vraag 3)
+  het bij die van een ander. (Open vraag 1)
+- [ ] Opmerking verwijderen met de vraag vooraf (beslissing 81), ook als hij al weg is. (Open vraag 1)
 
 **Acceptatie**: als fase 1.
 
@@ -181,20 +172,21 @@ Hangt af van: fase 1, Open vraag 1. Schermen: `report-result`, `round-not-walked
 - [ ] Versturen, de melding met "Ongedaan maken", en een ronde die een ander net meldde. (Open vraag 1)
 - [ ] Ging niet door, met de reden en de zin dat elk lid die leest (vastgesteld 28). (Open vraag 1)
 - [ ] De weg vanaf Start, Mijn rondes, de kalender en een ronde, en "Annuleren" terug naar waar de loper was. (Open
-      vraag 1)
+  vraag 1)
 - [ ] Melden met alleen het toetsenbord, tegen de echte API. (Open vraag 1)
 
 **Acceptatie**: als fase 1.
 
 ### Fase 4: Ronde plannen
 
-Hangt af van: fase 1, Open vragen 1 en 2. Schermen: `plan-round`, `form-error`.
+Hangt af van: fase 1, Open vraag 1. Schermen: `plan-round`, `form-error`.
 
 - [ ] Datum, dagdeel en begintijd (Ontwerp, punten 6 tot en met 8), vooraf ingevuld vanuit een leeg dagdeel, met een
   verzonnen dag in het adres, en op een telefoon in een andere tijdzone. (Open vraag 1)
 - [ ] De begintijd als moment met de juiste afstand tot UTC, in de week waarin de klok verzet wordt. (Open vraag 1)
 - [ ] Startpunt uit `GET /meeting-points` met "Kies later", ook zonder startpunten. (Open vraag 1)
-- [ ] Waar spreken jullie af, naar `startNote`, over de 500 tekens. (Open vraag 2)
+- [ ] "Waar spreken jullie af?" naar `startNote` (beslissing 80), met de zin dat elk lid dit leest, en over de 500
+  tekens. (Open vraag 1)
 - [ ] De fouten uit `form-error` bij het veld waar ze over gaan, met de focus op het eerste, ook als de API ze geeft
   (`start_in_past`). (Open vraag 1)
 - [ ] Na het plannen opent de ronde; zonder bereik de melding uit Ontwerp, punt 4. (Open vraag 1)
@@ -203,15 +195,15 @@ Hangt af van: fase 1, Open vragen 1 en 2. Schermen: `plan-round`, `form-error`.
 
 ### Fase 5: Ronde wijzigen en verwijderen
 
-Hangt af van: fase 4, Open vragen 1, 2 en 3. Schermen: `change-round`, `delete-round`.
+Hangt af van: fase 4, Open vraag 1. Schermen: `change-round`, `delete-round`.
 
 - [ ] Hetzelfde formulier met de waarden van de ronde, dat alleen verstuurt wat veranderde (JSON Merge Patch): een leeg
   veld wist, een veld dat gelijk bleef gaat niet mee. (Open vraag 1)
 - [ ] Een gearchiveerd startpunt en een tijd buiten de lijst blijven staan tot de loper iets anders kiest. (Open vraag
-      2)
+  1)
 - [ ] Een loopmaatje meldt zich aan terwijl het formulier open staat: de API weigert, en de ronde zegt waarom. (Open
   vraag 1)
-- [ ] Verwijderen met de vraag vooraf, daarna Mijn rondes. (Open vraag 3)
+- [ ] Verwijderen met de vraag vooraf (beslissing 81), daarna Mijn rondes. (Open vraag 1)
 
 **Acceptatie**: als fase 1.
 
@@ -254,11 +246,11 @@ specs ook in WebKit en Firefox, en de grootte van de app.
 
 | Fase | Model | Omdat | Beslissingen |
 | --- | --- | --- | --- |
-| 1 | `opus` | het patroon voor elk formulier erna, en een ronde die verdwijnt | 36, 37, 44, 52 |
-| 2 | `sonnet` | een formulier volgens het patroon | 23, 38, 44, 58 |
+| 1 | `opus` | het patroon voor elk formulier erna, en een ronde die verdwijnt | 36, 37, 44, 52, 78 |
+| 2 | `sonnet` | een formulier volgens het patroon | 23, 38, 44, 58, 81 |
 | 3 | `opus` | wat elk lid leest, en twee lopers die tegelijk melden | 23, 37, 44, 52, 54, 58, 62 |
-| 4 | `opus` | rekenen met tijd, en een fout per veld | 23, 44, 58 |
-| 5 | `opus` | een wijziging die de ronde van een ander kan raken | 44, 52 |
+| 4 | `opus` | rekenen met tijd, en een fout per veld | 23, 44, 58, 80 |
+| 5 | `opus` | een wijziging die de ronde van een ander kan raken | 44, 52, 80, 81 |
 | 6 | `sonnet` | documenten en controles, daarna leest `opus` alles na | 23, 29, 34 |
 
 ### Opdracht per fase
@@ -306,9 +298,9 @@ een bestand.
 
 ### Zonder toezicht
 
-Unattended: no, because Open vragen 1 tot en met 3 blokkeren fase 1 tot en met 5. Zijn ze beantwoord, is deel 3a
-gemergd, is elk scherm goedgekeurd en draaien de database, Mailpit en de Symfony-server, dan kan dit deel in één nacht,
-met de opdracht uit [phase-5-account.md](phase-5-account.md#zonder-toezicht) als basis.
+Unattended: no, because Open vraag 1 blokkeert fase 1 tot en met 5. Is deel 3a gemergd, is elk scherm goedgekeurd en
+draaien de database, Mailpit en de Symfony-server, dan kan dit deel in één nacht, met de opdracht uit
+[phase-5-account.md](phase-5-account.md#zonder-toezicht) als basis.
 
 ## Bijlagen
 

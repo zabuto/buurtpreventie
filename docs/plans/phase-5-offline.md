@@ -1,5 +1,7 @@
 ---
-status: draft branch: feature/phase-5-offline ---
+status: draft
+branch: feature/phase-5-offline
+---
 
 # Fase 5, deel 4: offline en afronding (T12 en T13)
 
@@ -10,10 +12,10 @@ De app opent zonder bereik met de laatst opgehaalde rondes en meldt een nieuwe v
 | Fase | Stappen klaar | Stand |
 | --- | --- | --- |
 | 1. De app in de cache van de telefoon | 0 van 6 | open |
-| 2. Wat de telefoon bewaart, en wissen | 0 van 6 | Open vraag 3 |
-| 3. Start, Kalender en Mijn rondes zonder bereik | 0 van 5 | open; twee stappen: Open vraag 1 |
+| 2. Wat de telefoon bewaart, en wissen | 0 van 6 | open |
+| 3. Start, Kalender en Mijn rondes zonder bereik | 0 van 6 | open; twee stappen: Open vraag 1 |
 | 4. Nieuwe versie beschikbaar | 0 van 4 | open |
-| 5. Iconen voor het beginscherm | 0 van 3 | open; één stap: Open vraag 2 |
+| 5. Iconen voor het beginscherm | 0 van 3 | open |
 | 6. Links en `ACCESSIBILITY.md` | 0 van 4 | open |
 | 7. Opleveren | 0 van 5 | open |
 
@@ -26,8 +28,9 @@ De app opent zonder bereik met de laatst opgehaalde rondes en meldt een nieuwe v
 
 ## Doel
 
-1. `start-offline` en `update-available` zijn gebouwd zoals hun goedgekeurde afbeelding.
-2. De telefoon bewaart alleen wat beslissing 32 noemt, en niets daarvan na uitloggen of een 401.
+1. Zonder bereik heeft de app één duidelijke offline modus (beslissing 82), en een nieuwe versie meldt zich
+   (`update-available`).
+2. De telefoon bewaart alleen wat beslissing 32 en 84 noemen, en niets daarvan na uitloggen of een 401.
 3. Geen link in de app is kapot, en elk scherm van de oude app dat een loper gebruikt, heeft een tegenhanger
    (beslissing 24).
 4. `ACCESSIBILITY.md` zegt wat getest is en wat niet (beslissing 50).
@@ -37,7 +40,7 @@ De app opent zonder bereik met de laatst opgehaalde rondes en meldt een nieuwe v
 | Start | `start-offline`, `update-available` | goedgekeurd |
 | nieuw, uit prompt S | `calendar-offline`, `my-rounds-offline` | nog te maken |
 
-Bronnen: `docs/plans/phase-5.md` voor de feiten (vastgesteld 1 tot en met 29), de beslissingen (1 tot en met 76), de
+Bronnen: `docs/plans/phase-5.md` voor de feiten (vastgesteld 1 tot en met 29), de beslissingen (1 tot en met 84), de
 afspraken en [de lessen uit deel 2](phase-5.md#lessen-uit-deel-2); een beslissing zonder bestandsnaam hieronder staat
 daar. Prompt S staat in [phase-5-rounds.md](phase-5-rounds.md#prompt-s-de-conceptschermen-gelijk-aan-de-api).
 
@@ -46,33 +49,16 @@ en de release die `frontend/` naar `public/app/` kopieert (fase 6b).
 
 ## Open vragen
 
-1. **Hoe zien Kalender en Mijn rondes eruit zonder bereik?** De gebruiker, na prompt S. Blokkeert: in fase 3 de stappen
+1. **`calendar-offline` en `my-rounds-offline` goedkeuren.** De gebruiker, na prompt S. Blokkeert: in fase 3 de stappen
    over die twee schermen.
-   - Beslissing 32 bewaart ook hun gegevens, maar het canvas heeft alleen Start zonder bereik.
-   - **Advies**: dezelfde melding als op `start-offline`, met rondes die je kunt lezen maar niet openen.
-   - **Alternatief**: alleen Start werkt zonder bereik, en de andere twee tonen `error-offline`. Dan ziet een loper
-     buiten zijn volgende ronde, maar niet die van volgende week.
-2. **Wat doet Android met een icoon dat de vereniging zelf uploadde?** De gebruiker beslist. Blokkeert: in fase 5 de
-   stap over het manifest.
-   - Android snijdt de rand van een maskable icon weg. Een logo dat tot de rand loopt, verliest dan zijn hoeken.
-   - **Advies: alleen het standaardicoon krijgt een maskable versie.** Een eigen icoon blijft wat het is: Android zet
-     het verkleind op een witte vorm, heel en herkenbaar. Dat vraagt niets van de beheerder.
-   - **Alternatieven**: de server zet een eigen icoon verkleind op een vlak in de hoofdkleur; dat kan lelijk uitvallen
-     bij een logo met een eigen achtergrond. Of een tweede upload; dat is een instelling meer die bijna niemand
-     begrijpt.
-3. **Mag de app beslissing 32 op drie punten anders uitvoeren?** De gebruiker beslist. Blokkeert: fase 2. Wat de
-   telefoon bewaart en wanneer dat weggaat, blijft gelijk.
-   - **De app bewaart de rondes, niet de service worker** (Ontwerp, punt 1): een cache op adres vindt een deel van Start
-     nooit terug.
-   - **De initialen staan niet apart** (Ontwerp, punt 4): ze volgen uit de weergavenaam, die er al staat.
-   - **De bewaarde taal is die van het lid, niet die van de vereniging** (Ontwerp, punt 5): anders opent een lid dat
-     Engels koos de app zonder bereik in het Nederlands. De taal van een lid kwam pas na beslissing 32 (beslissing 76).
-   - **Advies: ja, alle drie.** Alternatief: beslissing 32 letterlijk, met een eigen regel voor Start in de service
-     worker.
+
+De andere vragen zijn beantwoord op 27 december 2026: beslissing 82 (de offline modus), 83 (het eigen icoon) en 84 (wat
+er anders gaat dan in beslissing 32) in `docs/plans/phase-5.md`.
 
 ## Klaar als
 
-1. `start-offline` en `update-available` gebouwd zijn, en Kalender en Mijn rondes volgens het antwoord op Open vraag 1.
+1. `start-offline`, `calendar-offline`, `my-rounds-offline` en `update-available` gebouwd zijn, en elk ander scherm
+   zonder bereik voldoet aan beslissing 82.
 2. Een test de hele opslag van de browser (`localStorage`, `sessionStorage` en elke cache) naast de lijst onder Ontwerp,
    punt 3, legt, en na uitloggen en na een 401 alleen overblijft wat daar "blijft" heet.
 3. De app zonder `HTMLScriptElement.supports` (iOS 15) geen service worker heeft en zonder bereik `error-offline` toont.
@@ -105,12 +91,11 @@ en de release die `frontend/` naar `public/app/` kopieert (fase 6b).
 | Een verzoek dat via de service worker loopt, komt niet langs `mockApi()` | Bestaande browsertests falen of praten met de echte API | De bestaande projecten krijgen `serviceWorkers: 'block'`; alleen de specs van dit deel laten hem toe |
 | De versie in `sw.js` loopt achter op een gewijzigd bestand | Lopers houden de oude app | `ServiceWorkerVersionTest` in `composer check`, en één commando dat de versie schrijft |
 | Twee branches wijzigen allebei `frontend/` | Een conflict in de versieregel | Het commando opnieuw draaien; de regel wordt nooit met de hand samengevoegd |
-| De app groeit over de grens | `AppShellSizeTest` wordt rood | De grens uit Open vraag 4 van deel 3a; de test telt `sw.js` mee |
+| De app groeit over de grens | `AppShellSizeTest` wordt rood | De grens is 130 KB (beslissing 79); de test telt `sw.js` mee |
 
 ## Ontwerp
 
-Punten 2, 3 en 6 tot en met 8 vullen in wat beslissing 32 openlaat. Punten 1, 4 en 5 wijken ervan af en gelden pas na
-antwoord op Open vraag 3.
+Punten 1, 4 en 5 werken beslissing 84 uit, en de andere punten beslissing 32 en 82.
 
 1. **De service worker bewaart alleen de bestanden van de app en het logo; de rondes bewaart de app zelf**, met de Cache
    API, vanuit `api.js`.
@@ -156,8 +141,12 @@ antwoord op Open vraag 3.
    bewaard is. Is er niets bewaard, dan is het `error-offline`, zoals nu. Komt het bereik terug (`online`, of de app
    wordt zichtbaar), dan haalt de app alles opnieuw op; is de sessie dan voorbij, dan wist ze alles en toont ze
    Inloggen.
-7. **Zonder bereik is een ronde geen link**, zoals op de afbeelding: de ronde zelf wordt niet bewaard. Een scherm dat
-   geen bewaarde gegevens heeft, toont `error-offline`.
+7. **De offline modus is één onderdeel** (beslissing 82), dat Start, Kalender en Mijn rondes delen.
+   - De zwarte melding onder de bovenbalk noemt de tijd van de gegevens. Zijn die van een andere dag, dan staat de dag
+     erbij: "zoals ze gisteren om 18:42 waren" of "zoals ze op 12 november om 18:42 waren".
+   - Een ronde is geen link, want de ronde zelf wordt niet bewaard. Een knop die internet nodig heeft, is grijs of weg,
+     zoals op de afbeelding.
+   - Een scherm zonder bewaarde gegevens toont `error-offline`.
 8. **Een nieuwe versie wacht** tot de loper op "Vernieuwen" tikt. Op een scherm met een formulier komt de melding pas
    als de loper het verlaat. Het kruisje haalt hem weg tot de volgende start. De eerste keer dat de service worker zich
    installeert, is geen nieuwe versie en toont niets.
@@ -185,16 +174,16 @@ Hangt af van: deel 3b in `develop`.
 
 ### Fase 2: Wat de telefoon bewaart, en wissen
 
-Hangt af van: fase 1, Open vraag 3.
+Hangt af van: fase 1.
 
 - [ ] De lijsten uit Ontwerp, punt 2, bewaren na elk goed antwoord en lezen zonder bereik, met een test dat een 5xx
-  niets uit de opslag toont, en dat er zonder `supports` niets bewaard wordt. (Open vraag 3)
-- [ ] De velden in `localStorage` (Ontwerp, punten 3 tot en met 5), ververst na elk goed antwoord. (Open vraag 3)
-- [ ] Het logo in de cache; zonder service worker staat er alleen de naam. (Open vraag 3)
-- [ ] De test uit Klaar als, punt 2: alles wat er staat, bij naam, na een bezoek aan elk scherm. (Open vraag 3)
+  niets uit de opslag toont, en dat er zonder `supports` niets bewaard wordt.
+- [ ] De velden in `localStorage` (Ontwerp, punten 3 tot en met 5), ververst na elk goed antwoord.
+- [ ] Het logo in de cache; zonder service worker staat er alleen de naam.
+- [ ] De test uit Klaar als, punt 2: alles wat er staat, bij naam, na een bezoek aan elk scherm.
 - [ ] Wissen bij uitloggen, bij een 401 en bij een login door een ander lid, met een antwoord dat pas daarna binnenkomt.
-  (Open vraag 3)
-- [ ] Een browser die opslag weigert of vol is: de app werkt, zonder offline. (Open vraag 3)
+ 
+- [ ] Een browser die opslag weigert of vol is: de app werkt, zonder offline.
 
 **Acceptatie**: als fase 1, met `logout.spec.js` en `messages.spec.js` groen.
 
@@ -207,6 +196,8 @@ Hangt af van: fase 2. Schermen: `start-offline`, en na Open vraag 1 `calendar-of
 - [ ] Start zonder bereik zoals de afbeelding: de tijd in de melding, geen pijlen en geen links, "Ik loop mee" uit met
   de zin eronder. De melding is `role="status"` als het bereik uit zichzelf wegvalt (T7, besluit 3).
 - [ ] De ronde die nu bezig is, op Start zonder bereik: de klok loopt door.
+- [ ] De offline modus op één plek (Ontwerp, punt 7): dezelfde melding op de drie schermen, met de dag erbij als de
+  gegevens van een andere dag zijn, en weg zodra de gegevens ververst zijn.
 - [ ] Kalender zonder bereik, met een week die wel en een die niet bewaard is. (Open vraag 1)
 - [ ] Mijn rondes zonder bereik. (Open vraag 1)
 
@@ -229,8 +220,8 @@ Hangt af van: fase 1. Scherm: `update-available`.
 Hangt af van: niets.
 
 - [ ] Een maskable versie van het standaardicoon van 192 en 512 px, met alles wat telt binnen de middelste 80%.
-- [ ] `purpose` bij de iconen in `GET /manifest.webmanifest`, met OpenAPI, Hurl (`hurl/public.hurl`) en
-  `docs/configuration.md`, en een test met een eigen icoon. (Open vraag 2)
+- [ ] `purpose` bij de iconen, alleen `maskable` bij het standaardicoon (beslissing 83), in `GET /manifest.webmanifest`,
+  met OpenAPI, Hurl (`hurl/public.hurl`) en `docs/configuration.md`, en een test met een eigen icoon.
 - [ ] `<link rel="apple-touch-icon">` met het icoon van 180 px, dat de server al maakt, zoals het pictogram van het
   tabblad in `theme.js`. Nu verwijst niets ernaar.
 
@@ -292,10 +283,10 @@ wat onder Controles in [phase-5-rounds.md](phase-5-rounds.md#controles) staat, e
 | Fase | Model | Omdat | Beslissingen |
 | --- | --- | --- | --- |
 | 1 | `opus` | een fout hier houdt lopers op een oude versie | 27, 29, 32, 33 |
-| 2 | `opus` | wat er op een verloren telefoon staat | 32, 41, 42, 74 |
-| 3 | `opus` | de volgorde bij het starten verandert | 32, 36, 37, 44, 46 |
+| 2 | `opus` | wat er op een verloren telefoon staat | 32, 41, 42, 74, 84 |
+| 3 | `opus` | de volgorde bij het starten verandert | 32, 36, 37, 44, 46, 82, 84 |
 | 4 | `opus` | twee versies van de app tegelijk | 32, 37, 44 |
-| 5 | `sonnet` | een veld in een bestaand antwoord | 73 |
+| 5 | `sonnet` | een veld in een bestaand antwoord | 73, 83 |
 | 6 | `opus` | een openbare verklaring die moet kloppen | 24, 29, 30, 34, 44, 50 |
 | 7 | `sonnet` | documenten en controles, daarna leest `opus` alles na | 29, 32 |
 
@@ -344,9 +335,9 @@ bestand.
 
 ### Zonder toezicht
 
-Unattended: no, because Open vragen 1 tot en met 3 blokkeren fase 2 en stappen in fase 3 en 5, en deel 3b is er nog
-niet. Zijn ze beantwoord, zijn de twee nieuwe schermen goedgekeurd en draaien de database, Mailpit en de Symfony-server,
-dan kan dit deel in één nacht, met de opdracht uit [phase-5-account.md](phase-5-account.md#zonder-toezicht) als basis.
+Unattended: no, because Open vraag 1 blokkeert twee stappen in fase 3, en deel 3b is er nog niet. Is deel 3b gemergd,
+zijn de twee nieuwe schermen goedgekeurd en draaien de database, Mailpit en de Symfony-server, dan kan dit deel in één
+nacht, met de opdracht uit [phase-5-account.md](phase-5-account.md#zonder-toezicht) als basis.
 
 ## Bijlagen
 

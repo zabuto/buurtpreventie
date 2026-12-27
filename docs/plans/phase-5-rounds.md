@@ -1,5 +1,7 @@
 ---
-status: draft branch: feature/phase-5-rounds ---
+status: draft
+branch: feature/phase-5-rounds
+---
 
 # Fase 5, deel 3a: rondes bekijken en meelopen (T9 en T10)
 
@@ -9,20 +11,20 @@ Een loper opent een ronde, loopt met één tik mee, ziet de eigen rondes en vind
 
 | Fase | Stappen klaar | Stand |
 | --- | --- | --- |
-| 1. Basis voor de schermen van een ronde | 0 van 7 | Open vraag 1; één stap: Open vraag 4 |
-| 2. Ronde vóór de start, en meelopen | 0 van 6 | Open vragen 2 en 3 |
-| 3. Ronde tijdens en na de start | 0 van 6 | Open vraag 2 |
-| 4. Mijn rondes | 0 van 4 | Open vraag 2 |
-| 5. Kalender: de week | 0 van 6 | Open vraag 2 |
-| 6. Kalender: de lijst | 0 van 3 | Open vraag 2 |
+| 1. Basis voor de schermen van een ronde | 0 van 8 | open |
+| 2. Ronde vóór de start, en meelopen | 0 van 6 | Open vraag 1 |
+| 3. Ronde tijdens en na de start | 0 van 6 | Open vraag 1 |
+| 4. Mijn rondes | 0 van 4 | Open vraag 1 |
+| 5. Kalender: de week | 0 van 6 | Open vraag 1 |
+| 6. Kalender: de lijst | 0 van 3 | Open vraag 1 |
 | 7. Opleveren | 0 van 4 | open |
 
 - **Per**: 27 december 2026, `develop`; dit deel begint als pull request #105 (deel 2) gemergd is.
 - **Gestopt bij**: nog niet begonnen.
-- **Volgende**: fase 1, na antwoord op Open vraag 1.
+- **Volgende**: fase 1, eerste stap.
 - **Wacht op een mens**: geen, buiten de open vragen.
-- **Let op**: alle gegevens komen uit bestaande endpoints. Lijkt een stap een wijziging in PHP nodig te hebben, kijk dan
-  eerst bij vastgesteld 19 in `phase-5.md`.
+- **Let op**: alleen de stap over beslissing 78 in fase 1 wijzigt PHP. De andere gegevens komen uit bestaande endpoints;
+  lijkt een andere stap PHP nodig te hebben, kijk dan eerst bij vastgesteld 19 in `phase-5.md`.
 
 ## Doel
 
@@ -39,7 +41,7 @@ Een loper opent een ronde, loopt met één tik mee, ziet de eigen rondes en vind
 | Errors with a round | `not-found`, `no-access` | goedgekeurd |
 | nieuw, uit prompt S | `round-started-alone`, `round-past-unreported` | nog te maken |
 
-Bronnen: `docs/plans/phase-5.md` voor de feiten (vastgesteld 1 tot en met 29), de beslissingen (1 tot en met 76), de
+Bronnen: `docs/plans/phase-5.md` voor de feiten (vastgesteld 1 tot en met 29), de beslissingen (1 tot en met 84), de
 afspraken en [de lessen uit deel 2](phase-5.md#lessen-uit-deel-2); een beslissing zonder bestandsnaam hieronder staat
 daar. `docs/design/walker/mobile/` voor de afbeeldingen en de README. De conceptschermen zijn op 27 december 2026 naast
 de API gelegd, in versie `1798323193-982e` van het canvas; wat niet klopt, staat in prompt S (Bijlagen).
@@ -50,34 +52,11 @@ ging niet door, plannen, wijzigen en verwijderen (`docs/plans/phase-5-round-acti
 
 ## Open vragen
 
-1. **Deel 3 splitsen in 3a en 3b?** De gebruiker beslist. Blokkeert: de start.
-   - **Advies: ja**, met de grens tussen een scherm met tabbalk (3a, 15 schermen) en een scherm van één stap met
-     "Annuleren" (3b, 8 schermen). Alles wat je niet kunt terugdraaien, zit dan samen in één pull request, je keurt de
-     schermen in twee kleinere groepen goed, en 3b bouwt op de ronde die er al staat.
-   - **Nadeel**: tot 3b klaar is, opent "Resultaat melden" op Start In aanbouw. Er is nog geen release, dus geen loper
-     merkt dat.
-   - **Alternatief**: splitsen op onderwerp, eerst ronde en resultaat, dan kalender en plannen. Dan heeft elk deel zijn
-     eigen formulieren, en leest de review twee keer over fouten bij opslaan. Of één deel van 23 schermen; deel 2 had er
-     17, en die pull request is al lang.
-2. **De schermen goedkeuren.** De gebruiker, na prompt S. Blokkeert: fase 2 tot en met 6, elk alleen voor de eigen
+1. **De schermen goedkeuren.** De gebruiker, na prompt S. Blokkeert: fase 2 tot en met 6, elk alleen voor de eigen
    schermen.
-3. **Wie ziet een opmerking bij een ronde?** De gebruiker beslist. Blokkeert: fase 2.
-   - `round-buddy-needed` toont een opmerking van Joost aan een loper die nog niet meeloopt. De API geeft opmerkingen
-     alleen aan wie op de ronde staat, de coördinator en de analist (`ReportReadingPolicy`).
-   - **Advies: de API blijft, het scherm verandert.** In een opmerking staan afspraken tussen lopers ("ik kom iets
-     later"); wie niet meeloopt, heeft die niet nodig. Wat een nieuwe loper wel moet weten, staat in de startnotitie, en
-     die ziet elk lid (zie ook Open vraag 2 van deel 3b). Prompt S haalt de opmerking weg.
-   - **Alternatief**: opmerkingen openzetten voor elk lid. Dan leest de hele groep mee met wat lopers onderling
-     afspreken.
-4. **Mag de app groter worden dan 100 KB?** De gebruiker beslist. Blokkeert: de stap over
-   de grens in fase 1.
-   - De app is 77 KB gecomprimeerd op 27 december 2026. Deel 2 voegde met 17 schermen 39 KB toe. Naar schatting komt
-     deel 3a op 95 KB, 3b op 110 en deel 4 op 120.
-   - **Advies: de grens naar 130 KB.** Op een trage 4G-verbinding (1,6 Mbit/s) scheelt 30 KB ongeveer 0,15 seconde, één
-     keer, en na deel 4 komt de app uit de cache van de telefoon.
-   - **Alternatief**: elk scherm pas laden als het nodig is. Dan blijft de start klein, maar elk scherm kan apart
-     mislukken zonder bereik, en dat vraagt een extra foutscherm en extra tests. Of de commentaren uit de bestanden
-     halen; dat vraagt een buildstap, en die wil de app niet (ADR 0010).
+
+De andere vragen zijn beantwoord op 27 december 2026: beslissing 77 (splitsen), 78 (wie een opmerking leest) en 79 (de
+grootte van de app) in `docs/plans/phase-5.md`.
 
 ## Klaar als
 
@@ -95,8 +74,10 @@ ging niet door, plannen, wijzigen en verwijderen (`docs/plans/phase-5-round-acti
 ## Regels en risico's
 
 1. De app toont een knop alleen als `actions` hem noemt (beslissing 52). Ze rekent geen rechten uit.
-2. Telefoonnummers, opmerkingen en toelichtingen uit `GET /rounds/{id}` staan alleen in het geheugen van het scherm:
-   nooit in `localStorage`, een cache, een log of een adres (vastgesteld 8).
+2. Wie zich afmeldt, leest de opmerkingen van die ronde niet meer (beslissing 78): het scherm haalt de ronde opnieuw op
+   en houdt niets van het vorige antwoord vast. Telefoonnummers, opmerkingen en toelichtingen uit `GET /rounds/{id}`
+   staan alleen in het geheugen van het scherm: nooit in `localStorage`, een cache, een log of een adres (vastgesteld
+   8).
 3. Geen ander scherm dan Spoed en contact heeft `tel:112` of noemt 112 in een tekst van de app (beslissing 61). Wat een
    loper zelf schreef, blijft staan, als tekst zonder belknop.
 4. Tekst van een loper komt als tekst in de DOM, nooit als HTML.
@@ -108,7 +89,7 @@ ging niet door, plannen, wijzigen en verwijderen (`docs/plans/phase-5-round-acti
 | --- | --- | --- |
 | Een laat antwoord van een vorige ronde of week | De loper ziet de verkeerde ronde onder het goede adres | Alleen het antwoord bij het huidige adres telt, met een test die het eerste antwoord vasthoudt |
 | De toestand volgt uit status, tijd, aantal lopers en wie kijkt | Een combinatie zonder scherm | Eén functie met een test per rij van de tabel onder Ontwerp, punt 1 |
-| De app-shell groeit: 77 van 100 KB op 27 december 2026, en deel 2 voegde 39 KB toe | `AppShellSizeTest` wordt rood | De test draait in elke fase. De grens is Open vraag 4 |
+| De app-shell groeit: 77 van 100 KB op 27 december 2026, en deel 2 voegde 39 KB toe | `AppShellSizeTest` wordt rood | De test draait in elke fase. De grens wordt 130 KB (beslissing 79) |
 | Een week heeft 21 vakken van 65 px breed op 320 px | Tekst loopt eruit, of een vak is te klein om te raken | Uiterlijktests op 320 px met Extra groot en tekst op 200% |
 
 ## Ontwerp
@@ -170,7 +151,7 @@ Elke stap begint met de test.
 
 ### Fase 1: Basis voor de schermen van een ronde
 
-Hangt af van: deel 2 in `develop`, en Open vraag 1. Deze fase heeft geen goedgekeurd scherm nodig.
+Hangt af van: deel 2 in `develop`. Deze fase heeft geen goedgekeurd scherm nodig.
 
 - [ ] De functie die de toestand kiest (Ontwerp, punt 1), met een test per rij, op de minuut van de start, op 4 uur
   erna, met een minimum van drie lopers, en voor een loper die niet meeloopt.
@@ -183,27 +164,32 @@ Hangt af van: deel 2 in `develop`, en Open vraag 1. Deze fase heeft geen goedgek
   `actions` die daarbij past.
 - [ ] Elke route van deel 3b in `router.js`, op In aanbouw, met de naam van de pagina in `nl.json` en `en.json`. De
   tabel staat onder Ontwerp in `phase-5-round-actions.md`. Zonder deze stap komt "Afmelden" op Pagina niet gevonden uit.
-- [ ] De grens in `AppShellSizeTest` en in `docs/plans/phase-5.md` (Klaar als). (Open vraag 4)
+- [ ] De grens in `AppShellSizeTest` naar 130 KB (beslissing 79), met de 100 KB in `docs/adr/0009-system-font.md`.
+- [ ] Een analist leest geen opmerkingen meer, de notitie bij een resultaat nog wel (beslissing 78): een eigen regel in
+  `ReportReadingPolicy` en `GetRoundHandler`, in een eigen commit. Een test per lezer: een loper van de ronde, een loper
+  die zich afmeldde, een loper van een andere ronde, een analist, een analist die meeloopt, een coördinator en een
+  beheerder. Met de documenten die de regel beschrijven: `docs/architecture.md`, `docs/threat-model.md` (I13) en
+  `CHANGELOG.md`.
 - [ ] `docs/frontend.md`: hoe een scherm met een id in het adres laadt.
 
-**Acceptatie**: `router.spec.js`, `start.spec.js`, `start-during-round.spec.js` en `tests/Frontend` groen, en Start is
-niet veranderd.
+**Acceptatie**: `router.spec.js`, `start.spec.js`, `start-during-round.spec.js`, `tests/Frontend`, `tests/Patrol` en
+`hurl/rounds.hurl` groen, en Start is niet veranderd.
 
 ### Fase 2: Ronde vóór de start, en meelopen
 
-Hangt af van: fase 1, Open vragen 2 en 3. Schermen: `round-buddy-needed`, `round-open-spots`, `round-just-full`,
+Hangt af van: fase 1, Open vraag 1. Schermen: `round-buddy-needed`, `round-open-spots`, `round-just-full`,
 `round-with-others`, `round-alone`, `round-full`.
 
 - [ ] De zes schermen op één component, met de tekst over de herinnering zonder aantal dagen (beslissing 53). (Open
-  vragen 2 en 3)
+  vraag 1)
 - [ ] De knoppen volgen `actions` (beslissing 52), met een browsertest per toestand, ook als `actions` leeg is. De
-  knoppen van 3b openen In aanbouw. (Open vraag 2)
+  knoppen van 3b openen In aanbouw. (Open vraag 1)
 - [ ] "Ik loop mee" met "Ongedaan maken", één verzoek bij dubbel tikken, een ronde die net vol is (Ontwerp, punt 3) en
-  geen bereik. De code van Start wordt gedeeld, niet gekopieerd. (Open vraag 2)
+  geen bereik. De code van Start wordt gedeeld, niet gekopieerd. (Open vraag 1)
 - [ ] De telefoonknop bij een loper die zijn nummer deelt, met de naam in de naam van de link, en zonder nummer geen
-  knop. (Open vraag 2)
+  knop. (Open vraag 1)
 - [ ] De vaste balk met knoppen boven de tabbalk: de focus blijft zichtbaar en de knop is op 844 px in beeld (beslissing
-  44). (Open vraag 2)
+  44). (Open vraag 1)
 - [ ] Ronde niet gevonden bij een 404 en Geen toegang bij een 403, met 112 nergens op het scherm (beslissing 61), en een
   link uit een mail die na het inloggen de ronde opent.
 
@@ -212,62 +198,62 @@ afbeeldingen naast de schermen gelegd.
 
 ### Fase 3: Ronde tijdens en na de start
 
-Hangt af van: fase 2, Open vraag 2. Schermen: `round-in-progress`, `round-started-alone`, `round-past`,
+Hangt af van: fase 2, Open vraag 1. Schermen: `round-in-progress`, `round-started-alone`, `round-past`,
 `round-past-unreported`.
 
 - [ ] De ronde die nu bezig is en de ronde zonder loopmaatje, met een vaste klok vóór, op en na de start. Het scherm
-  wisselt vanzelf van toestand als de minuut omslaat (beslissing 46). (Open vraag 2)
+  wisselt vanzelf van toestand als de minuut omslaat (beslissing 46). (Open vraag 1)
 - [ ] Spoed en contact in de bovenbalk met de tests uit beslissing 46: 16 en 15 minuten vóór de start, 4 uur erna, na
-  een terugmelding, bij een afgelaste ronde en voor wie niet meeloopt. (Open vraag 2)
+  een terugmelding, bij een afgelaste ronde en voor wie niet meeloopt. (Open vraag 1)
 - [ ] Op 320 px staat de tekst "Spoed en contact" er en is "Terug" alleen de pijl, met een test op de zichtbare tekst en
-  op de naam van beide links (beslissing 64). (Open vraag 2)
+  op de naam van beide links (beslissing 64). (Open vraag 1)
 - [ ] Afgelopen ronde met de vijf uitkomsten, "Niet doorgegaan" met de reden en "Niet gelopen" zonder (beslissing 62),
-  en de ronde die nog niet gemeld is. (Open vraag 2)
+  en de ronde die nog niet gemeld is. (Open vraag 1)
 - [ ] De toelichting alleen voor wie haar mag lezen: geeft de API `note` niet, dan staat er geen leeg blok maar de regel
-  uit het ontwerp. (Open vraag 2)
+  uit het ontwerp. (Open vraag 1)
 - [ ] Het label "via een AI-app" bij `channel` `mcp` (beslissing 38), met een nagebootst antwoord: de browsertests
-  draaien op de set `test`, en de terugmelding via `mcp` zit alleen in `demo`. (Open vraag 2)
+  draaien op de set `test`, en de terugmelding via `mcp` zit alleen in `demo`. (Open vraag 1)
 
 **Acceptatie**: als fase 2.
 
 ### Fase 4: Mijn rondes
 
-Hangt af van: fase 1, Open vraag 2. Schermen: `my-rounds`, `my-rounds-empty`.
+Hangt af van: fase 1, Open vraag 1. Schermen: `my-rounds`, `my-rounds-empty`.
 
 - [ ] De drie blokken uit drie verzoeken: Nog te doen (`to_report`), Komende rondes (`upcoming`) en Eerder (`all`,
-  nieuwste eerst, Ontwerp, punt 9). Een ronde staat er één keer. (Open vraag 2)
-- [ ] De uitkomst per ronde met de namen uit beslissing 54 en 62, met een test per uitkomst. (Open vraag 2)
-- [ ] Leeg: geen enkele ronde, en alleen eerdere rondes. (Open vraag 2)
-- [ ] Terug in de app na een minuut haalt de lijst opnieuw op (beslissing 36). (Open vraag 2)
+  nieuwste eerst, Ontwerp, punt 9). Een ronde staat er één keer. (Open vraag 1)
+- [ ] De uitkomst per ronde met de namen uit beslissing 54 en 62, met een test per uitkomst. (Open vraag 1)
+- [ ] Leeg: geen enkele ronde, en alleen eerdere rondes. (Open vraag 1)
+- [ ] Terug in de app na een minuut haalt de lijst opnieuw op (beslissing 36). (Open vraag 1)
 
 **Acceptatie**: als fase 2.
 
 ### Fase 5: Kalender: de week
 
-Hangt af van: fase 1, Open vraag 2. Schermen: `calendar`, `calendar-past`.
+Hangt af van: fase 1, Open vraag 1. Schermen: `calendar`, `calendar-past`.
 
 - [ ] De week met drie dagdelen per dag uit `GET /rounds`, van maandag 0:00 tot de maandag erna in Nederland, met een
-  test op de week waarin de klok verzet wordt en op een telefoon in een andere tijdzone. (Open vraag 2)
+  test op de week waarin de klok verzet wordt en op een telefoon in een andere tijdzone. (Open vraag 1)
 - [ ] Vorige en volgende week, het weeknummer, "deze week" en "vorige week", en het adres (Ontwerp, punt 6), ook rond de
-  jaarwisseling. (Open vraag 2)
+  jaarwisseling. (Open vraag 1)
 - [ ] Wat er in een vak staat: Maatje nodig, Lopers, Vol, Jij en de uitkomsten, twee rondes in één dagdeel, en "Melden"
-  of "Niet gemeld" (Ontwerp, punt 7). (Open vraag 2)
-- [ ] De plus per dagdeel (Ontwerp, punt 8) met dag en dagdeel in zijn naam. (Open vraag 2)
+  of "Niet gemeld" (Ontwerp, punt 7). (Open vraag 1)
+- [ ] De plus per dagdeel (Ontwerp, punt 8) met dag en dagdeel in zijn naam. (Open vraag 1)
 - [ ] De week als tabel voor een schermlezer, met dagen en dagdelen als koppen, en elke link met de volledige uitkomst
-  als naam. (Open vraag 2)
-- [ ] Een laat antwoord van een andere week telt niet, met een test die het antwoord vasthoudt. (Open vraag 2)
+  als naam. (Open vraag 1)
+- [ ] Een laat antwoord van een andere week telt niet, met een test die het antwoord vasthoudt. (Open vraag 1)
 
 **Acceptatie**: als fase 2, met de week op 320 px, Extra groot en tekst op 200%.
 
 ### Fase 6: Kalender: de lijst
 
-Hangt af van: fase 5, Open vraag 2. Scherm: `calendar-list`.
+Hangt af van: fase 5, Open vraag 1. Scherm: `calendar-list`.
 
 - [ ] De wissel Week en Lijst (beslissing 5), die de telefoon onthoudt (Ontwerp, punt 10), ook als de browser opslag
-  weigert. (Open vraag 2)
+  weigert. (Open vraag 1)
 - [ ] De lijst met alleen de dagen met een ronde en de namen van de lopers, "jij" voorop, en een week zonder rondes.
-  (Open vraag 2)
-- [ ] Een week die voorbij is, met de uitkomsten uit `calendar-past`. (Open vraag 2)
+  (Open vraag 1)
+- [ ] Een week die voorbij is, met de uitkomsten uit `calendar-past`. (Open vraag 1)
 
 **Acceptatie**: als fase 2.
 
@@ -294,6 +280,7 @@ Hangt af van: elke fase die klaar is. Blijft er een fase open, dan beschrijft de
 | Prompt R en daarna prompt S in het canvas | ja, fase 2 tot en met 6 | R staat in `phase-5-account.md`, S onder Bijlagen |
 | De schermen goedkeuren en exporteren | ja, elke fase voor haar eigen schermen | Met prompt B en D uit `phase-5.md` |
 | Database, Mailpit en de Symfony-server starten | ja, voor browsertests | Staan ze uit, dan meldt de sessie welke |
+| De dev-database vullen met `demo` | ja, voor Hurl na fase 1 | Met akkoord, want elke sessie deelt hem |
 | De pull request van draft halen en mergen | nee | Alleen de beheerder van de repo |
 | VoiceOver en een echte telefoon | nee | Met de hand, en geen voorwaarde (`docs/testing.md`, By hand) |
 
@@ -306,7 +293,7 @@ komt erbij:
 - **Elke nieuwe of gewijzigde spec ook in WebKit en Firefox**, vóór een push: `cd tests/browser && symfony run npx
   playwright test --project='webkit behaviour' --project='firefox behaviour' <bestand>`.
 - **De grootte van de app**: `symfony php vendor/bin/phpunit tests/Frontend/AppShellSizeTest.php`.
-- **Hurl** alleen als een stap toch de API raakt.
+- **Hurl** na fase 1, die de API raakt, met `demo` in de dev-database.
 
 **Vooraf nodig**: `gh pr view 105 --json state` geeft `MERGED`, `git rev-list --count HEAD..origin/develop` geeft 0, en
 van elk scherm dat een fase noemt staan de afbeelding en `dark/` in `docs/design/walker/mobile/`, met status "approved"
@@ -316,8 +303,8 @@ in de README.
 
 | Fase | Model | Omdat | Beslissingen |
 | --- | --- | --- | --- |
-| 1 | `opus` | de toestand van een ronde en het patroon voor elk scherm erna | 44, 46, 52 |
-| 2 | `opus` | wie wat van een ander ziet, en een wedloop om de laatste plek | 22, 36, 37, 44, 48, 52, 53, 61 |
+| 1 | `opus` | de toestand van een ronde en het patroon voor elk scherm erna; wie een opmerking leest | 44, 46, 52, 78, 79 |
+| 2 | `opus` | wie wat van een ander ziet, en een wedloop om de laatste plek | 22, 36, 37, 44, 48, 52, 53, 61, 78 |
 | 3 | `opus` | spoedhulp tijdens een ronde, en de toelichting die niet iedereen mag lezen | 38, 46, 54, 61, 62, 64 |
 | 4 | `sonnet` | een lijst volgens het patroon, bewezen door browsertests | 21, 36, 51, 54, 57, 62 |
 | 5 | `opus` | rekenen met weken en tijdzones, en een tabel op 320 px | 5, 21, 36, 54, 62 |
@@ -368,25 +355,24 @@ misgaat en hoe zeker je bent. Een kwetsbaarheid meld je alleen hier, niet in een
 
 ### Zonder toezicht
 
-Unattended: no, because Open vragen 1 tot en met 4 blokkeren fase 1 tot en met 6. Zijn ze beantwoord, is elk scherm
-goedgekeurd en draaien de database, Mailpit en de Symfony-server, dan kan dit deel in één nacht. De opdracht voor de
-nacht uit [phase-5-account.md](phase-5-account.md#zonder-toezicht) is dan de basis.
+Unattended: no, because Open vraag 1 blokkeert fase 2 tot en met 6. Is elk scherm goedgekeurd en draaien de database,
+Mailpit en de Symfony-server, dan kan dit deel in één nacht. De opdracht voor de nacht uit
+[phase-5-account.md](phase-5-account.md#zonder-toezicht) is dan de basis.
 
 ## Bijlagen
 
 ### Prompt S: de conceptschermen gelijk aan de API
 
 Eenmalig, in de chat van het canvas, na prompt R. De prompt gaat over de schermen van deel 3a, 3b en 4 samen, zodat het
-canvas maar één keer verandert. Hij volgt de adviezen bij de open vragen: kiest de gebruiker anders, pas dan eerst het
-punt aan dat erbij hoort.
+canvas maar één keer verandert. Hij volgt de beslissingen 77 tot en met 84 in `docs/plans/phase-5.md`.
 
 | Punt | Hoort bij |
 | --- | --- |
-| 1 | Open vraag 3 van dit deel |
+| 1 | beslissing 78 |
 | 2 tot en met 5 | Ontwerp, punten 1, 7 en 9 van dit deel |
-| 6 | Open vraag 2 van deel 3b |
-| 7 tot en met 11 | Ontwerp en Open vraag 3 van deel 3b |
-| 12 | Open vraag 1 van deel 4 |
+| 6 | beslissing 80 |
+| 7 tot en met 11 | Ontwerp van deel 3b, en beslissing 81 |
+| 12 | beslissing 82 |
 
 ````text
 Pas op de pagina Mobile de schermen hieronder aan. Lees eerst de bron van elk scherm opnieuw. Verander alleen wat hier

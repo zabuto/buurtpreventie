@@ -636,7 +636,8 @@ De vereniging is verwerkingsverantwoordelijke: zij stelt de privacyverklaring en
 | Telefoon, adres | Contact tussen loopmaatjes | Toestemming (per lid aan/uit) | Andere leden alleen met toestemming; beheerder altijd | Idem; bij intrekken meteen onzichtbaar voor leden |
 | Rollen, certificaat, actief | Rechten in de app | Gerechtvaardigd belang | Beheerder | Tot einde lidmaatschap |
 | Rondes en aanmeldingen | Inroosteren, statistiek | Gerechtvaardigd belang | Leden | 24 maanden, daarna zonder namen (alleen aantallen) |
-| Terugmeldingen en opmerkingen | Doorgeven aan politie en gemeente | Gerechtvaardigd belang | Lopers van die ronde, coördinator, analist | 12 maanden, daarna zonder tekst (uitkomst blijft) |
+| Terugmeldingen | Doorgeven aan politie en gemeente | Gerechtvaardigd belang | Lopers van die ronde, coördinator, analist | 12 maanden, daarna zonder tekst (uitkomst blijft) |
+| Opmerkingen bij een ronde | Afspraken tussen de lopers van een ronde | Gerechtvaardigd belang | Lopers van die ronde en coördinator; niet wie zich afmeldde (besloten op 27 december 2026, `docs/plans/phase-5.md`, beslissing 78) | 12 maanden |
 | Auditlog | Verantwoording, beveiliging | Gerechtvaardigd belang | Lid: eigen; coördinator: rondes; beheerder: alles | 24 maanden; inlogregels 90 dagen |
 | Meldingsvoorkeuren, push-abonnement | Herinneringen, uitnodigingen | Toestemming | Het lid zelf en de beheerder | Tot intrekken |
 | Toestemmingen en uitnodigingen vast loopmaatje (uitbreiding U1) | Gericht uitnodigen | Toestemming | De twee betrokkenen | Tot intrekken; uitnodigingen 12 maanden |
@@ -887,7 +888,7 @@ Fase 3, 4 en 5 hangen alleen van de API af; MCP (fase 4) gaat vóór de frontend
 **Eerst ontwerp.** De schermen voor de loper op telefoonformaat staan in een ontwerp-canvas; het taakplan
 (`docs/plans/phase-5.md`) beschrijft hoe een scherm goedgekeurd wordt; alleen een goedgekeurd scherm wordt gebouwd. De schermen en hun status staan in `docs/design/walker/mobile/README.md`. Andere rollen en brede schermen volgen in fase 5b en 5c.
 
-**Vier delen** (besloten op 26 december 2026), elk met een eigen branch en pull request: basis en proef (`docs/plans/phase-5.md`, ook de beslissingen voor alle delen), welkom en account (`docs/plans/phase-5-account.md`), rondes, resultaat en kalender (`docs/plans/phase-5-rounds.md` en `docs/plans/phase-5-round-actions.md`; de splitsing in 3a en 3b is een voorstel van 27 december 2026), en offline en afronding (`docs/plans/phase-5-offline.md`). Account gaat vóór de rondes, omdat het ontwerp daarvan bijna helemaal goedgekeurd is.
+**Vijf delen** (besloten op 26 en 27 december 2026), elk met een eigen branch en pull request: basis en proef (`docs/plans/phase-5.md`, ook de beslissingen voor alle delen), welkom en account (`docs/plans/phase-5-account.md`), rondes, resultaat en kalender (`docs/plans/phase-5-rounds.md` en `docs/plans/phase-5-round-actions.md`; gesplitst in 3a en 3b op 27 december 2026), en offline en afronding (`docs/plans/phase-5-offline.md`). Account gaat vóór de rondes, omdat het ontwerp daarvan bijna helemaal goedgekeurd is.
 
 - [x] `frontend/`: buildless app (ES-modules, gevendorde Lit-bundel, geen importmap), die alleen `/api/v1` aanroept. Begin met een proef (inloggen en "Zoekt een loopmaatje") om Lit te leren kennen, met de gebruikte patronen in docs/frontend.md.
 - [x] Deel 1: inloggen, code, start (ook tijdens een ronde) en de doodlopende schermen; axe-core in CI.

@@ -5,7 +5,7 @@ nieuwe afhankelijkheden uit de tabel. Op dezelfde dag ingeperkt tot de loper op 
 fase 5b, tablet en desktop fase 5c (`plan.md`). De lijst van schermen met hun status staat in
 `docs/design/walker/mobile/README.md`.
 
-Op 26 december 2026 gesplitst in vier delen, elk met een eigen branch en pull request:
+Gesplitst in vijf delen, elk met een eigen branch en pull request:
 
 | Deel | Plan | Inhoud | Stand |
 | --- | --- | --- | --- |
@@ -15,11 +15,10 @@ Op 26 december 2026 gesplitst in vier delen, elk met een eigen branch en pull re
 | 3b | [phase-5-round-actions.md](phase-5-round-actions.md) (T9 en T10, wijzigen) | afmelden, opmerking, resultaat, ging niet door, ronde plannen, wijzigen en verwijderen | plan in concept; de schermen wachten op goedkeuring |
 | 4 | [phase-5-offline.md](phase-5-offline.md) (T12 en T13) | offline, nieuwe versie, geen kapotte links, `ACCESSIBILITY.md` | plan in concept; de twee schermen zijn goedgekeurd |
 
-Deel 3 in tweeën is een voorstel van 27 december 2026; de gebruiker beslist (Open vragen, punt 1, in
-[phase-5-rounds.md](phase-5-rounds.md)).
+Deel 3 is op 27 december 2026 verder gesplitst in 3a en 3b (beslissing 77).
 
 Vastgesteld, de beslissingen en de afspraken staan alleen in dit plan en gelden voor alle delen. T2, de schermen
-goedkeuren, loopt naast alle delen door. "Deze fase" betekent in de beslissingen alle vier de delen.
+goedkeuren, loopt naast alle delen door. "Deze fase" betekent in de beslissingen alle delen samen.
 
 Bron: `docs/plans/plan.md` (Architectuur, Frontend: PWA, responsive en toegankelijk, Branding en configuratie, Privacy
 en AVG, Domeinmodel en API-ontwerp, Fase 5, Risico's en review-focus), de Open punten van `docs/plans/phase-3.md` en
@@ -50,8 +49,7 @@ Klaar is deel 1 als:
 - inloggen en aanmelden met alleen het toetsenbord lukken (test);
 - geen enkel scherm een CSP-overtreding geeft (test), en `frontend/.htaccess` de headers van beslissing 31 zet;
 - zoekmachines de app niet crawlen of indexeren (beslissing 35, test);
-- de app-shell inclusief Lit onder 100 KB gecomprimeerd blijft (test), ook in de delen hierna (een
-  open vraag vanaf deel 3a, zie [phase-5-rounds.md](phase-5-rounds.md));
+- de app-shell inclusief Lit onder 100 KB gecomprimeerd blijft (test), en vanaf deel 3a onder 130 KB (beslissing 79);
 - de evaluatie van Lit in een ADR staat;
 - `symfony composer check` groen is, `composer test` zonder database ook, en pull request #100 groen en gemergd is.
 
@@ -480,7 +478,8 @@ gebruikt.
 
 ### PWA (na de proef)
 
-32. **Service worker `sw.js` in `app/`**, scope `app/` (fase 3, beslissing 13).
+32. **Service worker `sw.js` in `app/`**, scope `app/` (fase 3, beslissing 13). Beslissing 84 gaat vóór op drie punten:
+    wie de rondes bewaart, de initialen en de taal.
     - **Niet op iOS 15** (besloten op 18 november 2026): installeren en offline worden daar niet ondersteund. De app
       registreert de service worker alleen als `HTMLScriptElement.supports?.('importmap')` waar is (Safari 16.4,
       Chrome 89, Firefox 108); dat sluit precies Safari 15.x uit, zonder te kijken naar de user agent. Op iOS 15 werkt
@@ -1197,6 +1196,53 @@ de schermen van de beheerder in fase 5b.
     - **De schermen zonder inloggen** staan in de taal van de telefoon, en in het Engels als dat geen Nederlands of
       Engels is.
 
+### Uit de plannen voor deel 3 en 4
+
+Alle besloten op 27 december 2026.
+
+77. **Deel 3 bestaat uit twee losse delen**: 3a bekijken en meelopen, 3b wijzigen. Elk heeft een eigen plan, branch en
+    pull request, en 3b begint als 3a gemergd is.
+    - De grens loopt tussen een scherm met tabbalk en een scherm van één stap met "Annuleren". Wat niet terug kan, zit
+      zo samen in één pull request.
+    - Tot 3b klaar is, opent een knop van 3b In aanbouw.
+    - Alternatief: hernummeren tot deel 3, 4 en 5. Dat verandert niets aan het werk, wel elke verwijzing naar deel 4.
+78. **Een opmerking bij een ronde lezen alleen de lopers van die ronde en de coördinator.**
+    - **Wie zich afmeldt, leest ze niet meer**, ook de eigen opmerking niet. In de API is dat al zo: afmelden haalt de
+      loper van de ronde. De eigen opmerkingen staan wel in de export van de eigen gegevens.
+    - **De analist leest ze niet meer**, behalve bij een ronde waar die zelf op staat. In de code mag dat nog wel; deel
+      3a past het aan.
+    - **De notitie bij een resultaat verandert niet**: die lezen de lopers van de ronde, de coördinator en de analist,
+      want die werkt met de resultaten.
+    - Alternatief: opmerkingen open voor elk lid. Dan leest de hele groep wat lopers onderling afspreken.
+79. **De app mag 130 KB zijn, gecomprimeerd**, in plaats van 100 KB, vanaf deel 3a.
+    - Op 27 december 2026 is ze 77 KB. De schatting is 95 KB na 3a, 110 na 3b en 120 na deel 4.
+    - Op trage 4G (1,6 Mbit/s) kost 30 KB ongeveer 0,15 seconde, één keer.
+    - Alternatief: elk scherm pas laden als het nodig is. Dan kan elk scherm apart mislukken zonder bereik.
+80. **Bij het plannen en wijzigen heet het tekstveld "Waar spreken jullie af?"** en gaat het naar `startNote`. Elk lid
+    leest het, en dat staat onder het veld. Een opmerking zou het gezochte loopmaatje niet zien (beslissing 78).
+81. **De app vraagt om een bevestiging vóór het verwijderen van een ronde en van een eigen opmerking**, zoals bij het
+    intrekken van een koppeling: het kan niet terug. Alternatief: "Ongedaan maken" bij een opmerking. Dat plaatst een
+    nieuwe, met een andere tijd en onderaan de lijst.
+82. **Zonder bereik heeft de app één duidelijke offline modus**, op Start, Kalender en Mijn rondes.
+    - Bovenaan staat steeds dezelfde zwarte melding, met een teken en tekst en niet alleen kleur: er is geen internet,
+      van wanneer de gegevens zijn, en wat pas weer kan met internet. Ze blijft staan zolang er geen bereik is.
+    - De loper leest de laatst opgehaalde rondes. Een ronde openen, meelopen, plannen en melden kan niet, en dat is te
+      zien: geen link, en een knop die grijs of weg is.
+    - Komt het bereik terug, dan ververst de app de gegevens en verdwijnt de melding vanzelf.
+    - Elk ander scherm toont `error-offline`. Een open formulier blijft staan met wat de loper invulde (beslissing 44).
+    - Op iOS 15 is er geen offline modus (beslissing 32).
+    - Alternatief: alleen Start zonder bereik. Dan ziet een loper buiten niet wanneer de ronde van volgende week is.
+83. **Alleen het standaardicoon krijgt een maskable versie.** Een icoon van de vereniging zelf blijft heel: Android zet
+    het verkleind op een witte vorm. Alternatief: het op een vlak in de hoofdkleur zetten, of een tweede upload vragen.
+84. **Offline wijkt op drie punten af van beslissing 32.** Wat verder in beslissing 32 staat, blijft gelden, ook wat er
+    nooit op de telefoon komt en dat uitloggen en elke 401 alles van het lid wissen.
+
+    | Punt | Beslissing 32 | Zo wordt het | Waarom |
+    | --- | --- | --- | --- |
+    | Wie de rondes bewaart | de service worker, op adres | de app zelf, onder een vaste naam per lijst; de service worker bewaart alleen de bestanden van de app en het logo | Start vraagt de ronde van nu op met een adres dat elke minuut anders is, dus een cache op adres vindt dat antwoord nooit terug |
+    | De initialen | apart bewaard, twee letters | niet apart; ze volgen uit de bewaarde weergavenaam | een tweede veld kan alleen maar gaan afwijken |
+    | De taal | die van de vereniging, uit `/config` | die van het lid | anders opent een lid dat Engels koos de app zonder bereik in het Nederlands; een lid heeft pas een eigen taal sinds beslissing 76 |
+
 ## Nieuwe afhankelijkheden (goedgekeurd op 18 november 2026)
 
 Alleen voor tests in CI, in `tests/browser/package.json` met `package-lock.json`, geïnstalleerd met
@@ -1212,7 +1258,8 @@ december 2026 waren dat `@playwright/test` 1.66.0, en op 25 december 1.66.1 (17 
 | `axe-core` (indirect, `~4.14.0`) | De regels van axe | MPL-2.0 | 4.14.0 (5 okt 2026), vastgezet in de lockfile | ja; 4.14.1 (16 nov, 2 dagen) nog niet |
 | `acorn` | ES2021- en ES5-controle | MIT | 8.19.0 (5 okt 2026, 44 dagen) | ja |
 
-- De browsers haalt `npx playwright install --with-deps chromium webkit firefox` in CI; niet lokaal nodig.
+- De browsers haalt `npx playwright install` in CI, per job één. Alleen WebKit krijgt daar extra systeempakketten
+  (`npx playwright install-deps webkit`).
 - MPL-2.0 geldt per bestand en alleen bij verspreiden; axe-core draait in CI en wordt niet verspreid.
 - Lit 3.3.3 (BSD-3-Clause) is geen pakket maar een gevendord bestand (beslissingen 6 en 7); de licentie staat in de
   kop van het bestand en in `vendor.json`.
