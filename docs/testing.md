@@ -206,8 +206,8 @@ for every route of the app, and no row without a route.
 ## Browser tests
 
 `tests/browser/` tests the frontend in the three independent engines: Chromium, WebKit (Safari, and every browser on an
-iPhone) and Firefox. The CI job "Browser" runs all of them on every pull request, divided over six jobs at the same
-time: two parts per engine.
+iPhone) and Firefox. The CI job "Browser" runs all of them on every pull request, divided over nine jobs at the same
+time: three parts per engine.
 
 | Folder | Runs | For |
 | --- | --- | --- |

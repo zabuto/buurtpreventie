@@ -24,10 +24,11 @@ en vindt Spoed en contact.
 | 10. Mijn activiteit en App op de telefoon | 3 van 3 | klaar |
 | 11. Opleveren | 5 van 5 | klaar |
 
-- **Per**: 27 december 2026, `b9f18c5`, schone werkmap.
-- **Gestopt bij**: alle fasen zijn gebouwd, de review is verwerkt en CI is groen.
+- **Per**: 27 december 2026, `97a188f`, met CI groen op die commit.
+- **Gestopt bij**: alle fasen zijn gebouwd, de review is verwerkt, en de keuzes van de gebruiker van 27 december zijn
+  uitgevoerd.
 - **Volgende**: de gebruiker leest de pull request na en haalt die van draft.
-- **Wacht op een mens**: het canvas, zie [Schermen terug naar concept](#schermen-terug-naar-concept).
+- **Wacht op een mens**: het canvas, met prompt R, zie [Schermen terug naar concept](#schermen-terug-naar-concept).
 - **Let op**: een scherm onder Mijn account krijgt zijn link terug met `back: ACCOUNT` in zijn rij in `router.js`.
   `<bp-app>` tekent dan de bovenbalk; het scherm houdt zijn eigen `<h1>`.
 - **Let op**: mislukt `GET /config`, dan leest de app toch wie is ingelogd. `config` is dan leeg, en elk scherm behalve
@@ -361,8 +362,8 @@ Hangt af van: elke fase die klaar is. Blijft er een fase open, dan beschrijft de
   `account.spec.js`)
 - [x] `docs/`, `CHANGELOG.md`, `docs/glossary.md` en `docs/threat-model.md` opnieuw gelezen tegen de code en bijgewerkt.
   (`glossary.md` en `threat-model.md` aangevuld, `phase-3.md` verwijst naar beslissingen 74 en 76; `CHANGELOG.md`,
-  `architecture.md`, `configuration.md`, `frontend.md` en `testing.md` kloppen; geen document noemt de tijdslimiet van
-  de CI-job "Browser", 60 minuten)
+  `architecture.md`, `configuration.md`, `frontend.md` en `testing.md` kloppen; `testing.md` noemt hoe de
+  CI-job "Browser" verdeeld is)
 - [x] In `docs/plans/phase-5.md` de tabel onder Schermen, vastgesteld 2 en 5, en de kolom "Ontbreekt" bij vastgesteld
   19; in `docs/plans/plan.md` "Fasen en stand". (`4d4f157`, `6bade6f`)
 - [x] `composer test` zonder database, elke controle onder Controles, en CI groen op de pull request. (`composer test`
@@ -601,7 +602,9 @@ uit [phase-5.md](phase-5.md). Tot die tijd staat de oude afbeelding in de repo.
 | `error-no-member` | Hier liep iets mis — onbekend wie | De app weet niet wie er is ingelogd |
 | `help-error` | Spoed en contact — fout | De instellingen zijn niet op te halen; "Bel 112" werkt wel |
 
-Een verschil van een paar pixels, en een regel die op een andere plek afbreekt door het lettertype, blijft zoals het is.
+In de lijst staat alleen wat een eigen vormgeving heeft. Een verschil van een paar pixels, een regel die door het
+lettertype anders afbreekt, en een lege lijst of een laadtekst van één regel staan er niet in. De stappen voor Android en
+"Je gebruikt de app al." bestaan in het canvas als toestand van `install-app`.
 
 **Prompt R** (eenmalig, in de chat van het canvas):
 
@@ -839,4 +842,4 @@ staat, en per beslissing die op de gebruiker wacht.
 | Review | Keuze | Een tik met Ctrl, Cmd of Shift op "Wachtwoord instellen" of "Nieuwe koppeling maken" verstuurt geen code | De pagina opent dan in een ander tabblad, dat van de tik niets weet. Daar staat hoe je een code krijgt | `askForCode()` in `confirmation.js` |
 | Review | Tekst | nl: "Tik op "Stuur een nieuwe code". Je krijgt dan een mail op {email} met een code van 6 cijfers. Zo weten we zeker dat jij het bent." en: "Tap "Send a new code". You will then get an email at {email} with a six-digit code. That way we know for sure that it is you." | Staat er als er geen code onderweg is; de goedgekeurde tekst belooft dan een mail die niet komt | `confirm.not_sent` |
 | Review | Tekst | nl: "Tik op "Opnieuw proberen". Lukt het dan nog niet? Kom later terug." en: "Tap "Try again". Does it still not work? Come back later." | Besloten op 27 december 2026: een tekst die een knop letterlijk noemt, zet de naam tussen aanhalingstekens (`docs/writing.md`) | `error.advice` |
-| Review | Keuze | De CI-job "Browser" is gesplitst in zes: Chromium, WebKit en Firefox, elk in twee helften | Besloten op 27 december 2026: samen duurden ze een half uur. Branch protection kijkt alleen naar "CI passed" | `ci.yml`, `BrowserJobMatrixTest` |
+| Review | Keuze | De CI-job "Browser" is gesplitst in negen: Chromium, WebKit en Firefox, elk in drie delen | Besloten op 27 december 2026: in één job duurden ze ruim een half uur, in zes jobs hooguit 9 minuten, waarvan ruim 80% testtijd. Branch protection kijkt alleen naar "CI passed" | `ci.yml`, `BrowserJobMatrixTest` |
