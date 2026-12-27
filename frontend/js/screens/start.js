@@ -115,11 +115,18 @@ class Start extends Screen {
                 <span class="round-under-way-text">
                     <span class="round-under-way-title">${t(isOn ? 'start.round_on' : 'start.round_soon')}</span>
                     <span>${t(isOn ? 'start.started_at' : 'start.starts_at', { time })} · ${this.walkersWithMe(round)}</span>
-                    ${round.meetingPoint ? html`<span>${t('start.meeting_point', { name: round.meetingPoint })}</span>` : nothing}
+                    ${round.meetingPoint ? this.renderMeetingPoint(round.meetingPoint) : nothing}
                 </span>
                 ${icon('chevron')}
             </a>
         `;
+    }
+
+    /** The association named it, so it has the language of the association. */
+    renderMeetingPoint(name) {
+        const [before, after] = t('start.meeting_point').split('{name}');
+
+        return html`<span>${before}<span lang=${this.config.language}>${name}</span>${after}</span>`;
     }
 
     renderNextRound(round, more, isAfterAnother) {
