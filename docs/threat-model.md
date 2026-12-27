@@ -262,7 +262,8 @@ legacy import.
 - input: the part of the address behind the `#`, answers of the API with text other members typed, `localStorage`
 - invariants:
   - I38 The page runs only scripts of its own origin and is never shown in a frame. Enforced: the
-    Content-Security-Policy in `frontend/.htaccess`, `FrontendHeadersTest`, `FrontendSourceTest`.
+    Content-Security-Policy in `frontend/.htaccess`, `FrontendHeadersTest`, `FrontendSourceTest`; on
+    nginx by the host, with the example in `docs/operations.md`, `NginxConfigurationTest`.
   - I39 Text of the API and the address reaches the page as text, never as HTML. Enforced: the templates of Lit;
     `FrontendSourceTest` refuses `innerHTML` and `unsafeHTML`.
   - I40 The page to open after a login is a path behind the `#`, so a link never leads to another site. Enforced:

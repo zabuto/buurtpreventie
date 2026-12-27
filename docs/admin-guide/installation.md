@@ -43,3 +43,27 @@ Choose the first option your hosting allows:
 `https://buurtpreventie.example.org/composer.json` or `https://example.org/buurtpreventie/composer.json`. You must
 see an error page (403 or 404), never the content of the file. If you see the file, anyone can read the passwords in
 `shared/`: take the app offline and give it a subdomain with `public/` as its document root.
+
+## Web server
+
+On Apache and LiteSpeed the app brings its own rules, in files named `.htaccess`. nginx ignores those files: ask the
+host to add the rules under [nginx](../operations.md#nginx). They protect the app against scripts from outside, make it
+load faster and let a phone get a new version at once. Without them the app still opens, so nothing tells you that they
+are missing.
+
+**Check it**, on every web server. Run these two commands with the address of your app:
+
+```sh
+curl -s --compressed -o /dev/null -D - https://buurtpreventie.example.org/app/
+curl -s --compressed -o /dev/null -D - https://buurtpreventie.example.org/app/app.css
+```
+
+Both answers must have the lines `content-security-policy`, `cache-control: no-cache` and `content-encoding`, in
+capitals or not. What to do when a line is missing:
+
+- **On Apache or LiteSpeed:** ask the host to turn on `mod_headers` and `mod_deflate`.
+- **On nginx:** ask the host to add the rules.
+- **Only in the second answer:** the host has nginx in front of Apache, and nginx sends the files itself. Ask the host to
+  leave the files under `/app/` to Apache, or to add the rules to nginx.
+- **The host changes nothing:** choose hosting with Apache or LiteSpeed. Without `content-security-policy` the app lacks
+  a part of its protection.

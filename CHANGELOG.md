@@ -324,6 +324,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   round and for an entry about anything else.
 - `GET /api/v1/config` gives a logged-in member the version of the app: the release tag, or the newest one with the hash
   of the commit. `tools/write-version.php` writes it to `VERSION` after each `composer install`.
+- The installation guide has a section on the web server: what the host sets on nginx, which ignores `.htaccess`, and how
+  to check it. `docs/operations.md` has the configuration to copy.
 - `loggedIn` in `GET /api/v1/config` says whether a member is logged in, so the app asks `GET /me` only then and the
   console of the browser has no 401 for a visitor.
 - The light brand colours are checked against the colour of the page, `#f6f7f9`, instead of white, because links stand on

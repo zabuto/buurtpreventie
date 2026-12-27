@@ -196,8 +196,35 @@ Every response under `/api/` and `/mcp` carries (`ApiSecurityHeaders`):
 In debug mode Symfony drops the policy from an error page, so its exception page can show; in `prod`
 the error response keeps it.
 
-The files of the app under `/app/` never pass PHP, so `frontend/.htaccess` gives them their headers. That needs Apache
-or LiteSpeed with `mod_headers`. nginx ignores the file, so there the host has to set the same headers for `/app/`.
+The files of the app under `/app/` never pass PHP, so `frontend/.htaccess` gives them their headers and compresses them.
+That needs Apache or LiteSpeed with `mod_headers` and `mod_deflate`.
+
+### nginx
+
+nginx ignores `.htaccess`, so there the host adds this to the `server` block of the app, whose `root` is the folder
+`public/`:
+
+```nginx
+location ^~ /app/ {
+    index index.html;
+
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; manifest-src 'self'; worker-src 'self'" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "no-referrer" always;
+    add_header Cross-Origin-Opener-Policy "same-origin" always;
+    add_header Cache-Control "no-cache" always;
+    add_header X-Robots-Tag "noindex, nofollow" always;
+
+    gzip on;
+    gzip_vary on;
+    gzip_types text/css text/javascript application/javascript application/json application/manifest+json;
+}
+```
+
+- `^~` keeps a rule of the host for every `.js` or `.css` file from taking these files, which would leave out the headers.
+- An app in a folder of the domain has that folder in the address: `/buurtpreventie/app/`.
+- `NginxConfigurationTest` compares the example with `frontend/.htaccess`.
 
 ## Symfony 8.4 LTS
 

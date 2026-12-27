@@ -15,7 +15,7 @@
 | `tests/Database/` | The PHPUnit extension that builds the test database before the database tests |
 | `tests/Dependencies/` | Every Symfony component in `composer.json` and `composer.lock` is on the release line in `extra.symfony.require` (7.4 LTS); the Dependabot and Composer cooldowns stay at their minimums without exemptions |
 | `tests/Tools/` | The development tools in `tools/`, such as the Opengrep version choice |
-| `tests/Frontend/` | What the source of `frontend/` may hold: nothing Safari 15.0 lacks, no inline code, the security headers, the endpoints of the API description, a size limit, and the vendored library as it was released |
+| `tests/Frontend/` | What the source of `frontend/` may hold: nothing Safari 15.0 lacks, no inline code, the security headers, also in the nginx example of `docs/operations.md`, the endpoints of the API description, a size limit, and the vendored library as it was released |
 | `tests/browser/` | The browser tests, on Node and Playwright; see [Browser tests](#browser-tests) |
 | `tests/Hosting/` | The front controller in the project root, which `.htaccess` uses where the project sits in the web root, and `robots.txt` |
 | `tests/Release/` | What `git archive` puts in the release: only the files the app runs on, without tests, tools or sample data |
