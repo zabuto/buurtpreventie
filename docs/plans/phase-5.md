@@ -1217,6 +1217,8 @@ Alle besloten op 27 december 2026.
 79. **De app mag 130 KB zijn, gecomprimeerd**, in plaats van 100 KB, vanaf deel 3a.
     - Op 27 december 2026 is ze 77 KB. De schatting is 95 KB na 3a, 110 na 3b en 120 na deel 4.
     - Op trage 4G (1,6 Mbit/s) kost 30 KB ongeveer 0,15 seconde, één keer.
+    - De release van fase 6b haalt het commentaar uit de bestanden; dat scheelt ongeveer 15 KB (`plan.md`, Fase 6b). De
+      grens blijft gelden voor de bestanden in de repository.
     - Alternatief: elk scherm pas laden als het nodig is. Dan kan elk scherm apart mislukken zonder bereik.
 80. **Bij het plannen en wijzigen heet het tekstveld "Waar spreken jullie af?"** en gaat het naar `startNote`. Elk lid
     leest het, en dat staat onder het veld. Een opmerking zou het gezochte loopmaatje niet zien (beslissing 78).
