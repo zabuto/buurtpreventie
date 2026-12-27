@@ -435,18 +435,18 @@ button {
     width: 1.3333rem;
     height: 1.3333rem;
     margin-top: -0.6667rem;
-    border: 1px solid var(--field-border);
+    border: 2px solid var(--field-border);
     border-radius: 50%;
     content: '';
 }
 
 /* A border shows with forced colours too, where a background does not. */
 .option label::after {
-    left: 1.2222rem;
+    left: 1.3333rem;
     width: 0;
     height: 0;
-    margin-top: -0.3889rem;
-    border: 0.3889rem solid var(--primary);
+    margin-top: -0.2778rem;
+    border: 0.2778rem solid var(--primary);
     visibility: hidden;
 }
 

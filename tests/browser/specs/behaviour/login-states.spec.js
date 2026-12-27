@@ -172,6 +172,29 @@ test('the link to the privacy statement is there only when the association has o
     await expect(link).toHaveCount(0);
 });
 
+for (const [privacyUrl, links] of [['https://example.org/privacy', 1], [null, 0]]) {
+    test(`the code page, also after a wrong code, has ${links} links to a privacy statement at ${privacyUrl}`, async ({ page }) => {
+        await mockApi(page, {
+            ...VISITOR,
+            'GET /config': { ...CONFIG, privacyUrl },
+            'POST /auth/login-code': [202, { challengeId: '0123456789abcdef0123456789abcdef' }],
+            'POST /auth/login-code/verify': [401, { type: 'urn:buurtpreventie:problem:login_code_wrong', attemptsLeft: 4 }],
+        });
+        const link = page.getByRole('contentinfo').getByRole('link', { name: 'Privacyverklaring (opent in een nieuw tabblad)' });
+        await page.goto('/app/');
+        await email(page).fill('mary@example.org');
+        await page.getByRole('button', { name: 'Stuur me een code per mail' }).click();
+        await expect(page.getByRole('heading', { level: 1, name: 'Vul de code in' })).toBeVisible();
+        await expect(link).toHaveCount(links);
+
+        await page.getByLabel('Code uit de e-mail').fill('123456');
+        await page.getByRole('button', { name: 'Inloggen' }).click();
+
+        await expect(page.getByRole('alert')).toBeVisible();
+        await expect(link).toHaveCount(links);
+    });
+}
+
 for (const [name, hash] of [['the login page', ''], ['the page behind an invitation', '#/welcome/0123456789abcdef']]) {
     test(`${name} has no menu, no link to call 112 and two lines of help`, async ({ page }) => {
         await mockApi(page, VISITOR);

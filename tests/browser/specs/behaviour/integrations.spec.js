@@ -106,6 +106,7 @@ test('"Intrekken" in the list asks first, on a page without tabs that names the 
     await expect(question(page)).toBeFocused();
     await expect(page).toHaveTitle('Koppeling intrekken? - Neighbourhood Watch Example');
     await expect(page.getByText('De koppeling Weekly script werkt daarna niet meer. Je kunt dit niet terugdraaien.')).toBeVisible();
+    await expect(page.getByRole('main').locator('strong')).toHaveText('Weekly script');
     await expect(page.getByRole('navigation')).toHaveCount(0);
     expect(revoked(calls)).toEqual([]);
 });
@@ -133,6 +134,30 @@ test('revoking takes one integration away, once, and leads to the list, which sa
     await expect(active(page)).toContainText('Claude on tablet');
     await expect(heading(page)).toBeFocused();
     expect(revoked(calls)).toEqual([`DELETE /me/tokens/${SCRIPT.id}`]);
+});
+
+for (const [state, expiresAt, apiAccess] of [
+    ['that expired', '2026-11-01T00:00:00+01:00', true],
+    ['while the admin has integrations switched off', TABLET.expiresAt, false],
+]) {
+    test(`an integration ${state} can be revoked`, async ({ page }) => {
+        let tokens = [{ ...TABLET, expiresAt }];
+        const calls = await openQuestion(page, 'Claude on tablet', () => ({ tokens, apiAccess }), {
+            [`DELETE /me/tokens/${TABLET.id}`]: () => { tokens = []; return [204]; },
+        });
+
+        await confirm(page).click();
+
+        await expect(page.getByText('Je hebt geen koppelingen.')).toBeVisible();
+        expect(revoked(calls)).toEqual([`DELETE /me/tokens/${TABLET.id}`]);
+    });
+}
+
+test('without an expired integration there is no block for them', async ({ page }) => {
+    await openIntegrations(page, { tokens: [TABLET] });
+
+    await expect(page.getByRole('region', { name: 'Actief' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Verlopen' })).toHaveCount(0);
 });
 
 test('an integration is revoked with the keyboard alone', async ({ page }) => {

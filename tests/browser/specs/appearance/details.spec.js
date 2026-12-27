@@ -61,6 +61,14 @@ for (const [state, answers] of [
     });
 }
 
+test('the page to set a password without a code on its way', async ({ page }) => {
+    await openDetails(page);
+    await page.goto('/app/#/account/details/password');
+    await expect(page.getByText('Tik op "Stuur een nieuwe code".')).toBeVisible();
+
+    await expectGoodAppearance(page);
+});
+
 for (const [state, answers, error] of [
     ['a wrong code', { 'POST /auth/confirm': refused('login_code_wrong', { attemptsLeft: 4 }) }, /klopt niet/],
     ['a code that ended', { 'POST /auth/confirm': refused('login_code_ended') }, /werkt niet meer/],
