@@ -125,6 +125,7 @@ final class ApiTokenEndpointsTest extends PasswordLoginTestCase
 
         self::assertResponseStatusCodeSame(422);
         self::assertSame('urn:buurtpreventie:problem:invalid_token_expiry', self::json($client)['type'] ?? null);
+        self::assertSame('Choose a date within a year.', self::json($client)['title'] ?? null);
     }
 
     /**

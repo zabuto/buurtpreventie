@@ -160,7 +160,7 @@ test('the field for the day offers tomorrow up to 365 days ahead', async ({ page
 });
 
 test('a day after 365 days is refused at its field, and the form keeps what was filled in', async ({ page }) => {
-    const calls = await openForm(page, { 'POST /me/tokens': refused('invalid_token_expiry', { title: 'Kies een einddatum voor het token binnen 365 dagen.' }) });
+    const calls = await openForm(page, { 'POST /me/tokens': refused('invalid_token_expiry', { title: 'Kies een datum binnen een jaar.' }) });
     await name(page).fill('Weekly script');
     await readAndChange(page).check();
     await until(page).fill('2027-11-17');
@@ -169,7 +169,7 @@ test('a day after 365 days is refused at its field, and the form keeps what was 
 
     await expect(until(page)).toBeFocused();
     await expect(until(page)).toHaveAttribute('aria-invalid', 'true');
-    await expect(until(page)).toHaveAccessibleDescription('Kies een einddatum voor het token binnen 365 dagen.');
+    await expect(until(page)).toHaveAccessibleDescription('Kies een datum binnen een jaar.');
     await expect(until(page)).toHaveValue('2027-11-17');
     await expect(name(page)).toHaveValue('Weekly script');
     await expect(readAndChange(page)).toBeChecked();
