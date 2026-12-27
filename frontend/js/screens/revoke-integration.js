@@ -17,25 +17,37 @@ class RevokeIntegration extends Screen {
         this.name = null;
         this.isGone = false;
         this.isRevoking = false;
+        this.latestLoad = null;
     }
 
-    connectedCallback() {
-        super.connectedCallback();
-        this.load();
+    /** The component stays when only the id in the address changes. Its question is about one integration, so it goes first. */
+    willUpdate(changed) {
+        if (changed.has('integrationId')) {
+            this.name = null;
+            this.isGone = false;
+            this.load();
+        }
     }
 
     get pageTitle() {
         return t('page.revoke_integration');
     }
 
+    /** Only the answer of the latest load counts: an older one is about another integration. */
     async load() {
+        const load = Symbol('load');
+        this.latestLoad = load;
+        const isOutdated = () => this.latestLoad !== load || !this.isConnected;
         try {
             const { tokens } = await call('integrations');
+            if (isOutdated()) {
+                return;
+            }
             const integration = tokens.find(({ id }) => id === this.integrationId);
             this.name = integration ? integration.name : null;
             this.isGone = !integration;
         } catch (error) {
-            if (this.isConnected) {
+            if (!isOutdated()) {
                 this.send(...(error.status === 401 ? ['session-ended'] : ['failure', { error }]));
             }
         }
@@ -70,26 +82,29 @@ class RevokeIntegration extends Screen {
             return;
         }
         this.isRevoking = true;
+        const { integrationId, name } = this;
         this.send('attempt');
         try {
-            await call('revokeIntegration', { parameters: { tokenId: this.integrationId } });
-            this.send('done', { path: '/account/integrations', text: t('integrations.revoked', { name: this.name }) });
+            await call('revokeIntegration', { parameters: { tokenId: integrationId } });
+            this.send('done', { path: '/account/integrations', text: t('integrations.revoked', { name }) });
         } catch (error) {
-            await this.showFailure(error);
+            await this.showFailure(error, { integrationId, name });
         } finally {
             this.isRevoking = false;
         }
     }
 
     /** A failure says that the integration still works: a member who thinks otherwise would leave it there. */
-    async showFailure(error) {
+    async showFailure(error, { integrationId, name }) {
         if (error.status === 401) {
             this.send('session-ended');
         } else if (error.status === 404) {
-            await this.showGone();
+            if (integrationId === this.integrationId) {
+                await this.showGone();
+            }
         } else {
             const isOffline = error instanceof NoConnection;
-            const state = t('integrations.not_revoked', { name: this.name });
+            const state = t('integrations.not_revoked', { name });
             this.send('problem', { text: t(isOffline ? 'failure.no_connection_change' : 'failure.app_change', { state }), isOffline });
         }
     }

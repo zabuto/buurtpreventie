@@ -217,6 +217,53 @@ test('the address of an integration the member does not have offers nothing to r
     await expect(confirm(page)).toHaveCount(0);
 });
 
+// A button for the one that is gone from the address would revoke another integration than the question names.
+test('another integration in the address takes the question and its button with it', async ({ page }) => {
+    let answer = { tokens: [TABLET, SCRIPT] };
+    const calls = await openQuestion(page, 'Claude on tablet', () => answer, { [`DELETE /me/tokens/${SCRIPT.id}`]: [204] });
+    let arrive;
+    answer = new Promise((resolve) => { arrive = resolve; });
+
+    await page.evaluate((id) => { location.hash = `#/account/integrations/${id}/revoke`; }, SCRIPT.id);
+
+    await expect(page.getByText('Claude on tablet')).toHaveCount(0);
+    await expect(confirm(page)).toHaveCount(0);
+    arrive({ tokens: [TABLET, SCRIPT] });
+    await expect(page.getByRole('main').locator('strong')).toHaveText('Weekly script');
+    await confirm(page).click();
+    await expect(page.getByRole('status')).toHaveText('De koppeling Weekly script is ingetrokken.');
+    expect(revoked(calls)).toEqual([`DELETE /me/tokens/${SCRIPT.id}`]);
+});
+
+test('a late answer for the previous address leaves the question for the current one', async ({ page }) => {
+    let answer = { tokens: [TABLET, SCRIPT] };
+    const calls = await openQuestion(page, 'Claude on tablet', () => answer);
+    const before = lists(calls);
+    let arriveLate;
+    answer = new Promise((resolve) => { arriveLate = resolve; });
+    await page.evaluate((id) => { location.hash = `#/account/integrations/${id}/revoke`; }, SCRIPT.id);
+    await expect.poll(() => lists(calls)).toBe(before + 1);
+    answer = { tokens: [TABLET, SCRIPT] };
+    await page.evaluate((id) => { location.hash = `#/account/integrations/${id}/revoke`; }, TABLET.id);
+    await expect(page.getByRole('main').locator('strong')).toHaveText('Claude on tablet');
+    const answered = page.waitForResponse('**/api/v1/me/tokens');
+
+    arriveLate({ tokens: [] });
+
+    await answered;
+    await expect(page.getByRole('main').locator('strong')).toHaveText('Claude on tablet');
+    await expect(confirm(page)).toBeVisible();
+});
+
+test('the question fetches the list once', async ({ page }) => {
+    const calls = await mockApi(page, { ...startAnswers(), 'GET /me/tokens': { tokens: [TABLET] } });
+
+    await page.goto(`/app/#/account/integrations/${TABLET.id}/revoke`);
+
+    await expect(confirm(page)).toBeVisible();
+    expect(lists(calls)).toBe(1);
+});
+
 for (const [state, answer, title] of [
     ['the app fails', [500, {}], 'Hier liep iets mis'],
     ['there is no connection', 'no connection', 'Er ging iets mis'],
