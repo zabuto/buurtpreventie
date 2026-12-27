@@ -1277,6 +1277,8 @@ Alle besloten op 27 december 2026.
       leeg en verborgen voor een schermlezer.
     - Er is geen link naar Spoed en contact: die pagina toont de gegevens van één vereniging, en de app weet niet welke
       dat is. De regel over 112 blijft staan, als tekst.
+    - Zonder verbinding blijft de link staan, zoals op het goedgekeurde scherm `error-offline`, ook als de app niet weet
+      wie er is. Spoed en contact toont dan alleen de knop "Bel 112", de melding en "Opnieuw proberen".
     - Alternatief: de vorm van Inloggen met een link naar Spoed en contact, voor de knop "Bel 112".
 
 ## Nieuwe afhankelijkheden (goedgekeurd op 18 november 2026)
