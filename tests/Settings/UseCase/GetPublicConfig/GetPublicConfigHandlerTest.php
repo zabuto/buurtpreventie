@@ -141,6 +141,25 @@ final class GetPublicConfigHandlerTest extends TestCase
     }
 
     /**
+     * The app asks GET /me only when a member is logged in: its 401 would be an error in the console of the browser.
+     */
+    #[Test]
+    public function it_tells_a_visitor_that_nobody_is_logged_in(): void
+    {
+        $config = $this->handler()(new GetPublicConfig());
+
+        $this->assertFalse($config->loggedIn);
+    }
+
+    #[Test]
+    public function it_tells_a_member_that_somebody_is_logged_in(): void
+    {
+        $config = $this->handler(new Actor(Uuid::v7(), [Role::Walker]))(new GetPublicConfig());
+
+        $this->assertTrue($config->loggedIn);
+    }
+
+    /**
      * A public version number tells an attacker which known weakness an installation that lags behind has.
      */
     #[Test]

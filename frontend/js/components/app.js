@@ -38,7 +38,7 @@ const TABS = [
 
 /** The settings as a visitor gets them: GET /config gives these fields to a member alone. */
 function forVisitor(config) {
-    return { ...config, contact: { name: null, email: null, phone: null }, contactLinks: null, version: null };
+    return { ...config, contact: { name: null, email: null, phone: null }, contactLinks: null, version: null, loggedIn: false };
 }
 
 /**
@@ -134,13 +134,16 @@ class App extends Element {
             return;
         }
         const failures = [];
+        // Only settings from this start tell who is there: those in `config` can date from before a login.
+        let isVisitor = false;
         try {
             this.applySettings(await this.loadSettings(language()));
+            isVisitor = !this.config.loggedIn;
         } catch (error) {
             failures.push(error);
         }
         try {
-            await this.session.restore();
+            await this.session.restore({ isVisitor });
         } catch (error) {
             failures.push(error);
         }

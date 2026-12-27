@@ -50,6 +50,7 @@ final class PublicConfigEndpointTest extends ApiTestCase
         self::assertNull($config['contactLinks']);
         self::assertArrayHasKey('version', $config);
         self::assertNull($config['version']);
+        self::assertFalse($config['loggedIn'] ?? null);
     }
 
     /**
@@ -91,15 +92,13 @@ final class PublicConfigEndpointTest extends ApiTestCase
 
         $client->request('GET', '/api/v1/config');
 
-        $config = self::json($client);
-        self::assertSame(
-            [
-                ['name' => 'Anna Hughes', 'email' => null, 'phone' => null],
-                [['name' => 'Group', 'link' => 'https://example.org/group', 'explanation' => null]],
-                'v4.0.0+74466b0',
-            ],
-            [$config['contact'] ?? null, $config['contactLinks'] ?? null, $config['version'] ?? null],
-        );
+        $forMembers = [
+            'contact' => ['name' => 'Anna Hughes', 'email' => null, 'phone' => null],
+            'contactLinks' => [['name' => 'Group', 'link' => 'https://example.org/group', 'explanation' => null]],
+            'version' => 'v4.0.0+74466b0',
+            'loggedIn' => true,
+        ];
+        self::assertSame($forMembers, \array_intersect_key(self::json($client), $forMembers));
     }
 
     #[Test]

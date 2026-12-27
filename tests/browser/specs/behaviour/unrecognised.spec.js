@@ -92,7 +92,7 @@ test('a visitor keeps the page of a visitor while "Opnieuw proberen" waits for a
     await page.goto('/app/');
     await expect(heading(page)).toBeVisible();
     await expect(page.getByRole('contentinfo')).toContainText('Bel direct 112.');
-    config = CONFIG;
+    config = { ...CONFIG, loggedIn: true };
     me = new Promise(() => {});
 
     await retry(page).click();
@@ -109,7 +109,7 @@ test('a visitor whom the app cannot recognise after "Opnieuw proberen" gets the 
     await mockApi(page, { 'GET /config': () => config, 'GET /me': () => me });
     await page.goto('/app/');
     await expect(page.getByRole('contentinfo')).toBeVisible();
-    config = CONFIG;
+    config = { ...CONFIG, loggedIn: true };
     let answer;
     me = new Promise((resolve) => { answer = resolve; });
     await retry(page).click();

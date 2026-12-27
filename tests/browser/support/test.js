@@ -63,6 +63,17 @@ export const test = base.extend({
 
 export { expect };
 
+/** GET /config with `loggedIn` as the answer to GET /me has it, unless the test gives it. */
+async function withLoggedIn(config, me, request) {
+    const isFailure = typeof config === 'string' || Array.isArray(config);
+    if (isFailure || 'loggedIn' in config) {
+        return config;
+    }
+    const answer = typeof me === 'function' ? await me(request) : me;
+
+    return { ...config, loggedIn: !(Array.isArray(answer) && answer[0] === 401) };
+}
+
 /** Answers of the API without the API: a path below /api/v1 with a body, a [status, body] pair or a function. */
 export async function mockApi(page, answers) {
     const calls = [];
@@ -76,7 +87,10 @@ export async function mockApi(page, answers) {
             throw new Error(`The test has no answer for ${key}.`);
         }
 
-        const answer = typeof known[key] === 'function' ? await known[key](request) : known[key];
+        let answer = typeof known[key] === 'function' ? await known[key](request) : known[key];
+        if (key === 'GET /config') {
+            answer = await withLoggedIn(answer, known['GET /me'], request);
+        }
         if (answer === 'no connection') {
             return route.abort('internetdisconnected');
         }

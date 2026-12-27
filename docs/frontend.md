@@ -71,8 +71,9 @@ supported browser is Safari 15.0, so the scripts are ES2021. Why Lit, and why wi
 
 1. The app fetches the texts in the language of the phone and names that language on `<html>`: `nl` for a phone in
    Dutch, `en` for any other. A failure from here on is told in it.
-2. It fetches `GET /config` and then `GET /me`. `js/api.js` sends the language of the page as `Accept-Language`, which
-   picks the language of a standard text in the settings.
+2. It fetches `GET /config`, and then `GET /me` unless `loggedIn` in that answer is false: for a visitor the 401 of
+   `GET /me` would stand in the console of the browser as an error. `js/api.js` sends the language of the page as
+   `Accept-Language`, which picks the language of a standard text in the settings.
 3. A member with another language gets the texts and `GET /config` in that language. A visitor keeps the language of the
    phone.
 4. When `GET /config` fails, the app asks `GET /me` all the same: Spoed en contact shows without the settings, and a

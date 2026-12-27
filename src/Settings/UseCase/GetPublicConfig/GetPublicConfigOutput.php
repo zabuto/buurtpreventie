@@ -87,6 +87,8 @@ final readonly class GetPublicConfigOutput
         public ?array $contactLinks,
         #[OA\Property(description: 'Such as v4.0.0, or unknown when the build recorded none. Null unless a member is logged in.')]
         public ?string $version,
+        #[OA\Property(description: 'Whether a member is logged in, by session or token. GET /me tells who.')]
+        public bool $loggedIn,
     ) {
     }
 }

@@ -7467,7 +7467,8 @@
                     "emergencyText",
                     "minimumWalkers",
                     "maximumWalkers",
-                    "contact"
+                    "contact",
+                    "loggedIn"
                 ],
                 "properties": {
                     "associationName": {
@@ -7661,6 +7662,10 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "loggedIn": {
+                        "description": "Whether a member is logged in, by session or token. GET /me tells who.",
+                        "type": "boolean"
                     }
                 },
                 "type": "object"

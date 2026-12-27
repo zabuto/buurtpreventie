@@ -1,7 +1,7 @@
 import { createWalker, mailedCode } from '../../support/backend.js';
 import { CREATED, integration, SECRET } from '../../support/integrations.js';
 import { MARY, MONDAY_EVENING, startAnswers } from '../../support/rounds.js';
-import { clickTwice, expect, mockApi, tabTo, test } from '../../support/test.js';
+import { clickTwice, CONFIG, expect, mockApi, tabTo, test } from '../../support/test.js';
 
 const CHALLENGE = '0123456789abcdef0123456789abcdef';
 const RECENT = { ...MARY, recentlyAuthenticated: true };
@@ -108,6 +108,7 @@ test('a wrong code keeps the form closed', async ({ page }) => {
 test('a member who logged in or confirmed just now gets the form at once and no mail', async ({ page }) => {
     let me = MARY;
     const calls = await openNewIntegration(page, {
+        'GET /config': { ...CONFIG, loggedIn: true },
         // The app knows this member from before the login on another page.
         'GET /me': () => { const answer = me; me = RECENT; return answer; },
     });

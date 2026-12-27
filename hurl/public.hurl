@@ -23,6 +23,7 @@ jsonpath "$.contact.email" == null
 jsonpath "$.contact.phone" == null
 jsonpath "$.contactLinks" == null
 jsonpath "$.version" == null
+jsonpath "$.loggedIn" == false
 jsonpath "$.welcomeText[0].language" matches "^[a-z]{2}$"
 jsonpath "$.welcomeText[0].text" isString
 jsonpath "$.emergencyText[0].language" matches "^[a-z]{2}$"

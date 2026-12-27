@@ -22,6 +22,16 @@ test('a walker logs in with a password and stays logged in on a phone', async ({
     await expect(page.getByRole('heading', { level: 1 })).toContainText(walker.displayName);
 });
 
+test('the console stays empty for a visitor who opens the app', async ({ page }) => {
+    const messages = [];
+    page.on('console', (message) => messages.push(message.text()));
+
+    await page.goto('/app/');
+
+    await expect(page.getByLabel('E-mailadres')).toBeVisible();
+    expect(messages).toEqual([]);
+});
+
 test('a wrong password gives one message, keeps the address and empties the password', async ({ page }) => {
     const walker = await createWalker('Mary');
     await page.goto('/app/');

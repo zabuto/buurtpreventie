@@ -218,9 +218,10 @@ test('a visitor who is not logged in gets no button for 112 when the settings fa
     await expect(page.getByRole('contentinfo')).toContainText('Bel direct 112.');
 });
 
-test('a member can call 112 when the settings fail right after the login', async ({ page }) => {
+/** Spoed en contact of a member whose login worked, while every request for the settings after it fails. */
+async function logInWithoutSettings(page) {
     let me = [401, { type: 'urn:buurtpreventie:problem:unauthorized' }];
-    await mockApi(page, {
+    const calls = await mockApi(page, {
         'GET /config': () => (me === MARY ? [500, {}] : CONFIG),
         'GET /me': () => me,
         'POST /auth/login': () => { me = MARY; return [204]; },
@@ -228,9 +229,27 @@ test('a member can call 112 when the settings fail right after the login', async
     await page.goto('/app/#/help');
     await page.getByLabel('E-mailadres').fill('mary@example.org');
     await page.getByLabel('Wachtwoord', { exact: true }).fill('lantern bicycle harbour');
-
     await page.getByRole('button', { name: 'Inloggen' }).click();
+    await expect(heading(page, 'Spoed en contact')).toBeVisible();
 
+    return calls;
+}
+
+test('a member can call 112 when the settings fail right after the login', async ({ page }) => {
+    await logInWithoutSettings(page);
+
+    await expect(callsTo112(page)).toHaveCount(1);
+});
+
+test('a member can call 112 when the settings fail once more after "Opnieuw proberen"', async ({ page }) => {
+    const calls = await logInWithoutSettings(page);
+    const settingsAsked = () => calls.filter(({ key }) => key === 'GET /config').length;
+    const askedBefore = settingsAsked();
+
+    await page.getByRole('button', { name: 'Opnieuw proberen' }).click();
+
+    await expect.poll(settingsAsked).toBeGreaterThan(askedBefore);
+    await page.waitForLoadState('networkidle');
     await expect(heading(page, 'Spoed en contact')).toBeVisible();
     await expect(callsTo112(page)).toHaveCount(1);
 });

@@ -324,6 +324,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   round and for an entry about anything else.
 - `GET /api/v1/config` gives a logged-in member the version of the app: the release tag, or the newest one with the hash
   of the commit. `tools/write-version.php` writes it to `VERSION` after each `composer install`.
+- `loggedIn` in `GET /api/v1/config` says whether a member is logged in, so the app asks `GET /me` only then and the
+  console of the browser has no 401 for a visitor.
 - The light brand colours are checked against the colour of the page, `#f6f7f9`, instead of white, because links stand on
   the page too; the dark ones against a card in dark mode, `#1c2026`, instead of `#121212`.
 - The base of the frontend in `frontend/`, served on `/app/`: the settings and colours of the association,

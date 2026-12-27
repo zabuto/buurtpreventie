@@ -65,6 +65,7 @@ final readonly class GetPublicConfigHandler
             ],
             contactLinks: $member ? ContactLinks::rowsIn((string) $settings->value(SettingName::ContactLinks)) : null,
             version: $member ? $this->version->current() : null,
+            loggedIn: $member,
         );
     }
 

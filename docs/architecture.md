@@ -527,7 +527,8 @@ of a session alone.
 the staffing defaults, to anyone; `contact`, `contactLinks` and `version` keep their keys with
 null unless a member is logged in, by session or token: the contact is personal data, a contact link can be an
 invitation that lets anyone into a group with the phone numbers of its members, and a version tells an attacker which
-known weakness an installation that lags behind has. `GET /manifest.webmanifest`
+known weakness an installation that lags behind has. `loggedIn` tells which of the two it is, so the frontend asks
+`GET /me` only for a member. `GET /manifest.webmanifest`
 (`GetWebManifest`) is the web app manifest, in the member names of its standard. Both give every link as a path from
 `AppUrl::pathTo()`, so the start of the app and every image follow the path of the base URL.
 
