@@ -15,7 +15,7 @@ en vindt Spoed en contact.
 | 1. API: Contact en melden | 5 van 5 | klaar |
 | 2. API: teksten en versie in `GET /config` | 6 van 6 | klaar |
 | 3. API: de taal van een lid en Mijn activiteit | 6 van 6 | klaar |
-| 4. Basis van de schermen en Mijn account | 0 van 8 | open |
+| 4. Basis van de schermen en Mijn account | 8 van 8 | klaar |
 | 5. Spoed en contact | 0 van 5 | open |
 | 6. Welkom en Wachtwoord instellen | 0 van 4 | open |
 | 7. Mijn gegevens en bevestigen met een code | 2 van 7 | bezig: de API is klaar |
@@ -24,17 +24,25 @@ en vindt Spoed en contact.
 | 10. Mijn activiteit en App op de telefoon | 0 van 3 | open |
 | 11. Opleveren | 0 van 5 | open |
 
-- **Per**: 27 december 2026, `34af5f2`, schone werkmap.
-- **Gestopt bij**: fase 1, 2 en 3 zijn klaar. De twee stappen van fase 7 die klaar zijn, zitten in `develop`.
-- **Volgende**: fase 4, de basis van de schermen en Mijn account.
+- **Per**: 27 december 2026, `29afd1b`, schone werkmap.
+- **Gestopt bij**: fase 1 tot en met 4 zijn klaar. De twee stappen van fase 7 die klaar zijn, zitten in `develop`.
+- **Volgende**: fase 5, Spoed en contact.
 - **Wacht op een mens**: niets.
 - **Let op**: fase 3 voegt een kolom toe. De sessie die de fasen aanstuurt, migreert eerst de dev-database, vult die
   opnieuw en draait dan Hurl. De migratie is heen en terug gedraaid op één lokale database; de drie databases van CI
   volgen na de push.
 - **Let op**: `tools/Version/GitVersion.php` staat als uitzondering in de Opengrep-regel `command-execution`. Die scan
   draait alleen in CI, dus dat hij slaagt, blijkt pas daar.
-- **Let op**: de app haalt `GET /config` één keer op, vóór het inloggen. Wat alleen een lid krijgt (`contact`,
-  `contactLinks`, `version`), is er dan niet. Fase 4 lost dat op (Ontwerp, punt 1).
+- **Let op**: de bovenbalk met "‹ Mijn account" is er nog niet, want elk scherm onder Mijn account is nu In aanbouw en
+  dat heeft de knop "Terug". Fase 5 bouwt die balk als eerste, naast `titleInBar` in `router.js` en `renderTitleBar()`
+  in `app.js`; elke fase daarna gebruikt die. In de afbeelding is die balk 68 px hoog en staat het rondje 12 px van de
+  rand. De test "has a way back of its own" in `router.spec.js` kent de link al.
+- **Let op**: mislukt `GET /config` bij het starten, dan weet de app nog niet wie is ingelogd en toont ze op elk adres
+  Hier liep iets mis. Fase 5 heeft de knop "Bel 112" ook dan nodig (Regels, punt 1).
+- **Let op**: na uitloggen, of als de sessie stopt, haalt de app `GET /config` niet opnieuw op. De standaardtekst voor
+  Welkom kan dan in de taal van het vorige lid zijn. Fase 6 controleert dat.
+- **Let op**: na de eerste keer inloggen blijft `member.language` in de app `null` tot de volgende `GET /me`. Fase 9
+  kiest het rondje op Taal daarom met `language()` uit `i18n.js`.
 
 ## Doel
 
@@ -199,23 +207,25 @@ dev-database.
 
 Hangt af van: fase 2 en 3. Deze fase zet het patroon neer voor elk scherm erna.
 
-- [ ] De volgorde bij het starten (Ontwerp, punt 1), met browsertests op een telefoon in het Nederlands, Engels en een
+- [x] De volgorde bij het starten (Ontwerp, punt 1), met browsertests op een telefoon in het Nederlands, Engels en een
   andere taal, zonder en met inloggen, op `lang` van de pagina, en op `GET /config` na het inloggen.
-- [ ] De taal bij de eerste keer inloggen bewaren (Ontwerp, punt 5), met een browsertest dat een telefoon in een andere
-  taal een bewaarde keuze niet wijzigt.
-- [ ] Elke route uit de tabel onder Ontwerp in `router.js`, met een browsertest die elke route langsgaat: elk scherm
+  (`language.spec.js`, `base.spec.js`, `login.spec.js` tegen de echte API)
+- [x] De taal bij de eerste keer inloggen bewaren (Ontwerp, punt 5), met een browsertest dat een telefoon in een andere
+  taal een bewaarde keuze niet wijzigt. (`language.spec.js`, `login.spec.js` tegen de echte API)
+- [x] Elke route uit de tabel onder Ontwerp in `router.js`, met een browsertest die elke route langsgaat: elk scherm
   onder de drie tabbladen en Mijn account heeft een link terug (beslissing 73), en geen link komt op Pagina niet
-  gevonden uit.
-- [ ] Mijn account op `#/account` (beslissing 41): de twee groepen, uitloggen, geen Lopers (beslissing 43) en de versie
-  onderaan (beslissing 42).
-- [ ] Privacyverklaring en Toegankelijkheidsverklaring naar `privacyUrl` en `accessibilityUrl`, anders geen link, en
+  gevonden uit. (`router.spec.js`)
+- [x] Mijn account op `#/account` (beslissing 41): de twee groepen, uitloggen, geen Lopers (beslissing 43) en de versie
+  onderaan (beslissing 42). (`account.spec.js` in `behaviour/` en `appearance/`, `logout.spec.js`)
+- [x] Privacyverklaring en Toegankelijkheidsverklaring naar `privacyUrl` en `accessibilityUrl`, anders geen link, en
   Handleiding voor lopers in aanbouw; zonder inloggen geen link naar een scherm in aanbouw (beslissing 34).
-- [ ] De naam Spoed en contact, in het Engels "SOS and contact" (beslissing 75): eerst `router.spec.js` en
+  (`account.spec.js`, `login-states.spec.js`)
+- [x] De naam Spoed en contact, in het Engels "SOS and contact" (beslissing 75): eerst `router.spec.js` en
   `login-states.spec.js`, dan `page.help` en `under_construction.text` in `nl.json` en `en.json`, en het commentaar in
-  `frontend/js/screens/dead-end.js`.
-- [ ] `BuddyNeededMail` zegt "bij Mijn account → Meldingen" en linkt naar `app/#/account/notifications`, de tokenmails
-  zeggen "bij Mijn account → Koppelingen", in `nl` en `en`, test eerst.
-- [ ] `docs/frontend.md` en `CHANGELOG.md`.
+  `frontend/js/screens/dead-end.js`. (`router.spec.js`, `login-states.spec.js`)
+- [x] `BuddyNeededMail` zegt "bij Mijn account → Meldingen" en linkt naar `app/#/account/notifications`, de tokenmails
+  zeggen "bij Mijn account → Koppelingen", in `nl` en `en`, test eerst. (`RoundMailsTest`, `MailNotifierTest`)
+- [x] `docs/frontend.md` en `CHANGELOG.md`.
 
 **Acceptatie**: de browsertests in Chromium, `tests/Frontend` en de tests van de mails groen, en
 `grep -rE "Hulp en spoed|Help and emergencies" frontend tests/browser` vindt niets.
@@ -561,3 +571,16 @@ staat, en per beslissing die op de gebruiker wacht.
 | 3 | Keuze | `roundStartsAt` is lokale tijd met het verschil met UTC, zoals `occurredAt` | De app leest beide op dezelfde manier | `ListOwnActivityHandler` |
 | 3 | Keuze | `roundStartsAt` staat ook bij de activiteit in `GET /me/export` | De export gebruikt dezelfde regels. Alternatief: het veld daar weglaten | `ExportOwnDataOutput` |
 | 3 | Keuze | In `demo` heeft één loper Engels en de rest geen taal | Zo zijn mails in beide talen te bekijken, en blijft de eerste keer inloggen te proberen. Alternatief: niemand een taal | `DemoSet::READS_ENGLISH` |
+| 4 | Keuze | Bij het starten haalt de app `GET /config` alleen opnieuw op als het lid een andere taal heeft dan de telefoon. Na het inloggen haalt ze het altijd opnieuw op | Bij het starten gaat de sessie al mee, dus het eerste antwoord is dan al dat van een lid. Het scheelt een verzoek bij slecht bereik. Alternatief, de letter van Ontwerp, punt 1: altijd opnieuw | `Session.restore()` |
+| 4 | Keuze | De app zet `lang` op `<html>` als de teksten er zijn, en vóór `GET /config` | Komen de teksten niet, dan staat er een Nederlandse melding, en die moet `nl` blijven voor een schermlezer | `App.start()` |
+| 4 | Keuze | Na uitloggen, en als de sessie stopt, staat de app weer in de taal van de telefoon | Beslissing 76: schermen zonder inloggen volgen de telefoon. Alternatief: in de taal van het vorige lid blijven | `Session.showVisitor()` |
+| 4 | Keuze | De app wacht niet tot de taal bij de eerste keer inloggen is bewaard | Een trage verbinding houdt het inloggen dan niet op | `keepLanguage()` in `session.js` |
+| 4 | Keuze | Ook Browser te oud volgt de taal van de telefoon, niet die van de vereniging | Beslissing 76 noemt alle schermen zonder inloggen | `unsupported.js` |
+| 4 | Keuze | Op Mijn account staat de kop in de bovenbalk, in plaats van de naam van de vereniging. Op In aanbouw blijft de naam staan | Zoals in de twee afbeeldingen | `titleInBar` in `router.js` |
+| 4 | Keuze | De kaart bovenaan Mijn account is geen link | De afbeelding toont geen pijl; Mijn gegevens staat er direct onder | `account.js` |
+| 4 | Tekst | nl: "Versie onbekend" en: "Version unknown" | Een build zonder versie geeft `unknown`. Alternatief: dan geen regel tonen | `account.no_version` |
+| 4 | Tekst | en: "Settings", "Information" en "Version {version}" | De koppen en de versie staan alleen in het Nederlands in het ontwerp | `account.*` in `en.json` |
+| 4 | Tekst | en: "My details", "Display", "New integration", "App on your phone" en "Accessibility statement" | De namen van de schermen staan alleen in het Nederlands in het ontwerp | `page.*` en `link.accessibility` in `en.json` |
+| 4 | Tekst | nl: "Naar Meldingen" en: "Go to Notifications", in plaats van "Naar je account" en "Go to your account" | De link in de mail over open rondes gaat naar Meldingen, en een linktekst zegt waar die heen gaat (`docs/writing.md`) | `round.buddy_needed.settings` |
+| 4 | Tekst | nl: "Zet het dan uit bij Mijn account → Meldingen." en: "Then turn it off under My account → Notifications." | Beslissing 41, zonder "in de app" | `round.buddy_needed.why` |
+| 4 | Tekst | nl: "Trek het token in bij Mijn account → Koppelingen." en: "Revoke the token under My account → Integrations." | Beslissing 41 | `account.token.not_you` |
