@@ -221,17 +221,32 @@ final class RoundMailsTest extends ApiTestCase
     }
 
     /**
-     * The member chose these messages, so the mail says why it came and where to turn it off.
+     * @return iterable<string, array{string, string, string}>
+     */
+    public static function waysToTurnTheCallForABuddyOff(): iterable
+    {
+        yield 'in Dutch' => ['nl', 'Zet het dan uit bij Mijn account → Meldingen.', 'Naar Meldingen'];
+        yield 'in English' => ['en', 'Then turn it off under My account → Notifications.', 'Go to Notifications'];
+    }
+
+    /**
+     * The member chose these messages, so the mail says where to turn them off and links to that screen.
      */
     #[Test]
-    public function it_tells_a_member_asked_to_walk_why_and_where_to_turn_that_off(): void
+    #[DataProvider('waysToTurnTheCallForABuddyOff')]
+    public function it_tells_a_member_asked_to_walk_where_to_turn_that_off(string $language, string $advice, string $linkText): void
     {
         self::bootKernel();
         [$anna, , $round] = self::world();
+        $anna->changeLanguage(Language::from($language));
 
         self::service(MailNotifier::class)->send(self::notification('round.buddy_needed', $anna, $round));
 
-        self::assertStringContainsString('https://example.org/buurtpreventie/app/#/account', (string) self::sentMail()->getTextBody());
+        $link = 'https://example.org/buurtpreventie/app/#/account/notifications';
+        $mail = self::sentMail();
+        self::assertStringContainsString("{$advice}\n{$linkText}: {$link}\n", (string) $mail->getTextBody());
+        self::assertStringContainsString("{$advice} {$linkText}", self::visibleText($mail));
+        self::assertStringContainsString('href="' . $link . '"', (string) $mail->getHtmlBody());
     }
 
     /**

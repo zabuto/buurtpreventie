@@ -34,7 +34,7 @@ use Throwable;
 #[Group('functional')]
 final class MailNotifierTest extends ApiTestCase
 {
-    private const string NOT_YOU = 'Was jij dit niet? Open dan zelf de app. Trek het token in onder Koppelingen. Meld het ook aan de coördinator.';
+    private const string NOT_YOU = 'Was jij dit niet? Open dan zelf de app. Trek het token in bij Mijn account → Koppelingen. Meld het ook aan de coördinator.';
 
     // @mago-expect lint:no-literal-password - a made-up secret the link must carry
     private const string SECRET = 'bpi_0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
@@ -136,6 +136,21 @@ final class MailNotifierTest extends ApiTestCase
             'Het werkt tot zondag 14 februari 2027.',
             self::NOT_YOU,
         ]);
+    }
+
+    #[Test]
+    public function it_says_in_english_where_to_revoke_a_token(): void
+    {
+        self::bootKernel();
+        self::setting('app.language', 'en');
+
+        self::service(MailNotifier::class)->send(new Notification(self::member()->id(), 'account.token_created', [
+            'tokenName' => 'Script',
+            'scopes' => 'read',
+            'expiresAt' => '2027-02-13T12:00:00+00:00',
+        ]));
+
+        self::assertBothBodiesHold(self::sentMail(), ['Revoke the token under My account → Integrations.']);
     }
 
     /**

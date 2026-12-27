@@ -26,7 +26,7 @@ account.token.scope.write: change
 account.token.scope.admin: manage
 account.token.and: and
 
-account.token.not_you: Was this not you? Then open the app yourself. Revoke the token under Integrations. Tell the coordinator too.
+account.token.not_you: Was this not you? Then open the app yourself. Revoke the token under My account → Integrations. Tell the coordinator too.
 
 round.line: '{date} at {time}, {daypart, select, morning {morning round} afternoon {afternoon round} other {evening round}}.'
 round.line_with_meeting_point: '{date} at {time}, {daypart, select, morning {morning round} afternoon {afternoon round} other {evening round}}, starting at {meetingPoint}.'
@@ -41,8 +41,8 @@ round.reminder.withdraw: Can you not make it after all? Then withdraw in the app
 
 round.buddy_needed.subject: '{rounds, plural, one {Will you walk on {date}?} other {# rounds need a buddy}}'
 round.buddy_needed.intro: '{rounds, plural, one {This round needs a buddy. Will you walk?} other {These rounds need a buddy. Will you walk one of them?}}'
-round.buddy_needed.why: You get this mail because you want to hear about rounds that need a buddy. Do you no longer want that? Then turn it off in the app, under Account.
-round.buddy_needed.account: Go to your account
+round.buddy_needed.why: You get this mail because you want to hear about rounds that need a buddy. Do you no longer want that? Then turn it off under My account → Notifications.
+round.buddy_needed.settings: Go to Notifications
 
 round.walker_withdrawn.subject: Your round on {date} is short of walkers
 round.walker_withdrawn.intro: A walker has withdrawn. This round is now short of walkers.

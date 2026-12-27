@@ -26,7 +26,7 @@ account.token.scope.write: wijzigen
 account.token.scope.admin: beheren
 account.token.and: en
 
-account.token.not_you: Was jij dit niet? Open dan zelf de app. Trek het token in onder Koppelingen. Meld het ook aan de coördinator.
+account.token.not_you: Was jij dit niet? Open dan zelf de app. Trek het token in bij Mijn account → Koppelingen. Meld het ook aan de coördinator.
 
 round.line: '{date} om {time}, {daypart, select, morning {ochtendronde} afternoon {middagronde} other {avondronde}}.'
 round.line_with_meeting_point: '{date} om {time}, {daypart, select, morning {ochtendronde} afternoon {middagronde} other {avondronde}}, startpunt {meetingPoint}.'
@@ -41,8 +41,8 @@ round.reminder.withdraw: Kun je toch niet? Meld je dan af in de app.
 
 round.buddy_needed.subject: '{rounds, plural, one {Loop je mee op {date}?} other {# rondes zoeken een loopmaatje}}'
 round.buddy_needed.intro: '{rounds, plural, one {Deze ronde zoekt een loopmaatje. Loop je mee?} other {Deze rondes zoeken een loopmaatje. Loop je een keer mee?}}'
-round.buddy_needed.why: Je krijgt deze mail omdat je berichten wilt over rondes die een loopmaatje zoeken. Wil je dat niet meer? Zet het dan uit in de app, bij Account.
-round.buddy_needed.account: Naar je account
+round.buddy_needed.why: Je krijgt deze mail omdat je berichten wilt over rondes die een loopmaatje zoeken. Wil je dat niet meer? Zet het dan uit bij Mijn account → Meldingen.
+round.buddy_needed.settings: Naar Meldingen
 
 round.walker_withdrawn.subject: Je ronde van {date} heeft te weinig lopers
 round.walker_withdrawn.intro: Een loper heeft zich afgemeld. Nu heeft deze ronde te weinig lopers.

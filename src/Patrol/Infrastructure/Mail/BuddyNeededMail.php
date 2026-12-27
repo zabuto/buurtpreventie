@@ -51,7 +51,7 @@ final readonly class BuddyNeededMail implements MailComposer
             $branding,
             $this->translator->trans('round.buddy_needed.subject', ['rounds' => \count($rounds), 'date' => $first['date']], 'mail', $locale),
             'round/buddy_needed',
-            ['rounds' => $rounds, 'accountLink' => $this->appUrl->to('app/#/account')],
+            ['rounds' => $rounds, 'settingsLink' => $this->appUrl->to('app/#/account/notifications')],
         );
     }
 }

@@ -6,6 +6,6 @@
 {% for round in rounds %}
 {{ include('mail/round/_round.html.twig', {round: round, count: 'walkers'}) }}
 {% endfor %}
-{% set why %}{{ 'round.buddy_needed.why'|trans({}, 'mail', locale) }} <a href="{{ accountLink }}" class="bp-brand" style="color:{{ brand.color }};">{{ 'round.buddy_needed.account'|trans({}, 'mail', locale) }}</a>{% endset %}
+{% set why %}{{ 'round.buddy_needed.why'|trans({}, 'mail', locale) }} <a href="{{ settingsLink }}" class="bp-brand" style="color:{{ brand.color }};">{{ 'round.buddy_needed.settings'|trans({}, 'mail', locale) }}</a>{% endset %}
 {{ mail.paragraph(why) }}
 {% endblock %}
