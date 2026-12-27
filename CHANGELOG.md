@@ -344,7 +344,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 - `robots.txt` and `X-Robots-Tag` keep search engines out of the app and the API.
 - The first screens of the app for walkers: logging in with a password or a code from the mail, and Start with the next
   round, a report still to write and the rounds that need a buddy, with one tap to join and to undo for a member with
-  the role walker. After too many wrong passwords the login page names the time until which to wait.
+  the role walker. After too many wrong passwords the login page names the time until which to wait,
+  and a mistyped address is told at its field when a member asks for a code.
 - An answer that comes after the walker left the page leaves the page they are on alone, apart from a notice of what
   was done. The texts, the settings and the member each count as no connection after ten seconds without an answer.
 - My account, behind the initials (`#/account`): the way to every setting and every page with information, to the

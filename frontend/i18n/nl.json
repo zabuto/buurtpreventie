@@ -147,6 +147,7 @@
     "login.title": "Inloggen",
     "login.email": "E-mailadres",
     "login.email_missing": "Vul je e-mailadres in.",
+    "login.email_invalid": "Dit e-mailadres klopt niet. Kijk of er een typfout in staat.",
     "login.password": "Wachtwoord",
     "login.password_missing": "Vul je wachtwoord in.",
     "login.show_password": "Wachtwoord tonen",

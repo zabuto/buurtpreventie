@@ -147,6 +147,7 @@
     "login.title": "Log in",
     "login.email": "Email address",
     "login.email_missing": "Enter your email address.",
+    "login.email_invalid": "This email address is not valid. Check it for a typing error.",
     "login.password": "Password",
     "login.password_missing": "Enter your password.",
     "login.show_password": "Show password",

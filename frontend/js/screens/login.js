@@ -138,6 +138,8 @@ class Login extends Screen {
             this.querySelector('.button-outline').focus();
         } else if (error.code === 'invalid_input') {
             await showFieldErrors(this, Object.fromEntries(error.violations.map(({ field, message }) => [field, message])));
+        } else if (error.code === 'invalid_email_address') {
+            await showFieldErrors(this, { email: t('login.email_invalid') });
         } else {
             this.message = failureText(error);
         }
