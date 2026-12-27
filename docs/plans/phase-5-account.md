@@ -24,7 +24,7 @@ en vindt Spoed en contact.
 | 10. Mijn activiteit en App op de telefoon | 3 van 3 | klaar |
 | 11. Opleveren | 0 van 5 | open |
 
-- **Per**: 27 december 2026, `6fe7da3`, schone werkmap.
+- **Per**: 27 december 2026, `d5429ea`, schone werkmap.
 - **Gestopt bij**: fase 1 tot en met 10 zijn klaar. Fase 10 wijzigt de API, OpenAPI en `hurl/` niet.
 - **Volgende**: fase 11, Opleveren.
 - **Wacht op een mens**: niets.
@@ -343,7 +343,7 @@ Hangt af van: fase 3 en 4.
 
 - [x] Mijn activiteit met de teksten uit `my-activity.md` in `nl.json` en `en.json`, en een test dat elke actie die op
   naam van een lid in het auditlog komt een eigen tekst heeft (beslissing 70). (`ActivityLinesTest` leest de acties uit
-  `src/`; `behaviour/activity.spec.js` elke regel in beide talen)
+  `src/`; `behaviour/activity.spec.js` elke regel in beide talen, en het inloggen tegen de echte API)
 - [x] App op de telefoon (beslissing 73), met een browsertest op de vooraf gekozen telefoon bij een iPhone en bij
   Android, op het wisselen, en op "Je gebruikt de app al." in de geïnstalleerde app. (`behaviour/install-app.spec.js`,
   met een nagebootste telefoon; een echte is niet geprobeerd)
