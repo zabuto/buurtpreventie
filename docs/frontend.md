@@ -14,7 +14,9 @@ supported browser is Safari 15.0, so the scripts are ES2021. Why Lit, and why wi
 | `syntax-check.js` | One line of ES2021: a browser that cannot read it gets `unsupported.js` instead of an empty page |
 | `app.css` | All styles; colours are variables, sizes are in rem |
 | `appearance.js` | Light or dark and the text size a member chose, applied before the first paint; ES5 |
-| `js/api.js` | The only file that calls the API, with every endpoint in one table |
+| `.htaccess` | The security headers, caching and compression of these files, on Apache |
+| `js/main.js` | The module `index.html` loads, which starts the app |
+| `js/api.js` | The only file of the app that calls the API, with every endpoint in one table; `unsupported.js` fetches the public settings itself |
 | `js/router.js` | The table of pages behind the `#` of the address |
 | `js/session.js` | `Session`: who is logged in and the way in and out; the request for a code that the device keeps |
 | `js/i18n.js`, `i18n/*.json` | The texts, in Dutch and English, and which of the two the app speaks |
@@ -225,9 +227,9 @@ reason) or `NoConnection`. `fetchFile(name)` does the same for a file and gives 
 | 401, while fetching or on a change | The login page with the reason (`session-ended`); the address stays, so the login leads back to the page |
 | A failure while fetching, with nothing on the screen | A page of its own with "Try again" (`failure`); SOS and contact keeps its button for 112 |
 | A failure while fetching, with data on the screen | The data, with a message below the top bar (`problem`) |
-| A change that fails | The same message, which also says what still holds: "You are not on the round yet." |
+| A change that fails | The same message. For a round, a logout and revoking an integration it also says what still holds: "You are not on the round yet." |
 | A change without a connection | The same message, as an `alert`, because it answers a tap |
-| A change the API refuses (404, 409) | The message of the API, and fresh data |
+| A change the API refuses (404, 409) | The message of the API, and fresh data. An integration that is gone gets a text of its own on the page |
 | A file of the app that does not arrive | "The app cannot load", from `index.html` |
 | A form that fails | The message in the form, with what was filled in. On "My details", "Set a password", "Notifications" and "Create a new integration", which can be longer than the screen, and on "Language", which has no button, it stands below the top bar (`problem`) |
 
@@ -274,8 +276,9 @@ reason) or `NoConnection`. `fetchFile(name)` does the same for a file and gives 
 
 `localStorage` holds the choices on Display, which stay after a logout, and the request for a code, to log in or to
 confirm (its id, the email address, the time and the page to open), because a phone may close the app while its owner
-reads the mail. It goes after a login, a confirmation or a logout, with "Other email address", when a code to confirm
-has ended, and at the first visit after an hour. The session itself is a cookie that scripts cannot read.
+reads the mail. It goes after a login, a confirmation or a logout, with "Other email address", when a code asked for on
+a page with a sensitive action has ended, and at the first visit after an hour. The session itself is a cookie that
+scripts cannot read.
 
 ## Appearance
 

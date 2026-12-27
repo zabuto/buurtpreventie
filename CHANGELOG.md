@@ -140,7 +140,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   association. In dark mode a mail turns dark, with the dark primary colour of the association. Mails use only CSS
   that mail programs keep, spacing as padding on table cells and no rounded corners, so they look alike in Outlook,
   webmail and mail apps.
-- The reminder goes out as many days ahead as the setting `reminderDaysAhead` says, counted on the local clock.
+- The reminder goes out as many days ahead as the setting `reminderDaysAhead` says, counted on the local clock. No
+  reminder goes out until the app has a scheduler.
 - With the setting `apiAccess` off, every API token is refused from its next request and no new token can be made
   (409 `api_tokens_disabled`); members still list and revoke their tokens.
 - A hash chain over the audit log (HMAC-SHA-256 with the required key `AUDIT_SECRET`) makes a change in the

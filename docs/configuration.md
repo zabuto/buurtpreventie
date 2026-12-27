@@ -13,8 +13,8 @@ contact, texts) live in the database; the admin reads them with `GET /api/v1/adm
 | `.env.local` | no | Settings and secrets of this machine or server |
 | `shared/.env.local` | no | Planned, not built: settings and secrets of an installation on a server, kept across releases. Until then a server has `.env.local` |
 
-Symfony reads `.env`, then `.env.local` (not in `test`), then `.env.dev` or `.env.test` for the environment; a later
-value wins. Real secrets live only in `.env.local` or
+Symfony reads `.env`, then `.env.local` (not in `test`), then `.env.dev` or `.env.test` for the environment, and last
+`.env.dev.local` or `.env.test.local`; a later value wins. Real secrets live only in `.env.local` or
 `shared/.env.local`, never in a file in Git.
 
 `compose.yaml` takes `MARIADB_VERSION`, `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD` and
@@ -35,7 +35,7 @@ value wins. Real secrets live only in `.env.local` or
 | `HSTS_MAX_AGE` | Seconds a browser keeps to HTTPS for this host after an API answer over HTTPS (`Strict-Transport-Security`), such as `31536000` for a year. Opt-in per installation: set it only once HTTPS works there, because a browser that has it refuses the site over HTTP until the time runs out, also when the certificate is lost. Covers this host only, not other subdomains of the domain | `0`, which sends no HSTS (in `config/services.yaml`) |
 | `SYMFONY_TRUSTED_PROXIES` | Only for an installation behind a proxy or CDN: the addresses of that proxy, comma-separated, each an IP address or a range such as `192.0.2.0/24`. The app then reads the client address from `X-Forwarded-For` and the scheme and port from `X-Forwarded-Proto` and `X-Forwarded-Port` (`SYMFONY_TRUSTED_HEADERS` names other headers). The client address counts toward the limits per IP address on login and login codes, and is stored shortened in the audit log. Behind a proxy without it, every visitor shares the address of the proxy, so one person can block logging in for everyone. Never set `REMOTE_ADDR` or `0.0.0.0/0`, nor trust a proxy while the server is also reachable directly: anyone then picks their own address, which defeats the limits per IP address | none: the client address is the address that connects |
 | `UPLOAD_DIR` | Absolute path of the folder for uploaded files, outside the web folder: the logo and icon go in `brand/` under it. The PHP user writes there, and a backup includes it | `var/uploads` in the project (in `config/services.yaml`) |
-| `DEFAULT_URI` | Base URL of the app for links outside a web request, such as in emails and from the console. A subdomain (`https://buurtpreventie.example.org`) or a path (`https://example.org/buurtpreventie`), without `/public`; a trailing slash makes no difference. Anything but an http or https address with a host and at most a path is an error as soon as the app sends a message. Its host is the only host the MCP server answers (DNS rebinding protection) | `http://localhost` (in `config/services.yaml`) |
+| `DEFAULT_URI` | Base URL of the app for links outside a web request, such as in emails and from the console. A subdomain (`https://buurtpreventie.example.org`) or a path (`https://example.org/buurtpreventie`), without `/public`; a trailing slash makes no difference. Anything but an http or https address with a host and at most a path is an error for `/api/v1/config`, the web manifest and every message with a link. Its host is the only host the MCP server answers (DNS rebinding protection) | `http://localhost` (in `config/services.yaml`) |
 
 ## Settings of the association
 
@@ -54,7 +54,7 @@ admin sets it, also when it equals the default, and null removes it again.
 | `contactLinks` | The places to share or report something: a list of at most five rows in the order members see, always sent whole; see [Contact links](#contact-links). `GET /api/v1/config` gives it to a logged-in member only | an empty list |
 | `mailSenderName` | The name mails come from, at most 100 characters; the address stays `MAILER_FROM` | the name of the association |
 | `welcomeText`, `emergencyText` | Plain text in one or more languages, at most 2,000 characters; see [Welcome and emergency text](#welcome-and-emergency-text) | the standard text in `translations/settings.<locale>.yaml` |
-| `privacyUrl`, `accessibilityUrl` | An https address of a page of the association | none |
+| `privacyUrl`, `accessibilityUrl` | An https address of a page of the association, at most 255 characters | none |
 | `minimumWalkers`, `maximumWalkers` | 1 to 20 and 1 to 50, the maximum at least the minimum; for new rounds only | 2 and 7 |
 | `reminderDaysAhead` | 1 to 7: the reminder covers the rounds of the local calendar day this many days ahead; a round signed up for later than that gets none | 1 |
 | `openRoundsMailHour` | 7 to 20: the hour (local clock) from which the one mail of the day about rounds that seek a buddy goes out | 9 |
@@ -203,9 +203,9 @@ The input of a use case refuses a longer value; the column holds at least as muc
 | API token scopes | At least one of `read`, `write` and `admin` | `CreateApiToken`, `TokenScope` |
 | API token expiry | Always, after the moment of creation and at most 365 days later | `ApiToken::MAXIMUM_LIFETIME_IN_DAYS` |
 | Session | Cookie `__Host-buurtpreventie_session`: `Secure`, `HttpOnly`, `SameSite=Lax`, path `/`, no domain; files in `var/sessions/<env>/`; a new id at login | `config/packages/framework.yaml` |
-| Failed logins | 5 per address (or login challenge, or invitation) and IP address in 15 minutes, 30 per IP address in an hour, then 429; a successful login clears the first count | `config/packages/rate_limiter.yaml` |
+| Failed logins | 5 per address (or login challenge, or invitation) and IP address in 15 minutes, 30 per IP address in an hour, for IPv6 per /64 network, then 429; a successful login clears the first count | `config/packages/rate_limiter.yaml` |
 | Login code | Six digits, 60 minutes, once, at most 5 attempts; a new request ends the earlier ones | `LoginChallenge` |
-| Login code requests | 3 per address and 10 per IP address in an hour, then 429 | `config/packages/rate_limiter.yaml` |
+| Login code requests | 3 per address and 10 per IP address (for IPv6 per /64 network) in an hour, then 429 | `config/packages/rate_limiter.yaml` |
 | Requests with an API token | REST and MCP together, per token: 60 reads a minute, 2000 reads a day and 20 writes an hour, then 429 with `Retry-After` (via MCP a tool error with `retryAfter` for a write); counted in files | `config/packages/rate_limiter.yaml` (`token_reads_per_minute`, `token_reads_per_day`, `token_writes_per_hour`) |
 | Locks of the limits above | One file per limit and key in `var/lock/<env>/`, so requests at the same moment each count. The PHP user writes there, on a disk that supports `flock()`; the files stay behind, empty and without an address in their name | `config/packages/lock.yaml` |
 | MCP sessions | Only for a client of the handshake era: the negotiated revision, one hour, in `var/cache/<env>/mcp-sessions/` | `config/packages/mcp.yaml` |

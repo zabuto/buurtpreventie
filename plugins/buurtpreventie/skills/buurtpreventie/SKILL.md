@@ -92,7 +92,7 @@ to the app for these; do not try to work around it.
 
 | Answer | Meaning | What to do |
 | --- | --- | --- |
-| 401 | The token expired or was revoked | The member makes a new token in the app |
+| 401 | The token expired or was revoked, the association switched API tokens off, or the member is no longer active | The member makes a new token in the app, or asks the admin when the app refuses that |
 | 403 | The member lacks the role or the token lacks the scope | Explain which; do not retry |
 | 403 `urn:buurtpreventie:problem:mcp_not_for_role` on every call | MCP is not open to this member | The member asks the admin; do not retry |
 | 404 on every call | The association has the MCP server switched off | The member asks the admin |
