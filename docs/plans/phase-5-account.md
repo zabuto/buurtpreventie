@@ -17,16 +17,16 @@ en vindt Spoed en contact.
 | 3. API: de taal van een lid en Mijn activiteit | 6 van 6 | klaar |
 | 4. Basis van de schermen en Mijn account | 8 van 8 | klaar |
 | 5. Spoed en contact | 5 van 5 | klaar |
-| 6. Welkom en Wachtwoord instellen | 0 van 4 | open |
+| 6. Welkom en Wachtwoord instellen | 4 van 4 | klaar |
 | 7. Mijn gegevens en bevestigen met een code | 2 van 7 | bezig: de API is klaar |
 | 8. Koppelingen | 0 van 5 | open |
 | 9. Meldingen, Weergave en Taal | 0 van 6 | open |
 | 10. Mijn activiteit en App op de telefoon | 0 van 3 | open |
 | 11. Opleveren | 0 van 5 | open |
 
-- **Per**: 27 december 2026, `5739bee`, schone werkmap.
-- **Gestopt bij**: fase 1 tot en met 5 zijn klaar. De twee stappen van fase 7 die klaar zijn, zitten in `develop`.
-- **Volgende**: fase 6, Welkom en Wachtwoord instellen.
+- **Per**: 27 december 2026, `fbed685`, schone werkmap.
+- **Gestopt bij**: fase 1 tot en met 6 zijn klaar. De twee stappen van fase 7 die klaar zijn, zitten in `develop`.
+- **Volgende**: fase 7, Mijn gegevens en bevestigen met een code.
 - **Wacht op een mens**: niets.
 - **Let op**: fase 3 voegt een kolom toe. De sessie die de fasen aanstuurt, migreert eerst de dev-database, vult die
   opnieuw en draait dan Hurl. De migratie is heen en terug gedraaid op één lokale database; de drie databases van CI
@@ -37,10 +37,9 @@ en vindt Spoed en contact.
   `<bp-app>` tekent dan de bovenbalk; het scherm houdt zijn eigen `<h1>`.
 - **Let op**: mislukt `GET /config`, dan leest de app toch wie is ingelogd. `config` is dan leeg, en elk scherm behalve
   Spoed en contact wordt Hier liep iets mis (`isDeadEnd` in `app.js`).
-- **Let op**: fase 6 maakt de alinea's van de welkomsttekst met `paragraphsOf()` uit `paragraphs.js` en de klasse
-  `as-written`.
-- **Let op**: na uitloggen, of als de sessie stopt, haalt de app `GET /config` niet opnieuw op. De standaardtekst voor
-  Welkom kan dan in de taal van het vorige lid zijn. Fase 6 controleert dat.
+- **Let op**: fase 7 gebruikt voor het nieuwe wachtwoord `<bp-password-field>` met `password.hint`, `password.new` en
+  `password.too_short`, en gaat na het opslaan verder met `done` ({ path, text }), zoals `set-password.js`.
+- **Let op**: geeft `GET /config` een nieuw veld alleen aan een lid, zet het dan ook in `forVisitor()` in `app.js`.
 - **Let op**: na de eerste keer inloggen blijft `member.language` in de app `null` tot de volgende `GET /me`. Fase 9
   kiest het rondje op Taal daarom met `language()` uit `i18n.js`.
 
@@ -255,13 +254,15 @@ fase).
 
 Hangt af van: fase 2 en 4.
 
-- [ ] Welkom met de welkomsttekst en geen naam, de tip over de app op het beginscherm (beslissing 73) en de tests uit
-  beslissing 59, ook met `lang` per alinea. Geen tip op Start.
-- [ ] Inloggen met de uitnodiging: het geheim gaat pas met de knop naar de server en verdwijnt daarna uit het adres
-  (`replacePage()`), met een browsertest op een gebruikte en een verlopen link.
-- [ ] Wachtwoord instellen (mag), met de melding bij 422 `password_too_weak` op `set-password-error`
-  (`docs/plans/phase-2-guessable-passwords.md`).
-- [ ] De uiterlijktests voor de drie schermen.
+- [x] Welkom met de welkomsttekst en geen naam, de tip over de app op het beginscherm (beslissing 73) en de tests uit
+  beslissing 59, ook met `lang` per alinea. Geen tip op Start. (`invitation.spec.js` in `behaviour/` en
+  `appearance/`, `visitor-settings.spec.js`)
+- [x] Inloggen met de uitnodiging: het geheim gaat pas met de knop naar de server en verdwijnt daarna uit het adres
+  (`replacePage()`), met een browsertest op een gebruikte en een verlopen link. (`invitation.spec.js`: gebruikt tegen de
+  echte API; verlopen met het antwoord dat de API voor beide geeft, want een browsertest kan geen twee dagen wachten)
+- [x] Wachtwoord instellen (mag), met de melding bij 422 `password_too_weak` op `set-password-error`
+  (`docs/plans/phase-2-guessable-passwords.md`). (`set-password.spec.js`, `invitation.spec.js` tegen de echte API)
+- [x] De uiterlijktests voor de drie schermen. (`invitation.spec.js` in `appearance/`)
 
 **Acceptatie**: de browsertests in Chromium groen, met de hele weg van uitnodiging naar Start tegen de echte API, en
 de afbeeldingen naast de schermen gelegd.
@@ -602,3 +603,22 @@ staat, en per beslissing die op de gebruiker wacht.
 | 5 | Tekst | nl: "Vraag over een ronde? Mail de coördinator van {vereniging}." en "Vraag over een ronde? Bel de coördinator van {vereniging}." | De zin van de afbeelding, met de woorden uit beslissing 75 voor één knop | `help.question_mail`, `help.question_call` |
 | 5 | Tekst | en: "Emergency or danger", "Contact and reporting", "Coordinator", "Call", "Email" en "Call {number}" | De koppen en knoppen staan alleen in het Nederlands in het ontwerp; "Call 112" staat in beslissing 66 | `help.*` in `en.json` |
 | 5 | Tekst | en: "Question about a round? Call or email the coordinator of {association}.", met "Call" of "Email" bij één knop, en "Not for emergencies. In an emergency, call 112." | Vertaling van de afbeelding | `help.*` in `en.json` |
+| 6 | Keuze | Wachtwoord instellen staat op `#/welcome`, zonder geheim. Dat adres komt in de plaats van dat van de uitnodiging, en na herladen staat het scherm er nog | Een telefoon die de app sluit terwijl de loper een wachtwoord bedenkt, opent zo hetzelfde scherm. Alternatief: het scherm alleen in het geheugen houden; dan geeft herladen Start | `router.js`, `AFTER_LOGIN` in `welcome.js` |
+| 6 | Keuze | Een gebruikte, verlopen of vervangen uitnodiging leidt naar Inloggen, met de tekst van de API in het grijze blok van Opnieuw inloggen | De API geeft voor alle drie dezelfde fout, en op Inloggen vraagt de loper meteen een code. Alternatief: de melding op Welkom, met een link naar Inloggen | `refuseInvitation()` in `session.js` |
+| 6 | Keuze | Mislukt het verzoek door iets anders, dan blijft Welkom staan met de melding boven de knop, en blijft het geheim in het adres | De uitnodiging is dan nog niet gebruikt, en nog een keer tikken werkt | `showFailure()` in `welcome.js` |
+| 6 | Keuze | Wie al is ingelogd, ziet Welkom ook, zonder tabbalk. De knop logt het lid van de uitnodiging in; werkt die niet meer, dan volgt Start | Een telefoon kan van twee mensen zijn. Alternatief: meteen naar Start | `renderScreen()` in `app.js` |
+| 6 | Keuze | Op Welkom en Wachtwoord instellen staat geen link naar de privacyverklaring | Beslissing 34 noemt alleen Inloggen en Mijn account, en de afbeeldingen hebben hem niet. Op Code invullen staat hij wel als het adres is ingevuld, terwijl die afbeelding hem ook niet heeft; dat is niet gewijzigd | `isInvitation` in `app.js` |
+| 6 | Keuze | "Je bent ingelogd." is de kop van niveau 1 en "Wil je een wachtwoord?" die van niveau 2; de titel van het tabblad is "Wil je een wachtwoord?" | Een schermlezer begint zo bij het nieuws. Alternatief: andersom; dan slaat de focus het groene vak over | `set-password.js` |
+| 6 | Keuze | De app controleert zelf op 15 tekens, vóór het versturen. Een leeg veld krijgt dezelfde melding | Zoals `docs/plans/phase-2-guessable-passwords.md`, open vraag 2 | `SHORTEST_PASSWORD` in `set-password.js` |
+| 6 | Keuze | Een kwartier na het inloggen weigert de API een nieuw wachtwoord. De app zegt dat en verwijst naar Mijn gegevens; ze vraagt hier geen code | De afbeelding heeft geen veld voor een code, en Mijn gegevens wel (fase 7). Alternatief: hier ook een code vragen | `showFailure()` in `set-password.js` |
+| 6 | Keuze | Na het opslaan volgt Start met de melding "Je wachtwoord is opgeslagen.", en de terugknop slaat Wachtwoord instellen over | Net als de bevestiging op Mijn gegevens (`confirm-identity.md`) | `leavePage()` in `app.js` |
+| 6 | Keuze | Een fout bij een veld heeft overal een pictogram en het rood `#B42318`, ook op Inloggen | Zo staat het op `set-password-error` en in de README onder Kleuren. Alternatief: alleen op Wachtwoord instellen | `fieldError()` in `message.js`, `.field-error` in `app.css` |
+| 6 | Keuze | Het veld voor een wachtwoord is één component, ook voor Inloggen | Fase 7 heeft hetzelfde veld nodig | `password-field.js` |
+| 6 | Keuze | Na uitloggen, en als de sessie stopt, gebruikt de app de instellingen die ze al had in de taal van de telefoon, zonder de velden die alleen een lid krijgt | Uitloggen vraagt zo geen extra verzoek en werkt zonder bereik. Alternatief: `GET /config` opnieuw ophalen; dan heeft Welkom zonder bereik geen tekst in de goede taal | `showVisitorSettings()` in `app.js` |
+| 6 | Tekst | nl: "Je hebt het te vaak geprobeerd. Wacht tot {tijd} en probeer het opnieuw." en: "You tried too often. Wait until {time} and try again." | Bij te veel pogingen met een uitnodiging (429) | `welcome.too_many_tries` |
+| 6 | Tekst | nl: "Kies een wachtwoord van minstens 15 tekens." en: "Choose a password of at least 15 characters." | `confirm-identity.md` vraagt een fout die de lengte noemt | `password.too_short` |
+| 6 | Tekst | nl: "Het is te lang geleden dat je inlogde. Stel je wachtwoord in via Mijn account → Mijn gegevens." en: "You logged in too long ago. Set your password under My account → My details." | Bij `reauthentication_required` | `password.too_late` |
+| 6 | Tekst | nl: "Je wachtwoord is opgeslagen." en: "Your password is saved." | De melding op Start | `password.saved` |
+| 6 | Tekst | en: "This invitation works once, for two days. After that you log in with a code by email, or with a password if you set one." en "Tip: you can put this app on the home screen of your phone. After you log in, you can read how under My account." | Vertaling van de afbeelding | `welcome.*` in `en.json` |
+| 6 | Tekst | en: "You are logged in.", "Do you want a password?", "You do not have to. Without a password you log in with a code by email. With a password it is quicker.", "New password", "Save password", "Not now, go to the app" en "You can also set one later under My account → My details." | Vertaling van de afbeelding | `password.*` in `en.json` |
+| 6 | Tekst | en: "At least 15 characters. Choose four separate words that do not belong together. No well-known phrase, not your name and not your email address." | Vertaling van de hulptekst in `confirm-identity.md`; fase 7 gebruikt dezelfde | `password.hint` in `en.json` |
