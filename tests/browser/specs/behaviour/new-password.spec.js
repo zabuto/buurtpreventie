@@ -361,7 +361,7 @@ test('the address of the page alone sends no code', async ({ page }) => {
     const calls = await mockApi(page, { ...startAnswers(), 'POST /auth/login-code': CODE_SENT });
     await page.goto('/app/#/account/details/password');
     await expect(password(page)).toBeVisible();
-    await expect(page.getByText('Tik op "Stuur een nieuwe code". Je krijgt dan een mail op mary@example.org')).toBeVisible();
+    await expect(page.getByText('Tik op Stuur een nieuwe code. Je krijgt dan een mail op mary@example.org')).toBeVisible();
     expect(asked(calls)).toEqual([]);
 
     await newCode(page).click();
