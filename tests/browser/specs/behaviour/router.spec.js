@@ -169,7 +169,39 @@ test('a failure to read who is logged in is not taken for a visitor', async ({ p
     await expect(page.getByRole('contentinfo')).toContainText('Bel direct 112.');
 });
 
-test('no link of the app leads to a page it does not know', async ({ page }) => {
+// The pages a later part builds, and the handbook, which is under construction on purpose.
+const LATER = /^#\/(calendar|my-rounds|handbook|rounds\/.+|report\/.+)$/;
+
+// Every page about the account and help, with the element that draws it. The mails link to "#/welcome/<secret>" and to
+// "#/account/notifications"; "#/welcome" is where an invitation ends.
+const BUILT = [
+    ['#/account', 'bp-account'],
+    ['#/account/details', 'bp-details'],
+    ['#/account/details/password', 'bp-new-password'],
+    ['#/account/details/download', 'bp-download'],
+    ['#/account/notifications', 'bp-notifications'],
+    ['#/account/display', 'bp-display'],
+    ['#/account/language', 'bp-language'],
+    ['#/account/integrations', 'bp-integrations'],
+    ['#/account/integrations/new', 'bp-new-integration'],
+    ['#/account/activity', 'bp-activity'],
+    ['#/account/install-app', 'bp-install-app'],
+    ['#/help', 'bp-help'],
+    ['#/welcome/0123456789abcdef', 'bp-welcome'],
+    ['#/welcome', 'bp-set-password'],
+];
+
+for (const [hash, element] of BUILT) {
+    test(`a link to ${hash} opens a built page`, async ({ page }) => {
+        await mockApi(page, startAnswers());
+
+        await page.goto(`/app/${hash}`);
+
+        await expect(page.locator(element)).toBeVisible();
+    });
+}
+
+test('no link of the app leads to a page it does not know, or to one of this part that is not built', async ({ page }) => {
     await mockApi(page, startAnswers({
         upcoming: [round('2099-11-19T19:00:00Z', ['Mary']), round('2099-11-20T19:00:00Z', ['Mary'])],
         toReport: [round('2026-11-12T19:00:00Z', ['Mary'])],
@@ -194,8 +226,12 @@ test('no link of the app leads to a page it does not know', async ({ page }) => 
 
     expect([...visited]).toEqual(expect.arrayContaining([
         '#/calendar', '#/my-rounds', '#/account', '#/account/details', '#/account/details/password',
-        '#/account/details/download', '#/account/notifications', '#/account/display', '#/account/language', '#/account/integrations', '#/account/integrations/new', '#/account/activity', '#/account/install-app', '#/help', '#/handbook',
+        '#/account/details/download', '#/account/notifications', '#/account/display', '#/account/language',
+        '#/account/integrations', '#/account/integrations/new', '#/account/activity', '#/account/install-app', '#/help',
+        '#/handbook',
     ]));
+    const ofThisPart = [...visited].filter((hash) => !LATER.test(hash) && !['#/', '#/unknown'].includes(hash));
+    expect(BUILT.map(([hash]) => hash)).toEqual(expect.arrayContaining(ofThisPart));
 });
 
 test('the initials lead to the account', async ({ page }) => {
