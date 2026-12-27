@@ -59,11 +59,10 @@ settings, and older and less experienced walkers often turn it up.
   scrolling (WCAG 1.4.10), also with text at 200 % (WCAG 1.4.4). They do not see text that is cut off within its own
   box. There are no screenshot comparisons against the design images: the fonts differ by design, so such a comparison
   fails on every line break.
-- **Fonts in CI:** none are chosen. `playwright install-deps` brings some along, in the WebKit jobs only. The default
-  sans-serif of the Ubuntu runner itself is DejaVu Sans, wider than every font above, which makes an overflow test on it
-  stricter than on a phone. A stand-in such as Liberation Sans for
-  Android and Windows, or Inter for Apple, was rejected: it needs a font download or a fontconfig alias, and still
-  does not show what a phone shows.
+- **Fonts in CI:** none are chosen. The WebKit jobs have the ones of the Playwright image. The default sans-serif of the
+  Ubuntu runner itself is DejaVu Sans, wider than every font above, which makes an overflow test on it stricter than on
+  a phone. A stand-in such as Liberation Sans for Android and Windows, or Inter for Apple, was rejected: it needs a font
+  download or a fontconfig alias, and still does not show what a phone shows.
 - **Real devices**, checked by the association before it switches, not by the developer: an Android phone with the
   text size at its maximum, preferably a Samsung, and an iPhone with Safari text at 200 % (the aA menu). CI does not
   replace that check.

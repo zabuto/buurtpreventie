@@ -1,5 +1,5 @@
 import { defineConfig } from '@playwright/test';
-import { ORIGIN } from './support/address.js';
+import { HTTPS_PORT, ORIGIN } from './support/address.js';
 
 const ENGINES = ['chromium', 'webkit', 'firefox'];
 
@@ -10,11 +10,21 @@ const SCREENS = [
     { width: 390, height: 844 },
 ];
 
+/**
+ * The browser of an engine. In CI, WebKit runs in a container and reaches the app through the connection of the tests,
+ * because localhost is the container itself there.
+ */
+function browser(browserName) {
+    const wsEndpoint = browserName === 'webkit' && process.env.WEBKIT_SERVER;
+
+    return wsEndpoint ? { browserName, connectOptions: { wsEndpoint, exposeNetwork: `localhost:${HTTPS_PORT}` } } : { browserName };
+}
+
 /** Behaviour runs once per engine; how a screen looks runs on every size, light and dark. */
 const behaviour = ENGINES.map((browserName) => ({
     name: `${browserName} behaviour`,
     testMatch: 'behaviour/*.spec.js',
-    use: { browserName, viewport: SCREENS[2] },
+    use: { ...browser(browserName), viewport: SCREENS[2] },
 }));
 
 const appearance = ENGINES.flatMap((browserName) =>
@@ -22,7 +32,7 @@ const appearance = ENGINES.flatMap((browserName) =>
         ['light', 'dark'].map((colorScheme) => ({
             name: `${browserName} ${viewport.width} ${colorScheme}`,
             testMatch: 'appearance/*.spec.js',
-            use: { browserName, viewport, colorScheme },
+            use: { ...browser(browserName), viewport, colorScheme },
         })),
     ),
 );

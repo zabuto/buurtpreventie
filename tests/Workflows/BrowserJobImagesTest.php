@@ -22,6 +22,7 @@ final class BrowserJobImagesTest extends TestCase
         case "$1" in
             compose) echo "image-of-${*: -1}" ;;
             run) echo "$*" >> "$DOCKER_LOG" ;;
+            logs) echo 'Listening on ws://0.0.0.0:3000/' ;;
         esac
         BASH;
 
@@ -89,13 +90,31 @@ final class BrowserJobImagesTest extends TestCase
     }
 
     /**
-     * @return string the arguments of every `docker run` of the job, one container per line
+     * Playwright refuses a browser server of another version, so an update of the package has to bring its own image.
      */
-    private function startedContainers(): string
+    #[Test]
+    public function it_starts_webkit_in_the_version_of_the_installed_playwright(): void
+    {
+        $lock = \json_decode((string) \file_get_contents(__DIR__ . '/../browser/package-lock.json'), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertIsArray($lock);
+        self::assertIsArray($lock['packages']);
+        $package = $lock['packages']['node_modules/@playwright/test'] ?? null;
+        self::assertIsArray($package);
+        self::assertIsString($package['version']);
+
+        $containers = $this->startedContainers('Start WebKit');
+
+        self::assertStringContainsString(\sprintf(' mcr.microsoft.com/playwright:v%s-noble ', $package['version']), $containers);
+    }
+
+    /**
+     * @return string the arguments of every `docker run` of the step, one container per line
+     */
+    private function startedContainers(string $name = 'Start the database and Mailpit'): string
     {
         $step = \array_find(
             CiWorkflow::steps(self::browserJob()),
-            static fn(array $step): bool => 'Start the database and Mailpit' === ($step['name'] ?? null),
+            static fn(array $step): bool => $name === ($step['name'] ?? null),
         );
         self::assertNotNull($step);
 

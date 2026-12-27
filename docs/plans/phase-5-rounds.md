@@ -19,7 +19,7 @@ Een loper opent een ronde, loopt met één tik mee, ziet de eigen rondes en vind
 | 6. Kalender: de lijst | 0 van 3 | Open vraag 1 |
 | 7. Opleveren | 0 van 4 | open |
 
-- **Per**: 27 december 2026, `develop`; dit deel begint als pull request #105 (deel 2) gemergd is.
+- **Per**: 27 december 2026, `develop`, met deel 2 (pull request #105) erin.
 - **Gestopt bij**: nog niet begonnen.
 - **Volgende**: fase 1, eerste stap.
 - **Wacht op een mens**: geen, buiten de open vragen.
@@ -301,7 +301,6 @@ Hangt af van: elke fase die klaar is. Blijft er een fase open, dan beschrijft de
 
 | Wat | Blokkeert | Hoe |
 | --- | --- | --- |
-| Pull request #105 mergen | ja, alles | Alleen de beheerder van de repo |
 | De schermen goedkeuren en exporteren | ja, elke fase voor haar eigen schermen | Met prompt B en D uit `phase-5.md` |
 | Database, Mailpit en de Symfony-server starten | ja, voor browsertests | Staan ze uit, dan meldt de sessie welke |
 | De dev-database vullen met `demo` | ja, voor Hurl na fase 1 | Met akkoord, want elke sessie deelt hem |

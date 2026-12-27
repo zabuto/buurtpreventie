@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { json } from 'node:stream/consumers';
 import { createWalker } from '../../support/backend.js';
 import { startAnswers } from '../../support/rounds.js';
 import { expect, mockApi, test } from '../../support/test.js';
@@ -38,7 +38,7 @@ test('the file has the name the API gives it, and the page stays', async ({ page
     const [file] = await Promise.all([page.waitForEvent('download'), download(page).click()]);
 
     expect(file.suggestedFilename()).toBe('buurtpreventie-gegevens-2026-12-25-2047.json');
-    expect(JSON.parse(await readFile(await file.path(), 'utf8'))).toEqual(EXPORT[1]);
+    expect(await json(await file.createReadStream())).toEqual(EXPORT[1]);
     await expect(heading(page)).toBeVisible();
 });
 
@@ -77,5 +77,5 @@ test('a walker downloads their own data', async ({ page }) => {
     const [file] = await Promise.all([page.waitForEvent('download'), download(page).click()]);
 
     expect(file.suggestedFilename()).toMatch(/^buurtpreventie-gegevens-\d{4}-\d{2}-\d{2}-\d{4}\.json$/);
-    expect(JSON.parse(await readFile(await file.path(), 'utf8')).profile.email).toBe(walker.email);
+    expect((await json(await file.createReadStream())).profile.email).toBe(walker.email);
 });
