@@ -19,15 +19,15 @@ en vindt Spoed en contact.
 | 5. Spoed en contact | 5 van 5 | klaar |
 | 6. Welkom en Wachtwoord instellen | 4 van 4 | klaar |
 | 7. Mijn gegevens en bevestigen met een code | 7 van 7 | klaar |
-| 8. Koppelingen | 0 van 5 | open |
+| 8. Koppelingen | 5 van 5 | klaar |
 | 9. Meldingen, Weergave en Taal | 0 van 6 | open |
 | 10. Mijn activiteit en App op de telefoon | 0 van 3 | open |
 | 11. Opleveren | 0 van 5 | open |
 
-- **Per**: 27 december 2026, `9d36e03`, schone werkmap.
-- **Gestopt bij**: fase 1 tot en met 7 zijn klaar. Hurl is na fase 7 nog niet gedraaid; `hurl/account.hurl` verwacht de
-  nieuwe bestandsnaam van `GET /me/export`.
-- **Volgende**: fase 8, Koppelingen.
+- **Per**: 27 december 2026, `6ed0445`, schone werkmap.
+- **Gestopt bij**: fase 1 tot en met 8 zijn klaar. Fase 8 wijzigt de API en `hurl/` niet; of Hurl na fase 7 groen is,
+  controleert de sessie die de fasen aanstuurt.
+- **Volgende**: fase 9, Meldingen, Weergave en Taal.
 - **Wacht op een mens**: niets.
 - **Let op**: fase 3 voegt een kolom toe. De sessie die de fasen aanstuurt, migreert eerst de dev-database, vult die
   opnieuw en draait dan Hurl. De migratie is heen en terug gedraaid op één lokale database; de drie databases van CI
@@ -38,9 +38,10 @@ en vindt Spoed en contact.
   `<bp-app>` tekent dan de bovenbalk; het scherm houdt zijn eigen `<h1>`.
 - **Let op**: mislukt `GET /config`, dan leest de app toch wie is ingelogd. `config` is dan leeg, en elk scherm behalve
   Spoed en contact wordt Hier liep iets mis (`isDeadEnd` in `app.js`).
-- **Let op**: fase 8 vraagt een code met `Confirmation` uit `confirmation.js`, zoals `new-password.js`: `isReady`,
-  `isNeeded`, `renderCode()`, `renderNotReceived()`, `renderNewCode()`, `confirm()` en `require()`. De link naar het
-  scherm krijgt `@click=${askForCode}`, want alleen die tik verstuurt de mail.
+- **Let op**: een keuze uit een paar mogelijkheden heeft de klassen `options` en `option` uit `app.css`, zoals op Nieuwe
+  koppeling maken. Fase 9 heeft ze nodig bij Weergave en Taal.
+- **Let op**: `startAnswers()` in `tests/browser/support/rounds.js` geeft ook een lege lijst koppelingen. Haalt een nieuw
+  scherm iets op, zet dat er dan bij: `router.spec.js` bezoekt elk scherm.
 - **Let op**: een scherm voor één stap, met "Annuleren" en zonder tabbalk, krijgt `isModal` en `back` in zijn rij in
   `router.js`, en de klasse `screen-modal`.
 - **Let op**: bewaart een scherm iets van het lid, dan stuurt het `member-changed` met die velden. Zo heeft het volgende
@@ -300,14 +301,18 @@ schermen gelegd.
 
 Hangt af van: fase 7.
 
-- [ ] Koppelingen: de lijst en intrekken, met "Je bevestigt eerst met een code per mail." (beslissing 68).
-- [ ] Bevestigen met alleen de code (`confirm-identity-integration`), en niet bij een recente sessie.
-- [ ] Nieuwe koppeling op `#/account/integrations/new` (beslissing 55), met "Alleen lezen" vooraf gekozen (beslissing
+- [x] Koppelingen: de lijst en intrekken, met "Je bevestigt eerst met een code per mail." (beslissing 68).
+  (`integrations.spec.js` in `behaviour/`)
+- [x] Bevestigen met alleen de code (`confirm-identity-integration`), en niet bij een recente sessie.
+  (`new-integration.spec.js`, met een code uit de mail tegen de echte API)
+- [x] Nieuwe koppeling op `#/account/integrations/new` (beslissing 55), met "Alleen lezen" vooraf gekozen (beslissing
   63) en een vervaldatum die standaard 90 dagen vooruit staat (beslissing 39), met een browsertest op beide standaarden
-  bij een vaste klok en op een 422 bij een datum na 365 dagen.
-- [ ] Koppeling gemaakt: het geheim één keer getoond, en de zin over de mail (beslissing 40). Een browsertest dat het
-  geheim weg is na herladen en na de terugknop.
-- [ ] De uiterlijktests voor de vier schermen.
+  bij een vaste klok en op een 422 bij een datum na 365 dagen. (`new-integration.spec.js`; de laatste dag die het veld
+  aanbiedt ook tegen de echte API)
+- [x] Koppeling gemaakt: het geheim één keer getoond, en de zin over de mail (beslissing 40). Een browsertest dat het
+  geheim weg is na herladen en na de terugknop. (`new-integration.spec.js`, ook na "Klaar" en als de browser de pagina
+  in het geheugen houdt)
+- [x] De uiterlijktests voor de vier schermen. (`integrations.spec.js` in `appearance/`)
 
 **Acceptatie**: de browsertests in Chromium groen, en de afbeeldingen naast de schermen gelegd.
 
@@ -658,3 +663,26 @@ staat, en per beslissing die op de gebruiker wacht.
 | 7 | Tekst | en: "Name", "Role", "Certificate", "Yes", "Is something not right? The admin can change this.", "Phone number", "Address", "Other walkers may see my phone number and address", "They only see what you filled in. You can always turn this off.", "This is how other walkers see you", "Phone: {phone}", "The coordinator sees your full name. The admin sees all your details." en "Save" | Vertaling van de afbeelding | `details.*` in `en.json` |
 | 7 | Tekst | en: "Set a password", "Download my details" en "Cancel" | De namen van de schermen en de knop staan alleen in het Nederlands in het ontwerp | `page.*`, `download.submit` en `action.cancel` in `en.json` |
 | 7 | Tekst | en: "You get one file with everything the app keeps about you.", "What is in it", "Your name, email address, phone number and address", "Your rounds and sign-ups", "The results and comments you posted", "Your recent activity", "Your integrations and your last login" en "You get a JSON file. Open it on a computer with a program for text, such as Notepad." | Vertaling van de afbeelding | `download.*` in `en.json` |
+| 8 | Keuze | Bevestigen, het formulier en de gemaakte koppeling zijn drie stappen op één adres, `#/account/integrations/new`. Alleen bij het bevestigen staat er "Annuleren" en geen tabbalk | De tabel onder Ontwerp geeft de drie schermen één adres. `confirmsFirst` in de rij in `router.js` volgt of het lid net heeft bevestigd. Alternatief: een eigen adres voor het bevestigen | `confirmsFirst` in `router.js`, `isModal` in `app.js` |
+| 8 | Keuze | Een koppeling werkt tot het begin van de gekozen dag, in Nederlandse tijd | "Werkt tot 14 februari" klopt zo precies, ook in de mail, en de laatste dag die het veld aanbiedt valt altijd binnen de 365 dagen. Alternatief: tot het einde van die dag; dan weigert de API de laatste dag | `startOf()` in `dates.js` |
+| 8 | Keuze | Het veld voor de datum biedt morgen tot en met 365 dagen vooruit aan. Een latere datum die de loper typt, gaat naar de API, en haar melding staat bij het veld | De grens staat zo op één plek, in de API. De melding zegt "token", zoals de mail | `renderForm()` in `new-integration.js` |
+| 8 | Keuze | De app controleert zelf of er een naam en een datum is | Zoals bij Inloggen: een eigen zin, zonder verzoek | `missingFields()` in `new-integration.js` |
+| 8 | Keuze | Is het kwartier voorbij bij "Koppeling maken", dan vraagt de app een code en komt het formulier daarna ingevuld terug. De loper tikt nog een keer op "Koppeling maken" | Beslissing 68: wat de loper invulde, blijft staan. Alternatief: de koppeling na de code meteen maken; dat scheelt een tik | `requireCode()` in `new-integration.js` |
+| 8 | Keuze | De code van een koppeling staat alleen in het geheugen van de pagina, en de pagina begint leeg als de browser haar verlaat (`pagehide`) | Een browser kan een pagina bewaren en na de terugknop tonen zoals ze was. Naar een andere app gaan om te plakken telt niet mee | `startAnew()` in `new-integration.js` |
+| 8 | Keuze | "Klaar" is een gewone link. De terugknop daarna geeft een leeg formulier | De eenvoudigste vorm; er wordt niets twee keer gemaakt. Alternatief: het formulier uit de geschiedenis halen, zoals bij Wachtwoord instellen | `renderCreated()` in `new-integration.js` |
+| 8 | Keuze | Lukt kopiëren niet, dan selecteert de app de code en zegt ze dat | Een browser kan kopiëren weigeren, en de code is maar één keer te zien | `copy()` in `new-integration.js` |
+| 8 | Keuze | Een verlopen koppeling staat in een eigen blok, "Verlopen", met de dag waarop die stopte en ook met "Intrekken" | De API houdt haar in de lijst, zodat het lid ziet waarom een programma stopte. Alternatief: niet tonen | `renderIntegrations()` in `integrations.js` |
+| 8 | Keuze | Na het intrekken haalt de app de lijst opnieuw op en gaat de focus naar de kop | De knop is dan weg; zoals bij Start | `loadAfterChange()` in `integrations.js` |
+| 8 | Keuze | Heeft de beheerder tokens uitgezet, dan hoort de loper dat pas na "Koppeling maken" | `GET /config` geeft een loper die instelling niet, en beslissing 67 wil er geen regel over op Koppelingen. Alternatief: het veld aan een lid geven en de knop weglaten | `showFailure()` in `new-integration.js` |
+| 8 | Keuze | Een koppeling die een beheerder via de API maakte met het recht om te beheren, toont "Lezen, wijzigen en beheren" | Het formulier biedt dat recht niet aan (beslissing 55), maar de lijst moet kloppen | `describeScopes()` in `scopes.js` |
+| 8 | Keuze | De rondjes bij "Wat mag de koppeling?" tekent de app zelf | Zo is de hele kaart te tikken en volgt de kleur de vereniging, ook in Safari 15.0. Op de donkere afbeelding is het lege rondje grijs gevuld, omdat Chrome het daar tekent; in de app is het leeg. Fase 9 kan ze gebruiken | `.option` in `app.css` |
+| 8 | Wacht op de gebruiker | "Intrekken" werkt meteen, zonder vraag vooraf, en is niet terug te draaien | De goedgekeurde afbeelding heeft geen stap om te bevestigen. Wie twee koppelingen heeft en snel twee keer tikt, kan na het verversen op de volgende knop uitkomen. Advies: een scherm of vraag "Koppeling intrekken?" ontwerpen, zoals Afmelden bevestigen | `revoke()` in `integrations.js` |
+| 8 | Tekst | nl: "Even geduld, je koppelingen komen eraan." en "Je hebt geen koppelingen." en: "One moment, your integrations are on their way." en "You have no integrations." | Toestanden die niet op de afbeelding staan | `integrations.loading`, `integrations.none` |
+| 8 | Tekst | nl: "Verlopen", "verlopen op {datum}", "laatst gebruikt vandaag", "laatst gebruikt op {datum}" en "nog niet gebruikt" en: "Expired", "expired on {date}", "last used today", "last used on {date}" en "not used yet" | De afbeelding toont alleen "verloopt" en "laatst gebruikt gisteren" | `integrations.*` |
+| 8 | Tekst | nl: "De koppeling {naam} is ingetrokken." en "De koppeling {naam} werkt nog." en: "The integration {name} is revoked." en "The integration {name} still works." | De melding na het intrekken, en wat er nog geldt als het mislukt | `integrations.revoked`, `integrations.not_revoked` |
+| 8 | Tekst | nl: "Vul een naam in." en "Kies een datum." en: "Enter a name." en "Choose a date." | Bij een leeg veld | `integration.name_missing`, `integration.until_missing` |
+| 8 | Tekst | nl: "De code is gekopieerd." en "Kopiëren lukt niet. De code is nu geselecteerd. Kopieer die zelf." en: "The code is copied." en "Copying does not work. The code is selected now. Copy it yourself." | Na een tik op "Kopiëren" | `integration.copied`, `integration.not_copied` |
+| 8 | Tekst | en: "Create a new integration", in plaats van "New integration" | De kop op de afbeelding is "Nieuwe koppeling maken" | `page.new_integration` in `en.json` |
+| 8 | Tekst | en: "An integration gives another program, such as an AI app, access to all rounds. You choose: read only, or change too.", "Every integration has a secret code. Give it to nobody.", "Active", "expires {date}", "last used yesterday", "Revoke" en "You confirm with a code by email first. An integration works for a year at most." | Vertaling van de afbeelding | `integrations.*` in `en.json` |
+| 8 | Tekst | en: "Confirm", "Name", "For example: Claude", "What can the integration do?", "Read only", "Read and change", "Works until", "A year ahead at most." en "Create integration" | Vertaling van de afbeelding | `integration.*` en `scope.*` in `en.json` |
+| 8 | Tekst | en: "works until {date}", "The integration is created.", "You will get an email about it too.", "You see this code only once. Paste it into your AI app or program now. Lost it? Revoke the integration and create a new one.", "Code for the integration", "Copy", "Share the code with nobody. Whoever has it can use your integration." en "Done" | Vertaling van de afbeelding | `integration.*` in `en.json` |
