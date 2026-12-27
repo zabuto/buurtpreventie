@@ -334,6 +334,9 @@ versions follow [Semantic Versioning](https://semver.org/).
   round, a report still to write and the rounds that need a buddy, with one tap to join and to undo.
 - Mijn account, behind the initials (`#/account`): the way to every setting and every page with information, to the
   privacy and accessibility statements of the association when it has them, to logging out, and the version of the app.
+- Spoed en contact (`#/help`): the emergency text of the association with one button for 112, which is there without the
+  settings too, and buttons for 0900 numbers and for 14 with an area code; the rows under "Contact en melden"; and the
+  coordinator, by phone and by mail as far as the settings have them.
 - The app starts in the language of the phone: Dutch, or English on a phone in any other language. After a login it
   speaks the language of the member. The first login keeps the language of the phone for the member, so their mail comes
   in it too.

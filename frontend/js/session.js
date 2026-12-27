@@ -102,15 +102,17 @@ export class Session {
         app.addEventListener('log-out', () => this.logOut());
     }
 
-    /** Reads who is logged in, at the start of a visit and with "Try again". */
+    /**
+     * Reads who is logged in, at the start of a visit and with "Try again". The member is known before the settings in
+     * their language arrive, and without any settings: a failure of those leaves the way to Spoed en contact.
+     */
     async restore() {
-        const member = await loadMember();
-        const own = languageOf(member);
-        if (own !== language()) {
+        this.member = await loadMember();
+        const own = languageOf(this.member);
+        if (this.app.config && own !== language()) {
             this.app.applySettings(await this.app.loadSettings(own));
         }
-        this.member = member;
-        this.app.failure = null;
+        this.app.clearFailure();
         this.app.requestUpdate();
         if (this.member) {
             keepLanguage(this.member);

@@ -19,6 +19,7 @@ supported browser is Safari 15.0, so the scripts are ES2021. Why Lit, and why wi
 | `js/i18n.js`, `i18n/*.json` | The texts, in Dutch and English, and which of the two the app speaks |
 | `js/initials.js` | The initials of a member |
 | `js/rounds.js` | When a round is under way |
+| `js/paragraphs.js`, `js/phone-numbers.js` | The paragraphs of a text of the association, and the phone numbers in it that become a button |
 | `js/dates.js` | Moments, times and the greeting, on the clock of the Netherlands |
 | `js/theme.js` | The colours of the association |
 | `js/components/app.js` | `<bp-app>`: everything around a screen, and which screen the address asks for |
@@ -36,8 +37,9 @@ supported browser is Safari 15.0, so the scripts are ES2021. Why Lit, and why wi
 4. Add its endpoints to `ENDPOINTS` in `js/api.js`, one per line: `FrontendApiContractTest` holds each row to the API
    description.
 5. Add its texts to both files in `i18n/`: `FrontendTextsTest` refuses a missing and an unused text.
-6. Give a page below the tabs or Mijn account a way back: the app on a home screen has no back button of a browser. On a
-   page that is under construction, the button "Terug" is that way. `router.spec.js` checks each address.
+6. Give a page below the tabs or Mijn account a way back: the app on a home screen has no back button of a browser. With
+   `back` in its row, `<bp-app>` renders a link to that page in the top bar. On a page that is under construction, the
+   button "Terug" is that way. `router.spec.js` checks each address.
 7. Test what it does in `tests/browser/specs/behaviour/`, and each of its states in `specs/appearance/` with
    `expectGoodAppearance()` ([browser tests](testing.md#browser-tests)).
 
@@ -63,7 +65,9 @@ supported browser is Safari 15.0, so the scripts are ES2021. Why Lit, and why wi
    picks the language of a standard text in the settings.
 3. A member with another language gets the texts and `GET /config` in that language. A visitor keeps the language of the
    phone.
-4. For a member without a language the app sends the one on the screen with `PATCH /me`, once per start or login. When
+4. When `GET /config` fails, the app asks `GET /me` all the same: a member then has the way to Spoed en contact, the one
+   page that shows without the settings.
+5. For a member without a language the app sends the one on the screen with `PATCH /me`, once per start or login. When
    that fails, nobody is told and the next start tries it.
 
 After a login the app always fetches `GET /config` anew: only a member gets the coordinator, the contact links and the
@@ -72,6 +76,20 @@ the member first. After a logout, or when a session ends, the app returns to the
 
 The language of the association (`language` in `GET /config`) decides nothing here. It is the language of what the
 association writes itself.
+
+## Spoed en contact
+
+- The page has exactly one button for 112, whatever the text of the association says and whatever fails. It stands below
+  the first paragraph that names 112, or above the text when none does. No other page has one, so nobody calls 112 by
+  accident.
+- When the settings or the member cannot be fetched, `#/help` shows that button with the message and "Opnieuw
+  proberen", also to somebody the app cannot recognise. Every other page is a dead end then.
+- `phoneNumbersIn()` decides which other numbers in the text get a button: 0900 numbers and 14 with an area code. Any
+  other number stays text.
+- An address under "Contact en melden" that does not start with `https://` counts as a phone number, so a link never runs
+  a script.
+- A text of the association has a `lang` of its own: that of the paragraph for the emergency text, and `language` of
+  `GET /config` for the rows and the name of the coordinator.
 
 ## Logging out
 
@@ -102,7 +120,7 @@ reason) or `NoConnection`.
 | What happens | What the walker sees |
 |---|---|
 | 401, while fetching or on a change | The login page with the reason (`session-ended`); the address stays, so the login leads back to the page |
-| A failure while fetching, with nothing on the screen | A page of its own with "Opnieuw proberen" (`failure`) |
+| A failure while fetching, with nothing on the screen | A page of its own with "Opnieuw proberen" (`failure`); Spoed en contact keeps its button for 112 |
 | A failure while fetching, with data on the screen | The data, with a message below the top bar (`problem`) |
 | A change that fails | The same message, which also says what still holds: "Je loopt nog niet mee met de ronde." |
 | A change without a connection | The same message, as an `alert`, because it answers a tap |

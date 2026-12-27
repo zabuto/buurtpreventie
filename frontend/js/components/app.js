@@ -11,6 +11,7 @@ import { FocusInView } from './focus.js';
 import { icon } from './icons.js';
 import '../screens/account.js';
 import '../screens/dead-end.js';
+import '../screens/help.js';
 import '../screens/login.js';
 import '../screens/login-code.js';
 import '../screens/start.js';
@@ -69,7 +70,7 @@ class App extends Element {
         }
         this.announcements.clear();
         if (this.session.member) {
-            this.failure = null;
+            this.clearFailure();
             this.session.leaveLogin();
         }
     }
@@ -92,11 +93,19 @@ class App extends Element {
             document.getElementById('load-failure').hidden = false;
             return;
         }
+        const failures = [];
         try {
             this.applySettings(await this.loadSettings(language()));
+        } catch (error) {
+            failures.push(error);
+        }
+        try {
             await this.session.restore();
         } catch (error) {
-            this.showFailure(error);
+            failures.push(error);
+        }
+        if (failures.length > 0) {
+            this.showFailure(failures[0]);
         }
         this.isReady = true;
     }
@@ -115,6 +124,13 @@ class App extends Element {
         applyTheme(settings.config);
     }
 
+    /** Without the settings no page but Spoed en contact can show, so that failure stays. */
+    clearFailure() {
+        if (this.config) {
+            this.failure = null;
+        }
+    }
+
     showFailure(error) {
         this.failure = error instanceof NoConnection ? 'error-offline' : 'error';
     }
@@ -127,13 +143,26 @@ class App extends Element {
         return this.session.member ? this.renderPage() : this.renderSignedOut();
     }
 
+    /** Spoed en contact shows whatever fails, because it has the only button for 112. */
+    get isDeadEnd() {
+        return Boolean(this.failure) && this.route.screen !== 'help';
+    }
+
     renderPage() {
         return html`
-            ${this.route.titleInBar && !this.failure ? this.renderTitleBar() : this.renderBrandBar()}
+            ${this.renderTopBar()}
             ${this.announcements.renderProblem()}
             <main>${this.renderScreen()}</main>
             <div class="bottom">${this.announcements.renderNotice()}${this.renderTabs()}</div>
         `;
+    }
+
+    renderTopBar() {
+        if (!this.isDeadEnd && this.route.titleInBar) {
+            return this.renderTitleBar();
+        }
+
+        return !this.isDeadEnd && this.route.back ? this.renderBackBar(this.route.back) : this.renderBrandBar();
     }
 
     renderBrandBar() {
@@ -153,6 +182,14 @@ class App extends Element {
 
     renderTitleBar() {
         return html`<header class="top-bar top-bar-title"><h1 tabindex="-1">${t(this.route.name)}</h1>${this.renderAccountLink()}</header>`;
+    }
+
+    renderBackBar({ href, label }) {
+        return html`
+            <header class="top-bar top-bar-back">
+                <a class="back-link" href=${href}>${icon('back')}<span>${t(label)}</span></a>${this.renderAccountLink()}
+            </header>
+        `;
     }
 
     renderSignedOut() {
@@ -202,10 +239,10 @@ class App extends Element {
     }
 
     renderScreen() {
-        if (this.failure) {
+        if (this.isDeadEnd) {
             return this.renderDeadEnd(this.failure);
         }
-        if (!this.session.member && !(this.route.signedOut && this.route.screen === 'under-construction')) {
+        if (!this.failure && !this.session.member && !(this.route.signedOut && this.route.screen === 'under-construction')) {
             return this.renderLogin();
         }
 
@@ -214,6 +251,8 @@ class App extends Element {
                 return html`<bp-start .config=${this.config} .member=${this.session.member}></bp-start>`;
             case 'account':
                 return html`<bp-account .config=${this.config} .member=${this.session.member}></bp-account>`;
+            case 'help':
+                return html`<bp-help .config=${this.config} .member=${this.session.member} .failure=${this.failure}></bp-help>`;
             case 'under-construction':
                 return this.renderDeadEnd('under-construction', this.route.name);
             default:

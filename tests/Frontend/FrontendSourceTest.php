@@ -29,6 +29,7 @@ final class FrontendSourceTest extends TestCase
         yield 'findLast() and findLastIndex()' => ['/\.findLast(Index)?\(/', 'rounds.findLast(isOwn)'];
         yield 'structuredClone()' => ['/\bstructuredClone\(/', 'structuredClone(state)'];
         yield 'Object.hasOwn()' => ['/\bObject\.hasOwn\(/', 'Object.hasOwn(texts, key)'];
+        yield 'a lookbehind in a regular expression' => ['/\(\?<[=!]/', '/(?<!\d)112/'];
         yield 'the selector :has()' => ['/:has\(/', '.field:has(input)'];
         yield 'the selector :focus-visible' => ['/:focus-visible\b/', 'a:focus-visible'];
         yield 'dynamic and small viewport units' => ['/\d(d|s|l)v[hw]\b/', 'height: 100dvh'];
