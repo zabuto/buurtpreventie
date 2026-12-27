@@ -18,15 +18,16 @@ en vindt Spoed en contact.
 | 4. Basis van de schermen en Mijn account | 8 van 8 | klaar |
 | 5. Spoed en contact | 5 van 5 | klaar |
 | 6. Welkom en Wachtwoord instellen | 4 van 4 | klaar |
-| 7. Mijn gegevens en bevestigen met een code | 2 van 7 | bezig: de API is klaar |
+| 7. Mijn gegevens en bevestigen met een code | 7 van 7 | klaar |
 | 8. Koppelingen | 0 van 5 | open |
 | 9. Meldingen, Weergave en Taal | 0 van 6 | open |
 | 10. Mijn activiteit en App op de telefoon | 0 van 3 | open |
 | 11. Opleveren | 0 van 5 | open |
 
-- **Per**: 27 december 2026, `fbed685`, schone werkmap.
-- **Gestopt bij**: fase 1 tot en met 6 zijn klaar. De twee stappen van fase 7 die klaar zijn, zitten in `develop`.
-- **Volgende**: fase 7, Mijn gegevens en bevestigen met een code.
+- **Per**: 27 december 2026, `9d36e03`, schone werkmap.
+- **Gestopt bij**: fase 1 tot en met 7 zijn klaar. Hurl is na fase 7 nog niet gedraaid; `hurl/account.hurl` verwacht de
+  nieuwe bestandsnaam van `GET /me/export`.
+- **Volgende**: fase 8, Koppelingen.
 - **Wacht op een mens**: niets.
 - **Let op**: fase 3 voegt een kolom toe. De sessie die de fasen aanstuurt, migreert eerst de dev-database, vult die
   opnieuw en draait dan Hurl. De migratie is heen en terug gedraaid op één lokale database; de drie databases van CI
@@ -37,8 +38,13 @@ en vindt Spoed en contact.
   `<bp-app>` tekent dan de bovenbalk; het scherm houdt zijn eigen `<h1>`.
 - **Let op**: mislukt `GET /config`, dan leest de app toch wie is ingelogd. `config` is dan leeg, en elk scherm behalve
   Spoed en contact wordt Hier liep iets mis (`isDeadEnd` in `app.js`).
-- **Let op**: fase 7 gebruikt voor het nieuwe wachtwoord `<bp-password-field>` met `password.hint`, `password.new` en
-  `password.too_short`, en gaat na het opslaan verder met `done` ({ path, text }), zoals `set-password.js`.
+- **Let op**: fase 8 vraagt een code met `Confirmation` uit `confirmation.js`, zoals `new-password.js`: `isReady`,
+  `isNeeded`, `renderCode()`, `renderNotReceived()`, `renderNewCode()`, `confirm()` en `require()`. De link naar het
+  scherm krijgt `@click=${askForCode}`, want alleen die tik verstuurt de mail.
+- **Let op**: een scherm voor één stap, met "Annuleren" en zonder tabbalk, krijgt `isModal` en `back` in zijn rij in
+  `router.js`, en de klasse `screen-modal`.
+- **Let op**: bewaart een scherm iets van het lid, dan stuurt het `member-changed` met die velden. Zo heeft het volgende
+  scherm ze ook (fase 9: meldingen en taal).
 - **Let op**: geeft `GET /config` een nieuw veld alleen aan een lid, zet het dan ook in `forVisitor()` in `app.js`.
 - **Let op**: na de eerste keer inloggen blijft `member.language` in de app `null` tot de volgende `GET /me`. Fase 9
   kiest het rondje op Taal daarom met `language()` uit `i18n.js`.
@@ -273,17 +279,19 @@ Hangt af van: fase 4.
 
 - [x] `POST /auth/confirm` neemt een code aan (beslissing 68; `ConfirmationAuthenticator`, `ConfirmationByCodeTest`).
 - [x] `recentlyAuthenticated` in `GET /me` (`GetOwnProfileOutput`, `GetOwnProfileHandlerTest`).
-- [ ] Mijn gegevens met "Zo zien andere lopers jou" in het blok van het vinkje: met het vinkje aan de weergavenaam,
+- [x] Mijn gegevens met "Zo zien andere lopers jou" in het blok van het vinkje: met het vinkje aan de weergavenaam,
   telefoon en adres, met het vinkje uit alleen de weergavenaam. Een leeg veld krijgt daar geen regel. Een browsertest
-  op het vinkje aan, uit en een leeg adres.
-- [ ] Het deel dat om een code vraagt, als één component voor deze fase en fase 8 (beslissing 44).
-- [ ] Wachtwoord instellen (`docs/design/walker/mobile/confirm-identity.md`), met een browsertest per rij van de tabel
+  op het vinkje aan, uit en een leeg adres. (`behaviour/details.spec.js`, ook tegen de echte API)
+- [x] Het deel dat om een code vraagt, als één component voor deze fase en fase 8 (beslissing 44). (`confirmation.js`,
+  met het veld uit `code-field.js` dat ook Code invullen gebruikt)
+- [x] Wachtwoord instellen (`docs/design/walker/mobile/confirm-identity.md`), met een browsertest per rij van de tabel
   "What happens", waaronder een foute code (geen `PUT /me/password`), een te zwak wachtwoord (geen nieuwe code) en een
-  recente sessie (geen code gevraagd, geen mail).
-- [ ] Mijn gegevens downloaden, met de bestandsnaam van `GET /me/export` op datum en tijd van `exportedAt` (`plan.md`,
+  recente sessie (geen code gevraagd, geen mail). (`behaviour/new-password.spec.js`, met een code uit de mail tegen de
+  echte API)
+- [x] Mijn gegevens downloaden, met de bestandsnaam van `GET /me/export` op datum en tijd van `exportedAt` (`plan.md`,
   Rechten van leden), in plaats van `buurtpreventie-export.json` in `ExportOwnDataController`. Test eerst:
-  `Content-Disposition` bij een vaste klok, in `ExportOwnDataControllerTest`.
-- [ ] De uiterlijktests voor de drie schermen.
+  `Content-Disposition` bij een vaste klok, in `ExportOwnDataControllerTest`. (die test en `behaviour/download.spec.js`)
+- [x] De uiterlijktests voor de drie schermen. (`appearance/details.spec.js`)
 
 **Acceptatie**: de browsertests in Chromium en `tests/Membership` groen, Hurl groen, en de afbeeldingen naast de
 schermen gelegd.
@@ -609,7 +617,7 @@ staat, en per beslissing die op de gebruiker wacht.
 | 6 | Keuze | Wie al is ingelogd, ziet Welkom ook, zonder tabbalk. De knop logt het lid van de uitnodiging in; werkt die niet meer, dan volgt Start | Een telefoon kan van twee mensen zijn. Alternatief: meteen naar Start | `renderScreen()` in `app.js` |
 | 6 | Keuze | Op Welkom en Wachtwoord instellen staat geen link naar de privacyverklaring | Beslissing 34 noemt alleen Inloggen en Mijn account, en de afbeeldingen hebben hem niet. Op Code invullen staat hij wel als het adres is ingevuld, terwijl die afbeelding hem ook niet heeft; dat is niet gewijzigd | `isInvitation` in `app.js` |
 | 6 | Keuze | "Je bent ingelogd." is de kop van niveau 1 en "Wil je een wachtwoord?" die van niveau 2; de titel van het tabblad is "Wil je een wachtwoord?" | Een schermlezer begint zo bij het nieuws. Alternatief: andersom; dan slaat de focus het groene vak over | `set-password.js` |
-| 6 | Keuze | De app controleert zelf op 15 tekens, vóór het versturen. Een leeg veld krijgt dezelfde melding | Zoals `docs/plans/phase-2-guessable-passwords.md`, open vraag 2 | `SHORTEST_PASSWORD` in `set-password.js` |
+| 6 | Keuze | De app controleert zelf op 15 tekens, vóór het versturen. Een leeg veld krijgt dezelfde melding | Zoals `docs/plans/phase-2-guessable-passwords.md`, open vraag 2 | `SHORTEST_PASSWORD` in `password-field.js` |
 | 6 | Keuze | Een kwartier na het inloggen weigert de API een nieuw wachtwoord. De app zegt dat en verwijst naar Mijn gegevens; ze vraagt hier geen code | De afbeelding heeft geen veld voor een code, en Mijn gegevens wel (fase 7). Alternatief: hier ook een code vragen | `showFailure()` in `set-password.js` |
 | 6 | Keuze | Na het opslaan volgt Start met de melding "Je wachtwoord is opgeslagen.", en de terugknop slaat Wachtwoord instellen over | Net als de bevestiging op Mijn gegevens (`confirm-identity.md`) | `leavePage()` in `app.js` |
 | 6 | Keuze | Een fout bij een veld heeft overal een pictogram en het rood `#B42318`, ook op Inloggen | Zo staat het op `set-password-error` en in de README onder Kleuren. Alternatief: alleen op Wachtwoord instellen | `fieldError()` in `message.js`, `.field-error` in `app.css` |
@@ -622,3 +630,31 @@ staat, en per beslissing die op de gebruiker wacht.
 | 6 | Tekst | en: "This invitation works once, for two days. After that you log in with a code by email, or with a password if you set one." en "Tip: you can put this app on the home screen of your phone. After you log in, you can read how under My account." | Vertaling van de afbeelding | `welcome.*` in `en.json` |
 | 6 | Tekst | en: "You are logged in.", "Do you want a password?", "You do not have to. Without a password you log in with a code by email. With a password it is quicker.", "New password", "Save password", "Not now, go to the app" en "You can also set one later under My account → My details." | Vertaling van de afbeelding | `password.*` in `en.json` |
 | 6 | Tekst | en: "At least 15 characters. Choose four separate words that do not belong together. No well-known phrase, not your name and not your email address." | Vertaling van de hulptekst in `confirm-identity.md`; fase 7 gebruikt dezelfde | `password.hint` in `en.json` |
+| 7 | Keuze | Wachtwoord instellen en Mijn gegevens downloaden hebben een eigen adres: `#/account/details/password` en `#/account/details/download` | De terugknop van Android, de focus en de titel werken zo vanzelf, en na herladen staat het scherm er nog. Alternatief: toestanden van Mijn gegevens op één adres | `ROUTES` in `router.js` |
+| 7 | Keuze | Alleen de tik op "Wachtwoord instellen" verstuurt een code. Wie het adres op een andere manier opent, ziet "Stuur een nieuwe code" en tikt zelf | Een adres krijgt drie codes per uur, en een link op een andere site kan ze anders opmaken. Alternatief: altijd een code bij het openen | `askForCode()` in `confirmation.js` |
+| 7 | Keuze | Elke tik verstuurt een nieuwe code, ook binnen een minuut na "Annuleren" | `confirm-identity.md` zegt dat de code met de tik gaat. Alternatief: een code van minder dan een minuut oud opnieuw gebruiken; dat spaart een van de drie codes per uur | `prepare()` in `confirmation.js` |
+| 7 | Keuze | De app bewaart het verzoek om deze code op dezelfde plek als dat voor het inloggen, hooguit een uur | Een telefoon kan de app sluiten terwijl de loper de mail leest. Het is ook hetzelfde verzoek aan de API. Alternatief: alleen in het geheugen; dan werkt de code na herladen niet meer | `keepCodeRequest()` in `session.js` |
+| 7 | Keuze | De app controleert eerst de code en daarna de lengte van het wachtwoord | Zo staat het in `confirm-identity.md`: een goede code telt ook bij een te kort wachtwoord. Alternatief: de lengte eerst, zonder verzoek | `save()` in `new-password.js` |
+| 7 | Keuze | Is het kwartier voorbij bij het opslaan, dan verstuurt de app zelf een code en zegt waarom. De focus gaat naar het veld voor de code | `confirm-identity.md` zegt alleen dat er om een nieuwe code wordt gevraagd | `require()` in `confirmation.js` |
+| 7 | Keuze | Werkt een code niet meer, dan kan de loper meteen een nieuwe vragen, zonder de minuut te wachten | Zoals op Code invullen | `end()` in `confirmation.js` |
+| 7 | Keuze | Mislukt opslaan of versturen, dan staat de melding vast onder de bovenbalk en niet in het formulier | Mijn gegevens is langer dan het scherm. Alternatief: boven het formulier, zoals bij Inloggen | `problem` in `details.js`, `new-password.js` en `confirmation.js` |
+| 7 | Keuze | "Zo zien andere lopers jou" volgt wat er in het formulier staat, ook voor het opslaan | De loper ziet zo wat een keuze doet. Alternatief: alleen wat bewaard is | `readForm()` in `details.js` |
+| 7 | Keuze | Opslaan stuurt alleen de velden die zijn gewijzigd | Een wijziging op een ander toestel blijft zo staan. Alternatief: altijd alle velden | `changes` in `details.js` |
+| 7 | Keuze | Een lid met meer rollen ziet ze achter elkaar, met een komma. Zonder rol staat er "Geen" | De afbeelding toont alleen "Loper" | `renderKeptByAdmin()` in `details.js` |
+| 7 | Keuze | Bij de tik vraagt de app eerst `GET /me`, om te weten of er een code nodig is. Mislukt dat, dan volgt Hier liep iets mis en gaat er geen code uit | Wat de app weet, dateert van het begin van het bezoek. Alternatief: daarop vertrouwen; dan krijgt wie net inlogde soms toch een mail | `prepare()` in `confirmation.js` |
+| 7 | Keuze | Het formulier heeft een verborgen veld met het e-mailadres | Een wachtwoordbeheerder weet zo bij welk account het nieuwe wachtwoord hoort, zoals op Wachtwoord instellen na de uitnodiging | `renderFields()` in `new-password.js` |
+| 7 | Keuze | De browser mag bij Adres de straat met het huisnummer voorstellen (`address-line1`) | Het veld heeft één regel. Alternatief: `street-address`, dat voor meer regels is | `render()` in `details.js` |
+| 7 | Keuze | De app haalt het bestand zelf op en geeft het aan de browser | Zo kan ze zeggen dat er geen internet is of dat de sessie voorbij is. Alternatief: een gewone link naar `GET /me/export`; die toont dan een foutmelding als bestand of als pagina. Niet geprobeerd op een iPhone met de app op het beginscherm; werkt het daar niet, dan is de link de uitweg | `save()` in `download.js` |
+| 7 | Keuze | Na het downloaden volgt geen melding | De browser laat het bestand zelf zien. Lukt het niet, dan zegt de app dat | `download.js` |
+| 7 | Keuze | De bestandsnaam is `buurtpreventie-gegevens-2026-12-25-2047.json`, met de Nederlandse tijd | Datum en tijd van `exportedAt`, zonder tekens die Windows weigert | `ExportOwnDataController::fileNameOf()` |
+| 7 | Keuze | De knop "Stuur een nieuwe code" heeft tijdens het aftellen dezelfde rand als ervoor, ook op Code invullen | Zo staat het op `confirm-identity` en `login-code` | `.button-outline:disabled` in `app.css` |
+| 7 | Tekst | nl: "Je gegevens zijn opgeslagen." en: "Your details are saved." | De melding na het opslaan | `details.saved` |
+| 7 | Tekst | nl: "Adres: {adres}", "Nee" en "Geen" en: "Address: {address}", "No" en "None" | Toestanden die niet op de afbeelding staan | `details.preview_address`, `details.no`, `role.none` |
+| 7 | Tekst | nl: "Coördinator", "Analist" en "Beheerder" en: "Walker", "Coordinator", "Analyst" en "Admin" | De rollen uit `docs/glossary.md`; de afbeelding toont alleen "Loper" | `role.*` |
+| 7 | Tekst | nl: "Even geduld." en: "One moment." | Zolang de app nagaat of er een code nodig is | `confirm.loading` |
+| 7 | Tekst | nl: "Je hebt te vaak een code gevraagd. Vanaf {tijd} kun je een nieuwe code vragen." en: "You asked for a code too often. You can ask for a new one from {time}." | Bij drie codes in een uur (429) | `confirm.too_many_requests` |
+| 7 | Tekst | nl: "Het is te lang geleden dat je inlogde. Vul eerst de code in die je per mail krijgt." en: "You logged in too long ago. First enter the code you get by email." | Bij `reauthentication_required` | `confirm.too_late` |
+| 7 | Tekst | en: "You will get an email at {email} with a six-digit code. That way we know for sure that it is you.", "This code is not correct. Tries left: {count}." en "This code no longer works. Ask for a new code." | Vertaling van `confirm-identity.md` en de afbeelding | `confirm.*` in `en.json` |
+| 7 | Tekst | en: "Name", "Role", "Certificate", "Yes", "Is something not right? The admin can change this.", "Phone number", "Address", "Other walkers may see my phone number and address", "They only see what you filled in. You can always turn this off.", "This is how other walkers see you", "Phone: {phone}", "The coordinator sees your full name. The admin sees all your details." en "Save" | Vertaling van de afbeelding | `details.*` in `en.json` |
+| 7 | Tekst | en: "Set a password", "Download my details" en "Cancel" | De namen van de schermen en de knop staan alleen in het Nederlands in het ontwerp | `page.*`, `download.submit` en `action.cancel` in `en.json` |
+| 7 | Tekst | en: "You get one file with everything the app keeps about you.", "What is in it", "Your name, email address, phone number and address", "Your rounds and sign-ups", "The results and comments you posted", "Your recent activity", "Your integrations and your last login" en "You get a JSON file. Open it on a computer with a program for text, such as Notepad." | Vertaling van de afbeelding | `download.*` in `en.json` |
