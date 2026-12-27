@@ -27,7 +27,7 @@ en vindt Spoed en contact.
 - **Per**: 27 december 2026, `b9f18c5`, schone werkmap.
 - **Gestopt bij**: alle fasen zijn gebouwd, de review is verwerkt en CI is groen.
 - **Volgende**: de gebruiker leest de pull request na en haalt die van draft.
-- **Wacht op een mens**: de punten "Wacht op de gebruiker" in de bijlage.
+- **Wacht op een mens**: het canvas, zie [Schermen terug naar concept](#schermen-terug-naar-concept).
 - **Let op**: een scherm onder Mijn account krijgt zijn link terug met `back: ACCOUNT` in zijn rij in `router.js`.
   `<bp-app>` tekent dan de bovenbalk; het scherm houdt zijn eigen `<h1>`.
 - **Let op**: mislukt `GET /config`, dan leest de app toch wie is ingelogd. `config` is dan leeg, en elk scherm behalve
@@ -379,8 +379,10 @@ Hangt af van: elke fase die klaar is. Blijft er een fase open, dan beschrijft de
 | --- | --- | --- |
 | Database, Mailpit en de Symfony-server starten | ja, voor browsertests en Hurl | Staan ze uit, dan meldt de sessie welke |
 | De pull request van draft halen en mergen | nee | Alleen de beheerder van de repo |
+| De schermen in het canvas aanpassen, goedkeuren en exporteren | nee | [Schermen terug naar concept](#schermen-terug-naar-concept) |
 | Een nieuw pakket | nee, geen stap vraagt erom | Alleen als een stap niet zonder kan, zie Zonder toezicht |
 | VoiceOver en een echte iPhone | nee | Met de hand, en geen voorwaarde (`docs/testing.md`, By hand) |
+| De stappen van App op de telefoon nalopen op echte telefoons | nee | Gebeurt bij de uitrol naar een vereniging, buiten dit plan |
 
 ### Controles
 
@@ -564,6 +566,107 @@ Stopt de sessie halverwege, bijvoorbeeld door een gebruikslimiet, dan gaat dezel
 
 ## Bijlagen
 
+### Schermen terug naar concept
+
+De gebouwde app wijkt hier af van het goedgekeurde canvas, of kent een toestand die het canvas niet heeft. Op 27 december
+2026 is elk gebouwd scherm van dit deel, met Inloggen en Code invullen, op 390 px naast zijn afbeelding gelegd. De
+gebruiker geeft prompt R aan de chat van het canvas, beoordeelt de schermen en exporteert ze opnieuw, met prompt B en D
+uit [phase-5.md](phase-5.md). Tot die tijd staat de oude afbeelding in de repo.
+
+- [ ] Prompt R is verwerkt in het canvas.
+- [ ] De gebruiker heeft de schermen goedgekeurd en opnieuw geëxporteerd, licht en donker.
+- [ ] De afbeeldingen, statussen en hoogtes staan in `docs/design/walker/mobile/`.
+- [ ] Wat de gebruiker anders wil dan gebouwd, is aangepast in de app.
+
+**Goedgekeurd, en veranderd**
+
+| Bestand | Wat er anders is | Waarom |
+| --- | --- | --- |
+| `error` | "Tik op "Opnieuw proberen"." heeft aanhalingstekens om de naam van de knop | Keuze van de gebruiker: een tekst op B1 die een knop letterlijk noemt, zet de naam tussen aanhalingstekens |
+| `help` | "Geen spoed, wel de politie nodig? Bel 0900-8844." staat er helemaal, met de knop eronder; het scherm wordt een regel hoger | De app toont de spoedtekst zoals de vereniging die schreef (beslissing 76) |
+| `login-code` | Onderaan staat ook de link Privacyverklaring | Zoals op Inloggen; de link staat er als het adres is ingevuld (beslissing 34) |
+| `login-code-error` | Idem | Idem |
+| `notifications` | Het lege vinkje heeft een rand van 2 px; in donker is het niet grijs gevuld | De app tekent het vinkje zelf, gelijk in elke browser |
+| `display`, `language`, `new-integration` | Alleen in donker: een leeg keuzerondje is niet grijs gevuld | De app tekent het rondje zelf, gelijk in elke browser |
+
+**Nieuw: een scherm of toestand zonder afbeelding**
+
+| Bestand | Titel | Wat |
+| --- | --- | --- |
+| `revoke-integration` | Koppeling intrekken | De vraag na "Intrekken" op Koppelingen |
+| `integrations-off` | Koppelingen — uitgezet | De beheerder heeft koppelingen uitgezet |
+| `integrations-expired` | Koppelingen — verlopen | Een eigen blok voor een verlopen koppeling |
+| `set-password-code` | Wachtwoord instellen (mag) — code nodig | Meer dan een kwartier na het inloggen met de uitnodiging |
+| `confirm-identity-no-code` | Wachtwoord instellen (via Mijn gegevens) — nog geen code | Er is nog geen code onderweg |
+| `error-no-member` | Hier liep iets mis — onbekend wie | De app weet niet wie er is ingelogd |
+| `help-error` | Spoed en contact — fout | De instellingen zijn niet op te halen; "Bel 112" werkt wel |
+
+Een verschil van een paar pixels, en een regel die op een andere plek afbreekt door het lettertype, blijft zoals het is.
+
+**Prompt R** (eenmalig, in de chat van het canvas):
+
+````text
+Pas op de pagina Mobile deze schermen aan, zodat ze gelijk zijn aan de gebouwde app. Lees eerst de bron van elk scherm
+opnieuw. Verander alleen wat hier staat: geen ander scherm, geen andere tekst en geen andere maat. Gebruik de
+onderdelen, kleuren en maten die het canvas al heeft, voor licht en voor donker (de tweak "donker"). Neem elke tekst
+letterlijk over, met de aanhalingstekens.
+
+A. Deze schermen zijn goedgekeurd en veranderen. Zet in project/canvas.json de titel van elk van "✅ <naam> ·
+goedgekeurd <datum>" op "🔴 <naam> · concept".
+1. error: de tweede alinea wordt: Tik op "Opnieuw proberen". Lukt het dan nog niet? Kom later terug.
+2. help: de tweede alinea in het blok Spoed of gevaar wordt: Geen spoed, wel de politie nodig? Bel 0900-8844.
+   De knop "Bel 0900-8844" blijft eronder staan. Maak het kader zo hoog als de inhoud.
+3. login-code en login-code-error: zet onder "Spoed of gevaar? Bel direct 112." de link Privacyverklaring, met het
+   pictogram voor een link naar buiten, precies zoals op login.
+4. notifications: het lege vinkje krijgt een rand van 2 px in de kleur voor randen van velden, en geen vulling. In donker
+   is het dus niet grijs gevuld: je ziet de kleur van de kaart.
+5. display, language en new-integration: een leeg keuzerondje heeft een rand in de kleur voor randen van velden en geen
+   vulling, ook in donker. Een gekozen rondje heeft de rand en de stip in de primaire kleur, zonder grijs ertussen.
+
+B. Deze schermen zijn nieuw. Maak elk scherm als een eigen bestand van 390 px breed en minstens 844 px hoog, naast het
+scherm waar het bij hoort, met de titel "🔴 <naam> · concept".
+6. revoke-integration, "Koppeling intrekken", naast integrations. Modaal: "Annuleren" linksboven, de initialen
+   rechtsboven, geen tabbalk. Kop: Koppeling intrekken? Tekst: De koppeling Claude op tablet werkt daarna niet meer. Je
+   kunt dit niet terugdraaien. De naam, Claude op tablet, is vet. Onderaan één knop over de volle breedte: Intrekken. Hij
+   is rood en gevuld, zoals "Bel 112" op help. "Intrekken" op integrations, integrations-off en integrations-expired
+   opent dit scherm; "Annuleren" en "Intrekken" gaan naar integrations.
+7. integrations-off, "Koppelingen — uitgezet": een kopie van integrations. Tussen de uitleg en het blok ACTIEF komt een
+   oranje melding met het waarschuwingspictogram, zoals op integration-created: De beheerder heeft koppelingen uitgezet.
+   Ze werken nu niet, en je kunt geen nieuwe maken. De knop "Nieuwe koppeling maken" en de regel eronder zijn weg.
+   "Intrekken" blijft.
+8. integrations-expired, "Koppelingen — verlopen": een kopie van integrations. Onder het blok ACTIEF komt een tweede blok
+   in dezelfde stijl, met de kop VERLOPEN en één koppeling: Weekschema, met daaronder: Alleen lezen · verlopen op 1
+   november 2026. Rechts ervan de knop "Intrekken", zoals in het blok ACTIEF.
+9. set-password-code, "Wachtwoord instellen (mag) — code nodig": een kopie van set-password. Onder de alinea "Het hoeft
+   niet. ..." komt, in deze volgorde:
+   - een rode melding met het foutpictogram: Het is te lang geleden dat je inlogde. Vul eerst de code in die je per mail
+     krijgt.
+   - de tekst: Je krijgt een mail op mila@example.org met een code van 6 cijfers. Zo weten we zeker dat jij het bent. Het
+     adres is vet.
+   - het label Code uit de e-mail met de zes vakjes, daaronder: De code plakken mag ook.
+   - in dezelfde grijze stijl: Geen code gekregen? Kijk ook in je spam.
+   Daarna volgen de velden E-mailadres en Nieuw wachtwoord. Het wachtwoord is al ingevuld, met bolletjes. Tussen
+   "Wachtwoord opslaan" en "Nu niet, ga naar de app" komt de knop: Stuur een nieuwe code (over 0:48), in de stijl van
+   login-code. Maak het kader zo hoog als de inhoud.
+10. confirm-identity-no-code, "Wachtwoord instellen (via Mijn gegevens) — nog geen code": een kopie van confirm-identity.
+   De alinea onder de kop wordt: Tik op "Stuur een nieuwe code". Je krijgt dan een mail op mila@example.org met een code
+   van 6 cijfers. Zo weten we zeker dat jij het bent. Het adres is vet. De onderste knop heet: Stuur een nieuwe code. Hij
+   telt niet af, dus hij heeft een witte achtergrond en zwarte tekst, zoals "Klaar" op integration-created.
+11. error-no-member, "Hier liep iets mis — onbekend wie": de inhoud van error in de vorm van login. Geen bovenbalk, geen
+   tabbalk. Bovenaan in het midden alleen BUURTPREVENTIE, zonder logo en zonder naam van de vereniging. Daaronder de kop,
+   de illustratie en de twee alinea's van error, dan de knop "Opnieuw proberen", de link Spoed en contact, en de twee
+   regels die onderaan login staan: Lukt het niet? Vraag het je coördinator. en: Spoed of gevaar? Bel direct 112.
+12. help-error, "Spoed en contact — fout": help zonder de instellingen van de vereniging. In het blok Spoed of gevaar
+   staan alleen de kop en de rode knop "Bel 112", zonder tekst. Eronder een rode melding met het foutpictogram: Er ging
+   iets mis. Probeer het opnieuw. Daaronder de knop "Opnieuw proberen" in de primaire kleur. Contact en melden en
+   Coördinator staan er niet.
+
+Keur niets goed: dat doe ik. Geef als antwoord:
+1. Een Markdown-tabel met elk aangepast en elk nieuw scherm: | Bestand | Titel in het canvas | Hoogte (CSS px) | Wat er
+   veranderde |.
+2. Elk punt dat niet lukte of waar je moest kiezen, met wat je koos.
+````
+
 ### Keuzes en teksten
 
 Elke fase voegt hier een regel toe per keuze die het plan openliet, per tekst die in geen goedgekeurd scherm of document
@@ -620,9 +723,9 @@ staat, en per beslissing die op de gebruiker wacht.
 | 5 | Keuze | Achter 0900 staan vier of zeven cijfers; achter 14 een netnummer van drie of vier cijfers dat met 0 begint. Ook een harde spatie telt als spatie | Zo zijn deze nummers opgebouwd, en een tekst van een website heeft vaak harde spaties. Staat er na 14 en het netnummer nog een getal, dan blijft het tekst: het kan een huisnummer met een telefoonnummer zijn | `NUMBERS` in `phone-numbers.js` |
 | 5 | Keuze | Een nummer dat vaker in dezelfde alinea staat, krijgt één knop; in een andere alinea krijgt het weer een knop | Bij een tekst in twee talen staat de knop zo onder allebei de talen. Alternatief: één knop in het hele blok | `phoneNumbersIn()` |
 | 5 | Keuze | Een alinea noemt 112 alleen als die cijfers los staan; `06 112 345 67` telt niet | Anders staat de knop onder de verkeerde alinea. De knop is er altijd | `phoneNumbersIn()` |
-| 5 | Keuze | Mislukken `GET /config` en `GET /me` allebei, dan heeft Er ging iets mis geen link naar Spoed en contact. De knop voor 112 is er dan alleen op `#/help` zelf; onderaan staat "Bel direct 112." als gewone tekst | Een scherm zonder inloggen heeft die link niet (beslissing 34). Alternatief: de link tonen als de app niet weet wie is ingelogd; dan is de knop ook zonder bereik één tik weg | `renderDeadEnd()` in `app.js` |
+| 5 | Keuze | Mislukken `GET /config` en `GET /me` allebei, dan heeft Hier liep iets mis ook een link naar Spoed en contact, met de knop voor 112 | Besloten op 27 december 2026. Alleen als de API zegt dat niemand is ingelogd, staat de link er niet | `isVisitor` in `dead-end.js` |
 | 5 | Keuze | Een link van een rij die niet met `https://` begint, telt als telefoonnummer | De instellingen nemen alleen die twee aan (beslissing 74), en zo voert een link nooit een script uit | `renderContactLink()` in `help.js` |
-| 5 | Wacht op de gebruiker | Een nummer als `+31 (0)99 123 45 67` wordt `tel:+310991234567`, met de nul erbij; dat nummer werkt waarschijnlijk niet | Beslissing 74 zegt: alleen de cijfers en een plus vooraan. Advies: na een landnummer `(0)` weglaten, ook bij de coördinator | `callAddress()` in `phone-numbers.js` |
+| 5 | Keuze | Na een landnummer laat de app `(0)` weg: `+31 (0)99 123 45 67` wordt `tel:+31991234567`. Zo ook bij de coördinator | Besloten op 27 december 2026. Die nul geldt alleen binnen het land. In `(099) 123 45 67` blijft ze staan | `callAddress()` in `phone-numbers.js` |
 | 5 | Keuze | De naam van de vereniging in de zin over de coördinator heeft geen eigen `lang` | WCAG 3.1.2 maakt een uitzondering voor namen, en de zin zelf is van de app. Alternatief: de zin in delen knippen | `questionFor()` in `help.js` |
 | 5 | Tekst | nl: "Vraag over een ronde? Mail de coördinator van {vereniging}." en "Vraag over een ronde? Bel de coördinator van {vereniging}." | De zin van de afbeelding, met de woorden uit beslissing 75 voor één knop | `help.question_mail`, `help.question_call` |
 | 5 | Tekst | en: "Emergency or danger", "Contact and reporting", "Coordinator", "Call", "Email" en "Call {number}" | De koppen en knoppen staan alleen in het Nederlands in het ontwerp; "Call 112" staat in beslissing 66 | `help.*` in `en.json` |
@@ -634,14 +737,13 @@ staat, en per beslissing die op de gebruiker wacht.
 | 6 | Keuze | Op Welkom en Wachtwoord instellen staat geen link naar de privacyverklaring | Beslissing 34 noemt alleen Inloggen en Mijn account, en de afbeeldingen hebben hem niet. Op Code invullen staat hij wel als het adres is ingevuld, terwijl die afbeelding hem ook niet heeft; dat is niet gewijzigd | `isInvitation` in `app.js` |
 | 6 | Keuze | "Je bent ingelogd." is de kop van niveau 1 en "Wil je een wachtwoord?" die van niveau 2; de titel van het tabblad is "Wil je een wachtwoord?" | Een schermlezer begint zo bij het nieuws. Alternatief: andersom; dan slaat de focus het groene vak over | `set-password.js` |
 | 6 | Keuze | De app controleert zelf op 15 tekens, vóór het versturen. Een leeg veld krijgt dezelfde melding | Zoals `docs/plans/phase-2-guessable-passwords.md`, open vraag 2 | `SHORTEST_PASSWORD` in `password-field.js` |
-| 6 | Keuze | Een kwartier na het inloggen weigert de API een nieuw wachtwoord. De app zegt dat en verwijst naar Mijn gegevens; ze vraagt hier geen code | De afbeelding heeft geen veld voor een code, en Mijn gegevens wel (fase 7). Alternatief: hier ook een code vragen | `showFailure()` in `set-password.js` |
+| 6 | Keuze | Meer dan een kwartier na het inloggen vraagt Wachtwoord instellen een code in hetzelfde formulier; het wachtwoord blijft staan | Besloten op 27 december 2026, zodat de loper niet naar Mijn gegevens hoeft. Het werkt zoals daar | `PasswordSaving` |
 | 6 | Keuze | Na het opslaan volgt Start met de melding "Je wachtwoord is opgeslagen.", en de terugknop slaat Wachtwoord instellen over | Net als de bevestiging op Mijn gegevens (`confirm-identity.md`) | `leavePage()` in `app.js` |
 | 6 | Keuze | Een fout bij een veld heeft overal een pictogram en het rood `#B42318`, ook op Inloggen | Zo staat het op `set-password-error` en in de README onder Kleuren. Alternatief: alleen op Wachtwoord instellen | `fieldError()` in `message.js`, `.field-error` in `app.css` |
 | 6 | Keuze | Het veld voor een wachtwoord is één component, ook voor Inloggen | Fase 7 heeft hetzelfde veld nodig | `password-field.js` |
 | 6 | Keuze | Na uitloggen, en als de sessie stopt, gebruikt de app de instellingen die ze al had in de taal van de telefoon, zonder de velden die alleen een lid krijgt | Uitloggen vraagt zo geen extra verzoek en werkt zonder bereik. Alternatief: `GET /config` opnieuw ophalen; dan heeft Welkom zonder bereik geen tekst in de goede taal | `showVisitorSettings()` in `app.js` |
 | 6 | Tekst | nl: "Je hebt het te vaak geprobeerd. Wacht tot {tijd} en probeer het opnieuw." en: "You tried too often. Wait until {time} and try again." | Bij te veel pogingen met een uitnodiging (429) | `welcome.too_many_tries` |
 | 6 | Tekst | nl: "Kies een wachtwoord van minstens 15 tekens." en: "Choose a password of at least 15 characters." | `confirm-identity.md` vraagt een fout die de lengte noemt | `password.too_short` |
-| 6 | Tekst | nl: "Het is te lang geleden dat je inlogde. Stel je wachtwoord in via Mijn account → Mijn gegevens." en: "You logged in too long ago. Set your password under My account → My details." | Bij `reauthentication_required` | `password.too_late` |
 | 6 | Tekst | nl: "Je wachtwoord is opgeslagen." en: "Your password is saved." | De melding op Start | `password.saved` |
 | 6 | Tekst | en: "This invitation works once, for two days. After that you log in with a code by email, or with a password if you set one." en "Tip: you can put this app on the home screen of your phone. After you log in, you can read how under My account." | Vertaling van de afbeelding | `welcome.*` in `en.json` |
 | 6 | Tekst | en: "You are logged in.", "Do you want a password?", "You do not have to. Without a password you log in with a code by email. With a password it is quicker.", "New password", "Save password", "Not now, go to the app" en "You can also set one later under My account → My details." | Vertaling van de afbeelding | `password.*` in `en.json` |
@@ -684,11 +786,13 @@ staat, en per beslissing die op de gebruiker wacht.
 | 8 | Keuze | Lukt kopiëren niet, dan selecteert de app de code en zegt ze dat | Een browser kan kopiëren weigeren, en de code is maar één keer te zien | `copy()` in `new-integration.js` |
 | 8 | Keuze | Een verlopen koppeling staat in een eigen blok, "Verlopen", met de dag waarop die stopte en ook met "Intrekken" | De API houdt haar in de lijst, zodat het lid ziet waarom een programma stopte. Alternatief: niet tonen | `renderIntegrations()` in `integrations.js` |
 | 8 | Keuze | Na het intrekken haalt de app de lijst opnieuw op en gaat de focus naar de kop | De knop is dan weg; zoals bij Start | `loadAfterChange()` in `integrations.js` |
-| 8 | Keuze | Heeft de beheerder tokens uitgezet, dan hoort de loper dat pas na "Koppeling maken" | `GET /config` geeft een loper die instelling niet, en beslissing 67 wil er geen regel over op Koppelingen. Alternatief: het veld aan een lid geven en de knop weglaten | `showFailure()` in `new-integration.js` |
+| 8 | Keuze | Heeft de beheerder tokens uitgezet, dan zegt Koppelingen dat en is er geen knop voor een nieuwe. `GET /me/tokens` geeft daarvoor `apiAccess`; de export van een lid heeft het veld daardoor ook | Besloten op 27 december 2026: de loper hoort het dan niet pas na het formulier. Intrekken blijft werken | `ListApiTokensOutput`, `integrations.js` |
+| 8 | Tekst | nl: "De beheerder heeft koppelingen uitgezet. Ze werken nu niet, en je kunt geen nieuwe maken." en: "The admin switched integrations off. They do not work now, and you cannot create a new one." | Op Koppelingen, en na "Koppeling maken" als het net is uitgezet | `integrations.switched_off` |
 | 8 | Keuze | Een koppeling die een beheerder via de API maakte met het recht om te beheren, toont "Lezen, wijzigen en beheren" | Het formulier biedt dat recht niet aan (beslissing 55), maar de lijst moet kloppen | `describeScopes()` in `scopes.js` |
 | 8 | Keuze | De rondjes bij "Wat mag de koppeling?" tekent de app zelf | Zo is de hele kaart te tikken en volgt de kleur de vereniging, ook in Safari 15.0. Op de donkere afbeelding is het lege rondje grijs gevuld, omdat Chrome het daar tekent; in de app is het leeg. Fase 9 kan ze gebruiken | `.option` in `app.css` |
 | 8 | Keuze | Wat op 390 px nog afwijkt van de afbeeldingen: "Bevestigen" staat ongeveer 4 px lager, en op de pagina van de gemaakte koppeling staan de code en "Kopiëren" 1 tot 2 px lager | De knoppen en meldingen delen hun maten met de andere schermen. Het lettertype is op de afbeeldingen anders; regels breken daardoor soms op een andere plek af | `.screen-integration` in `app.css` |
-| 8 | Wacht op de gebruiker | "Intrekken" werkt meteen, zonder vraag vooraf, en is niet terug te draaien | De goedgekeurde afbeelding heeft geen stap om te bevestigen. Wie twee koppelingen heeft en snel twee keer tikt, kan na het verversen op de volgende knop uitkomen. Advies: een scherm of vraag "Koppeling intrekken?" ontwerpen, zoals Afmelden bevestigen | `revoke()` in `integrations.js` |
+| 8 | Keuze | "Intrekken" opent eerst een scherm met de vraag "Koppeling intrekken?", op `#/account/integrations/<id>/revoke` | Besloten op 27 december 2026: intrekken is niet terug te draaien. Het scherm heeft nog geen goedgekeurde afbeelding, zie Schermen terug naar concept | `revoke-integration.js` |
+| 8 | Tekst | nl: "Koppeling intrekken?", "De koppeling {naam} werkt daarna niet meer. Je kunt dit niet terugdraaien." en "Deze koppeling is er niet meer." en: "Revoke integration?", "The integration {name} will stop working. You cannot undo this." en "This integration no longer exists." | De vraag, en wat er staat als een ander apparaat de koppeling al introk | `page.revoke_integration`, `integrations.revoke_consequence`, `integrations.gone` |
 | 8 | Tekst | nl: "Even geduld, je koppelingen komen eraan." en "Je hebt geen koppelingen." en: "One moment, your integrations are on their way." en "You have no integrations." | Toestanden die niet op de afbeelding staan | `integrations.loading`, `integrations.none` |
 | 8 | Tekst | nl: "Verlopen", "verlopen op {datum}", "laatst gebruikt vandaag", "laatst gebruikt op {datum}" en "nog niet gebruikt" en: "Expired", "expired on {date}", "last used today", "last used on {date}" en "not used yet" | De afbeelding toont alleen "verloopt" en "laatst gebruikt gisteren" | `integrations.*` |
 | 8 | Tekst | nl: "Alleen wijzigen", "Alleen beheren", "Lezen en beheren", "Wijzigen en beheren" en "Lezen, wijzigen en beheren" en: "Change only", "Manage only", "Read and manage", "Change and manage" en "Read, change and manage" | Een koppeling die via de API is gemaakt, kan andere rechten hebben dan de twee op de afbeelding | `scope.*`, `describeScopes()` in `scopes.js` |
@@ -721,7 +825,7 @@ staat, en per beslissing die op de gebruiker wacht.
 | 10 | Keuze | De keuze tussen iPhone en Android is een keuzerondje in de vorm van twee vakken naast elkaar | Zoals de afbeelding, en met het toetsenbord en een schermlezer een gewone keuze. In donker heeft het gekozen vak een eigen kleur, `--raised` | `.segments` in `app.css` |
 | 10 | Keuze | In de geïnstalleerde app blijft de inleiding staan; de keuze, de stappen en de zin eronder vervallen | Het ontwerp vervangt "de keuze en de stappen"; de zin eronder hoort bij de stappen | `screens/install-app.js` |
 | 10 | Keuze | De stappen voor Android hebben geen pictogram; "Toevoegen aan startscherm", "App installeren" en "Installeren" zijn vet | Op de afbeelding staat alleen de iPhone, met zijn knoppen vet. "Tik op Delen" is daar niet vet en blijft zo | `install.android_*` in `i18n/` |
-| 10 | Wacht op de gebruiker | Mijn activiteit zegt "Inloggen wordt 90 dagen bewaard, de rest twee jaar", maar niets ruimt het auditlog al op; dat komt in fase 6b | De zin staat op de goedgekeurde afbeelding en is zo gebouwd. Advies: houden, en fase 6b vóór de eerste release met echte leden bouwen; anders de zin tot dan aanpassen | `activity.intro` in `i18n/` |
+| 10 | Keuze | Mijn activiteit zegt "Inloggen wordt 90 dagen bewaard, de rest twee jaar"; het opruimen zelf komt in fase 6b | Besloten op 27 december 2026: de zin blijft. Fase 6b in `plan.md` moet het opruimen klaar hebben vóór de eerste release met echte leden, en bewijst dat met een test | `activity.intro` in `i18n/` |
 | 10 | Tekst | nl: "Afgemeld voor een ronde", "Loper afgemeld voor een ronde", "Loper automatisch afgemeld voor een ronde", "Een ronde gepland", "Een ronde gewijzigd", "Gemeld dat een ronde niet doorging", "Opmerking geplaatst bij een ronde", "Opmerking verwijderd bij een ronde", "Resultaat gemeld van een ronde" en "Resultaat verwijderd van een ronde" en: "Signed up for a round", "Withdrawn from a round", "Walker removed from a round", "Walker automatically withdrawn from a round", "A round planned", "A round changed", "Reported that a round did not take place", "Comment added to a round", "Comment deleted from a round", "Result reported of a round" en "Result deleted of a round" | Bij een verwijderde ronde; `my-activity.md` geeft alleen "Aangemeld voor een ronde" | `activity.*_some` |
 | 10 | Tekst | nl: "Even geduld, je activiteit komt eraan." en "Er staat nog niets in je activiteit." en: "One moment, your activity is on its way." en "There is nothing in your activity yet." | Toestanden die niet op de afbeelding staan | `activity.loading`, `activity.none` |
 | 10 | Tekst | en: "What you did in the app lately. Logins are kept for 90 days, the rest for two years.", "Today, {time}" en "Load more" | Vertaling van de afbeelding | `activity.*` in `en.json` |
@@ -733,4 +837,6 @@ staat, en per beslissing die op de gebruiker wacht.
 | Review | Keuze | `GET /config` en `GET /me` krijgen bij het starten en bij het inloggen tien seconden; daarna telt het als geen internet | Zonder grens blijft Spoed en contact leeg zolang een verzoek hangt, dus zonder knop voor 112. Dat is per verzoek, en het zijn er twee, of drie als het lid een andere taal heeft dan de telefoon. Keerzijde: met heel traag internet ziet een lid een foutscherm waar de app anders alsnog laadde. Alternatief: langer, dan duurt het ook langer tot de knop voor 112 er staat | `ANSWER_WITHIN` in `api.js` |
 | Review | Keuze | Inloggen op een adres dat de app niet kent, leidt naar Start | Een beschadigde link uit een uitnodiging bevat het geheim, en dat hoort niet in de opslag van de telefoon. Alternatief: het adres tonen als Pagina niet gevonden, zonder het te bewaren | `returnPath()` in `session.js` |
 | Review | Keuze | Een tik met Ctrl, Cmd of Shift op "Wachtwoord instellen" of "Nieuwe koppeling maken" verstuurt geen code | De pagina opent dan in een ander tabblad, dat van de tik niets weet. Daar staat hoe je een code krijgt | `askForCode()` in `confirmation.js` |
-| Review | Tekst | nl: "Tik op Stuur een nieuwe code. Je krijgt dan een mail op {email} met een code van 6 cijfers. Zo weten we zeker dat jij het bent." en: "Tap Send a new code. You will then get an email at {email} with a six-digit code. That way we know for sure that it is you." | Staat er als er geen code onderweg is; de goedgekeurde tekst belooft dan een mail die niet komt | `confirm.not_sent` |
+| Review | Tekst | nl: "Tik op "Stuur een nieuwe code". Je krijgt dan een mail op {email} met een code van 6 cijfers. Zo weten we zeker dat jij het bent." en: "Tap "Send a new code". You will then get an email at {email} with a six-digit code. That way we know for sure that it is you." | Staat er als er geen code onderweg is; de goedgekeurde tekst belooft dan een mail die niet komt | `confirm.not_sent` |
+| Review | Tekst | nl: "Tik op "Opnieuw proberen". Lukt het dan nog niet? Kom later terug." en: "Tap "Try again". Does it still not work? Come back later." | Besloten op 27 december 2026: een tekst die een knop letterlijk noemt, zet de naam tussen aanhalingstekens (`docs/writing.md`) | `error.advice` |
+| Review | Keuze | De CI-job "Browser" is gesplitst in zes: Chromium, WebKit en Firefox, elk in twee helften | Besloten op 27 december 2026: samen duurden ze een half uur. Branch protection kijkt alleen naar "CI passed" | `ci.yml`, `BrowserJobMatrixTest` |

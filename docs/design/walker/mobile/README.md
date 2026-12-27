@@ -46,7 +46,10 @@ This is the only list of walker screens on a phone; the phase plan points here. 
 gets a row here with status "draft" and its height in the same change. Canvas titles are quoted from the canvas,
 without the mark in front and the status after the "·".
 
-As of 26 December 2026.
+As of 27 December 2026. Eight screens went back to "draft" on that day, because the app differs from them: `error`,
+`help`, `login-code`, `login-code-error`, `notifications`, `display`, `language` and `new-integration`. They are built,
+and their images show the version approved before. What differs is in [the
+plan](../../../plans/phase-5-account.md#schermen-terug-naar-concept).
 
 ### Sign-in
 
@@ -55,8 +58,8 @@ As of 26 December 2026.
 | `login.png` | Inloggen | approved 2026-12-25 | 844 |
 | `login-error.png` | Inloggen — fout | approved 2026-12-25 | 844 |
 | `session-expired.png` | Opnieuw inloggen | approved 2026-12-25 | 848 (scrolls) |
-| `login-code.png` | Code invullen | approved 2026-12-26 | 844 |
-| `login-code-error.png` | Code invullen — fout | approved 2026-12-26 | 844 |
+| `login-code.png` | Code invullen | draft | 844 |
+| `login-code-error.png` | Code invullen — fout | draft | 844 |
 | `welcome.png` | Welkom (uitnodiging) | approved 2026-12-26 | 844 |
 | `set-password.png` | Wachtwoord instellen (mag) | approved 2026-12-26 | 911 (scrolls) |
 | `set-password-error.png` | Wachtwoord instellen — fout | approved 2026-12-26 | 963 (scrolls) |
@@ -147,9 +150,9 @@ What Start does and which rules it follows: [start.md](start.md).
 | `download-data.png` | Mijn gegevens downloaden | approved 2026-12-25 | 844 |
 | `confirm-identity.png` | Wachtwoord instellen (via Mijn gegevens) | approved 2026-12-26 | 844 |
 | `my-activity.png` | Mijn activiteit | approved 2026-12-26 | 850 (scrolls) |
-| `notifications.png` | Meldingen | approved 2026-12-26 | 866 (scrolls) |
-| `display.png` | Weergave | approved 2026-12-26 | 915 (scrolls) |
-| `language.png` | Taal | approved 2026-12-26 | 844 |
+| `notifications.png` | Meldingen | draft | 866 (scrolls) |
+| `display.png` | Weergave | draft | 915 (scrolls) |
+| `language.png` | Taal | draft | 844 |
 | `install-app.png` | App op de telefoon | approved 2026-12-26 | 844 |
 
 What setting a password from Mijn gegevens does and which rules it follows: [confirm-identity.md](confirm-identity.md).
@@ -210,18 +213,18 @@ in the look of the status "good". The image shows the steps for the iPhone.
 | --- | --- | --- | --- |
 | `integrations.png` | Koppelingen | approved 2026-12-26 | 844 |
 | `confirm-identity-integration.png` | Nieuwe koppeling — bevestigen | approved 2026-12-25 | 844 |
-| `new-integration.png` | Nieuwe koppeling | approved 2026-12-25 | 844 |
+| `new-integration.png` | Nieuwe koppeling | draft | 844 |
 | `integration-created.png` | Koppeling gemaakt | approved 2026-12-25 | 844 |
 
 ### General
 
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
-| `error.png` | Hier liep iets mis | approved 2026-12-26 | 844 |
+| `error.png` | Hier liep iets mis | draft | 844 |
 | `error-offline.png` | Er ging iets mis — geen bereik | approved 2026-12-26 | 844 |
 | `page-not-found.png` | Pagina niet gevonden | approved 2026-12-26 | 844 |
 | `under-construction.png` | In aanbouw | approved 2026-12-26 | 844 |
-| `help.png` | Spoed en contact | approved 2026-12-26 | 1086 (scrolls) |
+| `help.png` | Spoed en contact | draft | 1086 (scrolls) |
 | `handbook.png` | Handleiding voor lopers | later | 999 (scrolls) |
 
 Why the groups are as they are:

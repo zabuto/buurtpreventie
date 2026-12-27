@@ -1318,7 +1318,7 @@ notitie. Lees de bron van elk scherm opnieuw en ga niet af op wat je eerder deed
 
 A. Welke schermen er zijn. Verwacht, op bestandsnaam:
    Inloggen: login, login-error, session-expired, login-code, login-code-error, welcome, set-password,
-   set-password-error, browser-unsupported.
+   set-password-error, set-password-code, browser-unsupported.
    Start: Main (Start), start-during-round, start-empty, start-offline, no-connection, update-available.
    Kalender: calendar, calendar-list, calendar-past.
    Ronde plannen: plan-round, form-error, change-round.
@@ -1328,25 +1328,27 @@ A. Welke schermen er zijn. Verwacht, op bestandsnaam:
    Resultaat: report-result, round-not-walked, round-past.
    Mijn rondes: my-rounds, my-rounds-empty.
    Fouten bij een ronde: not-found, no-access.
-   Mijn account: my-account, my-details, download-data, confirm-identity, my-activity, notifications, display,
-   language, install-app.
-   Koppelingen: integrations, confirm-identity-integration, new-integration, integration-created.
-   Algemeen: error, error-offline, page-not-found, under-construction, help. Met "· later" in de titel:
+   Mijn account: my-account, my-details, download-data, confirm-identity, confirm-identity-no-code, my-activity,
+   notifications, display, language, install-app.
+   Koppelingen: integrations, integrations-off, integrations-expired, revoke-integration, confirm-identity-integration,
+   new-integration, integration-created.
+   Algemeen: error, error-offline, error-no-member, page-not-found, under-construction, help, help-error. Met "· later" in de titel:
    handbook; dat controleer je alleen op zijn titel. flow heeft geen status. Elk ander scherm heeft "· concept", tenzij
    ik het na deze controle goedkeurde.
 
 B. Navigatie
-   1. Zonder inloggen (de negen schermen onder Inloggen): geen bovenbalk, geen tabbalk, geen belknop en geen link om te
+   1. Zonder inloggen (de tien schermen onder Inloggen, en error-no-member): geen bovenbalk, geen tabbalk, geen belknop en geen link om te
       bellen. Onderaan, in deze volgorde: "Lukt het niet? Vraag het je coördinator." en "Spoed of gevaar? Bel direct
       112.".
    2. Ingelogd: rechtsboven een rondje met initialen naar my-account, met "Mijn account" als naam voor schermlezers.
    3. Tabbalk met precies Start, Kalender, Mijn rondes op elk ingelogd scherm, behalve de modale. Geen gemarkeerd tabblad
-      op my-account en de schermen daaronder, help, page-not-found, not-found, no-access, error, error-offline en
+      op my-account en de schermen daaronder, help, help-error, page-not-found, not-found, no-access, error, error-offline en
       under-construction.
    4. Modaal: plan-round, form-error, change-round, report-result, add-comment, confirm-withdrawal,
-      confirm-withdrawal-last, round-not-walked, confirm-identity, confirm-identity-integration. Geen tabbalk, precies één "Annuleren" en die staat
+      confirm-withdrawal-last, round-not-walked, confirm-identity, confirm-identity-no-code, confirm-identity-integration,
+      revoke-integration. Geen tabbalk, precies één "Annuleren" en die staat
       bovenaan. Onderaan de hoofdknop; alleen change-round (Ronde verwijderen), report-result (De ronde ging niet door)
-      en de twee schermen confirm-identity (Stuur een nieuwe code) hebben daaronder een tweede actie.
+      en de drie schermen confirm-identity (Stuur een nieuwe code) hebben daaronder een tweede actie.
       De kop van confirm-identity is "Wachtwoord instellen", gelijk aan de knop op my-details, met de velden Code uit de
       e-mail en Nieuw wachtwoord en de knop "Wachtwoord opslaan". Die van confirm-identity-integration en
       new-integration is "Nieuwe koppeling maken", gelijk aan de knop op integrations; de eerste heeft alleen de code en
@@ -1360,7 +1362,8 @@ B. Navigatie
 
 C. Doodlopende schermen (page-not-found, not-found, no-access, error, error-offline, under-construction)
    8. Van boven naar beneden: kop, illustratie, korte uitleg, één hoofdknop, link Spoed en contact, en geen regel
-      over 112. Hoofdknop: "Naar Start", bij error en error-offline "Opnieuw proberen", bij under-construction "Terug".
+      over 112. error-no-member is error zonder inloggen, dus daar staan de twee regels uit punt 1 wel. Hoofdknop:
+      "Naar Start", bij error en error-offline "Opnieuw proberen", bij under-construction "Terug".
       Een woordgrap staat alleen op deze schermen.
 
 D. Vaste teksten, letterlijk
@@ -1375,7 +1378,7 @@ D. Vaste teksten, letterlijk
        elkaar horen. Geen bekende zin, niet je naam en niet je e-mailadres."
    12. report-result, add-comment, plan-round en form-error: "Schrijf geen namen, kentekens of signalementen. Zag je iets
        strafbaars? Geef het direct door aan de politie."
-   13. help: de spoedtekst met precies één knop "Bel 112" en 0900-8844 als belknop (geen ander ingelogd scherm noemt
+   13. help-error heeft alleen de knop "Bel 112", een foutmelding en "Opnieuw proberen". help: de spoedtekst met precies één knop "Bel 112" en 0900-8844 als belknop (geen ander ingelogd scherm noemt
        112, behalve in een notitie van een loper), onder "Contact en melden" drie voorbeeldrijen met naam, link en
        toelichting (twee naar buiten, één om te bellen), en daaronder de coördinator met Bellen en Mailen (met één van
        de twee één brede knop, zonder allebei geen blok). BuitenBeter staat alleen in een voorbeeldrij. Geen link naar
