@@ -77,6 +77,18 @@ final class BrowserJobImagesTest extends TestCase
     }
 
     /**
+     * Every request that changes something waits for the disk of the database, and the disk of a runner can stall for
+     * longer than a test waits.
+     */
+    #[Test]
+    public function it_keeps_the_data_of_the_database_in_memory(): void
+    {
+        $containers = $this->startedContainers();
+
+        self::assertMatchesRegularExpression('~ --name database .*--tmpfs /var/lib/mysql\b.* mariadb:~', $containers);
+    }
+
+    /**
      * @return string the arguments of every `docker run` of the job, one container per line
      */
     private function startedContainers(): string

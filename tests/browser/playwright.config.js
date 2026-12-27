@@ -27,11 +27,17 @@ const appearance = ENGINES.flatMap((browserName) =>
     ),
 );
 
+// A runner in CI can stall for several seconds, which says nothing about the app. A test that passes takes no longer.
+const LIMITS = process.env.CI ? { test: 60_000, result: 15_000 } : { test: 30_000, result: 5_000 };
+
 export default defineConfig({
     testDir: 'specs',
+    timeout: LIMITS.test,
+    expect: { timeout: LIMITS.result },
     outputDir: 'test-results',
     fullyParallel: true,
     forbidOnly: Boolean(process.env.CI),
+    // A second try would hide a fault that shows only now and then.
     retries: 0,
     workers: process.env.CI ? 4 : undefined,
     reporter: 'list',
