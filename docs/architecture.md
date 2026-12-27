@@ -336,7 +336,8 @@ the answer does not tell which one a guess broke; the list of common passwords s
 leaves the server. A new
 token expires within 365 days and its secret is only in the answer to `POST`. The member gets a mail
 (`account.token_created`) with its name, scopes and expiry, never the secret, so a token they did not make stands out.
-`GET /me/tokens` (`ListApiTokens`) lists the tokens not revoked, and `DELETE /me/tokens/{id}` (`RevokeApiToken`) revokes
+`GET /me/tokens` (`ListApiTokens`) lists the tokens not revoked, with `apiAccess` for whether the admin has tokens
+switched on, and `DELETE /me/tokens/{id}` (`RevokeApiToken`) revokes
 one. `GET /me/activity` (`ListOwnActivity`) gives the member's own audit entries, 50 a page; of an entry about another
 member, such as a role an admin gave, it keeps the action but not who it was about or what changed. An entry about a
 round has the start of that round in `roundStartsAt`, read through `RoundDirectory` once per page; it is null for a

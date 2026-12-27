@@ -28,6 +28,7 @@ supported browser is Safari 15.0, so the scripts are ES2021. Why Lit, and why wi
 | `js/components/app.js` | `<bp-app>`: everything around a screen, and which screen the address asks for |
 | `js/components/announcements.js` | `Announcements`: the notice above the tab bar and the problem below the top bar |
 | `js/components/confirmation.js` | `Confirmation`: the part of a page that asks for a code from the mail before a sensitive action |
+| `js/components/password-saving.js` | `PasswordSaving`: the code, when one is needed, and then the new password, for both pages that set one |
 | `js/components/` | `Element` and `Screen`, the bases of every component; the password field, the code field and messages in a form, icons, fetching data again, the time, focus clear of the bars |
 | `js/screens/` | One component per screen |
 
