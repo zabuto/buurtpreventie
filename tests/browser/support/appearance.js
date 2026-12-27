@@ -45,11 +45,17 @@ async function expectNoMotion(page) {
     expect(moving, 'motion with prefers-reduced-motion').toEqual([]);
 }
 
+function waitForMotion(page) {
+    return page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished)));
+}
+
 /** Everything that holds for every state of every screen. */
 export async function expectGoodAppearance(page) {
-    await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished)));
+    await waitForMotion(page);
     await expectAccessible(page);
     await expectNoMotion(page);
+    // Allowing motion starts every animation from its beginning, and a bar that slides in moves what has the focus.
+    await waitForMotion(page);
     await expectFocusInView(page);
     await expectReflow(page);
 }

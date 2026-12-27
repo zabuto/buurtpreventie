@@ -48,10 +48,6 @@ en vindt Spoed en contact.
 - **Let op**: geeft `GET /config` een nieuw veld alleen aan een lid, zet het dan ook in `forVisitor()` in `app.js`.
 - **Let op**: `display.spec.js` bezoekt elk scherm met Extra groot en tekst op 200%, ook `#/account/activity` en
   `#/account/install-app`. `expectReflow()` verdubbelt de maat die op het scherm staat.
-- **Let op**: `integrations.spec.js:46` ("the integrations after a failure") was in fase 9 op `chromium 320 dark` twee
-  keer achter elkaar rood op de focus na Shift+Tab: in de volledige run en bij het opnieuw draaien van dat bestand.
-  Daarna 72 van 72 groen met herhalen, ook met de `app.css` van voor fase 9, en de volledige run groen. De oorzaak is
-  niet gevonden.
 
 ## Doel
 
