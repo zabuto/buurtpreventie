@@ -23,7 +23,7 @@ const bodies = (calls, key) => calls.filter((call) => call.key === key).map(({ b
 const asked = (calls) => bodies(calls, 'POST /auth/login-code');
 const created = (calls) => bodies(calls, 'POST /me/tokens');
 
-/** The page after a tap on Koppelingen, on Monday 16 November 2026, 19:00, unless `now` is another moment. */
+/** The page after a tap on Integrations, on Monday 16 November 2026, 19:00, unless `now` is another moment. */
 async function openNewIntegration(page, { now = MONDAY_EVENING, ...answers } = {}) {
     await page.clock.setFixedTime(now);
     const calls = await mockApi(page, {

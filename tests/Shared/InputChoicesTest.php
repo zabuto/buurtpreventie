@@ -78,9 +78,11 @@ final class InputChoicesTest extends TestCase
 
         $accepted = [];
         foreach ([...$values, 'unknown'] as $value) {
-            if (0 === \count($validator->validate($input($value)))) {
-                $accepted[] = $value;
+            if (0 !== \count($validator->validate($input($value)))) {
+                continue;
             }
+
+            $accepted[] = $value;
         }
 
         $this->assertSame($values, $accepted);

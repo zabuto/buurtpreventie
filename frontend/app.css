@@ -37,7 +37,7 @@
 
 /*
  * The colours of the association are checked against the surface, as the page behind it is darker. Dark follows the
- * phone, unless a member chose on Weergave; without nesting, the dark colours stand once for each.
+ * phone, unless a member chose on Display; without nesting, the dark colours stand once for each.
  */
 @media (prefers-color-scheme: dark) {
     :root:not([data-scheme='light']) {
@@ -117,7 +117,7 @@
     box-sizing: border-box;
 }
 
-/* 18px by default; appearance.js puts the text size of an iPhone in --phone-size, and Weergave the scale. */
+/* 18px by default; appearance.js puts the text size of an iPhone in --phone-size, and Display the scale. */
 html {
     font-size: calc(var(--phone-size, 112.5%) * var(--text-scale, 1));
     -webkit-text-size-adjust: 100%;
@@ -1345,7 +1345,7 @@ bp-password-field .hint {
     text-align: center;
 }
 
-/* Spoed en contact */
+/* SOS and contact */
 
 .screen-help {
     gap: 0.8889rem;
@@ -1414,7 +1414,7 @@ bp-password-field .hint {
     height: 1rem;
 }
 
-/* Mijn gegevens and the pages below it */
+/* My details and the pages below it */
 
 .screen-details {
     gap: 0.8889rem;
@@ -1609,7 +1609,7 @@ bp-password-field .hint {
     height: 1.1111rem;
 }
 
-/* Meldingen, Weergave and Taal */
+/* Notifications, Display and Language */
 
 .screen-settings {
     gap: 0.8889rem;
@@ -1620,7 +1620,7 @@ bp-password-field .hint {
     color: var(--muted);
 }
 
-/* On Weergave, Taal and App op de telefoon that line belongs to the heading; on Meldingen it introduces the address. */
+/* On Display, Language and App on your phone that line belongs to the heading; on Notifications it introduces the address. */
 .screen-display h1 + p,
 .screen-install-app h1 + p,
 .screen-language h1 + p {
@@ -1652,7 +1652,7 @@ bp-password-field .hint {
     margin-bottom: 0.0556rem;
 }
 
-/* Koppelingen, and the steps to a new one */
+/* Integrations, and the steps to a new one */
 
 .screen-integrations,
 .screen-integration {
@@ -1730,7 +1730,7 @@ bp-password-field .hint {
     margin-top: -0.5556rem;
 }
 
-/* Mijn activiteit */
+/* My activity */
 
 /* The line between two entries runs from edge to edge. */
 .activity {
@@ -1746,7 +1746,7 @@ bp-password-field .hint {
     font-size: 0.8333rem;
 }
 
-/* App op de telefoon */
+/* App on your phone */
 
 /* A choice of two beside each other, or below each other with large text. */
 .segments {

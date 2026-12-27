@@ -45,7 +45,7 @@ export function gap(startsAt, walkers, more = {}) {
 
 /**
  * The answers behind Start, whose four lists are `current`, `upcoming`, `toReport` and `gaps`, and behind an empty
- * Koppelingen and Mijn activiteit.
+ * Integrations and My activity.
  */
 export function startAnswers({ current = [], upcoming = [], toReport = [], gaps = [], me = MARY } = {}) {
     const views = { all: current, upcoming, to_report: toReport };

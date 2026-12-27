@@ -14,8 +14,8 @@ use RecursiveIteratorIterator;
 use SplFileInfo;
 
 /**
- * Mijn activiteit shows what a member did from the audit log. An action without a line of its own reads "Iets
- * gewijzigd" there, so a handler that records a new action needs a line in js/activity.js.
+ * My activity shows what a member did from the audit log. An action without a line of its own reads "Something
+ * changed" there, so a handler that records a new action needs a line in js/activity.js.
  */
 #[Group('integration')]
 final class ActivityLinesTest extends TestCase
@@ -91,9 +91,11 @@ final class ActivityLinesTest extends TestCase
         $sources = [];
         /** @var SplFileInfo $file */
         foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(self::SOURCE, FilesystemIterator::SKIP_DOTS)) as $file) {
-            if ('php' === $file->getExtension()) {
-                $sources[\substr($file->getPathname(), \strlen(self::SOURCE) + 1)] = (string) \file_get_contents($file->getPathname());
+            if ('php' !== $file->getExtension()) {
+                continue;
             }
+
+            $sources[\substr($file->getPathname(), \strlen(self::SOURCE) + 1)] = (string) \file_get_contents($file->getPathname());
         }
         \ksort($sources);
 

@@ -218,7 +218,7 @@ test('a visitor who is not logged in gets no button for 112 when the settings fa
     await expect(page.getByRole('contentinfo')).toContainText('Bel direct 112.');
 });
 
-/** Spoed en contact of a member whose login worked, while every request for the settings after it fails. */
+/** SOS and contact of a member whose login worked, while every request for the settings after it fails. */
 async function logInWithoutSettings(page) {
     let me = [401, { type: 'urn:buurtpreventie:problem:unauthorized' }];
     const calls = await mockApi(page, {

@@ -1,4 +1,4 @@
-// What a member chose on Weergave: light or dark, and the size of the text. Only the device keeps it. It runs before the
+// What a member chose on Display: light or dark, and the size of the text. Only the device keeps it. It runs before the
 // first paint, so a page never shows in the other colours or size first, and it is ES5 like the notice for old browsers.
 (function () {
     'use strict';

@@ -45,7 +45,7 @@ function forVisitor(config) {
  * Everything around a screen: the settings of the association and which screen the address asks for. `session` knows who
  * is logged in, `announcements` what to tell outside a screen.
  *
- * Taal alone gets a function, `choose`, as it has to know whether the choice held.
+ * Language alone gets a function, `choose`, as it has to know whether the choice held.
  *
  * A screen tells what happened with an event: "signed-in" ({ returnTo }), "invitation-ended" ({ text }),
  * "code-requested", "session-ended", "log-out", "member-changed" (the fields that changed), "done" ({ path, text }),
@@ -180,7 +180,7 @@ class App extends Element {
         }
     }
 
-    /** Without the settings no page but Spoed en contact can show, so that failure stays. */
+    /** Without the settings no page but SOS and contact can show, so that failure stays. */
     clearFailure() {
         if (this.config) {
             this.failure = null;
@@ -208,7 +208,7 @@ class App extends Element {
         return this.failure === 'error' && this.isDeadEnd && !this.session.member && !this.session.isVisitor;
     }
 
-    /** Spoed en contact shows whatever fails, because it has the only button for 112; only a visitor has to log in. */
+    /** SOS and contact shows whatever fails, because it has the only button for 112; only a visitor has to log in. */
     get isDeadEnd() {
         return Boolean(this.failure) && (this.route.screen !== 'help' || this.session.isVisitor);
     }

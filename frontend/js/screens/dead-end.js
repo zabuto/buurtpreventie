@@ -13,10 +13,10 @@ const KINDS = {
 };
 
 /**
- * A page where the walker cannot go on: what is the matter, one button that helps and the way to Spoed en contact. An
+ * A page where the walker cannot go on: what is the matter, one button that helps and the way to SOS and contact. An
  * under-construction page carries the name of the page to come in `name`. "Try again" sends the event "retry".
  *
- * Spoed en contact shows the details of an association, so a visitor (`isVisitor`) has no way to it, and neither has
+ * SOS and contact shows the details of an association, so a visitor (`isVisitor`) has no way to it, and neither has
  * somebody the app cannot recognise (`isUnrecognised`).
  */
 class DeadEnd extends Screen {

@@ -109,7 +109,7 @@ export class Session {
 
     /**
      * Reads who is logged in, at the start of a visit and with "Try again". The member is known before the settings in
-     * their language arrive, and without any settings: a failure of those leaves the way to Spoed en contact.
+     * their language arrive, and without any settings: a failure of those leaves the way to SOS and contact.
      * GET /me is not for a visitor: every browser writes its answer, a 401, in the console as an error.
      */
     async restore({ isVisitor }) {

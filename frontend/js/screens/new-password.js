@@ -4,7 +4,7 @@ import { PasswordSaving } from '../components/password-saving.js';
 import { t } from '../i18n.js';
 
 /**
- * Choosing a password from Mijn gegevens, after a code from the mail. The rules are in
+ * Choosing a password from My details, after a code from the mail. The rules are in
  * docs/design/walker/mobile/confirm-identity.md.
  */
 class NewPassword extends Screen {

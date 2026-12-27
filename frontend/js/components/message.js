@@ -23,7 +23,7 @@ export async function showFieldErrors(form, errors) {
     }
 }
 
-/** For somebody who cannot open Spoed en contact. The number is text: only that page has a button for it. */
+/** For somebody who cannot open SOS and contact. The number is text: only that page has a button for it. */
 export function helpWithoutPage() {
     return html`
         <p>${t('signed_out.help')}</p>

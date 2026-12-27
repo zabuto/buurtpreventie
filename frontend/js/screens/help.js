@@ -7,7 +7,7 @@ import { paragraphsOf } from '../paragraphs.js';
 import { callAddress, EMERGENCY_NUMBER, phoneNumbersIn } from '../phone-numbers.js';
 
 /**
- * Spoed en contact: whom to call in an emergency, where to report something and how to reach the coordinator. This is
+ * SOS and contact: whom to call in an emergency, where to report something and how to reach the coordinator. This is
  * the only page with a button for 112, and it always has exactly one, also when `failure` says that the settings could
  * not be fetched. "Try again" sends the event "retry".
  */

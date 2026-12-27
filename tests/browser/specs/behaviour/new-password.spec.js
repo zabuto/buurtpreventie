@@ -32,7 +32,7 @@ async function openDetails(page, answers = {}) {
     return calls;
 }
 
-/** The page after a tap on Mijn gegevens, with the code on its way. */
+/** The page after a tap on My details, with the code on its way. */
 async function openNewPassword(page, answers) {
     const calls = await openDetails(page, answers);
     await open(page).click();

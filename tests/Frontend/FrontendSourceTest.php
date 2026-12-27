@@ -64,7 +64,7 @@ final class FrontendSourceTest extends TestCase
     }
 
     /**
-     * A choice for dark on Weergave counts on a light phone too, and without nesting the colours stand a second time.
+     * A choice for dark on Display counts on a light phone too, and without nesting the colours stand a second time.
      */
     #[Test]
     public function a_chosen_dark_mode_has_the_colours_of_a_dark_phone(): void
@@ -91,7 +91,7 @@ final class FrontendSourceTest extends TestCase
         $theme = ColorTheme::DEFAULT->palette();
         $light = [$theme->primary->hex, $theme->accent->hex];
         $dark = [$theme->primaryDark->hex, $theme->accentDark->hex];
-        // Dark stands once for a dark phone and once for a choice on Weergave.
+        // Dark stands once for a dark phone and once for a choice on Display.
         $this->assertSame([...$light, ...$dark, ...$dark], $fallbacks[3]);
     }
 
@@ -100,9 +100,11 @@ final class FrontendSourceTest extends TestCase
     {
         $nested = [];
         foreach (FrontendFiles::withExtension('css') as $file => $css) {
-            if (1 === \preg_match('/^\s*&|{[^{}@]*;\s*[^{};@]+{/m', (string) \preg_replace('#/\*.*?\*/#s', '', $css))) {
-                $nested[] = $file;
+            if (1 !== \preg_match('/^\s*&|{[^{}@]*;\s*[^{};@]+{/m', (string) \preg_replace('#/\*.*?\*/#s', '', $css))) {
+                continue;
             }
+
+            $nested[] = $file;
         }
 
         $this->assertSame([], $nested);

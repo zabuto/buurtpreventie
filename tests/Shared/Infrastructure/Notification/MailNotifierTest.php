@@ -21,6 +21,9 @@ use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
+use SplFileInfo;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Mime\Part\DataPart;
@@ -339,8 +342,8 @@ final class MailNotifierTest extends ApiTestCase
     {
         self::bootKernel();
         $sent = [];
-        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(__DIR__ . '/../../../../src')) as $file) {
-            if (!$file instanceof \SplFileInfo || 'php' !== $file->getExtension()) {
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(__DIR__ . '/../../../../src')) as $file) {
+            if (!$file instanceof SplFileInfo || 'php' !== $file->getExtension()) {
                 continue;
             }
 
