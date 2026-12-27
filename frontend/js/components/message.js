@@ -13,6 +13,16 @@ export function fieldError(id, text) {
     return html`<p class="field-error" id=${id}>${icon('alert')}<span>${text}</span></p>`;
 }
 
+/** Shows the `errors` of a form at the fields with those ids, and moves the focus to the first of them. */
+export async function showFieldErrors(form, errors) {
+    form.fieldErrors = errors;
+    await form.updateComplete;
+    const first = Array.from(form.querySelectorAll('input')).find(({ id }) => errors[id]);
+    if (first) {
+        first.focus();
+    }
+}
+
 /** Something to know before filling in a form. */
 export function infoMessage(text) {
     return html`<p class="message" role="status">${icon('clock')}<span>${text}</span></p>`;

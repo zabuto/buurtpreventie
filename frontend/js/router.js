@@ -2,12 +2,17 @@ const ACCOUNT = { href: '#/account', label: 'page.account' };
 const DETAILS = { href: '#/account/details', label: 'page.details' };
 const INTEGRATIONS = { href: '#/account/integrations', label: 'page.integrations' };
 
-// `signedOut` marks a page for a visitor; on any other page a visitor gets the login page. `tab` is the tab a page
-// belongs to; 'origin' keeps the tab the walker came from. `name` is the key of the page name. `titleInBar` puts that name
-// in the top bar, as the heading of the page, where other pages have the name of the association. `back` puts a link to
-// another page there: the app on a home screen has no back button of a browser. On a page that `isModal` that link is
-// "Cancel" and there are no tabs; a page that `confirmsFirst` is so until the member is confirmed. `loginFrame` shows a
-// page like those of the login, without tabs, to a member too.
+/**
+ * The pages of the app. A page may have:
+ * - `signedOut`: it is for a visitor; on any other page a visitor gets the login page.
+ * - `tab`: the tab it belongs to; 'origin' keeps the tab the walker came from.
+ * - `name`: the key of the page name.
+ * - `titleInBar`: the top bar has that name as the heading, where other pages have the name of the association.
+ * - `back`: a link to another page there, as the app on a home screen has no back button of a browser.
+ * - `isModal`: that link is "Cancel", and there are no tabs.
+ * - `confirmsFirst`: it is modal until the member is confirmed.
+ * - `loginFrame`: it looks like the pages of the login, without tabs, to a member too.
+ */
 const ROUTES = [
     { pattern: '/', screen: 'start', tab: 'start' },
     { pattern: '/login', screen: 'login', signedOut: true },

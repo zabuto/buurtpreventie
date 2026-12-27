@@ -3,7 +3,6 @@ import { ApiError, call, NoConnection } from '../api.js';
 import { MinuteClock } from '../components/clock.js';
 import { Screen } from '../components/element.js';
 import { icon } from '../components/icons.js';
-import { failureText } from '../components/message.js';
 import { Refresh } from '../components/refresh.js';
 import { formatMoment, formatTime, greeting, isSameDay } from '../dates.js';
 import { listOf, t } from '../i18n.js';
@@ -59,19 +58,8 @@ class Start extends Screen {
             this.refresh.done();
         } catch (error) {
             if (!isOutdated()) {
-                this.showLoadFailure(error);
+                this.showLoadFailure(error, { hasContent: this.lists !== null });
             }
-        }
-    }
-
-    /** With lists on the screen a failure is a message; without them there is no page to show. */
-    showLoadFailure(error) {
-        if (error instanceof ApiError && error.status === 401) {
-            this.send('session-ended');
-        } else if (this.lists) {
-            this.send('problem', { text: failureText(error), isOffline: error instanceof NoConnection });
-        } else {
-            this.send('failure', { error });
         }
     }
 

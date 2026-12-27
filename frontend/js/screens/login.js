@@ -1,7 +1,7 @@
 import { html, nothing } from '../../vendor/lit-core.min.js';
 import { call } from '../api.js';
 import { Screen } from '../components/element.js';
-import { errorMessage, failureText, fieldError, infoMessage } from '../components/message.js';
+import { errorMessage, failureText, fieldError, infoMessage, showFieldErrors } from '../components/message.js';
 import '../components/password-field.js';
 import { timeAfter } from '../dates.js';
 import { t } from '../i18n.js';
@@ -82,16 +82,6 @@ class Login extends Screen {
         return this.querySelector(`#${field}`).value;
     }
 
-    /** Shows the errors at their fields and moves the focus to the first of them. */
-    async showFieldErrors(errors) {
-        this.fieldErrors = errors;
-        await this.updateComplete;
-        const first = ['email', 'password'].find((field) => errors[field]);
-        if (first) {
-            this.querySelector(`#${first}`).focus();
-        }
-    }
-
     /**
      * Runs one request at a time, so a second tap on a slow connection sends nothing. After a request that worked the
      * form stays closed, because another page takes its place.
@@ -121,7 +111,7 @@ class Login extends Screen {
             return;
         }
         if (!email || !password) {
-            await this.showFieldErrors({
+            await showFieldErrors(this, {
                 email: email ? '' : t('login.email_missing'),
                 password: password ? '' : t('login.password_missing'),
             });
@@ -147,7 +137,7 @@ class Login extends Screen {
             await this.updateComplete;
             this.querySelector('.button-outline').focus();
         } else if (error.code === 'invalid_input') {
-            await this.showFieldErrors(Object.fromEntries(error.violations.map(({ field, message }) => [field, message])));
+            await showFieldErrors(this, Object.fromEntries(error.violations.map(({ field, message }) => [field, message])));
         } else {
             this.message = failureText(error);
         }
@@ -165,7 +155,7 @@ class Login extends Screen {
     async sendCode() {
         const email = this.valueOf('email').trim();
         if (!email) {
-            await this.showFieldErrors({ email: t('login.email_missing') });
+            await showFieldErrors(this, { email: t('login.email_missing') });
             return;
         }
 

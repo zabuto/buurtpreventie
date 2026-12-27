@@ -1,4 +1,3 @@
-/** The number for emergencies. */
 export const EMERGENCY_NUMBER = '112';
 
 // Numbers of four digits after 0900, or of seven; 14 comes with an area code, and a longer number that starts like one of

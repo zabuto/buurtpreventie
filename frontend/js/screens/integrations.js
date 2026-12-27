@@ -1,9 +1,8 @@
 import { html, nothing } from '../../vendor/lit-core.min.js';
-import { call, NoConnection } from '../api.js';
+import { call } from '../api.js';
 import { askForCode } from '../components/confirmation.js';
 import { Screen } from '../components/element.js';
 import { icon } from '../components/icons.js';
-import { failureText } from '../components/message.js';
 import { Refresh } from '../components/refresh.js';
 import { dayOf, daysAfter, formatDate } from '../dates.js';
 import { t } from '../i18n.js';
@@ -68,19 +67,8 @@ class Integrations extends Screen {
             }
         } catch (error) {
             if (!isOutdated()) {
-                this.showLoadFailure(error);
+                this.showLoadFailure(error, { hasContent: this.integrations !== null });
             }
-        }
-    }
-
-    /** With a list on the screen a failure is a message; without one there is no page to show. */
-    showLoadFailure(error) {
-        if (error.status === 401) {
-            this.send('session-ended');
-        } else if (this.integrations) {
-            this.send('problem', { text: failureText(error), isOffline: error instanceof NoConnection });
-        } else {
-            this.send('failure', { error });
         }
     }
 

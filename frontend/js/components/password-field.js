@@ -5,11 +5,11 @@ import { icon } from './icons.js';
 import { fieldError } from './message.js';
 
 /** As the API asks it of a new password; checked here too, so a short one gets its answer without a request. */
-const SHORTEST_PASSWORD = 15;
+const SHORTEST_PASSWORD_LENGTH = 15;
 
 /** Counts as the API does, where an emoji is one character. */
 export function isTooShort(password) {
-    return Array.from(password).length < SHORTEST_PASSWORD;
+    return Array.from(password).length < SHORTEST_PASSWORD_LENGTH;
 }
 
 /** What the API finds wrong with a new password, or null for a failure about something else. */

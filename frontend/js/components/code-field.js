@@ -4,7 +4,7 @@ import { t } from '../i18n.js';
 export const CODE_LENGTH = 6;
 
 /** How long the last mail gets to arrive before the walker can ask for another. */
-const WAIT = 60 * 1000;
+const WAIT_FOR_MAIL_IN_MS = 60 * 1000;
 
 /** A code from the mail with its label. The form keeps the `digits`, which `readDigits()` takes from the field. */
 export function codeField({ digits, isInvalid, isEnded, descriptionId, onInput }) {
@@ -29,7 +29,7 @@ export function readDigits(field) {
 
 /** Counts down from the moment of the last request; without one, a code can be asked for at once. */
 export function newCodeButton({ requestedAt = 0, descriptionId = nothing, onSend }) {
-    const seconds = Math.ceil((requestedAt + WAIT - Date.now()) / 1000);
+    const seconds = Math.ceil((requestedAt + WAIT_FOR_MAIL_IN_MS - Date.now()) / 1000);
     const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
     return html`

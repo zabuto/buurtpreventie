@@ -3,16 +3,16 @@ import { call, NoConnection } from '../api.js';
 import { Confirmation } from '../components/confirmation.js';
 import { Screen } from '../components/element.js';
 import { icon } from '../components/icons.js';
-import { failureText, fieldError } from '../components/message.js';
+import { failureText, fieldError, showFieldErrors } from '../components/message.js';
 import { dayOf, daysAfter, formatDate, startOf } from '../dates.js';
 import { t } from '../i18n.js';
 import { describeScopes } from '../scopes.js';
 
 /** An integration that its member forgets stops by itself after a quarter of a year. */
-const DEFAULT_LIFETIME = 90;
+const DEFAULT_LIFETIME_IN_DAYS = 90;
 
-/** As the API limits it, in days. */
-const LONGEST_LIFETIME = 365;
+/** As the API limits it. */
+const LONGEST_LIFETIME_IN_DAYS = 365;
 
 const LONGEST_NAME = 100;
 
@@ -47,7 +47,7 @@ class NewIntegration extends Screen {
      * starts anew when that happens; switching to another app does not count.
      */
     startAnew() {
-        this.filledIn = { name: '', scopes: READ_ONLY, expiresOn: daysAfter(dayOf(new Date()), DEFAULT_LIFETIME) };
+        this.filledIn = { name: '', scopes: READ_ONLY, expiresOn: daysAfter(dayOf(new Date()), DEFAULT_LIFETIME_IN_DAYS) };
         this.fieldErrors = {};
         this.created = null;
     }
@@ -114,7 +114,7 @@ class NewIntegration extends Screen {
                 </fieldset>
                 <div class="field">
                     <label for="expiresAt">${t('integration.until')}</label>
-                    <input id="expiresAt" type="date" min=${daysAfter(today, 1)} max=${daysAfter(today, LONGEST_LIFETIME)}
+                    <input id="expiresAt" type="date" min=${daysAfter(today, 1)} max=${daysAfter(today, LONGEST_LIFETIME_IN_DAYS)}
                         .value=${expiresOn} aria-invalid=${dayError ? 'true' : nothing}
                         aria-describedby=${dayError ? 'expiresAt-error' : 'expiresAt-hint'}>
                     ${dayError ? fieldError('expiresAt-error', dayError) : html`<p class="hint" id="expiresAt-hint">${t('integration.until_hint')}</p>`}
@@ -173,7 +173,7 @@ class NewIntegration extends Screen {
             this.readForm();
             const missing = this.missingFields();
             if (Object.keys(missing).length > 0) {
-                await this.showFieldErrors(missing);
+                await showFieldErrors(this, missing);
                 return;
             }
             await this.sendForm();
@@ -230,9 +230,9 @@ class NewIntegration extends Screen {
         if (error.status === 401) {
             this.send('session-ended');
         } else if (error.code === 'invalid_token_expiry') {
-            await this.showFieldErrors({ expiresAt: error.problem.title });
+            await showFieldErrors(this, { expiresAt: error.problem.title });
         } else if (error.code === 'invalid_input') {
-            await this.showFieldErrors(Object.fromEntries(error.violations.map(({ field, message }) => [field, message])));
+            await showFieldErrors(this, Object.fromEntries(error.violations.map(({ field, message }) => [field, message])));
         } else if (error.code === 'reauthentication_required') {
             await this.requireCode();
         } else if (error.code === 'api_tokens_disabled') {
@@ -247,16 +247,6 @@ class NewIntegration extends Screen {
         await this.confirmation.require();
         if (!this.contains(document.activeElement)) {
             await this.focusHeading();
-        }
-    }
-
-    /** Shows the errors at their fields and moves the focus to the first of them. */
-    async showFieldErrors(errors) {
-        this.fieldErrors = errors;
-        await this.updateComplete;
-        const first = this.querySelector('[aria-invalid]');
-        if (first) {
-            first.focus();
         }
     }
 

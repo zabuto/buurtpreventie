@@ -1,5 +1,7 @@
 import { LitElement } from '../../vendor/lit-core.min.js';
+import { NoConnection } from '../api.js';
 import { language } from '../i18n.js';
+import { failureText } from './message.js';
 
 /**
  * The base of every component. It renders into the page itself instead of a shadow root, so app.css styles it, and a
@@ -46,5 +48,16 @@ export class Screen extends Element {
      */
     send(name, detail) {
         document.querySelector('bp-app').dispatchEvent(new CustomEvent(name, { detail }));
+    }
+
+    /** With content on the screen a failure to load is a message; without it there is no page to show. */
+    showLoadFailure(error, { hasContent }) {
+        if (error.status === 401) {
+            this.send('session-ended');
+        } else if (hasContent) {
+            this.send('problem', { text: failureText(error), isOffline: error instanceof NoConnection });
+        } else {
+            this.send('failure', { error });
+        }
     }
 }

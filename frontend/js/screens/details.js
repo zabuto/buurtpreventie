@@ -3,7 +3,7 @@ import { call, NoConnection } from '../api.js';
 import { askForCode } from '../components/confirmation.js';
 import { Screen } from '../components/element.js';
 import { icon } from '../components/icons.js';
-import { failureText, fieldError } from '../components/message.js';
+import { failureText, fieldError, showFieldErrors } from '../components/message.js';
 import { t } from '../i18n.js';
 import { initials } from '../initials.js';
 
@@ -162,21 +162,11 @@ class Details extends Screen {
         if (error.status === 401) {
             this.send('session-ended');
         } else if (error.code === 'invalid_phone_number') {
-            await this.showFieldErrors({ phone: error.problem.title });
+            await showFieldErrors(this, { phone: error.problem.title });
         } else if (error.code === 'invalid_input') {
-            await this.showFieldErrors(Object.fromEntries(error.violations.map(({ field, message }) => [field, message])));
+            await showFieldErrors(this, Object.fromEntries(error.violations.map(({ field, message }) => [field, message])));
         } else {
             this.send('problem', { text: failureText(error), isOffline: error instanceof NoConnection });
-        }
-    }
-
-    /** Shows the errors at their fields and moves the focus to the first of them. */
-    async showFieldErrors(errors) {
-        this.fieldErrors = errors;
-        await this.updateComplete;
-        const first = this.querySelector('[aria-invalid]');
-        if (first) {
-            first.focus();
         }
     }
 }

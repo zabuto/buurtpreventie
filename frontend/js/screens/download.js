@@ -6,7 +6,7 @@ import { failureText } from '../components/message.js';
 import { t } from '../i18n.js';
 
 /** Safari reads the file after the tap, so its address has to outlive that by more than a moment. */
-const ADDRESS_LIFETIME = 60 * 1000;
+const ADDRESS_LIFETIME_IN_MS = 60 * 1000;
 
 /** Hands a file to the browser to save, which a link does with the attribute `download`. */
 function save({ fileName, contents }) {
@@ -14,7 +14,7 @@ function save({ fileName, contents }) {
     link.href = URL.createObjectURL(contents);
     link.download = fileName;
     link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), ADDRESS_LIFETIME);
+    setTimeout(() => URL.revokeObjectURL(link.href), ADDRESS_LIFETIME_IN_MS);
 }
 
 /** Everything the app keeps about the member, in one file. Sends "attempt", "problem" or "session-ended". */

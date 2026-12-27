@@ -1,8 +1,7 @@
 import { html, nothing } from '../../vendor/lit-core.min.js';
 import { happened, whenOf } from '../activity.js';
-import { call, NoConnection } from '../api.js';
+import { call } from '../api.js';
 import { Screen } from '../components/element.js';
-import { failureText } from '../components/message.js';
 import { Refresh } from '../components/refresh.js';
 import { t } from '../i18n.js';
 
@@ -21,7 +20,7 @@ class Activity extends Screen {
         this.latestLoad = null;
         this.isLoadingMore = false;
         this.hasMorePages = false;
-        // A new load would take the further pages away again.
+        // A new load would take the further pages away.
         this.refresh = new Refresh(this, () => (this.hasMorePages ? null : this.load()));
     }
 
@@ -45,7 +44,7 @@ class Activity extends Screen {
             return isOutdated() ? null : answer;
         } catch (error) {
             if (!isOutdated()) {
-                this.showLoadFailure(error);
+                this.showLoadFailure(error, { hasContent: this.entries !== null });
             }
 
             return null;
@@ -81,17 +80,6 @@ class Activity extends Screen {
         const added = this.querySelectorAll('.activity li')[shown];
         if (added) {
             added.focus();
-        }
-    }
-
-    /** With a list on the screen a failure is a message; without one there is no page to show. */
-    showLoadFailure(error) {
-        if (error.status === 401) {
-            this.send('session-ended');
-        } else if (this.entries) {
-            this.send('problem', { text: failureText(error), isOffline: error instanceof NoConnection });
-        } else {
-            this.send('failure', { error });
         }
     }
 

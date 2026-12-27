@@ -3,7 +3,7 @@ import { t } from '../i18n.js';
 import { icon } from './icons.js';
 
 /** How long a notice without a button stays. */
-const NOTICE_TIME = 6000;
+const NOTICE_DURATION_IN_MS = 6000;
 
 /**
  * What the app tells outside a screen: a `notice` says what an action did ({ text, action }, with an optional button
@@ -33,7 +33,7 @@ export class Announcements {
         clearTimeout(this.noticeTimer);
         this.set({ notice, problem: null });
         if (!notice.action) {
-            this.noticeTimer = setTimeout(() => this.set({ notice: null }), NOTICE_TIME);
+            this.noticeTimer = setTimeout(() => this.set({ notice: null }), NOTICE_DURATION_IN_MS);
         }
     }
 
