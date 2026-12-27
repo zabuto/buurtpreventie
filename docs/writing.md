@@ -64,10 +64,12 @@ follows what a text does, not where it sits.
   voice, and the imperative for an action ("Meld je aan", "Stuur de terugmelding"). No technical words
   such as "sessie". "Token" is the exception, in texts about connecting an AI app through MCP: the
   member makes one in the app and pastes it into the AI app, which calls it that too, and a plain word
-  such as "koppeling" would read as the connection itself. Buttons say what they do: "Ik loop mee",
-  "Ik kan toch niet". Write out an abbreviation at its first use on a screen or in a message
-  ("Algemene verordening gegevensbescherming (AVG)"). The domain terms from the glossary stay as they
-  are.
+  such as "koppeling" would read as the connection itself. Buttons say what they do: "Ik loop mee", "Ik
+  kan toch niet". A sentence that tells the reader which button to tap puts the name of the button
+  between quotation marks, exactly as the button has it: Tik op "Opnieuw proberen". Without them a
+  reader at B1 reads the name as part of the sentence. The steps of App op de telefoon have such a name
+  in bold instead. Write out an abbreviation at its first use on a screen or in a message ("Algemene
+  verordening gegevensbescherming (AVG)"). The domain terms from the glossary stay as they are.
 - **Wordplay only on a dead-end screen with an illustration** (an error, a page not found, a page under
   construction), where the illustration already sets a lighter tone and the explanation and button carry the
   message. A screen in the normal flow, a form or a notification stays plain: a joke there costs a walker with
