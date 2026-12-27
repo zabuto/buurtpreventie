@@ -161,7 +161,7 @@ The order is that of the menu on Mijn account: first the settings, then the info
 | `help.png` | Spoed en contact | approved 2026-12-27 | 1112 (scrolls) |
 | `help-error.png` | Spoed en contact — fout | approved 2026-12-27 | 844 |
 | `handbook.png` | Handleiding voor lopers | later | 999 (scrolls) |
-| `install-app.png` | App op de telefoon | draft | 844 |
+| `install-app.png` | App op de telefoon | approved 2026-12-27 | 844 |
 | `my-activity.png` | Mijn activiteit | approved 2026-12-26 | 850 (scrolls) |
 
 What setting a password from Mijn gegevens does and which rules it follows: [confirm-identity.md](confirm-identity.md).
