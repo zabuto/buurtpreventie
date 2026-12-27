@@ -16,7 +16,7 @@ en vindt Spoed en contact.
 | 2. API: teksten en versie in `GET /config` | 6 van 6 | klaar |
 | 3. API: de taal van een lid en Mijn activiteit | 6 van 6 | klaar |
 | 4. Basis van de schermen en Mijn account | 8 van 8 | klaar |
-| 5. Spoed en contact | 0 van 5 | open |
+| 5. Spoed en contact | 5 van 5 | klaar |
 | 6. Welkom en Wachtwoord instellen | 0 van 4 | open |
 | 7. Mijn gegevens en bevestigen met een code | 2 van 7 | bezig: de API is klaar |
 | 8. Koppelingen | 0 van 5 | open |
@@ -24,21 +24,21 @@ en vindt Spoed en contact.
 | 10. Mijn activiteit en App op de telefoon | 0 van 3 | open |
 | 11. Opleveren | 0 van 5 | open |
 
-- **Per**: 27 december 2026, `29afd1b`, schone werkmap.
-- **Gestopt bij**: fase 1 tot en met 4 zijn klaar. De twee stappen van fase 7 die klaar zijn, zitten in `develop`.
-- **Volgende**: fase 5, Spoed en contact.
+- **Per**: 27 december 2026, `ab05f93`, schone werkmap.
+- **Gestopt bij**: fase 1 tot en met 5 zijn klaar. De twee stappen van fase 7 die klaar zijn, zitten in `develop`.
+- **Volgende**: fase 6, Welkom en Wachtwoord instellen.
 - **Wacht op een mens**: niets.
 - **Let op**: fase 3 voegt een kolom toe. De sessie die de fasen aanstuurt, migreert eerst de dev-database, vult die
   opnieuw en draait dan Hurl. De migratie is heen en terug gedraaid op één lokale database; de drie databases van CI
   volgen na de push.
 - **Let op**: `tools/Version/GitVersion.php` staat als uitzondering in de Opengrep-regel `command-execution`. Die scan
   draait alleen in CI, dus dat hij slaagt, blijkt pas daar.
-- **Let op**: de bovenbalk met "‹ Mijn account" is er nog niet, want elk scherm onder Mijn account is nu In aanbouw en
-  dat heeft de knop "Terug". Fase 5 bouwt die balk als eerste, naast `titleInBar` in `router.js` en `renderTitleBar()`
-  in `app.js`; elke fase daarna gebruikt die. In de afbeelding is die balk 68 px hoog en staat het rondje 12 px van de
-  rand. De test "has a way back of its own" in `router.spec.js` kent de link al.
-- **Let op**: mislukt `GET /config` bij het starten, dan weet de app nog niet wie is ingelogd en toont ze op elk adres
-  Hier liep iets mis. Fase 5 heeft de knop "Bel 112" ook dan nodig (Regels, punt 1).
+- **Let op**: een scherm onder Mijn account krijgt zijn link terug met `back: ACCOUNT` in zijn rij in `router.js`.
+  `<bp-app>` tekent dan de bovenbalk; het scherm houdt zijn eigen `<h1>`.
+- **Let op**: mislukt `GET /config`, dan leest de app toch wie is ingelogd. `config` is dan leeg, en elk scherm behalve
+  Spoed en contact wordt Hier liep iets mis (`isDeadEnd` in `app.js`).
+- **Let op**: fase 6 maakt de alinea's van de welkomsttekst met `paragraphsOf()` uit `paragraphs.js` en de klasse
+  `as-written`.
 - **Let op**: na uitloggen, of als de sessie stopt, haalt de app `GET /config` niet opnieuw op. De standaardtekst voor
   Welkom kan dan in de taal van het vorige lid zijn. Fase 6 controleert dat.
 - **Let op**: na de eerste keer inloggen blijft `member.language` in de app `null` tot de volgende `GET /me`. Fase 9
@@ -234,15 +234,19 @@ Hangt af van: fase 2 en 3. Deze fase zet het patroon neer voor elk scherm erna.
 
 Hangt af van: fase 1, 2 en 4.
 
-- [ ] De spoedtekst in alinea's met hun `lang`, met een belknop voor 0900-nummers en `14` met een netnummer (beslissing
+- [x] De spoedtekst in alinea's met hun `lang`, met een belknop voor 0900-nummers en `14` met een netnummer (beslissing
   45), en een tekst met HTML erin die als tekst in beeld komt.
-- [ ] De knop "Bel 112" (beslissing 66), met een browsertest op precies één `tel:112`: met de standaardtekst, een tekst
+  (`help.spec.js` in `behaviour/`, `FrontendSourceTest`)
+- [x] De knop "Bel 112" (beslissing 66), met een browsertest op precies één `tel:112`: met de standaardtekst, een tekst
   zonder 112, een tekst die 112 twee keer noemt, een tekst in twee talen, en als `GET /config` mislukt.
-- [ ] De rijen van Contact en melden (beslissing 74), met browsertests: de volgorde, een webadres in een nieuw tabblad,
+  (`help.spec.js`)
+- [x] De rijen van Contact en melden (beslissing 74), met browsertests: de volgorde, een webadres in een nieuw tabblad,
   een nummer als `tel:`, een rij zonder toelichting, geen blok zonder rijen, opmaak in een naam blijft tekst, de `lang`
-  van de vereniging, en vijf lange rijen op 320 px.
-- [ ] Het blok Coördinator (beslissing 75), met een browsertest op elk van de vier gevallen.
-- [ ] De uiterlijktests (`specs/appearance/`) voor het scherm, met en zonder rijen en coördinator.
+  van de vereniging, en vijf lange rijen op 320 px. (`help.spec.js`)
+- [x] Het blok Coördinator (beslissing 75), met een browsertest op elk van de vier gevallen.
+  (`help.spec.js`)
+- [x] De uiterlijktests (`specs/appearance/`) voor het scherm, met en zonder rijen en coördinator.
+  (`help.spec.js` in `appearance/`)
 
 **Acceptatie**: de browsertests in Chromium groen, en de afbeelding naast het scherm gelegd (Uitvoeren, Opdracht per
 fase).
@@ -584,3 +588,14 @@ staat, en per beslissing die op de gebruiker wacht.
 | 4 | Tekst | nl: "Naar Meldingen" en: "Go to Notifications", in plaats van "Naar je account" en "Go to your account" | De link in de mail over open rondes gaat naar Meldingen, en een linktekst zegt waar die heen gaat (`docs/writing.md`) | `round.buddy_needed.settings` |
 | 4 | Tekst | nl: "Zet het dan uit bij Mijn account → Meldingen." en: "Then turn it off under My account → Notifications." | Beslissing 41, zonder "in de app" | `round.buddy_needed.why` |
 | 4 | Tekst | nl: "Trek het token in bij Mijn account → Koppelingen." en: "Revoke the token under My account → Integrations." | Beslissing 41 | `account.token.not_you` |
+| 5 | Keuze | De spoedtekst staat er zoals die is geschreven, met de knop eronder. Onder "Geen spoed, wel de politie nodig? Bel 0900-8844." staat dus de knop "Bel 0900-8844"; op de afbeelding ontbreken de woorden "Bel 0900-8844." in de tekst | Beslissing 76: een tekst van de vereniging staat er zoals die is geschreven, en bij 112 toont de afbeelding het ook zo. Alternatief: de app haalt een laatste zin met alleen een nummer weg; dan wijzigt de app een spoedtekst | `renderEmergency()` in `help.js` |
+| 5 | Keuze | Mislukt `GET /config` of `GET /me`, dan toont `#/help` de knop "Bel 112" met de melding en "Opnieuw proberen", ook aan iemand die de app niet herkent | Zonder bereik weet de app niet wie is ingelogd, en juist dan is de knop nodig (Regels, punt 1). Beslissing 61 sluit het scherm alleen voor wie niet is ingelogd. Alternatief: dan Er ging iets mis, met 112 als gewone tekst onderaan | `isDeadEnd` in `app.js` |
+| 5 | Keuze | Mislukt `GET /config`, dan vraagt de app toch `GET /me`. Een lid ziet dan op elk scherm de link naar Spoed en contact | Zonder die link is de knop voor 112 alleen te bereiken met het adres. Alternatief: alleen de knop op `#/help` | `start()` in `app.js`, `Session.restore()` |
+| 5 | Keuze | Een lid van wie de instellingen in de eigen taal niet laden, kan verder in de taal van de telefoon | De instellingen in die taal zijn er al. Alternatief: op elk scherm Hier liep iets mis | `Session.restore()` |
+| 5 | Keuze | Achter 0900 staan vier of zeven cijfers; achter 14 een netnummer van drie of vier cijfers dat met 0 begint. Ook een harde spatie telt als spatie | Zo zijn deze nummers opgebouwd, en een tekst van een website heeft vaak harde spaties. Staat er na 14 en het netnummer nog een getal, dan blijft het tekst: het kan een huisnummer met een telefoonnummer zijn | `NUMBERS` in `phone-numbers.js` |
+| 5 | Keuze | Een nummer dat vaker in dezelfde alinea staat, krijgt één knop; in een andere alinea krijgt het weer een knop | Bij een tekst in twee talen staat de knop zo onder allebei de talen. Alternatief: één knop in het hele blok | `phoneNumbersIn()` |
+| 5 | Keuze | Een alinea noemt 112 alleen als die cijfers los staan; `06 112 345 67` telt niet | Anders staat de knop onder de verkeerde alinea. De knop is er altijd | `phoneNumbersIn()` |
+| 5 | Keuze | De naam van de vereniging in de zin over de coördinator heeft geen eigen `lang` | WCAG 3.1.2 maakt een uitzondering voor namen, en de zin zelf is van de app. Alternatief: de zin in delen knippen | `questionFor()` in `help.js` |
+| 5 | Tekst | nl: "Vraag over een ronde? Mail de coördinator van {vereniging}." en "Vraag over een ronde? Bel de coördinator van {vereniging}." | De zin van de afbeelding, met de woorden uit beslissing 75 voor één knop | `help.question_mail`, `help.question_call` |
+| 5 | Tekst | en: "Emergency or danger", "Contact and reporting", "Coordinator", "Call", "Email" en "Call {number}" | De koppen en knoppen staan alleen in het Nederlands in het ontwerp; "Call 112" staat in beslissing 66 | `help.*` in `en.json` |
+| 5 | Tekst | en: "Question about a round? Call or email the coordinator of {association}.", met "Call" of "Email" bij één knop, en "Not for emergencies. In an emergency, call 112." | Vertaling van de afbeelding | `help.*` in `en.json` |
