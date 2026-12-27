@@ -56,7 +56,7 @@ As of 27 December 2026.
 | `login-error.png` | Inloggen — fout | approved 2026-12-25 | 844 |
 | `login-code.png` | Code invullen | approved 2026-12-27 | 844 |
 | `login-code-error.png` | Code invullen — fout | approved 2026-12-27 | 844 |
-| `session-expired.png` | Opnieuw inloggen | approved 2026-12-25 | 848 (scrolls) |
+| `session-expired.png` | Opnieuw inloggen | approved 2026-12-27 | 851 (scrolls) |
 | `welcome.png` | Welkom (uitnodiging) | approved 2026-12-26 | 844 |
 | `set-password.png` | Wachtwoord instellen (mag) | approved 2026-12-26 | 911 (scrolls) |
 | `set-password-error.png` | Wachtwoord instellen — fout | approved 2026-12-26 | 963 (scrolls) |
@@ -146,7 +146,7 @@ The order is that of the menu on Mijn account: first the settings, then the info
 | `my-account.png` | Mijn account | approved 2026-12-26 | 1079 (scrolls) |
 | `my-details.png` | Mijn gegevens | approved 2026-12-25 | 1215 (scrolls) |
 | `download-data.png` | Mijn gegevens downloaden | approved 2026-12-25 | 844 |
-| `confirm-identity.png` | Wachtwoord instellen (via Mijn gegevens) | approved 2026-12-26 | 844 |
+| `confirm-identity.png` | Wachtwoord instellen (via Mijn gegevens) | approved 2026-12-27 | 844 |
 | `confirm-identity-no-code.png` | Wachtwoord instellen (via Mijn gegevens) — nog geen code | approved 2026-12-27 | 844 |
 | `notifications.png` | Meldingen | approved 2026-12-27 | 866 (scrolls) |
 | `display.png` | Weergave | approved 2026-12-27 | 915 (scrolls) |
