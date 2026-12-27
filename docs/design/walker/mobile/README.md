@@ -46,10 +46,8 @@ This is the only list of walker screens on a phone; the phase plan points here. 
 gets a row here with status "draft" and its height in the same change. Canvas titles are quoted from the canvas,
 without the mark in front and the status after the "·".
 
-As of 27 December 2026. Eight screens are "draft" while the app has them: `error`, `help`, `login-code`,
-`login-code-error`, `notifications`, `display`, `language` and `new-integration`. Their images differ from the app;
-[the plan](../../../plans/phase-5-account.md#schermen-terug-naar-concept) names what differs and how each gets a new
-approval.
+As of 27 December 2026. One screen is "draft" while the app has it: `set-password-code`, which has no image. The plan
+says [how it gets its approval](../../../plans/phase-5-account.md#schermen-terug-naar-concept).
 
 ### Sign-in
 
@@ -57,13 +55,13 @@ approval.
 | --- | --- | --- | --- |
 | `login.png` | Inloggen | approved 2026-12-25 | 844 |
 | `login-error.png` | Inloggen — fout | approved 2026-12-25 | 844 |
+| `login-code.png` | Code invullen | approved 2026-12-27 | 844 |
+| `login-code-error.png` | Code invullen — fout | approved 2026-12-27 | 844 |
 | `session-expired.png` | Opnieuw inloggen | approved 2026-12-25 | 848 (scrolls) |
-| `login-code.png` | Code invullen | draft | 844 |
-| `login-code-error.png` | Code invullen — fout | draft | 844 |
 | `welcome.png` | Welkom (uitnodiging) | approved 2026-12-26 | 844 |
 | `set-password.png` | Wachtwoord instellen (mag) | approved 2026-12-26 | 911 (scrolls) |
+| `set-password-code.png` | Wachtwoord instellen (mag) — code nodig | draft | 1336 (scrolls) |
 | `set-password-error.png` | Wachtwoord instellen — fout | approved 2026-12-26 | 963 (scrolls) |
-| `browser-unsupported.png` | Browser te oud | approved 2026-12-25 | 844 |
 
 **Welkom** has a tip below the box about the invitation, with a phone icon and without a button: "Tip: je kunt
 deze app op het beginscherm van je telefoon zetten. Hoe dat werkt, lees je na het inloggen bij Mijn account." The screen
@@ -143,17 +141,23 @@ What Start does and which rules it follows: [start.md](start.md).
 
 ### Account
 
+The order is that of the menu on Mijn account: first the settings, then the information.
+
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
 | `my-account.png` | Mijn account | approved 2026-12-26 | 1079 (scrolls) |
 | `my-details.png` | Mijn gegevens | approved 2026-12-25 | 1215 (scrolls) |
 | `download-data.png` | Mijn gegevens downloaden | approved 2026-12-25 | 844 |
 | `confirm-identity.png` | Wachtwoord instellen (via Mijn gegevens) | approved 2026-12-26 | 844 |
-| `my-activity.png` | Mijn activiteit | approved 2026-12-26 | 850 (scrolls) |
-| `notifications.png` | Meldingen | draft | 866 (scrolls) |
-| `display.png` | Weergave | draft | 915 (scrolls) |
-| `language.png` | Taal | draft | 844 |
+| `confirm-identity-no-code.png` | Wachtwoord instellen (via Mijn gegevens) — nog geen code | approved 2026-12-27 | 844 |
+| `notifications.png` | Meldingen | approved 2026-12-27 | 866 (scrolls) |
+| `display.png` | Weergave | approved 2026-12-27 | 915 (scrolls) |
+| `language.png` | Taal | approved 2026-12-27 | 844 |
+| `help.png` | Spoed en contact | approved 2026-12-27 | 1112 (scrolls) |
+| `help-error.png` | Spoed en contact — fout | approved 2026-12-27 | 844 |
+| `handbook.png` | Handleiding voor lopers | later | 999 (scrolls) |
 | `install-app.png` | App op de telefoon | approved 2026-12-26 | 844 |
+| `my-activity.png` | Mijn activiteit | approved 2026-12-26 | 850 (scrolls) |
 
 What setting a password from Mijn gegevens does and which rules it follows: [confirm-identity.md](confirm-identity.md).
 It also holds the hint for a new password, which is the same on the three screens that set one. The lines of Mijn
@@ -212,33 +216,45 @@ in the look of the status "good". The image shows the steps for the iPhone.
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
 | `integrations.png` | Koppelingen | approved 2026-12-26 | 844 |
+| `integrations-off.png` | Koppelingen — uitgezet | approved 2026-12-27 | 844 |
+| `integrations-expired.png` | Koppelingen — verlopen | approved 2026-12-27 | 850 (scrolls) |
+| `revoke-integration.png` | Koppeling intrekken | approved 2026-12-27 | 844 |
 | `confirm-identity-integration.png` | Nieuwe koppeling — bevestigen | approved 2026-12-25 | 844 |
-| `new-integration.png` | Nieuwe koppeling | draft | 844 |
+| `new-integration.png` | Nieuwe koppeling | approved 2026-12-27 | 844 |
 | `integration-created.png` | Koppeling gemaakt | approved 2026-12-25 | 844 |
 
 ### General
 
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
-| `error.png` | Hier liep iets mis | draft | 844 |
+| `error.png` | Hier liep iets mis | approved 2026-12-27 | 844 |
+| `error-no-member.png` | Hier liep iets mis — onbekend wie | approved 2026-12-27 | 844 |
 | `error-offline.png` | Er ging iets mis — geen bereik | approved 2026-12-26 | 844 |
 | `page-not-found.png` | Pagina niet gevonden | approved 2026-12-26 | 844 |
 | `under-construction.png` | In aanbouw | approved 2026-12-26 | 844 |
-| `help.png` | Spoed en contact | draft | 1086 (scrolls) |
-| `handbook.png` | Handleiding voor lopers | later | 999 (scrolls) |
+| `browser-unsupported.png` | Browser te oud | approved 2026-12-25 | 844 |
 
 Why the groups are as they are:
 
 - "Geen verbinding" and "Nieuwe versie beschikbaar" belong to Start: each is the start screen with a notice at the top.
 - "Ronde niet gevonden" and "Geen toegang" stand with the rounds, because a link to a round leads to them.
+- "Spoed en contact" and "Handleiding voor lopers" stand under Account, because the menu on "Mijn account" leads to them.
 - General holds the dead ends that can appear anywhere ("Hier liep iets mis", "Er ging iets mis", "Pagina niet
-  gevonden", "In aanbouw"), "Spoed en contact" and "Handleiding voor lopers".
+  gevonden", "In aanbouw") and "Browser te oud".
 - The integration screens open from "Mijn account", but form a group of their own because they have their own flow:
   confirm, create, show the code once.
 
 "Handleiding voor lopers" is a design for later. Its link on "Mijn account" opens "In aanbouw", which shows the name of
 the page it stands in for; the name in the image is an example. A screen without signing in shows no link to "In
 aanbouw", as that screen links to "Spoed en contact", which needs a signed-in member.
+
+"Hier liep iets mis — onbekend wie" (`error-no-member`) shows when the app fails and cannot find out who is there. The
+bar at the top has only BUURTPREVENTIE, and the one at the bottom is empty and hidden from a screen reader. It has no link
+to "Spoed en contact": that page shows the details of an association, and the app does not know which one. The line about
+112 is text.
+
+"Spoed en contact — fout" (`help-error`) shows when the settings cannot be fetched. The button "Bel 112" does not depend
+on them, so it is always there.
 
 "Spoed en contact" is the name of the screen `help` in every link and text. It has three blocks: "Spoed of gevaar",
 "Contact en melden" and "Coördinator". The last one follows what the settings hold of the coordinator; the image shows
@@ -260,7 +276,8 @@ does something else or opens another screen; only a notice without a button disa
 
 ## Illustrations
 
-Six screens have an illustration, in `illustrations/` as an SVG with the name of its screen:
+Seven screens have an illustration, in `illustrations/` as an SVG with the name of its screen; `error-no-member` has that
+of `error`:
 
 | File | Screen | Shows |
 | --- | --- | --- |

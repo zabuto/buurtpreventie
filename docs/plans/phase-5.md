@@ -1271,6 +1271,13 @@ Alle besloten op 27 december 2026.
       die open bleef, na een update een nieuw scherm bij oude bestanden laadt. Op iOS 15 is er geen service worker, dus
       daar vraagt dat een eigen oplossing.
     - Alternatief: alle schermen even belangrijk. Dan zegt niets welke fout het eerst hersteld wordt.
+86. **Weet de app door een fout niet wie er is, dan heeft Hier liep iets mis geen vereniging en geen link**
+    (`error-no-member`, besloten op 27 december 2026).
+    - De bovenbalk heeft alleen BUURTPREVENTIE, zonder logo, naam of initialen. De onderbalk is even hoog als het menu,
+      leeg en verborgen voor een schermlezer.
+    - Er is geen link naar Spoed en contact: die pagina toont de gegevens van één vereniging, en de app weet niet welke
+      dat is. De regel over 112 blijft staan, als tekst.
+    - Alternatief: de vorm van Inloggen met een link naar Spoed en contact, voor de knop "Bel 112".
 
 ## Nieuwe afhankelijkheden (goedgekeurd op 18 november 2026)
 
@@ -1326,8 +1333,10 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
   licht en in donker. Later die dag zijn `my-account`, `install-app` (beslissing 73) en de zes doodlopende schermen
   (beslissing 75) opnieuw goedgekeurd, met een nieuwe export. Daarna kwam `language` erbij (beslissing 76), en is het
   die dag goedgekeurd met `my-account` en `help`, die na hun goedkeuring veranderd waren (beslissingen 69, 74, 75 en
-  76). `language` kreeg diezelfde dag een duidelijkere zin over teksten van de vereniging en is opnieuw goedgekeurd. De
-  andere volgen; `handbook` komt later.
+  76). `language` kreeg diezelfde dag een duidelijkere zin over teksten van de vereniging en is opnieuw goedgekeurd. Op
+  27 december 2026 zijn veertien schermen van deel 2 goedgekeurd met een nieuwe export; welke, staat in
+  [phase-5-account.md](phase-5-account.md#schermen-terug-naar-concept). `set-password-code` is nog concept. De andere
+  volgen; `handbook` komt later.
 - Per goedgekeurd scherm: prompt B in de chat van het canvas (titels en een tabel), dan export via het menu van het
   canvas, dan prompt D in Claude Code met die tabel: de PNG's en de status in `docs/design/walker/mobile/`
   (beslissingen 1 en 2).
@@ -1401,7 +1410,7 @@ notitie. Lees de bron van elk scherm opnieuw en ga niet af op wat je eerder deed
 
 A. Welke schermen er zijn. Verwacht, op bestandsnaam:
    Inloggen: login, login-error, session-expired, login-code, login-code-error, welcome, set-password,
-   set-password-error, set-password-code, browser-unsupported.
+   set-password-error, set-password-code.
    Start: Main (Start), start-during-round, start-empty, start-offline, no-connection, update-available.
    Kalender: calendar, calendar-list, calendar-past.
    Ronde plannen: plan-round, form-error, change-round.
@@ -1411,18 +1420,19 @@ A. Welke schermen er zijn. Verwacht, op bestandsnaam:
    Resultaat: report-result, round-not-walked, round-past.
    Mijn rondes: my-rounds, my-rounds-empty.
    Fouten bij een ronde: not-found, no-access.
-   Mijn account: my-account, my-details, download-data, confirm-identity, confirm-identity-no-code, my-activity,
-   notifications, display, language, install-app.
+   Mijn account: my-account, my-details, download-data, confirm-identity, confirm-identity-no-code, notifications,
+   display, language, help, help-error, install-app, my-activity.
    Koppelingen: integrations, integrations-off, integrations-expired, revoke-integration, confirm-identity-integration,
    new-integration, integration-created.
-   Algemeen: error, error-offline, error-no-member, page-not-found, under-construction, help, help-error. Met "· later" in de titel:
-   handbook; dat controleer je alleen op zijn titel. flow heeft geen status. Elk ander scherm heeft "· concept", tenzij
+   Algemeen: error, error-no-member, error-offline, page-not-found, under-construction, browser-unsupported. Met
+   "· later" in de titel, bij Mijn account: handbook; dat controleer je alleen op zijn titel. flow heeft geen status. Elk ander scherm heeft "· concept", tenzij
    ik het na deze controle goedkeurde.
 
 B. Navigatie
-   1. Zonder inloggen (de tien schermen onder Inloggen, en error-no-member): geen bovenbalk, geen tabbalk, geen belknop en geen link om te
-      bellen. Onderaan, in deze volgorde: "Lukt het niet? Vraag het je coördinator." en "Spoed of gevaar? Bel direct
-      112.".
+   1. Zonder inloggen (de negen schermen onder Inloggen, en browser-unsupported): geen bovenbalk, geen tabbalk, geen
+      belknop en geen link om te bellen. Onderaan, in deze volgorde: "Lukt het niet? Vraag het je coördinator." en
+      "Spoed of gevaar? Bel direct 112.". error-no-member heeft die twee regels ook, met een bovenbalk met alleen
+      BUURTPREVENTIE en een lege onderbalk: geen logo, vereniging, initialen, tabblad of link.
    2. Ingelogd: rechtsboven een rondje met initialen naar my-account, met "Mijn account" als naam voor schermlezers.
    3. Tabbalk met precies Start, Kalender, Mijn rondes op elk ingelogd scherm, behalve de modale. Geen gemarkeerd tabblad
       op my-account en de schermen daaronder, help, help-error, page-not-found, not-found, no-access, error, error-offline en
@@ -1445,7 +1455,7 @@ B. Navigatie
 
 C. Doodlopende schermen (page-not-found, not-found, no-access, error, error-offline, under-construction)
    8. Van boven naar beneden: kop, illustratie, korte uitleg, één hoofdknop, link Spoed en contact, en geen regel
-      over 112. error-no-member is error zonder inloggen, dus daar staan de twee regels uit punt 1 wel. Hoofdknop:
+      over 112. error-no-member heeft geen link en wel de twee regels uit punt 1. Hoofdknop:
       "Naar Start", bij error en error-offline "Opnieuw proberen", bij under-construction "Terug".
       Een woordgrap staat alleen op deze schermen.
 

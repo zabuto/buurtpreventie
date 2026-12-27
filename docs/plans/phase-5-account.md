@@ -24,11 +24,12 @@ en vindt Spoed en contact.
 | 10. Mijn activiteit en App op de telefoon | 3 van 3 | klaar |
 | 11. Opleveren | 5 van 5 | klaar |
 
-- **Per**: 27 december 2026, `97a188f`, met CI groen op die commit.
+- **Per**: 27 december 2026, `c380d54`.
 - **Gestopt bij**: alle fasen zijn gebouwd, de review is verwerkt, en de keuzes van de gebruiker van 27 december zijn
   uitgevoerd.
 - **Volgende**: de gebruiker leest de pull request na en haalt die van draft.
-- **Wacht op een mens**: het canvas, met prompt R, zie [Schermen terug naar concept](#schermen-terug-naar-concept).
+- **Wacht op een mens**: `set-password-code` in het canvas goedkeuren en exporteren, zie
+  [Schermen terug naar concept](#schermen-terug-naar-concept).
 - **Let op**: een scherm onder Mijn account krijgt zijn link terug met `back: ACCOUNT` in zijn rij in `router.js`.
   `<bp-app>` tekent dan de bovenbalk; het scherm houdt zijn eigen `<h1>`.
 - **Let op**: mislukt `GET /config`, dan leest de app toch wie is ingelogd. `config` is dan leeg, en elk scherm behalve
@@ -55,10 +56,10 @@ en vindt Spoed en contact.
 
 | Groep in `docs/design/walker/mobile/README.md` | Schermen | Ontwerp |
 | --- | --- | --- |
-| Sign-in | `welcome`, `set-password`, `set-password-error` | goedgekeurd |
-| Account | alle negen | goedgekeurd |
-| Integrations | alle vier | goedgekeurd |
-| General | `help` | goedgekeurd |
+| Sign-in | `welcome`, `set-password`, `set-password-error`, `set-password-code` | goedgekeurd, behalve `set-password-code` |
+| Account | alle, behalve `handbook` (later) | goedgekeurd |
+| Integrations | alle | goedgekeurd |
+| General | `error-no-member` | goedgekeurd |
 
 Bronnen: `docs/plans/phase-5.md` voor de feiten (vastgesteld 1 tot en met 29), de beslissingen (1 tot en met 76) en de
 afspraken; een beslissing zonder bestandsnaam hieronder staat daar. `docs/design/walker/mobile/` voor de afbeeldingen,
@@ -575,10 +576,18 @@ De gebouwde app wijkt hier af van het goedgekeurde canvas, of kent een toestand 
 gebruiker geeft prompt R aan de chat van het canvas, beoordeelt de schermen en exporteert ze opnieuw, met prompt B en D
 uit [phase-5.md](phase-5.md). Tot die tijd staat de oude afbeelding in de repo.
 
-- [ ] Prompt R is verwerkt in het canvas.
-- [ ] De gebruiker heeft de schermen goedgekeurd en opnieuw geëxporteerd, licht en donker.
-- [ ] De afbeeldingen, statussen en hoogtes staan in `docs/design/walker/mobile/`.
-- [ ] Wat de gebruiker anders wil dan gebouwd, is aangepast in de app.
+Goedgekeurd op 27 december 2026, met een afbeelding in de repo: `error`, `error-no-member`, `help`, `help-error`,
+`login-code`, `login-code-error`, `confirm-identity-no-code`, `notifications`, `display`, `language`,
+`new-integration`, `revoke-integration`, `integrations-off` en `integrations-expired`. Nog concept:
+`set-password-code`.
+
+- [x] Prompt R is verwerkt in het canvas (alle schermen uit de twee tabellen staan erin).
+- [ ] De gebruiker heeft de schermen goedgekeurd en opnieuw geëxporteerd, licht en donker. Alleen `set-password-code`
+      ontbreekt nog.
+- [ ] De afbeeldingen, statussen en hoogtes staan in `docs/design/walker/mobile/`. Alleen `set-password-code`
+      ontbreekt nog.
+- [ ] Wat de gebruiker anders wil dan gebouwd, is aangepast in de app. Klaar: `error-no-member` (beslissing 86) en de
+      rondjes op `display`, `language` en `new-integration` (rand van 2 px, stip van 10 px).
 
 **Goedgekeurd, en veranderd**
 
@@ -600,14 +609,15 @@ uit [phase-5.md](phase-5.md). Tot die tijd staat de oude afbeelding in de repo.
 | `integrations-expired` | Koppelingen — verlopen | Een eigen blok voor een verlopen koppeling |
 | `set-password-code` | Wachtwoord instellen (mag) — code nodig | Meer dan een kwartier na het inloggen met de uitnodiging |
 | `confirm-identity-no-code` | Wachtwoord instellen (via Mijn gegevens) — nog geen code | Er is nog geen code onderweg |
-| `error-no-member` | Hier liep iets mis — onbekend wie | De app weet niet wie er is ingelogd |
+| `error-no-member` | Hier liep iets mis — onbekend wie | De app weet niet wie er is ingelogd; de vorm staat in beslissing 86 |
 | `help-error` | Spoed en contact — fout | De instellingen zijn niet op te halen; "Bel 112" werkt wel |
 
 In de lijst staat alleen wat een eigen vormgeving heeft. Een verschil van een paar pixels, een regel die door het
 lettertype anders afbreekt, en een lege lijst of een laadtekst van één regel staan er niet in. De stappen voor Android en
 "Je gebruikt de app al." bestaan in het canvas als toestand van `install-app`.
 
-**Prompt R** (eenmalig, in de chat van het canvas):
+**Prompt R** (eenmalig, in de chat van het canvas; verwerkt op 27 december 2026). Voor punt 11 geldt daarna
+beslissing 86 uit [phase-5.md](phase-5.md): een boven- en onderbalk, en geen link naar Spoed en contact.
 
 ````text
 Pas op de pagina Mobile deze schermen aan, zodat ze gelijk zijn aan de gebouwde app. Lees eerst de bron van elk scherm
@@ -727,7 +737,7 @@ staat, en per beslissing die op de gebruiker wacht.
 | 5 | Keuze | Achter 0900 staan vier of zeven cijfers; achter 14 een netnummer van drie of vier cijfers dat met 0 begint. Ook een harde spatie telt als spatie | Zo zijn deze nummers opgebouwd, en een tekst van een website heeft vaak harde spaties. Staat er na 14 en het netnummer nog een getal, dan blijft het tekst: het kan een huisnummer met een telefoonnummer zijn | `NUMBERS` in `phone-numbers.js` |
 | 5 | Keuze | Een nummer dat vaker in dezelfde alinea staat, krijgt één knop; in een andere alinea krijgt het weer een knop | Bij een tekst in twee talen staat de knop zo onder allebei de talen. Alternatief: één knop in het hele blok | `phoneNumbersIn()` |
 | 5 | Keuze | Een alinea noemt 112 alleen als die cijfers los staan; `06 112 345 67` telt niet | Anders staat de knop onder de verkeerde alinea. De knop is er altijd | `phoneNumbersIn()` |
-| 5 | Keuze | Mislukken `GET /config` en `GET /me` allebei, dan heeft Hier liep iets mis ook een link naar Spoed en contact, met de knop voor 112 | Besloten op 27 december 2026. Alleen als de API zegt dat niemand is ingelogd, staat de link er niet | `isVisitor` in `dead-end.js` |
+| 5 | Keuze | Weet de app door een fout niet wie er is, dan heeft Hier liep iets mis geen vereniging, geen lid en geen link; 112 staat er als tekst. Zonder verbinding staat de link naar Spoed en contact er wel | Beslissing 86. `error-offline` staat niet in die beslissing | `isUnrecognised` in `app.js`, `dead-end.js` |
 | 5 | Keuze | Een link van een rij die niet met `https://` begint, telt als telefoonnummer | De instellingen nemen alleen die twee aan (beslissing 74), en zo voert een link nooit een script uit | `renderContactLink()` in `help.js` |
 | 5 | Keuze | Na een landnummer laat de app `(0)` weg: `+31 (0)99 123 45 67` wordt `tel:+31991234567`. Zo ook bij de coördinator | Besloten op 27 december 2026. Die nul geldt alleen binnen het land. In `(099) 123 45 67` blijft ze staan | `callAddress()` in `phone-numbers.js` |
 | 5 | Keuze | De naam van de vereniging in de zin over de coördinator heeft geen eigen `lang` | WCAG 3.1.2 maakt een uitzondering voor namen, en de zin zelf is van de app. Alternatief: de zin in delen knippen | `questionFor()` in `help.js` |
