@@ -22,6 +22,8 @@ Which documents are Dutch and which English is listed in `AGENTS.md` (Language a
 - **Identifiers are English.** A Dutch domain term uses its code name from
   [glossary.md](glossary.md): a loopmaatje is a buddy, a terugmelding a `RoundReport`. Existing names
   are never translated.
+- **Screens have their English title in comments and docblocks**, as in `frontend/i18n/en.json`: Display,
+  not Weergave. Dutch text that a test looks up on the screen stays Dutch.
 
 ## Every text
 
