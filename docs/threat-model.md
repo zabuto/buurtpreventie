@@ -267,9 +267,11 @@ legacy import.
     `FrontendSourceTest` refuses `innerHTML` and `unsafeHTML`.
   - I40 The page to open after a login is a path behind the `#`, so a link never leads to another site. Enforced:
     `routeOf` and `replacePage` in `frontend/js/router.js`.
-  - I41 `localStorage` holds no session, code, password or secret of an invitation: only the request for a login code,
-    also one to confirm a session, with its challenge id and the e-mail address, until a login, a confirmation, another
-    address or an hour. Enforced: `frontend/js/session.js`.
+  - I41 `localStorage` holds no session, code, password or secret of an invitation or token: only the request for a
+    login code, also one to confirm a session, with its challenge id and the e-mail address, until a login, a
+    confirmation, another address or an hour. Enforced: `frontend/js/session.js`.
+  - I42 The secret of a new token is on the page that made it and nowhere else in the browser, until the member leaves
+    that page; only the member copies it. Enforced: `frontend/js/screens/new-integration.js`, tested in `new-integration.spec.js`.
 - sinks: the page of a logged-in member, requests with their cookies
 
 ## Global invariants

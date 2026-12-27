@@ -1,11 +1,13 @@
 const ACCOUNT = { href: '#/account', label: 'page.account' };
 const DETAILS = { href: '#/account/details', label: 'page.details' };
+const INTEGRATIONS = { href: '#/account/integrations', label: 'page.integrations' };
 
 // `signedOut` marks a page for a visitor; on any other page a visitor gets the login page. `tab` is the tab a page
 // belongs to; 'origin' keeps the tab the walker came from. `name` is the key of the page name. `titleInBar` puts that name
 // in the top bar, as the heading of the page, where other pages have the name of the association. `back` puts a link to
 // another page there: the app on a home screen has no back button of a browser. On a page that `isModal` that link is
-// "Cancel" and there are no tabs. `loginFrame` shows a page like those of the login, without tabs, to a member too.
+// "Cancel" and there are no tabs; a page that `confirmsFirst` is so until the member is confirmed. `loginFrame` shows a
+// page like those of the login, without tabs, to a member too.
 const ROUTES = [
     { pattern: '/', screen: 'start', tab: 'start' },
     { pattern: '/login', screen: 'login', signedOut: true },
@@ -22,8 +24,14 @@ const ROUTES = [
     { pattern: '/account/notifications', screen: 'under-construction', name: 'page.notifications' },
     { pattern: '/account/display', screen: 'under-construction', name: 'page.display' },
     { pattern: '/account/language', screen: 'under-construction', name: 'page.language' },
-    { pattern: '/account/integrations', screen: 'under-construction', name: 'page.integrations' },
-    { pattern: '/account/integrations/new', screen: 'under-construction', name: 'page.new_integration' },
+    { pattern: '/account/integrations', screen: 'integrations', name: 'page.integrations', back: ACCOUNT },
+    {
+        pattern: '/account/integrations/new',
+        screen: 'new-integration',
+        name: 'page.new_integration',
+        back: INTEGRATIONS,
+        confirmsFirst: true,
+    },
     { pattern: '/account/activity', screen: 'under-construction', name: 'page.activity' },
     { pattern: '/account/install-app', screen: 'under-construction', name: 'page.install_app' },
     { pattern: '/help', screen: 'help', name: 'page.help', back: ACCOUNT },

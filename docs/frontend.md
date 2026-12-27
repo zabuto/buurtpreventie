@@ -20,7 +20,8 @@ supported browser is Safari 15.0, so the scripts are ES2021. Why Lit, and why wi
 | `js/initials.js` | The initials of a member |
 | `js/rounds.js` | When a round is under way |
 | `js/paragraphs.js`, `js/phone-numbers.js` | The paragraphs of a text of the association, and the phone numbers in it that become a button |
-| `js/dates.js` | Moments, times and the greeting, on the clock of the Netherlands |
+| `js/dates.js` | Moments, days, times and the greeting, on the clock of the Netherlands |
+| `js/scopes.js` | What an integration may do, in words |
 | `js/theme.js` | The colours of the association |
 | `js/components/app.js` | `<bp-app>`: everything around a screen, and which screen the address asks for |
 | `js/components/announcements.js` | `Announcements`: the notice above the tab bar and the problem below the top bar |
@@ -42,7 +43,8 @@ supported browser is Safari 15.0, so the scripts are ES2021. Why Lit, and why wi
 6. Give a page below the tabs or Mijn account a way back: the app on a home screen has no back button of a browser. With
    `back` in its row, `<bp-app>` renders a link to that page in the top bar. On a page that is under construction, the
    button "Terug" is that way. `router.spec.js` checks each address. A page for one step, such as Wachtwoord instellen,
-   also has `isModal`: the link reads "Annuleren" and the tabs are gone.
+   also has `isModal`: the link reads "Annuleren" and the tabs are gone. A page that has `confirmsFirst` is so only while
+   it asks for a code.
 7. Test what it does in `tests/browser/specs/behaviour/`, and each of its states in `specs/appearance/` with
    `expectGoodAppearance()` ([browser tests](testing.md#browser-tests)).
 
@@ -128,6 +130,24 @@ in [confirm-identity.md](design/walker/mobile/confirm-identity.md).
 - When the API answers `reauthentication_required`, the page calls `require()`: it sends a code, says why and keeps what
   was filled in.
 
+- `Confirmation` tells the app with `member-changed` whether the member is recent, so a page with `confirmsFirst` gets its
+  tabs once the code is right.
+
+## Integrations
+
+An integration is an API token (`/me/tokens`). Koppelingen lists those of the member and revokes one with one tap; an
+expired one stays in the list, so the member sees why a program stopped. Nieuwe koppeling maken has three steps on one
+address: the code, unless the member is recent, the form, and the secret of what was made.
+
+- **The secret is shown once.** Only the component of the page holds it: not `localStorage`, the address or the history.
+  A reload, another page of the app and the back button all lead to an empty form. The page also starts anew on
+  `pagehide`, because a browser may keep a page in memory and show it as it was. The field has `autocomplete="off"`, or
+  a browser saves its value with the open tabs.
+- **An integration works until the start of its last day** in the Netherlands, so "werkt tot 14 februari" holds to the
+  minute. The form offers tomorrow up to 365 days ahead, starts at 90 days, and leaves the refusal of a later day to
+  the API.
+- What was filled in stays in the component when the API asks for a code after all, as the form makes way for that step.
+
 ## Logging out
 
 The button "Uitloggen" is on `#/account`.
@@ -186,7 +206,8 @@ reason) or `NoConnection`. `fetchFile(name)` does the same for a file and gives 
 - `Screen` moves the focus to the `<h1>` when the address or the title changes, except on the first page of a visit.
   The title of Start is "Start" and not the greeting, so a new hour does not move the focus.
 - When the element with the focus disappears, the code moves the focus: to the heading above the list after a sign-up,
-  to the `<h1>` after closing a message, to the next button when a code has ended. Do this after
+  to the `<h1>` after closing a message, revoking an integration or a next step on the same address, to the next button
+  when a code has ended. Do this after
   `await this.updateComplete`.
 - `FocusInView` scrolls what Tab reaches clear of the message at the top and the notice and tab bar at the bottom, which
   Safari and Firefox do not do by themselves.

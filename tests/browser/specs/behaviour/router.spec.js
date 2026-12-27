@@ -15,7 +15,7 @@ for (const [hash, title, tab] of [
     ['#/account/display', 'Weergave', null],
     ['#/account/language', 'Taal', null],
     ['#/account/integrations', 'Koppelingen', null],
-    ['#/account/integrations/new', 'Nieuwe koppeling', null],
+    ['#/account/integrations/new', 'Nieuwe koppeling maken', null],
     ['#/account/activity', 'Mijn activiteit', null],
     ['#/account/install-app', 'App op de telefoon', null],
     ['#/help', 'Spoed en contact', null],
@@ -48,7 +48,7 @@ for (const [hash, back = 'Mijn account'] of [
     ['#/account/display'],
     ['#/account/language'],
     ['#/account/integrations'],
-    ['#/account/integrations/new'],
+    ['#/account/integrations/new', 'Annuleren'],
     ['#/account/activity'],
     ['#/account/install-app'],
     ['#/help'],
@@ -194,7 +194,7 @@ test('no link of the app leads to a page it does not know', async ({ page }) => 
 
     expect([...visited]).toEqual(expect.arrayContaining([
         '#/calendar', '#/my-rounds', '#/account', '#/account/details', '#/account/details/password',
-        '#/account/details/download', '#/account/notifications', '#/account/display', '#/account/language', '#/account/integrations', '#/account/activity', '#/account/install-app', '#/help', '#/handbook',
+        '#/account/details/download', '#/account/notifications', '#/account/display', '#/account/language', '#/account/integrations', '#/account/integrations/new', '#/account/activity', '#/account/install-app', '#/help', '#/handbook',
     ]));
 });
 

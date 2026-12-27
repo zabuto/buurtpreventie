@@ -23,6 +23,7 @@
     --ok-faint: #e3f1ef;
     --ok-text: #0e5a53;
     --ok-edge: transparent;
+    --ok-line: #8cc7bf;
     --notice: #16191d;
     --on-notice: #ffffff;
     --notice-tint: 0.14;
@@ -54,6 +55,7 @@
         --ok-faint: #0f2e2b;
         --ok-text: #8fd9cf;
         --ok-edge: #2e6e66;
+        --ok-line: #2e6e66;
         --notice: #e8eaed;
         --on-notice: #16191d;
         --notice-tint: 0.1;
@@ -204,6 +206,16 @@ button {
     cursor: default;
 }
 
+/* Takes something away. Its border has the colour of its text, where that of other buttons is grey. */
+.button-remove {
+    min-height: 2.4444rem;
+    padding: 0.2222rem 0.7222rem;
+    border-color: currentColor;
+    border-radius: 0.5556rem;
+    color: var(--error-field);
+    font-size: 0.8333rem;
+}
+
 .button-link {
     display: inline-flex;
     align-items: center;
@@ -244,12 +256,29 @@ button {
     appearance: none;
 }
 
+/* A browser may make an example fainter by itself. */
+.field input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+}
+
+/* An iPhone centres the day in a field without its own appearance. */
+.field input::-webkit-date-and-time-value {
+    text-align: left;
+}
+
 .field input[aria-invalid] {
     border: 2px solid var(--error-field);
 }
 
 .field input[readonly] {
     background: var(--page);
+}
+
+.field .secret[readonly] {
+    background: var(--surface);
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 0.8889rem;
 }
 
 .field-with-button {
@@ -289,6 +318,98 @@ button {
     width: 1rem;
     height: 1rem;
     margin-top: 0.1111rem;
+}
+
+/* A choice from a few. The real button lies over the drawn one and its text, so the whole card takes a tap. */
+.options {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.options legend {
+    margin-bottom: 0.3333rem;
+    padding: 0;
+    font-weight: 600;
+}
+
+.option {
+    position: relative;
+}
+
+.option + .option {
+    margin-top: 0.5556rem;
+}
+
+.option input {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: pointer;
+    opacity: 0.01;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.option label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 2.8889rem;
+    padding: 0.4444rem 0.8889rem 0.4444rem 2.9444rem;
+    border: 1px solid var(--field-border);
+    border-radius: 0.6667rem;
+    background: var(--surface);
+    font-weight: 600;
+}
+
+.option label::before,
+.option label::after {
+    position: absolute;
+    top: 50%;
+    left: 0.9444rem;
+    width: 1.3333rem;
+    height: 1.3333rem;
+    margin-top: -0.6667rem;
+    border: 1px solid var(--field-border);
+    border-radius: 50%;
+    content: '';
+}
+
+/* A border shows with forced colours too, where a background does not. */
+.option label::after {
+    left: 1.2222rem;
+    width: 0;
+    height: 0;
+    margin-top: -0.3889rem;
+    border: 0.3889rem solid var(--primary);
+    visibility: hidden;
+}
+
+/* The wider border takes its pixel from the room inside it, so nothing moves. */
+.option input:checked + label {
+    padding-left: calc(2.9444rem - 1px);
+    border: 2px solid var(--primary);
+}
+
+.option input:checked + label::before {
+    margin-left: -1px;
+    border-color: var(--primary);
+}
+
+.option input:checked + label::after {
+    margin-left: -1px;
+    visibility: visible;
+}
+
+.option input:focus + label {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
 }
 
 .form-actions {
@@ -415,6 +536,19 @@ bp-password-field .hint {
     border-color: var(--error-line);
     background: var(--error-faint);
     color: var(--error-text);
+    font-weight: 600;
+}
+
+.message-ok {
+    border-color: var(--ok-line);
+    background: var(--ok-faint);
+    color: var(--ok-text);
+}
+
+.message-warning {
+    border-color: transparent;
+    background: var(--orange-faint);
+    color: var(--orange-text);
     font-weight: 600;
 }
 
@@ -1375,6 +1509,84 @@ bp-password-field .hint {
 .button-with-icon .icon {
     width: 1.1111rem;
     height: 1.1111rem;
+}
+
+/* Koppelingen, and the steps to a new one */
+
+.screen-integrations,
+.screen-integration {
+    padding-top: 1rem;
+}
+
+.screen-integrations,
+.screen-integration:not(.screen-modal) {
+    padding-bottom: 1.1111rem;
+}
+
+.screen-integration {
+    gap: 0.8889rem;
+}
+
+.screen-integration h1 {
+    overflow-wrap: anywhere;
+}
+
+.screen-integrations .hint,
+.screen-integration .field .hint {
+    font-size: 0.8333rem;
+}
+
+.screen-integrations .tile-detail + .tile-detail {
+    margin-top: -0.3333rem;
+}
+
+.screen-integrations .card {
+    padding: 0.8889rem;
+}
+
+.screen-integrations .card h2 {
+    margin-bottom: 0.5556rem;
+}
+
+.screen-integration .button-with-icon {
+    gap: 0.5556rem;
+}
+
+.integrations {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* The button stands beside the name, or below it with large text. */
+.integrations li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.4444rem 0.8889rem;
+}
+
+.integrations li + li {
+    margin-top: 0.6667rem;
+    padding-top: 0.6667rem;
+    border-top: 1px solid var(--faint);
+}
+
+.integrations li > div {
+    flex: 1 1 8rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.integration-details {
+    margin-top: 0.1111rem;
+    color: var(--muted);
+    font-size: 0.8333rem;
+}
+
+/* What it may do and until when belongs to the name above it. */
+.integration-terms {
+    margin-top: -0.5556rem;
 }
 
 /* Signed out */

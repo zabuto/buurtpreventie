@@ -14,8 +14,10 @@ import '../screens/dead-end.js';
 import '../screens/details.js';
 import '../screens/download.js';
 import '../screens/help.js';
+import '../screens/integrations.js';
 import '../screens/login.js';
 import '../screens/login-code.js';
+import '../screens/new-integration.js';
 import '../screens/new-password.js';
 import '../screens/set-password.js';
 import '../screens/start.js';
@@ -190,9 +192,12 @@ class App extends Element {
         return Boolean(this.failure) && (this.route.screen !== 'help' || this.session.isVisitor);
     }
 
-    /** A page for one step has one way out besides finishing it. */
+    /** A page for one step has one way out besides finishing it. Asking for a code is such a step of a longer page. */
     get isModal() {
-        return Boolean(this.route.isModal) && !this.isDeadEnd;
+        const { isModal, confirmsFirst } = this.route;
+        const isConfirming = confirmsFirst && !this.session.member.recentlyAuthenticated;
+
+        return Boolean(isModal || isConfirming) && !this.isDeadEnd;
     }
 
     renderPage() {
@@ -311,6 +316,10 @@ class App extends Element {
                 return html`<bp-new-password .config=${this.config} .member=${this.session.member}></bp-new-password>`;
             case 'download':
                 return html`<bp-download .config=${this.config} .member=${this.session.member}></bp-download>`;
+            case 'integrations':
+                return html`<bp-integrations .config=${this.config} .member=${this.session.member}></bp-integrations>`;
+            case 'new-integration':
+                return html`<bp-new-integration .config=${this.config} .member=${this.session.member}></bp-new-integration>`;
             case 'help':
                 return html`<bp-help .config=${this.config} .member=${this.session.member} .failure=${this.failure}></bp-help>`;
             case 'welcome':

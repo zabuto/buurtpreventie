@@ -64,11 +64,18 @@ export class Confirmation {
     /** The member in the app dates from the start of the visit, so whether they are recent is asked anew. */
     async prepare() {
         const { recentlyAuthenticated } = await call('me');
-        this.isNeeded = !recentlyAuthenticated;
+        this.setNeeded(!recentlyAuthenticated);
         // A page that was cancelled meanwhile sends no mail.
         if (this.isNeeded && this.host.isConnected) {
             await this.sendCode();
         }
+    }
+
+    /** The app around the page follows whether the member is recent too, for a page that is modal until then. */
+    setNeeded(isNeeded) {
+        this.isNeeded = isNeeded;
+        this.host.send('member-changed', { recentlyAuthenticated: !isNeeded });
+        this.host.requestUpdate();
     }
 
     showOpenFailure(error) {
@@ -145,9 +152,7 @@ export class Confirmation {
         }
         forgetCodeRequest();
         this.reset();
-        this.isNeeded = false;
-        this.host.send('member-changed', { recentlyAuthenticated: true });
-        this.host.requestUpdate();
+        this.setNeeded(false);
 
         return true;
     }
@@ -184,7 +189,7 @@ export class Confirmation {
 
     /** For a page that finds the fifteen minutes over: sends a code and asks for it. */
     async require() {
-        this.isNeeded = true;
+        this.setNeeded(true);
         if (await this.sendCode()) {
             this.host.send('problem', { text: t('confirm.too_late') });
             await this.focus('#code');

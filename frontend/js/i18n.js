@@ -33,6 +33,11 @@ export function language() {
     return locale;
 }
 
+/** "Anna, Fatima en Peter" */
+export function listOf(words) {
+    return words.length > 1 ? `${words.slice(0, -1).join(', ')} ${t('names.and')} ${words[words.length - 1]}` : words.join('');
+}
+
 /** The text of a key with its {parameters} filled in. A count picks the key ending in .one or .other. */
 export function t(key, parameters = {}) {
     const texts = textsByLanguage[locale];

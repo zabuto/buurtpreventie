@@ -23,10 +23,11 @@ whoever hosts its app, and the company behind your AI client.
 
 - **The admin opens MCP for you.** It is off on a new installation. The admin decides who may use it. When the AI
   client says that MCP is off or not open to you, ask the admin.
-- **You make an API token** in the app, under Integrations, with a name such as "Claude Code" and an expiry date.
-  Give it the scope `read` to look only, and `write` too to sign up, plan rounds and report back. Copy the secret
-  (`bpt_…`) at once: the app shows it only then. Keep it like a password; revoke it in the app when you no longer use
-  it or think someone else has it.
+- **You make an API token** in the app, under My account → Integrations. The app calls it an integration. You confirm
+  with a code by email first, unless you logged in just now. Give it a name such as "Claude Code" and the day it works
+  until, a year ahead at most. Choose "Read only" to look only, or "Read and change" to sign up, plan rounds and report
+  back too. Copy the code (`bpt_…`) at once: the app shows it only then. Keep it like a password; revoke it in the app
+  when you no longer use it or think someone else has it.
 - **You get a mail about your token.** The app mails you when there is a new token in your name, and when a token
   goes over its limit for one day. Neither mail has a link. Was it not you? Then open the app yourself, revoke
   the token under Integrations, and tell the coordinator.

@@ -344,6 +344,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Mijn gegevens (`#/account/details`): what the admin keeps, the phone number and address a member changes, and a
   preview of what other walkers see. From there a member sets a password, after a code from the mail unless they logged
   in less than fifteen minutes ago, and downloads their own data.
+- Koppelingen (`#/account/integrations`): the API tokens of the member, what each may do, until when it works and when it
+  was last used, with a button to revoke it. A new one takes a code from the mail, unless the member logged in or
+  confirmed less than fifteen minutes ago. It only reads and works for 90 days unless the member chooses otherwise, and
+  the app shows its secret once.
 - An error at a field of a form has an icon and the red of the border of that field.
 - The app starts in the language of the phone: Dutch, or English on a phone in any other language. After a login it
   speaks the language of the member. The first login keeps the language of the phone for the member, so their mail comes

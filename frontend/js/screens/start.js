@@ -6,16 +6,11 @@ import { icon } from '../components/icons.js';
 import { failureText } from '../components/message.js';
 import { Refresh } from '../components/refresh.js';
 import { formatMoment, formatTime, greeting, isSameDay } from '../dates.js';
-import { t } from '../i18n.js';
+import { listOf, t } from '../i18n.js';
 import { hasStarted, isUnderWay, periodUnderWay } from '../rounds.js';
 
 const DAYS = 7;
 const DAYPARTS = { morning: 'daypart.morning', afternoon: 'daypart.afternoon', evening: 'daypart.evening' };
-
-/** "Anna, Fatima en Peter" */
-function list(names) {
-    return names.length > 1 ? `${names.slice(0, -1).join(', ')} ${t('names.and')} ${names[names.length - 1]}` : names.join('');
-}
 
 /**
  * The first page of a walker: the round under way, the next round, a report to write and the rounds that need a walker.
@@ -182,7 +177,7 @@ class Start extends Screen {
                     <span class="open-round-title">${formatMoment(round.startsAt, 'short')}${icon('chevron')}</span>
                     <span class="open-round-detail">
                         ${isSameDay(round.startsAt, this.clock.now) ? html`<span class="chip">${icon('calendar')}${t('start.today')}</span>` : nothing}
-                        <span>${[this.daypart(round), list(round.walkers)].filter(Boolean).join(' · ')}</span>
+                        <span>${[this.daypart(round), listOf(round.walkers)].filter(Boolean).join(' · ')}</span>
                     </span>
                 </a>
                 <button class="button" type="button" aria-label="${t('start.sign_up')}, ${formatMoment(round.startsAt, 'sentence')}"
@@ -212,7 +207,7 @@ class Start extends Screen {
     walkersWithMe(round) {
         const others = round.walkers.filter((name) => name !== this.member.displayName);
 
-        return others.length > 0 ? list([t('names.you'), ...others]) : t('names.only_you');
+        return others.length > 0 ? listOf([t('names.you'), ...others]) : t('names.only_you');
     }
 
     async signUp(round) {
