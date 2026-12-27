@@ -184,9 +184,16 @@ jobs:
   # The three independent engines: Chromium, WebKit (Safari, and every browser on an iPhone) and Firefox. The app runs as
   # an association runs it, on PHP's built-in server behind HTTPS (tests/browser/serve.js).
   browser:
-    name: Browser
+    name: Browser (${{ matrix.engine }}, ${{ matrix.part }})
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
+    # Six jobs at the same time: every engine runs all tests, and "1/2" is the first half of them, "2/2" the second. Each
+    # job has a database of its own. BrowserJobMatrixTest checks that no engine or half is missing.
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit, firefox]
+        part: ['1/2', '2/2']
     env:
       DATABASE_URL: mysql://root:root@127.0.0.1:3306/buurtpreventie?serverVersion=10.11.0-MariaDB
       MAILER_DSN: smtp://127.0.0.1:1025
@@ -235,15 +242,20 @@ jobs:
         run: composer install --no-interaction --no-progress --prefer-dist
 
       # Without install scripts: a package only gets to run code through the tests themselves.
-      - name: Install the test packages and browsers
+      - name: Install the test packages and the browser
         working-directory: tests/browser
+        env:
+          ENGINE: ${{ matrix.engine }}
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
-          npx playwright install --with-deps chromium webkit firefox
+          npx playwright install --with-deps "$ENGINE"
 
       - name: Run the browser tests
         working-directory: tests/browser
-        run: npm test
+        env:
+          ENGINE: ${{ matrix.engine }}
+          PART: ${{ matrix.part }}
+        run: npm test -- --project="$ENGINE*" --shard="$PART"
 
   security-scan:
     name: Security scan
