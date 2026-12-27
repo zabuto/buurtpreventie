@@ -182,7 +182,6 @@
     "password.save": "Save password",
     "password.not_now": "Not now, go to the app",
     "password.later": "You can also set one later under My account → My details.",
-    "password.too_late": "You logged in too long ago. Set your password under My account → My details.",
     "password.saved": "Your password is saved.",
     "failure.app": "Something went wrong. Try again.",
     "failure.no_connection": "No internet. Try again when you have a connection.",

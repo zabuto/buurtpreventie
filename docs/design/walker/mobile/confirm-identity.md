@@ -7,8 +7,8 @@ screen looks, this page says what it does.
 chooses a new password on the same screen. It never asks for the current password, so it works the same for a walker who
 has no password.
 
-`set-password.png` is another screen: it offers a password right after the first login, which is proof enough, so it
-asks for no code.
+`set-password.png` is another screen: it offers a password right after the first login, which is proof enough for 15
+minutes. After those it asks for a code in the same form, with the parts of this screen.
 
 ## What is on it
 

@@ -2,9 +2,11 @@ import { MARY, startAnswers } from '../../support/rounds.js';
 import { clickTwice, expect, mockApi, test } from '../../support/test.js';
 
 const FIFTEEN = 'lantern bicycle';
+const CHALLENGE = '0123456789abcdef0123456789abcdef';
 const refused = (code, more = {}, status = 422) => [status, { type: `urn:buurtpreventie:problem:${code}`, ...more }];
 
 const heading = (page) => page.getByRole('heading', { level: 1, name: 'Je bent ingelogd.' });
+const code = (page) => page.getByLabel('Code uit de e-mail');
 const password = (page) => page.getByLabel('Nieuw wachtwoord');
 const save = (page) => page.getByRole('button', { name: 'Wachtwoord opslaan' });
 const start = (page) => page.getByRole('region', { name: 'Loopmaatje nodig' });
@@ -16,7 +18,7 @@ async function openSetPassword(page, answers = {}) {
     const calls = await mockApi(page, {
         ...startAnswers(),
         'GET /me': () => member || refused('unauthorized', {}, 401),
-        'POST /auth/invitation': () => { member = MARY; return [204]; },
+        'POST /auth/invitation': () => { member = { ...MARY, recentlyAuthenticated: true }; return [204]; },
         'PUT /me/password': [204],
         ...answers,
     });
@@ -105,7 +107,6 @@ for (const [state, answer] of [
 for (const [state, answer, message] of [
     ['the app fails', [500, {}], 'Er ging iets mis. Probeer het opnieuw.'],
     ['there is no connection', 'no connection', 'Geen internet. Probeer het opnieuw als je weer internet hebt.'],
-    ['the login is too long ago', refused('reauthentication_required', {}, 403), 'Het is te lang geleden dat je inlogde. Stel je wachtwoord in via Mijn account → Mijn gegevens.'],
 ]) {
     test(`the form keeps the password when ${state}`, async ({ page }) => {
         await openSetPassword(page, { 'PUT /me/password': answer });
@@ -118,6 +119,45 @@ for (const [state, answer, message] of [
         await expect(password(page)).not.toHaveAttribute('aria-invalid', 'true');
     });
 }
+
+test('a password saved after the fifteen minutes asks for a code on the same page, and the password stays', async ({ page }) => {
+    let next = refused('reauthentication_required', {}, 403);
+    const calls = await openSetPassword(page, {
+        'PUT /me/password': () => next,
+        'POST /auth/login-code': [202, { challengeId: CHALLENGE }],
+        'POST /auth/confirm': [204],
+    });
+    await password(page).fill(FIFTEEN);
+    await save(page).click();
+    await expect(page.getByRole('alert')).toHaveText('Het is te lang geleden dat je inlogde. Vul eerst de code in die je per mail krijgt.');
+    await expect(code(page)).toBeFocused();
+    await expect(password(page)).toHaveValue(FIFTEEN);
+    next = [204];
+
+    await code(page).fill('482913');
+    await save(page).click();
+
+    await expect(start(page)).toBeVisible();
+    await expect(page.getByRole('status')).toHaveText('Je wachtwoord is opgeslagen.');
+    expect(calls.filter(({ key }) => key === 'POST /auth/login-code')).toHaveLength(1);
+    expect(calls.filter(({ key }) => key === 'POST /auth/confirm').map(({ body }) => body)).toEqual([{ challengeId: CHALLENGE, code: '482913' }]);
+    expect(saved(calls)).toHaveLength(2);
+});
+
+test('a code that cannot be sent is told on the page, and "Nu niet" still leads to the app', async ({ page }) => {
+    await openSetPassword(page, {
+        'PUT /me/password': refused('reauthentication_required', {}, 403),
+        'POST /auth/login-code': [500, {}],
+    });
+    await password(page).fill(FIFTEEN);
+
+    await save(page).click();
+
+    await expect(page.getByRole('alert')).toHaveText('Er ging iets mis. Probeer het opnieuw.');
+    await expect(page.getByText('Tik op "Stuur een nieuwe code".')).toBeVisible();
+    await page.getByRole('link', { name: 'Nu niet, ga naar de app' }).click();
+    await expect(start(page)).toBeVisible();
+});
 
 test('a session that ended while choosing a password asks to log in', async ({ page }) => {
     await openSetPassword(page, { 'PUT /me/password': refused('unauthorized', {}, 401) });

@@ -12,7 +12,7 @@ async function openInvitation(page, { welcomeText = STANDARD_TEXT, ...answers } 
         ...startAnswers(),
         'GET /config': { ...CONFIG, welcomeText: [{ language: 'nl', text: welcomeText }] },
         'GET /me': () => member || refused('unauthorized', {}, 401),
-        'POST /auth/invitation': () => { member = { ...MARY, email: 'a.rather.long.address.of.a.walker@neighbourhood.example.org' }; return [204]; },
+        'POST /auth/invitation': () => { member = { ...MARY, recentlyAuthenticated: true, email: 'a.rather.long.address.of.a.walker@neighbourhood.example.org' }; return [204]; },
         ...answers,
     });
     await page.goto('/app/#/welcome/bpi_0123456789abcdef');
@@ -63,9 +63,10 @@ for (const [state, answer, message] of [
     ['before a password', null, null],
     ['after a password that is easy to guess', refused('password_too_weak', { title: 'Dit wachtwoord is te makkelijk te raden. Kies andere woorden.' }), /te makkelijk te raden/],
     ['after a failure', [500, {}], /Er ging iets mis/],
+    ['after the fifteen minutes', refused('reauthentication_required', {}, 403), /Het is te lang geleden/],
 ]) {
     test(`the page to choose a password ${state}`, async ({ page }) => {
-        await openInvitation(page, { 'PUT /me/password': answer });
+        await openInvitation(page, { 'PUT /me/password': answer, 'POST /auth/login-code': [202, { challengeId: '0123456789abcdef0123456789abcdef' }] });
         await logIn(page);
         await expect(page.getByRole('heading', { level: 1, name: 'Je bent ingelogd.' })).toBeVisible();
         if (answer) {

@@ -1,92 +1,65 @@
 import { html, nothing } from '../../vendor/lit-core.min.js';
-import { call } from '../api.js';
 import { Screen } from '../components/element.js';
 import { icon } from '../components/icons.js';
-import { errorMessage, failureText } from '../components/message.js';
-import { isTooShort, refusedPassword } from '../components/password-field.js';
+import { errorMessage } from '../components/message.js';
+import { PasswordSaving } from '../components/password-saving.js';
 import { t } from '../i18n.js';
 
 /**
- * Offers a password to a member who just logged in with an invitation, which is proof enough: it asks for no code.
- * Sends "done" once the password is saved, or "session-ended".
+ * Offers a password to a member who just logged in with an invitation. That login is proof enough for fifteen minutes;
+ * after those the page asks for a code from the mail.
  */
 class SetPassword extends Screen {
     static get properties() {
-        return { ...super.properties, fieldError: { state: true }, message: { state: true } };
+        return { ...super.properties, message: { state: true } };
     }
 
     constructor() {
         super();
-        this.fieldError = '';
         this.message = '';
-        this.isSending = false;
+        this.saving = new PasswordSaving(this, '/');
     }
 
     get pageTitle() {
         return t('password.question');
     }
 
+    /** The frame of the login has no place for a "problem", so this page shows its own. */
+    send(name, detail) {
+        if (name === 'attempt') {
+            this.message = '';
+        } else if (name === 'problem') {
+            this.message = detail.text;
+        } else {
+            super.send(name, detail);
+        }
+    }
+
     render() {
+        const { confirmation, fieldError } = this.saving;
+
         return html`
-            <form class="screen screen-set-password" novalidate @submit=${this.save}>
+            <form class="screen screen-set-password" novalidate @submit=${(event) => this.saving.save(event)}>
                 <h1 class="heading-done" tabindex="-1">${icon('tick')}<span>${t('password.logged_in')}</span></h1>
                 <h2>${this.pageTitle}</h2>
                 <p>${t('password.optional')}</p>
                 ${this.message ? errorMessage('set-password-error', this.message) : nothing}
+                ${confirmation.renderCode()}
+                ${confirmation.renderNotReceived()}
                 <div class="field">
                     <label for="email">${t('login.email')}</label>
                     <input id="email" type="email" autocomplete="username" readonly .value=${this.member.email}>
                 </div>
                 <bp-password-field class="field" autocomplete="new-password" .label=${t('password.new')} .hint=${t('password.hint')}
-                    .error=${this.fieldError}></bp-password-field>
+                    .error=${fieldError}></bp-password-field>
                 <div class="form-actions">
                     <button class="button" type="submit">${t('password.save')}</button>
+                    ${confirmation.renderNewCode()}
                     <a class="button button-outline" href="#/">${t('password.not_now')}</a>
                     <p class="hint">${t('password.later')}</p>
                 </div>
             </form>
         `;
-    }
-
-    async save(event) {
-        event.preventDefault();
-        if (this.isSending) {
-            return;
-        }
-        const password = this.querySelector('#password').value;
-        this.message = '';
-        if (isTooShort(password)) {
-            await this.showFieldError(t('password.too_short'));
-            return;
-        }
-
-        this.isSending = true;
-        this.fieldError = '';
-        try {
-            await call('setPassword', { body: { password } });
-        } catch (error) {
-            this.isSending = false;
-            await this.showFailure(error);
-            return;
-        }
-        this.send('done', { path: '/', text: t('password.saved') });
-    }
-
-    async showFieldError(text) {
-        this.fieldError = text;
-        await this.updateComplete;
-        this.querySelector('#password').focus();
-    }
-
-    async showFailure(error) {
-        const refusal = refusedPassword(error);
-        if (error.status === 401) {
-            this.send('session-ended');
-        } else if (refusal) {
-            await this.showFieldError(refusal);
-        } else {
-            this.message = error.code === 'reauthentication_required' ? t('password.too_late') : failureText(error);
-        }
     }
 }
 customElements.define('bp-set-password', SetPassword);

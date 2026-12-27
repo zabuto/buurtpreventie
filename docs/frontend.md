@@ -105,7 +105,8 @@ association writes itself.
 - The link in the mail opens Welkom on `#/welcome/<secret>`. The secret works once, so only the button sends it: a
   scanner or a preview that opens the page uses nothing up.
 - Once the API has accepted the secret, `#/welcome` takes the place of the address, before anything else can fail. That
-  is the page to choose a password on, which asks for no code: the login is proof enough. A reload keeps the page.
+  is the page to choose a password on. For fifteen minutes the login is proof enough; after those the page asks for a
+  code in the same form. A reload keeps the page.
 - An ended invitation (used, expired or replaced) leads to the login page, with the reason of the API. There a new code
   is one tap away. Without a connection or with a failure of the app, the page and its address stay, to try it again.
 - Welkom looks the same to a member who is logged in, as a phone may be shared: the button logs in the member of the

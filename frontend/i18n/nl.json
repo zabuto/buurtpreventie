@@ -182,7 +182,6 @@
     "password.save": "Wachtwoord opslaan",
     "password.not_now": "Nu niet, ga naar de app",
     "password.later": "Later instellen kan via Mijn account → Mijn gegevens.",
-    "password.too_late": "Het is te lang geleden dat je inlogde. Stel je wachtwoord in via Mijn account → Mijn gegevens.",
     "password.saved": "Je wachtwoord is opgeslagen.",
     "failure.app": "Er ging iets mis. Probeer het opnieuw.",
     "failure.no_connection": "Geen internet. Probeer het opnieuw als je weer internet hebt.",
