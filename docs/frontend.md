@@ -229,7 +229,7 @@ reason) or `NoConnection`. `fetchFile(name)` does the same for a file and gives 
 | A change without a connection | The same message, as an `alert`, because it answers a tap |
 | A change the API refuses (404, 409) | The message of the API, and fresh data |
 | A file of the app that does not arrive | "The app cannot load", from `index.html` |
-| A form that fails | The message in the form, with what was filled in. On "My details", "Set a password" and "Notifications", which can be longer than the screen, and on "Language", which has no button, it stands below the top bar (`problem`) |
+| A form that fails | The message in the form, with what was filled in. On "My details", "Set a password", "Notifications" and "Create a new integration", which can be longer than the screen, and on "Language", which has no button, it stands below the top bar (`problem`) |
 
 ## Forms
 
@@ -273,9 +273,9 @@ reason) or `NoConnection`. `fetchFile(name)` does the same for a file and gives 
 ## What the device keeps
 
 `localStorage` holds the choices on Display, which stay after a logout, and the request for a code, to log in or to
-confirm (its id, the e-mail address, the time and the page to open), because a phone may close the app while its owner
-reads the mail. It goes after a login, a confirmation or a logout, with "Other email address", and at the first visit
-after an hour. The session itself is a cookie that scripts cannot read.
+confirm (its id, the email address, the time and the page to open), because a phone may close the app while its owner
+reads the mail. It goes after a login, a confirmation or a logout, with "Other email address", when a code to confirm
+has ended, and at the first visit after an hour. The session itself is a cookie that scripts cannot read.
 
 ## Appearance
 

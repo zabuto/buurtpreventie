@@ -28,7 +28,7 @@ src/
   Kernel.php
 frontend/             the app for walkers, see frontend.md
 tests/                the same folders as src/, plus Architecture/, Database/, Dependencies/, Frontend/, Hosting/,
-                      Release/, Support/ and Tools/, and browser/ with the browser tests on Node
+                      Release/, Support/, Tools/ and Workflows/, and browser/ with the browser tests on Node
 plugins/buurtpreventie/  the Claude Code plugin: MCP configuration and skill, see MCP server
 .claude-plugin/       the marketplace that lists the plugin
 ```

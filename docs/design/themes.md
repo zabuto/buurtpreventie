@@ -194,4 +194,3 @@ Not built:
 
 - The screen where the admin picks a theme, with the help for own colours. It belongs with the settings of the admin.
 - The high contrast that follows the device.
-- The screen Weergave, where a walker picks light or dark and the text size. Without it the app follows the device.

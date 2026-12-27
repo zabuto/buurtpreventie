@@ -256,13 +256,13 @@ on them, so it is always there.
 
 "Spoed en contact" is the name of the screen `help` in every link and text. It has three blocks: "Spoed of gevaar",
 "Contact en melden" and "Coördinator". The last one follows what the settings hold of the coordinator; the image shows
-both buttons:
+both buttons. The text above them ends with the short name of the association:
 
 | In the settings | Buttons | Text above them |
 | --- | --- | --- |
-| Phone number and e-mail address | "Bellen" and "Mailen", side by side | "Bel of mail de coördinator" |
-| E-mail address only | "Mailen", full width | "Mail de coördinator" |
-| Phone number only | "Bellen", full width | "Bel de coördinator" |
+| Phone number and e-mail address | "Bellen" and "Mailen", side by side | "Vraag over een ronde? Bel of mail de coördinator van …" |
+| E-mail address only | "Mailen", full width | "Vraag over een ronde? Mail de coördinator van …" |
+| Phone number only | "Bellen", full width | "Vraag over een ronde? Bel de coördinator van …" |
 | Neither | none: the block is not there | none |
 
 "Privacyverklaring" and "Toegankelijkheidsverklaring" have no screen in the app: each link opens a page of the

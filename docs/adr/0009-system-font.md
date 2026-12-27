@@ -55,11 +55,13 @@ settings, and older and less experienced walkers often turn it up.
 - **Room around text:** no fixed widths around text, buttons that grow in height, labels that may wrap to two lines.
   No text has to fit exactly on one line; where a design suggests it, such as the calendar blocks, the text stays
   short and may wrap.
-- **Checks**: the browser tests run in Chromium, WebKit and Firefox at 320, 360 and 390 px, fail on
-  horizontal scrolling at 320 px (WCAG 1.4.10) and on text cut off at 200 % (WCAG 1.4.4). There are no screenshot
-  comparisons against the design images: the fonts differ by design, so such a comparison fails on every line break.
-- **Fonts in CI:** none are installed. The default sans-serif on the Ubuntu runners is DejaVu Sans, wider than every
-  font above, which makes an overflow test there stricter than on a phone. A stand-in such as Liberation Sans for
+- **Checks**: the browser tests run in Chromium, WebKit and Firefox at 320, 360 and 390 px and fail on horizontal
+  scrolling (WCAG 1.4.10), also with text at 200 % (WCAG 1.4.4). They do not see text that is cut off within its own
+  box. There are no screenshot comparisons against the design images: the fonts differ by design, so such a comparison
+  fails on every line break.
+- **Fonts in CI:** none are chosen. `playwright install-deps` brings some along, in the WebKit jobs only. The default
+  sans-serif of the Ubuntu runner itself is DejaVu Sans, wider than every font above, which makes an overflow test on it
+  stricter than on a phone. A stand-in such as Liberation Sans for
   Android and Windows, or Inter for Apple, was rejected: it needs a font download or a fontconfig alias, and still
   does not show what a phone shows.
 - **Real devices**, checked by the association before it switches, not by the developer: an Android phone with the

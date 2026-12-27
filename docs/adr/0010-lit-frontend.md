@@ -35,7 +35,7 @@ The patterns that follow from this are in [frontend.md](../frontend.md).
 | --- | --- |
 | Accessibility and security policy | axe-core (WCAG 2.2 A and AA), the keyboard tests and the content security policy are clean in Chromium, WebKit and Firefox |
 | Safari 15.0 | The source uses nothing it lacks, checked by `acorn` and `FrontendSourceTest`. No test runs in a real Safari 15 |
-| Size | The app shell is about 40 KB compressed, of which Lit is 6 KB |
+| Size | On 26 December 2026, with the login and Start, the app shell is about 40 KB compressed, of which Lit is 6 KB |
 | Text of members | Reaches the page as text, never as HTML, by the templates of Lit |
 
 What took the work lies outside the library: state that has to survive a change of screen, answers that arrive late,
