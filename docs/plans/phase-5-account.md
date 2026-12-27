@@ -22,12 +22,14 @@ en vindt Spoed en contact.
 | 8. Koppelingen | 5 van 5 | klaar |
 | 9. Meldingen, Weergave en Taal | 6 van 6 | klaar |
 | 10. Mijn activiteit en App op de telefoon | 3 van 3 | klaar |
-| 11. Opleveren | 0 van 5 | open |
+| 11. Opleveren | 4 van 5 | open: CI op de pull request |
 
-- **Per**: 27 december 2026, `d5429ea`, schone werkmap.
-- **Gestopt bij**: fase 1 tot en met 10 zijn klaar. Fase 10 wijzigt de API, OpenAPI en `hurl/` niet.
-- **Volgende**: fase 11, Opleveren.
-- **Wacht op een mens**: niets.
+- **Per**: 27 december 2026, `4d4f157`, schone werkmap.
+- **Gestopt bij**: fase 1 tot en met 10 zijn klaar. Van fase 11 is alles lokaal gedaan; alleen CI op de pull request is
+  niet gelezen.
+- **Volgende**: de sessie die de fasen aanstuurt, pusht, leest CI, vinkt de laatste stap van fase 11 af en laat de
+  review draaien (Opdracht voor de review).
+- **Wacht op een mens**: niets voor de laatste stap. De punten "Wacht op de gebruiker" staan in de bijlage.
 - **Let op**: fase 3 voegt een kolom toe. De sessie die de fasen aanstuurt, migreert eerst de dev-database, vult die
   opnieuw en draait dan Hurl. De migratie is heen en terug gedraaid op één lokale database; de drie databases van CI
   volgen na de push.
@@ -46,6 +48,8 @@ en vindt Spoed en contact.
 - **Let op**: bewaart een scherm iets van het lid, dan stuurt het `member-changed` met die velden. Zo heeft het volgende
   scherm ze ook.
 - **Let op**: geeft `GET /config` een nieuw veld alleen aan een lid, zet het dan ook in `forVisitor()` in `app.js`.
+- **Let op**: `router.spec.js` noemt in `LATER` de schermen van een later deel. Bouwt een deel er een, dan gaat die
+  route uit `LATER`, en hoort ze bij dit deel, ook in `BUILT` met haar element.
 - **Let op**: `display.spec.js` bezoekt elk scherm met Extra groot en tekst op 200%, ook `#/account/activity` en
   `#/account/install-app`. `expectReflow()` verdubbelt de maat die op het scherm staat.
 
@@ -355,13 +359,21 @@ Hangt af van: fase 3 en 4.
 
 Hangt af van: elke fase die klaar is. Blijft er een fase open, dan beschrijft deze fase alleen wat er is.
 
-- [ ] Elke link naar een route van dit deel opent een gebouwd scherm, met een browsertest (Klaar als, punt 2).
-- [ ] De hoofdtaken met alleen het toetsenbord, met een browsertest: van uitnodiging naar Start, een wachtwoord
-  instellen, een koppeling maken, de taal kiezen.
-- [ ] `docs/`, `CHANGELOG.md`, `docs/glossary.md` en `docs/threat-model.md` opnieuw gelezen tegen de code en bijgewerkt.
-- [ ] In `docs/plans/phase-5.md` de tabel onder Schermen, vastgesteld 2 en 5, en de kolom "Ontbreekt" bij vastgesteld
-  19; in `docs/plans/plan.md` "Fasen en stand".
-- [ ] `composer test` zonder database, elke controle onder Controles, en CI groen op de pull request.
+- [x] Elke link naar een route van dit deel opent een gebouwd scherm, met een browsertest (Klaar als, punt 2).
+  (`behaviour/router.spec.js`: elke route opent het element van haar scherm, en de tocht langs alle links vindt geen
+  andere route van dit deel. Faalt met `#/account/language` op In aanbouw)
+- [x] De hoofdtaken met alleen het toetsenbord, met een browsertest: van uitnodiging naar Start, een wachtwoord
+  instellen, een koppeling maken, de taal kiezen. (`behaviour/invitation.spec.js`, `new-password.spec.js`,
+  `new-integration.spec.js` en `language-choice.spec.js`; de weg van Start naar de eerste pagina van de laatste drie in
+  `account.spec.js`)
+- [x] `docs/`, `CHANGELOG.md`, `docs/glossary.md` en `docs/threat-model.md` opnieuw gelezen tegen de code en bijgewerkt.
+  (`glossary.md` en `threat-model.md` aangevuld, `phase-3.md` verwijst naar beslissingen 74 en 76; `CHANGELOG.md`,
+  `architecture.md`, `configuration.md`, `frontend.md` en `testing.md` kloppen)
+- [x] In `docs/plans/phase-5.md` de tabel onder Schermen, vastgesteld 2 en 5, en de kolom "Ontbreekt" bij vastgesteld
+  19; in `docs/plans/plan.md` "Fasen en stand". (`4d4f157`)
+- [ ] `composer test` zonder database, elke controle onder Controles, en CI groen op de pull request. (Lokaal groen op 27
+  december 2026: `composer test` met 3444 tests, waarvan 205 overgeslagen zonder database, elk onderdeel onder
+  Controles, en 1078 browsertests in Chromium. CI leest de sessie die de fasen aanstuurt; Hurl wijzigt niet)
 
 **Acceptatie**: Klaar als, punten 1 tot en met 5.
 
@@ -721,3 +733,6 @@ staat, en per beslissing die op de gebruiker wacht.
 | 10 | Tekst | en: "What you did in the app lately. Logins are kept for 90 days, the rest for two years.", "Today, {time}" en "Load more" | Vertaling van de afbeelding | `activity.*` in `en.json` |
 | 10 | Tekst | nl: "Welke telefoon heb je?" en: "Which phone do you have?" | De naam van de keuze voor een schermlezer; niet in beeld | `install.which` |
 | 10 | Tekst | en: "Put this app on the home screen of your phone. Then you open it with one tap, like any other app. You do not have to download anything.", "iPhone, with Safari", "Open this website in Safari.", "Tap Share at the bottom.", "Choose Add to Home Screen. Do you not see it? Then scroll down.", "Tap Add at the top right.", "On an iPhone you log in once more in the app. After that you stay logged in.", "Android, with Chrome", "Open this website in Chrome.", "Tap the menu at the top right.", "Choose Add to Home screen or Install app.", "Tap Install.", "Do you not see the choice? Then update Chrome in the Play Store." en "You are already using the app." | Vertaling van de README en de afbeelding. De namen van de knoppen van iOS en Chrome zijn niet op een telefoon nagekeken | `install.*` in `en.json` |
+| 11 | Keuze | De test voor Klaar als, punt 2, kijkt per route welk scherm er staat, niet welke kop | In aanbouw toont dezelfde kop als het scherm, dus een test op de kop slaagt ook zonder scherm. Alternatief: kijken of de tekst van In aanbouw ontbreekt; dat slaagt ook voordat er iets staat | `BUILT` in `router.spec.js` |
+| 11 | Keuze | Voor de vier hoofdtaken blijven de bestaande toetsenbordtests; er is alleen een test bij voor de weg van Start naar Mijn gegevens, Koppelingen en Taal | Elke taak is al met het toetsenbord gedaan, vanaf haar eigen pagina. Alternatief: elke test bij Start laten beginnen; dan herhalen drie tests dezelfde weg met de echte API | `account.spec.js` |
+| 11 | Keuze | `plan.md` noemt deel 2 "gebouwd, op `feature/phase-5-account`" en vinkt het af | De pull request is niet gemergd. Alternatief: "klaar, in `develop`" alvast in deze pull request schrijven | `docs/plans/plan.md` |
