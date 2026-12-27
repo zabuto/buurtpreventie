@@ -13,11 +13,12 @@ const KINDS = {
 
 /**
  * A page where the walker cannot go on: what is the matter, one button that helps and the way to Spoed en contact. An
- * under-construction page carries the name of the page to come in `name`. "Try again" sends the event "retry".
+ * under-construction page carries the name of the page to come in `name`. "Try again" sends the event "retry". Only a
+ * visitor has no Spoed en contact (`isVisitor`); somebody the app cannot recognise does.
  */
 class DeadEnd extends Screen {
     static get properties() {
-        return { ...super.properties, kind: { type: String }, name: { type: String } };
+        return { ...super.properties, kind: { type: String }, name: { type: String }, isVisitor: { attribute: false } };
     }
 
     get pageTitle() {
@@ -35,7 +36,7 @@ class DeadEnd extends Screen {
                 ${texts.map((key) => html`<p>${t(key)}</p>`)}
                 <div class="screen-actions">
                     ${this.renderAction(action)}
-                    ${this.member ? html`<a class="help-link" href="#/help">${t('page.help')}</a>` : nothing}
+                    ${this.isVisitor ? nothing : html`<a class="help-link" href="#/help">${t('page.help')}</a>`}
                 </div>
             </div>
         `;

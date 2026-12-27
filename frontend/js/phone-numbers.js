@@ -20,7 +20,10 @@ export function phoneNumbersIn(text) {
     return found.filter((number, index) => found.findIndex((other) => callAddress(other) === callAddress(number)) === index);
 }
 
+/** A country code with the "(0)" that is only for calls within the country, as in "+31 (0)6". */
+const NATIONAL_ZERO = /^((?:\+|00)[\d\s-]+)\(0\)/;
+
 /** The address that calls a number: its digits, with a plus only in front. */
 export function callAddress(number) {
-    return `tel:${number.replace(/(?!^\+)\D/g, '')}`;
+    return `tel:${number.replace(NATIONAL_ZERO, '$1').replace(/(?!^\+)\D/g, '')}`;
 }

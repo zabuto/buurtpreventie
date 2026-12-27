@@ -184,6 +184,17 @@ test('a phone whose requests get no answer shows the button for 112 after ten se
     await expect(page.getByRole('alert')).toHaveText('Geen internet. Probeer het opnieuw als je weer internet hebt.');
 });
 
+test('somebody the app cannot recognise reaches the button for 112 from the page that failed', async ({ page }) => {
+    await mockApi(page, { 'GET /config': [500, {}], 'GET /me': [500, {}] });
+    await page.goto('/app/');
+    await expect(heading(page, 'Hier liep iets mis')).toBeVisible();
+
+    await page.getByRole('link', { name: 'Spoed en contact' }).click();
+
+    await expect(heading(page, 'Spoed en contact')).toBeFocused();
+    await expect(callsTo112(page)).toHaveText(['Bel 112']);
+});
+
 test('a visitor who is not logged in gets no button for 112 when the settings fail', async ({ page }) => {
     await mockApi(page, { 'GET /config': [500, {}], 'GET /me': [401, { type: 'urn:buurtpreventie:problem:unauthorized' }] });
 
@@ -191,6 +202,7 @@ test('a visitor who is not logged in gets no button for 112 when the settings fa
 
     await expect(heading(page, 'Hier liep iets mis')).toBeVisible();
     await expect(page.locator('a[href^="tel:"]')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Spoed en contact' })).toHaveCount(0);
     await expect(page.getByRole('contentinfo')).toContainText('Bel direct 112.');
 });
 
@@ -320,6 +332,12 @@ for (const [has, details, question, links] of [
     ]],
     ['only a phone number', { phone: '+31 6 1234 5678', email: null }, 'Vraag over een ronde? Bel de coördinator van Example.', [
         ['Bellen', 'tel:+31612345678'],
+    ]],
+    ['a phone number with "(0)" after the country code', { phone: '+31 (0)6 1234 5678', email: null }, 'Vraag over een ronde? Bel de coördinator van Example.', [
+        ['Bellen', 'tel:+31612345678'],
+    ]],
+    ['a phone number with its area code in brackets', { phone: '(099) 123 45 67', email: null }, 'Vraag over een ronde? Bel de coördinator van Example.', [
+        ['Bellen', 'tel:0991234567'],
     ]],
 ]) {
     test(`a coordinator with ${has} can be reached that way`, async ({ page }) => {

@@ -368,7 +368,8 @@ class App extends Element {
 
     renderDeadEnd(kind, name) {
         return html`
-            <bp-dead-end .kind=${kind} .name=${name && t(name)} .config=${this.config} .member=${this.session.member}></bp-dead-end>
+            <bp-dead-end .kind=${kind} .name=${name && t(name)} .config=${this.config}
+                .isVisitor=${this.session.isVisitor}></bp-dead-end>
         `;
     }
 }

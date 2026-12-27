@@ -118,8 +118,8 @@ association writes itself.
   the first paragraph that names 112, or above the text when none does. No other page has one, so nobody calls 112 by
   accident.
 - When the settings or the member cannot be fetched, `#/help` shows that button with the message and "Opnieuw
-  proberen", also to somebody the app cannot recognise. Every other page is a dead end then, and so is this one for a
-  visitor of whom the API says that nobody is logged in.
+  proberen", also to somebody the app cannot recognise. Every other page is a dead end then, with the link to Spoed en
+  contact. A visitor of whom the API says that nobody is logged in gets neither the page nor the link.
 - The first screen waits for `GET /config` and `GET /me`, so both go through `callInTime()`: ten seconds without an
   answer count as no connection. Without that limit the page stays empty for as long as a request hangs.
 - `phoneNumbersIn()` decides which other numbers in the text get a button: 0900 numbers and 14 with an area code. Any

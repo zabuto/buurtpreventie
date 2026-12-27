@@ -207,7 +207,6 @@ test('nothing of the member before is left when the app fails after a login with
     });
     await logIn(page).click();
     await expect(heading(page, 'Hier liep iets mis')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Spoed en contact' })).toHaveCount(0);
 
     await page.goto('/app/#/account/details');
 
