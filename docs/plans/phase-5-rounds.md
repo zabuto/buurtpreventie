@@ -278,7 +278,7 @@ Hangt af van: elke fase die klaar is. Blijft er een fase open, dan beschrijft de
 | Wat | Blokkeert | Hoe |
 | --- | --- | --- |
 | Pull request #105 mergen | ja, alles | Alleen de beheerder van de repo |
-| Prompt R en daarna prompt S in het canvas | ja, fase 2 tot en met 6 | R staat in `phase-5-account.md`, S onder Bijlagen |
+| Prompt S in het canvas | ja, fase 2 tot en met 6 | Staat onder Bijlagen |
 | De schermen goedkeuren en exporteren | ja, elke fase voor haar eigen schermen | Met prompt B en D uit `phase-5.md` |
 | Database, Mailpit en de Symfony-server starten | ja, voor browsertests | Staan ze uit, dan meldt de sessie welke |
 | De dev-database vullen met `demo` | ja, voor Hurl na fase 1 | Met akkoord, want elke sessie deelt hem |
@@ -364,7 +364,7 @@ Mailpit en de Symfony-server, dan kan dit deel in één nacht. De opdracht voor 
 
 ### Prompt S: de conceptschermen gelijk aan de API
 
-Eenmalig, in de chat van het canvas, na prompt R. De prompt gaat over de schermen van deel 3a, 3b en 4 samen, zodat het
+Eenmalig, in de chat van het canvas. De prompt gaat over de schermen van deel 3a, 3b en 4 samen, zodat het
 canvas maar één keer verandert. Hij volgt de beslissingen 77 tot en met 84 in `docs/plans/phase-5.md`.
 
 | Punt | Hoort bij |

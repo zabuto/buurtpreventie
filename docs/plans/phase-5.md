@@ -106,7 +106,7 @@ README; `flow` en `kleuren` zijn overzichten, geen schermen.
    drie; zonder die header is een lid daar overal buitengesloten (ADR 0006).
 5. **`GET /config`** geeft de naam en korte naam, vier kleuren, logo, iconen, de taal van de vereniging, welkomst- en
    spoedtekst elk in delen met hun taal, privacy- en toegankelijkheids-URL en het minimum en maximum aantal lopers;
-   `contact`, `contactLinks` en `version` alleen voor een ingelogd lid.
+   `loggedIn` zegt of er iemand is ingelogd. `contact`, `contactLinks` en `version` alleen voor een ingelogd lid.
 6. **Geen instelling voor de hint bij een notitie**: de catalogus (`SettingName`) heeft welkomst- en spoedtekst, niets
    voor het terugmeldformulier.
 7. **Iedereen ziet de uitkomst van een terugmelding**: `GetRound` geeft `report.outcomeKind` aan elk lid, alleen de
@@ -1131,7 +1131,6 @@ de schermen van de beheerder in fase 5b.
     de kop, in Mijn account, in de bovenbalk van een ronde en op de doodlopende schermen. De beslissingen 47 en 60 zijn
     vervangen en noemen de oude naam.
     - **Wat blijft**: de route `#/help` en de bestandsnaam `help`.
-    - **In de app** staat nog de oude naam ("Hulp en spoed", "Help and emergencies"); T11 wijzigt die.
     - **In het Engels** heet het "SOS and contact" (besloten op 26 december 2026); het canvas is alleen Nederlands.
     - **De Handleiding voor lopers staat in Mijn account**, onder INFORMATIE na Spoed en contact, en niet op het scherm
       zelf (wijzigt de beslissingen 34 en 41).
@@ -1148,11 +1147,9 @@ de schermen van de beheerder in fase 5b.
     - **De eerste keer** kiest de app de taal van de telefoon, en Engels als dat geen Nederlands of Engels is.
       Bij de eerste keer inloggen bewaart de app die taal bij het lid, als het lid er nog geen heeft. Ze geldt dan ook
       voor de mails, zodat die kloppen met wat op het scherm Taal is aangevinkt.
-    - **In de code** heeft een lid geen eigen taal: de app, de welkomst- en spoedtekst en elke mail volgen de instelling
-      `language` van de vereniging (`GetPublicConfigHandler`, `Branding::language()`). De server verstuurt de mails, dus
-      de keuze alleen op het toestel bewaren, zoals bij Weergave, is niet genoeg. Nodig zijn een veld in `Member` met
-      een migratie, het veld in `GET` en `PATCH /me` met een auditregel en in `GET /me/export`, en mails in de taal van
-      de ontvanger.
+    - **De taal staat bij het lid**, in een veld in `Member`: in `GET` en `PATCH /me`, met een auditregel, en in
+      `GET /me/export`. De server verstuurt de mails, in de taal van de ontvanger, dus de keuze alleen op het toestel
+      bewaren, zoals bij Weergave, is niet genoeg.
     - **Elke tekst van de vereniging heeft één veld en staat er zoals die is geschreven**; de app vertaalt niets. Wil
       een beheerder een tekst in meer talen, dan zet die ze onder elkaar in dat ene veld: een eigen keuze. Dit geldt
       voor:
@@ -1190,9 +1187,8 @@ de schermen van de beheerder in fase 5b.
       2026). Een vertaaldienst van buiten krijgt gegevens van de loper, zoals het IP-adres. En een fout in een vertaalde
       spoedtekst kan gevaarlijk zijn, ook met een waarschuwing.
     - **De instelling `language` is de basistaal van de vereniging**: de taal waarin beheerders schrijven en die de
-      meeste lopers lezen, `nl` of `en`, standaard `nl`. Ze bestaat al; in de code bepaalt ze ook de taal van de app, en
-      dat vervalt. Ze geldt voor de `lang` van teksten van de vereniging, en voor de uitnodiging en andere mails aan een
-      lid dat nog geen taal heeft.
+      meeste lopers lezen, `nl` of `en`, standaard `nl`. Ze geldt voor de `lang` van teksten van de vereniging, en voor
+      de uitnodiging en andere mails aan een lid dat nog geen taal heeft.
     - **De schermen zonder inloggen** staan in de taal van de telefoon, en in het Engels als dat geen Nederlands of
       Engels is.
 
