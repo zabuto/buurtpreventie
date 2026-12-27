@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Shared\Fake;
 
 use App\Shared\Domain\EmailAddress;
+use App\Shared\Domain\Language;
 use App\Shared\Domain\MemberDirectory;
 use App\Shared\Domain\MemberIdentity;
 use App\Shared\Domain\MemberProfile;
@@ -91,5 +92,14 @@ final readonly class FixedMemberDirectory implements MemberDirectory
         $address = $this->emails[$memberId->toRfc4122()] ?? null;
 
         return null === $address ? null : EmailAddress::fromString($address);
+    }
+
+    /**
+     * No member has a language, as before the first login.
+     */
+    #[Override]
+    public function languageOf(Uuid $memberId): ?Language
+    {
+        return null;
     }
 }

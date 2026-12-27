@@ -1,4 +1,4 @@
-import { CONFIG, expect, mockApi, tabKey, tabTo, test } from '../../support/test.js';
+import { clickTwice, CONFIG, expect, mockApi, tabKey, tabTo, test } from '../../support/test.js';
 import { MARY, startAnswers } from '../../support/rounds.js';
 
 const VISITOR = { 'GET /me': [401, { type: 'urn:buurtpreventie:problem:unauthorized' }] };
@@ -29,10 +29,28 @@ test('the login page is what a visitor sees on any address, and a login leads to
     await password(page).fill('lantern bicycle harbour');
     await password(page).press('Enter');
 
-    await expect(page.getByRole('heading', { level: 1, name: 'Hulp en spoed' })).toBeFocused();
+    await expect(page.getByRole('heading', { level: 1, name: 'Spoed en contact' })).toBeFocused();
 });
 
-for (const [hash, name] of [['#https://example.org/', 'another site'], ['#/login', 'the login page itself']]) {
+for (const [returnTo, shown] of [['https://example.org/', 'Loopmaatje nodig'], ['//example.org/', 'Pagina niet gevonden'], ['javascript:alert(1)', 'Loopmaatje nodig']]) {
+    test(`a code leads to a page of the app when the request on the device says ${returnTo}`, async ({ page }) => {
+        let member = VISITOR['GET /me'];
+        await page.addInitScript((path) => localStorage.setItem('buurtpreventie.code-request', JSON.stringify(
+            { challengeId: '0123456789abcdef0123456789abcdef', email: 'mary@example.org', returnTo: path, requestedAt: Date.now() },
+        )), returnTo);
+        await mockApi(page, { ...startAnswers(), 'GET /me': () => member, 'POST /auth/login-code/verify': () => { member = MARY; return [204]; } });
+        await page.goto('/app/#/login/code');
+        const app = page.url().split('#')[0];
+
+        await code(page).fill('482913');
+        await logIn(page).click();
+
+        await expect(page.getByRole('heading', { name: shown })).toBeVisible();
+        expect(page.url().split('#')[0]).toBe(app);
+    });
+}
+
+for (const [hash, name] of [['#https://example.org/', 'another site'], ['#/login', 'the login page itself'], ['#/no-such-page', 'a page the app does not know']]) {
     test(`a login on an address of ${name} leads to Start`, async ({ page }) => {
         let member = VISITOR['GET /me'];
         await mockApi(page, { ...startAnswers(), 'GET /me': () => member, 'POST /auth/login': () => { member = MARY; return [204]; } });
@@ -46,6 +64,23 @@ for (const [hash, name] of [['#https://example.org/', 'another site'], ['#/login
         expect(new URL(page.url()).pathname).toBe('/app/');
     });
 }
+
+test('the device keeps nothing of an address the app does not know', async ({ page }) => {
+    await mockApi(page, {
+        ...startAnswers(),
+        ...VISITOR,
+        'POST /auth/login-code': [202, { challengeId: '0123456789abcdef0123456789abcdef' }],
+    });
+    await page.goto('/app/#/welcome/bpi_0123456789abcdef/');
+    await email(page).fill('mary@example.org');
+    await page.getByRole('button', { name: 'Stuur me een code per mail' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Vul de code in' })).toBeVisible();
+
+    const kept = await page.evaluate(() => JSON.stringify({ ...localStorage }));
+
+    expect(kept).toContain('mary@example.org');
+    expect(kept).not.toContain('bpi_0123456789abcdef');
+});
 
 for (const [width, rememberMe] of [[320, true], [360, true], [390, true], [768, false]]) {
     test(`at ${width} pixels wide the app asks to remember the device: ${rememberMe}`, async ({ page }) => {
@@ -128,6 +163,20 @@ for (const [failure, answer, message] of [
     });
 }
 
+for (const [name, request] of [['Inloggen', 'POST /auth/login'], ['Stuur me een code per mail', 'POST /auth/login-code']]) {
+    test(`tapping "${name}" twice on a slow connection sends one request`, async ({ page }) => {
+        const calls = await mockApi(page, { ...VISITOR, [request]: [500, {}] });
+        await page.goto('/app/');
+        await email(page).fill('mary@example.org');
+        await password(page).fill('lantern bicycle harbour');
+
+        await clickTwice(page, page.getByRole('button', { name }));
+
+        await expect(page.getByRole('alert')).toBeVisible();
+        expect(calls.filter(({ key }) => key.startsWith('POST')).map(({ key }) => key)).toEqual([request]);
+    });
+}
+
 test('the password can be shown', async ({ page }) => {
     await mockApi(page, VISITOR);
     await page.goto('/app/');
@@ -155,18 +204,43 @@ test('the link to the privacy statement is there only when the association has o
     await expect(link).toHaveCount(0);
 });
 
-test('a page for a visitor has no menu, no link to call 112 and two lines of help', async ({ page }) => {
-    await mockApi(page, VISITOR);
+for (const [privacyUrl, links] of [['https://example.org/privacy', 1], [null, 0]]) {
+    test(`the code page, also after a wrong code, has ${links} links to a privacy statement at ${privacyUrl}`, async ({ page }) => {
+        await mockApi(page, {
+            ...VISITOR,
+            'GET /config': { ...CONFIG, privacyUrl },
+            'POST /auth/login-code': [202, { challengeId: '0123456789abcdef0123456789abcdef' }],
+            'POST /auth/login-code/verify': [401, { type: 'urn:buurtpreventie:problem:login_code_wrong', attemptsLeft: 4 }],
+        });
+        const link = page.getByRole('contentinfo').getByRole('link', { name: 'Privacyverklaring (opent in een nieuw tabblad)' });
+        await page.goto('/app/');
+        await email(page).fill('mary@example.org');
+        await page.getByRole('button', { name: 'Stuur me een code per mail' }).click();
+        await expect(page.getByRole('heading', { level: 1, name: 'Vul de code in' })).toBeVisible();
+        await expect(link).toHaveCount(links);
 
-    await page.goto('/app/');
+        await page.getByLabel('Code uit de e-mail').fill('123456');
+        await page.getByRole('button', { name: 'Inloggen' }).click();
 
-    await expect(page.getByRole('contentinfo')).toContainText('Lukt het niet? Vraag het je coördinator.');
-    await expect(page.getByRole('contentinfo')).toContainText('Spoed of gevaar? Bel direct 112.');
-    await expect(page.getByRole('navigation')).toHaveCount(0);
-    await expect(page.locator('a[href^="tel:"], a[href="#/help"], a[href="#/handbook"]')).toHaveCount(0);
-});
+        await expect(page.getByRole('alert')).toBeVisible();
+        await expect(link).toHaveCount(links);
+    });
+}
 
-test('"Wachtwoord vergeten?" sends a code, and asks for the address when it is missing', async ({ page }) => {
+for (const [name, hash] of [['the login page', ''], ['the page behind an invitation', '#/welcome/0123456789abcdef']]) {
+    test(`${name} has no menu, no link to call 112 and two lines of help`, async ({ page }) => {
+        await mockApi(page, VISITOR);
+
+        await page.goto(`/app/${hash}`);
+
+        await expect(page.getByRole('contentinfo')).toContainText('Lukt het niet? Vraag het je coördinator.');
+        await expect(page.getByRole('contentinfo')).toContainText('Spoed of gevaar? Bel direct 112.');
+        await expect(page.getByRole('navigation')).toHaveCount(0);
+        await expect(page.locator('a[href^="tel:"], a[href="#/help"], a[href="#/handbook"]')).toHaveCount(0);
+    });
+}
+
+test('"Forgotten your password?" sends a code, and asks for the address when it is missing', async ({ page }) => {
     const calls = await mockApi(page, { ...VISITOR, ...CHALLENGE });
     await page.goto('/app/');
     const forgotten = page.getByRole('button', { name: 'Wachtwoord vergeten?' });
@@ -263,13 +337,13 @@ test('who asked for too many codes reads until when to wait', async ({ page }) =
     await expect(email(page)).toHaveValue('mary@example.org');
 });
 
-test('"Ander e-mailadres" is an underlined link', async ({ page }) => {
+test('"Other email address" is an underlined link', async ({ page }) => {
     await askForCode(page);
 
     await expect(page.getByRole('link', { name: 'Ander e-mailadres' })).toHaveCSS('text-decoration-line', 'underline');
 });
 
-test('"Ander e-mailadres" forgets the code that was asked for', async ({ page }) => {
+test('"Other email address" forgets the code that was asked for', async ({ page }) => {
     await askForCode(page);
 
     await page.getByRole('link', { name: 'Ander e-mailadres' }).click();
@@ -299,7 +373,7 @@ for (const way of ['the code', 'the password']) {
         }
         await logIn(page).click();
 
-        await expect(page.getByRole('heading', { level: 1, name: 'Hulp en spoed' })).toBeVisible();
+        await expect(page.getByRole('heading', { level: 1, name: 'Spoed en contact' })).toBeVisible();
         expect(await page.evaluate(() => localStorage.length)).toBe(0);
     });
 }
@@ -351,7 +425,22 @@ test('too many tries with a code say how long to wait', async ({ page }) => {
     await expect(page.getByRole('alert')).toHaveText('Te vaak een verkeerde code. Wacht tot 19:30 en probeer het opnieuw.');
 });
 
-test('tapping "Inloggen" twice sends a code once', async ({ page }) => {
+test('a code that meets no connection stays filled in, and works on a second try', async ({ page }) => {
+    let member = VISITOR['GET /me'];
+    let answer = 'no connection';
+    await askForCode(page, { ...startAnswers(), 'GET /me': () => member, 'POST /auth/login-code/verify': () => answer });
+    await code(page).fill('482913');
+
+    await logIn(page).click();
+
+    await expect(page.getByRole('alert')).toHaveText('Geen internet. Probeer het opnieuw als je weer internet hebt.');
+    await expect(code(page)).toHaveValue('482913');
+    [member, answer] = [MARY, [204]];
+    await logIn(page).click();
+    await expect(page.getByRole('region', { name: 'Loopmaatje nodig' })).toBeVisible();
+});
+
+test('tapping "Log in" twice sends a code once', async ({ page }) => {
     let member = VISITOR['GET /me'];
     const calls = await askForCode(page, {
         ...startAnswers(),

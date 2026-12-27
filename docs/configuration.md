@@ -35,7 +35,7 @@ value wins. Real secrets live only in `.env.local` or
 | `HSTS_MAX_AGE` | Seconds a browser keeps to HTTPS for this host after an API answer over HTTPS (`Strict-Transport-Security`), such as `31536000` for a year. Opt-in per installation: set it only once HTTPS works there, because a browser that has it refuses the site over HTTP until the time runs out, also when the certificate is lost. Covers this host only, not other subdomains of the domain | `0`, which sends no HSTS (in `config/services.yaml`) |
 | `SYMFONY_TRUSTED_PROXIES` | Only for an installation behind a proxy or CDN: the addresses of that proxy, comma-separated, each an IP address or a range such as `192.0.2.0/24`. The app then reads the client address from `X-Forwarded-For` and the scheme and port from `X-Forwarded-Proto` and `X-Forwarded-Port` (`SYMFONY_TRUSTED_HEADERS` names other headers). The client address counts toward the limits per IP address on login and login codes, and is stored shortened in the audit log. Behind a proxy without it, every visitor shares the address of the proxy, so one person can block logging in for everyone. Never set `REMOTE_ADDR` or `0.0.0.0/0`, nor trust a proxy while the server is also reachable directly: anyone then picks their own address, which defeats the limits per IP address | none: the client address is the address that connects |
 | `UPLOAD_DIR` | Absolute path of the folder for uploaded files, outside the web folder: the logo and icon go in `brand/` under it. The PHP user writes there, and a backup includes it | `var/uploads` in the project (in `config/services.yaml`) |
-| `DEFAULT_URI` | Base URL of the app for links outside a web request, such as in e-mails and from the console. A subdomain (`https://buurtpreventie.example.org`) or a path (`https://example.org/buurtpreventie`), without `/public`; a trailing slash makes no difference. Anything but an http or https address with a host and at most a path is an error as soon as the app sends a message. Its host is the only host the MCP server answers (DNS rebinding protection) | `http://localhost` (in `config/services.yaml`) |
+| `DEFAULT_URI` | Base URL of the app for links outside a web request, such as in emails and from the console. A subdomain (`https://buurtpreventie.example.org`) or a path (`https://example.org/buurtpreventie`), without `/public`; a trailing slash makes no difference. Anything but an http or https address with a host and at most a path is an error as soon as the app sends a message. Its host is the only host the MCP server answers (DNS rebinding protection) | `http://localhost` (in `config/services.yaml`) |
 
 ## Settings of the association
 
@@ -50,23 +50,57 @@ admin sets it, also when it equals the default, and null removes it again.
 | `colorTheme` | `blue`, `taupe`, `green`, `purple`, `grey` or `custom`; see [Colour theme](#colour-theme) | `blue` |
 | `primaryColor`, `accentColor` | `#rrggbb`; at least 4.5:1 and 3:1 against `#f6f7f9`, the light page | those of the theme |
 | `primaryDarkColor`, `accentDarkColor` | `#rrggbb`; at least 4.5:1 and 3:1 against `#1c2026`, a card in dark mode | those of the theme |
-| `contactName`, `contactEmail`, `contactPhone` | The coordinator members can reach: at most 100 characters, an e-mail address, a phone number | none |
-| `groupUrl` | An invitation to a group in WhatsApp (`https://chat.whatsapp.com/…`) or Signal (`https://signal.group/#…`); `GET /api/v1/config` gives it to a logged-in member only | none |
-| `publicSpaceReportUrl` | An https address where the municipality takes reports about public space, such as litter or a broken street lamp; `GET /api/v1/config` gives it to a logged-in member only | none |
+| `contactName`, `contactEmail`, `contactPhone` | The coordinator members can reach: at most 100 characters, an email address, a phone number | none |
+| `contactLinks` | The places to share or report something: a list of at most five rows in the order members see, always sent whole; see [Contact links](#contact-links). `GET /api/v1/config` gives it to a logged-in member only | an empty list |
 | `mailSenderName` | The name mails come from, at most 100 characters; the address stays `MAILER_FROM` | the name of the association |
-| `welcomeTextNl`, `welcomeTextEn`, `emergencyTextNl`, `emergencyTextEn` | Plain text, at most 2,000 characters; an empty line starts a paragraph | the standard text in `translations/settings.<locale>.yaml` |
+| `welcomeText`, `emergencyText` | Plain text in one or more languages, at most 2,000 characters; see [Welcome and emergency text](#welcome-and-emergency-text) | the standard text in `translations/settings.<locale>.yaml` |
 | `privacyUrl`, `accessibilityUrl` | An https address of a page of the association | none |
 | `minimumWalkers`, `maximumWalkers` | 1 to 20 and 1 to 50, the maximum at least the minimum; for new rounds only | 2 and 7 |
 | `reminderDaysAhead` | 1 to 7: the reminder covers the rounds of the local calendar day this many days ahead; a round signed up for later than that gets none | 1 |
 | `openRoundsMailHour` | 7 to 20: the hour (local clock) from which the one mail of the day about rounds that seek a buddy goes out | 9 |
-| `language` | `nl` or `en` | `nl` |
+| `language` | `nl` or `en`: the language the association writes its texts in, and that of the mails to a member who has no language yet; the app itself follows the member, or the phone before a login | `nl` |
 | `apiAccess` | `true` or `false`: whether API tokens give access. `false` refuses every token from its next request (an empty 401, logged as `tokens_disabled`) and a new token (409 `api_tokens_disabled`); members still list and revoke their tokens | `true` |
 | `mcpAccess` | `true` or `false`: whether the MCP server at `/mcp` answers. With `true`, what the tools give (rounds, display names of walkers, outcomes, counts) reaches the provider of the AI client each member picks; name that in the privacy statement of the association (`privacyUrl`) before switching it on. `false` answers every request there with 404 from its next request, and `mcp:server` does not start; API tokens keep working on REST. With `apiAccess` `false` the MCP server refuses every token (401) | `false` |
 | `mcpRoles` | A list of `walker`, `coordinator`, `analyst` and `admin`: the roles a member keeps on the MCP server, unless the admin picked that member (see below). A member keeps only the roles both hold, so with only `analyst` a walker who is also an analyst gets the statistics but cannot sign up there. A member with none of them gets the 403 problem `mcp_not_for_role` on every MCP request, which counts toward no limit. An empty list leaves MCP to the picked members alone. REST and the app keep every role. Stored sorted, each role once | all four |
 
 A colour is checked against the other colours and a minimum against the maximum as one set, so a refused value
 leaves every value of the patch unstored. The audit log names each setting that changed with its old and new value,
-except contact details, the group link and texts, which it names without a value.
+except contact details, the contact links and texts, which it names without a value.
+
+### Contact links
+
+The rows under "Contact and reporting" on the screen "SOS and contact": a group in WhatsApp or Signal, the site or app where
+the municipality takes reports, or a phone number. Each row holds plain text:
+
+| Field | Takes | Example |
+| --- | --- | --- |
+| `name` | Text, at most 40 characters | `WhatsApp-groep van de buurt` |
+| `link` | An https address with a host and no user name, or a phone number of at least five digits; at most 255 characters | `https://example.org/melden`, `14 0123` |
+| `explanation` | Text, at most 100 characters; empty, null or left out for none | `Deel hier wat je in de buurt ziet.` |
+
+- A field outside its rule is refused with 422 `invalid_contact_link`, and `112` as a link with 422
+  `emergency_number_as_contact_link`: the app has one button for that number, which no setting changes. Both name the row,
+  counted from 0, and the field in `field`, such as `contactLinks[1][link]`.
+- Without rows, members read nowhere in the app how to report something to the municipality.
+
+### Welcome and emergency text
+
+Members read each text as the association wrote it; the app translates nothing. An empty line starts a paragraph. A text
+in more languages holds them below each other, each under a line with only its code, two small letters from ISO 639-1:
+
+```text
+Bel 112 bij gevaar.
+
+[en]
+Call 112 when in danger.
+```
+
+- Text above the first code is in the language of the association (`language`), so a text in one language needs no code.
+- The line with the code is not shown. A screen reader takes the language from it.
+- Anything else between brackets, such as `[eng]` or `[EN]`, stays in the text, so a typing error is visible.
+- Without a text of the association, and for one that holds only codes, members get the standard text in the language
+  their request asks for (`Accept-Language`): Dutch or English, and Dutch for any other. `GET /api/v1/admin/settings`
+  shows it in the language of the association.
 
 ### Colour theme
 
@@ -148,7 +182,7 @@ The input of a use case refuses a longer value; the column holds at least as muc
 
 | Field | Maximum (characters) |
 | --- | --- |
-| E-mail address | 180 |
+| Email address | 180 |
 | Full name, display name | 100 |
 | Phone number | 30, with at least 6 digits; digits, spaces, brackets, hyphens and a leading `+` only |
 | Address | 255 |
@@ -158,7 +192,7 @@ The input of a use case refuses a longer value; the column holds at least as muc
 | Comment | 2,000 |
 | Note of a round report | 5,000 |
 | Name of an API token | 100 |
-| Password | at least 15 characters (NIST SP 800-63B for a password as the only factor), at most 4,096 bytes; any kind of character. Not on the list of common passwords in `src/Identity/Infrastructure/Password/common-passwords.txt`, not holding the member's name or the part of the e-mail address before the @ (a part shorter than 4 characters does not count), and at least medium on Symfony's `PasswordStrength`; capitals and spaces do not count |
+| Password | at least 15 characters (NIST SP 800-63B for a password as the only factor), at most 4,096 bytes; any kind of character. Not on the list of common passwords in `src/Identity/Infrastructure/Password/common-passwords.txt`, not holding the member's name or the part of the email address before the @ (a part shorter than 4 characters does not count), and at least medium on Symfony's `PasswordStrength`; capitals and spaces do not count |
 
 ### Other values
 
@@ -177,7 +211,7 @@ The input of a use case refuses a longer value; the column holds at least as muc
 | MCP sessions | Only for a client of the handshake era: the negotiated revision, one hour, in `var/cache/<env>/mcp-sessions/` | `config/packages/mcp.yaml` |
 | Invitation | `bpi_` and 64 hexadecimal characters, stored as SHA-256; 48 hours, once; a new invitation ends the earlier ones | `Invitation` |
 | Stay logged in | Cookie `__Host-buurtpreventie_remember` for 90 days: `Secure`, `HttpOnly`, `SameSite=Lax`, path `/`, no domain; ends with a new password or a deactivation | `config/packages/security.yaml` |
-| Recent login | 15 minutes after a login or a confirmation with a code or password; needed for a new password, a new API token, adding a member with a role, changing the e-mail address of a member, changing roles, erasing a member and seeing the secret of an invitation. A console command run as a member counts as recent | `TokenRecentAuthentication`, `RunAs` |
+| Recent login | 15 minutes after a login or a confirmation with a code or password; needed for a new password, a new API token, adding a member with a role, changing the email address of a member, changing roles, erasing a member and seeing the secret of an invitation. A console command run as a member counts as recent | `TokenRecentAuthentication`, `RunAs` |
 | Own activity | 50 entries per page, newest first | `ListOwnActivityHandler::PAGE_SIZE` |
 | Audit log of the admin | 50 entries per page, newest first; as CSV every matching entry, at most 10,000, read 500 at a time | `ListAuditEntriesHandler` |
 | Audit fields | A field name containing `password`, `secret`, `token` or `hash` is refused | `AuditEntry` |

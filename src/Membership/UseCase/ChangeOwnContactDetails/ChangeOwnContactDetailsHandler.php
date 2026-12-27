@@ -7,8 +7,11 @@ namespace App\Membership\UseCase\ChangeOwnContactDetails;
 use App\Membership\Domain\Member;
 use App\Membership\Domain\MemberErased;
 use App\Membership\Domain\MemberRepository;
+use App\Membership\Domain\MemberSnapshot;
 use App\Membership\UseCase\ChangeContactConsent\ChangeContactConsent;
 use App\Membership\UseCase\ChangeContactConsent\ChangeContactConsentHandler;
+use App\Membership\UseCase\ChangeLanguage\ChangeLanguage;
+use App\Membership\UseCase\ChangeLanguage\ChangeLanguageHandler;
 use App\Membership\UseCase\ChangeOpenRoundNotifications\ChangeOpenRoundNotifications;
 use App\Membership\UseCase\ChangeOpenRoundNotifications\ChangeOpenRoundNotificationsHandler;
 use App\Shared\Domain\AccessDenied;
@@ -24,8 +27,8 @@ use App\Shared\Domain\WriteAction;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Consent and notifications go through their own use cases, so the audit log records them as the same actions
- * wherever they change. Name, display name and e-mail address stay with the admin: a hijacked session cannot move the
+ * Consent, notifications and language go through their own use cases, so the audit log records them as the same actions
+ * wherever they change. Name, display name and email address stay with the admin: a hijacked session cannot move the
  * address a login code goes to.
  */
 #[WriteAction(authorization: 'member.change_contact_details', audit: 'member.contact_details_changed')]
@@ -35,6 +38,7 @@ final readonly class ChangeOwnContactDetailsHandler
         private MemberRepository $members,
         private ChangeContactConsentHandler $changeContactConsent,
         private ChangeOpenRoundNotificationsHandler $changeOpenRoundNotifications,
+        private ChangeLanguageHandler $changeLanguage,
         private Authorization $authorization,
         private ExecutionContext $executionContext,
         private AuditTrail $auditTrail,
@@ -65,6 +69,9 @@ final readonly class ChangeOwnContactDetailsHandler
             if (!$input->notifyOpenRounds instanceof Unchanged && $input->notifyOpenRounds !== $member->wantsOpenRoundNotifications()) {
                 ($this->changeOpenRoundNotifications)(new ChangeOpenRoundNotifications($member->id()->toRfc4122(), $input->notifyOpenRounds));
             }
+            if (!$input->language instanceof Unchanged && $input->language !== $member->language()?->value) {
+                ($this->changeLanguage)(new ChangeLanguage($member->id()->toRfc4122(), $input->language));
+            }
         });
     }
 
@@ -74,22 +81,14 @@ final readonly class ChangeOwnContactDetailsHandler
             return;
         }
 
-        $before = ['phone' => $member->phone()?->value, 'address' => $member->address()];
-        $phone = $input->phone instanceof Unchanged ? $before['phone'] : $input->phone;
+        $before = MemberSnapshot::of($member);
+        $phone = $input->phone instanceof Unchanged ? $member->phone()?->value : $input->phone;
         $member->changeContactDetails(
             null === $phone ? null : PhoneNumber::fromString($phone),
-            $input->address instanceof Unchanged ? $before['address'] : $input->address,
+            $input->address instanceof Unchanged ? $member->address() : $input->address,
         );
 
-        $after = ['phone' => $member->phone()?->value, 'address' => $member->address()];
-        $changes = [];
-        foreach ($after as $field => $value) {
-            if ($before[$field] === $value) {
-                continue;
-            }
-
-            $changes[$field] = ['old' => null, 'new' => null];
-        }
+        $changes = $before->changesTo(MemberSnapshot::of($member));
         if ([] !== $changes) {
             $this->auditTrail->record(new AuditedAction('member.contact_details_changed', 'member', $member->id(), $changes));
         }

@@ -43,10 +43,56 @@ export function timeAfter(seconds) {
     return formatTime(Date.now() + seconds * 1000);
 }
 
-export function isSameDay(startsAt, now) {
-    const day = (date) => Object.values(partsOf(date, { year: 'numeric', month: 'numeric', day: 'numeric' })).join();
+/** "14 February 2027" */
+export function formatDate(moment) {
+    const { day, month, year } = partsOf(new Date(moment), { day: 'numeric', month: 'long', year: 'numeric' });
 
-    return day(new Date(startsAt)) === day(now);
+    return `${day} ${month} ${year}`;
+}
+
+/** "Thursday 19 November" */
+export function formatDay(moment) {
+    const { weekday, day, month } = partsOf(new Date(moment), { weekday: 'long', day: 'numeric', month: 'long' });
+
+    return `${weekday} ${day} ${month}`;
+}
+
+/** When something happened before `now`: "Today, 09:12", "12 November, 18:02", or with the year in another one. */
+export function formatPast(moment, now) {
+    const time = formatTime(moment);
+    if (isSameDay(moment, now)) {
+        return t('activity.today', { time });
+    }
+    const { day, month, year } = partsOf(new Date(moment), { day: 'numeric', month: 'long', year: 'numeric' });
+    const isThisYear = year === partsOf(new Date(now), { year: 'numeric' }).year;
+
+    return `${day} ${month}${isThisYear ? '' : ` ${year}`}, ${time}`;
+}
+
+/** The day of a moment, as a date field holds it: "2027-02-14". */
+export function dayOf(moment) {
+    const { year, month, day } = partsOf(new Date(moment), { year: 'numeric', month: '2-digit', day: '2-digit' });
+
+    return `${year}-${month}-${day}`;
+}
+
+/** The day a number of days after another; not every day has 24 hours, so this counts on the calendar. */
+export function daysAfter(day, days) {
+    const date = new Date(`${day}T00:00:00Z`);
+    date.setUTCDate(date.getUTCDate() + days);
+
+    return date.toISOString().slice(0, 10);
+}
+
+/** The moment a day starts, as the API takes it: "2027-02-14T00:00:00+01:00". */
+export function startOf(day) {
+    const inSummer = `${day}T00:00:00+02:00`;
+
+    return dayOf(inSummer) === day ? inSummer : `${day}T00:00:00+01:00`;
+}
+
+export function isSameDay(startsAt, now) {
+    return dayOf(startsAt) === dayOf(now);
 }
 
 export function greeting(name, now) {

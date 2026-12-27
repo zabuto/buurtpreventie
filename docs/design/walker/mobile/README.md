@@ -46,7 +46,7 @@ This is the only list of walker screens on a phone; the phase plan points here. 
 gets a row here with status "draft" and its height in the same change. Canvas titles are quoted from the canvas,
 without the mark in front and the status after the "·".
 
-As of 26 December 2026.
+As of 27 December 2026.
 
 ### Sign-in
 
@@ -54,13 +54,12 @@ As of 26 December 2026.
 | --- | --- | --- | --- |
 | `login.png` | Inloggen | approved 2026-12-25 | 844 |
 | `login-error.png` | Inloggen — fout | approved 2026-12-25 | 844 |
-| `session-expired.png` | Opnieuw inloggen | approved 2026-12-25 | 848 (scrolls) |
-| `login-code.png` | Code invullen | approved 2026-12-26 | 844 |
-| `login-code-error.png` | Code invullen — fout | approved 2026-12-26 | 844 |
+| `login-code.png` | Code invullen | approved 2026-12-27 | 844 |
+| `login-code-error.png` | Code invullen — fout | approved 2026-12-27 | 844 |
+| `session-expired.png` | Opnieuw inloggen | approved 2026-12-27 | 851 (scrolls) |
 | `welcome.png` | Welkom (uitnodiging) | approved 2026-12-26 | 844 |
 | `set-password.png` | Wachtwoord instellen (mag) | approved 2026-12-26 | 911 (scrolls) |
 | `set-password-error.png` | Wachtwoord instellen — fout | approved 2026-12-26 | 963 (scrolls) |
-| `browser-unsupported.png` | Browser te oud | approved 2026-12-25 | 844 |
 
 **Welkom** has a tip below the box about the invitation, with a phone icon and without a button: "Tip: je kunt
 deze app op het beginscherm van je telefoon zetten. Hoe dat werkt, lees je na het inloggen bij Mijn account." The screen
@@ -85,6 +84,7 @@ What Start does and which rules it follows: [start.md](start.md).
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
 | `calendar.png` | Kalender | draft | 844 |
+| `calendar-offline.png` | Kalender — offline | draft | 946 (scrolls) |
 | `calendar-list.png` | Kalender — lijst | draft | 1213 (scrolls) |
 | `calendar-past.png` | Kalender — vorige week | draft | 1028 (scrolls) |
 
@@ -92,9 +92,10 @@ What Start does and which rules it follows: [start.md](start.md).
 
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
-| `plan-round.png` | Ronde plannen | draft | 844 |
-| `form-error.png` | Ronde plannen — fout | draft | 846 (scrolls) |
-| `change-round.png` | Ronde wijzigen | draft | 844 |
+| `plan-round.png` | Ronde plannen | draft | 860 (scrolls) |
+| `form-error.png` | Ronde plannen — fout | draft | 900 (scrolls) |
+| `change-round.png` | Ronde wijzigen | draft | 899 (scrolls) |
+| `delete-round.png` | Ronde verwijderen | draft | 844 |
 
 ### Round
 
@@ -105,7 +106,8 @@ What Start does and which rules it follows: [start.md](start.md).
 | `round-just-full.png` | Ronde — net vol | draft | 870 (scrolls) |
 | `round-with-others.png` | Ronde — jij en andere loper(s) | draft | 844 |
 | `round-in-progress.png` | Ronde — nu bezig | draft | 844 |
-| `round-alone.png` | Ronde — alleen jij | draft | 886 (scrolls) |
+| `round-started-alone.png` | Ronde — begonnen, te weinig lopers | draft | 844 |
+| `round-alone.png` | Ronde — alleen jij | draft | 912 (scrolls) |
 | `round-full.png` | Ronde — vol | draft | 844 |
 
 ### Comment and withdrawal
@@ -113,7 +115,9 @@ What Start does and which rules it follows: [start.md](start.md).
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
 | `add-comment.png` | Opmerking toevoegen | draft | 844 |
+| `delete-comment.png` | Opmerking verwijderen | draft | 844 |
 | `confirm-withdrawal.png` | Afmelden bevestigen | draft | 844 |
+| `confirm-withdrawal-enough.png` | Afmelden — genoeg lopers over | draft | 844 |
 | `confirm-withdrawal-last.png` | Afmelden als enige loper | draft | 844 |
 
 ### Result
@@ -123,12 +127,14 @@ What Start does and which rules it follows: [start.md](start.md).
 | `report-result.png` | Resultaat melden | draft | 844 |
 | `round-not-walked.png` | Ronde ging niet door | draft | 844 |
 | `round-past.png` | Afgelopen ronde | draft | 844 |
+| `round-past-unreported.png` | Afgelopen ronde — nog niet gemeld | draft | 844 |
 
 ### My rounds
 
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
-| `my-rounds.png` | Mijn rondes | draft | 888 (scrolls) |
+| `my-rounds.png` | Mijn rondes | draft | 1124 (scrolls) |
+| `my-rounds-offline.png` | Mijn rondes — offline | draft | 1241 (scrolls) |
 | `my-rounds-empty.png` | Mijn rondes — leeg | draft | 844 |
 
 ### Errors with a round
@@ -140,16 +146,23 @@ What Start does and which rules it follows: [start.md](start.md).
 
 ### Account
 
+The order is that of the menu on Mijn account: first the settings, then the information.
+
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
-| `my-account.png` | Mijn account | approved 2026-12-26 | 973 (scrolls) |
+| `my-account.png` | Mijn account | approved 2026-12-26 | 1079 (scrolls) |
 | `my-details.png` | Mijn gegevens | approved 2026-12-25 | 1215 (scrolls) |
 | `download-data.png` | Mijn gegevens downloaden | approved 2026-12-25 | 844 |
-| `confirm-identity.png` | Wachtwoord instellen (via Mijn gegevens) | approved 2026-12-26 | 844 |
+| `confirm-identity.png` | Wachtwoord instellen (via Mijn gegevens) | approved 2026-12-27 | 844 |
+| `confirm-identity-no-code.png` | Wachtwoord instellen (via Mijn gegevens) — nog geen code | approved 2026-12-27 | 844 |
+| `notifications.png` | Meldingen | approved 2026-12-27 | 866 (scrolls) |
+| `display.png` | Weergave | approved 2026-12-27 | 915 (scrolls) |
+| `language.png` | Taal | approved 2026-12-27 | 844 |
+| `help.png` | Spoed en contact | approved 2026-12-27 | 1112 (scrolls) |
+| `help-error.png` | Spoed en contact — fout | approved 2026-12-27 | 844 |
+| `handbook.png` | Handleiding voor lopers | later | 999 (scrolls) |
+| `install-app.png` | App op de telefoon | approved 2026-12-27 | 844 |
 | `my-activity.png` | Mijn activiteit | approved 2026-12-26 | 850 (scrolls) |
-| `notifications.png` | Meldingen | approved 2026-12-26 | 866 (scrolls) |
-| `display.png` | Weergave | approved 2026-12-26 | 915 (scrolls) |
-| `install-app.png` | App op je telefoon | approved 2026-12-26 | 844 |
 
 What setting a password from Mijn gegevens does and which rules it follows: [confirm-identity.md](confirm-identity.md).
 It also holds the hint for a new password, which is the same on the three screens that set one. The lines of Mijn
@@ -157,8 +170,9 @@ activiteit, in Dutch and English: [my-activity.md](my-activity.md).
 
 **Mijn account** has two groups with a heading, and "Uitloggen" on its own below them, above the version:
 
-- INSTELLINGEN: Mijn gegevens, Meldingen, Weergave, App op je telefoon, Koppelingen.
-- INFORMATIE: Hulp en spoed, Mijn activiteit, Privacyverklaring, Toegankelijkheidsverklaring.
+- INSTELLINGEN: Mijn gegevens, Meldingen, Weergave, Taal, Koppelingen.
+- INFORMATIE: Spoed en contact, Handleiding voor lopers, App op de telefoon, Mijn activiteit, Privacyverklaring,
+  Toegankelijkheidsverklaring.
 
 A setting that is added later goes in the first group.
 
@@ -176,7 +190,17 @@ to save it:
 - The app keeps the choice on the device only, also after logging out. Another phone starts with its own settings.
 - In the app the choice holds for every screen. In the canvas only the screen itself and its example text change.
 
-**App op je telefoon** opens from Mijn account and explains how to put the app on the home screen. It starts with: "Zet
+**Taal** opens from Mijn account and has two radio buttons, "Nederlands" and "English". A choice works at once, so there
+is no button to save it. The screen itself follows the choice, the link to Mijn account and the bottom navigation
+included:
+
+| Text | Nederlands | English |
+| --- | --- | --- |
+| Heading | Taal | Language |
+| Below the heading | De taal van de app en van de mails die je krijgt. | The language of the app and of the emails you get. |
+| Below the choices | De eerste keer kiest de app de taal van je telefoon. Is dat geen Nederlands of Engels? Dan kiest de app Engels. De app vertaalt geen teksten die de vereniging zelf schrijft. | The first time, the app picks the language of your phone. Is that not Dutch or English? Then it picks English. The app does not translate texts written by your association. |
+
+**App op de telefoon** opens from Mijn account and explains how to put the app on the home screen. It starts with: "Zet
 deze app op het beginscherm van je telefoon. Dan open je hem met één tik, net als een gewone app. Je hoeft niets te
 downloaden." Below it is a choice between iPhone and Android, with the phone the app recognises chosen, and the steps for
 that phone:
@@ -197,36 +221,59 @@ in the look of the status "good". The image shows the steps for the iPhone.
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
 | `integrations.png` | Koppelingen | approved 2026-12-26 | 844 |
+| `integrations-off.png` | Koppelingen — uitgezet | approved 2026-12-27 | 844 |
+| `integrations-expired.png` | Koppelingen — verlopen | approved 2026-12-27 | 850 (scrolls) |
+| `revoke-integration.png` | Koppeling intrekken | approved 2026-12-27 | 844 |
 | `confirm-identity-integration.png` | Nieuwe koppeling — bevestigen | approved 2026-12-25 | 844 |
-| `new-integration.png` | Nieuwe koppeling | approved 2026-12-25 | 844 |
+| `new-integration.png` | Nieuwe koppeling | approved 2026-12-27 | 844 |
 | `integration-created.png` | Koppeling gemaakt | approved 2026-12-25 | 844 |
 
 ### General
 
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
-| `error.png` | Hier liep iets mis | approved 2026-12-25 | 844 |
-| `error-offline.png` | Er ging iets mis — geen bereik | approved 2026-12-25 | 844 |
-| `page-not-found.png` | Pagina niet gevonden | approved 2026-12-25 | 844 |
-| `under-construction.png` | In aanbouw | approved 2026-12-25 | 844 |
-| `help.png` | Hulp en spoed | draft | 1173 (scrolls) |
-| `privacy.png` | Privacyverklaring | later | 1255 (scrolls) |
-| `handbook.png` | Handleiding voor lopers | later | 999 (scrolls) |
+| `error.png` | Hier liep iets mis | approved 2026-12-27 | 844 |
+| `error-no-member.png` | Hier liep iets mis — onbekend wie | approved 2026-12-27 | 844 |
+| `error-offline.png` | Er ging iets mis — geen bereik | approved 2026-12-26 | 844 |
+| `page-not-found.png` | Pagina niet gevonden | approved 2026-12-26 | 844 |
+| `under-construction.png` | In aanbouw | approved 2026-12-26 | 844 |
+| `browser-unsupported.png` | Browser te oud | approved 2026-12-25 | 844 |
 
 Why the groups are as they are:
 
 - "Geen verbinding" and "Nieuwe versie beschikbaar" belong to Start: each is the start screen with a notice at the top.
 - "Ronde niet gevonden" and "Geen toegang" stand with the rounds, because a link to a round leads to them.
+- "Spoed en contact" and "Handleiding voor lopers" stand under Account, because the menu on "Mijn account" leads to them.
 - General holds the dead ends that can appear anywhere ("Hier liep iets mis", "Er ging iets mis", "Pagina niet
-  gevonden", "In aanbouw"), "Hulp en spoed" and the texts of the association.
+  gevonden", "In aanbouw") and "Browser te oud".
 - The integration screens open from "Mijn account", but form a group of their own because they have their own flow:
   confirm, create, show the code once.
 
-"Privacyverklaring" and "Handleiding voor lopers" are designs for later. In the app, "Privacyverklaring" and
-"Toegankelijkheidsverklaring" open the association's own pages; without an address in the settings, the link is not
-there. "Handleiding voor lopers" opens "In aanbouw", which shows the name of the page it stands in for; the name in the
-image is an example. A screen without signing in shows no link to "In aanbouw", as that screen links to "Hulp en spoed",
-which needs a signed-in member.
+"Handleiding voor lopers" is a design for later. Its link on "Mijn account" opens "In aanbouw", which shows the name of
+the page it stands in for; the name in the image is an example. A screen without signing in shows no link to "In
+aanbouw", as that screen links to "Spoed en contact", which needs a signed-in member.
+
+"Hier liep iets mis — onbekend wie" (`error-no-member`) shows when the app fails and cannot find out who is there. The
+bar at the top has only BUURTPREVENTIE, and the one at the bottom is empty and hidden from a screen reader. It has no link
+to "Spoed en contact": that page shows the details of an association, and the app does not know which one. The line about
+112 is text.
+
+"Spoed en contact — fout" (`help-error`) shows when the settings cannot be fetched. The button "Bel 112" does not depend
+on them, so it is always there.
+
+"Spoed en contact" is the name of the screen `help` in every link and text. It has three blocks: "Spoed of gevaar",
+"Contact en melden" and "Coördinator". The last one follows what the settings hold of the coordinator; the image shows
+both buttons. The text above them ends with the short name of the association:
+
+| In the settings | Buttons | Text above them |
+| --- | --- | --- |
+| Phone number and email address | "Bellen" and "Mailen", side by side | "Vraag over een ronde? Bel of mail de coördinator van …" |
+| Email address only | "Mailen", full width | "Vraag over een ronde? Mail de coördinator van …" |
+| Phone number only | "Bellen", full width | "Vraag over een ronde? Bel de coördinator van …" |
+| Neither | none: the block is not there | none |
+
+"Privacyverklaring" and "Toegankelijkheidsverklaring" have no screen in the app: each link opens a page of the
+association in a new tab, and is there only with an address in the settings.
 
 "Geen verbinding" and "Nieuwe versie beschikbaar" appear as a notice that slides down below the top bar; with reduced
 motion on, it appears without sliding. A notice with a button ("Ongedaan maken", "Vernieuwen") stays until the walker
@@ -234,7 +281,8 @@ does something else or opens another screen; only a notice without a button disa
 
 ## Illustrations
 
-Six screens have an illustration, in `illustrations/` as an SVG with the name of its screen:
+Seven screens have an illustration, in `illustrations/` as an SVG with the name of its screen; `error-no-member` has that
+of `error`:
 
 | File | Screen | Shows |
 | --- | --- | --- |

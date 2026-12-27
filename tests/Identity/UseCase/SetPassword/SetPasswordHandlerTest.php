@@ -73,7 +73,7 @@ final class SetPasswordHandlerTest extends TestCase
     {
         yield 'on the list of common passwords' => ['Dit wachtwoord is geheim'];
         yield 'with the name of the member' => ['Bakker loopt in de wijk'];
-        yield 'with the e-mail address of the member' => ['Wandelaar77 in de buurt'];
+        yield 'with the email address of the member' => ['Wandelaar77 in de buurt'];
         yield 'too simple' => ['aaaaaaaaaaaaaaaa'];
     }
 

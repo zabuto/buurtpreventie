@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Membership\Domain;
 
 use App\Shared\Domain\EmailAddress;
+use App\Shared\Domain\Language;
 use App\Shared\Domain\LookupKey;
 use App\Shared\Domain\PhoneNumber;
 use App\Shared\Domain\Role;
@@ -13,7 +14,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * The e-mail address and the display name are unique, the full name is not: members who share it differ by display
+ * The email address and the display name are unique, the full name is not: members who share it differ by display
  * name. Erasing wipes what identifies the person but keeps the member, so every id other modules hold stays valid.
  */
 #[ORM\Entity]
@@ -65,6 +66,10 @@ final class Member
 
     #[ORM\Column]
     private bool $notifyOpenRounds = false;
+
+    /** None before the first login; mail to the member is then in the language of the association. */
+    #[ORM\Column(length: 2, nullable: true, enumType: Language::class)]
+    private ?Language $language = null;
 
     /**
      * The admin lets this member use the MCP server with every role, whichever roles the association allows there.
@@ -161,6 +166,11 @@ final class Member
         return $this->notifyOpenRounds;
     }
 
+    public function language(): ?Language
+    {
+        return $this->language;
+    }
+
     public function isMcpAllowed(): bool
     {
         return $this->mcpAllowed;
@@ -193,7 +203,7 @@ final class Member
     }
 
     /**
-     * The details a member changes for themselves; name, display name and e-mail address stay with the admin.
+     * The details a member changes for themselves; name, display name and email address stay with the admin.
      *
      * @throws MemberErased
      */
@@ -251,6 +261,16 @@ final class Member
     /**
      * @throws MemberErased
      */
+    public function changeLanguage(Language $language): void
+    {
+        $this->refuseWhenErased();
+
+        $this->language = $language;
+    }
+
+    /**
+     * @throws MemberErased
+     */
     public function allowMcp(bool $allowed): void
     {
         $this->refuseWhenErased();
@@ -290,6 +310,7 @@ final class Member
         $this->consentContactShare = false;
         $this->certified = false;
         $this->notifyOpenRounds = false;
+        $this->language = null;
         $this->mcpAllowed = false;
         $this->active = false;
         $this->erasedAt ??= $now;

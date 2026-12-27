@@ -50,7 +50,7 @@ final readonly class SetPasswordHandler
     /**
      * @throws AccessDenied for another member, or nobody acting
      * @throws ReauthenticationRequired without a recent login
-     * @throws PasswordTooWeak for a common password, one with the member's name or e-mail address, or a too simple one
+     * @throws PasswordTooWeak for a common password, one with the member's name or email address, or a too simple one
      */
     public function __invoke(SetPassword $input): void
     {

@@ -24,13 +24,10 @@ enum SettingName: string
     case ContactName = 'contact.name';
     case ContactEmail = 'contact.email';
     case ContactPhone = 'contact.phone';
-    case GroupUrl = 'community.group_url';
-    case PublicSpaceReportUrl = 'community.public_space_report_url';
+    case ContactLinks = 'community.contact_links';
     case MailSenderName = 'mail.sender_name';
-    case WelcomeTextNl = 'text.welcome.nl';
-    case WelcomeTextEn = 'text.welcome.en';
-    case EmergencyTextNl = 'text.emergency.nl';
-    case EmergencyTextEn = 'text.emergency.en';
+    case WelcomeText = 'text.welcome';
+    case EmergencyText = 'text.emergency';
     case PrivacyUrl = 'text.privacy_url';
     case AccessibilityUrl = 'text.accessibility_url';
     case MinimumWalkers = 'patrol.minimum_walkers';
@@ -75,7 +72,7 @@ enum SettingName: string
 
     /**
      * Whether the audit log may hold the value. Texts would fill it; the contact holds the personal data of the
-     * coordinator, and the group link lets anyone join the group.
+     * coordinator, and a contact link can be an invitation that lets anyone join a group.
      */
     public function isAuditedWithValue(): bool
     {
@@ -85,11 +82,9 @@ enum SettingName: string
                 self::ContactName,
                 self::ContactEmail,
                 self::ContactPhone,
-                self::GroupUrl,
-                self::WelcomeTextNl,
-                self::WelcomeTextEn,
-                self::EmergencyTextNl,
-                self::EmergencyTextEn,
+                self::ContactLinks,
+                self::WelcomeText,
+                self::EmergencyText,
             ],
             strict: true,
         );

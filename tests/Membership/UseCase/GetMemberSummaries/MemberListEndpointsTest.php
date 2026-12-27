@@ -18,7 +18,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
 /**
- * GET /members: a member without consent never shows a phone number, e-mail address or address,
+ * GET /members: a member without consent never shows a phone number, email address or address,
  * neither in the member list nor in a round.
  */
 #[Group('functional')]

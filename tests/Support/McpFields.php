@@ -16,7 +16,7 @@ final readonly class McpFields
     private const array NAMED_CATALOGUES = ['meetingPoint', 'meetingPoints', 'outcomes'];
 
     /**
-     * A key with a phone number, e-mail address or address in it; `name` outside a catalogue; a `note` with text;
+     * A key with a phone number, email address or address in it; `name` outside a catalogue; a `note` with text;
      * `comments` that are not empty. An answer that is no JSON object or list has no fields.
      *
      * @return list<string> the path of each such field, starting at $source

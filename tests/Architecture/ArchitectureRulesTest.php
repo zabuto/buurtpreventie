@@ -51,8 +51,8 @@ final class ArchitectureRulesTest extends TestCase
         yield 'output exposing a domain object' => ['Alpha/UseCase/DoThing/DoThingOutput.php', ['outputExposesNoDomainObjects']];
         yield 'module reaching into another domain' => ['Beta/Infrastructure/ThingReader.php', ['modulesMeetOnlyThroughUseCasesAndSharedDomain']];
         yield 'module calling another use case' => ['Beta/Infrastructure/OtherThingClient.php', []];
-        yield 'Twig outside e-mail and installer' => ['Beta/Infrastructure/Report.php', ['twigOnlyRendersEmailsAndTheInstaller']];
-        yield 'Twig in e-mail infrastructure' => ['Beta/Infrastructure/Mail/Mailer.php', []];
+        yield 'Twig outside email and installer' => ['Beta/Infrastructure/Report.php', ['twigOnlyRendersEmailsAndTheInstaller']];
+        yield 'Twig in email infrastructure' => ['Beta/Infrastructure/Mail/Mailer.php', []];
         yield 'Shared depending on a module' => [
             'Shared/Domain/ModuleAware.php',
             ['domainDependsOnlyOnItsOwnDomainAndSharedDomain', 'sharedDependsOnNoModule'],

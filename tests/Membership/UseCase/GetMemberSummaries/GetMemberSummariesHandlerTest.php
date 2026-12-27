@@ -144,7 +144,7 @@ final class GetMemberSummariesHandlerTest extends TestCase
     }
 
     /**
-     * The e-mail address stays with the admin, who sees it under /admin/members.
+     * The email address stays with the admin, who sees it under /admin/members.
      */
     #[DataProvider('everyRole')]
     #[Test]

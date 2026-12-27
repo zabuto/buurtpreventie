@@ -211,7 +211,7 @@ installation, is in [the user guide](user-guide/mcp.md).
 | `composer test` | All tests; the database tests skip, since only the Symfony CLI knows the database |
 | `symfony composer test` | All tests, the database tests included |
 | `composer test:unit` | Only the in-memory unit tests |
-| `composer check` | What the CI job "Checks" runs: Composer, security advisories, container, deprecations, code style, Rector, PHPStan with the architecture rules, tests |
+| `composer check` | What the CI job `checks` runs: Composer, security advisories, container, deprecations, code style, Rector, PHPStan with the architecture rules, tests |
 | `symfony run npm run test:chromium` in `tests/browser` | The browser tests in Chromium; needs Node and a one-time install, see [testing.md](testing.md#browser-tests) |
 | `composer openapi` | Builds the API description the app serves, after a change to a route, input or output |
 | `composer fix` | Applies Rector, Mago lint fixes and Mago formatting |

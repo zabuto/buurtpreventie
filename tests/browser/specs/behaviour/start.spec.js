@@ -1,5 +1,5 @@
-import { CONFIG, expect, mockApi, tabTo, test } from '../../support/test.js';
-import { gap, MONDAY_EVENING, round, startAnswers } from '../../support/rounds.js';
+import { expect, mockApi, tabTo, test } from '../../support/test.js';
+import { gap, MARY, MONDAY_EVENING, round, startAnswers } from '../../support/rounds.js';
 
 const next = (page) => page.getByRole('region', { name: 'Je volgende ronde' });
 const open = (page) => page.getByRole('region', { name: 'Loopmaatje nodig' });
@@ -20,11 +20,11 @@ for (const [time, dutch, english] of [
     ['18:00', 'Goedenavond', 'Good evening'],
     ['00:00', 'Goedenacht', 'Good evening'],
 ]) {
-    test(`at ${time} in the Netherlands Start greets with ${dutch}`, async ({ page }) => {
+    test(`at ${time} in the Netherlands Start greets with "${english}"`, async ({ page }) => {
         const now = `2026-11-16T${time}:00+01:00`;
         await page.clock.setFixedTime(now);
         let language = 'nl';
-        await mockApi(page, { ...startAnswers(), 'GET /config': () => ({ ...CONFIG, language }) });
+        await mockApi(page, { ...startAnswers(), 'GET /me': () => ({ ...MARY, language }) });
 
         await page.goto('/app/');
         await expect(page.getByRole('heading', { level: 1 })).toHaveText(`${dutch}, Mary`);
@@ -46,7 +46,7 @@ test('the next round names the day, the time and who walks along', async ({ page
 });
 
 for (const [walkers, names] of [[['Mary'], 'alleen jij'], [['Anna', 'Mary', 'Peter'], 'jij, Anna en Peter']]) {
-    test(`a round of ${walkers.length} says "${names}"`, async ({ page }) => {
+    test(`a round of ${walkers.length} says who walks along`, async ({ page }) => {
         await openStart(page, { upcoming: [round('2026-11-19T19:00:00Z', walkers)] });
 
         await expect(next(page)).toContainText(`Avond · ${names}`);
@@ -54,7 +54,7 @@ for (const [walkers, names] of [[['Mary'], 'alleen jij'], [['Anna', 'Mary', 'Pet
 }
 
 for (const [count, text] of [[0, 'Daarna heb je nog geen ronde gepland.'], [1, 'Daarna nog 1 ronde'], [2, 'Daarna nog 2 rondes']]) {
-    test(`with ${count} rounds after the next one Start says "${text}"`, async ({ page }) => {
+    test(`with ${count} rounds after the next one Start says how many follow`, async ({ page }) => {
         const days = ['19', '20', '21'].slice(0, count + 1);
 
         await openStart(page, { upcoming: days.map((day) => round(`2026-11-${day}T19:00:00Z`, ['Mary', 'Peter'])) });
@@ -122,7 +122,7 @@ test('Start does not say that every round has enough walkers when the own round 
 test.describe('on a phone in another time zone', () => {
     test.use({ timezoneId: 'Pacific/Auckland' });
 
-    test('"Vandaag" and the times follow the clock in the Netherlands', async ({ page }) => {
+    test('"Today" and the times follow the clock in the Netherlands', async ({ page }) => {
         await openStart(page, { gaps: [gap('2026-11-16T22:30:00Z', ['Peter']), gap('2026-11-16T23:30:00Z', ['Fatima'])] });
 
         const [today, tomorrow] = [open(page).getByRole('article').first(), open(page).getByRole('article').last()];
@@ -133,7 +133,7 @@ test.describe('on a phone in another time zone', () => {
     });
 });
 
-test('signing up takes one tap, and the notice with "Ongedaan maken" stays', async ({ page }) => {
+test('signing up takes one tap, and the notice with "Undo" stays', async ({ page }) => {
     await page.clock.install({ time: MONDAY_EVENING });
     const wanted = gap('2026-11-16T19:00:00Z', ['Peter']);
     const lists = { gaps: [wanted] };
@@ -216,7 +216,7 @@ test('a problem that slides in never takes a tap meant for the account', async (
     expect(await reachedAtStartOf(page.locator('.problem-bar'), account)).toBe(true);
 });
 
-test('tapping "Ik loop mee" twice signs up once', async ({ page }) => {
+test('tapping "I\'ll join" twice signs up once', async ({ page }) => {
     const wanted = gap('2026-11-16T19:00:00Z', ['Peter']);
     const calls = await openStart(page, { gaps: [wanted] }, MONDAY_EVENING, { [`PUT /rounds/${wanted.id}/walkers/me`]: [204] });
 
@@ -234,6 +234,20 @@ async function hold(page, address) {
 
     return release;
 }
+
+test('Start says that the rounds are on their way while the answer is slow', async ({ page }) => {
+    await mockApi(page, startAnswers());
+    const release = await hold(page, '**/staffing-gaps?*');
+    const waiting = page.getByText('Even geduld, je rondes komen eraan.');
+
+    await page.goto('/app/');
+
+    await expect(waiting).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Hoofdmenu' })).toBeVisible();
+    release();
+    await expect(open(page)).toBeVisible();
+    await expect(waiting).toHaveCount(0);
+});
 
 test('two rounds joined on a slow connection both count', async ({ page }) => {
     const [first, second] = [gap('2026-11-16T19:00:00Z', ['Peter']), gap('2026-11-17T19:00:00Z', ['Fatima'])];

@@ -13,16 +13,29 @@ use OpenApi\Attributes as OA;
 final readonly class ExportOwnDataOutput
 {
     /**
-     * @param array{id: string, email: string|null, name: string|null, displayName: string|null, phone: string|null, address: string|null, roles: list<string>, consentContactShare: bool, notifyOpenRounds: bool, certified: bool, mcpAllowed: bool} $profile
+     * @param array{id: string, email: string|null, name: string|null, displayName: string|null, phone: string|null, address: string|null, roles: list<string>, consentContactShare: bool, notifyOpenRounds: bool, language: string|null, certified: bool, mcpAllowed: bool} $profile
      *     as GetOwnProfileOutput gives it, without the state of the session
-     * @param list<array{occurredAt: string, action: string, subjectType: string, subjectId: string|null, channel: string, changes: ArrayObject<string, array{old: scalar|null, new: scalar|null}>}> $activity
+     * @param list<array{occurredAt: string, action: string, subjectType: string, subjectId: string|null, roundStartsAt: string|null, channel: string, changes: ArrayObject<string, array{old: scalar|null, new: scalar|null}>}> $activity
      *     every entry, newest first, as ListOwnActivityOutput gives them
      */
     public function __construct(
         public string $exportedAt,
         #[OA\Property(
             description: 'The profile as GET /me gives it, without recentlyAuthenticated.',
-            required: ['id', 'email', 'name', 'displayName', 'phone', 'address', 'roles', 'consentContactShare', 'notifyOpenRounds', 'certified', 'mcpAllowed'],
+            required: [
+                'id',
+                'email',
+                'name',
+                'displayName',
+                'phone',
+                'address',
+                'roles',
+                'consentContactShare',
+                'notifyOpenRounds',
+                'language',
+                'certified',
+                'mcpAllowed',
+            ],
             properties: [
                 new OA\Property(property: 'id', type: 'string', format: 'uuid'),
                 new OA\Property(property: 'email', type: ['string', 'null']),
@@ -33,6 +46,7 @@ final readonly class ExportOwnDataOutput
                 new OA\Property(property: 'roles', type: 'array', items: new OA\Items(type: 'string')),
                 new OA\Property(property: 'consentContactShare', type: 'boolean'),
                 new OA\Property(property: 'notifyOpenRounds', type: 'boolean'),
+                new OA\Property(property: 'language', type: ['string', 'null'], enum: ['nl', 'en', null]),
                 new OA\Property(property: 'certified', type: 'boolean'),
                 new OA\Property(property: 'mcpAllowed', type: 'boolean'),
             ],

@@ -114,14 +114,12 @@ final class ChangeSettingsHandlerTest extends TestCase
             associationName: 'Buurtpreventie Oost',
             minimumWalkers: 2,
             maximumWalkers: 5,
-            publicSpaceReportUrl: 'https://example.org/report',
             mcpRoles: ['coordinator', 'analyst'],
         ));
 
         $this->assertEquals(
             [new AuditedAction('setting.changed', 'settings', Uuid::fromString('00000000-0000-0000-0000-000000000000'), [
                 'association.name' => ['old' => 'Buurtpreventie', 'new' => 'Buurtpreventie Oost'],
-                'community.public_space_report_url' => ['old' => null, 'new' => 'https://example.org/report'],
                 'patrol.minimum_walkers' => ['old' => '3', 'new' => '2'],
                 'patrol.maximum_walkers' => ['old' => '7', 'new' => '5'],
                 'integrations.mcp_roles' => ['old' => 'admin,analyst,coordinator,walker', 'new' => 'analyst,coordinator'],
@@ -131,21 +129,19 @@ final class ChangeSettingsHandlerTest extends TestCase
     }
 
     /**
-     * The contact is the personal data of the coordinator, the group link lets anyone join, and texts would fill
+     * The contact is the personal data of the coordinator, a contact link can let anyone join a group, and texts would fill
      * the log: the entry says that they changed, not to what.
      */
     #[Test]
-    public function it_records_that_a_contact_detail_text_or_group_link_changed_but_not_its_value(): void
+    public function it_records_that_a_contact_detail_text_or_contact_link_changed_but_not_its_value(): void
     {
         $this->handler()(new ChangeSettings(
             contactName: 'Anna de Vries',
             contactEmail: 'anna@example.org',
             contactPhone: '06 1234 5678',
-            groupUrl: 'https://chat.whatsapp.com/AbCdEfGhIjKlMnOpQrStUv',
-            welcomeTextNl: 'Welkom.',
-            welcomeTextEn: 'Welcome.',
-            emergencyTextNl: 'Bel 112.',
-            emergencyTextEn: 'Call 112.',
+            contactLinks: [['name' => 'Neighbourhood group', 'link' => 'https://chat.whatsapp.com/AbCdEfGhIjKlMnOpQrStUv']],
+            welcomeText: 'Welcome.',
+            emergencyText: 'Call 112.',
         ));
 
         $hidden = ['old' => null, 'new' => null];
@@ -154,11 +150,9 @@ final class ChangeSettingsHandlerTest extends TestCase
                 'contact.name' => $hidden,
                 'contact.email' => $hidden,
                 'contact.phone' => $hidden,
-                'community.group_url' => $hidden,
-                'text.welcome.nl' => $hidden,
-                'text.welcome.en' => $hidden,
-                'text.emergency.nl' => $hidden,
-                'text.emergency.en' => $hidden,
+                'community.contact_links' => $hidden,
+                'text.welcome' => $hidden,
+                'text.emergency' => $hidden,
             ],
             $this->auditTrail->recorded[0]->changes ?? null,
         );
@@ -172,6 +166,18 @@ final class ChangeSettingsHandlerTest extends TestCase
         $this->handler()(new ChangeSettings(associationName: 'Buurtpreventie Oost ', language: 'nl'));
 
         $this->assertSame([], $this->auditTrail->recorded);
+    }
+
+    #[Test]
+    public function it_records_nothing_for_the_same_contact_links_or_an_empty_list_over_none(): void
+    {
+        $this->handler()(new ChangeSettings(contactLinks: []));
+        $afterNone = $this->auditTrail->recorded;
+        $this->settings->add(Setting::of('community.contact_links', '[{"name":"Group","link":"https://example.org/group","explanation":null}]'));
+
+        $this->handler()(new ChangeSettings(contactLinks: [['name' => ' Group', 'link' => 'https://example.org/group', 'explanation' => '']]));
+
+        $this->assertSame([[], []], [$afterNone, $this->auditTrail->recorded]);
     }
 
     #[Test]

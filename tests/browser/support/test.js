@@ -15,15 +15,15 @@ export const CONFIG = {
     logoUrl: null,
     icons: [],
     language: 'nl',
-    welcomeText: '',
-    emergencyText: '',
+    welcomeText: [{ language: 'nl', text: 'Welkom.' }],
+    emergencyText: [{ language: 'nl', text: 'Bel 112.' }],
     privacyUrl: null,
     accessibilityUrl: null,
     minimumWalkers: 2,
     maximumWalkers: 7,
     contact: { name: null, email: null, phone: null },
-    group: { url: null, service: null },
-    publicSpaceReportUrl: null,
+    contactLinks: null,
+    version: null,
 };
 
 /**
@@ -63,6 +63,17 @@ export const test = base.extend({
 
 export { expect };
 
+/** GET /config with `loggedIn` as the answer to GET /me has it, unless the test gives it. */
+async function withLoggedIn(config, me, request) {
+    const isFailure = typeof config === 'string' || Array.isArray(config);
+    if (isFailure || 'loggedIn' in config) {
+        return config;
+    }
+    const answer = typeof me === 'function' ? await me(request) : me;
+
+    return { ...config, loggedIn: !(Array.isArray(answer) && answer[0] === 401) };
+}
+
 /** Answers of the API without the API: a path below /api/v1 with a body, a [status, body] pair or a function. */
 export async function mockApi(page, answers) {
     const calls = [];
@@ -76,7 +87,10 @@ export async function mockApi(page, answers) {
             throw new Error(`The test has no answer for ${key}.`);
         }
 
-        const answer = typeof known[key] === 'function' ? known[key](request) : known[key];
+        let answer = typeof known[key] === 'function' ? await known[key](request) : known[key];
+        if (key === 'GET /config') {
+            answer = await withLoggedIn(answer, known['GET /me'], request);
+        }
         if (answer === 'no connection') {
             return route.abort('internetdisconnected');
         }
@@ -91,6 +105,18 @@ export async function mockApi(page, answers) {
     });
 
     return calls;
+}
+
+/** Clicks twice while the app waits for the answer to the first click, however slow the machine is. */
+export async function clickTwice(page, target) {
+    let answer;
+    const bothClicks = new Promise((resolve) => { answer = resolve; });
+    await page.route('**/api/v1/**', async (route) => {
+        await bothClicks;
+        await route.fallback();
+    });
+    await target.dblclick();
+    answer();
 }
 
 /** Every tap area is at least 44 by 44 pixels, except a link within a sentence. */
@@ -133,8 +159,11 @@ export async function expectReflow(page) {
     const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(await overflow(), 'sideways scroll').toBeLessThanOrEqual(0);
 
-    // app.css sets 112.5%, so this is twice the size.
-    await page.evaluate(() => document.documentElement.style.setProperty('font-size', '225%'));
+    // Twice the size on the screen, also when a member chose a larger one.
+    await page.evaluate(() => {
+        const size = parseFloat(getComputedStyle(document.documentElement).fontSize);
+        document.documentElement.style.setProperty('font-size', `${2 * size}px`);
+    });
     expect(await overflow(), 'sideways scroll with text at 200%').toBeLessThanOrEqual(0);
     await page.evaluate(() => document.documentElement.style.removeProperty('font-size'));
 }

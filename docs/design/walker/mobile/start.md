@@ -13,7 +13,9 @@ Start is the first screen for a signed-in walker. It shows what is waiting for t
   of the other walkers. The values in the image are examples.
 - **Greeting:** follows the hour in `Europe/Amsterdam`: "Goedemorgen" from 6:00, "Goedemiddag" from 12:00,
   "Goedenavond" from 18:00 and "Goedenacht" from midnight until 6:00. In English, "Good evening" lasts until 6:00,
-  because "Good night" is a goodbye.
+  because "Good night" is a goodbye. The name after it is the display name of the member, as on Mijn gegevens: a member
+  shown as "Mila V." reads "Goedenavond, Mila V.". The app has no separate first name, so the "Mila" in the image is an
+  example.
 
 ## Blocks
 
@@ -38,9 +40,9 @@ Start is the first screen for a signed-in walker. It shows what is waiting for t
   for "Nog te doen".
 - Whatever opens another screen has an arrow. There are no separate underlined links.
 - Tap areas are at least 44 px and buttons are 52 px high. At 320 px wide, the button on a card stands below the text.
-- Start does not mention 112. Calling goes through "Hulp en spoed" only.
+- Start does not mention 112. Calling goes through "Spoed en contact" only.
 - Start has no tip to install the app, on purpose: it would be one more message above the rounds. The explanation is
-  under Mijn account, on [App op je telefoon](README.md#account).
+  under Mijn account, on [App op de telefoon](README.md#account).
 
 ## Variants
 

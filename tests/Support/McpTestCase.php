@@ -253,7 +253,7 @@ abstract class McpTestCase extends ApiTestCase
 
     /**
      * Arguments every tool accepts, on a walked round of two walkers who consented to sharing contact details, with a
-     * report and a comment that hold a phone number and an e-mail address, as members type them. Each tool takes the
+     * report and a comment that hold a phone number and an email address, as members type them. Each tool takes the
      * ones it knows; a tool for a round gets the walked one, which its voter judges.
      *
      * @return array<string, mixed>

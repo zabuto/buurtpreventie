@@ -12,9 +12,77 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# GitHub lists the jobs in the order of this file: "Quick" ones take a few minutes at most, "Long" ones take longer. They
+# all start at the same time, because waiting for the quick ones would make every good run longer.
 jobs:
+  security-scan:
+    name: 'Quick: security scan'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.4'
+          coverage: none
+          extensions: intl, mbstring, gd, fileinfo
+          tools: composer:v2
+
+      # The release script needs only the autoloader of tools/, so no package gets installed.
+      - name: Generate the autoloader
+        run: composer dump-autoload --dev --no-interaction
+
+      - name: Pick the Opengrep version
+        id: opengrep
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          version="$(php tools/opengrep-release.php select)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      # Only a binary signed by the release workflow of opengrep/opengrep for exactly this version runs. That workflow
+      # signs every release from main, so the identity alone accepts any build from main: the certificate must also
+      # name the commit of the version's tag, and a binary built from any other commit fails.
+      - name: Download and verify Opengrep
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.opengrep.outputs.version }}
+        run: |
+          dir="$RUNNER_TEMP/opengrep"
+          commit="$(gh api "repos/opengrep/opengrep/commits/refs/tags/v$VERSION" --jq .sha)"
+          gh release download "v$VERSION" --repo opengrep/opengrep --dir "$dir" \
+            --pattern opengrep_linux_x86 --pattern opengrep_linux_x86.sig --pattern opengrep_linux_x86.cert
+          cosign verify-blob \
+            --cert "$dir/opengrep_linux_x86.cert" \
+            --signature "$dir/opengrep_linux_x86.sig" \
+            --certificate-identity https://github.com/opengrep/opengrep/.github/workflows/rolling-release.yml@refs/heads/main \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            --certificate-github-workflow-repository opengrep/opengrep \
+            --certificate-github-workflow-trigger workflow_dispatch \
+            --certificate-github-workflow-sha "$commit" \
+            "$dir/opengrep_linux_x86"
+          echo "Opengrep $VERSION at $commit, SHA-256 $(sha256sum "$dir/opengrep_linux_x86" | cut -d ' ' -f 1)"
+          install -m 0755 "$dir/opengrep_linux_x86" "$dir/opengrep"
+          echo "$dir" >> "$GITHUB_PATH"
+
+      - name: Run the rule tests
+        run: opengrep test .opengrep/rules
+
+      # A missing folder is left out, so it does not fail the scan.
+      - name: Scan the code
+        run: |
+          targets=()
+          for folder in src config templates public bin tools; do
+            if [ -d "$folder" ]; then targets+=("$folder"); fi
+          done
+          opengrep scan --config .opengrep/rules --error "${targets[@]}"
+
   checks:
-    name: Checks (PHP 8.4)
+    name: 'Quick: code and API (PHP 8.4)'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -75,7 +143,7 @@ jobs:
   # Shared hosting offers either database, and Doctrine does not make them alike: generated SQL, collations and
   # locking can differ, and so can versions. Every migration, the schema and the database tests run on each.
   database:
-    name: Database (${{ matrix.database.name }})
+    name: 'Quick: database (${{ matrix.database.name }})'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -184,9 +252,23 @@ jobs:
   # The three independent engines: Chromium, WebKit (Safari, and every browser on an iPhone) and Firefox. The app runs as
   # an association runs it, on PHP's built-in server behind HTTPS (tests/browser/serve.js).
   browser:
-    name: Browser
+    name: 'Long: app in ${{ matrix.browser }} (part ${{ matrix.part }})'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # A job for each part of each engine, all at the same time: every engine runs all tests, and "1 of 3" is the first
+    # third of them. Each job has a database of its own. BrowserJobMatrixTest checks that no engine or part is missing.
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit, firefox]
+        part: ['1 of 3', '2 of 3', '3 of 3']
+        include:
+          - engine: chromium
+            browser: Chromium
+          - engine: webkit
+            browser: WebKit
+          - engine: firefox
+            browser: Firefox
     env:
       DATABASE_URL: mysql://root:root@127.0.0.1:3306/buurtpreventie?serverVersion=10.11.0-MariaDB
       MAILER_DSN: smtp://127.0.0.1:1025
@@ -235,81 +317,39 @@ jobs:
         run: composer install --no-interaction --no-progress --prefer-dist
 
       # Without install scripts: a package only gets to run code through the tests themselves.
-      - name: Install the test packages and browsers
+      - name: Install the test packages
+        working-directory: tests/browser
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      # The runner lacks system libraries that WebKit needs. Chromium and Firefox run on the ones it has, so their jobs do
+      # not depend on the Ubuntu package servers. Those take less than a minute or hang for ten, so an attempt ends after
+      # three. The time limit runs as root, because only root can stop the installation, and dpkg finishes what was cut off.
+      - name: Install the system packages of WebKit
+        if: matrix.engine == 'webkit'
         working-directory: tests/browser
         run: |
-          npm ci --ignore-scripts --no-audit --no-fund
-          npx playwright install --with-deps chromium webkit firefox
+          for attempt in 1 2 3; do
+            if sudo env "PATH=$PATH" timeout --kill-after=10 180 node_modules/.bin/playwright install-deps webkit; then
+              exit 0
+            fi
+            echo "::warning::Attempt $attempt to install the system packages of WebKit failed."
+            sudo dpkg --configure -a || true
+          done
+          exit 1
+
+      - name: Install the browser
+        working-directory: tests/browser
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: npx playwright install "$ENGINE"
 
       - name: Run the browser tests
         working-directory: tests/browser
-        run: npm test
-
-  security-scan:
-    name: Security scan
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
-        with:
-          php-version: '8.4'
-          coverage: none
-          extensions: intl, mbstring, gd, fileinfo
-          tools: composer:v2
-
-      # The release script needs only the autoloader of tools/, so no package gets installed.
-      - name: Generate the autoloader
-        run: composer dump-autoload --dev --no-interaction
-
-      - name: Pick the Opengrep version
-        id: opengrep
         env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          version="$(php tools/opengrep-release.php select)"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-
-      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
-
-      # Only a binary signed by the release workflow of opengrep/opengrep for exactly this version runs. That workflow
-      # signs every release from main, so the identity alone accepts any build from main: the certificate must also
-      # name the commit of the version's tag, and a binary built from any other commit fails.
-      - name: Download and verify Opengrep
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.opengrep.outputs.version }}
-        run: |
-          dir="$RUNNER_TEMP/opengrep"
-          commit="$(gh api "repos/opengrep/opengrep/commits/refs/tags/v$VERSION" --jq .sha)"
-          gh release download "v$VERSION" --repo opengrep/opengrep --dir "$dir" \
-            --pattern opengrep_linux_x86 --pattern opengrep_linux_x86.sig --pattern opengrep_linux_x86.cert
-          cosign verify-blob \
-            --cert "$dir/opengrep_linux_x86.cert" \
-            --signature "$dir/opengrep_linux_x86.sig" \
-            --certificate-identity https://github.com/opengrep/opengrep/.github/workflows/rolling-release.yml@refs/heads/main \
-            --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-            --certificate-github-workflow-repository opengrep/opengrep \
-            --certificate-github-workflow-trigger workflow_dispatch \
-            --certificate-github-workflow-sha "$commit" \
-            "$dir/opengrep_linux_x86"
-          echo "Opengrep $VERSION at $commit, SHA-256 $(sha256sum "$dir/opengrep_linux_x86" | cut -d ' ' -f 1)"
-          install -m 0755 "$dir/opengrep_linux_x86" "$dir/opengrep"
-          echo "$dir" >> "$GITHUB_PATH"
-
-      - name: Run the rule tests
-        run: opengrep test .opengrep/rules
-
-      # A missing folder is left out, so it does not fail the scan.
-      - name: Scan the code
-        run: |
-          targets=()
-          for folder in src config templates public bin tools; do
-            if [ -d "$folder" ]; then targets+=("$folder"); fi
-          done
-          opengrep scan --config .opengrep/rules --error "${targets[@]}"
+          ENGINE: ${{ matrix.engine }}
+          PART: ${{ matrix.part }}
+        # Playwright writes "1 of 3" as "1/3".
+        run: npm test -- --project="$ENGINE*" --shard="${PART/ of //}"
 
   # The one check of this workflow that branch protection requires, so the jobs that must succeed are listed here and
   # not in the settings of the repository. always() is needed: GitHub skips a job once one it needs failed, and a
@@ -317,7 +357,7 @@ jobs:
   ci-passed:
     name: CI passed
     if: always()
-    needs: [checks, database, browser, security-scan]
+    needs: [security-scan, checks, database, browser]
     runs-on: ubuntu-latest
     permissions: {}
     steps:

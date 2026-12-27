@@ -30,7 +30,8 @@ legacy import.
   (assumed). Controls: every file the account can read or write, `shared/` and `var/` included. Trusted for: nothing.
 - P5 Upstream maintainer of a Composer package, a GitHub Action or a service image in `compose.yaml`. Controls: the
   code of a release Dependabot proposes; `dependabot-automerge.yml` merges a patch, or a minor update from 1.0 on, once
-  CI is green. CI does not run those images; they reach developer machines only. Trusted for: that release.
+  CI is green. The CI job `browser` runs the Mailpit image a pull request proposes, with a token that only reads the
+  repository and without secrets. Every image reaches developer machines. Trusted for: that release.
 - P6 Holder of an API token, leaked ones included. Controls: method, path, body and MCP tool arguments. Trusted for:
   what its member may do, narrowed by its scopes and, on MCP, by `mcpRoles` unless the member has `mcpAllowed`.
 - P7 AI client of a member: reads text other members typed (names, meeting points, outcomes, `startNote`,
@@ -48,8 +49,8 @@ legacy import.
 - P11 Operator. Controls: the files, the secrets in `shared/`, console commands. Trusted for: everything.
 
 ## Assets
-- A1 Personal data of members: names, e-mail addresses, phone numbers and addresses; other members see a phone number
-  or address only with consent, and an e-mail address never.
+- A1 Personal data of members: names, email addresses, phone numbers and addresses; other members see a phone number
+  or address only with consent, and an email address never.
 - A2 Notes of reports and comments: free text by residents, not officers, about places and addresses, possibly
   indirectly about a person. Readable only by the walkers of the round, analysts and coordinators.
 - A3 Accounts and credentials: sessions, remember-me cookies, login codes, invitations, password hashes, API tokens.
@@ -108,7 +109,7 @@ legacy import.
 ### S1 Browser login and session
 - paths: `config/packages/security.yaml`, `config/routes/security.yaml`, `src/Identity/Infrastructure/Security/**`, `src/Identity/Infrastructure/*.php`, `src/Identity/Infrastructure/Password/**`, `src/Identity/Infrastructure/Persistence/**`, `src/Identity/UseCase/RequestLoginCode/**`, `src/Identity/UseCase/IssueInvitation/**`, `src/Identity/UseCase/SetPassword/**`, `src/Shared/Infrastructure/Security/TokenRecentAuthentication.php`
 - reached by: P1, P2, P8, P9, P10
-- input: e-mail address, password, login code with challenge id, invitation secret, `rememberMe`, cookies, `Origin`,
+- input: email address, password, login code with challenge id, invitation secret, `rememberMe`, cookies, `Origin`,
   `Referer`, `Sec-Fetch-Site` and `csrf-token` headers
 - invariants:
   - I1 A login refuses an unknown address, an inactive member, a member without a password and a wrong password alike:
@@ -122,7 +123,7 @@ legacy import.
     invitation or login code from before a deactivation works after a reactivation. Enforced: `MemberUserProvider`,
     `DeactivateMemberHandler`.
   - I5 A changing request under `/api/` without an `Authorization` header is same-origin. Enforced: `SameOriginGuard`.
-  - I6 Setting a password, creating a token, adding a member with a role, changing a member's e-mail address, changing
+  - I6 Setting a password, creating a token, adding a member with a role, changing a member's email address, changing
     roles, erasing a member and seeing the secret of an invitation need a login from the last 15 minutes, never a
     remember-me cookie or an API token. Enforced: `TokenRecentAuthentication::isRecent`, called in
     `SetPasswordHandler`, `CreateApiTokenHandler`, `AddMemberHandler`, `ChangeMemberHandler`,
@@ -169,7 +170,7 @@ legacy import.
     Enforced: `ApiTokenAuthenticator::rolesOnMcp`.
   - I18 A tool call needs `read` for a tool with `readOnlyHint: true` and `write` for any other, and a write counts
     towards the write limit. Enforced: `ScopedReferenceHandler::handle`.
-  - I19 No tool takes a member id, and no answer of a tool, resource or prompt holds a phone number, address, e-mail
+  - I19 No tool takes a member id, and no answer of a tool, resource or prompt holds a phone number, address, email
     address, report note or comment. Enforced: the `*Tool.php` classes; `tests/Shared/McpContactDetailsTest.php`.
   - I20 STDIO runs as the member of the token in `MCP_TOKEN`, checked once at start. Enforced: `StdioAuthentication`.
 - sinks: the Patrol handlers the tools call; text members typed, passed to an AI client
@@ -184,8 +185,8 @@ legacy import.
     uploaded. Enforced: `BrandImageFile::fromName`, `GetBrandImageHandler`.
   - I22 An upload is taken only as PNG or JPEG by its content, at most 2 MB and 2048 by 2048 pixels, and redrawn as PNG.
     Enforced: `BrandImageKind`, `GdBrandImageConverter`.
-  - I23 `GET /api/v1/config` gives the contact, the group link and the address for reports to the municipality to
-    members only. Enforced: `GetPublicConfigHandler`.
+  - I23 `GET /api/v1/config` gives the contact, the contact links, which can hold an invitation to a group, and the
+    version of the app to members only. Enforced: `GetPublicConfigHandler`.
 - sinks: GD decoding, files under the brand image folder, settings that reach mail and the frontend
 
 ### S6 Audit log
@@ -262,13 +263,21 @@ legacy import.
 - input: the part of the address behind the `#`, answers of the API with text other members typed, `localStorage`
 - invariants:
   - I38 The page runs only scripts of its own origin and is never shown in a frame. Enforced: the
-    Content-Security-Policy in `frontend/.htaccess`, `FrontendHeadersTest`, `FrontendSourceTest`.
+    Content-Security-Policy in `frontend/.htaccess`, `FrontendHeadersTest`, `FrontendSourceTest`; on
+    nginx by the host, with the example in `docs/operations.md`, `NginxConfigurationTest`.
   - I39 Text of the API and the address reaches the page as text, never as HTML. Enforced: the templates of Lit;
     `FrontendSourceTest` refuses `innerHTML` and `unsafeHTML`.
   - I40 The page to open after a login is a path behind the `#`, so a link never leads to another site. Enforced:
     `routeOf` and `replacePage` in `frontend/js/router.js`.
-  - I41 `localStorage` holds no session, code or password: only the request for a login code, with its challenge id and
-    the e-mail address, until a login, another address or an hour. Enforced: `frontend/js/session.js`.
+  - I41 `localStorage` holds no session, code, password or secret of an invitation or token: only the request for a
+    login code, also one to confirm a session, with its challenge id and the email address, until a login, a
+    confirmation, another address or an hour; and the choices on Display (light or dark, text size), which say
+    nothing about a member and stay after a logout. Enforced: `frontend/js/session.js`, `frontend/appearance.js`.
+  - I42 The secret of a new token is on the page that made it and nowhere else in the browser, until the member leaves
+    that page; only the member copies it. Enforced: `frontend/js/screens/new-integration.js`, tested in `new-integration.spec.js`.
+  - I43 A link that the page builds from a contact link or a phone number in a text of the settings opens only an
+    `https:` or a `tel:` address. Enforced: `ContactLink`, `frontend/js/screens/help.js`,
+    `frontend/js/phone-numbers.js`.
 - sinks: the page of a logged-in member, requests with their cookies
 
 ## Global invariants

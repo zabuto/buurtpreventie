@@ -68,7 +68,10 @@ final class LoadedSettingsAndChainTest extends KernelTestCase
                 'association.name' => 'Buurtpreventie Voorbeeldwijk',
                 'association.short_name' => 'Voorbeeldwijk',
                 'brand.theme' => 'blue',
-                'community.public_space_report_url' => 'https://example.org/melden',
+                'community.contact_links' =>
+                    '[{"name":"WhatsApp-groep van de buurt","link":"https://example.org/groep","explanation":"Deel hier wat je in de buurt ziet."},'
+                        . '{"name":"BuitenBeter","link":"https://example.org/melden","explanation":"Iets kapot of vies op straat? Meld het hier."},'
+                        . '{"name":"Gemeente bellen","link":"14 0123","explanation":"Lukt online melden niet? Bel 14 0123."}]',
                 'contact.name' => 'Fatima el Amrani',
                 'logo uploaded' => true,
                 'icon uploaded' => true,
@@ -79,7 +82,7 @@ final class LoadedSettingsAndChainTest extends KernelTestCase
                     'association.short_name',
                     'brand.theme',
                     'contact.name',
-                    'community.public_space_report_url',
+                    'community.contact_links',
                 ])),
                 'logo uploaded' => 1 === \preg_match('/^[0-9a-f]{16}$/', $settings['brand.logo'] ?? ''),
                 'icon uploaded' => 1 === \preg_match('/^[0-9a-f]{16}$/', $settings['brand.icon'] ?? ''),

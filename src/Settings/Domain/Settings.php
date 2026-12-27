@@ -96,7 +96,7 @@ final readonly class Settings
     /**
      * A colour of the association itself makes the theme custom; another theme takes the place of those colours.
      *
-     * @param array<string, string|int|bool|list<string>|null> $changes setting name => new value, or null for the default
+     * @param array<string, string|int|bool|list<string>|ContactLinks|null> $changes setting name => new value, or null for the default
      *
      * @throws InvalidSetting for a name outside the catalogue, a value its setting does not take, or a colour next to a
      *                        theme that brings its own
@@ -155,7 +155,7 @@ final readonly class Settings
 
     /**
      * @param array<string, string> $stored setting name => value, with the changes in it
-     * @param array<string, string|int|bool|list<string>|null> $changes setting name => new value, or null for the default
+     * @param array<string, string|int|bool|list<string>|ContactLinks|null> $changes setting name => new value, or null for the default
      *
      * @return array<string, string> without colours of the association, unless the theme is custom
      *
@@ -207,6 +207,7 @@ final readonly class Settings
             SettingName::OpenRoundsMailHour => '9',
             SettingName::Language => 'nl',
             SettingName::McpAccess => '0',
+            SettingName::ContactLinks => ContactLinks::NONE,
             SettingName::McpRoles => 'admin,analyst,coordinator,walker',
             default => null,
         };

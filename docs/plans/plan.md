@@ -16,7 +16,7 @@ Buurtpreventie v4 wordt een Symfony 7.4 LTS-backend met een echte REST-API (`/ap
 - Licentie PolyForm Noncommercial 1.0.0; README in het Engels met een korte Nederlandse samenvatting; docs in het Engels, behalve de woordenlijst en de plannen; code, API, AGENTS.md, CLAUDE.md en alle map- en bestandsnamen in het Engels.
 - Weinig afhankelijkheden, geen deprecations, tests vóór code, en overdraagbaar aan een andere ontwikkelaar (zie Overdraagbaarheid). Een beter domeinmodel gaat voor compatibiliteit met v3; data gaat over via conversie.
 
-**Fasen en stand van de MVP** (bijgewerkt op 26 december 2026; details in Implementatieplan):
+**Fasen en stand van de MVP** (bijgewerkt op 27 december 2026; details in Implementatieplan):
 
 | Fase | Inhoud | Stand |
 | --- | --- | --- |
@@ -25,11 +25,12 @@ Buurtpreventie v4 wordt een Symfony 7.4 LTS-backend met een echte REST-API (`/ap
 | 2 | REST-API v1 met inloggen en API-tokens | klaar, in `develop` |
 | 3 | Branding en configuratie | klaar, in `develop` |
 | 4 | MCP-server | klaar, in `develop` |
-| 5 | Frontend voor de loper, mobiel (Lit, PWA, WCAG 2.2 AA), in vier delen | bezig |
+| 5 | Frontend voor de loper, mobiel (Lit, PWA, WCAG 2.2 AA), in vijf delen | bezig |
 | 5, deel 1 | Basis en proef met Lit: inloggen, Start, doodlopende schermen, velden in de API, kleurthema's (`docs/plans/phase-5.md`) | klaar, in `develop` |
-| 5, deel 2 | Welkom en account, met Koppelingen en Hulp en spoed (`docs/plans/phase-5-account.md`) | open; het ontwerp is goedgekeurd, op Hulp en spoed na |
-| 5, deel 3 | Rondes, resultaat en kalender (`docs/plans/phase-5-rounds.md`) | open; bijna alle schermen wachten op goedkeuring |
-| 5, deel 4 | Offline en afronding (`docs/plans/phase-5-offline.md`) | open; het ontwerp is goedgekeurd |
+| 5, deel 2 | Welkom en account, met Koppelingen en Spoed en contact (`docs/plans/phase-5-account.md`) | gebouwd, op `feature/phase-5-account` |
+| 5, deel 3a | Rondes bekijken en meelopen, Mijn rondes en kalender (`docs/plans/phase-5-rounds.md`) | plan in concept; de schermen wachten op goedkeuring |
+| 5, deel 3b | Afmelden, opmerking, resultaat, ronde plannen en wijzigen (`docs/plans/phase-5-round-actions.md`) | plan in concept; de schermen wachten op goedkeuring |
+| 5, deel 4 | Offline en afronding (`docs/plans/phase-5-offline.md`) | plan in concept; `start-offline` en `update-available` zijn goedgekeurd, `calendar-offline` en `my-rounds-offline` moeten nog gemaakt worden |
 | 5b | Frontend voor coördinator, analist en beheerder | open |
 | 5c | Frontend op tablet en desktop | open |
 | 6a | Conversie v3 → v4 | open |
@@ -351,7 +352,7 @@ De frontend ís de PWA: dezelfde app krijgt een manifest en een service worker, 
 
 | Onderdeel | Wat de loper merkt | Fase of uitbreiding |
 | --- | --- | --- |
-| Installeerbaar | Eigen naam, icoon en kleur van de vereniging op het beginscherm, opent zonder browserbalk; de uitleg staat bij Mijn account, onder App op je telefoon (`docs/plans/phase-5.md`, beslissing 73) | 5 |
+| Installeerbaar | Eigen naam, icoon en kleur van de vereniging op het beginscherm, opent zonder browserbalk; de uitleg staat bij Mijn account, onder App op de telefoon (`docs/plans/phase-5.md`, beslissing 73) | 5 |
 | App-shell in cache | Opent direct, ook bij slecht bereik | 5 |
 | Offline lezen | Laatst opgehaalde rondes en eigen aanmeldingen zichtbaar, met duidelijke melding "offline" | 5 |
 | Offline terugmelden | Terugmelding gaat in een wachtrij en wordt verstuurd zodra er bereik is | U6 |
@@ -367,7 +368,7 @@ De frontend ís de PWA: dezelfde app krijgt een manifest en een service worker, 
 **Responsive.**
 
 - Mobiel eerst; bruikbaar vanaf 320 px breed en bij 400% zoom zonder horizontaal scrollen.
-- De kalender wordt op een telefoon een lijst per dag; het maandraster alleen op brede schermen. Zeven kolommen op 360 px zijn niet te lezen of aan te tikken.
+- De kalender toont op een telefoon een week, met een rij per dag en de drie dagdelen ernaast, of een lijst; het maandraster alleen op brede schermen. Zeven kolommen op 360 px zijn niet te lezen of aan te tikken.
 - Tikdoelen minstens 44 × 44 px (WCAG vraagt 24), knoppen voor de hoofdacties 52 px hoog.
 - Volgt systeeminstellingen: donkere modus en minder beweging.
 
@@ -377,7 +378,7 @@ De frontend ís de PWA: dezelfde app krijgt een manifest en een service worker, 
 - **Per ronde een regel in tekst**: "Avond 20:00 · 2 lopers" of "Avond 21:00 · zoekt loopmaatje", met een icoon; kleur komt erbij, niet in plaats van.
 - **Na afloop**: "Gelopen, geen bijzonderheden", "Gelopen, met opmerkingen", "Incident gemeld" of "Nog niet gemeld"; "Niet gelopen" als er geen loopmaatje was en "Niet doorgegaan" voor een geannuleerde ronde (`docs/plans/phase-5.md`, beslissingen 54 en 62).
 - **Eigen rondes** krijgen "Je loopt mee" en vallen op zonder geel als enige signaal.
-- **Telefoon**: lijst per dag met alleen dagen waarop iets gepland staat, en een knop "Ronde toevoegen" per dag. **Breed scherm**: maandraster met de dagdelen als gelabelde regels in elke dag.
+- **Telefoon**: een week met drie dagdelen per dag, met een plus in een dagdeel om daar een ronde te plannen, of een lijst met alleen de dagen waarop iets gepland staat. **Breed scherm**: maandraster met de dagdelen als gelabelde regels in elke dag.
 - **Ronde toevoegen**: dag, tijd, en optioneel startpunt en opmerking ("start bij de school, route via het park"); een routekaart volgt eventueel in uitbreiding U9.
 
 **Voor elke loper, ook met een oudere telefoon.** Lopers verschillen sterk in digitale vaardigheid, en niet iedereen heeft het nieuwste toestel. De app wordt ontworpen voor de minst ervaren loper.
@@ -404,7 +405,7 @@ Eenvoud in gebruik:
 - **Bevestiging in woorden na elke actie**, met ongedaan maken waar het kan ("Afgemeld. Ongedaan maken").
 - **Inloggen zonder gedoe:** "ingelogd blijven" voor 90 dagen, op een telefoon altijd aan en zonder vinkje (een telefoon is persoonlijk), op een breed scherm vanaf 768 px met een vinkje dat standaard uit staat; uitloggen staat altijd onder Mijn account. Inloggen kan ook met een code van zes cijfers per mail; "wachtwoord vergeten" is inloggen met een code. Een wachtwoord kan, maar is nooit verplicht. Een nieuw lid krijgt een uitnodiging: een link die één keer werkt. E-mails hebben een directe knop naar de ronde.
 - **Hulp van de coördinator:** een nieuwe uitnodiging laten sturen, zonder de link zelf te zien, en een loper die het zelf niet lukt namens die loper aan- of afmelden; dat staat als "namens" in het auditlog.
-- **Handleiding voor lopers:** één A4 met schermafbeeldingen in `docs/user-guide/`, en dezelfde uitleg in de app onder "Hoe werkt het?".
+- **Handleiding voor lopers:** één A4 met schermafbeeldingen in `docs/user-guide/`, en dezelfde uitleg in de app onder "Handleiding voor lopers".
 
 Oudere toestellen test CI: browsertests in Chromium, WebKit en Firefox, en de controle dat de eigen code niets gebruikt wat Safari 15 mist. Een release wacht niet op een test op een echt toestel. De ontwikkelaar zoekt geen lopers of toestellen; lopers testen pas na de eerste release (zie Testsessie na de eerste release).
 
@@ -417,9 +418,9 @@ Oudere toestellen test CI: browsertests in Chromium, WebKit en Firefox, en de co
 | Statusmeldingen | "Aangemeld voor ronde 21:00" via een `aria-live`-regio, zodat schermlezers het voorlezen |
 | Formulieren | Zichtbare labels, foutmelding in tekst bij het veld, gekoppeld met `aria-describedby`; ingevulde gegevens niet opnieuw vragen |
 | Inloggen | Wachtwoordmanager en plakken toegestaan, geen puzzels of captcha |
-| Vaste hulp | Hulp en spoed (contact coördinator en wat te doen bij spoed) staat telkens op dezelfde plek: in Mijn account, op elk foutscherm en tijdens een ronde in de bovenbalk (`docs/plans/phase-5.md`, beslissingen 44 en 46) |
+| Vaste hulp | Spoed en contact (contact coördinator en wat te doen bij spoed) staat telkens op dezelfde plek: in Mijn account, op elk foutscherm en tijdens een ronde in de bovenbalk (`docs/plans/phase-5.md`, beslissingen 44 en 46). Eén foutscherm heeft de link niet: weet de app door een fout niet wie er is, dan staat er alleen de regel over 112 (beslissing 86) |
 | Contrast | Tekst 4,5 : 1, knoppen en randen 3 : 1; brandingkleuren worden bij opslaan gecontroleerd, ook in donkere modus |
-| Taal | `lang="nl"` of `"en"` op de pagina, afhankelijk van de instelling |
+| Taal | `lang="nl"` of `"en"` op de pagina: de taal van de telefoon, en na het inloggen die van het lid, dat op Taal zelf kiest (`docs/plans/phase-5.md`, beslissing 76) |
 
 Uitzondering: mislukt inloggen met e-mailadres en wachtwoord. Dan staat er één melding boven beide velden: "E-mailadres of wachtwoord klopt niet. Probeer het opnieuw." De melding zegt niet welk veld fout was. Anders kan iemand uitproberen welke e-mailadressen een account hebben. Beide velden krijgen `aria-invalid="true"` en verwijzen met `aria-describedby` naar die ene melding. De melding heeft `role="alert"`. Na een mislukte poging blijft het e-mailadres staan en is het wachtwoordveld leeg. De server doet hetzelfde (`docs/plans/phase-2.md`, T5): een fout wachtwoord, een onbekend adres en een gedeactiveerd lid geven dezelfde 401, en de tijd verraadt niets. Zo geven scherm en server samen niets prijs.
 
@@ -442,7 +443,7 @@ Het domeinmodel wordt verbeterd waar dat de app helderder en eenvoudiger maakt; 
 | `Account` | Identity | deel van `User` | Alleen inloggen: wachtwoordhash (nooit verplicht), laatste login en het moment van het laatste nieuwe wachtwoord, met een verwijzing naar het lid. Los van het profiel, zodat de v3-`User` geen god object meer is |
 | `Invitation` | Identity | nieuw | Uitnodigingslink voor een lid: alleen de hash van het geheim, 48 uur geldig, één keer te gebruiken |
 | `LoginChallenge` | Identity | nieuw | Aanvraag van een inlogcode: alleen een hash met sleutel van aanvraag en code, 60 minuten geldig, hooguit vijf pogingen. Een adres zonder lid krijgt er ook een, zodat het antwoord niet verraadt wie lid is |
-| `Member` | Membership | deel van `User` | E-mailadres (voor mails én inloggen), naam, unieke weergavenaam (`displayName`, zoals "Jan H."), telefoon, adres, rollen, `consentContactShare` (was `permitted`), `certified` (was `credited`), `active`, `notifyOpenRounds`, `mcpAllowed` (MCP met alle eigen rollen, zie MCP-server), `erasedAt` (moment van wissen) |
+| `Member` | Membership | deel van `User` | E-mailadres (voor mails én inloggen), naam, unieke weergavenaam (`displayName`, zoals "Jan H."), telefoon, adres, rollen, `consentContactShare` (was `permitted`), `certified` (was `credited`), `active`, `notifyOpenRounds`, `language` (`nl` of `en`, leeg tot de eerste keer inloggen), `mcpAllowed` (MCP met alle eigen rollen, zie MCP-server), `erasedAt` (moment van wissen) |
 | `Round` | Patrol | `Round` | `startsAt`, aangemaakt door een loper, optioneel `meetingPoint` en vrije tekst `startNote`; `minimumWalkers` en `maximumWalkers` vastgelegd bij aanmaken; annulering met moment en optionele reden; `buddyCallSentAt` (laatste mail over een open plek); status, open plekken en dagdeel afgeleid |
 | `Participation` | Patrol | `RoundWalker` | Aanmelding: lid, `joinedAt`, `remindedAt`, `onBehalfOf` (als de coördinator aanmeldde); ronde + lid is uniek |
 | `RoundReport` | Patrol | `RoundResult` | Terugmelding per ronde: één uitkomst + notitie, door een loper van die ronde of de coördinator; alleen bij een gelopen ronde |
@@ -483,7 +484,7 @@ Regels die daaruit volgen:
 
 | Groep | Endpoints | Wie |
 | --- | --- | --- |
-| Publiek | `GET /config` (huisstijl, teksten, minimum- en maximumaantal lopers; contact, groepslink en meldadres van de gemeente alleen voor een ingelogd lid), `GET /manifest.webmanifest`, `GET /health`, `GET /docs.json` | iedereen |
+| Publiek | `GET /config` (huisstijl, teksten, minimum- en maximumaantal lopers; contact en de rijen van Contact en melden alleen voor een ingelogd lid), `GET /manifest.webmanifest`, `GET /health`, `GET /docs.json` | iedereen |
 | Sessie | `POST /auth/login`, `POST /auth/logout`, `POST /auth/confirm` (bevestigen met een code per mail, of met het wachtwoord voor scripts; geen aparte wachtwoord-reset, zie Fase 2) | iedereen; `/auth/confirm` alleen een ingelogd lid |
 | Eigen account | `GET/PATCH /me` (met `recentlyAuthenticated`: of een gevoelige actie zonder bevestigen kan), `PUT /me/password`, `GET/POST /me/tokens`, `DELETE /me/tokens/{id}` | lid |
 | Rondes | `GET /rounds?from=&to=&status=`, `GET /rounds/{id}`, `POST /rounds`, `PATCH /rounds/{id}`, `DELETE /rounds/{id}`, `POST /rounds/{id}/cancellation`, `GET /staffing-gaps?days=` | lid leest; loper en coördinator maken aan; de loper die er als enige op staat en de coördinator wijzigen en verwijderen; een loper van de ronde en de coördinator annuleren |
@@ -597,7 +598,7 @@ Elke wijziging door een lid wordt vastgelegd als regel in een alleen-toevoegen-l
 
 | Rol | Ziet | Waar |
 | --- | --- | --- |
-| Lid | Eigen activiteit | Account → "Mijn activiteit" (`GET /api/v1/me/activity`) |
+| Lid | Eigen activiteit | Mijn account → "Mijn activiteit" (`GET /api/v1/me/activity`) |
 | Coördinator | Geschiedenis van rondes en aanmeldingen | Ronde → "Geschiedenis" (`GET /api/v1/rounds/{id}/history`) |
 | Beheerder | Alles, met filters op lid, actie en periode, plus CSV-export | Beheer → "Auditlog" (`GET /api/v1/admin/audit`) |
 
@@ -635,7 +636,8 @@ De vereniging is verwerkingsverantwoordelijke: zij stelt de privacyverklaring en
 | Telefoon, adres | Contact tussen loopmaatjes | Toestemming (per lid aan/uit) | Andere leden alleen met toestemming; beheerder altijd | Idem; bij intrekken meteen onzichtbaar voor leden |
 | Rollen, certificaat, actief | Rechten in de app | Gerechtvaardigd belang | Beheerder | Tot einde lidmaatschap |
 | Rondes en aanmeldingen | Inroosteren, statistiek | Gerechtvaardigd belang | Leden | 24 maanden, daarna zonder namen (alleen aantallen) |
-| Terugmeldingen en opmerkingen | Doorgeven aan politie en gemeente | Gerechtvaardigd belang | Lopers van die ronde, coördinator, analist | 12 maanden, daarna zonder tekst (uitkomst blijft) |
+| Terugmeldingen | Doorgeven aan politie en gemeente | Gerechtvaardigd belang | Lopers van die ronde, coördinator, analist | 12 maanden, daarna zonder tekst (uitkomst blijft) |
+| Opmerkingen bij een ronde | Afspraken tussen de lopers van een ronde | Gerechtvaardigd belang | Lopers van die ronde en coördinator; niet wie zich afmeldde (besloten op 27 december 2026, `docs/plans/phase-5.md`, beslissing 78) | 12 maanden |
 | Auditlog | Verantwoording, beveiliging | Gerechtvaardigd belang | Lid: eigen; coördinator: rondes; beheerder: alles | 24 maanden; inlogregels 90 dagen |
 | Meldingsvoorkeuren, push-abonnement | Herinneringen, uitnodigingen | Toestemming | Het lid zelf en de beheerder | Tot intrekken |
 | Toestemmingen en uitnodigingen vast loopmaatje (uitbreiding U1) | Gericht uitnodigen | Toestemming | De twee betrokkenen | Tot intrekken; uitnodigingen 12 maanden |
@@ -699,13 +701,13 @@ De repo bevat geen enkele verwijzing naar een specifieke vereniging: technische 
 | Logo en app-icoon (de favicon komt uit het icoon) | `Setting` + upload naar `UPLOAD_DIR` (`shared/uploads/brand/`), geserveerd via `GET /media/brand/{bestand}` | geen logo (de naam als tekst); een icoon dat de app zelf tekent |
 | Kleurthema, of eigen kleuren (primair en accent, voor licht en donker) | `Setting` → CSS custom properties | thema Blauw; contrast van eigen kleuren gecontroleerd bij opslaan, tegen de lichte pagina (`#f6f7f9`) en een donkere kaart (`#1c2026`) |
 | Afzendernaam van de e-mail | `Setting`; het afzenderadres blijft `MAILER_FROM` | de naam van de vereniging |
-| Contact coördinator (naam, e-mail, telefoon) en de groepslink (WhatsApp of Signal) | `Setting`, alleen voor ingelogde leden in `/config` | leeg |
-| Adres waar de gemeente meldingen over de openbare ruimte aanneemt, zoals BuitenBeter, Fixi of een eigen formulier (besloten op 19 december 2026, in de plaats van een vaste link naar BuitenBeter; de instelling is er, de link op Hulp en spoed volgt in fase 5, deel 2, `docs/plans/phase-5.md` beslissing 47) | `Setting` (URL), alleen voor ingelogde leden in `/config` | leeg (geen link) |
-| Teksten: welkom, "wat te doen bij spoed" | `Setting` (platte tekst, per taal) | neutrale standaardtekst in `nl` en `en` |
+| Contact coördinator (naam, e-mail, telefoon) | `Setting`, alleen voor ingelogde leden in `/config` | leeg |
+| Rijen onder "Contact en melden" op Spoed en contact: naam, link (`https` of telefoonnummer) en korte toelichting, hooguit vijf, zoals een WhatsApp-groep, BuitenBeter of 14 met het netnummer (besloten op 26 december 2026, `docs/plans/phase-5.md` beslissing 74); in de API `contactLinks` | `Setting` (lijst), alleen voor ingelogde leden in `/config` | leeg (geen blok) |
+| Teksten: welkom, "wat te doen bij spoed" | `Setting` (platte tekst, één veld per tekst met de talen onder elkaar; `docs/plans/phase-5.md`, beslissing 76) | neutrale standaardtekst in `nl` en `en` |
 | Privacyverklaring en toegankelijkheidsverklaring | `Setting` (URL naar een pagina van de vereniging) | leeg |
 | Minimum- en maximumaantal lopers, herinnering N dagen vooraf | `Setting` | 2, 7 en 1 |
 | Uur van de mail over open rondes (`openRoundsMailHour`), 7 tot en met 20 | `Setting` | 9:00 |
-| Taal | `Setting` | `nl` |
+| Taal van de teksten van de vereniging, en van de mail aan een lid zonder eigen taal | `Setting` | `nl` |
 | API-tokens aan of uit (`apiAccess`) | `Setting` | aan |
 | MCP aan of uit (`mcpAccess`) | `Setting` | uit |
 | Rollen die een lid via MCP houdt (`mcpRoles`) | `Setting` | alle vier |
@@ -715,8 +717,8 @@ Afwijkingen in fase 3 (`docs/plans/phase-3.md`, beslissingen 2, 3, 5, 6, 8 en 17
 privacy- en toegankelijkheidsverklaring zijn een URL; vertalingen overschrijven per vereniging valt af; twee uploads
 (logo en icoon) in plaats van drie; het afzenderadres is geen instelling, alleen de afzendernaam.
 
-Het meldadres van de gemeente is alleen een link: de app stuurt zelf niets naar de gemeente of haar dienst, en de link
-draagt geen gegevens (geen plek, ronde of tekst). Daarom staat die dienst niet in de tabel "Privacy per externe
+De rijen van Contact en melden zijn alleen links: de app stuurt zelf niets naar de gemeente, haar dienst of de groep, en
+de link draagt geen gegevens (geen plek, ronde of tekst). Daarom staan die diensten niet in de tabel "Privacy per externe
 dienst".
 
 Hoe het doorwerkt:
@@ -886,13 +888,14 @@ Fase 3, 4 en 5 hangen alleen van de API af; MCP (fase 4) gaat vóór de frontend
 **Eerst ontwerp.** De schermen voor de loper op telefoonformaat staan in een ontwerp-canvas; het taakplan
 (`docs/plans/phase-5.md`) beschrijft hoe een scherm goedgekeurd wordt; alleen een goedgekeurd scherm wordt gebouwd. De schermen en hun status staan in `docs/design/walker/mobile/README.md`. Andere rollen en brede schermen volgen in fase 5b en 5c.
 
-**Vier delen** (besloten op 26 december 2026), elk met een eigen branch en pull request: basis en proef (`docs/plans/phase-5.md`, ook de beslissingen voor alle delen), welkom en account (`docs/plans/phase-5-account.md`), rondes, resultaat en kalender (`docs/plans/phase-5-rounds.md`), en offline en afronding (`docs/plans/phase-5-offline.md`). Account gaat vóór de rondes, omdat het ontwerp daarvan bijna helemaal goedgekeurd is.
+**Vijf delen** (besloten op 26 en 27 december 2026), elk met een eigen branch en pull request: basis en proef (`docs/plans/phase-5.md`, ook de beslissingen voor alle delen), welkom en account (`docs/plans/phase-5-account.md`), rondes, resultaat en kalender (`docs/plans/phase-5-rounds.md` en `docs/plans/phase-5-round-actions.md`; gesplitst in 3a en 3b op 27 december 2026), en offline en afronding (`docs/plans/phase-5-offline.md`). Account gaat vóór de rondes, omdat het ontwerp daarvan bijna helemaal goedgekeurd is.
 
 - [x] `frontend/`: buildless app (ES-modules, gevendorde Lit-bundel, geen importmap), die alleen `/api/v1` aanroept. Begin met een proef (inloggen en "Zoekt een loopmaatje") om Lit te leren kennen, met de gebruikte patronen in docs/frontend.md.
 - [x] Deel 1: inloggen, code, start (ook tijdens een ronde) en de doodlopende schermen; axe-core in CI.
 - [x] Deel 1: de ADR over Lit (`docs/adr/0010-lit-frontend.md`).
-- [ ] Deel 2: uitnodiging en wachtwoord instellen, mijn gegevens, meldingen, weergave (licht of donker, tekstgrootte), app op je telefoon (uitleg om te installeren), koppelingen (tokens), activiteit, hulp en spoed (geen ledenlijst voor de loper, fase 5 beslissing 43).
-- [ ] Deel 3: ronde (aan-/afmelden, plannen, wijzigen, opmerking, niet doorgegaan), terugmelden, mijn rondes, kalender (week met dagdelen, en een lijst).
+- [x] Deel 2: uitnodiging en wachtwoord instellen, mijn gegevens, meldingen, weergave (licht of donker, tekstgrootte), taal, app op de telefoon (uitleg om te installeren), koppelingen (tokens), activiteit, spoed en contact, een link naar de handleiding (geen ledenlijst voor de loper, fase 5 beslissing 43).
+- [ ] Deel 3a: ronde bekijken en meelopen, mijn rondes, kalender (week met dagdelen, en een lijst).
+- [ ] Deel 3b: afmelden, opmerking, terugmelden, niet doorgegaan, ronde plannen, wijzigen en verwijderen.
 - [ ] Deel 4: PWA met service worker en offline lezen; geen kapotte links.
 - [ ] Alle delen: mobiel eerst en WCAG 2.2 AA (zie Frontend).
 - [ ] Deel 4: `ACCESSIBILITY.md` in het Engels met een korte Nederlandse samenvatting, met een link in de README: het doel (WCAG 2.2 AA), hoe het getest is en op welke toestellen, wat nog niet werkt en hoe het dan wel kan, en hoe je een probleem meldt. Alleen wat echt getest is, dus pas als de schermen er zijn, en zonder belofte van een antwoord of oplossing (`.github/CONTRIBUTING.md`). Daarbij een eigen issueformulier, `.github/ISSUE_TEMPLATE/accessibility.yml`, dat vraagt naar toestel, browser, hulpmiddel en wat er niet lukt. Elke release loopt de lijst met bekende beperkingen na.
@@ -911,7 +914,11 @@ Op dezelfde basis als fase 5, eerst op een telefoon, met een eigen ontwerp- en g
 
 - [ ] Coördinator: namens een loper aan- en afmelden, elke ronde wijzigen, annuleren en verwijderen, geschiedenis van een ronde, een nieuwe uitnodiging laten sturen.
 - [ ] Analist: terugmeldingen met filter en de samenvatting (het statistiekscherm volgt in U5).
-- [ ] Beheerder: instellingen met logo, icoon en kleurthema of eigen kleuren (contrastmelding in gewone taal, zie `docs/design/themes.md`), de schakelaars voor API-tokens en MCP, MCP per rol (`mcpRoles`) en per lid (`mcpAllowed`, ook voor alle gekozen leden in één keer terug te zetten), per lid zien of AI-apps aan staan, het overzicht van alle API-tokens met intrekken per lid, het uur van de mail over open rondes (`openRoundsMailHour`), het meldadres van de gemeente, leden met rollen, (de)activeren, wissen en uitnodigen, startpunten en uitkomsten met archiveren, het auditlog.
+- [ ] Beheerder: instellingen met logo, icoon en kleurthema of eigen kleuren (contrastmelding in gewone taal, zie `docs/design/themes.md`), de schakelaars voor API-tokens en MCP, MCP per rol (`mcpRoles`) en per lid (`mcpAllowed`, ook voor alle gekozen leden in één keer terug te zetten), per lid zien of AI-apps aan staan, het overzicht van alle API-tokens met intrekken per lid, het uur van de mail over open rondes (`openRoundsMailHour`), de rijen van Contact en melden, leden met rollen, (de)activeren, wissen en uitnodigen, startpunten en uitkomsten met archiveren, het auditlog.
+- [ ] Beheerder: de contactgegevens van de coördinator (naam, e-mail, telefoon), die elke loper op Spoed en contact ziet (besloten op 26 december 2026).
+  - Ze staan los van het account van de coördinator. Alleen de beheerder wijzigt ze, zoals elke instelling; een coördinator die niet gebeld wil worden, vraagt de beheerder het nummer leeg te laten.
+  - Bij het telefoonnummer staat een waarschuwing: "Elke loper ziet dit nummer. Vul alleen een nummer in als de coördinator dat goed vindt."
+  - Zonder nummer staat er geen knop Bellen, zonder e-mailadres geen knop Mailen.
 - [ ] Een logo of icoon als SVG kiezen: de browser van de beheerder maakt er een PNG van en stuurt alleen die op.
   - De server blijft SVG weigeren. Een SVG kan scripts bevatten, en die zouden draaien op het adres van de app als iemand het bestand rechtstreeks opent.
   - Mails en het beginscherm van een iPhone hebben toch een PNG nodig.
@@ -943,19 +950,26 @@ Na fase 2 tot en met 5c staat het model dat uitgebracht wordt; de conversie volg
 
 - [ ] Release-workflow: zip met `vendor/`, frontend en `.htaccess` (pad of subdomein, `Authorization`-header) bij elke GitHub Release, met SHA-256 en libsodium-handtekening; patchversies automatisch na een samengevoegde fix. Vóór het zippen schrijft `tools/write-version.php` de versie uit de tag in `VERSION` (`docs/plans/phase-5.md`, beslissing 42).
 - [ ] De zip wordt gebouwd uit `git archive` met daarna `composer install --no-dev`, zodat de `export-ignore`-regels in `.gitattributes` bepalen wat er op een server komt: geen tests, tools, documentatie, voorbeelddata of ontwikkelconfiguratie (al gebouwd, bewaakt door `tests/Release/ReleaseArchiveTest.php`). Een rooktest pakt de zip uit en controleert dat `src/SampleData/` en `tests/` ontbreken en dat `/api/v1/health` antwoordt.
+- [ ] De release bevat de frontend zonder commentaar (besloten op 27 december 2026). In de repository blijft het commentaar staan. Dat scheelt ongeveer 15 KB gecomprimeerd van de 77 KB; op die dag gemeten, met `acorn` over de 48 eigen scripts (62 naar 49 KB) en een schatting van 2 KB voor `app.css`.
+  - Een script in `tools/` doet dit bij het bouwen van de zip, na `git archive`. `acorn` vindt het commentaar in JavaScript; dat pakket zit al in `tests/browser`, dus er komt geen nieuw pakket bij. Een vereniging heeft er geen Node voor nodig. Alleen commentaar gaat weg: namen, regels en bestanden blijven zoals ze zijn.
+  - `frontend/vendor/` blijft onaangeraakt, want daar staat de licentie van Lit in het commentaar.
+  - Het script vergelijkt de code vóór en na met `acorn` en stopt de release bij een verschil.
+  - Het draait vóór de versie in `sw.js` (`docs/plans/phase-5.md`, beslissing 32) en vóór de SHA-256 en de handtekening, zodat die over de bestanden gaan die een loper krijgt.
+  - De browsertests draaien in de release-workflow op de uitgepakte zip, in de drie engines. Anders krijgt een loper bestanden die niemand testte.
+  - ADR 0010 zegt dat de browser de bestanden laadt zoals ze in de repository staan. Die zin krijgt deze uitzondering, met `docs/frontend.md`.
 - [ ] Web-installer (eenmalig token): controle op HTTPS, PHP-versie, schrijfrechten en een map binnen een andere applicatie; daarna migraties en eerste beheerder; geen voorbeelddata.
 - [x] Eén mail over open rondes op een vast uur, met een instelling voor dat uur (regel onder Status van een ronde), in een eigen branch vóór de scheduler. `NotifyBuddyNeeded` doet dat; tot de scheduler er is, roept niets het aan en gaat er geen mail over open rondes uit.
 - [ ] Uiterste tijd voor de mail over open rondes, zodat er ook na een storing 's nachts geen mail uitgaat. Voorstel: 21:00 (`Europe/Amsterdam`), een uur na het laatste uur dat in te stellen is, vast en geen instelling. Draait de scheduler op een dag pas na die tijd voor het eerst, dan gaat er die dag geen mail uit. De rondes wachten op de mail van de volgende dag; een ronde die dan al begonnen is, stond alleen in de app.
 - [ ] Vast uur en uiterste tijd voor de herinnering. `SendReminders` kijkt nu alleen naar de dag, dus met een scheduler die elke paar minuten draait, gaat de herinnering vlak na middernacht uit. Voorstel: van 9:00 tot 21:00 (`Europe/Amsterdam`), vast en geen instelling. Draait de scheduler op een dag pas na 21:00 voor het eerst, dan gaat de gemiste herinnering de volgende ochtend vanaf 9:00 alsnog uit (besloten op 25 december 2026), als de ronde dan nog moet beginnen; anders vervalt ze. Wie zich pas na de dag van de herinnering aanmeldt, krijgt er geen, zoals nu. De mail noemt de dag met de datum en nooit "morgen", zodat de tekst ook klopt op de ochtend van de ronde zelf; dat is nu zo, en een test bewaakt het in `nl` en `en`.
-- [ ] Mapindeling `releases/` + `shared/`; `bin/scheduler.php` voor cron en `POST /api/v1/system/tick`, voor herinneringen, mails over open rondes en opruimen volgens bewaartermijnen. Inlogregels gaan na 90 dagen weg en andere auditregels na 24 maanden, maar `pruneThrough()` verwijdert alles tot en met één regel: het taakplan kiest hoe inlogregels eerder weg kunnen terwijl de hashketen te controleren blijft.
+- [ ] Mapindeling `releases/` + `shared/`; `bin/scheduler.php` voor cron en `POST /api/v1/system/tick`, voor herinneringen, mails over open rondes en opruimen volgens bewaartermijnen. Inlogregels gaan na 90 dagen weg en andere auditregels na 24 maanden, maar `pruneThrough()` verwijdert alles tot en met één regel: het taakplan kiest hoe inlogregels eerder weg kunnen terwijl de hashketen te controleren blijft. Mijn activiteit belooft dit aan elk lid ("Inloggen wordt 90 dagen bewaard, de rest twee jaar.", besloten op 27 december 2026), dus het opruimen is klaar vóór de eerste release met echte leden.
 - [ ] Instellingen en geheimen als PHP-bestand: de installer schrijft `shared/.env.local.php`, een bestand dat een array teruggeeft. `Dotenv::bootEnv()` laadt `<dotenv_path>.local.php` als eerste en leest dan geen `.env`-bestand meer: dat scheelt werk bij elk verzoek, en een webserver die het bestand toch serveert, voert het uit en toont niets. Het bestand bevat dus elke waarde, ook de standaardwaarden uit `.env`; een wijziging gaat via de installer of Onderhoud, nooit door een `.env.local` ernaast, en `docs/admin-guide/` zegt dat. `composer dump-env` past niet: dat schrijft in de releasemap in plaats van `shared/`, zodat elke update het opnieuw vraagt, en het heeft Composer op de server nodig, wat hosting zonder SSH niet biedt.
 - [ ] HSTS (`Strict-Transport-Security: max-age=31536000`) zodra de installer HTTPS heeft gecontroleerd, zonder `includeSubDomains`: de app staat vaak op een subdomein van een domein met andere sites, die anders ook HTTPS moeten hebben.
-- [ ] Proefinstallatie op shared hosting, op een subdomein én in een pad, zonder SSH, met cron en testmail.
+- [ ] Proefinstallatie op shared hosting, op een subdomein én in een pad, zonder SSH, met cron en testmail. Op een gewoon basispakket, zonder iets aan de webserver te wijzigen: `/app/` en `/app/app.css` geven daar de headers en de compressie (`docs/admin-guide/installation.md`, Web server).
 - [ ] `docs/admin-guide/`: SPF, DKIM en DMARC per host, DMARC aanbevolen.
 - [ ] Issueformulieren vóór de eerste release: `.github/ISSUE_TEMPLATE/bug.yml` vraagt naar versie, hosting en stappen, en laat de melder bevestigen dat er geen namen of andere persoonsgegevens in staan. `config.yml` zet lege issues uit en verwijst voor een kwetsbaarheid naar de privémelding uit `SECURITY.md`.
 - [ ] `docs/threat-model.md` nalopen: de release-workflow, de installer en de tick krijgen een eigen oppervlak, en wat de repository dan laat zien verliest `(assumed)`, zoals de zip die uit `git archive` wordt gebouwd.
 
-**Klaar als:** installatie volgens `docs/getting-started.md` lukt op shared hosting zonder SSH, op een subdomein en in een pad; herinneringen gaan via cron of tick; de testmail komt aan.
+**Klaar als:** installatie volgens `docs/getting-started.md` lukt op shared hosting zonder SSH, op een subdomein en in een pad; herinneringen gaan via cron of tick; de testmail komt aan; de browsertests slagen op de frontend uit de zip, zonder commentaar; een test laat zien dat één run van de scheduler inlogregels ouder dan 90 dagen en andere auditregels ouder dan 24 maanden verwijdert, jongere laat staan, en dat `app:audit:verify` daarna slaagt.
 
 ### Fase 6c — Bijwerken, onderhoud en overdracht mogelijk maken
 
@@ -963,7 +977,7 @@ Na fase 2 tot en met 5c staat het model dat uitgebracht wordt; de conversie volg
 - [ ] Updater: handtekening controleren, back-up, nieuwe release naast de oude, migraties, omzetten, gezondheidscheck, automatisch terugzetten bij een fout; knop Terugzetten.
 - [ ] Overdracht mogelijk maken: updatebron en vertrouwde sleutels zijn te wijzigen via een ondertekende overdrachtsrelease, en met de hand in Onderhoud. Een echte overdracht is optioneel en nu niet aan de orde.
 - [ ] `docs/admin-guide/` in gewone taal: installeren, bijwerken, terugzetten, back-up terugzetten, PHP-versie, cron, testmail, datalek.
-- [ ] `docs/privacy/`: een voorstel voor de privacyverklaring en voor de toegankelijkheidsverklaring, en een sjabloon voor het verwerkingsregister, volgens Privacy en AVG. De vereniging past ze aan en zet de verklaringen op haar eigen pagina.
+- [ ] `docs/privacy/`: een voorstel voor de privacyverklaring en voor de toegankelijkheidsverklaring, en een sjabloon voor het verwerkingsregister, volgens Privacy en AVG. Een begin van de privacyverklaring staat in `docs/plans/phase-6c-privacy-statement.md`. De vereniging past ze aan en zet de verklaringen op haar eigen pagina.
 
 **Klaar als:** een update én een terugzetting op de proefinstallatie lukken met alleen de stappen uit `docs/admin-guide/`, en een test laat zien dat updatebron en sleutel via een overdrachtsrelease en via Onderhoud te wijzigen zijn. Een overdrachtsrelease naar een echte fork en de toets uit Overdraagbaarheid zijn optioneel. Daarmee is de MVP klaar.
 
@@ -1284,6 +1298,7 @@ Fase 6b en daarna 6c uit docs/plans/plan.md, met Hosting en Beveiligingsupdates.
 bestaande installaties hoort er niet bij; die is een apart project. Taakplan eerst.
 Release-workflow met ondertekende zip, web-installer, scherm Onderhoud met updater en
 terugzetten (releases/ + shared/), .htaccess voor submap en Authorization-header, tick.
+Het opruimen volgens de bewaartermijnen hoort bij 6b: het scherm Mijn activiteit belooft het al.
 Schrijf docs/admin-guide/ in gewone taal voor een webbeheerder zonder dev-achtergrond.
 ```
 

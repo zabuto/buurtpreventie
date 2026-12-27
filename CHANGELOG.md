@@ -54,9 +54,9 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Signing up and withdrawing lock the round and count its walkers with a locking read: two walkers on the last spot
   leave one signed up and the other refused, and a sign-up never vanishes with a deleted round. A test races two
   real connections.
-- A clash on a unique e-mail address, display name or catalogue name between two requests gives the same error as
+- A clash on a unique email address, display name or catalogue name between two requests gives the same error as
   the check before it.
-- Membership: members with one e-mail address for mail and login, a unique display name and an
+- Membership: members with one email address for mail and login, a unique display name and an
   erasure that keeps the member; adding, changing, roles, consent, (de)activating, erasing and a
   member list that shows full names only to coordinators and admins.
 - Deactivating or erasing a member withdraws it from every round that has not started and revokes its
@@ -89,7 +89,7 @@ versions follow [Semantic Versioning](https://semver.org/).
   and `Cross-Origin-Opener-Policy: same-origin`, and over HTTPS `Strict-Transport-Security` once an installation
   opts in with `HSTS_MAX_AGE`.
 - `AddFirstAdmin`: the system adds the first admin, only while no active admin exists.
-- Login in the browser: `POST /api/v1/auth/login` with e-mail address and password gives a session, `POST
+- Login in the browser: `POST /api/v1/auth/login` with email address and password gives a session, `POST
   /api/v1/auth/logout` ends it. A failed attempt gets the same answer whatever went wrong; repeated failures are
   throttled with 429. An outdated password hash is renewed at login. A deactivated member is logged out on the next
   request, a changed role counts at once. Logins and failed attempts on a known member are in the audit log with a
@@ -104,10 +104,10 @@ versions follow [Semantic Versioning](https://semver.org/).
   coordinator or admin (`InviteMember`).
 - A new password has at least 15 characters of any kind, and at most 4,096 bytes. A password that is easy to guess
   is refused with 422 `password_too_weak`: one on the list of common passwords that ships with the app, one holding
-  the member's name or the part of the e-mail address before the @, or one below medium on Symfony's
+  the member's name or the part of the email address before the @, or one below medium on Symfony's
   `PasswordStrength`.
 - Stay logged in for 90 days with `"rememberMe": true`. A new password ends every other session and every
-  remembered device. A login without an e-mail address gets a field error instead of a failed login.
+  remembered device. A login without an email address gets a field error instead of a failed login.
 - `POST /api/v1/auth/confirm` makes a session recent with a code from `POST /api/v1/auth/login-code`, which also works
   for a member without a password, or with the password; `recentlyAuthenticated` in `GET /api/v1/me` tells whether it is
   needed. A new password needs a login or confirmation
@@ -120,8 +120,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Messages leave only once the change they are about is committed, never for a change that is rolled back; a
   delivery that fails after the commit is logged and does not undo the change.
 - Settings of the association: `GET` and `PATCH /api/v1/admin/settings` for the admin, with name, short name, four
-  brand colours checked for contrast in light and dark mode, contact of the coordinator, a link to a group in
-  WhatsApp or Signal, sender name, welcome and emergency texts in Dutch and English with standard texts, privacy and
+  brand colours checked for contrast in light and dark mode, contact of the coordinator, the contact links,
+  sender name, a welcome and an emergency text with standard texts in Dutch and English, privacy and
   accessibility pages, walkers of new rounds, days ahead of the reminder, language, and access with API tokens.
 - A colour theme for the association: `colorTheme` in the settings is `blue` (the default), `taupe`, `green`, `purple`,
   `grey` or `custom`. Each theme has colours with enough contrast for light and dark mode. Colours of the association
@@ -130,12 +130,12 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Logo and app icon: `PUT` and `DELETE /api/v1/admin/settings/images/logo` and `/icon` for the admin take a PNG or
   JPEG, checked by its content, and store every size the app uses as a fresh PNG without metadata in `UPLOAD_DIR`;
   `GET /api/v1/media/brand/{file}` serves them to anyone, cached for a year.
-- `GET /api/v1/config` for the frontend, public: name, colours, logo and icons, texts in the language of the
-  association and the staffing defaults; the contact of the coordinator and the group link only for a member logged in. `GET /api/v1/manifest.webmanifest` lets a phone install the app under the name, colour and icon of the
+- `GET /api/v1/config` for the frontend, public: name, colours, logo and icons, the welcome and emergency text and the
+  staffing defaults; the contact of the coordinator, the contact links and the version only for a member logged in. `GET /api/v1/manifest.webmanifest` lets a phone install the app under the name, colour and icon of the
   association, started under the path of `DEFAULT_URI`. Without an uploaded icon the app uses its
   own logo in the primary colour.
-- Every message is a mail in HTML and text, in Dutch or English as the association sets it, with its name, colour
-  and logo: login code, invitation, reminder, a round that seeks a buddy, a walker who withdrew and a cancelled
+- Every message is a mail in HTML and text, in the language of the member or else that of the association, with
+  its name, colour and logo: login code, invitation, reminder, a round that seeks a buddy, a walker who withdrew and a cancelled
   round. A mail names no member, phone number, address or note; replies go to the contact address of the
   association. In dark mode a mail turns dark, with the dark primary colour of the association. Mails use only CSS
   that mail programs keep, spacing as padding on table cells and no rounded corners, so they look alike in Outlook,
@@ -157,11 +157,11 @@ versions follow [Semantic Versioning](https://semver.org/).
   and keeping `AUDIT_SECRET`.
 - Every link in a mail starts at `DEFAULT_URI`, also when the app runs under a path such as
   `https://example.org/buurtpreventie`, with or without a trailing slash.
-- Dependabot also updates the Mailpit image in `compose.yaml`, after the same 7-day cooldown; the CI job "Browser"
+- Dependabot also updates the Mailpit image in `compose.yaml`, after the same 7-day cooldown; the CI job `browser`
   reads its version from there.
 - Hurl files in `hurl/`, one per subject, that check a running app from the outside; none needs another, so they
   run in parallel.
-- Test coverage per class in the summary of the CI job "Checks" (`composer test:coverage`), as information only.
+- Test coverage per class in the summary of the CI job `checks` (`composer test:coverage`), as information only.
 - CI jobs on MariaDB 10.11, MariaDB 11.8 and MySQL 8.4: migrations from an empty database, schema validation,
   every `down()`, the database tests and every sample data set.
 - Opengrep rules against queries outside a repository, query builder parts built from strings, predictable random
@@ -174,10 +174,11 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Personal API tokens in `Authorization: Bearer`: looked up by hash on every request, refused at once when revoked,
   expired or when the member is deactivated or erased, held to their scopes (`read`, `write`, `admin`), and the
   last use recorded at most once a minute.
-- Own account: `GET /api/v1/me` shows the profile; `PATCH /api/v1/me` changes phone number, address, consent and
-  notifications about open rounds, never name or e-mail address; `PUT /api/v1/me/password` sets a new password in a
-  recent session, also after a login with a code; `GET /api/v1/me/activity` lists the member's own actions a page at
-  a time; `GET /api/v1/me/export` hands over all own data as a JSON file, of other members only display names.
+- Own account: `GET /api/v1/me` shows the profile; `PATCH /api/v1/me` changes phone number, address, consent,
+  notifications about open rounds and language, never name or email address; `PUT /api/v1/me/password` sets a new
+  password in a recent session, also after a login with a code; `GET /api/v1/me/activity` lists the member's own actions a page at
+  a time; `GET /api/v1/me/export` hands over all own data as a JSON file, of other members only display names,
+  named after its date and time: `buurtpreventie-gegevens-2026-12-25-2047.json`.
 - `GET`, `POST` and `DELETE /api/v1/me/tokens`: a new API token needs a recent session and an end date within 365
   days, and shows its secret only in the answer that created it; a request with an API token gets 403
   `browser_only` there. Every API token expires; tokens without an end date get one 365 days after they were made.
@@ -196,10 +197,10 @@ versions follow [Semantic Versioning](https://semver.org/).
   round for coordinators, with an erased member as a removed member. The note of a report and the comments of a
   round are for its walkers, analysts and coordinators only, also in `GET /api/v1/rounds/{id}`.
 - Members: `GET /api/v1/members` lists the active members, with phone number and address only for a member who
-  consents and never an e-mail address. Name, phone number and address are always in the answer, null for what the
+  consents and never an email address. Name, phone number and address are always in the answer, null for what the
   reader may not see, and so are name and phone number of the walkers in `GET /api/v1/rounds/{id}`. Under `/api/v1/admin/members` the admin lists, shows, adds and changes
   members, sets roles, deactivates, reactivates and erases them, and has an invitation sent; adding a
-  member with a role, changing an e-mail address, changing roles and erasing need a recent login. The secret of an
+  member with a role, changing an email address, changing roles and erasing need a recent login. The secret of an
   invitation is in the answer only for an admin with a recent login inviting a member who never logged in.
 - Catalogues: `GET /api/v1/meeting-points` and `GET /api/v1/outcomes` list what a member can choose; under
   `/api/v1/admin/meeting-points` and `/api/v1/admin/outcomes` the admin lists them with the archived ones, adds,
@@ -236,7 +237,7 @@ versions follow [Semantic Versioning](https://semver.org/).
   `my_rounds`, `staffing_gaps`, `list_meeting_points`, `list_outcomes`, `sign_up_for_round`, `withdraw_from_round`,
   `create_round`, `report_round_result`, `add_round_comment`, `report_summary` and `round_statistics`. A tool that
   only reads needs the scope `read`, any other `write`; a failed call is a tool result with the problem REST would
-  answer. No tool, resource or prompt gives a phone number, address or e-mail address, nor the note of a report or
+  answer. No tool, resource or prompt gives a phone number, address or email address, nor the note of a report or
   a comment.
 - The resource `buurtpreventie://config` and the prompts `monthly_report` and `plan_week`. `monthly_report` asks for a
   draft that says so, names its period and the tools behind its counts, and holds no number a tool did not return.
@@ -272,7 +273,7 @@ versions follow [Semantic Versioning](https://semver.org/).
   MCP with every role of that member; erasing switches it off. `POST /api/v1/admin/members/mcp-allowed/reset`
   switches it off for every member at once, with an audit entry per member. In the `demo` set the walker with an API
   token is picked.
-- `McpContactDetailsTest` also fails on a field for a phone number, e-mail address, address or full name in an MCP
+- `McpContactDetailsTest` also fails on a field for a phone number, email address, address or full name in an MCP
   answer, empty or not, and on a note or comment with text.
 - `docs/writing.md`: texts for end users name no setting or endpoint the reader cannot reach, mails never look like
   phishing, and people are written about without gender.
@@ -309,18 +310,69 @@ versions follow [Semantic Versioning](https://semver.org/).
   (`actions`), from the same voters and rules that guard each action.
 - A round report and a comment keep how they came in, and `GET /api/v1/rounds/{id}` gives it (`channel`), so a reader
   can see that an AI app wrote one. Run the migrations; it is null for what was stored before.
-- Setting `publicSpaceReportUrl`: the https address where the municipality takes reports about public space, empty by
-  default. `GET /api/v1/config` gives it to a logged-in member only.
+- Setting `contactLinks`: at most five places to share or report something, each a name, an https address or phone number
+  and an explanation, such as a group in WhatsApp or the site of the municipality. `GET /api/v1/config` gives them to a
+  logged-in member only, and the standard text for emergencies names only 112 and the number of the police.
+- Settings `welcomeText` and `emergencyText`: one field each, shown as written. A line with only a language code, such as
+  `[en]`, gives the language of the text below it, for screen readers; `GET /api/v1/config` gives both texts in parts,
+  each with its language. An empty field gives the standard text in the language of the request.
+- A member has a language of their own, Dutch or English, for the app and every mail: `language` in `GET` and
+  `PATCH /api/v1/me` and in the export, with the audit entry `member.language_changed`. It is empty before the first
+  login; mail then uses the language of the association. Erasing a member removes it. In the `demo` set one walker has
+  English.
+- Errors, mails, the API description and the guide for an AI client use the words of the app: a walker reports a result,
+  and in English the message and the address are both "email".
+- `GET /api/v1/me/activity` gives `roundStartsAt` per entry, the start of the round it is about: null for a deleted
+  round and for an entry about anything else.
+- `GET /api/v1/config` gives a logged-in member the version of the app: the release tag, or the newest one with the hash
+  of the commit. `tools/write-version.php` writes it to `VERSION` after each `composer install`.
+- The installation guide has a section on the web server: what the host sets on nginx, which ignores `.htaccess`, and how
+  to check it. `docs/operations.md` has the configuration to copy.
+- `loggedIn` in `GET /api/v1/config` says whether a member is logged in, so the app asks `GET /me` only then and the
+  console of the browser has no 401 for a visitor.
 - The light brand colours are checked against the colour of the page, `#f6f7f9`, instead of white, because links stand on
   the page too; the dark ones against a card in dark mode, `#1c2026`, instead of `#121212`.
-- The base of the frontend in `frontend/`, served on `/app/`: the settings, colours and language of the association,
-  dark mode, a page for an unknown address and for a failure, a notice for browsers that are too old, and security
-  headers with a strict Content-Security-Policy.
-- Browser tests in Chromium, WebKit and Firefox (`tests/browser/`, CI job "Browser") with axe-core for WCAG 2.2 A and AA.
+- The base of the frontend in `frontend/`, served on `/app/`: the settings and colours of the association,
+  dark mode, a page for an unknown address and for a failure, a notice for browsers that are too old, with the logo of
+  the association and the address of the app to copy, and security headers with a strict Content-Security-Policy. When a failure leaves unknown who is there, its page names no
+  association and has no link, only the line about 112.
+- Browser tests in Chromium, WebKit and Firefox (`tests/browser/`, CI job `browser`) with axe-core for WCAG 2.2 A and AA.
 - `robots.txt` and `X-Robots-Tag` keep search engines out of the app and the API.
 - The first screens of the app for walkers: logging in with a password or a code from the mail, and Start with the next
   round, a report still to write and the rounds that need a buddy, with one tap to join and to undo.
-- A walker logs out on the page behind the initials (`#/account`).
+- My account, behind the initials (`#/account`): the way to every setting and every page with information, to the
+  privacy and accessibility statements of the association when it has them, to logging out, and the version of the app.
+- SOS and contact (`#/help`): the emergency text of the association with one button for 112, which is there without the
+  settings too, and buttons for 0900 numbers and for 14 with an area code; the rows under "Contact and reporting"; and the
+  coordinator, by phone and by mail as far as the settings have them.
+- The link in an invitation opens the page Welcome, with the welcome text of the association, how long the invitation works and a
+  tip about the home screen of the phone. The button logs in, and the next page offers a password, which a member can
+  skip; more than fifteen minutes after the login, the page for a code from the mail comes first. An ended
+  invitation leads to the login page, which says so.
+- My details (`#/account/details`): what the admin keeps, the phone number and address a member changes, and a
+  preview of what other walkers see. From there a member sets a password, after a code from the mail unless they logged
+  in less than fifteen minutes ago, and downloads their own data.
+- Integrations (`#/account/integrations`): the API tokens of the member, what each may do, until when it works and when
+  it was last used, with a way to revoke it, which asks for a confirmation. The page says when the admin has tokens
+  switched off (`apiAccess` in `GET /me/tokens`). A new one takes a code from the mail, unless the member logged in or
+  confirmed less than fifteen minutes ago. It only reads and works for 90 days unless the member chooses otherwise, and
+  the app shows its secret once.
+- Notifications (`#/account/notifications`): where mail goes, which mail always comes, and a box for the mail about rounds
+  that need a buddy.
+- Display (`#/account/display`): light or dark and the size of the text, each as the phone has it unless the member
+  chooses otherwise. The device keeps the choice, also after logging out. On an iPhone the app follows the text size of
+  the phone.
+- Language (`#/account/language`): Dutch or English, for the app at once and for the mail to the member.
+- My activity (`#/account/activity`): what the member did, newest first, each entry as a sentence with its day and
+  time, and "Load more" for older ones.
+- App on your phone (`#/account/install-app`): how to put the app on the home screen of an iPhone or an Android phone.
+  The name of every button in the steps is in bold.
+- An error at a field of a form has an icon and the red of the border of that field.
+- The app starts in the language of the phone: Dutch, or English on a phone in any other language. After a login it
+  speaks the language of the member. The first login keeps the language of the phone for the member, so their mail comes
+  in it too. After a logout, or when a session ends, it returns to the settings and texts of a visitor.
+- The mail about open rounds links to My account → Notifications, where a member turns it off, and the mails about a token
+  name My account → Integrations.
 - During a round, Start opens with a card that leads to it: from 15 minutes before the start until its report, or four
   hours after the start.
 - A wide logo of the association keeps its height in the app: up to 220 pixels wide on the pages for logging in and 96
@@ -353,7 +405,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Deactivating a member ends their sessions, remembered devices, invitations and login codes; a reactivation brings
   back only the password.
 - Erasing a member removes their account, API tokens, invitations and login codes.
-- The MCP tool `withdraw_from_round` says that every walker who stays gets an e-mail when the round drops below its
+- The MCP tool `withdraw_from_round` says that every walker who stays gets an email when the round drops below its
   minimum, as the app sends it.
 - A `DEFAULT_URI` with a user name or password is an error, as the configuration describes.
 - The last walker of a round with comments can withdraw over MCP, through `symfony console mcp:server` or in a batch.
@@ -366,7 +418,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 - The app runs on MariaDB 11.6.2 and later, where a locking read refuses a row that changed since the transaction
   began; CI tests MariaDB 11.8 too.
 - A session stays logged in after its member sets a password, and "stay logged in" survives a mistyped confirmation.
-- An e-mail address the mailer cannot use is refused with a field error, for a member and as contact address.
+- An email address the mailer cannot use is refused with a field error, for a member and as contact address.
 - An empty id, date or choice, a null in a list of choices and a page number out of range get a field error (422).
 - A logo or icon keeps the transparent colour of a PNG without an alpha channel.
 - Two changes of the settings at once are checked one after the other, and a brand image that is uploaded a second time
@@ -401,7 +453,7 @@ versions follow [Semantic Versioning](https://semver.org/).
   before it only entries from before the chain.
 - Mail goes out after the response where the web server allows it (PHP-FPM and LiteSpeed), and a request for a login
   code gets the same answers for every address. Its limit counts an IPv6 network as one address.
-- A new e-mail address for a member ends the login codes and invitations that went to the old one, also when one is
+- A new email address for a member ends the login codes and invitations that went to the old one, also when one is
   asked for at the same moment.
 - The limits of an API token count every message of an MCP batch, and an MCP subscription ends at once.
 - `mcp:server` asks the scope `read` for resources and prompts, as `/mcp` does.

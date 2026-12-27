@@ -8,7 +8,7 @@ documentation and the texts users see.
 | Reader | Texts | Language |
 | --- | --- | --- |
 | Developer | Comments, docblocks, test names, assertion and log messages, developer exceptions, command output, identifiers, documentation | UK English |
-| User | Screen texts, labels, notifications, validation and error messages, e-mails, the installer | Dutch and English through translation files, at the levels below |
+| User | Screen texts, labels, notifications, validation and error messages, emails, the installer | Dutch and English through translation files, at the levels below |
 | Unclear | Such as an exception that may reach the screen | Decide explicitly: a text that can reach a user goes through the translation files |
 
 Which documents are Dutch and which English is listed in `AGENTS.md` (Language and naming).
@@ -22,6 +22,10 @@ Which documents are Dutch and which English is listed in `AGENTS.md` (Language a
 - **Identifiers are English.** A Dutch domain term uses its code name from
   [glossary.md](glossary.md): a loopmaatje is a buddy, a terugmelding a `RoundReport`. Existing names
   are never translated.
+- **Screens and buttons have their English text in comments, docblocks, test names and English
+  documents**, as in `frontend/i18n/en.json`: Display, not Weergave, and "Try again", not "Opnieuw
+  proberen". Dutch stays where the Dutch text itself is the subject: what a test looks up on the
+  screen, the examples in this guide, and the design files, which name their images.
 
 ## Every text
 
@@ -61,13 +65,16 @@ follows what a text does, not where it sits.
 
 - **Explanations at B1** (help texts, instructions, labels, option and status names, notifications,
   error and validation messages): at most 20 words and one point per sentence, common words, active
-  voice, and the imperative for an action ("Meld je aan", "Stuur de terugmelding"). No technical words
+  voice, and the imperative for an action ("Meld je aan", "Meld het resultaat"). No technical words
   such as "sessie". "Token" is the exception, in texts about connecting an AI app through MCP: the
   member makes one in the app and pastes it into the AI app, which calls it that too, and a plain word
-  such as "koppeling" would read as the connection itself. Buttons say what they do: "Ik loop mee",
-  "Ik kan toch niet". Write out an abbreviation at its first use on a screen or in a message
-  ("Algemene verordening gegevensbescherming (AVG)"). The domain terms from the glossary stay as they
-  are.
+  such as "koppeling" would read as the connection itself. Buttons say what they do: "Ik loop mee", "Ik
+  kan toch niet". A sentence that tells the reader which button to tap puts the name of the button
+  between quotation marks, exactly as the button has it: Tik op "Opnieuw proberen". Without them a
+  reader at B1 reads the name as part of the sentence. The steps of App op de telefoon have such a name
+  in bold instead. Write out an
+  abbreviation at its first use on a screen or in a message ("Algemene
+  verordening gegevensbescherming (AVG)"). The domain terms from the glossary stay as they are.
 - **Wordplay only on a dead-end screen with an illustration** (an error, a page not found, a page under
   construction), where the illustration already sets a lighter tone and the explanation and button carry the
   message. A screen in the normal flow, a form or a notification stays plain: a joke there costs a walker with
@@ -77,9 +84,9 @@ follows what a text does, not where it sits.
   beheerder." or "Ask the admin." is enough. The admin finds the detail in `docs/configuration.md`. A detail the
   reader needs to act, such as the address of the app in an AI client, stays.
 - **Mails never look like phishing.** A mail that warns, such as about a new token or a reached limit, holds
-  no link or button: it says where to go in the app ("Open dan zelf de app. Trek het token in onder
-  Koppelingen."). A warning with a link is what a phishing mail looks like, and members learn from ours that a
-  real one never asks them to click. No mail asks for a password, login code or token. Other links go only to
+  no link or button: it says where to go in the app ("Open dan zelf de app. Trek het token in bij
+  Mijn account → Koppelingen."). A warning with a link is what a phishing mail looks like, and members learn from
+  ours that a real one never asks them to click. No mail asks for a password, login code or token. Other links go only to
   the address of the app, with a link text that says where it leads.
 - **Rule texts unambiguous, at B2** (privacy statement, retention periods, who may see what, consent):
   "and" and "or" are explicit ("als aan alle voorwaarden is voldaan", "een van deze situaties"), every
@@ -91,4 +98,5 @@ follows what a text does, not where it sits.
   such as a retention period in the privacy statement. Compare it only with a source that the
   repository or the plan quotes; never restate law from memory.
 
-English user texts follow the same levels in plain English.
+English user texts follow the same levels in plain English, and say "email" for the message and for the address.
+"E-mail" is the Dutch spelling: every English text, documentation and comments included, has "email".

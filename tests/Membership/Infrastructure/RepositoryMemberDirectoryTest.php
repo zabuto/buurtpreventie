@@ -6,6 +6,7 @@ namespace App\Tests\Membership\Infrastructure;
 
 use App\Membership\Infrastructure\RepositoryMemberDirectory;
 use App\Shared\Domain\EmailAddress;
+use App\Shared\Domain\Language;
 use App\Shared\Domain\MemberIdentity;
 use App\Shared\Domain\MemberProfile;
 use App\Shared\Domain\Role;
@@ -181,6 +182,23 @@ final class RepositoryMemberDirectoryTest extends TestCase
         $jan = MemberFixture::stored($this->members, 'Jan@Example.org', 'Jan Bakker', 'Jan B.');
 
         $this->assertEquals(EmailAddress::fromString('jan@example.org'), $this->directory->emailOf($jan->id()));
+    }
+
+    #[Test]
+    public function it_gives_the_language_of_a_member(): void
+    {
+        $jan = MemberFixture::stored($this->members, 'jan@example.org', 'Jan Bakker', 'Jan B.');
+        $jan->changeLanguage(Language::English);
+
+        $this->assertSame(Language::English, $this->directory->languageOf($jan->id()));
+    }
+
+    #[Test]
+    public function it_gives_no_language_for_a_member_without_one_and_an_unknown_member(): void
+    {
+        $jan = MemberFixture::stored($this->members, 'jan@example.org', 'Jan Bakker', 'Jan B.');
+
+        $this->assertSame([null, null], [$this->directory->languageOf($jan->id()), $this->directory->languageOf(Uuid::v7())]);
     }
 
     #[Test]

@@ -6,6 +6,7 @@ namespace App\Tests\Membership\UseCase\ChangeOwnContactDetails;
 
 use App\Membership\Domain\Member;
 use App\Membership\UseCase\ChangeContactConsent\ChangeContactConsentHandler;
+use App\Membership\UseCase\ChangeLanguage\ChangeLanguageHandler;
 use App\Membership\UseCase\ChangeOpenRoundNotifications\ChangeOpenRoundNotificationsHandler;
 use App\Membership\UseCase\ChangeOwnContactDetails\ChangeOwnContactDetails;
 use App\Membership\UseCase\ChangeOwnContactDetails\ChangeOwnContactDetailsHandler;
@@ -13,6 +14,7 @@ use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\Actor;
 use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\InvalidPhoneNumber;
+use App\Shared\Domain\Language;
 use App\Tests\Membership\Fake\InMemoryMemberRepository;
 use App\Tests\Membership\Fake\MemberFixture;
 use App\Tests\Shared\Fake\FakeAuthorization;
@@ -82,9 +84,9 @@ final class ChangeOwnContactDetailsHandlerTest extends TestCase
     }
 
     #[Test]
-    public function it_records_consent_and_notifications_as_their_own_actions(): void
+    public function it_records_consent_notifications_and_language_as_their_own_actions(): void
     {
-        $this->handler()(new ChangeOwnContactDetails(consentContactShare: true, notifyOpenRounds: true));
+        $this->handler()(new ChangeOwnContactDetails(consentContactShare: true, notifyOpenRounds: true, language: 'en'));
 
         $this->assertEquals(
             [
@@ -93,6 +95,7 @@ final class ChangeOwnContactDetailsHandlerTest extends TestCase
                     'old' => false,
                     'new' => true,
                 ]]),
+                new AuditedAction('member.language_changed', 'member', $this->jan->id(), ['language' => ['old' => null, 'new' => 'en']]),
             ],
             $this->auditTrail->recorded,
         );
@@ -104,7 +107,9 @@ final class ChangeOwnContactDetailsHandlerTest extends TestCase
     #[Test]
     public function it_records_nothing_when_every_value_stays_as_it_was(): void
     {
-        $this->handler()(new ChangeOwnContactDetails('06 1234 5678', 'Dorpsstraat 1', false, false));
+        $this->jan->changeLanguage(Language::Dutch);
+
+        $this->handler()(new ChangeOwnContactDetails('06 1234 5678', 'Dorpsstraat 1', false, false, 'nl'));
 
         $this->assertSame([], $this->auditTrail->recorded);
     }
@@ -161,6 +166,7 @@ final class ChangeOwnContactDetailsHandlerTest extends TestCase
             $this->members,
             new ChangeContactConsentHandler($this->members, $authorization, $this->auditTrail, $transaction),
             new ChangeOpenRoundNotificationsHandler($this->members, $authorization, $this->auditTrail, $transaction),
+            new ChangeLanguageHandler($this->members, $authorization, $this->auditTrail, $transaction),
             $authorization,
             new FixedExecutionContext($withActor ? new Actor($this->jan->id(), []) : null),
             $this->auditTrail,

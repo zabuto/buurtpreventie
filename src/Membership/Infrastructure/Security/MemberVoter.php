@@ -19,7 +19,16 @@ use Symfony\Component\Security\Core\Authorization\Voter\Vote;
  */
 final readonly class MemberVoter implements CacheableVoterInterface
 {
+    /** What a member decides for themselves, whatever the role of whoever asks. */
+    private const array OWN_CHOICES = [
+        'member.change_consent',
+        'member.change_open_round_notifications',
+        'member.change_language',
+        'member.change_contact_details',
+    ];
+
     private const array ATTRIBUTES = [
+        ...self::OWN_CHOICES,
         'member.add_first_admin',
         'member.add',
         'member.change',
@@ -29,9 +38,6 @@ final readonly class MemberVoter implements CacheableVoterInterface
         'member.erase',
         'member.reset_mcp_allowed',
         'member.invite',
-        'member.change_consent',
-        'member.change_open_round_notifications',
-        'member.change_contact_details',
         'member.list',
         'member.view',
     ];
@@ -79,9 +85,11 @@ final readonly class MemberVoter implements CacheableVoterInterface
             return false;
         }
 
+        if (\in_array($attribute, self::OWN_CHOICES, strict: true)) {
+            return $subject instanceof Member && $this->policy->mayChangeOwnChoice($actor, $subject);
+        }
+
         return match ($attribute) {
-            'member.change_consent', 'member.change_open_round_notifications', 'member.change_contact_details' => $subject instanceof Member
-                && $this->policy->mayChangeOwnChoice($actor, $subject),
             'member.invite' => $this->policy->mayInvite($actor),
             default => $this->policy->mayManage($actor),
         };

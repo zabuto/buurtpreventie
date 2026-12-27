@@ -92,14 +92,18 @@ Klaar als:
    | `brand.logo`, `brand.icon` (bestandsnaam, beslissing 8) | geen logo; neutraal icoon uit de repo | ja |
    | `brand.primary`, `brand.accent`, `brand.primary_dark`, `brand.accent_dark` | neutrale kleuren die de contrastregels halen | ja |
    | `contact.name`, `contact.email`, `contact.phone` | leeg | alleen ingelogd (beslissing 4) |
-   | `community.group_url` (beslissing 4a) | leeg | alleen ingelogd (beslissing 4a) |
+   | `community.group_url` (beslissing 4a; zie onder de tabel) | leeg | alleen ingelogd (beslissing 4a) |
    | `mail.sender_name` | `association.name` | nee |
-   | `text.welcome.<taal>`, `text.emergency.<taal>` | neutrale tekst in `nl` en `en` | ja |
+   | `text.welcome.<taal>`, `text.emergency.<taal>` (zie onder de tabel) | neutrale tekst in `nl` en `en` | ja |
    | `text.privacy_url`, `text.accessibility_url` | leeg | ja |
    | `patrol.minimum_walkers`, `patrol.maximum_walkers` | 2 en 7 (bestaand) | ja |
    | `patrol.reminder_days_ahead` | 1, van 1 tot en met 7 | nee |
    | `app.language` | `nl` | ja |
    | `integrations.api_tokens` | aan | nee |
+
+   `docs/plans/phase-5.md` wijzigt deze catalogus: `community.contact_links` (`contactLinks`) staat in de plaats van
+   `community.group_url` (beslissing 74), en `welcomeText` en `emergencyText`, elk één veld voor alle talen, in de
+   plaats van de teksten per taal (beslissing 76). `docs/configuration.md` beschrijft de instellingen die gelden.
 
 2. **De tijdzone wordt geen instelling.** Afwijking van het plan: `Europe/Amsterdam` zit in elke regel over
    dagdelen en kalenderdagen (vastgesteld 11), en elke vereniging zit in Nederland. Een instelling vraagt dat elke
@@ -114,9 +118,9 @@ Klaar als:
    naam, telefoonnummer en e-mailadres daar is een persoonsgegeven op internet. `GET /config` geeft `contact` met
    vaste sleutels, `null` zonder sessie of token (zoals T23 van fase 2). Het plan noemt "contact coördinator op elke
    pagina": dat zijn de pagina's na inloggen, en het inlogscherm toont de spoedtekst.
-4a. **Een link naar de groep van de vereniging in WhatsApp of Signal** (besloten op 16 november 2026), voor de
-    buurtsignalen die het plan bewust buiten de app houdt (Spoedmeldingen). Eén instelling `community.group_url`,
-    leeg of een uitnodigingslink:
+4a. **Een link naar de groep van de vereniging in WhatsApp of Signal** (besloten op 16 november 2026; vervangen door
+    `docs/plans/phase-5.md`, beslissing 74, die in fase 5, deel 2, gebouwd wordt), voor de buurtsignalen die het plan
+    bewust buiten de app houdt (Spoedmeldingen). Eén instelling `community.group_url`, leeg of een uitnodigingslink:
     - alleen `https://chat.whatsapp.com/<code>` of `https://signal.group/#<code>`; een andere host of `http` geeft
       een veldfout. `/config` geeft de link met `service` (`whatsapp` of `signal`, afgeleid uit de host), zodat de
       frontend het juiste woord en icoon toont;

@@ -9,6 +9,7 @@ use App\Membership\UseCase\GetOwnProfile\GetOwnProfileHandler;
 use App\Membership\UseCase\GetOwnProfile\GetOwnProfileOutput;
 use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\Actor;
+use App\Shared\Domain\Language;
 use App\Shared\Domain\Role;
 use App\Tests\Membership\Fake\InMemoryMemberRepository;
 use App\Tests\Membership\Fake\MemberFixture;
@@ -26,6 +27,7 @@ final class GetOwnProfileHandlerTest extends TestCase
         $jan = MemberFixture::stored($members, 'jan@example.org', 'Jan Bakker', 'Jan B.', [Role::Walker, Role::Coordinator]);
         $jan->changeContactConsent(true);
         $jan->allowMcp(true);
+        $jan->changeLanguage(Language::English);
         MemberFixture::stored($members, 'piet@example.org', 'Piet de Vries', 'Piet V.');
 
         $output = new GetOwnProfileHandler($members, new FixedExecutionContext(new Actor($jan->id(), [])), new FixedRecentAuthentication(recent: true))(
@@ -43,6 +45,7 @@ final class GetOwnProfileHandlerTest extends TestCase
                 roles: ['walker', 'coordinator'],
                 consentContactShare: true,
                 notifyOpenRounds: false,
+                language: 'en',
                 certified: false,
                 mcpAllowed: true,
                 recentlyAuthenticated: true,

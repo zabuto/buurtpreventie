@@ -25,7 +25,7 @@ when@dev: &describe
             paths:
                 /api/v1/auth/login:
                     post:
-                        summary: Logs in with e-mail address and password and starts a session.
+                        summary: Logs in with email address and password and starts a session.
                         operationId: post_auth_login
                         requestBody:
                             required: true
@@ -42,7 +42,7 @@ when@dev: &describe
                                 content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
                 /api/v1/auth/login-code/verify:
                     post:
-                        summary: Logs in with the code from the mail and the id of the request it belongs to.
+                        summary: Logs in with the code from the email and the id of the request it belongs to.
                         operationId: post_auth_login_code_verify
                         requestBody:
                             required: true
@@ -72,7 +72,7 @@ when@dev: &describe
                             '429': *too_many
                 /api/v1/auth/confirm:
                     post:
-                        summary: Confirms the member with a code from the mail or the password, which makes the session recent for 15 minutes.
+                        summary: Confirms the member with a code from the email or the password, which makes the session recent for 15 minutes.
                         operationId: post_auth_confirm
                         security: [{ session: [] }]
                         requestBody:

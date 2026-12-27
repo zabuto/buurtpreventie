@@ -94,6 +94,9 @@
             "@auto-scripts",
             "@php tools/opengrep-release.php check-major"
         ],
+        "post-autoload-dump": [
+            "@php -r \"is_file('tools/write-version.php') && require 'tools/write-version.php';\""
+        ],
         "test": [
             "@php vendor/bin/phpunit"
         ],
@@ -182,7 +185,7 @@
         "test": "Runs the test suite",
         "test:coverage": "Runs the test suite and writes the coverage per class to var/coverage/coverage.txt; needs pcov or Xdebug",
         "test:unit": "Runs the in-memory unit tests only",
-        "check": "Runs the checks of the CI job Checks",
+        "check": "Runs the checks of the CI job \"checks\"",
         "openapi": "Builds the API description the app serves, after a change to a route, input or output",
         "fix": "Applies Rector, Mago lint fixes and Mago formatting",
         "deprecations": "Fails when building the container triggered a deprecation"

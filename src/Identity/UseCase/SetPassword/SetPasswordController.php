@@ -27,7 +27,7 @@ final readonly class SetPasswordController
         response: 422,
         description: 'invalid_input when the password is shorter than 15 characters or longer than 4,096 bytes; '
             . 'password_too_weak when it is easy to guess: a common password, one holding the name or the part before the @ '
-            . 'of the e-mail address of the member, or one too simple for a passphrase.',
+            . 'of the email address of the member, or one too simple for a passphrase.',
         content: new OA\MediaType(mediaType: 'application/problem+json', schema: new OA\Schema(ref: '#/components/schemas/Problem')),
     )]
     public function __invoke(#[MapRequestPayload] SetPassword $input): Response

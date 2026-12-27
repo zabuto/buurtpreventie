@@ -24,7 +24,7 @@ dezelfde naam.
 | Loopmaatje | buddy | Tweede loper bij een ronde; een ronde gaat alleen door met loopmaatje |
 | Aanmelding | `Participation` | Een loper bij een ronde; ronde en lid samen zijn uniek |
 | Namens | `onBehalfOf` | Aanmelding door de coördinator voor een loper |
-| Terugmelding | `RoundReport` | Uitkomst en notitie van een gelopen ronde, één per ronde, door een loper of de coördinator |
+| Terugmelding, resultaat | `RoundReport` | Uitkomst en notitie van een gelopen ronde, één per ronde, door een loper of de coördinator. Teksten voor lopers zeggen "resultaat", in het Engels "result" |
 | Via een AI-app | `channel` `mcp` | De terugmelding of opmerking is via MCP gemaakt |
 | Uitkomst | `Outcome` | Soort terugmelding: `nothing_to_report`, `remarks`, `incident` |
 | Startpunt | `MeetingPoint` | Optionele plek om te verzamelen |
@@ -42,6 +42,7 @@ dezelfde naam.
 | Toestemming contactgegevens | `consentContactShare` | Andere leden zien telefoon en adres alleen hiermee |
 | Certificaat | `certified` | Lid heeft een certificaat (in de legacy-app: `credited`) |
 | Melding bij open ronde | `notifyOpenRounds`, `ChangeOpenRoundNotifications` | Lid wil bericht over een ronde die een loopmaatje zoekt; alleen het lid zelf zet dit aan of uit |
+| Taal van een lid | `language` op `Member`, `Language`, `ChangeLanguage` | De taal waarin het lid de app en de mails leest: `nl` of `en`; leeg tot de eerste keer inloggen, dan geldt voor de mails de taal van de vereniging |
 | Oproep loopmaatje | `BuddyCall`, `NotifyBuddyNeeded` | Eén oproep per ronde die nog een loopmaatje zoekt, in de mail van 5, 3 of 1 dag vóór de start of van de dag zelf |
 | Mail over open rondes | `BuddyCaller`, `BuddyMailDay` | Eén mail per dag op het ingestelde uur (`openRoundsMailHour`), met alle rondes waarvoor de oproep is gedaan en die een loopmaatje zoeken |
 | Coördinator | `coordinator` | Rol: wijzigt rondes, handelt namens lopers |
@@ -65,8 +66,7 @@ dezelfde naam.
 | Huisstijl | `BrandPalette`, `Branding`, `BrandImageKind` | Naam, kleuren, logo en app-icoon van de vereniging, in de app, het manifest en elke e-mail |
 | Kleurthema | `ColorTheme` | Kleuren voor licht en donker in één keuze: blauw, bruin, groen, paars, grijs of eigen kleuren |
 | Contrast | `Color::contrastWith()`, `InsufficientContrast` | Verhouding tussen een kleur en de achtergrond (WCAG): 4,5 : 1 voor tekst, 3 : 1 voor randen en focus |
-| Groepslink | `community.group_url`, `GroupLink` | Uitnodiging voor de groep van de vereniging in WhatsApp of Signal; alleen voor ingelogde leden |
-| Meldadres van de gemeente | `community.public_space_report_url` | Webadres waar de gemeente meldingen over de openbare ruimte aanneemt; alleen voor ingelogde leden |
+| Contact en melden | `community.contact_links`, `ContactLinks`, `ContactLink` | De rijen op Spoed en contact die de beheerder instelt, hooguit vijf: een naam, een webadres of telefoonnummer en een toelichting, zoals de groep van de buurt of het meldpunt van de gemeente; alleen voor ingelogde leden |
 | Hashketen | `chain_position`, `chain_hash`, `ChainVerifier` | Elke auditregel draagt een HMAC over zijn vaste velden en de hash van de vorige regel, zodat geknoei in de database opvalt |
 | Kop | `AuditChainMark::HEAD` | De laatste regel van de hashketen; wie een regel schrijft, vergrendelt de kop als laatste stap |
 | Anker | `AuditChainMark::ANCHOR` | Volgnummer en hash van de laatst opgeruimde regel; daar begint de controle |
@@ -81,7 +81,7 @@ dezelfde naam.
 | Samenvatting terugmeldingen | `SummariseRoundReports`, `report_summary` | Aantallen terugmeldingen per uitkomst en incidenten per maand, zonder notities of namen |
 | Statistieken | `RoundStatistics`, `round_statistics`, `RoundTally` | Hoe de rondes van een periode gingen, per maand, weekdag of dagdeel, naast de periode ervoor; nooit per loper |
 | Loopmaatje gezocht | `FindStaffingGaps`, `staffing_gaps` | Komende rondes die nog lopers nodig hebben |
-| API-token | `ApiToken` | Persoonlijke sleutel voor scripts en MCP, met scopes `read`, `write` en `admin`; alleen de hash wordt bewaard |
+| API-token | `ApiToken` | Persoonlijke sleutel voor scripts en MCP, met scopes `read`, `write` en `admin`; alleen de hash wordt bewaard. De app voor lopers noemt hem een koppeling |
 | Tijdtrigger, tick | `app:scheduler:run`, `POST /api/v1/system/tick` | Gepland, niet gebouwd: start taken op een vast moment |
 | Gezondheidscheck | `CheckHealth`, `GET /api/v1/health` | Antwoordt `ok` als de app draait |
 

@@ -266,6 +266,20 @@ final class LoadFixturesCommandTest extends KernelTestCase
     }
 
     #[Test]
+    public function it_gives_one_member_of_the_demo_set_english_and_the_others_no_language(): void
+    {
+        $this->load('demo', '2026-11-15T12:00:00+01:00');
+
+        $this->assertSame(
+            [1, 0],
+            [
+                $this->number("SELECT COUNT(*) FROM member WHERE language = 'en'"),
+                $this->number("SELECT COUNT(*) FROM member WHERE language <> 'en'"),
+            ],
+        );
+    }
+
+    #[Test]
     public function it_shows_the_sample_password_after_loading(): void
     {
         Clock::set(new MockClock(new DateTimeImmutable('2026-11-15T12:00:00+01:00')));

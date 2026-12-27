@@ -19,7 +19,7 @@ use Symfony\Component\Uid\Uuid;
 
 /**
  * /admin/members: the admin views, adds, changes, (de)activates, erases and invites members. Giving roles, changing an
- * e-mail address and erasing need a recent login.
+ * email address and erasing need a recent login.
  */
 #[Group('functional')]
 final class AdminMemberEndpointsTest extends PasswordLoginTestCase

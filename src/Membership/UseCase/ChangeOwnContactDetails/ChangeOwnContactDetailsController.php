@@ -30,6 +30,7 @@ final readonly class ChangeOwnContactDetailsController
             $input->address,
             $input->consentContactShare,
             $input->notifyOpenRounds,
+            $input->language,
         ));
 
         return new Response(status: Response::HTTP_NO_CONTENT);

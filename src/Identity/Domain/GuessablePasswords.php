@@ -7,7 +7,7 @@ namespace App\Identity\Domain;
 use SensitiveParameter;
 
 /**
- * Whether a password is easy to guess: a common password, the member's own name or e-mail address, or too simple for
+ * Whether a password is easy to guess: a common password, the member's own name or email address, or too simple for
  * the strength meter. Capitals and spaces do not count, so "Welkom 123456" is as common as "welkom123456".
  */
 final readonly class GuessablePasswords
@@ -24,7 +24,7 @@ final readonly class GuessablePasswords
     }
 
     /**
-     * @param list<string> $personalDetails names and e-mail addresses of the member
+     * @param list<string> $personalDetails names and email addresses of the member
      */
     public function isGuessable(#[SensitiveParameter] string $password, array $personalDetails): bool
     {

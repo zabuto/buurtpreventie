@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\SampleData\Infrastructure\Fixtures;
 
 use App\Settings\UseCase\ChangeSettings\ChangeSettings;
+use App\Shared\Domain\Language;
 use App\Shared\Domain\Role;
 use App\Shared\Infrastructure\Image\HouseLogo;
 use DateTimeImmutable;
@@ -29,7 +30,7 @@ final readonly class DemoSet implements FixtureSet
     private const string LOGO_COLOR = '#1d4ed8';
 
     /**
-     * The coordinator, who walks too: name, display name and e-mail address. A display name is the first name, with
+     * The coordinator, who walks too: name, display name and email address. A display name is the first name, with
      * an initial only where two share it, as in a group this size.
      *
      * @var array{string, string, string}
@@ -72,6 +73,9 @@ final readonly class DemoSet implements FixtureSet
      * @var list<string>
      */
     private const array WITH_PASSWORD = ['jan.bakker', self::USES_THE_API, self::STOPPED];
+
+    /** Zoë gets the app and every mail in English. Nobody else has a language, as before the first login. */
+    private const string READS_ENGLISH = 'zoe.hoekstra';
 
     /** Willem stopped walking; deactivation withdraws Willem from the rounds ahead. */
     private const string STOPPED = 'willem.dekker';
@@ -149,7 +153,11 @@ final readonly class DemoSet implements FixtureSet
             contactName: $name,
             contactEmail: $address . '@example.org',
             contactPhone: self::COORDINATOR_PHONE,
-            publicSpaceReportUrl: 'https://example.org/melden',
+            contactLinks: [
+                ['name' => 'WhatsApp-groep van de buurt', 'link' => 'https://example.org/groep', 'explanation' => 'Deel hier wat je in de buurt ziet.'],
+                ['name' => 'BuitenBeter', 'link' => 'https://example.org/melden', 'explanation' => 'Iets kapot of vies op straat? Meld het hier.'],
+                ['name' => 'Gemeente bellen', 'link' => '14 0123', 'explanation' => 'Lukt online melden niet? Bel 14 0123.'],
+            ],
         ));
         $house = new HouseLogo(self::LOGO_COLOR);
         $this->settings->upload($admin, $at, 'logo', $house->logo());
@@ -198,6 +206,9 @@ final readonly class DemoSet implements FixtureSet
             );
             if (\in_array($address, self::WITH_PASSWORD, strict: true)) {
                 $this->members->giveSamplePassword($walker, $at);
+            }
+            if (self::READS_ENGLISH === $address) {
+                $this->members->pickLanguage($walker, $at, Language::English);
             }
             if (self::USES_THE_API === $address) {
                 $usesTheApi = $walker;

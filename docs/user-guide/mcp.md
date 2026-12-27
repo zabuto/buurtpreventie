@@ -1,20 +1,20 @@
 # Using the app from an AI client (MCP)
 
-An AI client such as Claude Code can read rounds, find rounds that need a buddy, sign you up and report back, through
+An AI client such as Claude Code can read rounds, find rounds that need a buddy, sign you up and report the result, through
 the MCP server of the app. It acts as you: it can do what you can do in the app, and nothing more. It never gets phone
-numbers, addresses or e-mail addresses, also not of members who share theirs with you, and it never reads the notes and
+numbers, addresses or email addresses, also not of members who share theirs with you, and it never reads the notes and
 comments of a round: those can be about other people, so they stay in the app.
 
 ## Privacy
 
 What the AI client reads goes to the company behind it, under that company's terms: rounds, the display names of the
-walkers, the outcomes of reports and the counts. Your association decides whether this is allowed at all, and says so
+walkers, the results and the counts. Your association decides whether this is allowed at all, and says so
 in its privacy statement.
 
 The plugin only delivers files from the repository `zabuto/buurtpreventie`: the skill and the connection settings.
 Claude Code connects straight to the app of your association, with the address and token you give at install, which
 stay on your computer. The developers of this repository get nothing from your association: no rounds, names,
-reports or tokens. The plugin holds no code that runs on your computer or reports anywhere. GitHub sees that someone
+results or tokens. The plugin holds no code that runs on your computer or reports anywhere. GitHub sees that someone
 downloads the plugin, as with any download, and shows the developers only how many times the repository was
 downloaded, not by whom. Your data stays with your association,
 whoever hosts its app, and the company behind your AI client.
@@ -23,12 +23,13 @@ whoever hosts its app, and the company behind your AI client.
 
 - **The admin opens MCP for you.** It is off on a new installation. The admin decides who may use it. When the AI
   client says that MCP is off or not open to you, ask the admin.
-- **You make an API token** in the app, under Integrations, with a name such as "Claude Code" and an expiry date.
-  Give it the scope `read` to look only, and `write` too to sign up, plan rounds and report back. Copy the secret
-  (`bpt_…`) at once: the app shows it only then. Keep it like a password; revoke it in the app when you no longer use
-  it or think someone else has it.
-- **You get a mail about your token.** The app mails you when there is a new token in your name, and when a token
-  goes over its limit for one day. Neither mail has a link. Was it not you? Then open the app yourself, revoke
+- **You make an API token** in the app, under My account → Integrations. The app calls it an integration. You confirm
+  with a code by email first, unless you logged in just now. Give it a name such as "Claude Code" and the day it works
+  until, a year ahead at most. Choose "Read only" to look only, or "Read and change" to sign up, plan rounds and report
+  results too. Copy the code (`bpt_…`) at once: the app shows it only then. Keep it like a password; revoke it in the app
+  when you no longer use it or think someone else has it.
+- **You get an email about your token.** The app emails you when there is a new token in your name, and when a token
+  goes over its limit for one day. Neither email has a link. Was it not you? Then open the app yourself, revoke
   the token under Integrations, and tell the coordinator.
 - **You check before you confirm.** An AI client can get things wrong. What it signs you up for, withdraws or reports
   is done in your name, so read what it proposes before you say yes. The app and the plugin come as is, without
@@ -133,15 +134,15 @@ Choose the transport "Streamable HTTP", the address `https://…/mcp` of your ap
 | Tool | What it does | Who |
 | --- | --- | --- |
 | `list_rounds` | Rounds in a period, with status, walkers needed, who walks and the kind of outcome | every member |
-| `get_round` | One round with its walkers (display names), the outcome of its report and what you can do with it; notes and comments only in the app | every member |
-| `my_rounds` | Your own upcoming rounds, walked ones still waiting for your report, or all in a period, with who walks along | every member |
+| `get_round` | One round with its walkers (display names), its result and what you can do with it; notes and comments only in the app | every member |
+| `my_rounds` | Your own upcoming rounds, walked ones that wait for your result, or all in a period, with who walks along | every member |
 | `staffing_gaps` | Upcoming rounds that need walkers, with who walks already | every member |
-| `list_meeting_points`, `list_outcomes` | The choices for a new round and a report | every member |
+| `list_meeting_points`, `list_outcomes` | The choices for a new round and a result | every member |
 | `sign_up_for_round`, `withdraw_from_round` | Sign up for a round, or withdraw | walker |
 | `create_round` | Plan a round with you as its first walker | walker |
-| `report_round_result` | Report back after a walked round | walker of that round, coordinator |
+| `report_round_result` | Report the result of a walked round | walker of that round, coordinator |
 | `add_round_comment` | Comment on a round | walker of that round, coordinator |
-| `report_summary` | The reports of a period counted per outcome, and the incidents per month | analyst, coordinator |
+| `report_summary` | The results of a period counted per outcome, and the incidents per month | analyst, coordinator |
 | `round_statistics` | How the rounds of a period went, per month, weekday or daypart | analyst, coordinator |
 
 The resource `buurtpreventie://config` gives the name of the association, the walkers of a new round and the
@@ -156,10 +157,10 @@ Deleting, managing members and changing settings stay in the app.
 A token has limits, through the AI client and through scripts together:
 
 - 60 reads a minute and 2,000 a day;
-- 20 changes an hour, such as signing up or reporting back.
+- 20 changes an hour, such as signing up or reporting a result.
 
 A question to the AI client costs a few reads. Above a limit the app refuses the token for a while, and the AI client
-gets the number of seconds to wait. The first time a day that the token reaches its daily limit, you get a mail.
+gets the number of seconds to wait. The first time a day that the token reaches its daily limit, you get an email.
 
 ## On your own computer (STDIO)
 

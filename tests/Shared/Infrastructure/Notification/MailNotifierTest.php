@@ -21,6 +21,9 @@ use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
+use SplFileInfo;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Mime\Part\DataPart;
@@ -34,7 +37,7 @@ use Throwable;
 #[Group('functional')]
 final class MailNotifierTest extends ApiTestCase
 {
-    private const string NOT_YOU = 'Was jij dit niet? Open dan zelf de app. Trek het token in onder Koppelingen. Meld het ook aan de coördinator.';
+    private const string NOT_YOU = 'Was jij dit niet? Open dan zelf de app. Trek het token in bij Mijn account → Koppelingen. Meld het ook aan de coördinator.';
 
     // @mago-expect lint:no-literal-password - a made-up secret the link must carry
     private const string SECRET = 'bpi_0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
@@ -78,17 +81,6 @@ final class MailNotifierTest extends ApiTestCase
         self::service(MailNotifier::class)->send(new Notification(self::member()->id(), $type, $parameters));
 
         MailHtml::assertOnlyRobustCss((string) self::sentMail()->getHtmlBody());
-    }
-
-    #[Test]
-    public function it_mails_in_the_language_of_the_association(): void
-    {
-        self::bootKernel();
-        self::setting('app.language', 'en');
-
-        self::service(MailNotifier::class)->send(new Notification(self::member()->id(), 'account.login_code', ['code' => '482 913', 'minutes' => 60]));
-
-        self::assertSame('Your login code', self::sentMail()->getSubject());
     }
 
     #[Test]
@@ -147,6 +139,21 @@ final class MailNotifierTest extends ApiTestCase
             'Het werkt tot zondag 14 februari 2027.',
             self::NOT_YOU,
         ]);
+    }
+
+    #[Test]
+    public function it_says_in_english_where_to_revoke_a_token(): void
+    {
+        self::bootKernel();
+        self::setting('app.language', 'en');
+
+        self::service(MailNotifier::class)->send(new Notification(self::member()->id(), 'account.token_created', [
+            'tokenName' => 'Script',
+            'scopes' => 'read',
+            'expiresAt' => '2027-02-13T12:00:00+00:00',
+        ]));
+
+        self::assertBothBodiesHold(self::sentMail(), ['Revoke the token under My account → Integrations.']);
     }
 
     /**
@@ -335,8 +342,8 @@ final class MailNotifierTest extends ApiTestCase
     {
         self::bootKernel();
         $sent = [];
-        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(__DIR__ . '/../../../../src')) as $file) {
-            if (!$file instanceof \SplFileInfo || 'php' !== $file->getExtension()) {
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(__DIR__ . '/../../../../src')) as $file) {
+            if (!$file instanceof SplFileInfo || 'php' !== $file->getExtension()) {
                 continue;
             }
 

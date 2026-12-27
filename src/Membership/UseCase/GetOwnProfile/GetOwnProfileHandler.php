@@ -43,6 +43,7 @@ final readonly class GetOwnProfileHandler
             roles: \array_map(static fn(Role $role): string => $role->value, $member->roles()),
             consentContactShare: $member->consentsToContactShare(),
             notifyOpenRounds: $member->wantsOpenRoundNotifications(),
+            language: $member->language()?->value,
             certified: $member->isCertified(),
             mcpAllowed: $member->isMcpAllowed(),
             recentlyAuthenticated: $this->recentAuthentication->isRecent(),

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Shared\Domain;
 
 /**
- * An e-mail address in the one form it is stored and compared in: trimmed and in lower case. Accents stay, because
+ * An email address in the one form it is stored and compared in: trimmed and in lower case. Accents stay, because
  * an address with and one without an accent reach different mailboxes.
  */
 final readonly class EmailAddress
@@ -27,12 +27,12 @@ final readonly class EmailAddress
     public static function fromString(string $address): self
     {
         if (!\mb_check_encoding($address, 'UTF-8')) {
-            throw new InvalidEmailAddress('An e-mail address must be valid UTF-8.');
+            throw new InvalidEmailAddress('An email address must be valid UTF-8.');
         }
 
         $normalised = \mb_strtolower(\trim($address));
         if (1 !== \preg_match('/^' . self::LOCAL_PART . '@' . self::DOMAIN . '\z/u', $normalised)) {
-            throw new InvalidEmailAddress('An e-mail address needs one local part and one domain around a single @.');
+            throw new InvalidEmailAddress('An email address needs one local part and one domain around a single @.');
         }
 
         return new self($normalised);

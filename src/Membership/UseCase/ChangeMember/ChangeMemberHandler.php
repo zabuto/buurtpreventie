@@ -25,7 +25,7 @@ use App\Shared\Domain\WriteAction;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * A new e-mail address needs a recent login, as the login codes of the member go to it, and ends what was mailed to
+ * A new email address needs a recent login, as the login codes of the member go to it, and ends what was mailed to
  * the old one: its mailbox may be someone else's.
  */
 #[WriteAction(authorization: 'member.change', audit: 'member.changed')]
@@ -44,7 +44,7 @@ final readonly class ChangeMemberHandler
 
     /**
      * @throws MemberErased
-     * @throws ReauthenticationRequired for a new e-mail address without a recent login
+     * @throws ReauthenticationRequired for a new email address without a recent login
      */
     public function __invoke(ChangeMember $input): void
     {

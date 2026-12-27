@@ -8,7 +8,7 @@
     "paths": {
         "/api/v1/auth/login": {
             "post": {
-                "summary": "Logs in with e-mail address and password and starts a session.",
+                "summary": "Logs in with email address and password and starts a session.",
                 "operationId": "post_auth_login",
                 "requestBody": {
                     "required": true,
@@ -60,7 +60,7 @@
         },
         "/api/v1/auth/login-code/verify": {
             "post": {
-                "summary": "Logs in with the code from the mail and the id of the request it belongs to.",
+                "summary": "Logs in with the code from the email and the id of the request it belongs to.",
                 "operationId": "post_auth_login_code_verify",
                 "requestBody": {
                     "required": true,
@@ -164,7 +164,7 @@
         },
         "/api/v1/auth/confirm": {
             "post": {
-                "summary": "Confirms the member with a code from the mail or the password, which makes the session recent for 15 minutes.",
+                "summary": "Confirms the member with a code from the email or the password, which makes the session recent for 15 minutes.",
                 "operationId": "post_auth_confirm",
                 "requestBody": {
                     "required": true,
@@ -914,7 +914,7 @@
                         "description": "The new password is set; every other remembered device has to log in again."
                     },
                     "422": {
-                        "description": "invalid_input when the password is shorter than 15 characters or longer than 4,096 bytes; password_too_weak when it is easy to guess: a common password, one holding the name or the part before the @ of the e-mail address of the member, or one too simple for a passphrase.",
+                        "description": "invalid_input when the password is shorter than 15 characters or longer than 4,096 bytes; password_too_weak when it is easy to guess: a common password, one holding the name or the part before the @ of the email address of the member, or one too simple for a passphrase.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1827,7 +1827,7 @@
         },
         "/api/v1/admin/members/{memberId}/invitation": {
             "post": {
-                "summary": "The secret is in the answer only for an admin with a recent login inviting a member who never logged in, to pass on\nby hand when no mail arrives; the frontend builds the link from it.",
+                "summary": "The secret is in the answer only for an admin with a recent login inviting a member who never logged in, to pass on\nby hand when no email arrives; the frontend builds the link from it.",
                 "operationId": "post_membership_invite_member",
                 "parameters": [
                     {
@@ -4690,7 +4690,7 @@
                 "operationId": "get_settings_get_public_config",
                 "responses": {
                     "200": {
-                        "description": "Name, colours, images, texts and staffing of the association; the contact and the group for a member only.",
+                        "description": "Name, colours, images, texts and staffing of the association; the contact, the contact links and the version for a member only. Accept-Language picks the language of a standard text.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -4940,7 +4940,7 @@
                 ],
                 "properties": {
                     "password": {
-                        "description": "At least 15 characters. Refused as password_too_weak when it is on the list of common passwords, holds the name of the member or the part of the e-mail address before the @ (capitals and spaces do not count), or is too simple.",
+                        "description": "At least 15 characters. Refused as password_too_weak when it is on the list of common passwords, holds the name of the member or the part of the email address before the @ (capitals and spaces do not count), or is too simple.",
                         "type": "string",
                         "maxLength": 4096,
                         "minLength": 15
@@ -5109,6 +5109,18 @@
                             {
                                 "type": "boolean"
                             }
+                        ]
+                    },
+                    "language": {
+                        "title": "The language of the app and of the mails to the member.",
+                        "oneOf": [
+                            {
+                                "type": "string"
+                            }
+                        ],
+                        "enum": [
+                            "nl",
+                            "en"
                         ]
                     }
                 },
@@ -5508,6 +5520,30 @@
                 },
                 "type": "object"
             },
+            "ContactLink": {
+                "required": [
+                    "name",
+                    "link"
+                ],
+                "properties": {
+                    "name": {
+                        "title": "At most 40 characters.",
+                        "type": "string"
+                    },
+                    "link": {
+                        "title": "An https address or a phone number of at least five digits, but never 112; at most 255 characters.",
+                        "type": "string"
+                    },
+                    "explanation": {
+                        "title": "At most 100 characters.",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "type": "object"
+            },
             "ChangeSettings": {
                 "properties": {
                     "associationName": {
@@ -5630,29 +5666,24 @@
                         ],
                         "maxLength": 30
                     },
-                    "groupUrl": {
-                        "title": "An invitation to a group in WhatsApp (https://chat.whatsapp.com/\u2026) or Signal (https://signal.group/#\u2026).",
+                    "contactLinks": {
+                        "title": "The rows under \"Contact and reporting\", always the whole list in the order members see.",
+                        "items": {
+                            "$ref": "#/components/schemas/ContactLink"
+                        },
                         "oneOf": [
                             {
-                                "type": "string"
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "additionalProperties": {}
+                                }
                             },
                             {
                                 "type": "null"
                             }
                         ],
-                        "maxLength": 255
-                    },
-                    "publicSpaceReportUrl": {
-                        "title": "Where the municipality takes reports about public space, such as litter or a broken street lamp.",
-                        "oneOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "maxLength": 255
+                        "maxItems": 5
                     },
                     "mailSenderName": {
                         "title": "The name mails come from; without it, the name of the association.",
@@ -5666,8 +5697,8 @@
                         ],
                         "maxLength": 100
                     },
-                    "welcomeTextNl": {
-                        "title": "Plain text; an empty line starts a paragraph. Null restores the standard text.",
+                    "welcomeText": {
+                        "title": "Plain text; an empty line starts a paragraph. A line with only a language code, such as `[en]`, gives the language\nof the text below it. Null restores the standard text.",
                         "oneOf": [
                             {
                                 "type": "string"
@@ -5678,29 +5709,8 @@
                         ],
                         "maxLength": 2000
                     },
-                    "welcomeTextEn": {
-                        "oneOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "maxLength": 2000
-                    },
-                    "emergencyTextNl": {
-                        "oneOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "maxLength": 2000
-                    },
-                    "emergencyTextEn": {
+                    "emergencyText": {
+                        "title": "Written like the welcome text.",
                         "oneOf": [
                             {
                                 "type": "string"
@@ -5954,6 +5964,50 @@
                     "entries": {
                         "type": "array",
                         "items": {
+                            "required": [
+                                "occurredAt",
+                                "action",
+                                "subjectType",
+                                "subjectId",
+                                "roundStartsAt",
+                                "channel",
+                                "changes"
+                            ],
+                            "properties": {
+                                "occurredAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                },
+                                "action": {
+                                    "type": "string"
+                                },
+                                "subjectType": {
+                                    "type": "string"
+                                },
+                                "subjectId": {
+                                    "description": "Null when the subject is another member.",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "format": "uuid"
+                                },
+                                "roundStartsAt": {
+                                    "description": "When the round starts; null for a deleted round and for an entry that is not about a round.",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "format": "date-time"
+                                },
+                                "channel": {
+                                    "type": "string"
+                                },
+                                "changes": {
+                                    "description": "The old and new value per field; empty when the subject is another member.",
+                                    "type": "object"
+                                }
+                            },
                             "type": "object",
                             "additionalProperties": {
                                 "oneOf": [
@@ -6001,7 +6055,8 @@
             },
             "ListApiTokensOutput": {
                 "required": [
-                    "tokens"
+                    "tokens",
+                    "apiAccess"
                 ],
                 "properties": {
                     "tokens": {
@@ -6025,6 +6080,9 @@
                                 ]
                             }
                         }
+                    },
+                    "apiAccess": {
+                        "type": "boolean"
                     }
                 },
                 "type": "object"
@@ -6264,6 +6322,17 @@
                     "notifyOpenRounds": {
                         "type": "boolean"
                     },
+                    "language": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "nl",
+                            "en",
+                            null
+                        ]
+                    },
                     "certified": {
                         "type": "boolean"
                     },
@@ -6371,6 +6440,7 @@
                             "roles",
                             "consentContactShare",
                             "notifyOpenRounds",
+                            "language",
                             "certified",
                             "mcpAllowed"
                         ],
@@ -6420,6 +6490,17 @@
                             },
                             "notifyOpenRounds": {
                                 "type": "boolean"
+                            },
+                            "language": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "enum": [
+                                    "nl",
+                                    "en",
+                                    null
+                                ]
                             },
                             "certified": {
                                 "type": "boolean"
@@ -7213,6 +7294,9 @@
                     "accentColor",
                     "primaryDarkColor",
                     "accentDarkColor",
+                    "contactLinks",
+                    "welcomeText",
+                    "emergencyText",
                     "minimumWalkers",
                     "maximumWalkers",
                     "reminderDaysAhead",
@@ -7271,17 +7355,37 @@
                             "null"
                         ]
                     },
-                    "groupUrl": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "publicSpaceReportUrl": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                    "contactLinks": {
+                        "type": "array",
+                        "items": {
+                            "required": [
+                                "name",
+                                "link",
+                                "explanation"
+                            ],
+                            "properties": {
+                                "name": {
+                                    "type": "string"
+                                },
+                                "link": {
+                                    "description": "An https address or a phone number.",
+                                    "type": "string"
+                                },
+                                "explanation": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                }
+                            },
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        }
                     },
                     "mailSenderName": {
                         "type": [
@@ -7289,29 +7393,11 @@
                             "null"
                         ]
                     },
-                    "welcomeTextNl": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                    "welcomeText": {
+                        "type": "string"
                     },
-                    "welcomeTextEn": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "emergencyTextNl": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "emergencyTextEn": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                    "emergencyText": {
+                        "type": "string"
                     },
                     "privacyUrl": {
                         "type": [
@@ -7382,7 +7468,7 @@
                     "minimumWalkers",
                     "maximumWalkers",
                     "contact",
-                    "group"
+                    "loggedIn"
                 ],
                 "properties": {
                     "associationName": {
@@ -7442,10 +7528,50 @@
                         "type": "string"
                     },
                     "welcomeText": {
-                        "type": "string"
+                        "description": "Plain text in parts, each in one language; an empty line starts a paragraph.",
+                        "type": "array",
+                        "items": {
+                            "required": [
+                                "language",
+                                "text"
+                            ],
+                            "properties": {
+                                "language": {
+                                    "description": "Two letters (ISO 639-1), such as nl.",
+                                    "type": "string"
+                                },
+                                "text": {
+                                    "type": "string"
+                                }
+                            },
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
                     },
                     "emergencyText": {
-                        "type": "string"
+                        "description": "Plain text in parts, each in one language; an empty line starts a paragraph.",
+                        "type": "array",
+                        "items": {
+                            "required": [
+                                "language",
+                                "text"
+                            ],
+                            "properties": {
+                                "language": {
+                                    "description": "Two letters (ISO 639-1), such as nl.",
+                                    "type": "string"
+                                },
+                                "text": {
+                                    "type": "string"
+                                }
+                            },
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
                     },
                     "privacyUrl": {
                         "type": [
@@ -7494,39 +7620,52 @@
                         },
                         "type": "object"
                     },
-                    "group": {
-                        "description": "Null values unless a member is logged in, and when the association has no group.",
-                        "required": [
-                            "url",
-                            "service"
+                    "contactLinks": {
+                        "description": "Where members share or report something, in the order of the association. Null unless a member is logged in.",
+                        "type": [
+                            "array",
+                            "null"
                         ],
-                        "properties": {
-                            "url": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ]
+                        "items": {
+                            "required": [
+                                "name",
+                                "link",
+                                "explanation"
+                            ],
+                            "properties": {
+                                "name": {
+                                    "type": "string"
+                                },
+                                "link": {
+                                    "description": "An https address or a phone number.",
+                                    "type": "string"
+                                },
+                                "explanation": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                }
                             },
-                            "service": {
+                            "type": "object",
+                            "additionalProperties": {
                                 "type": [
                                     "string",
                                     "null"
-                                ],
-                                "enum": [
-                                    "whatsapp",
-                                    "signal",
-                                    null
                                 ]
                             }
-                        },
-                        "type": "object"
+                        }
                     },
-                    "publicSpaceReportUrl": {
-                        "description": "Where the municipality takes reports about public space. Null unless a member is logged in, and when the association set no address.",
+                    "version": {
+                        "description": "Such as v4.0.0, or unknown when the build recorded none. Null unless a member is logged in.",
                         "type": [
                             "string",
                             "null"
                         ]
+                    },
+                    "loggedIn": {
+                        "description": "Whether a member is logged in, by session or token. GET /me tells who.",
+                        "type": "boolean"
                     }
                 },
                 "type": "object"

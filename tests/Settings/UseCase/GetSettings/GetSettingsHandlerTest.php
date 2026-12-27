@@ -23,10 +23,10 @@ final class GetSettingsHandlerTest extends TestCase
         $settings = new InMemorySettingRepository();
         $settings->add(Setting::of('association.name', 'Buurtpreventie Oost'));
         $settings->add(Setting::of('contact.phone', '06 1234 5678'));
-        $settings->add(Setting::of('text.welcome.en', 'Welcome, walkers.'));
+        $settings->add(Setting::of('text.welcome', 'Welcome, walkers.'));
         $settings->add(Setting::of('patrol.reminder_days_ahead', '2'));
         $settings->add(Setting::of('integrations.api_access', '0'));
-        $settings->add(Setting::of('community.public_space_report_url', 'https://example.org/report'));
+        $settings->add(Setting::of('community.contact_links', '[{"name":"Report","link":"14 0123","explanation":null}]'));
 
         $output = new GetSettingsHandler($settings, new FixedStandardTexts(), FakeAuthorization::granting())(new GetSettings());
 
@@ -42,13 +42,10 @@ final class GetSettingsHandlerTest extends TestCase
                 contactName: null,
                 contactEmail: null,
                 contactPhone: '06 1234 5678',
-                groupUrl: null,
-                publicSpaceReportUrl: 'https://example.org/report',
+                contactLinks: [['name' => 'Report', 'link' => '14 0123', 'explanation' => null]],
                 mailSenderName: null,
-                welcomeTextNl: 'Standard text.welcome.nl',
-                welcomeTextEn: 'Welcome, walkers.',
-                emergencyTextNl: 'Standard text.emergency.nl',
-                emergencyTextEn: 'Standard text.emergency.en',
+                welcomeText: 'Welcome, walkers.',
+                emergencyText: 'Standard text.emergency in nl',
                 privacyUrl: null,
                 accessibilityUrl: null,
                 minimumWalkers: 2,
@@ -68,11 +65,8 @@ final class GetSettingsHandlerTest extends TestCase
                     'accentDarkColor',
                     'contactName',
                     'contactEmail',
-                    'groupUrl',
                     'mailSenderName',
-                    'welcomeTextNl',
-                    'emergencyTextNl',
-                    'emergencyTextEn',
+                    'emergencyText',
                     'privacyUrl',
                     'accessibilityUrl',
                     'minimumWalkers',
@@ -87,6 +81,21 @@ final class GetSettingsHandlerTest extends TestCase
         );
     }
 
+    /**
+     * Text without a language code counts as text in the language of the association, so a standard text the admin saves
+     * unchanged keeps its right language.
+     */
+    #[Test]
+    public function it_shows_the_standard_texts_in_the_language_of_the_association(): void
+    {
+        $settings = new InMemorySettingRepository();
+        $settings->add(Setting::of('app.language', 'en'));
+
+        $output = new GetSettingsHandler($settings, new FixedStandardTexts(), FakeAuthorization::granting())(new GetSettings());
+
+        $this->assertSame(['Standard text.welcome in en', 'Standard text.emergency in en'], [$output->welcomeText, $output->emergencyText]);
+    }
+
     #[Test]
     public function it_gives_an_empty_list_when_no_role_may_use_mcp(): void
     {
@@ -96,6 +105,15 @@ final class GetSettingsHandlerTest extends TestCase
         $output = new GetSettingsHandler($settings, new FixedStandardTexts(), FakeAuthorization::granting())(new GetSettings());
 
         $this->assertSame([], $output->mcpRoles);
+    }
+
+    #[Test]
+    public function it_gives_no_contact_links_by_default(): void
+    {
+        $output = new GetSettingsHandler(new InMemorySettingRepository(), new FixedStandardTexts(), FakeAuthorization::granting())(new GetSettings());
+
+        $this->assertSame([], $output->contactLinks);
+        $this->assertContains('contactLinks', $output->defaults);
     }
 
     #[Test]

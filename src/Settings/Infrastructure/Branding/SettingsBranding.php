@@ -12,6 +12,7 @@ use App\Settings\Domain\SettingRepository;
 use App\Settings\Domain\Settings;
 use App\Shared\Domain\Branding;
 use App\Shared\Domain\BrandingSource;
+use App\Shared\Domain\Language;
 use Override;
 
 /**
@@ -28,7 +29,7 @@ final readonly class SettingsBranding implements BrandingSource
     }
 
     #[Override]
-    public function now(): Branding
+    public function now(?Language $language = null): Branding
     {
         $settings = Settings::of($this->settings->all());
         $associationName = (string) $settings->value(SettingName::AssociationName);
@@ -38,7 +39,7 @@ final readonly class SettingsBranding implements BrandingSource
             senderName: $settings->value(SettingName::MailSenderName) ?? $associationName,
             primaryColor: (string) $settings->value(SettingName::PrimaryColor),
             primaryDarkColor: (string) $settings->value(SettingName::PrimaryDarkColor),
-            language: (string) $settings->value(SettingName::Language),
+            language: $language->value ?? (string) $settings->value(SettingName::Language),
             mailLogo: $this->logo($settings),
             contactEmail: $settings->value(SettingName::ContactEmail),
         );

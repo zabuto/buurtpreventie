@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace App\Settings\UseCase\ChangeSettings;
 
 use App\Settings\Domain\ColorTheme;
+use App\Settings\Domain\ContactLink;
+use App\Settings\Domain\ContactLinks;
 use App\Settings\Domain\SettingName;
 use App\Shared\Domain\Role;
 use App\Shared\Domain\Unchanged;
+use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Override;
 use Symfony\Component\Serializer\Attribute\Ignore;
@@ -60,32 +63,30 @@ final readonly class ChangeSettings implements GroupSequenceProviderInterface
         #[Assert\NotBlank(allowNull: true, groups: ['contactPhone'])]
         #[Assert\Length(max: 30, groups: ['contactPhone'])]
         public string|Unchanged|null $contactPhone = Unchanged::Field,
-        /** An invitation to a group in WhatsApp (https://chat.whatsapp.com/…) or Signal (https://signal.group/#…). */
-        #[Assert\NotBlank(allowNull: true, groups: ['groupUrl'])]
-        #[Assert\Length(max: 255, groups: ['groupUrl'])]
-        public string|Unchanged|null $groupUrl = Unchanged::Field,
-        /** Where the municipality takes reports about public space, such as litter or a broken street lamp. */
-        #[Assert\NotBlank(allowNull: true, groups: ['publicSpaceReportUrl'])]
-        #[Assert\Url(protocols: ['https'], requireTld: true, groups: ['publicSpaceReportUrl'])]
-        #[Assert\Length(max: 255, groups: ['publicSpaceReportUrl'])]
-        public string|Unchanged|null $publicSpaceReportUrl = Unchanged::Field,
+        /**
+         * The rows under "Contact and reporting", always the whole list in the order members see.
+         *
+         * @var list<array<string, mixed>>|Unchanged|null
+         */
+        #[OA\Property(items: new OA\Items(ref: new Model(type: ContactLink::class)))]
+        #[Assert\Count(max: ContactLinks::MOST, groups: ['contactLinks'])]
+        #[Assert\All([new Assert\NotNull(), new Assert\Type('array')], groups: ['contactLinks'])]
+        public array|Unchanged|null $contactLinks = Unchanged::Field,
         /** The name mails come from; without it, the name of the association. */
         #[Assert\NotBlank(allowNull: true, groups: ['mailSenderName'])]
         #[Assert\Length(max: 100, groups: ['mailSenderName'])]
         public string|Unchanged|null $mailSenderName = Unchanged::Field,
-        /** Plain text; an empty line starts a paragraph. Null restores the standard text. */
-        #[Assert\NotBlank(allowNull: true, groups: ['welcomeTextNl'])]
-        #[Assert\Length(max: 2000, groups: ['welcomeTextNl'])]
-        public string|Unchanged|null $welcomeTextNl = Unchanged::Field,
-        #[Assert\NotBlank(allowNull: true, groups: ['welcomeTextEn'])]
-        #[Assert\Length(max: 2000, groups: ['welcomeTextEn'])]
-        public string|Unchanged|null $welcomeTextEn = Unchanged::Field,
-        #[Assert\NotBlank(allowNull: true, groups: ['emergencyTextNl'])]
-        #[Assert\Length(max: 2000, groups: ['emergencyTextNl'])]
-        public string|Unchanged|null $emergencyTextNl = Unchanged::Field,
-        #[Assert\NotBlank(allowNull: true, groups: ['emergencyTextEn'])]
-        #[Assert\Length(max: 2000, groups: ['emergencyTextEn'])]
-        public string|Unchanged|null $emergencyTextEn = Unchanged::Field,
+        /**
+         * Plain text; an empty line starts a paragraph. A line with only a language code, such as `[en]`, gives the language
+         * of the text below it. Null restores the standard text.
+         */
+        #[Assert\NotBlank(allowNull: true, groups: ['welcomeText'])]
+        #[Assert\Length(max: 2000, groups: ['welcomeText'])]
+        public string|Unchanged|null $welcomeText = Unchanged::Field,
+        /** Written like the welcome text. */
+        #[Assert\NotBlank(allowNull: true, groups: ['emergencyText'])]
+        #[Assert\Length(max: 2000, groups: ['emergencyText'])]
+        public string|Unchanged|null $emergencyText = Unchanged::Field,
         #[Assert\NotBlank(allowNull: true, groups: ['privacyUrl'])]
         #[Assert\Url(protocols: ['https'], requireTld: true, groups: ['privacyUrl'])]
         #[Assert\Length(max: 255, groups: ['privacyUrl'])]
@@ -123,7 +124,7 @@ final readonly class ChangeSettings implements GroupSequenceProviderInterface
     }
 
     /**
-     * @return array<string, string|int|bool|list<string>|null> setting name => new value, or null for the default; only
+     * @return array<string, string|int|bool|list<string>|ContactLinks|null> setting name => new value, or null for the default; only
      *                                                          what the patch holds
      */
     public function changes(): array
@@ -153,7 +154,7 @@ final readonly class ChangeSettings implements GroupSequenceProviderInterface
     }
 
     /**
-     * @return array<string, string|int|bool|list<string>|null|Unchanged>
+     * @return array<string, string|int|bool|list<string>|ContactLinks|null|Unchanged>
      */
     private function fields(): array
     {
@@ -168,13 +169,10 @@ final readonly class ChangeSettings implements GroupSequenceProviderInterface
             'contactName' => $this->contactName,
             'contactEmail' => $this->contactEmail,
             'contactPhone' => $this->contactPhone,
-            'groupUrl' => $this->groupUrl,
-            'publicSpaceReportUrl' => $this->publicSpaceReportUrl,
+            'contactLinks' => \is_array($this->contactLinks) ? ContactLinks::of($this->contactLinks) : $this->contactLinks,
             'mailSenderName' => $this->mailSenderName,
-            'welcomeTextNl' => $this->welcomeTextNl,
-            'welcomeTextEn' => $this->welcomeTextEn,
-            'emergencyTextNl' => $this->emergencyTextNl,
-            'emergencyTextEn' => $this->emergencyTextEn,
+            'welcomeText' => $this->welcomeText,
+            'emergencyText' => $this->emergencyText,
             'privacyUrl' => $this->privacyUrl,
             'accessibilityUrl' => $this->accessibilityUrl,
             'minimumWalkers' => $this->minimumWalkers,

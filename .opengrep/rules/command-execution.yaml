@@ -5,6 +5,9 @@ rules:
     message: >-
       The app runs no shell commands and no generated PHP: on shared hosting such a call turns a single injection
       into control over the account. Use a PHP function or a Symfony component instead.
+    paths:
+      exclude:
+        - "tools/Version/GitVersion.php"
     pattern-either:
       - patterns:
           - pattern: $FUNCTION(...)

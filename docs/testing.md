@@ -10,16 +10,16 @@
 | `tests/Architecture/` | The PHPat rules, the test that proves they fire, the folder layout test, the camelCase test for the keys of the outputs, and the test that every linked section of `architecture.md` exists |
 | `tests/Architecture/Fixtures/` | Deliberate violations; outside the regular PHPStan run and the autoloader |
 | `tests/<Module>/Fake/` | In-memory repositories and other small fakes of the interfaces in `Domain`, for the handler tests |
-| `tests/Shared/Fake/` | Fakes of the interfaces in `Shared\Domain`: transaction, execution context, authorization, audit trail, notifier, member directory, member names, recent authentication |
+| `tests/Shared/Fake/` | Fakes of the interfaces in `Shared\Domain`: transaction, execution context, authorization, audit trail, notifier, member directory, member names, round directory, recent authentication |
 | `tests/Support/` | `ApiTestCase` and `InMemoryKernel` for endpoint tests without a database, and a probe controller that raises each kind of failure for the problem responses |
 | `tests/Database/` | The PHPUnit extension that builds the test database before the database tests |
 | `tests/Dependencies/` | Every Symfony component in `composer.json` and `composer.lock` is on the release line in `extra.symfony.require` (7.4 LTS); the Dependabot and Composer cooldowns stay at their minimums without exemptions |
 | `tests/Tools/` | The development tools in `tools/`, such as the Opengrep version choice |
-| `tests/Frontend/` | What the source of `frontend/` may hold: nothing Safari 15.0 lacks, no inline code, the security headers, the endpoints of the API description, a size limit, and the vendored library as it was released |
+| `tests/Frontend/` | What the source of `frontend/` may hold: nothing Safari 15.0 lacks, no inline code, the security headers, also in the nginx example of `docs/operations.md`, the endpoints of the API description, a size limit, and the vendored library as it was released |
 | `tests/browser/` | The browser tests, on Node and Playwright; see [Browser tests](#browser-tests) |
 | `tests/Hosting/` | The front controller in the project root, which `.htaccess` uses where the project sits in the web root, and `robots.txt` |
 | `tests/Release/` | What `git archive` puts in the release: only the files the app runs on, without tests, tools or sample data |
-| `tests/Workflows/` | The job "CI passed" waits for every other job of `ci.yml` and passes only when all of them succeeded; the job "Browser" starts Mailpit and the database line of `compose.yaml` |
+| `tests/Workflows/` | The job "CI passed" waits for every other job of `ci.yml` and passes only when all of them succeeded; the job `browser` starts Mailpit and the database line of `compose.yaml`, runs every engine and part, and tries the system packages of WebKit three times |
 
 ## Kinds of tests
 
@@ -176,7 +176,7 @@ for the DNS rebinding protection and counts the requests of a token in an `Array
   reaches only the tools for every member.
 - `tests/Shared/McpContactDetailsTest.php` calls every tool, the resource and both prompts as a member who sees the
   most, with walkers who consented to sharing contact details and a note and comment that hold a phone number and an
-  e-mail address, and finds none of them. It also fails on a field for a phone number, e-mail
+  email address, and finds none of them. It also fails on a field for a phone number, email
   address, address or full name in any answer, empty or not, and on a note or comment with text, so a tool added
   later cannot slip one in that the sample data leave empty.
 - `tests/Identity/Infrastructure/Mcp/` covers the switch, the token-only firewall, both eras, the rate limit, the roles
@@ -206,7 +206,8 @@ for every route of the app, and no row without a route.
 ## Browser tests
 
 `tests/browser/` tests the frontend in the three independent engines: Chromium, WebKit (Safari, and every browser on an
-iPhone) and Firefox. The CI job "Browser" runs all of them on every pull request.
+iPhone) and Firefox. The CI job `browser` runs all of them on every pull request, divided over nine jobs at the same
+time: three parts per engine.
 
 | Folder | Runs | For |
 | --- | --- | --- |
@@ -221,9 +222,11 @@ iPhone) and Firefox. The CI job "Browser" runs all of them on every pull request
   the headers of `frontend/.htaccess`. HTTPS stands in front, with a certificate made for the run, because a browser
   refuses the session cookie without it. The development database stays untouched.
 - **Mocked answers** (`mockApi()`) give a screen a state the sample data do not have, such as a failure of the API.
+- **A double click** goes through `clickTwice()`, which holds the answer of the API until both clicks are there. On a slow
+  machine the second click would otherwise come after the answer, and count as a new action.
 - **Members of its own per test.** `support/backend.js` makes a walker through the API, with an invitation and a
-  password, and reads a login code from Mailpit.
-- **A fixed clock** (`page.clock`) decides what "Vandaag" and the greeting are.
+  password or with the invitation alone, and reads a login code from Mailpit.
+- **A fixed clock** (`page.clock`) decides what "Today" and the greeting are.
 - **An address per test.** The app counts failed logins per IP address, so each test sends its own in
   `X-Forwarded-For`.
 - **Safari on iOS 15** runs nowhere in CI. `syntax.test.js` and `FrontendSourceTest` refuse what it lacks, and the
@@ -238,6 +241,9 @@ Optional, and no condition for a merge or a release: the standards and the tests
 change to the navigation or a form:
 
 - the keyboard alone: Tab, Shift+Tab, Enter and the space bar;
+- the text size setting of an iPhone, which no engine of Playwright has, also with "Extra large" on Display;
+- the steps of App on your phone on an iPhone and on an Android phone, with the names of their buttons, and the
+  installed app;
 - VoiceOver on an iPhone, NVDA on Windows;
 - the contrast themes of Windows (`forced-colors`);
 - 400% zoom.
@@ -246,7 +252,7 @@ change to the navigation or a form:
 
 - **Every message has a mail.** `MailNotifierTest` holds every notification type in `src/` against the composers, and
   `RoundMailsTest` renders each mail about a round in `nl` and `en` with the real Twig setup: the link stays under the
-  path of the base URL, and no name of another walker, phone number, address, e-mail address or note appears.
+  path of the base URL, and no name of another walker, phone number, address, email address or note appears.
   `TranslationKeysTest` requires the same keys in `nl` and `en` in every translation file.
 - **Nothing leaves before the commit.** `AfterCommitDeliveryTest` runs the notifier of the app against the real
   `DoctrineTransaction`: a mail after the commit and the response, none after a rollback.
@@ -301,7 +307,7 @@ A test passes or fails for one reason only, every time:
 
 ## Checks
 
-`composer check` runs what the CI job "Checks" runs, in the order below. The database jobs (see
+`composer check` runs what the CI job `checks` runs, in the order below. The database jobs (see
 [Sample data in CI](#sample-data-in-ci)), the [browser tests](#browser-tests) and the [security scan](#security-scan)
 are CI jobs of their own.
 
@@ -323,7 +329,7 @@ Locally you can also run them one by one: `composer test`, `vendor/bin/phpstan a
 
 ### Coverage
 
-The CI job "Checks" also runs `composer test:coverage` with pcov and puts the totals and the coverage per class in
+The CI job `checks` also runs `composer test:coverage` with pcov and puts the totals and the coverage per class in
 the job summary. It is information only: no threshold, and a failure there never fails the run. That job has no
 database, so the Doctrine repositories count low. Locally the same script needs pcov or Xdebug (`XDEBUG_MODE=coverage`)
 and writes `var/coverage/coverage.txt`.
@@ -335,11 +341,11 @@ in by itself and no file needs another, so Hurl runs them in parallel by default
 
 | File | Checks |
 | --- | --- |
-| `public.hurl` | Health, the OpenAPI description, `/config` of a visitor with contact and group empty, the app icon it names, the web app manifest |
+| `public.hurl` | Health, the OpenAPI description, `/config` of a visitor with the contact, contact links and version empty, the app icon it names, the web app manifest |
 | `refusals.hurl` | The 401 problems of the login endpoints |
 | `account.hurl` | A login with a code from Mailpit, the own profile and its 422, a password too short, an API token created, listed without its secret, used, refused under `/me/tokens` and revoked, the admin's token list and revoke of a member's tokens, activity, export, logout, and the same code once more |
 | `rounds.hurl` | The rounds of the coming week, one round with walkers, one with a report, the gaps, the own rounds to report, the 422 for an open or too long period, the 404s, and the 403s of the admin for signing up, reports and history |
-| `members.hurl` | The member list without e-mail addresses, the admin list, one member, and the 422s and 404 |
+| `members.hurl` | The member list without email addresses, the admin list, one member, and the 422s and 404 |
 | `meeting-points-and-outcomes.hurl` | The lists for members and the admin, the 409 for a name that is taken, the 422 for half a position, the 404 for archiving |
 | `settings.hurl` | The settings, a patch without fields, the 422 for a weak colour, an unknown MCP role and text as a logo, the 404 for an image no setting names |
 | `audit-log.hurl` | The log as JSON and as CSV, and the 406 for another format |
@@ -390,7 +396,7 @@ commands, save the cookies of a run with `-c "$TMPDIR/session.txt"` (for example
 
 ## Security scan
 
-The "Security scan" job in `ci.yml` runs Opengrep with the rules in `.opengrep/rules/`. It runs only
+The job `security-scan` in `ci.yml` runs Opengrep with the rules in `.opengrep/rules/`. It runs only
 in CI, because verifying the downloaded binary needs Cosign. It first runs the rule tests, then scans
 `src/`, `config/`, `templates/`, `public/`, `bin/` and `tools/`; any finding fails the job.
 
@@ -408,7 +414,7 @@ that a scanner takes for a real one gets `// gitleaks:allow` at the end of its l
 
 | Rule | Refuses |
 | --- | --- |
-| `command-execution` | Shell commands and generated PHP (`exec()`, `eval()`, backticks, ...) |
+| `command-execution` | Shell commands and generated PHP (`exec()`, `eval()`, backticks, ...) outside `tools/Version/GitVersion.php`, which asks Git for the version of a build and is not in the release |
 | `unserialize` | `unserialize()` on anything but a literal string, unless `allowed_classes` is `false` |
 | `request-value-as-file-path` | A request value that reaches a file path |
 | `twig-raw-filter` | The `raw` filter in a template |

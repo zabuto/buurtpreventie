@@ -29,15 +29,17 @@ shows five of them, this page has them all.
 | `account.logged_in`, `method` is `code` | Ingelogd met een code | Logged in with a code |
 | `account.logged_in`, `method` is `password` | Ingelogd met een wachtwoord | Logged in with a password |
 | `account.logged_in`, `method` is `invitation` | Ingelogd met een uitnodiging | Logged in with an invitation |
-| `account.login_code_requested` | Code gevraagd per mail | Code requested by mail |
+| `account.login_code_requested` | Code gevraagd per mail | Code requested by email |
 | `account.password_changed` | Wachtwoord ingesteld | Password set |
 | `member.contact_details_changed`, `phone` | Telefoonnummer gewijzigd | Phone number changed |
 | `member.contact_details_changed`, `address` | Adres gewijzigd | Address changed |
 | `member.contact_details_changed`, both | Telefoonnummer en adres gewijzigd | Phone number and address changed |
 | `member.consent_changed` to `true` | Telefoon en adres zichtbaar gemaakt voor andere lopers | Phone and address made visible to other walkers |
 | `member.consent_changed` to `false` | Telefoon en adres verborgen voor andere lopers | Phone and address hidden from other walkers |
-| `member.open_round_notifications_changed` to `true` | Mail over open rondes aangezet | Mail about open rounds turned on |
-| `member.open_round_notifications_changed` to `false` | Mail over open rondes uitgezet | Mail about open rounds turned off |
+| `member.open_round_notifications_changed` to `true` | Mail over open rondes aangezet | Email about open rounds turned on |
+| `member.open_round_notifications_changed` to `false` | Mail over open rondes uitgezet | Email about open rounds turned off |
+| `member.language_changed` to `nl` | Taal ingesteld op Nederlands | Language set to Dutch |
+| `member.language_changed` to `en` | Taal ingesteld op Engels | Language set to English |
 | `api_token.created` | Koppeling gemaakt | Integration created |
 | `api_token.revoked` | Koppeling ingetrokken | Integration revoked |
 | `api_token.limit_reached` | Daglimiet van een koppeling bereikt | Daily limit of an integration reached |
@@ -70,7 +72,10 @@ A coordinator or admin also sees what they did in that role:
 
 An action without a line of its own reads "Iets gewijzigd" ("Something changed"), so a new action never shows its code.
 
+Three actions have no line, because the system does them and they are in nobody's own list: `account.login_failed`,
+`participation.reminded` and `round.buddy_call_sent`.
+
 ## Behind it
 
-`GET /api/v1/me/activity` gives the entries, 50 a page. For a round it gives the id and not the date, so the lines with
-`{date}` need the field `roundStartsAt` first ([phase 5 plan](../../../plans/phase-5.md), decision 70).
+`GET /api/v1/me/activity` gives the entries, 50 a page. The lines with `{date}` and `{time}` take both from
+`roundStartsAt`, the start of the round. It is null for a deleted round and for an entry that is not about a round.

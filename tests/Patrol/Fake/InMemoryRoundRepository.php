@@ -24,6 +24,14 @@ final class InMemoryRoundRepository implements RoundRepository
         return $this->rounds[$id->toRfc4122()] ?? throw NotFound::forId('round', $id);
     }
 
+    #[Override]
+    public function getMany(array $ids): array
+    {
+        $wanted = \array_map(static fn(Uuid $id): string => $id->toRfc4122(), $ids);
+
+        return \array_values(\array_intersect_key($this->rounds, \array_flip($wanted)));
+    }
+
     /**
      * The fake holds no locks: the database tests prove the locking.
      */

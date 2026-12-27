@@ -207,7 +207,7 @@ final readonly class ArchitectureRules
                 Selector::inNamespace('Symfony\Bundle\TwigBundle'),
             )
             ->because(
-                'Screens live in frontend/ and talk to /api/v1 only; the backend renders e-mails and the installer.'
+                'Screens live in frontend/ and talk to /api/v1 only; the backend renders emails and the installer.'
                     . ' '
                     . self::DOCS
                     . 'rule-5-twig',

@@ -8,7 +8,7 @@ use App\Shared\Domain\LookupKey;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Refuses an e-mail address or display name another member already has. The unique indexes catch two requests at
+ * Refuses an email address or display name another member already has. The unique indexes catch two requests at
  * the same moment; this gives the common case its own error before anything is written.
  */
 final readonly class UniqueMemberDetails

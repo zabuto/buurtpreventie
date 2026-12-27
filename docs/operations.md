@@ -30,12 +30,15 @@ These are not stored in files and must be set again on a fork or a recreated rep
 
 ## CI
 
+The jobs of `ci.yml` start at the same time. Their names say how long they take: "Quick" is a few minutes at most, and
+"Long" is up to ten. GitHub lists them in the order of the table.
+
 | Workflow | When | What |
 | --- | --- | --- |
-| `ci.yml`, checks job | Every pull request, every push to `develop` and `main` | `composer check` on PHP 8.4; see [testing.md](testing.md) |
-| `ci.yml`, database jobs "Database (MariaDB 10.11)", "Database (MariaDB 11.8)" and "Database (MySQL 8.4)" | Same | A fresh `APP_SECRET` and `AUDIT_SECRET` per run, migrations from an empty database, `doctrine:schema:validate`, every `down()` and up again, the database tests with `REQUIRE_DATABASE=1`, and every sample data set; see [testing.md](testing.md#database-tests) |
-| `ci.yml`, job "Browser" | Same | The frontend in Chromium, WebKit and Firefox, with axe-core; see [testing.md](testing.md#browser-tests) |
-| `ci.yml`, security scan job | Same | Opengrep with the rules in `.opengrep/rules/`; see [testing.md](testing.md#security-scan) |
+| `ci.yml`, job `security-scan`: "Quick: security scan" | Every pull request, every push to `develop` and `main` | Opengrep with the rules in `.opengrep/rules/`; see [testing.md](testing.md#security-scan) |
+| `ci.yml`, job `checks`: "Quick: code and API (PHP 8.4)" | Same | `composer check` on PHP 8.4; see [testing.md](testing.md) |
+| `ci.yml`, job `database`: "Quick: database (…)", for MariaDB 10.11, MariaDB 11.8 and MySQL 8.4 | Same | A fresh `APP_SECRET` and `AUDIT_SECRET` per run, migrations from an empty database, `doctrine:schema:validate`, every `down()` and up again, the database tests with `REQUIRE_DATABASE=1`, and every sample data set; see [testing.md](testing.md#database-tests) |
+| `ci.yml`, job `browser`: "Long: app in … (part 1 of 3)" | Same | The frontend in Chromium, WebKit and Firefox, with axe-core; see [testing.md](testing.md#browser-tests) |
 | `ci.yml`, job "CI passed" | Same, after the jobs above | Fails unless every other job of `ci.yml` succeeded; a failed, cancelled or skipped job counts as not succeeded. Branch protection requires this job and none of the others by name, so a job added to its `needs` is required without a change to the settings; `CiPassedJobTest` fails when one is missing there |
 | `pull-request-title.yml` | A pull request opened, edited, reopened or pushed to | The title is a Conventional Commit (`type(scope): summary`), because the squash merge makes it the commit message on `develop` |
 | `weekly.yml`, audit job | Monday 05:00 UTC and by hand | `composer audit` on `develop`; opens an issue on an advisory |
@@ -58,8 +61,8 @@ one place that decides:
 
 | Image | Decided in | Kept equal by |
 | --- | --- | --- |
-| Mailpit in the job "Browser" | `compose.yaml`, updated by Dependabot | The job reads it (`docker compose config --images mailer`), so CI tests an update before it merges |
-| MariaDB in the job "Browser" | `compose.yaml`, by hand: the oldest supported line | `BrowserJobImagesTest`, which fails until `ci.yml` names the same line |
+| Mailpit in the job `browser` | `compose.yaml`, updated by Dependabot | The job reads it (`docker compose config --images mailer`), so CI tests an update before it merges |
+| MariaDB in the job `browser` | `compose.yaml`, by hand: the oldest supported line | `BrowserJobImagesTest`, which fails until `ci.yml` names the same line |
 | MariaDB and MySQL in the database jobs | `ci.yml`, by hand: the lines hosting packages offer | Nothing: these versions differ from development on purpose |
 
 A database image names the release line only, so every run gets its newest patch.
@@ -193,8 +196,35 @@ Every response under `/api/` and `/mcp` carries (`ApiSecurityHeaders`):
 In debug mode Symfony drops the policy from an error page, so its exception page can show; in `prod`
 the error response keeps it.
 
-The files of the app under `/app/` never pass PHP, so `frontend/.htaccess` gives them their headers. That needs Apache
-or LiteSpeed with `mod_headers`. nginx ignores the file, so there the host has to set the same headers for `/app/`.
+The files of the app under `/app/` never pass PHP, so `frontend/.htaccess` gives them their headers and compresses them.
+That needs Apache or LiteSpeed with `mod_headers` and `mod_deflate`.
+
+### nginx
+
+nginx ignores `.htaccess`, so there the host adds this to the `server` block of the app, whose `root` is the folder
+`public/`:
+
+```nginx
+location ^~ /app/ {
+    index index.html;
+
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; manifest-src 'self'; worker-src 'self'" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "no-referrer" always;
+    add_header Cross-Origin-Opener-Policy "same-origin" always;
+    add_header Cache-Control "no-cache" always;
+    add_header X-Robots-Tag "noindex, nofollow" always;
+
+    gzip on;
+    gzip_vary on;
+    gzip_types text/css text/javascript application/javascript application/json application/manifest+json;
+}
+```
+
+- `^~` keeps a rule of the host for every `.js` or `.css` file from taking these files, which would leave out the headers.
+- An app in a folder of the domain has that folder in the address: `/buurtpreventie/app/`.
+- `NginxConfigurationTest` compares the example with `frontend/.htaccess`.
 
 ## Symfony 8.4 LTS
 

@@ -52,4 +52,11 @@ interface MemberDirectory
      * @return EmailAddress|null null for a deactivated, erased or unknown member, who gets no mail
      */
     public function emailOf(Uuid $memberId): ?EmailAddress;
+
+    /**
+     * The language the member reads the app and its mail in.
+     *
+     * @return Language|null null for a member who has none, such as before the first login, and for an erased or unknown one
+     */
+    public function languageOf(Uuid $memberId): ?Language;
 }

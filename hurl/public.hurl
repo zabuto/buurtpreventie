@@ -10,7 +10,7 @@ HTTP 200
 [Asserts]
 jsonpath "$.openapi" startsWith "3.1"
 
-# A visitor gets contact and group with their keys and no values: both are for logged-in members only.
+# A visitor gets contact, contactLinks and version with their keys and no values: they are for logged-in members only.
 GET {{baseUrl}}/api/v1/config
 HTTP 200
 [Captures]
@@ -21,10 +21,13 @@ jsonpath "$.contact.*" count == 3
 jsonpath "$.contact.name" == null
 jsonpath "$.contact.email" == null
 jsonpath "$.contact.phone" == null
-jsonpath "$.group.*" count == 2
-jsonpath "$.group.url" == null
-jsonpath "$.group.service" == null
-jsonpath "$.publicSpaceReportUrl" == null
+jsonpath "$.contactLinks" == null
+jsonpath "$.version" == null
+jsonpath "$.loggedIn" == false
+jsonpath "$.welcomeText[0].language" matches "^[a-z]{2}$"
+jsonpath "$.welcomeText[0].text" isString
+jsonpath "$.emergencyText[0].language" matches "^[a-z]{2}$"
+jsonpath "$.emergencyText[0].text" isString
 jsonpath "$.icons" count == 4
 jsonpath "$.icons[0].size" == 512
 jsonpath "$.icons[1].size" == 192

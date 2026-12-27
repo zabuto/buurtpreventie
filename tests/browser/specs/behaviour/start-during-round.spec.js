@@ -1,5 +1,5 @@
-import { CONFIG, expect, mockApi, tabTo, test } from '../../support/test.js';
-import { round, startAnswers } from '../../support/rounds.js';
+import { expect, mockApi, tabTo, test } from '../../support/test.js';
+import { MARY, round, startAnswers } from '../../support/rounds.js';
 
 const EIGHT_O_CLOCK = '2026-11-16T19:00:00Z';
 
@@ -14,7 +14,7 @@ async function openStart(page, time, lists) {
     await page.clock.install({ time: `2026-11-16T${time}Z` });
     const calls = await mockApi(page, startAnswers(lists));
     await page.goto('/app/');
-    await expect(buddyNeeded(page)).toBeVisible();
+    await expect(page.locator('#open-rounds')).toBeVisible();
 
     return calls;
 }
@@ -25,6 +25,15 @@ test('during a round Start opens with a card that leads to it', async ({ page })
 
     await expect(card(page)).toHaveText(/^\s*Je loopt nu een ronde\s+Gestart om 20:00 · jij en Daan\s+Start: playground Lime Square\s*$/);
     await expect(card(page)).toHaveAttribute('href', `#/rounds/${current.id}`);
+});
+
+test('the meeting point has the language of the association, for a member who reads another', async ({ page }) => {
+    const current = round(EIGHT_O_CLOCK, ['Mary', 'Daan'], { reported: false, meetingPoint: 'speeltuin Lindeplein' });
+    await openStart(page, '19:30:00', { current: [current], me: { ...MARY, language: 'en' } });
+
+    const place = page.getByText('speeltuin Lindeplein', { exact: true });
+
+    await expect(place).toHaveAttribute('lang', 'nl');
 });
 
 test('a round without a meeting point has a card without that line', async ({ page }) => {
@@ -127,7 +136,7 @@ test('the round on the card is not the next round as well', async ({ page }) => 
     await expect(page.getByRole('region', { name: 'Je volgende ronde' })).toHaveCount(0);
 });
 
-test('the round on the card is not in "Nog te doen" as well, and an older one is', async ({ page }) => {
+test('the round on the card is not in "To do" as well, and an older one is', async ({ page }) => {
     const current = round(EIGHT_O_CLOCK, ['Mary', 'Daan'], { status: 'walked', reported: false });
     const older = round('2026-11-12T19:00:00Z', ['Mary', 'Joost'], { status: 'walked', reported: false });
     await openStart(page, '19:30:00', { current: [current], toReport: [current, older] });
@@ -154,10 +163,10 @@ test('a walker opens the round from the card with the keyboard alone', async ({ 
     await expect(page).toHaveURL(new RegExp(`#/rounds/${current.id}$`));
 });
 
-test('the card speaks English for an association in English', async ({ page }) => {
+test('the card speaks English to a member who reads English', async ({ page }) => {
     await page.clock.install({ time: '2026-11-16T18:50:00Z' });
     const current = round(EIGHT_O_CLOCK, ['Mary', 'Daan'], { reported: false });
-    await mockApi(page, { ...startAnswers({ current: [current] }), 'GET /config': { ...CONFIG, language: 'en' } });
+    await mockApi(page, startAnswers({ current: [current], me: { ...MARY, language: 'en' } }));
     await page.goto('/app/');
 
     await expect(page.getByRole('link', { name: /^Your round starts soon/ })).toContainText('Starts at 20:00 · you and Daan');

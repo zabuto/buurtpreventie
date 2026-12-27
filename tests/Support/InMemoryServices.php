@@ -18,6 +18,7 @@ use App\Patrol\Domain\Round\BuddyMailDays;
 use App\Patrol\Domain\Round\RoundCommentRepository;
 use App\Patrol\Domain\Round\RoundReportRepository;
 use App\Patrol\Domain\Round\RoundRepository;
+use App\Settings\Domain\AppVersion;
 use App\Settings\Domain\BrandImages;
 use App\Settings\Domain\SettingRepository;
 use App\Shared\Domain\AppUrl;
@@ -40,6 +41,7 @@ use App\Tests\Patrol\Fake\InMemoryOutcomeRepository;
 use App\Tests\Patrol\Fake\InMemoryRoundCommentRepository;
 use App\Tests\Patrol\Fake\InMemoryRoundReportRepository;
 use App\Tests\Patrol\Fake\InMemoryRoundRepository;
+use App\Tests\Settings\Fake\FixedAppVersion;
 use App\Tests\Settings\Fake\InMemoryBrandImages;
 use App\Tests\Settings\Fake\InMemorySettingRepository;
 use App\Tests\Shared\Fake\ImmediateTransaction;
@@ -80,6 +82,7 @@ final readonly class InMemoryServices implements CompilerPassInterface
         SecretGenerator::class => FixedSecretGenerator::class,
         SettingRepository::class => InMemorySettingRepository::class,
         BrandImages::class => InMemoryBrandImages::class,
+        AppVersion::class => FixedAppVersion::class,
         AuditEntryRepository::class => RecordingAuditEntryRepository::class,
         Transaction::class => ImmediateTransaction::class,
         AuditTrail::class => RecordingAuditTrail::class,

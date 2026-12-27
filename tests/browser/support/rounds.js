@@ -9,6 +9,7 @@ export const MARY = {
     roles: ['walker'],
     consentContactShare: false,
     notifyOpenRounds: true,
+    language: 'nl',
     certified: false,
     mcpAllowed: false,
     recentlyAuthenticated: false,
@@ -42,7 +43,10 @@ export function gap(startsAt, walkers, more = {}) {
     return round(startsAt, walkers, { walkersNeeded: 1, signedUp: false, ...more });
 }
 
-/** The answers behind Start; `current`, `upcoming`, `toReport` and `gaps` hold what its four lists give. */
+/**
+ * The answers behind Start, whose four lists are `current`, `upcoming`, `toReport` and `gaps`, and behind an empty
+ * Integrations and My activity.
+ */
 export function startAnswers({ current = [], upcoming = [], toReport = [], gaps = [], me = MARY } = {}) {
     const views = { all: current, upcoming, to_report: toReport };
 
@@ -50,5 +54,7 @@ export function startAnswers({ current = [], upcoming = [], toReport = [], gaps 
         'GET /me': me,
         'GET /me/rounds': (request) => ({ rounds: views[new URL(request.url()).searchParams.get('view')] }),
         'GET /staffing-gaps': { gaps },
+        'GET /me/tokens': { tokens: [] },
+        'GET /me/activity': { entries: [], nextPage: null },
     };
 }

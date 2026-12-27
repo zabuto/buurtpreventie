@@ -5,8 +5,17 @@ const ENDPOINTS = {
     login: ['POST', '/auth/login'],
     logout: ['POST', '/auth/logout'],
     requestCode: ['POST', '/auth/login-code'],
+    acceptInvitation: ['POST', '/auth/invitation'],
     verifyCode: ['POST', '/auth/login-code/verify'],
+    confirm: ['POST', '/auth/confirm'],
     me: ['GET', '/me'],
+    changeMe: ['PATCH', '/me'],
+    setPassword: ['PUT', '/me/password'],
+    exportMe: ['GET', '/me/export'],
+    integrations: ['GET', '/me/tokens'],
+    createIntegration: ['POST', '/me/tokens'],
+    revokeIntegration: ['DELETE', '/me/tokens/{tokenId}'],
+    activity: ['GET', '/me/activity'],
     myRounds: ['GET', '/me/rounds'],
     staffingGaps: ['GET', '/staffing-gaps'],
     signUp: ['PUT', '/rounds/{roundId}/walkers/me'],
@@ -16,6 +25,7 @@ const ENDPOINTS = {
 // Relative to the page, so the app also works in a folder of a website.
 const BASE = '../api/v1';
 const PROBLEM_TYPE = 'urn:buurtpreventie:problem:';
+const ANSWER_WITHIN = 10_000;
 
 /** The API refused the request; `code` names the reason, as docs/architecture.md lists them. */
 export class ApiError extends Error {
@@ -56,15 +66,10 @@ async function problemOf(response) {
     }
 }
 
-/**
- * Calls an endpoint of the table and gives its answer, or null for an answer without a body.
- *
- * @throws {ApiError|NoConnection}
- */
-export async function call(name, { parameters = {}, query = {}, body } = {}) {
+/** @throws {ApiError|NoConnection} */
+async function answerOf(name, { parameters = {}, query = {}, body, language = document.documentElement.lang, signal } = {}) {
     const [method, path] = ENDPOINTS[name];
-    // Messages of the API come in this language; the browser would ask for its own.
-    const headers = { Accept: 'application/json', 'Accept-Language': document.documentElement.lang };
+    const headers = { Accept: 'application/json', 'Accept-Language': language };
     if (method !== 'GET') {
         headers['csrf-token'] = csrfToken();
     }
@@ -74,7 +79,7 @@ export async function call(name, { parameters = {}, query = {}, body } = {}) {
 
     let response;
     try {
-        response = await fetch(address(path, parameters, query), { method, headers, body: body && JSON.stringify(body) });
+        response = await fetch(address(path, parameters, query), { method, headers, body: body && JSON.stringify(body), signal });
     } catch (error) {
         throw new NoConnection(error.message);
     }
@@ -82,5 +87,48 @@ export async function call(name, { parameters = {}, query = {}, body } = {}) {
         throw new ApiError(response.status, await problemOf(response), Number(response.headers.get('Retry-After')) || 0);
     }
 
+    return response;
+}
+
+/**
+ * Calls an endpoint of the table and gives its answer, or null for an answer without a body. The API answers in
+ * `language`, that of the page unless the caller asks for another.
+ *
+ * @throws {ApiError|NoConnection}
+ */
+export async function call(name, options) {
+    const response = await answerOf(name, options);
+
     return response.status === 204 ? null : response.json();
+}
+
+/**
+ * As `call()`, for a request that the first screen waits for: without an answer in time it counts as no connection, so
+ * the button for 112 shows on a poor connection too. Not for a change, which may have been made when the time is over.
+ * `AbortSignal.timeout()` is missing in Safari 15.
+ *
+ * @throws {ApiError|NoConnection}
+ */
+export async function callInTime(name, options) {
+    const limit = new AbortController();
+    const timer = setTimeout(() => limit.abort(), ANSWER_WITHIN);
+    try {
+        return await call(name, { ...options, signal: limit.signal });
+    } catch (error) {
+        throw limit.signal.aborted ? new NoConnection(error.message) : error;
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+/**
+ * Fetches a file, with the name the API gives it.
+ *
+ * @throws {ApiError|NoConnection}
+ */
+export async function fetchFile(name) {
+    const response = await answerOf(name);
+    const [, fileName] = /filename="?([^";]+)/.exec(response.headers.get('Content-Disposition')) || [];
+
+    return { fileName, contents: await response.blob() };
 }

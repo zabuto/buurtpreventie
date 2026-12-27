@@ -4,22 +4,25 @@ declare(strict_types=1);
 
 namespace App\Settings\UseCase\GetPublicConfig;
 
+use App\Settings\Domain\AppVersion;
 use App\Settings\Domain\BrandImageFile;
 use App\Settings\Domain\BrandImageKind;
-use App\Settings\Domain\GroupLink;
+use App\Settings\Domain\ContactLinks;
 use App\Settings\Domain\Rendition;
 use App\Settings\Domain\SettingName;
 use App\Settings\Domain\SettingRepository;
 use App\Settings\Domain\Settings;
 use App\Settings\Domain\StandardTexts;
+use App\Settings\Domain\TextInLanguages;
 use App\Shared\Domain\AppUrl;
 use App\Shared\Domain\ExecutionContext;
 use App\Shared\Domain\ReadAction;
 
 /**
  * What the frontend needs to look and speak like the association, for anyone, logged in or not. The contact of the
- * coordinator is personal data, and the group invitation lets anyone in to see the phone numbers of its members, so a
- * visitor gets both with the same keys and null. The address for reports to the municipality is for members only too.
+ * coordinator is personal data, and a contact link can be an invitation that lets anyone into a group with the phone
+ * numbers of its members. The version tells which known weakness an installation that lags behind has. A visitor gets
+ * the same keys with null.
  */
 #[ReadAction]
 final readonly class GetPublicConfigHandler
@@ -29,6 +32,7 @@ final readonly class GetPublicConfigHandler
         private StandardTexts $standardTexts,
         private ExecutionContext $context,
         private AppUrl $appUrl,
+        private AppVersion $version,
     ) {
     }
 
@@ -37,7 +41,6 @@ final readonly class GetPublicConfigHandler
         $settings = Settings::of($this->settings->all());
         $language = (string) $settings->value(SettingName::Language);
         $member = null !== $this->context->actor();
-        $group = $member ? $settings->value(SettingName::GroupUrl) : null;
 
         return new GetPublicConfigOutput(
             associationName: (string) $settings->value(SettingName::AssociationName),
@@ -49,8 +52,8 @@ final readonly class GetPublicConfigHandler
             logoUrl: $this->logoUrl($settings),
             icons: $this->icons($settings),
             language: $language,
-            welcomeText: $this->text($settings, 'en' === $language ? SettingName::WelcomeTextEn : SettingName::WelcomeTextNl),
-            emergencyText: $this->text($settings, 'en' === $language ? SettingName::EmergencyTextEn : SettingName::EmergencyTextNl),
+            welcomeText: $this->text($settings, SettingName::WelcomeText, $input->language ?? $language),
+            emergencyText: $this->text($settings, SettingName::EmergencyText, $input->language ?? $language),
             privacyUrl: $settings->value(SettingName::PrivacyUrl),
             accessibilityUrl: $settings->value(SettingName::AccessibilityUrl),
             minimumWalkers: $settings->number(SettingName::MinimumWalkers),
@@ -60,17 +63,26 @@ final readonly class GetPublicConfigHandler
                 'email' => $member ? $settings->value(SettingName::ContactEmail) : null,
                 'phone' => $member ? $settings->value(SettingName::ContactPhone) : null,
             ],
-            group: [
-                'url' => $group,
-                'service' => null === $group ? null : GroupLink::fromString($group)->service->value,
-            ],
-            publicSpaceReportUrl: $member ? $settings->value(SettingName::PublicSpaceReportUrl) : null,
+            contactLinks: $member ? ContactLinks::rowsIn((string) $settings->value(SettingName::ContactLinks)) : null,
+            version: $member ? $this->version->current() : null,
+            loggedIn: $member,
         );
     }
 
-    private function text(Settings $settings, SettingName $name): string
+    /**
+     * The text of the association as it is written, or else the standard text: also for a text with nothing but language
+     * codes, which would leave whoever needs help an empty screen.
+     *
+     * @return non-empty-list<array{language: string, text: string}>
+     */
+    private function text(Settings $settings, SettingName $name, string $languageOfStandardText): array
     {
-        return $settings->value($name) ?? $this->standardTexts->of($name);
+        $written = TextInLanguages::partsOf((string) $settings->value($name), (string) $settings->value(SettingName::Language));
+        if ([] !== $written) {
+            return $written;
+        }
+
+        return [['language' => $languageOfStandardText, 'text' => $this->standardTexts->of($name, $languageOfStandardText)]];
     }
 
     private function logoUrl(Settings $settings): ?string

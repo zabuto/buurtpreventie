@@ -15,6 +15,7 @@ use App\Tests\Membership\Fake\MemberFixture;
 use App\Tests\Settings\Fake\InMemorySettingRepository;
 use App\Tests\Support\ApiTestCase;
 use DateTimeImmutable;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -29,7 +30,7 @@ final class PublicConfigEndpointTest extends ApiTestCase
     private const string SECRET = 'bpt_cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd';
 
     #[Test]
-    public function it_gives_a_visitor_the_look_and_texts_without_the_contact_or_the_group(): void
+    public function it_gives_a_visitor_the_look_and_texts_without_the_contact_the_contact_links_or_the_version(): void
     {
         $client = self::createClient();
         self::configured();
@@ -42,16 +43,47 @@ final class PublicConfigEndpointTest extends ApiTestCase
             [
                 'Eastside Watch',
                 ['name' => null, 'email' => null, 'phone' => null],
-                ['url' => null, 'service' => null],
             ],
-            [$config['associationName'] ?? null, $config['contact'] ?? null, $config['group'] ?? null],
+            [$config['associationName'] ?? null, $config['contact'] ?? null],
         );
-        self::assertIsString($config['welcomeText'] ?? null);
-        self::assertStringStartsWith('Welkom bij de buurtpreventie.', $config['welcomeText']);
+        self::assertArrayHasKey('contactLinks', $config);
+        self::assertNull($config['contactLinks']);
+        self::assertArrayHasKey('version', $config);
+        self::assertNull($config['version']);
+        self::assertFalse($config['loggedIn'] ?? null);
+    }
+
+    /**
+     * @return iterable<string, array{string, string, string, string}>
+     */
+    public static function languages(): iterable
+    {
+        yield 'Dutch' => ['en', 'nl-NL,nl;q=0.9', 'nl', 'Welkom bij de buurtpreventie. '];
+        yield 'English' => ['nl', 'en-GB,en;q=0.8', 'en', 'Welcome to the neighbourhood watch. '];
+        yield 'language without texts' => ['en', 'fr-FR', 'nl', 'Welkom bij de buurtpreventie. '];
+        yield 'no header, English association' => ['en', '', 'en', 'Welcome to the neighbourhood watch. '];
+    }
+
+    /**
+     * @param non-empty-string $start
+     */
+    #[Test]
+    #[DataProvider('languages')]
+    public function it_gives_a_standard_text_in_the_language_of_the_request(string $ofAssociation, string $header, string $language, string $start): void
+    {
+        $client = self::createClient();
+        self::service(InMemorySettingRepository::class)->add(Setting::of('app.language', $ofAssociation));
+
+        $client->request('GET', '/api/v1/config', server: ['HTTP_ACCEPT_LANGUAGE' => $header]);
+
+        /** @var array{welcomeText: list<array{language: string, text: string}>} $config */
+        $config = self::json($client);
+        self::assertSame([$language], \array_column($config['welcomeText'], 'language'));
+        self::assertStringStartsWith($start, $config['welcomeText'][0]['text'] ?? '');
     }
 
     #[Test]
-    public function it_gives_a_member_with_a_session_the_contact_and_the_group(): void
+    public function it_gives_a_member_with_a_session_the_contact_the_contact_links_and_the_version(): void
     {
         $client = self::createClient();
         $client->disableReboot();
@@ -60,18 +92,17 @@ final class PublicConfigEndpointTest extends ApiTestCase
 
         $client->request('GET', '/api/v1/config');
 
-        $config = self::json($client);
-        self::assertSame(
-            [
-                ['name' => 'Anna Hughes', 'email' => null, 'phone' => null],
-                ['url' => 'https://chat.whatsapp.com/AbCdEfGhIjKlMnOpQrStUv', 'service' => 'whatsapp'],
-            ],
-            [$config['contact'] ?? null, $config['group'] ?? null],
-        );
+        $forMembers = [
+            'contact' => ['name' => 'Anna Hughes', 'email' => null, 'phone' => null],
+            'contactLinks' => [['name' => 'Group', 'link' => 'https://example.org/group', 'explanation' => null]],
+            'version' => 'v4.0.0+74466b0',
+            'loggedIn' => true,
+        ];
+        self::assertSame($forMembers, \array_intersect_key(self::json($client), $forMembers));
     }
 
     #[Test]
-    public function it_gives_a_member_with_an_api_token_the_contact(): void
+    public function it_gives_a_member_with_an_api_token_the_contact_and_the_contact_links(): void
     {
         $client = self::createClient();
         self::configured();
@@ -85,9 +116,11 @@ final class PublicConfigEndpointTest extends ApiTestCase
 
         $client->request('GET', '/api/v1/config', server: ['HTTP_AUTHORIZATION' => 'Bearer ' . self::SECRET]);
 
-        $contact = self::json($client)['contact'] ?? null;
+        $config = self::json($client);
+        $contact = $config['contact'] ?? null;
         self::assertIsArray($contact);
         self::assertSame('Anna Hughes', $contact['name'] ?? null);
+        self::assertSame([['name' => 'Group', 'link' => 'https://example.org/group', 'explanation' => null]], $config['contactLinks'] ?? null);
     }
 
     /**
@@ -146,6 +179,6 @@ final class PublicConfigEndpointTest extends ApiTestCase
         $settings = self::service(InMemorySettingRepository::class);
         $settings->add(Setting::of('association.name', 'Eastside Watch'));
         $settings->add(Setting::of('contact.name', 'Anna Hughes'));
-        $settings->add(Setting::of('community.group_url', 'https://chat.whatsapp.com/AbCdEfGhIjKlMnOpQrStUv'));
+        $settings->add(Setting::of('community.contact_links', '[{"name":"Group","link":"https://example.org/group","explanation":null}]'));
     }
 }
