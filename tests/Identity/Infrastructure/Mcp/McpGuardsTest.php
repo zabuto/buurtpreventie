@@ -91,9 +91,6 @@ final class McpGuardsTest extends McpTestCase
         self::assertResponseIsSuccessful();
     }
 
-    /**
-     * The server keeps what a client says about itself in a file for an hour, whatever its size.
-     */
     #[Test]
     public function it_refuses_a_body_far_larger_than_any_call_needs(): void
     {

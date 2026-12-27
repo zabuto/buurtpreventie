@@ -12,9 +12,8 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\KernelEvents;
 
 /**
- * Refuses a body to the MCP server that is far larger than any call needs. The server takes four megabytes, and keeps
- * what a client of the handshake era says about itself in a file for an hour. Runs after TokenRateLimit, so a refused
- * request counts as a read.
+ * Refuses a body to the MCP server that is far larger than any call needs, as the bundle has no setting for it. Runs
+ * after TokenRateLimit, so a refused request counts as a read.
  */
 #[AsEventListener(event: KernelEvents::REQUEST, priority: 5)]
 final readonly class McpBodyLimit
