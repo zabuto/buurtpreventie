@@ -53,6 +53,9 @@ final class DependabotAutomergeTest extends TestCase
         ];
         yield 'dependencies that are no JSON' => ['updateType' => self::MINOR, 'dependencies' => '[{"prevVersion":', 'merges' => false];
         yield 'dependencies of another shape' => ['updateType' => self::MINOR, 'dependencies' => '[{"prevVersion":4}]', 'merges' => false];
+        yield 'a version that is missing' => ['updateType' => self::MINOR, 'dependencies' => '[{"prevVersion":"1.2.0"},{}]', 'merges' => false];
+        yield 'an empty version' => ['updateType' => self::MINOR, 'dependencies' => '[{"prevVersion":""}]', 'merges' => false];
+        yield 'an empty list' => ['updateType' => self::MINOR, 'dependencies' => '[]', 'merges' => false];
         yield 'no dependencies' => ['updateType' => self::MINOR, 'dependencies' => '', 'merges' => false];
     }
 

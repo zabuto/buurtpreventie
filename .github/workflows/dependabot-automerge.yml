@@ -30,7 +30,7 @@ jobs:
           # Below 1.0 a minor release may break the API under semantic versioning, so those wait for review, and so does
           # an update whose versions jq cannot read: only a clear answer merges.
           if [ "$UPDATE_TYPE" = 'version-update:semver-minor' ] \
-            && ! jq -e 'all(.[]; (.prevVersion // "") | test("^v?0\\.") | not)' <<<"$DEPENDENCIES" >/dev/null; then
+            && ! jq -e 'length > 0 and all(.[]; (.prevVersion // "") | test("^v?[1-9]"))' <<<"$DEPENDENCIES" >/dev/null; then
             echo 'Minor update of a package below 1.0, or of versions that cannot be read: left for review.'
             exit 0
           fi
