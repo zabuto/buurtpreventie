@@ -97,6 +97,12 @@
                 hint.textContent = texts['unsupported.copied'];
             }
         };
+        // Firefox leaves a button that is partly below the edge where it is. Only for Tab: a tap must not move the page.
+        button.onkeyup = function (event) {
+            if (event.keyCode === 9) {
+                button.scrollIntoView({ block: 'nearest' });
+            }
+        };
         add(list, 'li', texts['unsupported.ask']);
 
         var footer = add(page, 'footer', '', 'signed-out-footer');
