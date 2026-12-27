@@ -19,7 +19,7 @@
 | `tests/browser/` | The browser tests, on Node and Playwright; see [Browser tests](#browser-tests) |
 | `tests/Hosting/` | The front controller in the project root, which `.htaccess` uses where the project sits in the web root, and `robots.txt` |
 | `tests/Release/` | What `git archive` puts in the release: only the files the app runs on, without tests, tools or sample data |
-| `tests/Workflows/` | The job "CI passed" waits for every other job of `ci.yml` and passes only when all of them succeeded; the job `browser` starts Mailpit and the database line of `compose.yaml`, and runs every engine and part |
+| `tests/Workflows/` | The job "CI passed" waits for every other job of `ci.yml` and passes only when all of them succeeded; the job `browser` starts Mailpit and the database line of `compose.yaml`, runs every engine and part, and tries the system packages of WebKit three times |
 
 ## Kinds of tests
 

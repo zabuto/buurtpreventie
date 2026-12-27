@@ -317,18 +317,31 @@ jobs:
         run: composer install --no-interaction --no-progress --prefer-dist
 
       # Without install scripts: a package only gets to run code through the tests themselves.
+      - name: Install the test packages
+        working-directory: tests/browser
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
       # The runner lacks system libraries that WebKit needs. Chromium and Firefox run on the ones it has, so their jobs do
-      # not depend on the Ubuntu package servers, which can take minutes to answer.
-      - name: Install the test packages and the browser
+      # not depend on the Ubuntu package servers. Those take less than a minute or hang for ten, so an attempt ends after
+      # three. The time limit runs as root, because only root can stop the installation, and dpkg finishes what was cut off.
+      - name: Install the system packages of WebKit
+        if: matrix.engine == 'webkit'
+        working-directory: tests/browser
+        run: |
+          for attempt in 1 2 3; do
+            if sudo env "PATH=$PATH" timeout --kill-after=10 180 node_modules/.bin/playwright install-deps webkit; then
+              exit 0
+            fi
+            echo "::warning::Attempt $attempt to install the system packages of WebKit failed."
+            sudo dpkg --configure -a || true
+          done
+          exit 1
+
+      - name: Install the browser
         working-directory: tests/browser
         env:
           ENGINE: ${{ matrix.engine }}
-        run: |
-          npm ci --ignore-scripts --no-audit --no-fund
-          if [ "$ENGINE" = webkit ]; then
-            npx playwright install-deps "$ENGINE"
-          fi
-          npx playwright install "$ENGINE"
+        run: npx playwright install "$ENGINE"
 
       - name: Run the browser tests
         working-directory: tests/browser
