@@ -18,7 +18,8 @@ mcp:
                 path: /mcp
                 # DNS rebinding protection: only the host of the app itself.
                 allowed_hosts: ['%env(key:host:url:DEFAULT_URI)%']
-            # The 2026-07-28 era needs no session; the handshake era keeps only the negotiated revision in a file.
+            # The 2026-07-28 era needs no session; the handshake era keeps the negotiated revision and what the client
+            # says about itself in a file. McpBodyLimit bounds what that can be.
             session:
                 store: file
             subscriptions:

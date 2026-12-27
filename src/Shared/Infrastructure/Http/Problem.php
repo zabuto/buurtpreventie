@@ -28,6 +28,7 @@ final readonly class Problem
         404 => 'not_found',
         405 => 'method_not_allowed',
         406 => 'not_acceptable',
+        413 => 'content_too_large',
         415 => 'unsupported_media_type',
         422 => 'invalid_input',
         429 => 'too_many_requests',

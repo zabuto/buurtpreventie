@@ -51,6 +51,7 @@ reauthentication_required: 'Laat zien dat jij het bent: vul je wachtwoord in, of
 not_found: Dit bestaat niet (meer).
 method_not_allowed: Dit kan op dit adres niet.
 not_acceptable: De app kan dit antwoord niet in die vorm geven.
+content_too_large: Dit is meer dan de app in één keer aankan.
 unsupported_media_type: De app kan dit soort gegevens niet lezen.
 too_many_requests: Te veel verzoeken. Probeer het later opnieuw.
 request_failed: Dit verzoek lukte niet.

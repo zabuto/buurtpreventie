@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Identity\Infrastructure\Security;
 
+use App\Identity\Infrastructure\Mcp\McpBodyLimit;
 use App\Identity\Infrastructure\Mcp\McpSwitch;
-use Mcp\Server\Transport\StreamableHttpTransport;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
@@ -52,7 +52,7 @@ final readonly class TokenRateLimit
     }
 
     /**
-     * The MCP server refuses a body above its limit unread, so such a body is not read here either.
+     * A body above the limit counts as one call: McpBodyLimit refuses it unread.
      */
     private static function furtherMessages(Request $request): int
     {
@@ -60,9 +60,7 @@ final readonly class TokenRateLimit
             return 0;
         }
 
-        $limit = StreamableHttpTransport::DEFAULT_MAX_BODY_BYTES;
-        $body = (string) \stream_get_contents($request->getContent(asResource: true), $limit + 1);
-        $messages = \strlen($body) > $limit ? null : \json_decode($body, associative: true);
+        $messages = \json_decode(McpBodyLimit::bodyWithin($request) ?? '', associative: true);
 
         return \is_array($messages) && \array_is_list($messages) ? \max(0, \count($messages) - 1) : 0;
     }

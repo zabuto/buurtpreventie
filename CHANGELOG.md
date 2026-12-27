@@ -459,6 +459,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   code gets the same answers for every address. Its limit counts an IPv6 network as one address.
 - A new email address for a member ends the login codes and invitations that went to the old one, also when one is
   asked for at the same moment.
+- A request to `/mcp` above 128 KiB is the 413 problem `content_too_large`.
+- The default icon is drawn once per size and colour, and then comes from the cache.
 - The limits of an API token count every message of an MCP batch, and an MCP subscription ends at once.
 - `mcp:server` asks the scope `read` for resources and prompts, as `/mcp` does.
 - The CSV file of the audit log neutralises a formula after a semicolon or line break inside a cell too.
