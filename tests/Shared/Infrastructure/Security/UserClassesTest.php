@@ -7,6 +7,7 @@ namespace App\Tests\Shared\Infrastructure\Security;
 use App\Shared\Infrastructure\Security\MemberUser;
 use App\Shared\Infrastructure\Security\SystemUser;
 use Override;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
@@ -15,6 +16,7 @@ use ReflectionClass;
 use SplFileInfo;
 use Symfony\Component\Security\Core\User\UserInterface;
 
+#[Group('integration')]
 final class UserClassesTest extends TestCase
 {
     /**

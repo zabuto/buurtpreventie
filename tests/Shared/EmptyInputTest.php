@@ -7,6 +7,7 @@ namespace App\Tests\Shared;
 use App\Audit\UseCase\ListAuditEntries\ListAuditEntries;
 use App\Patrol\UseCase\ListRoundReports\ListRoundReports;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ReflectionAttribute;
@@ -21,6 +22,7 @@ use Symfony\Component\Validator\Validation;
  * The constraints for an id, a date and a choice accept an empty string or null, which a handler cannot read: without
  * a check of its own the request ends in a 500, or an empty date reads as the current time.
  */
+#[Group('integration')]
 final class EmptyInputTest extends TestCase
 {
     /** Query filters where empty means no filter, as a form sends a field nobody filled in. */
