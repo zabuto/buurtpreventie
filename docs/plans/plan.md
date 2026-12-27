@@ -27,10 +27,10 @@ Buurtpreventie v4 wordt een Symfony 7.4 LTS-backend met een echte REST-API (`/ap
 | 4 | MCP-server | klaar, in `develop` |
 | 5 | Frontend voor de loper, mobiel (Lit, PWA, WCAG 2.2 AA), in vijf delen | bezig |
 | 5, deel 1 | Basis en proef met Lit: inloggen, Start, doodlopende schermen, velden in de API, kleurthema's (`docs/plans/phase-5.md`) | klaar, in `develop` |
-| 5, deel 2 | Welkom en account, met Koppelingen en Spoed en contact (`docs/plans/phase-5-account.md`) | gebouwd, op `feature/phase-5-account` |
+| 5, deel 2 | Welkom en account, met Koppelingen en Spoed en contact (`docs/plans/phase-5-account.md`) | klaar, in `develop` |
 | 5, deel 3a | Rondes bekijken en meelopen, Mijn rondes en kalender (`docs/plans/phase-5-rounds.md`) | plan in concept; de schermen wachten op goedkeuring |
 | 5, deel 3b | Afmelden, opmerking, resultaat, ronde plannen en wijzigen (`docs/plans/phase-5-round-actions.md`) | plan in concept; de schermen wachten op goedkeuring |
-| 5, deel 4 | Offline en afronding (`docs/plans/phase-5-offline.md`) | plan in concept; `start-offline` en `update-available` zijn goedgekeurd, `calendar-offline` en `my-rounds-offline` moeten nog gemaakt worden |
+| 5, deel 4 | Offline en afronding (`docs/plans/phase-5-offline.md`) | plan in concept; `start-offline` en `update-available` zijn goedgekeurd, `calendar-offline` en `my-rounds-offline` wachten op goedkeuring |
 | 5b | Frontend voor coördinator, analist en beheerder | open |
 | 5c | Frontend op tablet en desktop | open |
 | 6a | Conversie v3 → v4 | open |

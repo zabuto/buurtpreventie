@@ -1,8 +1,3 @@
----
-status: in-progress
-branch: feature/phase-5-account
----
-
 # Fase 5, deel 2: welkom en account (T11)
 
 Een nieuw lid komt met de uitnodiging binnen, en een loper beheert gegevens, meldingen, weergave, taal en koppelingen
@@ -24,10 +19,10 @@ en vindt Spoed en contact.
 | 10. Mijn activiteit en App op de telefoon | 3 van 3 | klaar |
 | 11. Opleveren | 5 van 5 | klaar |
 
-- **Per**: 27 december 2026, `182f196`.
+- **Per**: 27 december 2026, in `develop` met pull request #105 (`dcb606b`).
 - **Gestopt bij**: alle fasen zijn gebouwd, en de review, de keuzes van de gebruiker en de controle van app, ontwerp en
   documenten van 27 december zijn verwerkt.
-- **Volgende**: de gebruiker leest de pull request na en haalt die van draft.
+- **Volgende**: niets in dit deel; [deel 3a](phase-5-rounds.md) volgt.
 - **Let op**: een scherm onder Mijn account krijgt zijn link terug met `back: ACCOUNT` in zijn rij in `router.js`.
   `<bp-app>` tekent dan de bovenbalk; het scherm houdt zijn eigen `<h1>`.
 - **Let op**: mislukt `GET /config`, dan leest de app toch wie is ingelogd. `config` is dan leeg, en elk scherm behalve
@@ -763,5 +758,5 @@ staat, en per beslissing die op de gebruiker wacht.
 | Review | Tekst | nl: "Tik op "Opnieuw proberen". Lukt het dan nog niet? Kom later terug." en: "Tap "Try again". Does it still not work? Come back later." | Besloten op 27 december 2026: een tekst die een knop letterlijk noemt, zet de naam tussen aanhalingstekens (`docs/writing.md`) | `error.advice` |
 | Review | Keuze | De CI-job `browser` is gesplitst in negen: Chromium, WebKit en Firefox, elk in drie delen | Besloten op 27 december 2026: in één job duurden ze ruim een half uur, in zes jobs hooguit 9 minuten, waarvan ruim 80% testtijd. Branch protection kijkt alleen naar "CI passed" | `ci.yml`, `BrowserJobMatrixTest` |
 | Review | Keuze | `GET /config` geeft `loggedIn`, en de app vraagt `GET /me` niet als dat `false` is. Mislukt `GET /config`, dan vraagt ze `GET /me` toch | Besloten op 27 december 2026: elke browser zet de 401 van `GET /me` als fout in de console. Alternatief: het afleiden uit `contactLinks`, dat voor een bezoeker `null` is; dan hangt de app aan een toevallig kenmerk | `GetPublicConfigHandler`, `start()` in `app.js` |
-| Review | Keuze | CI stopt het ophalen van de systeempakketten van WebKit na 3 minuten en probeert het hooguit drie keer | Besloten op 27 december 2026: het duurt 23 tot 53 seconden, of het hangt ruim 10 minuten. Alternatief: het image van Playwright, als dit niet genoeg is | `ci.yml`, `WebKitPackagesTest` |
+| Review | Keuze | CI stopt het ophalen van de systeempakketten van WebKit na 3 minuten en probeert het hooguit drie keer | Besloten op 27 december 2026: het duurt 23 tot 53 seconden, of het hangt ruim 10 minuten. Alternatief: het image van Playwright, als dit niet genoeg is. Dat bleek dezelfde dag: na drie pogingen miste nog 33 van de 137 MB. WebKit draait daarom in dat image | `ci.yml`, `BrowserJobImagesTest` |
 | Review | Keuze | `installation.md` en `operations.md` zeggen wat de host op nginx instelt voor `/app/`: de headers en de compressie van `frontend/.htaccess` | Besloten op 27 december 2026: nginx leest `.htaccess` niet, en zonder de headers mist de app haar Content-Security-Policy zonder dat iemand het ziet. De overige installatiestappen horen bij de uitrol. Alternatief: ook dit pas dan | `NginxConfigurationTest` |
