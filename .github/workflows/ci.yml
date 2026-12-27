@@ -242,13 +242,18 @@ jobs:
         run: composer install --no-interaction --no-progress --prefer-dist
 
       # Without install scripts: a package only gets to run code through the tests themselves.
+      # The runner lacks system libraries that WebKit needs. Chromium and Firefox run on the ones it has, so their jobs do
+      # not depend on the Ubuntu package servers, which can take minutes to answer.
       - name: Install the test packages and the browser
         working-directory: tests/browser
         env:
           ENGINE: ${{ matrix.engine }}
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
-          npx playwright install --with-deps "$ENGINE"
+          if [ "$ENGINE" = webkit ]; then
+            npx playwright install-deps "$ENGINE"
+          fi
+          npx playwright install "$ENGINE"
 
       - name: Run the browser tests
         working-directory: tests/browser
