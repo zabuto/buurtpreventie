@@ -55,7 +55,7 @@ A `UseCase/<Name>/` folder holds only these files, all `final readonly`:
 | --- | --- | --- |
 | `<Name>.php` | Input: the contract, with Validator constraints | yes |
 | `<Name>Handler.php` | Orchestration: permission, transaction, domain calls, audit entry, notifications; returns the output | yes |
-| `<Name>Output.php` | Output: scalars and arrays only, no entities | when there is output |
+| `<Name>Output.php` | Output: scalars, arrays and other outputs, no domain objects | when there is output |
 | `<Name>Controller.php` | REST adapter: request to input, call the handler, return JSON | when there is a REST entry |
 | `<Name>Tool.php` | MCP adapter: tool call to input, validate it, call the handler | when there is an MCP entry |
 
@@ -146,7 +146,8 @@ endpoint (the answer, and that `POST` is refused).
 4. Fill in input and output, then the handler. A write handler carries `#[WriteAction]` with its voter
    attribute and audit action, a rule in the policy of its module, and rows in
    `tests/Shared/AuthorizationMatrixTest.php`; a read handler carries `#[ReadAction]`.
-   `tests/Shared/HandlerGuardTest.php` fails when one of these is missing.
+   `tests/Shared/HandlerGuardTest.php` fails without the marker, the rows or a handler test whose name starts with
+   `it_records_`.
 5. Set the route and method in the controller, and name, description and annotations of the tool. Delete the
    controller or tool when the use case has no such entry point. A tool gets a test of its own with a parity test
    against the controller; `tests/Shared/McpToolGuardTest.php` fails without one.
@@ -180,9 +181,10 @@ A handler reaches storage, rights, the audit log and messages only through inter
 | `BackedEnumValues` | Gives an enum `values()`, so an input constraint takes its choices from the enum (`Assert\Choice(callback: ...)`) | |
 | `BrandingSource`, `Branding` | Name, sender name, primary colour for light and dark mode, language, mail logo and contact address of the association, read afresh for each mail as one snapshot (`now()`, one read of the settings and the logo), in the language given or else that of the association | `Settings\Infrastructure\Branding\SettingsBranding` |
 | `AppUrl` | The base URL of the app from `DEFAULT_URI`, on a subdomain or under a path; `to('app/#/…')` makes every absolute link that leaves the app outside a request, such as in a mail, so the path of the installation is in each | |
-| `EmailAddress` | An address trimmed and in lower case, with accents kept | |
-| `PhoneNumber` | A phone number as a member types it, with whitespace tidied: digits, spaces, brackets and hyphens, an optional leading plus, at least six digits. Shared, as members and the contact of the association both have one | |
-| `LookupKey` | The search and uniqueness key of a name: no case, accents, punctuation or extra whitespace | |
+| `Language` | The languages of the app, by their ISO 639-1 code | |
+| `EmailAddress`, `InvalidEmailAddress` | An address trimmed and in lower case, with accents kept | |
+| `PhoneNumber`, `InvalidPhoneNumber` | A phone number as a member types it, with whitespace tidied: digits, spaces, brackets and hyphens, an optional leading plus, at least six digits. Shared, as members and the contact of the association both have one | |
+| `LookupKey`, `InvalidName` | The search and uniqueness key of a name: no case, accents, punctuation or extra whitespace; a name that leaves nothing is refused | |
 
 Time comes from `Psr\Clock\ClockInterface` in handlers and as a `DateTimeImmutable $now` argument in
 domain methods. Instants are stored with the Doctrine type `utc_datetime_immutable`
@@ -263,7 +265,7 @@ attempts or of a member deactivated since is `login_code_ended`. Only an HMAC of
 **Invitation.** `POST /api/v1/auth/invitation` takes `{secret}`, which the frontend reads from behind the `#` of the
 link in the mail, so it reaches no access log. `InvitationCheck` accepts an invitation once, within 48 hours, for an
 active member; anything else is the 401 problem `invitation_ended`. `IssueInvitation` sends one and ends the earlier
-ones; only an admin inviting a member who never logged in gets the secret back.
+ones; only an admin with a recent authentication who invites a member who never logged in gets the secret back.
 
 **Every browser login** answers 204, records `account.logged_in` or `account.login_failed` with the method
 (`password`, `code`, `invitation`), and counts in Symfony's login throttling. `"rememberMe": true` in the body sets
@@ -308,17 +310,18 @@ own data (`ExportOwnData`) does name their tokens, without a secret, also to a t
 
 `TokenRateLimit` runs after `TokenScopeGuard` and holds every token request, on `/api/v1` and `/mcp` alike, to the
 limits of that token in `config/packages/rate_limiter.yaml`, keyed by the id of the token, never its secret, and counted
-in files in `cache.token_requests`, under a lock (`config/packages/lock.yaml`): 60 reads a minute and 2000 a day (`token_reads_per_minute`, `token_reads_per_day`),
-20 writes an hour (`token_writes_per_hour`). A `GET` or `HEAD` is a read, any other method a write, and every request to
-`/mcp` a read; a tool call that writes counts toward the write limit too, in `ScopedReferenceHandler`. Above a limit the
-429 problem `too_many_requests` with `Retry-After`; a tool call above the write limit is a tool error with the same
-problem and the seconds in `retryAfter`. The paths share the limits, so a token stopped on one cannot carry on along the
-other; a browser session does not count. The first time on a local day that a token reaches its daily limit,
-`TokenLimitTrace` records `api_token.limit_reached` with the name of the token and the channel of the request, and mails
-the member (`account.token_limit_reached`) which token and when, and to revoke it and tell the coordinator when it was
-not them. Like the mail about a new token, it holds no link: a security warning with one is what a phishing mail looks
-like, so the member opens the app themselves. Later refusals that day leave no trace. Reading itself stays out of the
-audit log, which would otherwise hold a reading history of every member.
+in files in `cache.token_requests`, under a lock (`config/packages/lock.yaml`): 60 reads a minute and 2000 a day
+(`token_reads_per_minute`, `token_reads_per_day`), 20 writes an hour (`token_writes_per_hour`). A `GET` or `HEAD` is a
+read, any other method a write, and every message in a request to `/mcp` a read; a tool call that writes counts toward
+the write limit too, in `ScopedReferenceHandler`. Above a limit the 429 problem `too_many_requests` with `Retry-After`;
+a tool call above the write limit is a tool error with the same problem and the seconds in `retryAfter`. The paths share
+the limits, so a token stopped on one cannot carry on along the other; a browser session does not count. The first time
+on a local day that a token reaches its daily limit, `TokenLimitTrace` records `api_token.limit_reached` with the name
+of the token and the channel of the request, and mails the member (`account.token_limit_reached`) which token and when,
+and to revoke it and tell the coordinator when it was not them. Like the mail about a new token, it holds no link: a
+security warning with one is what a phishing mail looks like, so the member opens the app themselves. Later refusals
+that day leave no trace. Reading itself stays out of the audit log, which would otherwise hold a reading history of
+every member.
 
 **Own account.** Everything under `/api/v1/me` is about the member logged in, and the controllers there pass no member
 id, so one in the body counts for nothing. `GET /me` (`GetOwnProfile`) shows the whole profile, and in
@@ -496,20 +499,21 @@ Entries from before the chain have a position but no hash, and are counted apart
 still remove the newest entries and set the head back to an earlier one they know; the command shows the last
 position, so an admin can note it down elsewhere.
 
-**Settings.** `SettingName` is the one catalogue of what an association sets itself, with each type, default and rule;
-a setting is a row of name and text (`Setting`), so a new one needs no migration, and a stored name outside the
-catalogue counts for nothing. `Settings::with()` checks a change against the whole set, such as a maximum below the
-minimum. `ColorTheme` holds the colours of each theme; the setting stores its name, so a corrected theme reaches every
-association with an update. A colour of the association itself makes the theme `custom`, and any other theme removes
-those colours, so the stored colours always count. The colours follow `BrandPalette`: the primary colour carries text,
-links and buttons, so it needs 4.5:1, the accent marks borders and focus at 3:1 (WCAG 1.4.11), each against the page
-or a card, whichever gives less contrast in its mode: the light page `#f6f7f9` (`LIGHT_PAGE`) and a dark card
-`#1c2026` (`DARK_BACKGROUND`). A test compares both with `frontend/app.css`; a weaker colour is the 422 problem
-`insufficient_contrast` with the measured and the required ratio. `ChangeSettings` records one `setting.changed` entry
-with old and new per changed name, except contact details, the contact links and texts, recorded without a value
-(`SettingName::isAuditedWithValue()`). Other modules read a setting through a use case of Settings:
-`GetReminderLeadTime` for `SendReminders`, `GetOpenRoundsMailHour` for `NotifyBuddyNeeded`, `GetStaffingDefaults` for
-`CreateRound`, `GetApiTokenAccess` for the token authenticator, `GetMcpAccess` for the MCP server.
+**Settings.** `SettingName` is the one catalogue of what an association sets itself; `SettingValue` holds the rule of
+each value and `Settings` the defaults. A setting is a row of name and text (`Setting`), so a new one needs no
+migration, and a stored name outside the catalogue counts for nothing. `Settings::with()` checks a change against the
+whole set, such as a maximum below the minimum. `ColorTheme` holds the colours of each theme; the setting stores its
+name, so a corrected theme reaches every association with an update. A colour of the association itself makes the theme
+`custom`, and any other theme removes those colours, so the stored colours always count. The colours follow
+`BrandPalette`: the primary colour carries text, links and buttons, so it needs 4.5:1, the accent marks borders and
+focus at 3:1 (WCAG 1.4.11), each against the page or a card, whichever gives less contrast in its mode: the light page
+`#f6f7f9` (`LIGHT_PAGE`) and a dark card `#1c2026` (`DARK_BACKGROUND`). A test compares both with `frontend/app.css`; a
+weaker colour is the 422 problem `insufficient_contrast` with the measured and the required ratio. `ChangeSettings`
+records one `setting.changed` entry with old and new per changed name, except contact details, the contact links and
+texts, recorded without a value (`SettingName::isAuditedWithValue()`). Other modules read a setting through a use case
+of Settings: `GetReminderLeadTime` for `SendReminders`, `GetOpenRoundsMailHour` for `NotifyBuddyNeeded`,
+`GetStaffingDefaults` for `CreateRound`, `GetApiTokenAccess` for the token authenticator, `GetMcpAccess` for the MCP
+server.
 
 `GET` and `PATCH /admin/settings` (`GetSettings`, `ChangeSettings`) read and change every setting but
 the images, `PUT` and `DELETE /admin/settings/images/{logo|icon}` (`ChangeBrandImage`, `RemoveBrandImage`) the
@@ -620,8 +624,8 @@ missing.
    `WWW-Authenticate: Bearer`; a session would let another site act as the member. A member without `mcpAllowed`
    and without a role in `mcpRoles` gets the 403 problem `mcp_not_for_role` here.
 3. `TokenScopeGuard`: `read`.
-4. `TokenRateLimit`: the request counts as a read toward the limits of the token, shared with REST; above one the
-   429 problem `too_many_requests` with `Retry-After`.
+4. `TokenRateLimit`: every message in the request counts as a read toward the limits of the token, shared with REST;
+   above one the 429 problem `too_many_requests` with `Retry-After`.
 5. The DNS rebinding protection of the bundle: the `Host` must be the host of `DEFAULT_URI`, and an `Origin`, when a
    client sends one, that same origin; in `dev` the MCP Inspector at `http://localhost:6274` too. Otherwise 403.
 6. Per tool call the scope and, for a tool that writes, the write limit of the token, then the voter in the
@@ -780,8 +784,8 @@ something from another module, call its use case from the handler.
 
 ### Rule 2: input and handler
 
-Input and handler classes do not depend on HttpFoundation, HttpKernel, Routing, the MCP SDK,
-Doctrine ORM, Doctrine DBAL or any `Infrastructure`.
+Input and handler classes do not depend on HttpFoundation, HttpKernel, Routing, the MCP SDK and its bundle, Doctrine or
+any `Infrastructure`.
 
 **Why.** REST and MCP call the same handler with the same input. A handler that knows which entry
 point called it lets the two drift apart, so that a rule holds for only one of them. A handler that
@@ -799,7 +803,8 @@ interface in the module's `Domain`, and wrap a change and its audit entry in `Tr
   the OpenAPI library stays out. The one HTTP exception it may throw is `NotAcceptableHttpException`, for a client
   whose Accept header allows no format the endpoint gives: that choice is HTTP alone, and `ProblemResponder` turns it
   into the 406 problem `not_acceptable`.
-- A tool depends only on classes in its own use-case folder, on the MCP SDK and on `Shared\Infrastructure\Mcp\ToolInput`,
+- A tool depends only on classes in its own use-case folder, on the MCP SDK and its bundle, and on
+  `Shared\Infrastructure\Mcp\ToolInput`,
   which validates the input it builds with the constraints REST applies while it maps a request.
 - An `Output` depends on no `Domain` at all.
 
@@ -836,8 +841,9 @@ The installer is planned, not built.
 
 ### Rule 6: frontend and OpenAPI
 
-The frontend calls only endpoints listed in the OpenAPI spec. `frontend/js/api.js` is its only file that calls the API,
-with every endpoint in one table; `FrontendApiContractTest` holds each row to the spec.
+The frontend calls only endpoints listed in the OpenAPI spec. `frontend/js/api.js` is the only file of the app that
+calls the API, with every endpoint in one table; `FrontendApiContractTest` holds each row to the spec. Outside the app,
+`frontend/unsupported.js` fetches the public settings and `frontend/index.html` links the web manifest.
 
 **Why.** Without a build step nothing else notices a renamed route before a walker does.
 

@@ -119,7 +119,7 @@ Things that are not obvious and cost time when you do not know them.
 - **Nelmio adds request bodies and query parameters in swagger-php processors**, after every describer. A describer
   therefore sees no input; `ProblemResponsesProcessor` is a processor for that reason.
 - **Nelmio does not read the output of a controller** that returns a `JsonResponse`: the spec lists no success
-  answer unless the controller carries an `#[OA\Response]`, which every controller here does.
+  answer unless the controller carries an `#[OA\Response]`, which every controller in the spec does.
 - **Nelmio does not read array shapes** (`list<array{id: string, ...}>`) from a docblock: such a list is an object
   with free properties in the spec. Name the fields with `#[OA\Property(items: new OA\Items(...))]` on the output
   property. `additionalProperties: false` there makes Nelmio fail, so the spec keeps the free properties as well.

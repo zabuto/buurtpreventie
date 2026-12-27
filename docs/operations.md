@@ -161,7 +161,7 @@ takes following the PHP security announcements.
 The extensions `ctype`, `iconv`, `intl`, `mbstring`, `gd` and `fileinfo` are required as well: search keys strip accents
 with `Normalizer` and lower-case with `mb_strtolower`, and an uploaded logo or icon is checked with
 `fileinfo` and redrawn with `gd`. Shared hosting enables them by default, but a hosting panel can
-switch them off; Composer's runtime check then refuses to start the app.
+switch them off. Only `composer install` checks them, not the app: a request that needs a missing one fails.
 
 With `expose_php` on, PHP names itself and its exact version in an `X-Powered-By` header, which
 tells an attacker which known vulnerabilities to try. Set `expose_php = Off` in `php.ini` where the

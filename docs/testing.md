@@ -11,11 +11,11 @@
 | `tests/Architecture/Fixtures/` | Deliberate violations; outside the regular PHPStan run and the autoloader |
 | `tests/<Module>/Fake/` | In-memory repositories and other small fakes of the interfaces in `Domain`, for the handler tests |
 | `tests/Shared/Fake/` | Fakes of the interfaces in `Shared\Domain`: transaction, execution context, authorization, audit trail, notifier, member directory, member names, round directory, recent authentication |
-| `tests/Support/` | `ApiTestCase` and `InMemoryKernel` for endpoint tests without a database, and a probe controller that raises each kind of failure for the problem responses |
+| `tests/Support/` | `ApiTestCase` and `InMemoryKernel` for endpoint tests without a database, and the probe controllers of the in-memory kernel |
 | `tests/Database/` | The PHPUnit extension that builds the test database before the database tests |
 | `tests/Dependencies/` | Every Symfony component in `composer.json` and `composer.lock` is on the release line in `extra.symfony.require` (7.4 LTS); the Dependabot and Composer cooldowns stay at their minimums without exemptions |
 | `tests/Tools/` | The development tools in `tools/`, such as the Opengrep version choice |
-| `tests/Frontend/` | What the source of `frontend/` may hold: nothing Safari 15.0 lacks, no inline code, the security headers, also in the nginx example of `docs/operations.md`, the endpoints of the API description, a size limit, and the vendored library as it was released |
+| `tests/Frontend/` | What the source of `frontend/` may hold: nothing Safari 15.0 lacks, no inline code, the security headers, also in the nginx example of `docs/operations.md`, the endpoints of the API description, texts that are missing or unused, a line for every audit action on My activity, a size limit, and the vendored library as it was released |
 | `tests/browser/` | The browser tests, on Node and Playwright; see [Browser tests](#browser-tests) |
 | `tests/Hosting/` | The front controller in the project root, which `.htaccess` uses where the project sits in the web root, and `robots.txt` |
 | `tests/Release/` | What `git archive` puts in the release: only the files the app runs on, without tests, tools or sample data |
@@ -37,7 +37,7 @@ A test class that leaves memory carries `#[Group('integration')]`, `#[Group('fun
 ## Endpoint tests
 
 `ApiTestCase` boots `InMemoryKernel`: the app with every repository, the store of brand images, the transaction,
-the audit trail, the notifier and the generators of secrets and login codes replaced by the fakes from
+the audit trail, the notifier, the app version and the generators of secrets and login codes replaced by the fakes from
 `tests/<Module>/Fake/` and `tests/Shared/Fake/`, the clock stopped at
 `InMemoryKernel::NOW` and a `RecordingLogger` that keeps what the app logs; everything else is real, security and
 voters included. `InMemoryServices` makes the swap as a compiler pass, because `config/services.yaml` loads after
@@ -119,21 +119,20 @@ database tests with `symfony php vendor/bin/phpunit --group database`.
 
 ### Concurrency
 
-`ConcurrentRoundTest` covers two sign-ups for the last spot, the same member signing up twice at
-once, a sign-up while the last walker leaves, and a cancellation and a report of one round at once,
-in both orders. It switches the test bundle off for itself
+`ConcurrentRoundTest` covers two sign-ups for the last spot, the same member signing up twice at once, a sign-up while
+the last walker leaves, a cancellation and a report of one round at once, in both orders, a sign-up while the owner
+deletes or changes the round, a deactivation next to a sign-up or a withdrawal, two runs of the buddy mail or the buddy
+call at once, and a round deleted while its buddy call starts. It switches the test bundle off for itself
 (`#[SkipDatabaseRollback]`), commits for real and removes its rows in `tearDown()`.
 
-One PHP process cannot wait on two connections. The test therefore runs the first action through the
-real handler in a transaction it keeps open, starts the second with `proc_open()` in a process of its
-own (`round-action.php`), waits until that process waits for the lock on the round, commits, and reads the
-outcome the process prints. It sees the wait in `information_schema.PROCESSLIST`: a `FOR UPDATE`
-query of another session on the same database that stays there waits for a lock; a run next to this one has a
-database of its own. The process list needs no `PROCESS`
-privilege for the sessions of the own user, unlike the InnoDB lock tables. When the second process
-never waits within ten seconds, or succeeds next to the first action, the test fails: without the
-lock on the round, or with a count that does not lock, a second sign-up joins next to the first and a
-round ends both cancelled and reported.
+One PHP process cannot wait on two connections. The test therefore runs the first action through the real handler in a
+transaction it keeps open, starts the second with `proc_open()` in a process of its own (`round-action.php`), waits
+until that process waits for the lock on the round, commits, and reads the outcome the process prints. It sees the wait
+in `information_schema.PROCESSLIST`: a `FOR UPDATE` or `ON DUPLICATE KEY UPDATE` query of another session on the same
+database that stays there waits for a lock; a run next to this one has a database of its own. The process list needs no
+`PROCESS` privilege for the sessions of the own user, unlike the InnoDB lock tables. When the second process never waits
+within ten seconds, or succeeds next to the first action, the test fails: without the lock on the round, or with a count
+that does not lock, a second sign-up joins next to the first and a round ends both cancelled and reported.
 
 `RateLimitLockTest` holds the lock of every rate limit while a second process (`consume-limits.php`) takes a request
 from each, and proves that it waits.
