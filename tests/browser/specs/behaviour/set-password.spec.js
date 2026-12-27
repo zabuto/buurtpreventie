@@ -156,6 +156,8 @@ test('a page opened after the fifteen minutes tells how to get a code, and sends
     expect(calls.filter(({ key }) => key === 'POST /auth/login-code')).toEqual([]);
 
     await page.getByRole('button', { name: 'Stuur een nieuwe code' }).click();
+    // The answer empties the field before it gets the focus, so a code filled in earlier would be lost.
+    await expect(code(page)).toBeFocused();
     await code(page).fill('482913');
     await password(page).fill(FIFTEEN);
     await save(page).click();
