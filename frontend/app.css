@@ -540,6 +540,16 @@ button {
     font-weight: 600;
 }
 
+/* The heading of the page takes the place of the name of the association. */
+.top-bar-title {
+    padding-bottom: 0.7778rem;
+}
+
+.top-bar-title h1 {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
 .avatar {
     position: relative;
     display: flex;
@@ -737,7 +747,9 @@ button {
 }
 
 .tile,
-.open-round {
+.open-round,
+.identity,
+.rows {
     border: 1px solid var(--line);
     border-radius: 0.8889rem;
     background: var(--surface);
@@ -952,6 +964,101 @@ button {
     background: var(--ok-faint);
     box-shadow: inset 0 0 0 2px var(--ok-edge);
     color: var(--ok-text);
+}
+
+/* Account */
+
+.screen-account {
+    gap: 0.8889rem;
+    padding: 1rem 1.1111rem;
+}
+
+.identity {
+    display: flex;
+    align-items: center;
+    gap: 0.7778rem;
+    min-height: 5.3889rem;
+    padding: 0.8889rem;
+}
+
+.identity p {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.identity .tile-detail {
+    font-size: 0.8889rem;
+}
+
+.identity-initials {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.6667rem;
+    height: 2.6667rem;
+    border-radius: 1.3333rem;
+    background: var(--primary);
+    color: var(--on-primary);
+    font-weight: 700;
+}
+
+.group-heading {
+    margin-bottom: 0.4444rem;
+    color: var(--muted);
+    font-size: 0.8333rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
+/* A list of links, or a button that looks like one, in one card. */
+.rows {
+    margin: 0;
+    padding: 0 0.8889rem;
+    list-style: none;
+}
+
+.rows li + li {
+    border-top: 1px solid var(--faint);
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    gap: 0.7778rem;
+    width: 100%;
+    min-height: 2.8889rem;
+    padding: 0.4444rem 0;
+    border: 0;
+    background: none;
+    color: var(--text);
+    font-weight: 500;
+    text-align: left;
+    text-decoration: none;
+}
+
+.row > span {
+    flex: 1 1 0;
+    min-width: 0;
+    -webkit-hyphens: auto;
+    hyphens: auto;
+}
+
+.row .icon {
+    width: 1.2222rem;
+    height: 1.2222rem;
+    color: var(--muted);
+}
+
+.row > span + .icon {
+    width: 1.1111rem;
+    height: 1.1111rem;
+}
+
+.version {
+    color: var(--muted);
+    font-size: 0.8333rem;
+    text-align: center;
 }
 
 /* Signed out */

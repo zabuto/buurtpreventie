@@ -29,7 +29,7 @@ test('the login page is what a visitor sees on any address, and a login leads to
     await password(page).fill('lantern bicycle harbour');
     await password(page).press('Enter');
 
-    await expect(page.getByRole('heading', { level: 1, name: 'Hulp en spoed' })).toBeFocused();
+    await expect(page.getByRole('heading', { level: 1, name: 'Spoed en contact' })).toBeFocused();
 });
 
 for (const [hash, name] of [['#https://example.org/', 'another site'], ['#/login', 'the login page itself']]) {
@@ -155,16 +155,18 @@ test('the link to the privacy statement is there only when the association has o
     await expect(link).toHaveCount(0);
 });
 
-test('a page for a visitor has no menu, no link to call 112 and two lines of help', async ({ page }) => {
-    await mockApi(page, VISITOR);
+for (const [name, hash] of [['the login page', ''], ['the page behind an invitation', '#/welcome/0123456789abcdef']]) {
+    test(`${name} has no menu, no link to call 112 and two lines of help`, async ({ page }) => {
+        await mockApi(page, VISITOR);
 
-    await page.goto('/app/');
+        await page.goto(`/app/${hash}`);
 
-    await expect(page.getByRole('contentinfo')).toContainText('Lukt het niet? Vraag het je coördinator.');
-    await expect(page.getByRole('contentinfo')).toContainText('Spoed of gevaar? Bel direct 112.');
-    await expect(page.getByRole('navigation')).toHaveCount(0);
-    await expect(page.locator('a[href^="tel:"], a[href="#/help"], a[href="#/handbook"]')).toHaveCount(0);
-});
+        await expect(page.getByRole('contentinfo')).toContainText('Lukt het niet? Vraag het je coördinator.');
+        await expect(page.getByRole('contentinfo')).toContainText('Spoed of gevaar? Bel direct 112.');
+        await expect(page.getByRole('navigation')).toHaveCount(0);
+        await expect(page.locator('a[href^="tel:"], a[href="#/help"], a[href="#/handbook"]')).toHaveCount(0);
+    });
+}
 
 test('"Wachtwoord vergeten?" sends a code, and asks for the address when it is missing', async ({ page }) => {
     const calls = await mockApi(page, { ...VISITOR, ...CHALLENGE });
@@ -299,7 +301,7 @@ for (const way of ['the code', 'the password']) {
         }
         await logIn(page).click();
 
-        await expect(page.getByRole('heading', { level: 1, name: 'Hulp en spoed' })).toBeVisible();
+        await expect(page.getByRole('heading', { level: 1, name: 'Spoed en contact' })).toBeVisible();
         expect(await page.evaluate(() => localStorage.length)).toBe(0);
     });
 }

@@ -325,14 +325,18 @@ versions follow [Semantic Versioning](https://semver.org/).
   of the commit. `tools/write-version.php` writes it to `VERSION` after each `composer install`.
 - The light brand colours are checked against the colour of the page, `#f6f7f9`, instead of white, because links stand on
   the page too; the dark ones against a card in dark mode, `#1c2026`, instead of `#121212`.
-- The base of the frontend in `frontend/`, served on `/app/`: the settings, colours and language of the association,
+- The base of the frontend in `frontend/`, served on `/app/`: the settings and colours of the association,
   dark mode, a page for an unknown address and for a failure, a notice for browsers that are too old, and security
   headers with a strict Content-Security-Policy.
 - Browser tests in Chromium, WebKit and Firefox (`tests/browser/`, CI job "Browser") with axe-core for WCAG 2.2 A and AA.
 - `robots.txt` and `X-Robots-Tag` keep search engines out of the app and the API.
 - The first screens of the app for walkers: logging in with a password or a code from the mail, and Start with the next
   round, a report still to write and the rounds that need a buddy, with one tap to join and to undo.
-- A walker logs out on the page behind the initials (`#/account`).
+- Mijn account, behind the initials (`#/account`): the way to every setting and every page with information, to the
+  privacy and accessibility statements of the association when it has them, to logging out, and the version of the app.
+- The app starts in the language of the phone: Dutch, or English on a phone in any other language. After a login it
+  speaks the language of the member. The first login keeps the language of the phone for the member, so their mail comes
+  in it too.
 - The mail about open rounds links to Mijn account → Meldingen, where a member turns it off, and the mails about a token
   name Mijn account → Koppelingen.
 - During a round, Start opens with a card that leads to it: from 15 minutes before the start until its report, or four

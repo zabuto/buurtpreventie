@@ -14,8 +14,9 @@ let isFirstPage = true;
 
 /**
  * The base of every screen. A screen gives its `pageTitle`; when that or the address changes, the tab of the browser
- * gets the title and the focus goes to the heading, which tells a screen reader that the page is another one. The page
- * a visit starts with keeps the focus where the browser puts it.
+ * gets the title and the focus goes to the heading, which tells a screen reader that the page is another one. The
+ * heading may stand in the top bar, outside the screen. The page a visit starts with keeps the focus where the browser
+ * puts it.
  */
 export class Screen extends Element {
     static get properties() {
@@ -31,7 +32,7 @@ export class Screen extends Element {
         this.shownPage = page;
         document.title = this.config ? `${this.pageTitle} - ${this.config.associationName}` : this.pageTitle;
         if (!isFirstPage) {
-            this.querySelector('h1').focus();
+            document.querySelector('h1').focus();
         }
         isFirstPage = false;
     }

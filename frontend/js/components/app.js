@@ -1,6 +1,7 @@
 import { html, nothing } from '../../vendor/lit-core.min.js';
 import { call, NoConnection } from '../api.js';
-import { hasTexts, loadTexts, t } from '../i18n.js';
+import { deviceLanguage, hasTexts, language, loadTexts, speak, t } from '../i18n.js';
+import { initials } from '../initials.js';
 import { replacePage, routeOf } from '../router.js';
 import { codeRequest, Session } from '../session.js';
 import { applyTheme } from '../theme.js';
@@ -8,6 +9,7 @@ import { Announcements } from './announcements.js';
 import { Element } from './element.js';
 import { FocusInView } from './focus.js';
 import { icon } from './icons.js';
+import '../screens/account.js';
 import '../screens/dead-end.js';
 import '../screens/login.js';
 import '../screens/login-code.js';
@@ -18,14 +20,6 @@ const TABS = [
     { name: 'calendar', icon: 'calendar', href: '#/calendar', label: 'page.calendar' },
     { name: 'my-rounds', icon: 'check', href: '#/my-rounds', label: 'page.my_rounds' },
 ];
-
-/** The first letters of the first and the last word: "Mary V." is MV. */
-function initials(name) {
-    const words = (name || '').trim().split(/\s+/);
-    const letters = words.length > 1 ? [words[0], words[words.length - 1]] : words;
-
-    return letters.map((word) => word.charAt(0).toUpperCase()).join('');
-}
 
 /**
  * Everything around a screen: the settings of the association and which screen the address asks for. `session` knows who
@@ -87,36 +81,46 @@ class App extends Element {
         }
     }
 
+    /** The language of the phone comes first: it tells a failure too, and is what a visitor reads. */
     async start() {
         try {
-            this.config = await call('config');
-            applyTheme(this.config);
-            await loadTexts(this.config.language);
+            if (!hasTexts()) {
+                await loadTexts(deviceLanguage());
+                speak(deviceLanguage());
+            }
+        } catch {
+            document.getElementById('load-failure').hidden = false;
+            return;
+        }
+        try {
+            this.applySettings(await this.loadSettings(language()));
             await this.session.restore();
         } catch (error) {
-            if (!hasTexts()) {
-                await this.loadFallbackTexts();
-            }
             this.showFailure(error);
         }
         this.isReady = true;
+    }
+
+    /** What `applySettings()` needs to show the app in a language: the settings and the texts. */
+    async loadSettings(wanted) {
+        const [config] = await Promise.all([call('config', { language: wanted }), loadTexts(wanted)]);
+
+        return { config, language: wanted };
+    }
+
+    /** Shows the settings; every screen has them as a property, so the one on the screen changes language with them. */
+    applySettings(settings) {
+        speak(settings.language);
+        this.config = settings.config;
+        applyTheme(settings.config);
     }
 
     showFailure(error) {
         this.failure = error instanceof NoConnection ? 'error-offline' : 'error';
     }
 
-    /** Without the settings the language is unknown, so a failure is told in the language of the page. */
-    async loadFallbackTexts() {
-        try {
-            await loadTexts(document.documentElement.lang);
-        } catch {
-            document.getElementById('load-failure').hidden = false;
-        }
-    }
-
     render() {
-        if (!this.isReady || !hasTexts()) {
+        if (!this.isReady) {
             return nothing;
         }
 
@@ -124,6 +128,15 @@ class App extends Element {
     }
 
     renderPage() {
+        return html`
+            ${this.route.titleInBar && !this.failure ? this.renderTitleBar() : this.renderBrandBar()}
+            ${this.announcements.renderProblem()}
+            <main>${this.renderScreen()}</main>
+            <div class="bottom">${this.announcements.renderNotice()}${this.renderTabs()}</div>
+        `;
+    }
+
+    renderBrandBar() {
         return html`
             <header class="top-bar">
                 <div class="brand">
@@ -135,10 +148,11 @@ class App extends Element {
                 </div>
                 ${this.renderAccountLink()}
             </header>
-            ${this.announcements.renderProblem()}
-            <main>${this.renderScreen()}</main>
-            <div class="bottom">${this.announcements.renderNotice()}${this.renderTabs()}</div>
         `;
+    }
+
+    renderTitleBar() {
+        return html`<header class="top-bar top-bar-title"><h1 tabindex="-1">${t(this.route.name)}</h1>${this.renderAccountLink()}</header>`;
     }
 
     renderSignedOut() {
@@ -162,7 +176,7 @@ class App extends Element {
     renderPrivacyLink() {
         return html`
             <a href=${this.config.privacyUrl} target="_blank" rel="noopener">
-                ${t('signed_out.privacy')}<span class="visually-hidden"> ${t('signed_out.new_tab')}</span>${icon('external')}
+                ${t('link.privacy')}<span class="visually-hidden"> ${t('link.new_tab')}</span>${icon('external')}
             </a>
         `;
     }
@@ -198,8 +212,10 @@ class App extends Element {
         switch (this.route.screen) {
             case 'start':
                 return html`<bp-start .config=${this.config} .member=${this.session.member}></bp-start>`;
+            case 'account':
+                return html`<bp-account .config=${this.config} .member=${this.session.member}></bp-account>`;
             case 'under-construction':
-                return this.renderDeadEnd('under-construction', this.route.name, this.route.offersLogout);
+                return this.renderDeadEnd('under-construction', this.route.name);
             default:
                 return this.renderDeadEnd('page-not-found');
         }
@@ -218,10 +234,9 @@ class App extends Element {
         `;
     }
 
-    renderDeadEnd(kind, name, offersLogout = false) {
+    renderDeadEnd(kind, name) {
         return html`
-            <bp-dead-end .kind=${kind} .name=${name && t(name)} .offersLogout=${offersLogout} .config=${this.config}
-                .member=${this.session.member}></bp-dead-end>
+            <bp-dead-end .kind=${kind} .name=${name && t(name)} .config=${this.config} .member=${this.session.member}></bp-dead-end>
         `;
     }
 }

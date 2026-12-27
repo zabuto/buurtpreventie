@@ -13,6 +13,18 @@ const LINES = {
     external: svg`<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path>`,
     eye: svg`<path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"></path><circle cx="12" cy="12" r="3"></circle>`,
     'eye-off': svg`<path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A10.4 10.4 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-3.1 4M6.6 6.6A17 17 0 0 0 2.5 12S6 19 12 19a9.7 9.7 0 0 0 5.4-1.6"></path>`,
+    person: svg`<circle cx="12" cy="7.5" r="4"></circle><path d="M4 21v-.5a8 8 0 0 1 16 0v.5"></path>`,
+    bell: svg`<path d="M18 9a6 6 0 0 0-12 0c0 5-3 8-3 8h18s-3-3-3-8M10.5 21a2 2 0 0 0 3 0"></path>`,
+    contrast: svg`<circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path>`,
+    globe: svg`<circle cx="12" cy="12" r="9"></circle><ellipse cx="12" cy="12" rx="4" ry="9"></ellipse><path d="M3 12h18"></path>`,
+    link: svg`<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L12 5M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19"></path>`,
+    lifebuoy: svg`<circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4"></circle><path d="m5.6 5.6 3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6"></path>`,
+    book: svg`<path d="M20 17V2H6.5a2.5 2.5 0 0 0-2.5 2.5v15A2.5 2.5 0 0 0 6.5 22H20v-5H6.5A2.5 2.5 0 0 0 4 19.5"></path>`,
+    phone: svg`<rect x="6" y="3" width="12" height="18" rx="2"></rect><path d="M11 17.5h2"></path>`,
+    history: svg`<path d="M2 4v6h6M3.5 15a9 9 0 1 0 2-9.400L2 10M12 7v5l4 2"></path>`,
+    shield: svg`<path d="M12 21s8-3.5 8-9.5V6l-8-3-8 3v5.5C4 17.5 12 21 12 21z"></path>`,
+    accessibility: svg`<circle cx="12" cy="4.5" r="1"></circle><path d="M4.5 9l7.5 1 7.5-1M12 10v5M8.5 21l3.5-6 3.5 6"></path>`,
+    'log-out': svg`<path d="M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4M16 7l5 5-5 5M21 12H9"></path>`,
     check: svg`<path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"></path>`,
 };
 

@@ -12,13 +12,12 @@ const KINDS = {
 };
 
 /**
- * A page where the walker cannot go on: what is the matter, one button that helps and the way to Hulp en spoed. An
- * under-construction page carries the name of the page to come in `name`. "Try again" sends the event "retry", the
- * button to log out "log-out".
+ * A page where the walker cannot go on: what is the matter, one button that helps and the way to Spoed en contact. An
+ * under-construction page carries the name of the page to come in `name`. "Try again" sends the event "retry".
  */
 class DeadEnd extends Screen {
     static get properties() {
-        return { ...super.properties, kind: { type: String }, name: { type: String }, offersLogout: { type: Boolean } };
+        return { ...super.properties, kind: { type: String }, name: { type: String } };
     }
 
     get pageTitle() {
@@ -36,15 +35,10 @@ class DeadEnd extends Screen {
                 ${texts.map((key) => html`<p>${t(key)}</p>`)}
                 <div class="screen-actions">
                     ${this.renderAction(action)}
-                    ${this.offersLogout ? this.renderLogout() : nothing}
                     ${this.member ? html`<a class="help-link" href="#/help">${t('page.help')}</a>` : nothing}
                 </div>
             </div>
         `;
-    }
-
-    renderLogout() {
-        return html`<button class="button button-outline" type="button" @click=${() => this.send('log-out')}>${t('account.log_out')}</button>`;
     }
 
     renderAction(action) {

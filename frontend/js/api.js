@@ -7,6 +7,7 @@ const ENDPOINTS = {
     requestCode: ['POST', '/auth/login-code'],
     verifyCode: ['POST', '/auth/login-code/verify'],
     me: ['GET', '/me'],
+    changeMe: ['PATCH', '/me'],
     myRounds: ['GET', '/me/rounds'],
     staffingGaps: ['GET', '/staffing-gaps'],
     signUp: ['PUT', '/rounds/{roundId}/walkers/me'],
@@ -57,14 +58,14 @@ async function problemOf(response) {
 }
 
 /**
- * Calls an endpoint of the table and gives its answer, or null for an answer without a body.
+ * Calls an endpoint of the table and gives its answer, or null for an answer without a body. The API answers in
+ * `language`, that of the page unless the caller asks for another.
  *
  * @throws {ApiError|NoConnection}
  */
-export async function call(name, { parameters = {}, query = {}, body } = {}) {
+export async function call(name, { parameters = {}, query = {}, body, language = document.documentElement.lang } = {}) {
     const [method, path] = ENDPOINTS[name];
-    // Messages of the API come in this language; the browser would ask for its own.
-    const headers = { Accept: 'application/json', 'Accept-Language': document.documentElement.lang };
+    const headers = { Accept: 'application/json', 'Accept-Language': language };
     if (method !== 'GET') {
         headers['csrf-token'] = csrfToken();
     }

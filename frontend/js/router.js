@@ -1,6 +1,6 @@
 // `signedOut` marks a page for a visitor; on any other page a visitor gets the login page. `tab` is the tab a page
-// belongs to; 'origin' keeps the tab the walker came from. `name` is the key of the page name. `offersLogout` puts the
-// button to log out on a page that is under construction.
+// belongs to; 'origin' keeps the tab the walker came from. `name` is the key of the page name. `titleInBar` puts that name
+// in the top bar, as the heading of the page, where other pages have the name of the association.
 const ROUTES = [
     { pattern: '/', screen: 'start', tab: 'start' },
     { pattern: '/login', screen: 'login', signedOut: true },
@@ -10,7 +10,15 @@ const ROUTES = [
     { pattern: '/rounds/new', screen: 'under-construction', tab: 'origin', name: 'page.plan_round' },
     { pattern: '/rounds/:id', screen: 'under-construction', tab: 'origin', name: 'page.round' },
     { pattern: '/report/:id', screen: 'under-construction', tab: 'origin', name: 'page.report' },
-    { pattern: '/account', screen: 'under-construction', name: 'page.account', offersLogout: true },
+    { pattern: '/account', screen: 'account', name: 'page.account', titleInBar: true },
+    { pattern: '/account/details', screen: 'under-construction', name: 'page.details' },
+    { pattern: '/account/notifications', screen: 'under-construction', name: 'page.notifications' },
+    { pattern: '/account/display', screen: 'under-construction', name: 'page.display' },
+    { pattern: '/account/language', screen: 'under-construction', name: 'page.language' },
+    { pattern: '/account/integrations', screen: 'under-construction', name: 'page.integrations' },
+    { pattern: '/account/integrations/new', screen: 'under-construction', name: 'page.new_integration' },
+    { pattern: '/account/activity', screen: 'under-construction', name: 'page.activity' },
+    { pattern: '/account/install-app', screen: 'under-construction', name: 'page.install_app' },
     { pattern: '/help', screen: 'under-construction', name: 'page.help' },
     { pattern: '/handbook', screen: 'under-construction', name: 'page.handbook' },
     { pattern: '/welcome/:secret', screen: 'under-construction', name: 'page.welcome', signedOut: true },

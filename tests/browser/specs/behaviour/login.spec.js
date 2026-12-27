@@ -99,6 +99,23 @@ test('an app whose session has ended asks to log in and returns to the page', as
     await expect(page.getByRole('heading', { level: 1, name: 'Kalender' })).toBeVisible();
 });
 
+test('the first login keeps the language of the phone, and the account shows the version, also in an app opened anew', async ({ page, context }) => {
+    const walker = await createWalker('Mary');
+    await logIn(page, walker);
+    await expect.poll(() => page.evaluate(async () => (await (await fetch('../api/v1/me')).json()).language)).toBe('nl');
+
+    await page.getByRole('link', { name: /Mijn account/ }).click();
+
+    const version = page.getByText(/^Versie (v\d|onbekend)/);
+    await expect(version).toBeVisible();
+    // A phone that closed the browser has only the cookie that remembers the device.
+    const cookies = await context.cookies();
+    await context.clearCookies();
+    await context.addCookies(cookies.filter((cookie) => cookie.expires > 0));
+    await page.reload();
+    await expect(version).toBeVisible();
+});
+
 test('a walker who logs out on the account page stays logged out after a reload', async ({ page }) => {
     const walker = await createWalker('Mary');
     await logIn(page, walker);

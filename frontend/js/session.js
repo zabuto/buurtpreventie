@@ -1,5 +1,5 @@
 import { ApiError, call, NoConnection } from './api.js';
-import { t } from './i18n.js';
+import { deviceLanguage, language, speak, t } from './i18n.js';
 
 const CODE_REQUEST = 'buurtpreventie.code-request';
 const CODE_VALIDITY = 60 * 60 * 1000;
@@ -13,6 +13,21 @@ export async function loadMember() {
             return null;
         }
         throw error;
+    }
+}
+
+/** A member reads the app in their own language, a visitor in that of the phone. */
+function languageOf(member) {
+    return (member && member.language) || deviceLanguage();
+}
+
+/**
+ * Keeps the language on the screen for a member who has none, so their mail comes in it too. A failure is told to
+ * nobody: the member did not ask for this, and the next start tries it.
+ */
+function keepLanguage(member) {
+    if (member.language === null) {
+        call('changeMe', { body: { language: language() } }).catch(() => {});
     }
 }
 
@@ -89,10 +104,16 @@ export class Session {
 
     /** Reads who is logged in, at the start of a visit and with "Try again". */
     async restore() {
-        this.member = await loadMember();
+        const member = await loadMember();
+        const own = languageOf(member);
+        if (own !== language()) {
+            this.app.applySettings(await this.app.loadSettings(own));
+        }
+        this.member = member;
         this.app.failure = null;
         this.app.requestUpdate();
         if (this.member) {
+            keepLanguage(this.member);
             this.leaveLogin();
         } else if (this.app.route.path === '/' && codeRequest()) {
             // A phone that closed the app while its owner read the mail opens it at the first page.
@@ -100,7 +121,11 @@ export class Session {
         }
     }
 
-    /** Opens the page a visitor asked for, which is in the address or, for a login with a code, in the request. */
+    /**
+     * Opens the page a visitor asked for, which is in the address or, for a login with a code, in the request. The
+     * settings are fetched once more, as only a member gets all of them. Everything is there before the screen changes,
+     * so the page of the login never shows in the language of the member.
+     */
     async open(detail) {
         const path = (detail && detail.returnTo) || this.returnPath();
         try {
@@ -108,11 +133,14 @@ export class Session {
             if (!member) {
                 throw new Error('The API does not know the session it opened.');
             }
+            const settings = await this.app.loadSettings(languageOf(member));
             forgetCodeRequest();
             this.expiredEmail = '';
             this.app.moveTo(path);
+            this.app.applySettings(settings);
             this.member = member;
             this.app.requestUpdate();
+            keepLanguage(member);
         } catch (error) {
             this.app.showFailure(error);
         }
@@ -123,8 +151,14 @@ export class Session {
             return;
         }
         this.expiredEmail = this.member.email;
-        this.member = null;
         this.app.announcements.clear();
+        this.showVisitor();
+    }
+
+    /** The texts in the language of the phone are there since the start. */
+    showVisitor() {
+        this.member = null;
+        speak(deviceLanguage());
         this.app.requestUpdate();
     }
 
@@ -141,9 +175,8 @@ export class Session {
             await call('logout');
             forgetCodeRequest();
             this.expiredEmail = '';
-            this.member = null;
+            this.showVisitor();
             this.app.moveTo('/login');
-            this.app.requestUpdate();
         } catch (error) {
             this.showLogoutFailure(error);
         } finally {

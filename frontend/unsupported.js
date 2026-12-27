@@ -88,8 +88,9 @@
         document.body.insertBefore(page, document.body.firstChild);
     }
 
+    // The rule of deviceLanguage() in js/i18n.js, which this browser cannot read.
+    var language = /^nl\b/i.test(navigator.language) ? 'nl' : 'en';
     getJson('../api/v1/config', function (config) {
-        var language = config && config.language === 'en' ? 'en' : 'nl';
         document.documentElement.lang = language;
         getJson('i18n/' + language + '.json', function (texts) {
             if (texts) {

@@ -1,5 +1,5 @@
-import { CONFIG, expect, mockApi, tabTo, test } from '../../support/test.js';
-import { round, startAnswers } from '../../support/rounds.js';
+import { expect, mockApi, tabTo, test } from '../../support/test.js';
+import { MARY, round, startAnswers } from '../../support/rounds.js';
 
 const EIGHT_O_CLOCK = '2026-11-16T19:00:00Z';
 
@@ -154,10 +154,10 @@ test('a walker opens the round from the card with the keyboard alone', async ({ 
     await expect(page).toHaveURL(new RegExp(`#/rounds/${current.id}$`));
 });
 
-test('the card speaks English for an association in English', async ({ page }) => {
+test('the card speaks English to a member who reads English', async ({ page }) => {
     await page.clock.install({ time: '2026-11-16T18:50:00Z' });
     const current = round(EIGHT_O_CLOCK, ['Mary', 'Daan'], { reported: false });
-    await mockApi(page, { ...startAnswers({ current: [current] }), 'GET /config': { ...CONFIG, language: 'en' } });
+    await mockApi(page, startAnswers({ current: [current], me: { ...MARY, language: 'en' } }));
     await page.goto('/app/');
 
     await expect(page.getByRole('link', { name: /^Your round starts soon/ })).toContainText('Starts at 20:00 · you and Daan');

@@ -8,8 +8,17 @@ for (const [hash, title, tab] of [
     ['#/calendar', 'Kalender', 'Kalender'],
     ['#/my-rounds', 'Mijn rondes', 'Mijn rondes'],
     ['#/account', 'Mijn account', null],
-    ['#/help', 'Hulp en spoed', null],
+    ['#/account/details', 'Mijn gegevens', null],
+    ['#/account/notifications', 'Meldingen', null],
+    ['#/account/display', 'Weergave', null],
+    ['#/account/language', 'Taal', null],
+    ['#/account/integrations', 'Koppelingen', null],
+    ['#/account/integrations/new', 'Nieuwe koppeling', null],
+    ['#/account/activity', 'Mijn activiteit', null],
+    ['#/account/install-app', 'App op de telefoon', null],
+    ['#/help', 'Spoed en contact', null],
     ['#/handbook', 'Handleiding voor lopers', null],
+    ['#/welcome/0123456789abcdef', 'Welkom', null],
     ['#/rounds/0193a000-0000-7000-8000-000000000001', 'Ronde', null],
     ['#/unknown', 'Pagina niet gevonden', null],
 ]) {
@@ -22,6 +31,32 @@ for (const [hash, title, tab] of [
         await expect(heading(page, title)).not.toBeFocused();
         await expect(page).toHaveTitle(`${title} - Neighbourhood Watch Example`);
         await expect(activeTab(page)).toHaveText(tab ? [tab] : []);
+    });
+}
+
+// The app on a home screen has no back button of a browser.
+for (const hash of [
+    '#/rounds/new',
+    '#/rounds/0193a000-0000-7000-8000-000000000001',
+    '#/report/0193a000-0000-7000-8000-000000000001',
+    '#/account/details',
+    '#/account/notifications',
+    '#/account/display',
+    '#/account/language',
+    '#/account/integrations',
+    '#/account/integrations/new',
+    '#/account/activity',
+    '#/account/install-app',
+    '#/help',
+    '#/handbook',
+]) {
+    test(`${hash} has a way back of its own`, async ({ page }) => {
+        await mockApi(page, startAnswers());
+
+        await page.goto(`/app/${hash}`);
+
+        const link = page.getByRole('banner').getByRole('link', { name: 'Mijn account', exact: true });
+        await expect(link.or(page.getByRole('main').getByRole('button', { name: 'Terug' }))).toBeVisible();
     });
 }
 
@@ -41,22 +76,23 @@ test('"Terug" goes to the previous page, or to Start when there is none', async 
     await page.goto('/app/#/calendar');
     await page.getByRole('link', { name: /Mijn account/ }).click();
 
+    await page.getByRole('link', { name: 'Handleiding voor lopers' }).click();
     await page.getByRole('button', { name: 'Terug' }).click();
-    await expect(heading(page, 'Kalender')).toBeFocused();
+    await expect(heading(page, 'Mijn account')).toBeFocused();
 
     await page.goto('about:blank');
-    await page.goto('/app/#/account');
+    await page.goto('/app/#/handbook');
     await page.getByRole('button', { name: 'Terug' }).click();
     await expect(page.getByRole('region', { name: 'Loopmaatje nodig' })).toBeVisible();
 });
 
 test('"Terug" goes to Start after going back to the first page of a visit', async ({ page }) => {
     await mockApi(page, startAnswers());
-    await page.goto('/app/#/account');
+    await page.goto('/app/#/handbook');
     await page.getByRole('link', { name: 'Kalender' }).click();
     await expect(heading(page, 'Kalender')).toBeVisible();
     await page.goBack();
-    await expect(heading(page, 'Mijn account')).toBeVisible();
+    await expect(heading(page, 'Handleiding voor lopers')).toBeVisible();
 
     await page.getByRole('button', { name: 'Terug' }).click();
 
@@ -75,7 +111,7 @@ for (const [state, answer, title] of [
 
         await expect(heading(page, title)).toBeFocused();
         await expect(page).toHaveTitle(`${title} - Neighbourhood Watch Example`);
-        await expect(page.getByRole('link', { name: 'Hulp en spoed' })).toBeVisible();
+        await expect(page.getByRole('link', { name: 'Spoed en contact' })).toBeVisible();
         gaps = { gaps: [] };
         await page.getByRole('button', { name: 'Opnieuw proberen' }).click();
         await expect(page.getByRole('region', { name: 'Loopmaatje nodig' })).toBeVisible();
@@ -88,12 +124,12 @@ for (const [state, hash, more] of [
     ['a failure of the app', '#/', { 'GET /staffing-gaps': [500, {}] }],
     ['no connection', '#/', { 'GET /staffing-gaps': 'no connection' }],
 ]) {
-    test(`a walker who is logged in finds 112 under Hulp en spoed alone, not on the page for ${state}`, async ({ page }) => {
+    test(`a walker who is logged in finds 112 under Spoed en contact alone, not on the page for ${state}`, async ({ page }) => {
         await mockApi(page, { ...startAnswers(), ...more });
 
         await page.goto(`/app/${hash}`);
 
-        await expect(page.getByRole('link', { name: 'Hulp en spoed' })).toBeVisible();
+        await expect(page.getByRole('link', { name: 'Spoed en contact' })).toBeVisible();
         await expect(page.locator('a[href^="tel:"]')).toHaveCount(0);
         await expect(page.locator('body')).not.toContainText('112');
     });
@@ -132,7 +168,10 @@ test('no link of the app leads to a page it does not know', async ({ page }) => 
         toVisit.push(...links.filter((link) => !visited.has(link) && !toVisit.includes(link)));
     }
 
-    expect([...visited]).toEqual(expect.arrayContaining(['#/calendar', '#/my-rounds', '#/account', '#/help']));
+    expect([...visited]).toEqual(expect.arrayContaining([
+        '#/calendar', '#/my-rounds', '#/account', '#/account/details', '#/account/notifications', '#/account/display',
+        '#/account/language', '#/account/integrations', '#/account/activity', '#/account/install-app', '#/help', '#/handbook',
+    ]));
 });
 
 test('the initials lead to the account', async ({ page }) => {

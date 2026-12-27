@@ -1,19 +1,32 @@
-let texts = {};
+/** The texts fetched so far, by language: a language that was on the screen returns without a connection. */
+const textsByLanguage = {};
 let locale = 'nl';
 
-/** Loads the texts of a language and names it on the page, where screen readers and hyphenation read it. */
+/** The language of the phone when that is Dutch, and otherwise English. */
+export function deviceLanguage() {
+    return /^nl\b/i.test(navigator.language) ? 'nl' : 'en';
+}
+
+/** Fetches the texts of a language, 'nl' or 'en'; the screen keeps its language until `speak()`. */
 export async function loadTexts(language) {
-    locale = language === 'en' ? 'en' : 'nl';
-    const response = await fetch(`i18n/${locale}.json`);
+    if (textsByLanguage[language]) {
+        return;
+    }
+    const response = await fetch(`i18n/${language}.json`);
     if (!response.ok) {
         throw new Error(`The texts answered ${response.status}.`);
     }
-    texts = await response.json();
-    document.documentElement.lang = locale;
+    textsByLanguage[language] = await response.json();
+}
+
+/** Switches to a language that `loadTexts()` fetched, and names it on the page for screen readers and hyphenation. */
+export function speak(language) {
+    locale = language;
+    document.documentElement.lang = language;
 }
 
 export function hasTexts() {
-    return Object.keys(texts).length > 0;
+    return locale in textsByLanguage;
 }
 
 export function language() {
@@ -22,6 +35,7 @@ export function language() {
 
 /** The text of a key with its {parameters} filled in. A count picks the key ending in .one or .other. */
 export function t(key, parameters = {}) {
+    const texts = textsByLanguage[locale];
     const text = texts[key] || texts[`${key}.${parameters.count === 1 ? 'one' : 'other'}`] || key;
 
     return text.replace(/\{(\w+)\}/g, (placeholder, name) => (name in parameters ? parameters[name] : placeholder));

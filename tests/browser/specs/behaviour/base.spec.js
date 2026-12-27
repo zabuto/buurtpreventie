@@ -26,17 +26,6 @@ test('the app shows the name the association set', async ({ page }) => {
     await expect(page.locator('.brand-name')).toHaveText(associationShortName);
 });
 
-for (const [language, heading] of [['nl', 'Pagina niet gevonden'], ['en', 'Page not found']]) {
-    test(`the app speaks the language of the association: ${language}`, async ({ page }) => {
-        await mockApi(page, { 'GET /config': { ...CONFIG, language }, 'GET /me': { displayName: 'Mary V.', roles: [] } });
-
-        await page.goto('/app/#/unknown');
-
-        await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
-        await expect(page.locator('html')).toHaveAttribute('lang', language);
-    });
-}
-
 for (const [colorScheme, color] of [['light', 'rgb(122, 31, 92)'], ['dark', 'rgb(240, 168, 216)']]) {
     test(`the app takes the colour of the association in ${colorScheme} mode`, async ({ page }) => {
         await page.emulateMedia({ colorScheme });
@@ -103,13 +92,28 @@ for (const knowsModules of [true, false]) {
             await expect(page.getByRole('contentinfo')).toContainText('Spoed of gevaar? Bel direct 112.');
         });
 
-        test('the page speaks Dutch when the settings do not arrive', async ({ page }) => {
+        test('the page says so without the settings of the association too', async ({ page }) => {
             await mockApi(page, { 'GET /config': [500, {}] });
 
             await page.goto('/app/');
 
             await expect(page.getByRole('heading', { level: 1, name: 'Update nodig' })).toBeVisible();
         });
+
+        for (const locale of ['en-GB', 'fr-FR']) {
+            test.describe(`on a phone in ${locale}`, () => {
+                test.use({ locale });
+
+                test('the page speaks English, whatever the language of the association', async ({ page }) => {
+                    await mockApi(page, { 'GET /config': { ...CONFIG, language: 'nl' } });
+
+                    await page.goto('/app/');
+
+                    await expect(page.getByRole('heading', { level: 1, name: 'Update needed' })).toBeVisible();
+                    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+                });
+            });
+        }
     });
 }
 

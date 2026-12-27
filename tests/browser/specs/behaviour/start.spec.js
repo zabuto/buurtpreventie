@@ -1,5 +1,5 @@
-import { CONFIG, expect, mockApi, tabTo, test } from '../../support/test.js';
-import { gap, MONDAY_EVENING, round, startAnswers } from '../../support/rounds.js';
+import { expect, mockApi, tabTo, test } from '../../support/test.js';
+import { gap, MARY, MONDAY_EVENING, round, startAnswers } from '../../support/rounds.js';
 
 const next = (page) => page.getByRole('region', { name: 'Je volgende ronde' });
 const open = (page) => page.getByRole('region', { name: 'Loopmaatje nodig' });
@@ -24,7 +24,7 @@ for (const [time, dutch, english] of [
         const now = `2026-11-16T${time}:00+01:00`;
         await page.clock.setFixedTime(now);
         let language = 'nl';
-        await mockApi(page, { ...startAnswers(), 'GET /config': () => ({ ...CONFIG, language }) });
+        await mockApi(page, { ...startAnswers(), 'GET /me': () => ({ ...MARY, language }) });
 
         await page.goto('/app/');
         await expect(page.getByRole('heading', { level: 1 })).toHaveText(`${dutch}, Mary`);
