@@ -46,7 +46,7 @@ This is the only list of walker screens on a phone; the phase plan points here. 
 gets a row here with status "draft" and its height in the same change. Canvas titles are quoted from the canvas,
 without the mark in front and the status after the "·".
 
-As of 27 December 2026.
+As of 28 December 2026.
 
 ### Sign-in
 
@@ -83,10 +83,11 @@ What Start does and which rules it follows: [start.md](start.md).
 
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
-| `calendar.png` | Kalender | draft | 844 |
-| `calendar-offline.png` | Kalender — offline | draft | 946 (scrolls) |
+| `calendar.png` | Kalender — volgende week | draft | 986 (scrolls) |
+| `calendar-offline.png` | Kalender — offline, volgende week | draft | 1103 (scrolls) |
 | `calendar-list.png` | Kalender — lijst | draft | 1213 (scrolls) |
-| `calendar-past.png` | Kalender — vorige week | draft | 1028 (scrolls) |
+| `calendar-past.png` | Kalender — vorige week | draft | 1077 (scrolls) |
+| `calendar-thursday.png` | Kalender — deze week, op donderdag | draft | 1143 (scrolls) |
 
 ### Planning a round
 
