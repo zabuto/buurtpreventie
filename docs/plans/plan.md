@@ -961,6 +961,7 @@ Op dezelfde basis als fase 5, eerst op een telefoon, met een eigen ontwerp- en g
 ### Fase 5c — Frontend op tablet en desktop
 
 - [ ] Responsive vanaf de mobiele schermen: maandraster met dagdelen in de kalender, met pijltjestoetsen; lijsten en formulieren die de breedte benutten; de navigatie voor een breed scherm.
+- [ ] De kalender leest op een breed scherm in dezelfde volgorde als op een telefoon: per dag, met ochtend, middag en avond, en dan de volgende dag (`docs/plans/phase-5-rounds.md`, Ontwerp, punt 13). De HTML blijft per dag; alleen de CSS zet de dagen naast elkaar, met de dagdelen van boven naar beneden. De blokken met een ronde zijn die van de telefoon. Haalt die CSS de tabel weg voor een schermlezer, dan geeft de HTML de rollen zelf. Dezelfde test op de volgorde, ook met Tab, draait op de breedte van een desktop.
 - [ ] Het vinkje "Ingelogd blijven" vanaf 768 px, standaard uit (fase 2, beslissing 9); op een telefoon blijft de loper altijd ingelogd, zonder vinkje (fase 5).
 - [ ] Browsertests op tablet- en desktopbreedte naast die van fase 5.
 
