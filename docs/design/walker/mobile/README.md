@@ -240,6 +240,17 @@ in the look of the status "good". The image shows the steps for the iPhone.
 | `under-construction.png` | In aanbouw | approved 2026-12-26 | 844 |
 | `browser-unsupported.png` | Browser te oud | approved 2026-12-25 | 844 |
 
+### Desktop
+
+| Image | Canvas title | Status | Size (CSS px) |
+| --- | --- | --- | --- |
+| `calendar-desktop.png` | Kalender — desktop, deze week (donderdag) | later (phase 5c) | 1280 × 900 |
+| `calendar-desktop-past.png` | Kalender — desktop, vorige week | later (phase 5c) | 1280 × 900 |
+| `calendar-desktop-next.png` | Kalender — desktop, volgende week | later (phase 5c) | 1280 × 900 |
+| `start-desktop.png` | Start — desktop | later (phase 5c) | 1280 × 900 |
+
+These stand on the page Desktop of the canvas. Once approved, their images go in `docs/design/walker/desktop/`.
+
 Why the groups are as they are:
 
 - "Geen verbinding" and "Nieuwe versie beschikbaar" belong to Start: each is the start screen with a notice at the top.

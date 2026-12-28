@@ -57,7 +57,8 @@ De hele fase is klaar met deel 4.
 
 Niet in deze fase: schermen voor coördinator, analist en beheerder (fase 5b, met het beheerscherm voor de instellingen,
 de MCP-schakelaar en de contrastmelding uit de open punten van fase 3 en 4, en de beheerschermen voor MCP en tokens
-uit `docs/plans/phase-4-misuse-guards.md`), en brede schermen (fase 5c, met het maandraster).
+uit `docs/plans/phase-4-misuse-guards.md`), en brede schermen (fase 5c, met de week in kolommen en de maandkalender op
+Start).
 
 ## Schermen
 
@@ -1795,8 +1796,8 @@ Gemeld, niet in deze fase opgelost:
   (beslissing 67) en de knop die alle gekozen leden in één keer terugzet (`POST /admin/members/mcp-allowed/reset`); en
   het overzicht van alle actieve tokens (`GET /admin/api-tokens`) met intrekken van alle tokens van één lid
   (`POST /admin/members/{id}/api-tokens/revoke`).
-- **Fase 5c** maakt de schermen responsive voor tablet en desktop, met het maandraster (`calendar-desktop`) en het
-  vinkje "Ingelogd blijven" vanaf 768 px (fase 2, beslissing 9).
+- **Fase 5c** maakt de schermen responsive voor tablet en desktop, met de week in kolommen (`calendar-desktop`), de
+  maandkalender op Start (`start-desktop`) en het vinkje "Ingelogd blijven" vanaf 768 px (fase 2, beslissing 9).
 - **De testsessie met lopers** komt na de eerste release (beslissing 3).
 - **Opengrep scant geen JavaScript** (vastgesteld 12). Regels voor `frontend/` (bijvoorbeeld `innerHTML`,
   `unsafeHTML`, `eval`) kunnen erbij als de frontend groeit.
