@@ -6,9 +6,12 @@ namespace App\Tests\Patrol\UseCase\ChangeRound;
 
 use App\Patrol\Domain\Catalogue\MeetingPoint;
 use App\Patrol\Domain\Catalogue\MeetingPointArchived;
+use App\Patrol\Domain\Round\Reminders;
 use App\Patrol\Domain\Round\Round;
 use App\Patrol\UseCase\ChangeRound\ChangeRound;
 use App\Patrol\UseCase\ChangeRound\ChangeRoundHandler;
+use App\Settings\Domain\Setting;
+use App\Settings\UseCase\GetReminderLeadTime\GetReminderLeadTimeHandler;
 use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\Actor;
 use App\Shared\Domain\AuditedAction;
@@ -17,6 +20,7 @@ use App\Shared\Domain\Role;
 use App\Tests\Patrol\Domain\Round\RoundFixture;
 use App\Tests\Patrol\Fake\InMemoryMeetingPointRepository;
 use App\Tests\Patrol\Fake\InMemoryRoundRepository;
+use App\Tests\Settings\Fake\InMemorySettingRepository;
 use App\Tests\Shared\Fake\FakeAuthorization;
 use App\Tests\Shared\Fake\FixedExecutionContext;
 use App\Tests\Shared\Fake\ImmediateTransaction;
@@ -24,6 +28,7 @@ use App\Tests\Shared\Fake\RecordingAuditTrail;
 use App\Tests\Shared\Fake\RecordingNotifier;
 use DateTimeImmutable;
 use Override;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
@@ -41,6 +46,7 @@ final class ChangeRoundHandlerTest extends TestCase
     private InMemoryMeetingPointRepository $meetingPoints;
     private RecordingAuditTrail $auditTrail;
     private RecordingNotifier $notifier;
+    private InMemorySettingRepository $settings;
     private Round $round;
 
     #[Override]
@@ -50,6 +56,7 @@ final class ChangeRoundHandlerTest extends TestCase
         $this->meetingPoints = new InMemoryMeetingPointRepository();
         $this->auditTrail = new RecordingAuditTrail();
         $this->notifier = new RecordingNotifier();
+        $this->settings = new InMemorySettingRepository();
         $this->round = RoundFixture::withWalkers(Uuid::v7(), 1);
         $this->rounds->add($this->round);
     }
@@ -213,6 +220,46 @@ final class ChangeRoundHandlerTest extends TestCase
     }
 
     /**
+     * It is 15 November and the reminder goes out two days ahead: the one for 17 November may have gone out, so its
+     * walkers cannot count on it. The one for 18 November is to come and tells the new start.
+     */
+    #[DataProvider('newStartsAroundTheDayOfTheReminder')]
+    #[Test]
+    public function it_tells_the_walkers_of_a_new_start_the_reminder_may_miss(string $newStart, int $mails): void
+    {
+        $this->settings->add(Setting::of('patrol.reminder_days_ahead', '2'));
+        $round = $this->roundOf(Uuid::v7());
+
+        $this->handler()(new ChangeRound($round->id()->toRfc4122(), $newStart));
+
+        $this->assertCount($mails, $this->notifier->sent);
+    }
+
+    /**
+     * @return iterable<string, array{string, int}>
+     */
+    public static function newStartsAroundTheDayOfTheReminder(): iterable
+    {
+        yield 'its reminders went out yesterday' => ['2026-11-16T20:00:00+01:00', 1];
+        yield 'its reminders go out today, at the end of the local day' => ['2026-11-17T23:30:00+01:00', 1];
+        yield 'its reminders go out tomorrow, at the start of the local day' => ['2026-11-18T00:30:00+01:00', 0];
+    }
+
+    /**
+     * A round planned after its reminders went out has none, also when it stays on its day.
+     */
+    #[Test]
+    public function it_tells_the_walkers_of_a_new_meeting_point_when_the_round_missed_its_reminder(): void
+    {
+        $this->settings->add(Setting::of('patrol.reminder_days_ahead', '6'));
+        $round = $this->roundOf(Uuid::v7());
+
+        $this->handler()(new ChangeRound($round->id()->toRfc4122(), meetingPointId: $this->meetingPoint('Speeltuin')->id()->toRfc4122()));
+
+        $this->assertSame(['round.changed'], \array_column($this->notifier->sent, 'type'));
+    }
+
+    /**
      * A mail never holds the note, so one about it would tell the walkers nothing.
      */
     #[Test]
@@ -251,12 +298,14 @@ final class ChangeRoundHandlerTest extends TestCase
         return new ChangeRoundHandler(
             $this->rounds,
             $this->meetingPoints,
+            new Reminders(),
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
             $this->notifier,
             new ImmediateTransaction(),
             new MockClock(self::NOW),
             new FixedExecutionContext(new Actor($actor ?? Uuid::v7(), [Role::Coordinator])),
+            new GetReminderLeadTimeHandler($this->settings),
         );
     }
 }

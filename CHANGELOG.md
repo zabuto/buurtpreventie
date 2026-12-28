@@ -141,8 +141,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   association. In dark mode a mail turns dark, with the dark primary colour of the association. Mails use only CSS
   that mail programs keep, spacing as padding on table cells and no rounded corners, so they look alike in Outlook,
   webmail and mail apps.
-- A new start or meeting point of a round goes by mail to its other walkers once the reminder went out; before that,
-  the reminder tells it.
+- A new start or meeting point of a round goes by mail to its other walkers once the reminder went out, or when the
+  reminders of its day may have gone out without it; otherwise the reminder tells it.
 - The reminder goes out as many days ahead as the setting `reminderDaysAhead` says, counted on the local clock. No
   reminder goes out until the app has a scheduler.
 - With the setting `apiAccess` off, every API token is refused from its next request and no new token can be made

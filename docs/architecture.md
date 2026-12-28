@@ -570,7 +570,8 @@ per local day: the first run of `NotifyBuddyNeeded` from the set hour on claims 
 days only, no member. A walker who withdraws mails the walkers of a round that drops below its minimum at most twice in 24
 hours per round (`WithdrawalMails::claim()`); a further withdrawal goes through without a mail. A new start or meeting
 point (`ChangeRound`) goes by mail to the other walkers once the reminder of the round went out to any of them
-(`Round::isReminded()`); before that, the reminder tells it. A deleted round is gone when its mail is written, so
+(`Round::isReminded()`), or when the day on which its reminders go out has begun, as they may have missed it
+(`Reminders::mayHaveGoneOutFor()`); otherwise the reminder tells it. A deleted round is gone when its mail is written, so
 `round.cancelled` carries the start. The log holds one line per mail, accepted or failed;
 what that does and does not tell is in [operations.md](operations.md#mail).
 

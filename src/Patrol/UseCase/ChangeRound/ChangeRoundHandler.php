@@ -6,9 +6,12 @@ namespace App\Patrol\UseCase\ChangeRound;
 
 use App\Patrol\Domain\Catalogue\MeetingPoint;
 use App\Patrol\Domain\Catalogue\MeetingPointRepository;
+use App\Patrol\Domain\Round\Reminders;
 use App\Patrol\Domain\Round\Round;
 use App\Patrol\Domain\Round\RoundRepository;
 use App\Patrol\Domain\Round\RoundStart;
+use App\Settings\UseCase\GetReminderLeadTime\GetReminderLeadTime;
+use App\Settings\UseCase\GetReminderLeadTime\GetReminderLeadTimeHandler;
 use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\AuditTrail;
 use App\Shared\Domain\Authorization;
@@ -23,8 +26,9 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Changes a round that has not started. Once its reminder went out, the other walkers get a mail about a new start or
- * meeting point, as they count on what the reminder said; before that, the reminder tells it.
+ * Changes a round that has not started. The other walkers get a mail about a new start or meeting point when they were
+ * reminded of the round, as they count on what the reminder said, or when the reminders of its day may have gone out
+ * without it. Otherwise the reminder tells it.
  */
 #[WriteAction(authorization: 'round.change', audit: 'round.changed')]
 final readonly class ChangeRoundHandler
@@ -32,12 +36,14 @@ final readonly class ChangeRoundHandler
     public function __construct(
         private RoundRepository $rounds,
         private MeetingPointRepository $meetingPoints,
+        private Reminders $reminders,
         private Authorization $authorization,
         private AuditTrail $auditTrail,
         private Notifier $notifier,
         private Transaction $transaction,
         private ClockInterface $clock,
         private ExecutionContext $executionContext,
+        private GetReminderLeadTimeHandler $leadTime,
     ) {
     }
 
@@ -70,7 +76,10 @@ final readonly class ChangeRoundHandler
             if ([] !== $changes) {
                 $this->auditTrail->record(new AuditedAction('round.changed', 'round', $round->id(), $changes));
             }
-            if ($wasReminded && (\array_key_exists('startsAt', $changes) || \array_key_exists('meetingPoint', $changes))) {
+            if (!\array_key_exists('startsAt', $changes) && !\array_key_exists('meetingPoint', $changes)) {
+                return;
+            }
+            if ($wasReminded || $this->reminders->mayHaveGoneOutFor($round, ($this->leadTime)(new GetReminderLeadTime())->daysAhead, $this->clock->now())) {
                 $this->tellOtherWalkers($round, $before['startsAt']);
             }
         });
