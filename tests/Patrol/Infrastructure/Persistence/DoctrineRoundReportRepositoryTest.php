@@ -46,9 +46,10 @@ final class DoctrineRoundReportRepositoryTest extends KernelTestCase
         $round = Round::plan(
             new RoundStart(new DateTimeImmutable('2026-11-10T21:00:00+00:00')),
             $firstWalker,
-            new StaffingRule(minimumWalkers: 1, maximumWalkers: 7),
+            new StaffingRule(minimumWalkers: 2, maximumWalkers: 7),
             new DateTimeImmutable('2026-11-01T12:00:00+00:00'),
         );
+        $round->signUp(Uuid::v7(), new DateTimeImmutable('2026-11-01T12:00:00+00:00'));
         $report = $round->submitReport($firstWalker, $outcome, 'Poort stond open.', new DateTimeImmutable('2026-11-10T23:00:00+00:00'), Channel::Web);
         $this->entityManager->persist($outcome);
         $this->entityManager->persist($round);
@@ -74,9 +75,10 @@ final class DoctrineRoundReportRepositoryTest extends KernelTestCase
         $round = Round::plan(
             new RoundStart(new DateTimeImmutable('2026-11-10T21:00:00+00:00')),
             $firstWalker,
-            new StaffingRule(minimumWalkers: 1, maximumWalkers: 7),
+            new StaffingRule(minimumWalkers: 2, maximumWalkers: 7),
             new DateTimeImmutable('2026-11-01T12:00:00+00:00'),
         );
+        $round->signUp(Uuid::v7(), new DateTimeImmutable('2026-11-01T12:00:00+00:00'));
         $report = $round->submitReport($firstWalker, $outcome, null, new DateTimeImmutable('2026-11-10T23:00:00+00:00'), Channel::Web);
         $this->entityManager->persist($outcome);
         $this->entityManager->persist($round);
@@ -101,9 +103,10 @@ final class DoctrineRoundReportRepositoryTest extends KernelTestCase
         $round = Round::plan(
             new RoundStart(new DateTimeImmutable('2026-11-10T21:00:00+00:00')),
             $firstWalker,
-            new StaffingRule(minimumWalkers: 1, maximumWalkers: 7),
+            new StaffingRule(minimumWalkers: 2, maximumWalkers: 7),
             new DateTimeImmutable('2026-11-01T12:00:00+00:00'),
         );
+        $round->signUp(Uuid::v7(), new DateTimeImmutable('2026-11-01T12:00:00+00:00'));
         $report = $round->submitReport($firstWalker, $outcome, null, new DateTimeImmutable('2026-11-10T23:00:00+00:00'), Channel::Web);
         $this->entityManager->persist($outcome);
         $this->entityManager->persist($round);

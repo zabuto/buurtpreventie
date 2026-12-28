@@ -252,16 +252,17 @@ abstract class RoundRaceTestCase extends KernelTestCase
     }
 
     /**
-     * A round of one walker that started an hour ago, which is walked until it is cancelled.
+     * A round of the walker and a buddy that started an hour ago, which is walked until it is cancelled.
      */
     final protected function walkedRound(Uuid $walker): Uuid
     {
         $round = Round::plan(
             new RoundStart(new DateTimeImmutable('-1 hour')),
             $walker,
-            new StaffingRule(minimumWalkers: 1, maximumWalkers: 2),
+            new StaffingRule(minimumWalkers: 2, maximumWalkers: 2),
             new DateTimeImmutable('-1 day'),
         );
+        $round->signUp($this->walker(), new DateTimeImmutable('-1 day'));
         $this->entityManager->persist($round);
         $this->entityManager->flush();
         $this->entityManager->clear();

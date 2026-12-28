@@ -61,8 +61,8 @@ final class SendRemindersHandlerTest extends TestCase
     public function it_reminds_as_many_days_ahead_as_the_association_set(): void
     {
         $this->settings->add(Setting::of('patrol.reminder_days_ahead', '3'));
-        $this->round('2026-11-16T20:00:00+00:00', 1, $this->jan);
-        $inThreeDays = $this->round('2026-11-18T20:00:00+00:00', 1, $this->jan);
+        $this->staffedRound('2026-11-16T20:00:00+00:00');
+        $inThreeDays = $this->staffedRound('2026-11-18T20:00:00+00:00');
 
         $this->handler([$this->jan])(new SendReminders());
 
@@ -80,9 +80,9 @@ final class SendRemindersHandlerTest extends TestCase
     public function it_counts_days_ahead_on_the_local_clock_across_the_clock_change(): void
     {
         $this->settings->add(Setting::of('patrol.reminder_days_ahead', '3'));
-        $this->round('2027-03-27T22:59:00+00:00', 1, $this->jan);
-        $atTen = $this->round('2027-03-28T20:00:00+00:00', 1, $this->jan);
-        $this->round('2027-03-28T22:00:00+00:00', 1, $this->jan);
+        $this->staffedRound('2027-03-27T22:59:00+00:00');
+        $atTen = $this->staffedRound('2027-03-28T20:00:00+00:00');
+        $this->staffedRound('2027-03-28T22:00:00+00:00');
 
         $this->handler([$this->jan], now: '2027-03-25T10:00:00+00:00')(new SendReminders());
 
@@ -95,8 +95,8 @@ final class SendRemindersHandlerTest extends TestCase
     #[Test]
     public function it_sends_a_walker_one_reminder_naming_all_their_rounds_of_tomorrow(): void
     {
-        $evening = $this->round('2026-11-16T20:00:00+00:00', 1, $this->jan);
-        $morning = $this->round('2026-11-16T08:00:00+00:00', 1, $this->jan);
+        $evening = $this->staffedRound('2026-11-16T20:00:00+00:00');
+        $morning = $this->staffedRound('2026-11-16T08:00:00+00:00');
 
         $this->handler([$this->jan])(new SendReminders());
 
@@ -113,7 +113,7 @@ final class SendRemindersHandlerTest extends TestCase
     public function it_sends_no_reminder_to_an_inactive_walker(): void
     {
         $piet = Uuid::v7();
-        $round = $this->round('2026-11-16T20:00:00+00:00', 2, $this->jan, $piet);
+        $round = $this->round('2026-11-16T20:00:00+00:00', $this->jan, $piet);
 
         $this->handler([$this->jan], inactive: [$piet])(new SendReminders());
 
@@ -126,9 +126,9 @@ final class SendRemindersHandlerTest extends TestCase
     #[Test]
     public function it_leaves_out_the_rounds_of_today_and_of_the_day_after_tomorrow(): void
     {
-        $this->round('2026-11-15T20:00:00+00:00', 1, $this->jan);
-        $tomorrow = $this->round('2026-11-16T20:00:00+00:00', 1, $this->jan);
-        $this->round('2026-11-17T08:00:00+00:00', 1, $this->jan);
+        $this->staffedRound('2026-11-15T20:00:00+00:00');
+        $tomorrow = $this->staffedRound('2026-11-16T20:00:00+00:00');
+        $this->staffedRound('2026-11-17T08:00:00+00:00');
 
         $this->handler([$this->jan])(new SendReminders());
 
@@ -141,10 +141,10 @@ final class SendRemindersHandlerTest extends TestCase
     #[Test]
     public function it_includes_the_rounds_from_local_midnight_up_to_the_next_local_midnight(): void
     {
-        $this->round('2026-11-15T22:59:00+00:00', 1, $this->jan);
-        $afterMidnight = $this->round('2026-11-15T23:00:00+00:00', 1, $this->jan);
-        $beforeMidnight = $this->round('2026-11-16T22:59:00+00:00', 1, $this->jan);
-        $this->round('2026-11-16T23:00:00+00:00', 1, $this->jan);
+        $this->staffedRound('2026-11-15T22:59:00+00:00');
+        $afterMidnight = $this->staffedRound('2026-11-15T23:00:00+00:00');
+        $beforeMidnight = $this->staffedRound('2026-11-16T22:59:00+00:00');
+        $this->staffedRound('2026-11-16T23:00:00+00:00');
 
         $this->handler([$this->jan])(new SendReminders());
 
@@ -164,10 +164,10 @@ final class SendRemindersHandlerTest extends TestCase
     #[Test]
     public function it_includes_the_whole_local_day_when_the_clock_changes(): void
     {
-        $this->round('2026-10-24T21:59:00+00:00', 1, $this->jan);
-        $afterMidnight = $this->round('2026-10-24T22:00:00+00:00', 1, $this->jan);
-        $beforeMidnight = $this->round('2026-10-25T22:59:00+00:00', 1, $this->jan);
-        $this->round('2026-10-25T23:00:00+00:00', 1, $this->jan);
+        $this->staffedRound('2026-10-24T21:59:00+00:00');
+        $afterMidnight = $this->staffedRound('2026-10-24T22:00:00+00:00');
+        $beforeMidnight = $this->staffedRound('2026-10-25T22:59:00+00:00');
+        $this->staffedRound('2026-10-25T23:00:00+00:00');
 
         $this->handler([$this->jan], now: '2026-10-24T10:00:00+00:00')(new SendReminders());
 
@@ -183,8 +183,8 @@ final class SendRemindersHandlerTest extends TestCase
     #[Test]
     public function it_names_only_the_rounds_below_their_minimum_as_seeking_a_buddy(): void
     {
-        $staffed = $this->round('2026-11-16T08:00:00+00:00', 1, $this->jan);
-        $seeking = $this->round('2026-11-16T20:00:00+00:00', 2, $this->jan);
+        $staffed = $this->staffedRound('2026-11-16T08:00:00+00:00');
+        $seeking = $this->round('2026-11-16T20:00:00+00:00', $this->jan);
 
         $this->handler([$this->jan])(new SendReminders());
 
@@ -200,8 +200,8 @@ final class SendRemindersHandlerTest extends TestCase
     #[Test]
     public function it_marks_each_reminded_participation_as_reminded(): void
     {
-        $morning = $this->round('2026-11-16T08:00:00+00:00', 1, $this->jan);
-        $evening = $this->round('2026-11-16T20:00:00+00:00', 1, $this->jan);
+        $morning = $this->staffedRound('2026-11-16T08:00:00+00:00');
+        $evening = $this->staffedRound('2026-11-16T20:00:00+00:00');
 
         $this->handler([$this->jan])(new SendReminders());
 
@@ -214,7 +214,7 @@ final class SendRemindersHandlerTest extends TestCase
     #[Test]
     public function it_sends_nothing_when_it_runs_a_second_time_on_the_same_day(): void
     {
-        $this->round('2026-11-16T20:00:00+00:00', 1, $this->jan);
+        $this->staffedRound('2026-11-16T20:00:00+00:00');
         $handler = $this->handler([$this->jan]);
         $handler(new SendReminders());
         $this->notifier->sent = [];
@@ -228,8 +228,8 @@ final class SendRemindersHandlerTest extends TestCase
     public function it_records_each_reminder_per_round_and_walker(): void
     {
         $piet = Uuid::v7();
-        $morning = $this->round('2026-11-16T08:00:00+00:00', 1, $this->jan);
-        $evening = $this->round('2026-11-16T20:00:00+00:00', 2, $this->jan, $piet);
+        $morning = $this->staffedRound('2026-11-16T08:00:00+00:00');
+        $evening = $this->round('2026-11-16T20:00:00+00:00', $this->jan, $piet);
 
         $this->handler([$this->jan, $piet])(new SendReminders());
 
@@ -252,7 +252,7 @@ final class SendRemindersHandlerTest extends TestCase
     #[Test]
     public function it_changes_nothing_when_access_is_denied(): void
     {
-        $round = $this->round('2026-11-16T20:00:00+00:00', 1, $this->jan);
+        $round = $this->staffedRound('2026-11-16T20:00:00+00:00');
         $authorization = FakeAuthorization::refusing();
 
         $refusal = null;
@@ -270,12 +270,20 @@ final class SendRemindersHandlerTest extends TestCase
         );
     }
 
-    private function round(string $startsAt, int $minimum, Uuid $firstWalker, Uuid ...$others): Round
+    /**
+     * The buddy is not in the member directory, so only Jan gets a reminder.
+     */
+    private function staffedRound(string $startsAt): Round
+    {
+        return $this->round($startsAt, $this->jan, Uuid::v7());
+    }
+
+    private function round(string $startsAt, Uuid $firstWalker, Uuid ...$others): Round
     {
         $round = Round::plan(
             new RoundStart(new DateTimeImmutable($startsAt)),
             $firstWalker,
-            new StaffingRule(minimumWalkers: $minimum, maximumWalkers: 7),
+            new StaffingRule(minimumWalkers: 2, maximumWalkers: 7),
             new DateTimeImmutable(self::CREATED_AT),
         );
         foreach ($others as $walker) {

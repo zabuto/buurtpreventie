@@ -20,9 +20,9 @@ start_in_past: A round cannot start in the past.
 invalid_phone_number: This phone number is not valid.
 invalid_coordinates: This position on the map is not valid.
 empty_comment: Write something in the comment.
-invalid_staffing_rule: The number of walkers is not valid. The maximum must be at least the minimum.
+invalid_staffing_rule: The number of walkers is not valid. The minimum is 2 or more, and the maximum must be at least the minimum.
 invalid_period: This period is not valid. Choose an end after the start, at most three months later, or a year for statistics.
-invalid_staffing_defaults: The number of walkers is not valid. The maximum must be at least the minimum.
+invalid_staffing_defaults: The number of walkers is not valid. The minimum is 2 or more, and the maximum must be at least the minimum.
 insufficient_contrast: This colour is hard to see on its background. Choose a darker or lighter colour.
 invalid_color: Write a colour as # with six characters, such as #1f5f8b.
 invalid_setting: This value does not fit this setting.

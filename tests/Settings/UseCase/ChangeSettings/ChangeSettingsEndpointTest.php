@@ -152,6 +152,8 @@ final class ChangeSettingsEndpointTest extends ApiTestCase
         yield 'empty emergency text' => [['emergencyText' => ''], 'emergencyText'];
         yield 'emergency text too long' => [['emergencyText' => \str_repeat('a', 2001)], 'emergencyText'];
         yield 'privacy page over http' => [['privacyUrl' => 'http://example.org/privacy'], 'privacyUrl'];
+        yield 'one walker as the minimum' => [['minimumWalkers' => 1], 'minimumWalkers'];
+        yield 'one walker as the maximum' => [['maximumWalkers' => 1], 'maximumWalkers'];
         yield 'reminder too far ahead' => [['reminderDaysAhead' => 8], 'reminderDaysAhead'];
         yield 'mail on open rounds at night' => [['openRoundsMailHour' => 21], 'openRoundsMailHour'];
         yield 'language without texts' => [['language' => 'de'], 'language'];

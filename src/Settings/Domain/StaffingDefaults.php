@@ -13,14 +13,17 @@ final readonly class StaffingDefaults
     public const int MINIMUM = 2;
     public const int MAXIMUM = 7;
 
+    /** Nobody walks alone, so no association can set a lower minimum. */
+    public const int LOWEST_MINIMUM = 2;
+
     /**
-     * @throws InvalidStaffingDefaults  when the minimum is below one or the maximum below the minimum
+     * @throws InvalidStaffingDefaults  when the minimum is below two or the maximum below the minimum
      */
     public function __construct(
         public int $minimumWalkers,
         public int $maximumWalkers,
     ) {
-        if ($minimumWalkers < 1 || $maximumWalkers < $minimumWalkers) {
+        if ($minimumWalkers < self::LOWEST_MINIMUM || $maximumWalkers < $minimumWalkers) {
             throw new InvalidStaffingDefaults(\sprintf(
                 'A minimum of %d and a maximum of %d walkers cannot both hold.',
                 $minimumWalkers,
