@@ -39,7 +39,9 @@ the token storage, with the member and the channel.
 - **Login with a password, a code or an invitation and the confirmation of a session are authenticators** on the
   browser firewall, not `json_login` and not use cases. The member user carries no hash, the checks are steps of the
   passport, so Symfony's login throttling decides before anything is hashed, and an unknown address costs the same
-  hash as a known one. A failed login answers the same whatever went wrong.
+  hash as a known one. A failed login answers the same whatever went wrong. What only the address of a member needs, the
+  audit entry of a failed login and the code with its mail, follows once the answer has left: a failure there reaches
+  the log and not the browser.
 - **Identity finds a member through `Shared\Domain\MemberDirectory`**, not through a use case: a use case asks a
   voter, and nobody is logged in yet. The user provider reads roles and status afresh on every request, so a
   deactivated or erased member drops out of a running session, and a changed role counts on the next request.

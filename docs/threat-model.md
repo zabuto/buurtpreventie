@@ -114,7 +114,9 @@ legacy import.
   `Referer`, `Sec-Fetch-Site` and `csrf-token` headers
 - invariants:
   - I1 A login refuses an unknown address, an inactive member, a member without a password and a wrong password alike:
-    one password hash, then `login_failed`. Enforced: `PasswordCheck::activeMember`, `PasswordCheck::password`.
+    one password hash, then `login_failed`. What only the address of a member needs, such as the audit entry or a login
+    code, happens once the answer has left. Enforced: `PasswordCheck::activeMember`, `PasswordCheck::password`,
+    `LoginRecorder::failed`, `RequestLoginCodeHandler`, `AnswerTimeTest`.
   - I2 A login code is accepted only for a known, unused, unexpired challenge within its attempts, of an active
     member, and the attempt is stored before the answer. To confirm a session it is accepted only for the member of
     that session; a challenge of anyone else ends alike and stays unused. Enforced: `LoginCodeCheck::member`,

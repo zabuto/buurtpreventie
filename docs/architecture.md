@@ -169,6 +169,7 @@ A handler reaches storage, rights, the audit log and messages only through inter
 | `RoundDirectory` | When rounds start, for a list of ids at once, so another module can date what it knows of a round; a deleted round is missing | `Patrol\Infrastructure\RepositoryRoundDirectory` |
 | `Authorization`, `AccessDenied` | `denyUnlessGranted()` asks the voters of every module and throws `AccessDenied` on a refusal | `Shared\Infrastructure\Security\SymfonyAuthorization` |
 | `Notifier`, `Notification` | Sends a member a message by type and parameters; the domain holds no texts. A mail reads each parameter through `Notification::text()` or `number()`, which refuse one the sender left out | `Shared\Infrastructure\Notification\AfterCommitNotifier`, which hands each message on after the commit, in a request once the response has left (`AfterResponse`), and logs a delivery that fails rather than throwing, as the change is stored by then; then `MailNotifier`, which mails every type in HTML and text through the `MailComposer` of its type; neither logs the parameters, which can hold a code or secret |
+| `Deferral` | Puts off work whose time must not show in the answer, for the same actor and channel | `Shared\Infrastructure\Notification\AfterResponseDeferral`, which runs it once the response has left and logs a failure, as the answer is out by then |
 | `RecentAuthentication`, `ReauthenticationRequired` | Whether the member acting proved who they are in the last 15 minutes (`@upgrade-8.4`, sudo mode), and the refusal of a sensitive action without that proof | `Shared\Infrastructure\Security\TokenRecentAuthentication`, which reads the token attribute `authenticated_at` |
 | `Role`, `Actor` | The fixed roles `walker`, `coordinator`, `analyst` and `admin`, without inheritance, and a member with their roles, as the policies of every module decide on them | |
 | `NotFound` | No item of a kind has a given id; entry points turn it into their own answer, such as HTTP 404 | |
@@ -248,16 +249,17 @@ hash made with an older algorithm or cost, such as one of the legacy app. Every 
 `login_failed`; an unknown address or inactive member costs one hash too, so neither answer nor timing shows whether
 an address belongs to a member. `LoginRecorder` writes `account.logged_in` with the member as actor and
 `account.login_failed` for a known member without an actor, nobody having proved who tried; both carry the IP
-address without its last byte (IPv4) or last 80 bits (IPv6). An attempt on an unknown address goes to the log only,
-without the address. Five failed attempts on one address from one IP address within 15 minutes, or 30 from one IP
-address within an hour, give 429 with `Retry-After`; a successful login clears the first count only.
+address without its last byte (IPv4) or last 80 bits (IPv6). A failed attempt is recorded once the answer has left
+(`Deferral`). An attempt on an unknown address goes to the log only, without the address. Five failed attempts on
+one address from one IP address within 15 minutes, or 30 from one IP address within an hour, give 429 with `Retry-After`; a successful login clears the first count only.
 `POST /api/v1/auth/logout` ends the session and clears its cookie. Login and logout take `POST` only.
 
 **Login code.** `POST /api/v1/auth/login-code` (`RequestLoginCode`) takes `{email}` and always answers 202 with a
 `challengeId`, which the browser keeps. An active member gets a six-digit code by mail; any other address gets a
 challenge that no code opens, and so does an earlier challenge of the member, so neither answer nor attempts tell
-whether the address belongs to a member. `LoginCodeRequestThrottle` allows 3 requests per address and 10 per IP address
-(per /64 network for IPv6) in an hour, then 429 with `Retry-After`. `POST /api/v1/auth/login-code/verify` takes `{challengeId, code}`; spaces and
+whether the address belongs to a member. The address is looked up once the answer has left (`Deferral`), so its time does
+not tell either; a failure there reaches the log only. `LoginCodeRequestThrottle` allows 3 requests per address and 10
+per IP address (per /64 network for IPv6) in an hour, then 429 with `Retry-After`. `POST /api/v1/auth/login-code/verify` takes `{challengeId, code}`; spaces and
 hyphens in the code do not count. `LoginCodeCheck` stores the attempt before it answers: a wrong code is the 401
 problem `login_code_wrong` with `attemptsLeft`, a challenge that is unknown, used, older than 60 minutes, past 5
 attempts or of a member deactivated since is `login_code_ended`. Only an HMAC of challenge id and code is stored.
