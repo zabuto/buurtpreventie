@@ -26,12 +26,14 @@ final class EndRememberedLoginsHandlerTest extends TestCase
 
     private InMemoryAccountRepository $accounts;
     private RecordingAuditTrail $auditTrail;
+    private ImmediateTransaction $transaction;
 
     #[Override]
     protected function setUp(): void
     {
         $this->accounts = new InMemoryAccountRepository();
-        $this->auditTrail = new RecordingAuditTrail();
+        $this->transaction = new ImmediateTransaction();
+        $this->auditTrail = new RecordingAuditTrail($this->transaction);
     }
 
     #[Test]
@@ -93,7 +95,7 @@ final class EndRememberedLoginsHandlerTest extends TestCase
             $this->accounts,
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
-            new ImmediateTransaction(),
+            $this->transaction,
             new MockClock('2026-11-15T12:00:00.5+00:00'),
         );
     }

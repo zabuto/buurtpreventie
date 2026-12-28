@@ -39,6 +39,7 @@ final class ReportRoundResultHandlerTest extends TestCase
     private InMemoryRoundRepository $rounds;
     private InMemoryOutcomeRepository $outcomes;
     private RecordingAuditTrail $auditTrail;
+    private ImmediateTransaction $transaction;
     private Uuid $jan;
     private Round $round;
     private Outcome $remarks;
@@ -48,7 +49,8 @@ final class ReportRoundResultHandlerTest extends TestCase
     {
         $this->rounds = new InMemoryRoundRepository();
         $this->outcomes = new InMemoryOutcomeRepository();
-        $this->auditTrail = new RecordingAuditTrail();
+        $this->transaction = new ImmediateTransaction();
+        $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->jan = Uuid::v7();
         $this->round = RoundFixture::withWalkers($this->jan, 2);
         $this->rounds->add($this->round);
@@ -138,7 +140,7 @@ final class ReportRoundResultHandlerTest extends TestCase
             $this->outcomes,
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
-            new ImmediateTransaction(),
+            $this->transaction,
             new MockClock(self::NOW),
             new FixedExecutionContext(new Actor($this->jan, [Role::Walker]), $channel),
         );

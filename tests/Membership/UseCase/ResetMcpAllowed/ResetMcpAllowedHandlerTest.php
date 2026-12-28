@@ -23,12 +23,14 @@ final class ResetMcpAllowedHandlerTest extends TestCase
 {
     private InMemoryMemberRepository $members;
     private RecordingAuditTrail $auditTrail;
+    private ImmediateTransaction $transaction;
 
     #[Override]
     protected function setUp(): void
     {
         $this->members = new InMemoryMemberRepository();
-        $this->auditTrail = new RecordingAuditTrail();
+        $this->transaction = new ImmediateTransaction();
+        $this->auditTrail = new RecordingAuditTrail($this->transaction);
     }
 
     /**
@@ -96,7 +98,7 @@ final class ResetMcpAllowedHandlerTest extends TestCase
             $this->members,
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
-            new ImmediateTransaction(),
+            $this->transaction,
         );
     }
 }

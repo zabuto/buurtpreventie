@@ -43,6 +43,7 @@ final class NotifyBuddyNeededHandlerTest extends TestCase
     private InMemoryBuddyMailDays $mailDays;
     private InMemorySettingRepository $settings;
     private RecordingAuditTrail $auditTrail;
+    private ImmediateTransaction $transaction;
     private RecordingNotifier $notifier;
     private Uuid $jan;
     private Uuid $piet;
@@ -53,7 +54,8 @@ final class NotifyBuddyNeededHandlerTest extends TestCase
         $this->rounds = new InMemoryRoundRepository();
         $this->mailDays = new InMemoryBuddyMailDays();
         $this->settings = new InMemorySettingRepository();
-        $this->auditTrail = new RecordingAuditTrail();
+        $this->transaction = new ImmediateTransaction();
+        $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->notifier = new RecordingNotifier();
         $this->jan = Uuid::v7();
         $this->piet = Uuid::v7();
@@ -212,7 +214,7 @@ final class NotifyBuddyNeededHandlerTest extends TestCase
             new GetOpenRoundsMailHourHandler($this->settings),
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
-            new ImmediateTransaction(),
+            $this->transaction,
             new MockClock($now),
         );
     }

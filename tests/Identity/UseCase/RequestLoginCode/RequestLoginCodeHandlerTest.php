@@ -38,6 +38,7 @@ final class RequestLoginCodeHandlerTest extends TestCase
     private InMemoryLoginChallengeRepository $challenges;
     private RecordingNotifier $notifier;
     private RecordingAuditTrail $auditTrail;
+    private ImmediateTransaction $transaction;
     private Member $jan;
 
     #[Override]
@@ -46,7 +47,8 @@ final class RequestLoginCodeHandlerTest extends TestCase
         $this->members = new InMemoryMemberRepository();
         $this->challenges = new InMemoryLoginChallengeRepository();
         $this->notifier = new RecordingNotifier();
-        $this->auditTrail = new RecordingAuditTrail();
+        $this->transaction = new ImmediateTransaction();
+        $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->jan = MemberFixture::stored($this->members, 'jan@example.org', 'Jan Bakker', 'Jan B.');
     }
 
@@ -146,7 +148,7 @@ final class RequestLoginCodeHandlerTest extends TestCase
             $this->notifier,
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
-            new ImmediateTransaction(),
+            $this->transaction,
             new MockClock(self::NOW),
         );
     }

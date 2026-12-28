@@ -63,8 +63,8 @@ final class EraseMemberHandlerTest extends TestCase
         $this->tokens = new InMemoryApiTokenRepository();
         $this->accounts = new InMemoryAccountRepository();
         $this->auditEntries = new RecordingAuditEntryRepository();
-        $this->auditTrail = new RecordingAuditTrail();
         $this->transaction = new ImmediateTransaction();
+        $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->jan = MemberFixture::stored($this->members, 'jan@example.org', 'Jan Bakker', 'Jan B.');
     }
 
@@ -169,7 +169,7 @@ final class EraseMemberHandlerTest extends TestCase
             new UniqueMemberDetails($this->members),
             FakeAuthorization::granting(),
             $this->auditTrail,
-            new ImmediateTransaction(),
+            $this->transaction,
             new FixedRecentAuthentication(recent: true),
         );
 

@@ -28,13 +28,15 @@ final class RevokeApiTokenHandlerTest extends TestCase
 
     private InMemoryApiTokenRepository $tokens;
     private RecordingAuditTrail $auditTrail;
+    private ImmediateTransaction $transaction;
     private ApiToken $token;
 
     #[Override]
     protected function setUp(): void
     {
         $this->tokens = new InMemoryApiTokenRepository();
-        $this->auditTrail = new RecordingAuditTrail();
+        $this->transaction = new ImmediateTransaction();
+        $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->token = ApiToken::issue(
             Uuid::v7(),
             new TokenTerms('Script', [TokenScope::Read], new DateTimeImmutable('2027-11-01T00:00:00+00:00')),
@@ -93,7 +95,7 @@ final class RevokeApiTokenHandlerTest extends TestCase
             $this->tokens,
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
-            new ImmediateTransaction(),
+            $this->transaction,
             new MockClock(self::NOW),
         );
     }

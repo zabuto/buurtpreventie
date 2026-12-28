@@ -45,6 +45,7 @@ final class ChangeRoundHandlerTest extends TestCase
     private InMemoryRoundRepository $rounds;
     private InMemoryMeetingPointRepository $meetingPoints;
     private RecordingAuditTrail $auditTrail;
+    private ImmediateTransaction $transaction;
     private RecordingNotifier $notifier;
     private InMemorySettingRepository $settings;
     private Round $round;
@@ -54,7 +55,8 @@ final class ChangeRoundHandlerTest extends TestCase
     {
         $this->rounds = new InMemoryRoundRepository();
         $this->meetingPoints = new InMemoryMeetingPointRepository();
-        $this->auditTrail = new RecordingAuditTrail();
+        $this->transaction = new ImmediateTransaction();
+        $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->notifier = new RecordingNotifier();
         $this->settings = new InMemorySettingRepository();
         $this->round = RoundFixture::withWalkers(Uuid::v7(), 1);
@@ -302,7 +304,7 @@ final class ChangeRoundHandlerTest extends TestCase
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
             $this->notifier,
-            new ImmediateTransaction(),
+            $this->transaction,
             new MockClock(self::NOW),
             new FixedExecutionContext(new Actor($actor ?? Uuid::v7(), [Role::Coordinator])),
             new GetReminderLeadTimeHandler($this->settings),

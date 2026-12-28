@@ -32,13 +32,15 @@ final class TokenLimitsTest extends TestCase
     private InMemoryApiTokenRepository $tokens;
 
     private RecordingAuditTrail $auditTrail;
+    private ImmediateTransaction $transaction;
 
     private string $tokenId;
 
     protected function setUp(): void
     {
         $this->tokens = new InMemoryApiTokenRepository();
-        $this->auditTrail = new RecordingAuditTrail();
+        $this->transaction = new ImmediateTransaction();
+        $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->tokenId = ApiTokenFixture::stored($this->tokens, Uuid::v7())->id()->toRfc4122();
     }
 
@@ -112,7 +114,7 @@ final class TokenLimitsTest extends TestCase
                 $this->tokens,
                 $this->auditTrail,
                 new RecordingNotifier(),
-                new ImmediateTransaction(),
+                $this->transaction,
                 new MockClock('2026-11-16T10:00:00+00:00'),
                 new ArrayAdapter(),
                 new LockFactory(new InMemoryStore()),

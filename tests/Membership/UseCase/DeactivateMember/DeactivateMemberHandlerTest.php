@@ -67,8 +67,8 @@ final class DeactivateMemberHandlerTest extends TestCase
         $this->accounts = new InMemoryAccountRepository();
         $this->invitations = new InMemoryInvitationRepository();
         $this->challenges = new InMemoryLoginChallengeRepository();
-        $this->auditTrail = new RecordingAuditTrail();
         $this->transaction = new ImmediateTransaction();
+        $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->jan = MemberFixture::stored($this->members, 'jan@example.org', 'Jan Bakker', 'Jan B.');
     }
 

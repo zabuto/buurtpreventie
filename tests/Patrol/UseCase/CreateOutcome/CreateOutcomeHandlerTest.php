@@ -27,12 +27,14 @@ final class CreateOutcomeHandlerTest extends TestCase
 {
     private InMemoryOutcomeRepository $outcomes;
     private RecordingAuditTrail $auditTrail;
+    private ImmediateTransaction $transaction;
 
     #[Override]
     protected function setUp(): void
     {
         $this->outcomes = new InMemoryOutcomeRepository();
-        $this->auditTrail = new RecordingAuditTrail();
+        $this->transaction = new ImmediateTransaction();
+        $this->auditTrail = new RecordingAuditTrail($this->transaction);
     }
 
     #[Test]
@@ -122,7 +124,7 @@ final class CreateOutcomeHandlerTest extends TestCase
             new UniqueCatalogueName(new InMemoryMeetingPointRepository(), $this->outcomes),
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
-            new ImmediateTransaction(),
+            $this->transaction,
         );
     }
 }

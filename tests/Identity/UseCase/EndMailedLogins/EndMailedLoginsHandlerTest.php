@@ -30,6 +30,7 @@ final class EndMailedLoginsHandlerTest extends TestCase
     private InMemoryInvitationRepository $invitations;
     private InMemoryLoginChallengeRepository $challenges;
     private RecordingAuditTrail $auditTrail;
+    private ImmediateTransaction $transaction;
     private Uuid $memberId;
 
     #[Override]
@@ -37,7 +38,8 @@ final class EndMailedLoginsHandlerTest extends TestCase
     {
         $this->invitations = new InMemoryInvitationRepository();
         $this->challenges = new InMemoryLoginChallengeRepository();
-        $this->auditTrail = new RecordingAuditTrail();
+        $this->transaction = new ImmediateTransaction();
+        $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->memberId = Uuid::v7();
     }
 
@@ -126,7 +128,7 @@ final class EndMailedLoginsHandlerTest extends TestCase
             $this->challenges,
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
-            new ImmediateTransaction(),
+            $this->transaction,
             new MockClock(self::NOW),
         );
     }

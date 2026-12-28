@@ -31,6 +31,7 @@ final class DeleteRoundHandlerTest extends TestCase
 {
     private InMemoryRoundRepository $rounds;
     private RecordingAuditTrail $auditTrail;
+    private ImmediateTransaction $transaction;
     private RecordingNotifier $notifier;
     private Uuid $ria;
 
@@ -38,7 +39,8 @@ final class DeleteRoundHandlerTest extends TestCase
     protected function setUp(): void
     {
         $this->rounds = new InMemoryRoundRepository();
-        $this->auditTrail = new RecordingAuditTrail();
+        $this->transaction = new ImmediateTransaction();
+        $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->notifier = new RecordingNotifier();
         $this->ria = Uuid::v7();
     }
@@ -139,7 +141,7 @@ final class DeleteRoundHandlerTest extends TestCase
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
             $this->notifier,
-            new ImmediateTransaction(),
+            $this->transaction,
             new MockClock($now),
             new FixedExecutionContext(new Actor($this->ria, [Role::Coordinator])),
         );

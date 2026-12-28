@@ -28,12 +28,14 @@ final class CreateMeetingPointHandlerTest extends TestCase
 {
     private InMemoryMeetingPointRepository $meetingPoints;
     private RecordingAuditTrail $auditTrail;
+    private ImmediateTransaction $transaction;
 
     #[Override]
     protected function setUp(): void
     {
         $this->meetingPoints = new InMemoryMeetingPointRepository();
-        $this->auditTrail = new RecordingAuditTrail();
+        $this->transaction = new ImmediateTransaction();
+        $this->auditTrail = new RecordingAuditTrail($this->transaction);
     }
 
     #[Test]
@@ -170,7 +172,7 @@ final class CreateMeetingPointHandlerTest extends TestCase
             new UniqueCatalogueName($this->meetingPoints, new InMemoryOutcomeRepository()),
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
-            new ImmediateTransaction(),
+            $this->transaction,
         );
     }
 }

@@ -29,6 +29,7 @@ final class DeleteRoundReportHandlerTest extends TestCase
 {
     private InMemoryRoundRepository $rounds;
     private RecordingAuditTrail $auditTrail;
+    private ImmediateTransaction $transaction;
     private Round $round;
     private RoundReport $report;
 
@@ -36,7 +37,8 @@ final class DeleteRoundReportHandlerTest extends TestCase
     protected function setUp(): void
     {
         $this->rounds = new InMemoryRoundRepository();
-        $this->auditTrail = new RecordingAuditTrail();
+        $this->transaction = new ImmediateTransaction();
+        $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $jan = Uuid::v7();
         $this->round = RoundFixture::withWalkers($jan, 2);
         $this->rounds->add($this->round);
@@ -94,7 +96,7 @@ final class DeleteRoundReportHandlerTest extends TestCase
             new InMemoryRoundReportRepository($this->rounds),
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
-            new ImmediateTransaction(),
+            $this->transaction,
         );
     }
 }

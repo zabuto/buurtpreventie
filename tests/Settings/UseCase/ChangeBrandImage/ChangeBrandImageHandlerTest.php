@@ -38,8 +38,8 @@ final class ChangeBrandImageHandlerTest extends TestCase
     {
         $this->settings = new InMemorySettingRepository();
         $this->images = new InMemoryBrandImages();
-        $this->auditTrail = new RecordingAuditTrail();
         $this->transaction = new ImmediateTransaction();
+        $this->auditTrail = new RecordingAuditTrail($this->transaction);
     }
 
     #[Test]

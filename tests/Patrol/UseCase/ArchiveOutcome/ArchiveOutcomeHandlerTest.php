@@ -24,13 +24,15 @@ final class ArchiveOutcomeHandlerTest extends TestCase
 {
     private InMemoryOutcomeRepository $outcomes;
     private RecordingAuditTrail $auditTrail;
+    private ImmediateTransaction $transaction;
     private Outcome $incident;
 
     #[Override]
     protected function setUp(): void
     {
         $this->outcomes = new InMemoryOutcomeRepository();
-        $this->auditTrail = new RecordingAuditTrail();
+        $this->transaction = new ImmediateTransaction();
+        $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->incident = Outcome::create('Inbraak', OutcomeKind::Incident);
         $this->outcomes->add($this->incident);
     }
@@ -95,7 +97,7 @@ final class ArchiveOutcomeHandlerTest extends TestCase
             $this->outcomes,
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
-            new ImmediateTransaction(),
+            $this->transaction,
         );
     }
 }

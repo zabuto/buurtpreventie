@@ -37,8 +37,8 @@ final class RemoveBrandImageHandlerTest extends TestCase
     {
         $this->settings = new InMemorySettingRepository();
         $this->images = new InMemoryBrandImages();
-        $this->auditTrail = new RecordingAuditTrail();
         $this->transaction = new ImmediateTransaction();
+        $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->version = $this->images->store(BrandImageKind::Logo, TestImages::png(300, 100));
         $this->settings->add(Setting::of('brand.logo', $this->version));
     }
