@@ -117,7 +117,7 @@ Punten 1, 4 en 5 werken beslissing 84 uit, en de andere punten beslissing 32 en 
    | `current` | `/me/rounds?view=all` rond nu | Start |
    | `to-report` | `/me/rounds?view=to_report` | Start, Mijn rondes |
    | `earlier` | `/me/rounds?view=all` van 93 dagen | Mijn rondes |
-   | `gaps` | `/staffing-gaps?days=7` | Start |
+   | `gaps` | `/staffing-gaps?days=7`, met het aantal van alle rondes zonder loopmaatje | Start |
    | `week-<maandag>` | `/rounds` van die week | Kalender; hooguit deze week en de drie erna |
 
    Start vraagt `to_report` met een limiet van 2 en Mijn rondes zonder. Het korte antwoord mag het lange niet vervangen,
@@ -210,9 +210,9 @@ Hangt af van: fase 2. Schermen: `start-offline`, en na Open vraag 1 `calendar-of
 - [ ] Starten zonder bereik, met en zonder bewaarde gegevens, en het bereik dat terugkomt (Ontwerp, punt 6), ook als de
   sessie intussen voorbij is.
 - [ ] Spoed en contact zonder bereik houdt "Bel 112", met en zonder bewaarde gegevens (Ontwerp, punt 7).
-- [ ] Start zonder bereik zoals de afbeelding: de tijd in de melding, geen pijlen en geen links, "Ik loop mee" uit met
-  de zin eronder. Ook "Alle 5 rondes zonder maatje" is geen link (Schermen terug naar concept). De melding is
-  `role="status"` als het bereik uit zichzelf wegvalt (T7, besluit 3).
+- [ ] Start zonder bereik zoals de afbeelding: de tijd in de melding, geen links, "Ik loop mee" uit met
+  de zin eronder. Ook "Alle 5 rondes zonder maatje" is geen link: grijs, met de pijl van de afbeelding. De
+  melding is `role="status"` als het bereik uit zichzelf wegvalt (T7, besluit 3).
 - [ ] De ronde die nu bezig is, op Start zonder bereik: de klok loopt door.
 - [ ] De offline modus op één plek (Ontwerp, punt 7): dezelfde melding op de drie schermen, met de dag erbij als de
   gegevens van een andere dag zijn, en weg zodra de gegevens ververst zijn.
@@ -363,11 +363,7 @@ nacht, met de opdracht uit [phase-5-account.md](phase-5-account.md#zonder-toezic
 
 ### Schermen terug naar concept
 
-Wat bij het bouwen bewust anders wordt dan de goedgekeurde afbeelding, staat hier, met de reden.
-
-- **`start-offline`, "Alle 5 rondes zonder maatje"** (besloten op 28 december 2026): op de afbeelding een link met een
-  pijl, in de app gewone tekst zonder pijl. Die lijst openen kan niet zonder bereik, en wat niet kan, is geen link
-  (beslissing 82).
+Wat bij het bouwen bewust anders wordt dan de goedgekeurde afbeelding, staat hier, met de reden. Nog leeg.
 
 ### Keuzes en teksten
 

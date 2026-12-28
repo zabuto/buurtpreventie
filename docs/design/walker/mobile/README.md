@@ -76,7 +76,7 @@ invitation works once, so the walker logs in first.
 | `start-offline.png` | Start — offline | approved 2026-12-28 | 844 |
 | `no-connection.png` | Geen verbinding | approved 2026-12-28 | 853 (scrolls) |
 | `update-available.png` | Nieuwe versie beschikbaar | approved 2026-12-28 | 844 |
-| `buddy-needed-list.png` | Loopmaatje nodig — alle rondes | draft | 877 (scrolls) |
+| `buddy-needed-list.png` | Loopmaatje nodig — alle rondes | approved 2026-12-28 | 877 (scrolls) |
 
 What Start does and which rules it follows: [start.md](start.md).
 

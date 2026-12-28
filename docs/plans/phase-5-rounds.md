@@ -35,8 +35,7 @@ Een loper opent een ronde, loopt met één tik mee, ziet de eigen rondes en vind
 
 | Groep in `docs/design/walker/mobile/README.md` | Schermen | Ontwerp |
 | --- | --- | --- |
-| Start | `start`, `start-during-round`, `no-connection` | goedgekeurd |
-| Start | `buddy-needed-list` | concept |
+| Start | `start`, `start-during-round`, `no-connection`, `buddy-needed-list` | goedgekeurd |
 | Round | alle acht | concept |
 | Result | `round-past`, `round-past-unreported` | concept |
 | My rounds | `my-rounds`, `my-rounds-empty` | concept |
@@ -221,9 +220,9 @@ Hangt af van: fase 1, Open vraag 1. Schermen: `round-buddy-needed`, `round-open-
   link uit een mail die na het inloggen de ronde opent.
 - [ ] Loopmaatje nodig met alle rondes (`buddy-needed-list`): elke komende ronde die een loopmaatje zoekt, uit
   `GET /staffing-gaps` zonder `days`, onder Deze week, Volgende week en Later. "Ik loop mee" werkt er zoals op Start,
-  uit dezelfde code. (Open vraag 1)
+  uit dezelfde code.
 - [ ] Start: "De komende 7 dagen" onder Loopmaatje nodig, en onder de kaarten de link naar die lijst, met het aantal
-  rondes erin (`docs/design/walker/mobile/start.md`). De link komt samen met het scherm. (Open vraag 1)
+  rondes erin (`docs/design/walker/mobile/start.md`). De link komt samen met het scherm.
 - [ ] Terug in de app na een minuut haalt de ronde opnieuw op (beslissing 36). (Open vraag 1)
 - [ ] Ronde is een kernscherm (beslissing 85): een test met alleen het toetsenbord, een met een traag antwoord en een
   zonder bereik. (Open vraag 1)

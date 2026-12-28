@@ -64,7 +64,17 @@ Start; the [list of screens](README.md#start) has their status. Each is an examp
 - **Only the walker's own round needs a buddy:** there are no cards either, but the text of `start-empty` would be
   untrue. It says "Alleen je eigen ronde zoekt een loopmaatje" and "Wil je vaker lopen? Plan een ronde.", without the
   tick and with the same button. This state has no image.
-- **Offline** nothing between the top bar and the tab bar can be tapped: no arrows and no link to Mijn rondes. "Ik loop
-  mee" is grey, with "Je kunt je aanmelden als je weer internet hebt." below it. The heading "Loopmaatje nodig" has no
-  number. "Alle 5 rondes zonder maatje" is plain text without an arrow; the image shows it as a link.
+- **Offline** nothing between the top bar and the tab bar can be tapped: no arrows on the rounds and no link to Mijn
+  rondes. "Ik loop mee" is grey, with "Je kunt je aanmelden als je weer internet hebt." below it. The heading
+  "Loopmaatje nodig" has no number. "Alle 5 rondes zonder maatje" is grey, keeps its arrow and is not a link.
 - **New version:** at 320 px wide, the button "Vernieuwen" stands below the text of the notice.
+
+## All rounds without a buddy
+
+[`buddy-needed-list`](buddy-needed-list.png), approved on 28 December 2026, opens from "Alle 5 rondes zonder maatje" on
+Start. "Terug" goes back to Start, and the tab Start stays selected.
+
+- **Rounds:** every coming round that needs a walker, earliest first, below "Deze week", "Volgende week" and "Later". A
+  week starts on Monday.
+- **Cards:** the same as on Start, with the same "Ik loop mee" and the notice with "Ongedaan maken".
+- **Fixed text:** "Loopmaatje nodig" and "Deze rondes zoeken nog iemand om mee te lopen. Alleen lopen mag niet."
