@@ -148,6 +148,17 @@ final class RecordingAuditEntryRepository implements AuditEntryRepository
     }
 
     #[Override]
+    public function isErased(Uuid $memberId): bool
+    {
+        $this->refuseWithoutTheHead();
+
+        return \array_any(
+            $this->entries,
+            static fn(AuditEntry $entry): bool => 'audit.actor_name_erased' === $entry->action() && $entry->subjectId()->equals($memberId),
+        );
+    }
+
+    #[Override]
     public function lockHead(): ChainLink
     {
         $this->headIsLocked = true;
@@ -158,7 +169,7 @@ final class RecordingAuditEntryRepository implements AuditEntryRepository
     private function refuseWithoutTheHead(): void
     {
         if (!$this->headIsLocked) {
-            throw new LogicException('Erasing in the log needs the lock on the head.');
+            throw new LogicException('An erasure in the log is made and read under the lock on the head.');
         }
     }
 

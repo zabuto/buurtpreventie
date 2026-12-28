@@ -174,20 +174,23 @@ abstract class RoundRaceTestCase extends KernelTestCase
 
     /**
      * The process list shows a user's own sessions without the PROCESS privilege that the InnoDB lock tables need. Only
-     * the test database of this run counts, as another run on the same server waits for locks too. A statement that
-     * locks and stays in it waits for the lock; without a lock it ends long before the next look.
+     * the test database of this run counts, as another run on the same server waits for locks too. A locking statement
+     * that two looks in a row find waits for its lock; without a wait it ends long before the next look.
      */
     private function aTransactionWaitsForALock(): bool
     {
         $deadline = \microtime(true) + self::LOCK_WAIT_TIMEOUT_SECONDS;
+        $seenBefore = [];
         while (\microtime(true) < $deadline) {
-            $waiting = $this->numberOf(
-                "SELECT COUNT(*) FROM information_schema.PROCESSLIST WHERE DB = DATABASE() AND ID <> CONNECTION_ID() AND (INFO LIKE '%FOR UPDATE%' OR INFO LIKE '%ON DUPLICATE KEY UPDATE%')",
+            /** @var list<string> $locking */
+            $locking = $this->connection->fetchFirstColumn(
+                "SELECT INFO FROM information_schema.PROCESSLIST WHERE DB = DATABASE() AND ID <> CONNECTION_ID() AND (INFO LIKE '%FOR UPDATE%' OR INFO LIKE '%ON DUPLICATE KEY UPDATE%')",
             );
-            if (0 < $waiting) {
+            if ([] !== \array_intersect($locking, $seenBefore)) {
                 return true;
             }
 
+            $seenBefore = $locking;
             \usleep(20_000);
         }
 

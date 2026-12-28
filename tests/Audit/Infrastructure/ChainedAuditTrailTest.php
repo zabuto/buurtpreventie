@@ -21,6 +21,7 @@ use DateTimeImmutable;
 use DomainException;
 use LogicException;
 use Override;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
@@ -130,6 +131,48 @@ final class ChainedAuditTrailTest extends TestCase
         }
 
         $this->assertSame([$refusal, [], 0], [$caught, $this->entries->all(), $this->entries->head()->position]);
+    }
+
+    /**
+     * The erasure commits between the moment the entry is recorded and the moment it joins the chain.
+     */
+    #[DataProvider('entriesOfAnErasedMember')]
+    #[Test]
+    public function it_stores_nothing_that_names_a_member_the_log_has_erased(string $actor, string $subjectType, ?string $name, bool $keepsChanges): void
+    {
+        $ids = ['Anna H.' => Uuid::v7(), 'Admin A.' => Uuid::v7()];
+        $trail = $this->trail(new Actor($ids[$actor], [Role::Walker]), Channel::Web, [$ids[$actor]->toRfc4122() => $actor]);
+
+        $this->transaction->run(function () use ($trail, $subjectType, $ids): void {
+            $trail->record(new AuditedAction('made.up', $subjectType, 'member' === $subjectType ? $ids['Anna H.'] : Uuid::v7(), [
+                'name' => ['old' => null, 'new' => 'Script'],
+            ]));
+            $this->entries->add(AuditEntry::of(
+                new AuditedAction('audit.actor_name_erased', 'member', $ids['Anna H.']),
+                null,
+                null,
+                Channel::Web,
+                new DateTimeImmutable(self::NOW),
+            ));
+        });
+
+        $entry = $this->entries->all()[1] ?? null;
+        $this->assertSame(
+            [$name, $keepsChanges, true],
+            [$entry?->actorName(), [] !== $entry?->changes(), $entry?->linksTo(ChainLink::start(), $this->hasher)],
+        );
+    }
+
+    /**
+     * @return iterable<string, array{string, string, string|null, bool}> who acted on what, the name and whether the changes stay
+     */
+    public static function entriesOfAnErasedMember(): iterable
+    {
+        yield 'by them about a round' => ['Anna H.', 'round', null, true];
+        yield 'by them about themselves' => ['Anna H.', 'member', null, false];
+        yield 'by them about their token' => ['Anna H.', 'api_token', null, false];
+        yield 'by someone else about them' => ['Admin A.', 'member', 'Admin A.', false];
+        yield 'by someone else about a token' => ['Admin A.', 'api_token', 'Admin A.', true];
     }
 
     /**

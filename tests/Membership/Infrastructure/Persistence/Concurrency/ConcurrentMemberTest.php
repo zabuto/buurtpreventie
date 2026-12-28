@@ -37,6 +37,29 @@ final class ConcurrentMemberTest extends RoundRaceTestCase
         );
     }
 
+    /**
+     * The round has started, so the erasure leaves it alone and the comment waits for the head of the audit chain only.
+     */
+    #[Test]
+    public function a_comment_of_a_member_who_is_erased_joins_the_log_without_their_name(): void
+    {
+        $member = $this->walker();
+        $round = $this->walkedRound($member);
+
+        $this->connection->beginTransaction();
+        $this->asAdmin(Uuid::v7(), fn() => ($this->handlers->erase)(new EraseMember($member->toRfc4122())));
+        $outcome = $this->whileHoldingTheLock('comment', $round, $member);
+
+        $this->assertSame(
+            ['done', 1, 0],
+            [
+                $outcome,
+                $this->numberOf("SELECT COUNT(*) FROM audit_entry WHERE actor_id = ? AND action = 'comment.added'", $member),
+                $this->numberOf('SELECT COUNT(*) FROM audit_entry WHERE actor_id = ? AND actor_name IS NOT NULL', $member),
+            ],
+        );
+    }
+
     #[Test]
     public function a_reset_of_mcp_while_a_picked_member_is_erased_records_no_change_of_that_member(): void
     {

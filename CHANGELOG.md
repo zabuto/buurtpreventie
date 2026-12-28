@@ -65,7 +65,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 - One walker who withdraws from a round mails the others at most twice in 24 hours; withdrawing itself has no limit.
 - Audit log: every write action stores time, actor with their display name at that moment or the
   system, channel and changed fields, never a field holding a password, token or other secret.
-  Erasing a member wipes its name from the log and keeps its actions.
+  Erasing a member wipes its name from the log and keeps its actions; an entry written at the same moment holds no
+  name either.
 - Who acts comes from Symfony's token storage, for handlers and voters alike: `RunAs` sets a member or
   the system identity (`ROLE_SYSTEM`) with the channel it acts through, for entry points without HTTP authentication. A
   failed transaction resets the entity manager, so the next use case in the same process works.

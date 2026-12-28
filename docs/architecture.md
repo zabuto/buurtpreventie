@@ -490,7 +490,9 @@ the member or an API token of theirs, as those hold a display name or the name o
 `ChainedAuditTrail` holds the entry until `Transaction::beforeCommit()`, then locks the head (`audit_chain`, row
 `head`) with `SELECT ... FOR UPDATE`, links the entry and moves the head; last, so a transaction never holds the head
 while it waits for another lock, such as that of a round. Erasing changes entries at that moment too, under the same
-lock. The row `anchor` keeps the last pruned entry
+lock, so an entry that joins knows whether the log has erased the member who acted or whom it is about
+(`AuditEntryRepository::isErased()`), and then joins without their name or changed fields.
+The row `anchor` keeps the last pruned entry
 (`AuditEntryRepository::pruneThrough()`, which nothing calls until the retention cleanup of phase 6b), from where
 `app:audit:verify` (`VerifyAuditChain`, `audit.verify`, system only) walks the chain in batches of 500 inside one
 transaction. `ChainVerifier` reports the first position that does not hold: a changed value, a missing position, an
