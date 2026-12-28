@@ -40,7 +40,7 @@ final readonly class KernelHttpClient implements ClientInterface
             ->withBody($this->factory->createStream((string) $answer->getContent()))
         ;
         foreach ($answer->headers->all() as $name => $values) {
-            $response = $response->withHeader($name, \array_map(strval(...), \array_filter($values, \is_string(...))));
+            $response = $response->withHeader((string) $name, \array_map(strval(...), \array_filter($values, \is_string(...))));
         }
 
         return $response;
