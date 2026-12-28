@@ -1,4 +1,4 @@
-import { expect, mockApi, tabTo, test } from '../../support/test.js';
+import { expect, hold, mockApi, tabTo, test } from '../../support/test.js';
 import { MARY, startAnswers } from '../../support/rounds.js';
 
 const NO_SESSION = [401, { type: 'urn:buurtpreventie:problem:unauthorized' }];
@@ -95,6 +95,119 @@ test('a second tap during a slow logout sends nothing', async ({ page }) => {
 
     await expect(heading(page, 'Inloggen')).toBeVisible();
     expect(sent).toBe(1);
+});
+
+test('a request that waits is cancelled before the logout goes out', async ({ page }) => {
+    await mockSession(page);
+    await page.route('**/api/v1/staffing-gaps*', () => {});
+    // The page keeps the order itself: the events of a browser about two requests may come in any order.
+    await page.addInitScript(() => {
+        const send = window.fetch;
+        window.steps = [];
+        window.fetch = (url, options) => {
+            const name = String(url).split('/api/v1')[1]?.split('?')[0];
+            window.steps.push(`${name} sent`);
+            options?.signal?.addEventListener('abort', () => window.steps.push(`${name} cancelled`));
+
+            return send(url, options);
+        };
+    });
+    await page.goto('/app/');
+    await page.getByRole('link', { name: /Mijn account/ }).click();
+
+    await logOut(page).click();
+
+    await expect(heading(page, 'Inloggen')).toBeVisible();
+    const steps = await page.evaluate(() => window.steps.filter((step) => /cancelled|logout/.test(step)));
+    expect(steps).toEqual(['/staffing-gaps cancelled', '/auth/logout sent']);
+});
+
+/** Opens the account of a member without a language, whose app saves that of the phone at the start: a change that waits. */
+async function openAccountDuringChange(page, savedLanguage) {
+    let member = { ...MARY, language: null };
+    const calls = await mockApi(page, {
+        ...startAnswers(),
+        'GET /me': () => member || NO_SESSION,
+        'PATCH /me': () => savedLanguage,
+        'POST /auth/logout': () => { member = null; return [204]; },
+    });
+    await page.goto('/app/#/account');
+    await expect(heading(page, 'Mijn account')).toBeVisible();
+    await expect.poll(() => calls.some(({ key }) => key === 'PATCH /me')).toBe(true);
+
+    return calls;
+}
+
+test('a logout goes out after the change that is being saved', async ({ page }) => {
+    let save;
+    const calls = await openAccountDuringChange(page, new Promise((resolve) => { save = resolve; }));
+    const cancelled = [];
+    page.on('requestfailed', (request) => cancelled.push(request.url()));
+
+    await logOut(page).click();
+    await page.evaluate(() => new Promise((resolve) => { setTimeout(resolve, 200); }));
+    expect(logouts(calls)).toHaveLength(0);
+    save([204]);
+
+    await expect(heading(page, 'Inloggen')).toBeVisible();
+    expect(logouts(calls)).toHaveLength(1);
+    expect(cancelled).toEqual([]);
+});
+
+test('a change without an answer holds up a logout for ten seconds at most', async ({ page }) => {
+    await page.clock.install();
+    const calls = await openAccountDuringChange(page, new Promise(() => {}));
+
+    await logOut(page).click();
+    await page.clock.runFor(9_000);
+    expect(logouts(calls)).toHaveLength(0);
+    await page.clock.runFor(1_000);
+
+    await expect(heading(page, 'Inloggen')).toBeVisible();
+    expect(logouts(calls)).toHaveLength(1);
+});
+
+/** Opens Start during a logout that the test answers, and gives what the API got and how to answer. */
+async function openStartDuringLogout(page, answer) {
+    let member = MARY;
+    const { 'GET /me/rounds': rounds, 'GET /staffing-gaps': gaps } = startAnswers();
+    const calls = await mockApi(page, {
+        ...startAnswers(),
+        'GET /me': () => member || NO_SESSION,
+        'GET /me/rounds': (request) => (member ? rounds(request) : NO_SESSION),
+        'GET /staffing-gaps': () => (member ? gaps : NO_SESSION),
+        'POST /auth/logout': () => { member = answer[0] === 204 ? null : MARY; return answer; },
+    });
+    await page.goto('/app/#/account');
+    const answerLogout = await hold(page, '**/api/v1/auth/logout');
+    await logOut(page).click();
+    await page.getByRole('link', { name: 'Start' }).click();
+    await expect(heading(page, /^Goede/)).toBeVisible();
+    await page.evaluate(() => new Promise((resolve) => { setTimeout(resolve, 200); }));
+
+    return { calls, answerLogout };
+}
+
+const gapsAsked = (calls) => calls.filter(({ key }) => key.startsWith('GET /staffing-gaps'));
+
+test('a screen opened during a slow logout asks for nothing until the logout is answered', async ({ page }) => {
+    const { calls, answerLogout } = await openStartDuringLogout(page, [204]);
+    expect(gapsAsked(calls)).toHaveLength(0);
+
+    answerLogout();
+
+    await expect(heading(page, 'Inloggen')).toBeVisible();
+    await expect.poll(() => gapsAsked(calls)).toHaveLength(1);
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(page.getByText('Je bent een tijd niet actief geweest.')).toHaveCount(0);
+});
+
+test('a screen opened during a logout that fails gets its data', async ({ page }) => {
+    const { answerLogout } = await openStartDuringLogout(page, [500, {}]);
+
+    answerLogout();
+
+    await expect(page.getByRole('region', { name: 'Loopmaatje nodig' })).toBeVisible();
 });
 
 test('only the account offers to log out', async ({ page }) => {

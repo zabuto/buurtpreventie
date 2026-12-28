@@ -66,8 +66,35 @@ async function problemOf(response) {
     }
 }
 
+/** The requests without an answer. */
+const waiting = new Set();
+
+/** Every other request waits for this, so none goes out during a logout. */
+let logoutSettled = Promise.resolve();
+
+/** As `fetch()`, for a request that a logout can wait for or cancel. */
+async function send(url, { signal, ...options }) {
+    const canceller = new AbortController();
+    if (signal?.aborted) {
+        canceller.abort();
+    }
+    signal?.addEventListener('abort', () => canceller.abort());
+    const answer = fetch(url, { ...options, signal: canceller.signal });
+    const request = { answer, canceller, isChange: options.method !== 'GET' };
+    waiting.add(request);
+    try {
+        return await answer;
+    } finally {
+        waiting.delete(request);
+    }
+}
+
 /** @throws {ApiError|NoConnection} */
 async function answerOf(name, { parameters = {}, query = {}, body, language = document.documentElement.lang, signal } = {}) {
+    if (name !== 'logout') {
+        await logoutSettled;
+    }
+
     const [method, path] = ENDPOINTS[name];
     const headers = { Accept: 'application/json', 'Accept-Language': language };
     if (method !== 'GET') {
@@ -79,7 +106,7 @@ async function answerOf(name, { parameters = {}, query = {}, body, language = do
 
     let response;
     try {
-        response = await fetch(address(path, parameters, query), { method, headers, body: body && JSON.stringify(body), signal });
+        response = await send(address(path, parameters, query), { method, headers, body: body && JSON.stringify(body), signal });
     } catch (error) {
         throw new NoConnection(error.message);
     }
@@ -100,6 +127,37 @@ export async function call(name, options) {
     const response = await answerOf(name, options);
 
     return response.status === 204 ? null : response.json();
+}
+
+/** Waits for the changes that are being saved, but not longer than for the first screen. */
+async function changesSaved() {
+    const answers = [...waiting].filter(({ isChange }) => isChange).map(({ answer }) => answer);
+    let timer;
+    const limit = new Promise((resolve) => { timer = setTimeout(resolve, ANSWER_WITHIN); });
+    await Promise.race([Promise.allSettled(answers), limit]);
+    clearTimeout(timer);
+}
+
+function cancelWaiting() {
+    waiting.forEach(({ canceller }) => canceller.abort());
+}
+
+/**
+ * Logs out while no other request of this page is under way: the answer to one that the API handles later brings the
+ * cookies of a new session. A browser ignores the cookies of a cancelled request.
+ *
+ * @throws {ApiError|NoConnection}
+ */
+export async function logOut() {
+    let settle;
+    logoutSettled = new Promise((resolve) => { settle = resolve; });
+    try {
+        await changesSaved();
+        cancelWaiting();
+        await call('logout');
+    } finally {
+        settle();
+    }
 }
 
 /** As `call()`, for a request that the first screen waits for. */

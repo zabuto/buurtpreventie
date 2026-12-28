@@ -72,7 +72,8 @@ the token storage, with the member and the channel.
 - **Stay logged in for 90 days** with Symfony's `remember_me`, signed over the member and the moment of the last
   new password or deactivation: either one ends every remembered device, and every session but the one that set the
   password. A logout clears the cookie on that device only, and a copy of it keeps working: ending it there would log
-  the member out on every device, or take a table of devices.
+  the member out on every device, or take a table of devices. For the same reason a request of another tab
+  that the API handles after the logout keeps that device logged in.
 - **Rate limits** with `symfony/rate-limiter`: 5 failed logins per address and IP address in 15 minutes, 30 per IP
   address in an hour, 3 code requests per address and IP address, 6 per address and 10 per IP address in an hour (for
   IPv6 per /64 network); then 429 with `Retry-After`. The total per address lies above the limit of one client, so a

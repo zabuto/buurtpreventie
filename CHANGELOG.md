@@ -395,6 +395,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 - The app starts in the language of the phone: Dutch, or English on a phone in any other language. After a login it
   speaks the language of the member. The first login keeps the language of the phone for the member, so their mail comes
   in it too. After a logout, or when a session ends, it returns to the settings and texts of a visitor.
+- A logout lets a change that is being saved finish first and cancels every other request of the page, so no answer that
+  comes later changes who is logged in.
 - The mail about open rounds links to My account → Notifications, where a member turns it off, and the mails about a token
   name My account → Integrations.
 - During a round, Start opens with a card that leads to it: from 15 minutes before the start until its report, or four

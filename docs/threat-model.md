@@ -100,6 +100,9 @@ legacy import.
 - N8 Failed logins on one address from many IP addresses, which no limit counts together. Reason: accepted risk; a
   password has at least 15 characters and is not easy to guess, and a limit per address would let anyone keep a member
   from logging in with it. Source: ADR 0006.
+- N9 A request that another tab sent before a logout and that the API handles after it, so "stay logged in" holds on that
+  device. Reason: accepted risk; the tab in which the member logs out cancels its own requests only, and ending the
+  cookie at the API takes a table of devices. Source: ADR 0006.
 
 ## Validation
 - V1 A finding names the principal, the request, tool call or command it sends, and the path from the entry point to
