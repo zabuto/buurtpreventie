@@ -261,6 +261,7 @@ phone and on a computer, so both sizes stand here. They belong to phase 6, not t
 `under-construction.html`. One file serves both sizes, and light and dark mode. They are the design, not the code; what
 the code does differently:
 
+- The files are in Dutch. The server sends the page in Dutch or English, after the language of the browser.
 - The link "Opnieuw proberen" goes to `/` in the file. In the code it goes to `app/` in the folder of the app, or an app
   in a folder of a website would send people to another site.
 - The files have `style` attributes, which a content security policy with the hash of a `<style>` block refuses. In the
