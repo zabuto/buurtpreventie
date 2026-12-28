@@ -85,6 +85,29 @@ final class SameOriginGuardTest extends ApiTestCase
         );
     }
 
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function changesByOtherMethods(): iterable
+    {
+        yield 'PUT' => ['PUT', '/api/v1/me/password'];
+        yield 'PATCH' => ['PATCH', '/api/v1/me'];
+        yield 'DELETE' => ['DELETE', '/api/v1/me/tokens/0193a000-0000-7000-8000-000000000001'];
+    }
+
+    #[DataProvider('changesByOtherMethods')]
+    #[Test]
+    public function it_refuses_a_change_from_elsewhere_by_every_method_that_changes(string $method, string $path): void
+    {
+        $client = self::createClient(server: ['HTTP_SEC_FETCH_SITE' => 'cross-site']);
+        self::actingAs($client);
+
+        $client->jsonRequest($method, $path);
+
+        self::assertResponseStatusCodeSame(403);
+        self::assertSame('urn:buurtpreventie:problem:csrf_check_failed', self::json($client)['type'] ?? null);
+    }
+
     #[Test]
     public function it_refuses_a_change_from_elsewhere_by_an_encoded_path(): void
     {

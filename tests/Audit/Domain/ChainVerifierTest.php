@@ -76,6 +76,7 @@ final class ChainVerifierTest extends TestCase
         yield 'the time' => ['occurredAt', new DateTimeImmutable('2026-11-15T12:30:00+00:00'), ChainBreakReason::ChangedContent];
         yield 'the actor' => ['actorId', Uuid::fromString('0196b0a4-0000-7000-8000-000000000001'), ChainBreakReason::ChangedContent];
         yield 'the subject' => ['subjectId', Uuid::fromString('0196b0a4-0000-7000-8000-000000000002'), ChainBreakReason::ChangedContent];
+        yield 'the kind of subject' => ['subjectType', 'member', ChainBreakReason::ChangedContent];
         yield 'the channel' => ['channel', Channel::Mcp, ChainBreakReason::ChangedContent];
         yield 'a changed field' => ['changes', '{"startsAt":{"old":"22:00","new":"23:30"}}', ChainBreakReason::ChangedContent];
         yield 'the hash of the changed fields' => ['changesHash', \str_repeat('c', 32), ChainBreakReason::ChangedContent];
@@ -92,6 +93,20 @@ final class ChainVerifierTest extends TestCase
         $report = $this->verify(ChainLink::start(), $tampered, $head);
 
         $this->assertSame([$reason, 2, 1], [$report->break?->reason, $report->break?->position, $report->intactThrough]);
+    }
+
+    /**
+     * Erased changes keep their hash, so an entry without both never had any: the hash of the entry tells the two apart.
+     */
+    #[Test]
+    public function it_points_at_an_entry_that_lost_its_changes_and_their_hash(): void
+    {
+        [$entries, $head] = $this->chain(ChainLink::start(), 3);
+        $tampered = [$entries[0], TamperedEntry::of($entries[1], ['changes' => null, 'changesHash' => null]), $entries[2]];
+
+        $report = $this->verify(ChainLink::start(), $tampered, $head);
+
+        $this->assertSame([ChainBreakReason::ChangedContent, 2], [$report->break?->reason, $report->break?->position]);
     }
 
     /**
