@@ -8,6 +8,7 @@ use App\Settings\Domain\ColorTheme;
 use App\Settings\Domain\ContactLink;
 use App\Settings\Domain\ContactLinks;
 use App\Settings\Domain\SettingName;
+use App\Settings\Domain\StaffingDefaults;
 use App\Shared\Domain\Role;
 use App\Shared\Domain\Unchanged;
 use Nelmio\ApiDocBundle\Attribute\Model;
@@ -96,9 +97,9 @@ final readonly class ChangeSettings implements GroupSequenceProviderInterface
         #[Assert\Length(max: 255, groups: ['accessibilityUrl'])]
         public string|Unchanged|null $accessibilityUrl = Unchanged::Field,
         /** For new rounds only; a round keeps the minimum it was created with. */
-        #[Assert\Range(min: 1, max: 20, groups: ['minimumWalkers'])]
+        #[Assert\Range(min: StaffingDefaults::LOWEST_MINIMUM, max: 20, groups: ['minimumWalkers'])]
         public int|Unchanged|null $minimumWalkers = Unchanged::Field,
-        #[Assert\Range(min: 1, max: 50, groups: ['maximumWalkers'])]
+        #[Assert\Range(min: StaffingDefaults::LOWEST_MINIMUM, max: 50, groups: ['maximumWalkers'])]
         public int|Unchanged|null $maximumWalkers = Unchanged::Field,
         #[Assert\Range(min: 1, max: 7, groups: ['reminderDaysAhead'])]
         public int|Unchanged|null $reminderDaysAhead = Unchanged::Field,

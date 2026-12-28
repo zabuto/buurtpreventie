@@ -209,7 +209,7 @@ final class RoundMailsTest extends ApiTestCase
         $round = Round::plan(
             new RoundStart(new DateTimeImmutable('2027-03-28T20:00:00+00:00')),
             $anna->id(),
-            new StaffingRule(minimumWalkers: 1, maximumWalkers: 7),
+            new StaffingRule(minimumWalkers: 2, maximumWalkers: 7),
             new DateTimeImmutable('2026-11-10T09:00:00+00:00'),
         );
         self::service(InMemoryRoundRepository::class)->add($round);

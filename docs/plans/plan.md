@@ -97,7 +97,7 @@ Een buurtpreventie-loopgroep bestaat uit tientallen vrijwillige lopers met een o
 Wat dat vraagt van de software:
 
 - **Kleine schaal, weinig beheer.** Tientallen gebruikers, één of twee beheerders. Simpel installeren en bijwerken weegt zwaarder dan schaalbaarheid. Lopers verschillen sterk in digitale vaardigheid en gebruiken niet altijd een nieuw toestel; de app moet werken voor de minst ervaren loper.
-- **Zelf inroosteren, altijd met loopmaatje.** Elke loper kan een ronde aanmaken. Die staat op "zoekt loopmaatje" tot een tweede loper zich aanmeldt. Het minimum (standaard 2) is instelbaar, net als een maximum (standaard 7), zodat een groep niet te groot wordt. Een ronde zonder loopmaatje wordt niet gelopen en krijgt geen terugmelding.
+- **Zelf inroosteren, altijd met loopmaatje.** Elke loper kan een ronde aanmaken. Die staat op "zoekt loopmaatje" tot een tweede loper zich aanmeldt. Het minimum (standaard 2, en nooit lager) is instelbaar, net als een maximum (standaard 7), zodat een groep niet te groot wordt. Een ronde zonder loopmaatje wordt niet gelopen en krijgt geen terugmelding.
 - **Loopmaatjes vinden is de kern.** Rondes die een loopmaatje zoeken staan bovenaan. Lopers kunnen zich laten mailen over rondes die een loopmaatje zoeken, één keer per dag op een vast uur (later ook pushmelding). Wie zich afmeldt waardoor een ander alleen komt te staan, krijgt een waarschuwing, en de achterblijver krijgt bericht. Meldt de laatste loper zich af, dan vervalt de ronde (zoals in v3). Later kan een loper een vast loopmaatje gericht uitnodigen, als die dat zelf heeft toegestaan (uitbreiding U1).
 - **Route en startpunt vrij.** Die spreken lopers onderling af. De app biedt een optioneel startpunt en opmerkingen bij de ronde, maar legt in de basis geen routes vast. Route opnemen en een pin bij een incident kan later als uitbreiding U9, alleen met toestemming van de loper.
 - **Terugkoppeling na de ronde.** Uitkomst kiezen (geen bijzonderheden / bijzonderheden / incident) plus vrije notitie; dit is wat de coördinator doorgeeft aan politie en gemeente.
@@ -499,7 +499,7 @@ Regels die daaruit volgen:
 - Terugmelden kan alleen bij `walked`.
 - Een loper van de ronde of de coördinator annuleert een begonnen ronde, met een optionele reden; vóór de start meldt een loper zich af of wordt de ronde verwijderd. Een ronde met een terugmelding wordt niet geannuleerd.
 - Een gearchiveerd startpunt of een gearchiveerde uitkomst wordt niet aangeboden voor een nieuwe keuze of een nieuwe ronde; een ronde houdt het startpunt dat ze al had. Een startpunt waar nog een ronde start die niet begonnen is, kan niet gearchiveerd worden.
-- Minimum en maximum (maximum ≥ minimum) komen bij aanmaken uit de instellingen en gelden voor die ronde; een gewijzigde instelling geldt alleen voor nieuwe rondes.
+- Minimum en maximum (minimum ≥ 2, maximum ≥ minimum) komen bij aanmaken uit de instellingen en gelden voor die ronde; een gewijzigde instelling geldt alleen voor nieuwe rondes.
 - Aanmelden bij een volle ronde wordt geweigerd, ook namens; wie al aangemeld is, krijgt geen fout.
 - Meldt de laatste loper zich af, dan vervalt de ronde (zoals in v3).
 - Wordt een ronde door een afmelding weer `seeking_buddy`, dan ziet de afmelder vooraf een waarschuwing en krijgt de overgebleven loper een e-mail.

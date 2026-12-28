@@ -23,23 +23,24 @@ final class StaffingRuleTest extends TestCase
     #[Test]
     public function it_accepts_a_maximum_equal_to_the_minimum(): void
     {
-        $rule = new StaffingRule(minimumWalkers: 3, maximumWalkers: 3);
+        $rule = new StaffingRule(minimumWalkers: 2, maximumWalkers: 2);
 
-        $this->assertSame([3, 3], [$rule->minimumWalkers, $rule->maximumWalkers]);
+        $this->assertSame([2, 2], [$rule->minimumWalkers, $rule->maximumWalkers]);
     }
 
     /**
      * @return iterable<string, array{int}>
      */
-    public static function minimumsBelowOne(): iterable
+    public static function minimumsBelowTwo(): iterable
     {
+        yield 'one' => [1];
         yield 'zero' => [0];
         yield 'negative' => [-1];
     }
 
-    #[DataProvider('minimumsBelowOne')]
+    #[DataProvider('minimumsBelowTwo')]
     #[Test]
-    public function it_refuses_a_minimum_below_one(int $minimum): void
+    public function it_refuses_a_minimum_below_two(int $minimum): void
     {
         $this->expectException(InvalidArgumentException::class);
 

@@ -13,8 +13,11 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Embeddable]
 final readonly class StaffingRule
 {
+    /** Nobody walks alone, so no association can set a lower minimum. */
+    private const int LOWEST_MINIMUM = 2;
+
     /**
-     * @throws InvalidStaffingRule  when the minimum is below one or the maximum below the minimum
+     * @throws InvalidStaffingRule  when the minimum is below two or the maximum below the minimum
      */
     public function __construct(
         #[ORM\Column(type: 'smallint', options: ['unsigned' => true])]
@@ -22,8 +25,8 @@ final readonly class StaffingRule
         #[ORM\Column(type: 'smallint', options: ['unsigned' => true])]
         public int $maximumWalkers,
     ) {
-        if ($minimumWalkers < 1) {
-            throw new InvalidStaffingRule(\sprintf('A round needs at least one walker, not %d.', $minimumWalkers));
+        if ($minimumWalkers < self::LOWEST_MINIMUM) {
+            throw new InvalidStaffingRule(\sprintf('A round needs at least %d walkers, not %d.', self::LOWEST_MINIMUM, $minimumWalkers));
         }
 
         if ($maximumWalkers < $minimumWalkers) {

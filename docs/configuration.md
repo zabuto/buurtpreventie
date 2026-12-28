@@ -55,7 +55,7 @@ admin sets it, also when it equals the default, and null removes it again.
 | `mailSenderName` | The name mails come from, at most 100 characters; the address stays `MAILER_FROM` | the name of the association |
 | `welcomeText`, `emergencyText` | Plain text in one or more languages, at most 2,000 characters; see [Welcome and emergency text](#welcome-and-emergency-text) | the standard text in `translations/settings.<locale>.yaml` |
 | `privacyUrl`, `accessibilityUrl` | An https address of a page of the association, at most 255 characters | none |
-| `minimumWalkers`, `maximumWalkers` | 1 to 20 and 1 to 50, the maximum at least the minimum; for new rounds only | 2 and 7 |
+| `minimumWalkers`, `maximumWalkers` | 2 to 20 and 2 to 50, the maximum at least the minimum; for new rounds only. Never 1, as nobody walks alone | 2 and 7 |
 | `reminderDaysAhead` | 1 to 7: the reminder covers the rounds of the local calendar day this many days ahead; a round signed up for later than that gets none | 1 |
 | `openRoundsMailHour` | 7 to 20: the hour (local clock) from which the one mail of the day about rounds that seek a buddy goes out | 9 |
 | `language` | `nl` or `en`: the language the association writes its texts in, and that of the mails to a member who has no language yet; the app itself follows the member, or the phone before a login | `nl` |

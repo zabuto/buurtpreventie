@@ -80,9 +80,10 @@ final class SummariseRoundReportsHandlerTest extends TestCase
         $round = Round::plan(
             new RoundStart(new DateTimeImmutable($startsAt)),
             $first,
-            new StaffingRule(minimumWalkers: 1, maximumWalkers: 3),
+            new StaffingRule(minimumWalkers: 2, maximumWalkers: 3),
             new DateTimeImmutable('2026-09-01T12:00:00+00:00'),
         );
+        $round->signUp(Uuid::v7(), new DateTimeImmutable('2026-09-01T12:00:00+00:00'));
         $round->submitReport($first, $outcome, $note, new DateTimeImmutable('2026-11-16T10:00:00+00:00'), Channel::Web);
         $this->rounds->add($round);
     }

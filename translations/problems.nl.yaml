@@ -20,9 +20,9 @@ start_in_past: Een ronde kan niet in het verleden beginnen.
 invalid_phone_number: Dit telefoonnummer klopt niet.
 invalid_coordinates: Deze plek op de kaart klopt niet.
 empty_comment: Schrijf iets in de opmerking.
-invalid_staffing_rule: Het aantal lopers klopt niet. Het maximum moet minstens zo groot zijn als het minimum.
+invalid_staffing_rule: Het aantal lopers klopt niet. Het minimum is 2 of meer. Het maximum moet minstens zo groot zijn als het minimum.
 invalid_period: Deze periode klopt niet. Kies een einde na het begin, hooguit drie maanden later, of een jaar bij statistieken.
-invalid_staffing_defaults: Het aantal lopers klopt niet. Het maximum moet minstens zo groot zijn als het minimum.
+invalid_staffing_defaults: Het aantal lopers klopt niet. Het minimum is 2 of meer. Het maximum moet minstens zo groot zijn als het minimum.
 insufficient_contrast: Deze kleur is niet goed te zien op de achtergrond. Kies een donkerdere of lichtere kleur.
 invalid_color: Een kleur schrijf je als # met zes tekens, bijvoorbeeld #1f5f8b.
 invalid_setting: Deze waarde past niet bij deze instelling.

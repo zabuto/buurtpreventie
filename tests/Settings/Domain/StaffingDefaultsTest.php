@@ -18,7 +18,7 @@ final class StaffingDefaultsTest extends TestCase
     public static function invalidPairs(): iterable
     {
         yield 'maximum below the minimum' => [3, 2];
-        yield 'minimum below one' => [0, 7];
+        yield 'minimum below two' => [1, 7];
     }
 
     #[DataProvider('invalidPairs')]
@@ -33,8 +33,8 @@ final class StaffingDefaultsTest extends TestCase
     #[Test]
     public function it_accepts_a_maximum_equal_to_the_minimum(): void
     {
-        $defaults = new StaffingDefaults(3, 3);
+        $defaults = new StaffingDefaults(2, 2);
 
-        $this->assertSame([3, 3], [$defaults->minimumWalkers, $defaults->maximumWalkers]);
+        $this->assertSame([2, 2], [$defaults->minimumWalkers, $defaults->maximumWalkers]);
     }
 }

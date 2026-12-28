@@ -128,7 +128,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Settings of the association: `GET` and `PATCH /api/v1/admin/settings` for the admin, with name, short name, four
   brand colours checked for contrast in light and dark mode, contact of the coordinator, the contact links,
   sender name, a welcome and an emergency text with standard texts in Dutch and English, privacy and
-  accessibility pages, walkers of new rounds, days ahead of the reminder, language, and access with API tokens.
+  accessibility pages, walkers of new rounds (a minimum of 2 or more), days ahead of the reminder, language, and access
+  with API tokens.
 - A colour theme for the association: `colorTheme` in the settings is `blue` (the default), `taupe`, `green`, `purple`,
   `grey` or `custom`. Each theme has colours with enough contrast for light and dark mode. Colours of the association
   itself make it `custom`; another theme removes them.

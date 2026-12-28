@@ -49,7 +49,7 @@ dezelfde naam.
 | Analist | `analyst` | Rol: ziet terugmeldingen en statistieken |
 | Beheerder | `admin` | Rol: leden, instellingen, onderhoud |
 | Dagdeel | `Daypart` | `morning` (voor 12:00), `afternoon` (tot 18:00), `evening` (vanaf 18:00) |
-| Minimumaantal lopers | `StaffingRule`, `minimumWalkers` | Standaard 2, vastgelegd per ronde |
+| Minimumaantal lopers | `StaffingRule`, `minimumWalkers` | Standaard 2 en nooit lager, vastgelegd per ronde |
 | Maximumaantal lopers | `StaffingRule`, `maximumWalkers` | Standaard 7, vastgelegd per ronde; nooit lager dan het minimum |
 | Lopers nodig | `walkersNeeded` | Hoeveel lopers een ronde nog nodig heeft voor het minimum; bij `FindStaffingGaps` |
 | Open plekken | `openSpots` | Hoeveel lopers zich nog kunnen aanmelden; 0 als de ronde vol is of begonnen |

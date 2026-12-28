@@ -6305,7 +6305,7 @@
                             }
                         ],
                         "maximum": 20,
-                        "minimum": 1
+                        "minimum": 2
                     },
                     "maximumWalkers": {
                         "oneOf": [
@@ -6317,7 +6317,7 @@
                             }
                         ],
                         "maximum": 50,
-                        "minimum": 1
+                        "minimum": 2
                     },
                     "reminderDaysAhead": {
                         "oneOf": [
