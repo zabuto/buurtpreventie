@@ -114,8 +114,8 @@
             "@php bin/console lint:yaml config",
             "@deprecations",
             "vendor/bin/mago format --dry-run",
-            "vendor/bin/mago lint --minimum-fail-level warning",
-            "vendor/bin/mago analyze --minimum-fail-level error",
+            "vendor/bin/mago lint --minimum-fail-level note",
+            "vendor/bin/mago analyze --minimum-fail-level warning",
             "@php vendor/bin/rector process --dry-run",
             "@php vendor/bin/phpstan analyse --no-progress",
             "@test"

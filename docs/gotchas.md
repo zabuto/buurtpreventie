@@ -35,7 +35,7 @@ Things that are not obvious and cost time when you do not know them.
   releases on GitHub. Without network access on a fresh install, the Mago checks cannot run.
 - **Recipe files stay as shipped**, and most tools skip them; see
   [code-style.md](code-style.md#symfony-recipe-files).
-- **`mago lint` fails on a warning, not only on an error**: an empty `catch` block, `?:`, a method with a high
+- **`composer check` fails on every issue of `mago lint`, hints included**: an empty `catch` block, `?:`, a method with a high
   Halstead difficulty or a class with too many branches or methods. Catch into a variable and assert on it, write
   `false === $x ? [] : $x`, and split a method or a test class rather than silence the rule.
 - **Global functions and constants are written fully qualified**: `\sprintf()`, `\PHP_BINARY`. Mago
