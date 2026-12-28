@@ -181,7 +181,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Own account: `GET /api/v1/me` shows the profile; `PATCH /api/v1/me` changes phone number, address, consent,
   notifications about open rounds and language, never name or email address; `PUT /api/v1/me/password` sets a new
   password in a recent session, also after a login with a code; `GET /api/v1/me/activity` lists the member's own actions a page at
-  a time; `GET /api/v1/me/export` hands over all own data as a JSON file, of other members only display names,
+  a time; `GET /api/v1/me/export` hands over the own data as a JSON file, of other members only display names,
   named after its date and time: `buurtpreventie-gegevens-2026-12-25-2047.json`.
 - `GET`, `POST` and `DELETE /api/v1/me/tokens`: a new API token needs a recent session and an end date within 365
   days, and shows its secret only in the answer that created it; a request with an API token gets 403
