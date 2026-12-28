@@ -60,7 +60,7 @@
     "confirm.ended": "Deze code werkt niet meer. Vraag een nieuwe code aan.",
     "confirm.too_many_requests": "Je hebt te vaak een code gevraagd. Vanaf {time} kun je een nieuwe code vragen.",
     "confirm.too_late": "Het is te lang geleden dat je inlogde. Vul eerst de code in die je per mail krijgt.",
-    "download.intro": "Je krijgt één bestand met alles wat de app over jou bewaart.",
+    "download.intro": "Je krijgt één bestand met je eigen gegevens.",
     "download.contents": "Dit zit erin",
     "download.profile": "Je naam, e-mailadres, telefoon en adres",
     "download.rounds": "Je rondes en aanmeldingen",

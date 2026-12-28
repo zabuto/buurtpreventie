@@ -17,7 +17,7 @@ function save({ fileName, contents }) {
     setTimeout(() => URL.revokeObjectURL(link.href), ADDRESS_LIFETIME_IN_MS);
 }
 
-/** Everything the app keeps about the member, in one file. Sends "attempt", "problem" or "session-ended". */
+/** The member's own data, in one file. Sends "attempt", "problem" or "session-ended". */
 class Download extends Screen {
     constructor() {
         super();

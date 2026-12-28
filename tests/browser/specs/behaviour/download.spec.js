@@ -20,7 +20,7 @@ async function openDownload(page, answers = {}) {
 test('the page says what is in the file and fetches nothing by itself', async ({ page }) => {
     const calls = await openDownload(page);
 
-    await expect(page.getByText('Je krijgt één bestand met alles wat de app over jou bewaart.')).toBeVisible();
+    await expect(page.getByText('Je krijgt één bestand met je eigen gegevens.')).toBeVisible();
     await expect(page.getByRole('region', { name: 'Dit zit erin' }).getByRole('listitem')).toHaveText([
         'Je naam, e-mailadres, telefoon en adres',
         'Je rondes en aanmeldingen',
