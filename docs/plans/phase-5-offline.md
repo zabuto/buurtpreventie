@@ -13,7 +13,7 @@ De app opent zonder bereik met de laatst opgehaalde rondes en meldt een nieuwe v
 | --- | --- | --- |
 | 1. De app in de cache van de telefoon | 0 van 8 | open |
 | 2. Wat de telefoon bewaart, en wissen | 0 van 6 | open |
-| 3. Start, Kalender en Mijn rondes zonder bereik | 0 van 7 | open; twee stappen: Open vraag 1 |
+| 3. Start, Kalender en Mijn rondes zonder bereik | 0 van 8 | open; twee stappen: Open vraag 1 |
 | 4. Nieuwe versie beschikbaar | 0 van 4 | open |
 | 5. Iconen voor het beginscherm | 0 van 3 | open |
 | 6. Links en `ACCESSIBILITY.md` | 0 van 4 | open |
@@ -44,8 +44,8 @@ Bronnen: `docs/plans/phase-5.md` voor de feiten (vastgesteld 1 tot en met 29), d
 afspraken en [de lessen uit deel 2](phase-5.md#lessen-uit-deel-2); een beslissing zonder bestandsnaam hieronder staat
 daar. Prompt S staat in [phase-5-rounds.md](phase-5-rounds.md#prompt-s-de-conceptschermen-gelijk-aan-de-api).
 
-**Buiten dit deel**: terugmelden zonder bereik (U6 in `plan.md`), pushmeldingen (U4), offline op iOS 15 (beslissing 32)
-en de release die `frontend/` naar `public/app/` kopieert (fase 6b).
+**Buiten dit deel**: terugmelden zonder bereik (U6 in `plan.md`), pushmeldingen (U4), offline op iOS 15 (beslissing 32),
+de release die `frontend/` naar `public/app/` kopieert (fase 6b) en de pagina met 503 zelf (fase 6c).
 
 ## Open vragen
 
@@ -78,7 +78,8 @@ er anders gaat dan in beslissing 32) in `docs/plans/phase-5.md`.
    een telefoonnummer of een adres. Het e-mailadres in het verzoek om een code is er al en valt hier niet onder.
 3. Uitloggen, een 401 en een login door een ander lid wissen alles wat aan een lid hangt, ook als een antwoord daarna
    nog binnenkomt.
-4. Alleen een verzoek zonder bereik leest uit de opslag. Een 5xx is een fout en toont geen oude gegevens.
+4. Alleen een verzoek zonder bereik leest uit de opslag. Een 5xx is een fout en toont geen oude gegevens, ook de 503 van
+   een app die een beheerder offline zette (Ontwerp, punt 9).
 5. De service worker neemt een nieuwe versie nooit uit zichzelf over en herlaadt nooit een formulier.
 6. Een fout in de service worker mag niemand vastzetten: `sw.js` komt altijd vers van de server, en `docs/operations.md`
    zegt hoe een beheerder hem uitzet.
@@ -152,6 +153,13 @@ Punten 1, 4 en 5 werken beslissing 84 uit, en de andere punten beslissing 32 en 
 8. **Een nieuwe versie wacht** tot de loper op "Vernieuwen" tikt. Op een scherm met een formulier komt de melding pas
    als de loper het verlaat. Het kruisje haalt hem weg tot de volgende start. De eerste keer dat de service worker zich
    installeert, is geen nieuwe versie en toont niets.
+9. **Een app die een beheerder offline zette** (`plan.md`, Beveiligingsupdates en zelf bijwerken) opent door de service
+   worker gewoon uit de cache. De API antwoordt dan 503 met de code `app_offline`.
+   - Bij het openen van een scherm gaat de app naar `../`. Dat adres valt buiten de service worker, dus daar staat de
+     pagina met 503 van de server. Er is zo één pagina en geen tweede scherm in de app.
+   - Bij het opslaan blijft het scherm staan, met de melding die er bij een fout al is: wat de loper invulde, blijft.
+   - Een 503 zonder die code, zoals van de host, blijft een gewone fout.
+   - Wat de telefoon bewaart, blijft staan. De app toont het niet zolang de API 503 antwoordt.
 
 ## Stappen
 
@@ -210,6 +218,8 @@ Hangt af van: fase 2. Schermen: `start-offline`, en na Open vraag 1 `calendar-of
   gegevens van een andere dag zijn, en weg zodra de gegevens ververst zijn.
 - [ ] Kalender zonder bereik, met een week die wel en een die niet bewaard is. (Open vraag 1)
 - [ ] Mijn rondes zonder bereik. (Open vraag 1)
+- [ ] De 503 met `app_offline` (Ontwerp, punt 9): een scherm openen gaat naar `../`, ook als de app uit de cache komt;
+  opslaan houdt het formulier; een andere 503 toont `error`.
 
 **Acceptatie**: de browsertests in Chromium, WebKit en Firefox, en de afbeeldingen naast de schermen gelegd.
 
