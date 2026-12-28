@@ -17,7 +17,7 @@ Een loper opent een ronde, loopt met één tik mee, ziet de eigen rondes en vind
 | 4. Mijn rondes | 0 van 5 | Open vraag 1 |
 | 5. Kalender: de week | 0 van 8 | Open vraag 1 |
 | 6. Kalender: de lijst | 0 van 3 | Open vraag 1 |
-| 7. Opleveren | 0 van 4 | open |
+| 7. Opleveren | 0 van 5 | open |
 
 - **Per**: 27 december 2026, `develop`, met deel 2 (pull request #105) erin.
 - **Gestopt bij**: nog niet begonnen.
@@ -101,14 +101,14 @@ grootte van de app) in `docs/plans/phase-5.md`.
 
 ## Ontwerp
 
-Punten 1 tot en met 11 vullen in wat de beslissingen openlaten. In `draft` kan de gebruiker ze nog wijzigen.
+Punten 1 tot en met 12 vullen in wat de beslissingen openlaten. In `draft` kan de gebruiker ze nog wijzigen.
 
 1. **Eén scherm Ronde (`frontend/js/screens/round.js`), één functie die de toestand kiest**, in `frontend/js/rounds.js`,
    uit het antwoord, de eigen `id` en de klok. De eerste rij die past, telt:
 
    | Toestand | Als |
    | --- | --- |
-   | `round-past`, "Niet doorgegaan" | `status` is `cancelled` |
+   | `round-past`, "Afgelast" | `status` is `cancelled` |
    | `round-past`, met de uitkomst | er is een `report` |
    | `round-in-progress` | begonnen, hooguit 4 uur geleden, en `walked` |
    | `round-started-alone` | begonnen, hooguit 4 uur geleden, `not_walked`, en de loper staat erop, alleen of met te weinig anderen |
@@ -145,6 +145,9 @@ Punten 1 tot en met 11 vullen in wat de beslissingen openlaten. In `draft` kan d
     zoals de keuzes van Weergave.
 11. **Een gewist lid** heet "verwijderd lid" (`docs/glossary.md`), bij een opmerking of terugmelding zonder naam.
     `inactiveWalkerCount` telt mee in "en 2 anderen".
+12. **De status `cancelled` heet "Afgelast"** (besloten op 28 december 2026). Dat is kort, en bekend van bijvoorbeeld
+    een wedstrijd die niet doorgaat. Het vervangt "Niet doorgegaan" uit beslissing 62; "Niet gelopen" blijft de naam
+    voor een ronde zonder loopmaatje. De knop en het scherm "De ronde ging niet door" houden hun tekst.
 
 | Route | Scherm | Fase |
 | --- | --- | --- |
@@ -224,8 +227,8 @@ Hangt af van: fase 2, Open vraag 1. Schermen: `round-in-progress`, `round-starte
   een terugmelding, bij een afgelaste ronde en voor wie niet meeloopt. (Open vraag 1)
 - [ ] Op 320 px staat de tekst "Spoed en contact" er en is "Terug" alleen de pijl, met een test op de zichtbare tekst en
   op de naam van beide links (beslissing 64). (Open vraag 1)
-- [ ] Afgelopen ronde met de vijf uitkomsten, "Niet doorgegaan" met de reden en "Niet gelopen" zonder (beslissing 62),
-  en de ronde die nog niet gemeld is. (Open vraag 1)
+- [ ] Afgelopen ronde met de vijf uitkomsten, "Afgelast" met de reden en "Niet gelopen" zonder (beslissing 62;
+  Ontwerp, punt 12), en de ronde die nog niet gemeld is. (Open vraag 1)
 - [ ] De toelichting alleen voor wie haar mag lezen: zegt de API dat ze verborgen is, dan staat er geen leeg blok maar
   de regel uit het ontwerp. Is er geen toelichting, dan staat die regel er niet. (Open vraag 1)
 - [ ] De opmerkingen op een afgelopen ronde, met "Opmerking" voor een loper van de ronde, en "De ronde ging niet door"
@@ -242,7 +245,8 @@ Hangt af van: fase 1, Open vraag 1. Schermen: `my-rounds`, `my-rounds-empty`.
 
 - [ ] De drie blokken uit drie verzoeken: Nog te doen (`to_report`), Komende rondes (`upcoming`) en Eerder (`all`,
   nieuwste eerst, Ontwerp, punt 9). Een ronde staat er één keer. (Open vraag 1)
-- [ ] De uitkomst per ronde met de namen uit beslissing 54 en 62, met een test per uitkomst. (Open vraag 1)
+- [ ] De uitkomst per ronde met de namen uit beslissing 54 en 62 en Ontwerp, punt 12, met een test per
+  uitkomst. (Open vraag 1)
 - [ ] Leeg: geen enkele ronde, en alleen eerdere rondes. (Open vraag 1)
 - [ ] Terug in de app na een minuut haalt de lijst opnieuw op (beslissing 36). (Open vraag 1)
 - [ ] Mijn rondes is een kernscherm (beslissing 85): een test met alleen het toetsenbord, een met een traag antwoord en
@@ -287,6 +291,8 @@ Hangt af van: fase 5, Open vraag 1. Scherm: `calendar-list`.
 Hangt af van: elke fase die klaar is. Blijft er een fase open, dan beschrijft deze fase alleen wat er is.
 
 - [ ] Een ronde vinden in de kalender en meelopen met alleen het toetsenbord, met een browsertest tegen de echte API.
+- [ ] "Afgelast" in plaats van "Niet doorgegaan" (Ontwerp, punt 12) in `docs/glossary.md`, de README van het ontwerp,
+  `docs/plans/plan.md` en `docs/plans/phase-5.md` (beslissing 62 en de lijst van uitkomsten).
 - [ ] `docs/`, `CHANGELOG.md`, `docs/glossary.md` en `docs/threat-model.md` opnieuw gelezen tegen de code: wie een
   telefoonnummer, een opmerking en een toelichting ziet.
 - [ ] De tabel onder Schermen in `docs/plans/phase-5.md`, en in `docs/plans/plan.md` "Fasen en stand" en, onder
