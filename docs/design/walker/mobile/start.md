@@ -1,7 +1,8 @@
 # Start
 
-The rules behind [`start.png`](start.png), approved on 25 December 2026. The canvas calls this screen `Main.dc.html`;
-in the app it is Start. The image shows how it looks, this page says what it does.
+The rules behind [`start.png`](start.png), the design of 25 December 2026. The canvas holds a newer draft
+([list of screens](README.md#start)); its rules come here once it is approved. The canvas calls this screen
+`Main.dc.html`; in the app it is Start. The image shows how it looks, this page says what it does.
 
 Start is the first screen for a signed-in walker. It shows what is waiting for the walker and which rounds need a buddy.
 

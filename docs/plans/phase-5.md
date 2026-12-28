@@ -86,8 +86,11 @@ De README zegt wat goedgekeurd is, deze tabel wat gebouwd is:
 | 3b | T10 | de schermen onder Planning a round | nee |
 | 4 | T12 | `start-offline`, `update-available` | nee |
 
-`calendar-desktop` (pagina "Desktop", in het canvas "🟡 … · later (fase 5c)") hoort bij fase 5c en staat niet in die
-README; `flow` en `kleuren` zijn overzichten, geen schermen.
+`start`, `start-during-round` en `no-connection` zijn gebouwd naar het ontwerp van 25 en 26 december 2026. Het canvas
+heeft er een nieuw concept van, met een link naar `buddy-needed-list`; bouwen volgt na goedkeuring.
+
+De schermen op de pagina "Desktop" (in het canvas "🟡 … · later (fase 5c)") horen bij fase 5c en hebben in die README de
+status "later"; `flow` en `kleuren` zijn overzichten, geen schermen.
 
 ## Vastgesteld
 
