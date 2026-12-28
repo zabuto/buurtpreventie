@@ -38,7 +38,7 @@ Een loper opent een ronde, loopt met één tik mee, ziet de eigen rondes en vind
 | Round | alle acht | concept |
 | Result | `round-past`, `round-past-unreported` | concept |
 | My rounds | `my-rounds`, `my-rounds-empty` | concept |
-| Calendar | `calendar`, `calendar-list`, `calendar-past` | concept |
+| Calendar | `calendar`, `calendar-list`, `calendar-past`, `calendar-thursday` | concept |
 | Errors with a round | `not-found`, `no-access` | goedgekeurd |
 
 Bronnen: `docs/plans/phase-5.md` voor de feiten (vastgesteld 1 tot en met 29), de beslissingen (1 tot en met 86), de
@@ -153,7 +153,7 @@ Punten 1 tot en met 12 vullen in wat de beslissingen openlaten. In `draft` kan d
 | --- | --- | --- |
 | `#/rounds/<id>` | `round-*`, `not-found`, `no-access` | 2 en 3 |
 | `#/my-rounds` | `my-rounds`, `my-rounds-empty` | 4 |
-| `#/calendar`, `#/calendar/<maandag>` | `calendar`, `calendar-past`, `calendar-list` | 5 en 6 |
+| `#/calendar`, `#/calendar/<maandag>` | `calendar`, `calendar-past`, `calendar-thursday`, `calendar-list` | 5 en 6 |
 
 ## Stappen
 
@@ -256,7 +256,7 @@ Hangt af van: fase 1, Open vraag 1. Schermen: `my-rounds`, `my-rounds-empty`.
 
 ### Fase 5: Kalender: de week
 
-Hangt af van: fase 1, Open vraag 1. Schermen: `calendar`, `calendar-past`.
+Hangt af van: fase 1, Open vraag 1. Schermen: `calendar`, `calendar-past`, `calendar-thursday`.
 
 - [ ] De week met drie dagdelen per dag uit `GET /rounds`, van maandag 0:00 tot de maandag erna in Nederland, met een
   test op de week waarin de klok verzet wordt en op een telefoon in een andere tijdzone. (Open vraag 1)
