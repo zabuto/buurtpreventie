@@ -162,6 +162,7 @@ versions follow [Semantic Versioning](https://semver.org/).
   test.
 - ADR 0007 on the hash chain of the audit log, with what it does not cover; `docs/operations.md` on checking the chain
   and keeping `AUDIT_SECRET`.
+- `docs/patching.md` on what the maintainer does about a security problem in a package or in the app itself.
 - Every link in a mail starts at `DEFAULT_URI`, also when the app runs under a path such as
   `https://example.org/buurtpreventie`, with or without a trailing slash.
 - Dependabot also updates the Mailpit image in `compose.yaml`, after the same 7-day cooldown; the CI job `browser`

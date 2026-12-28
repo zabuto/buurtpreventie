@@ -243,7 +243,8 @@ legacy import.
 - reached by: P5
 - input: package, action and image versions, workflow files
 - invariants:
-  - I31 Composer installs no release under 24 hours old; Dependabot proposes none under 7 days, security fixes excepted.
+  - I31 Composer installs no release under 24 hours old, outside the exception in `docs/patching.md`; Dependabot proposes
+    none under 7 days, security fixes excepted.
     Enforced: `tests/Dependencies/ComposerCooldownTest.php`, `tests/Dependencies/DependabotCooldownTest.php`.
   - I32 Every Symfony component stays on release line 7.4. Enforced: `tests/Dependencies/SymfonyReleaseLineTest.php`.
 - sinks: the shipped `vendor/`, CI secrets

@@ -52,6 +52,8 @@ are pinned to a commit SHA; Dependabot keeps them up to date.
 
 ## Dependabot
 
+What to do about a security advisory, for a package or for the app itself, is in [patching.md](patching.md).
+
 `.github/dependabot.yml`: weekly for Composer, the npm packages of the browser tests (`tests/browser`), GitHub Actions
 and the images in `compose.yaml` (Mailpit; the database image is set through a variable, which Dependabot skips),
 targeting `develop`. Security updates target the default branch.

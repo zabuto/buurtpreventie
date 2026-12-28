@@ -22,7 +22,8 @@ Noncommercial code base (see [ADR 0003](0003-polyform-noncommercial-licence.md))
   Security updates bypass this cooldown.
 - **Composer cooldown of 24 hours** (`config.policy.cooldown`, Composer 2.11 or later). It withholds new
   releases during every `composer update` and `composer require`, also on a developer machine. It stays
-  short because it also delays a security fix that Dependabot proposes at once.
+  short because it also delays a security fix that Dependabot proposes at once. A security fix waits as well; the
+  one exception and its conditions are in [patching.md](../patching.md#exception-a-fix-within-the-cooldown).
 - **Opengrep (LGPL-2.1) scans the code in CI** with a rule set of its own in `.opengrep/rules/`, each
   rule with a rule test. A finding fails the job.
 - **CI picks the Opengrep version** within the major in `tools/opengrep-major`, with the same 7-day
@@ -39,7 +40,7 @@ Noncommercial code base (see [ADR 0003](0003-polyform-noncommercial-licence.md))
 ## Consequences
 
 - A compromised release that is withdrawn within a week never reaches `develop` through Dependabot, and
-  one withdrawn within a day never reaches a developer machine.
+  one withdrawn within a day never reaches a developer machine, outside that exception.
 - A security fix reaches `develop` after at most 24 hours instead of at once.
 - Opengrep releases and CI runs can change the scan result without a commit; the version and SHA-256
   of every run are in the log.
