@@ -10,6 +10,10 @@ const SCREENS = [
     { width: 390, height: 844 },
 ];
 
+// The oldest supported iPhone on its side, where a screen has the least height (WCAG 1.3.4). Colours do not depend on the
+// way a phone is held, so light alone will do.
+const SIDEWAYS = { width: 568, height: 320 };
+
 /**
  * The browser of an engine. In CI, WebKit runs in a container and reaches the app through the connection of the tests,
  * because localhost is the container itself there.
@@ -20,21 +24,24 @@ function browser(browserName) {
     return wsEndpoint ? { browserName, connectOptions: { wsEndpoint, exposeNetwork: `localhost:${HTTPS_PORT}` } } : { browserName };
 }
 
-/** Behaviour runs once per engine; how a screen looks runs on every size, light and dark. */
+/** Behaviour runs once per engine; how a screen looks runs on every size. */
 const behaviour = ENGINES.map((browserName) => ({
     name: `${browserName} behaviour`,
     testMatch: 'behaviour/*.spec.js',
     use: { ...browser(browserName), viewport: SCREENS[2] },
 }));
 
+const looks = [
+    ...SCREENS.flatMap((viewport) => ['light', 'dark'].map((colorScheme) => ({ viewport, colorScheme }))),
+    { viewport: SIDEWAYS, colorScheme: 'light' },
+];
+
 const appearance = ENGINES.flatMap((browserName) =>
-    SCREENS.flatMap((viewport) =>
-        ['light', 'dark'].map((colorScheme) => ({
-            name: `${browserName} ${viewport.width} ${colorScheme}`,
-            testMatch: 'appearance/*.spec.js',
-            use: { ...browser(browserName), viewport, colorScheme },
-        })),
-    ),
+    looks.map((look) => ({
+        name: `${browserName} ${look.viewport.width} ${look.colorScheme}`,
+        testMatch: 'appearance/*.spec.js',
+        use: { ...browser(browserName), ...look },
+    })),
 );
 
 // A runner in CI can stall for several seconds, which says nothing about the app. A test that passes takes no longer.

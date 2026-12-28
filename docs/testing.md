@@ -213,7 +213,7 @@ time: three parts per engine.
 | Folder | Runs | For |
 | --- | --- | --- |
 | `specs/behaviour/` | once per engine, at 390 px | What a walker does, partly against the real API |
-| `specs/appearance/` | per engine at 320, 360 and 390 px, light and dark | axe-core (WCAG 2.2 A and AA, contrast included), tap areas of 44 px, focus that stays in view, no movement for who asked for none, and no sideways scroll, also with text at twice its size |
+| `specs/appearance/` | per engine at 320, 360 and 390 px, light and dark, and on a phone held sideways (568 by 320 px) in light | axe-core (WCAG 2.2 A and AA, contrast included), tap areas of 44 px, focus that stays in view, no movement for who asked for none, and no sideways scroll, also with text at twice its size |
 | `syntax.test.js` | in Node | Every script is ES2021, the notice for old browsers ES5 |
 
 - **Every test fails** on an error in the console, an uncaught error and anything the Content-Security-Policy refuses
@@ -253,7 +253,7 @@ change to the navigation or a form:
 - the text size setting of an iPhone, which no engine of Playwright has, also with "Extra large" on Display;
 - the steps of App on your phone on an iPhone and on an Android phone, with the names of their buttons, and the
   installed app;
-- VoiceOver on an iPhone, NVDA on Windows;
+- VoiceOver on an iPhone, TalkBack on an Android phone, NVDA on Windows;
 - the contrast themes of Windows (`forced-colors`);
 - 400% zoom.
 
