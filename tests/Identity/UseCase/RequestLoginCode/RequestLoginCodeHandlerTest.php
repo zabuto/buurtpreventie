@@ -20,6 +20,7 @@ use App\Tests\Identity\Fake\InMemoryLoginChallengeRepository;
 use App\Tests\Membership\Fake\InMemoryMemberRepository;
 use App\Tests\Membership\Fake\MemberFixture;
 use App\Tests\Shared\Fake\FakeAuthorization;
+use App\Tests\Shared\Fake\ImmediateDeferral;
 use App\Tests\Shared\Fake\ImmediateTransaction;
 use App\Tests\Shared\Fake\RecordingAuditTrail;
 use App\Tests\Shared\Fake\RecordingNotifier;
@@ -150,6 +151,7 @@ final class RequestLoginCodeHandlerTest extends TestCase
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
             $this->transaction,
+            new ImmediateDeferral(),
             new MockClock(self::NOW),
         );
     }

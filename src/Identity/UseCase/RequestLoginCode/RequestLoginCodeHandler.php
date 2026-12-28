@@ -12,6 +12,7 @@ use App\Identity\Domain\LoginCodeHasher;
 use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\AuditTrail;
 use App\Shared\Domain\Authorization;
+use App\Shared\Domain\Deferral;
 use App\Shared\Domain\EmailAddress;
 use App\Shared\Domain\MemberDirectory;
 use App\Shared\Domain\Notification;
@@ -24,7 +25,8 @@ use Symfony\Component\Uid\Uuid;
 /**
  * Mails an active member a login code. An earlier code keeps working, because anyone can ask for one for an address and
  * would otherwise end the code the member is about to type. An unknown address or inactive member gets a challenge too,
- * which no code opens, so the answer never tells whether an address belongs to a member.
+ * which no code opens, so the answer never tells whether an address belongs to a member. The address is looked up once
+ * the answer has left, so its time does not tell either; a failure there is logged only.
  */
 #[WriteAction(authorization: 'account.request_login_code', audit: 'account.login_code_requested')]
 final readonly class RequestLoginCodeHandler
@@ -38,6 +40,7 @@ final readonly class RequestLoginCodeHandler
         private Authorization $authorization,
         private AuditTrail $auditTrail,
         private Transaction $transaction,
+        private Deferral $deferral,
         private ClockInterface $clock,
     ) {
     }
@@ -47,8 +50,15 @@ final readonly class RequestLoginCodeHandler
         $this->authorization->denyUnlessGranted('account.request_login_code');
 
         $email = EmailAddress::fromString($input->email);
-        $owner = $this->members->identify($email)?->memberId;
         $challengeId = $this->codeGenerator->newChallengeId();
+        $this->deferral->defer('account.request_login_code', fn() => $this->open($challengeId, $email));
+
+        return new RequestLoginCodeOutput($challengeId);
+    }
+
+    private function open(string $challengeId, EmailAddress $email): void
+    {
+        $owner = $this->members->identify($email)?->memberId;
         $code = $this->codeGenerator->newCode();
         $codeHash = $this->codeHasher->hash($challengeId, $code);
         $now = $this->clock->now();
@@ -66,8 +76,6 @@ final readonly class RequestLoginCodeHandler
                 'minutes' => LoginChallenge::VALIDITY_IN_MINUTES,
             ]));
         });
-
-        return new RequestLoginCodeOutput($challengeId);
     }
 
     /**

@@ -86,7 +86,7 @@ versions follow [Semantic Versioning](https://semver.org/).
   and a guard test that holds every handler to its voter, matrix rows and audit test.
 - A meeting point where an upcoming round starts cannot be archived; archived meeting points and outcomes
   are not offered for a new choice.
-- Identity: accounts with a password that accepts the hashes of the legacy app, and API tokens stored as a hash with
+- Identity: accounts with an optional password, and API tokens stored as a hash with
   scopes, expiry and revocation; a token secret is always generated, and any other value is refused. Settings: the default minimum and maximum walkers of a new round.
 - Responses do not name PHP or its version: the app and `public/.htaccess` remove `X-Powered-By`.
 - API responses carry a Content-Security-Policy that allows nothing, `nosniff`, `Referrer-Policy: no-referrer`
@@ -95,13 +95,15 @@ versions follow [Semantic Versioning](https://semver.org/).
 - `AddFirstAdmin`: the system adds the first admin, only while no active admin exists.
 - Login in the browser: `POST /api/v1/auth/login` with email address and password gives a session, `POST
   /api/v1/auth/logout` ends it. A failed attempt gets the same answer whatever went wrong; repeated failures are
-  throttled with 429. An outdated password hash is renewed at login. A deactivated member is logged out on the next
+  throttled with 429. A failed attempt is recorded, and a login code made, once the answer has left, so its time tells
+  nothing about an address. An outdated password hash is renewed at login. A deactivated member is logged out on the next
   request, a changed role counts at once. Logins and failed attempts on a known member are in the audit log with a
   shortened IP address. Changing requests from the browser must come from the same origin.
 - Mail through Symfony Mailer (`MAILER_DSN`, sender `MAILER_FROM`); in development Mailpit in `compose.yaml` catches
   every mail. The log never holds message parameters.
 - Login with a code by mail: `POST /api/v1/auth/login-code` answers the same for any address and mails an active
-  member a six-digit code for 60 minutes, at most 3 requests per address and IP address, 6 per address and 10 per IP address in an hour;
+  member a six-digit code for 60 minutes, at most 3 requests per address and IP address, 6 per address and 10 per IP
+  address in an hour;
   `POST /api/v1/auth/login-code/verify` logs in with the code and the id of the request, at most 5 attempts. Without
   `APP_SECRET` the app refuses to hash a login code.
 - Invitations: a link that logs a member in once within 48 hours (`POST /api/v1/auth/invitation`), sent by a
@@ -461,6 +463,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   `symfony/psr-http-message-bridge`.
 - Twig on 3.32.1, which fixes four advisories of December 2026 in its sandbox and in the automatic escaping of blocks
   and macros.
+- `egulias/email-validator` on 4.0.7 and `masterminds/html5` on 2.13.1, which fix the three advisories of 28 December
+  2026.
 - No version that `composer.json` allows carries a known critical vulnerability: PHP 8.4.29 or later, and a floor in
   `conflict` for `symfony/psr-http-message-bridge` (7.4.27) and `twig/twig` (3.26).
 - The security scan runs Opengrep 2.x. Its releases are all signed from `main`, so a binary runs only when its

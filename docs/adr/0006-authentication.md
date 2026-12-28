@@ -39,7 +39,9 @@ the token storage, with the member and the channel.
 - **Login with a password, a code or an invitation and the confirmation of a session are authenticators** on the
   browser firewall, not `json_login` and not use cases. The member user carries no hash, the checks are steps of the
   passport, so Symfony's login throttling decides before anything is hashed, and an unknown address costs the same
-  hash as a known one. A failed login answers the same whatever went wrong.
+  hash as a known one. A failed login answers the same whatever went wrong. What only the address of a member needs, the
+  audit entry of a failed login and the code with its mail, follows once the answer has left: a failure there reaches
+  the log and not the browser.
 - **Identity finds a member through `Shared\Domain\MemberDirectory`**, not through a use case: a use case asks a
   voter, and nobody is logged in yet. The user provider reads roles and status afresh on every request, so a
   deactivated or erased member drops out of a running session, and a changed role counts on the next request.
@@ -69,12 +71,15 @@ the token storage, with the member and the channel.
   `__Host-` prefix makes the browser refuse the cookie from any other host, a sibling subdomain included.
 - **Stay logged in for 90 days** with Symfony's `remember_me`, signed over the member and the moment of the last
   new password or deactivation: either one ends every remembered device, and every session but the one that set the
-  password.
+  password. A logout clears the cookie on that device only, and a copy of it keeps working: ending it there would log
+  the member out on every device, or take a table of devices.
 - **Rate limits** with `symfony/rate-limiter`: 5 failed logins per address and IP address in 15 minutes, 30 per IP
   address in an hour, 3 code requests per address and IP address, 6 per address and 10 per IP address in an hour (for
   IPv6 per /64 network); then 429 with `Retry-After`. The total per address lies above the limit of one client, so a
   member gets a code while somebody else keeps asking for one, and bounds the guesses at codes for one address to 30 an
-  hour. `symfony/lock` makes requests at the same moment each count; it locks a file, so it needs no
+  hour. No limit counts the failed logins on one address over all IP addresses: a password of at least 15 characters
+  that is not easy to guess withstands them, and such a limit would let anyone keep a member from logging in with it.
+  `symfony/lock` makes requests at the same moment each count; it locks a file, so it needs no
   service a shared host may lack.
 - **Login entries** in the audit log, with the IP address shortened.
 
