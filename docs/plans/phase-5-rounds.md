@@ -229,8 +229,8 @@ en `no-connection` in het ontwerp van 28 december 2026.
   geen bereik. De code van Start wordt gedeeld, niet gekopieerd. (Open vraag 1)
 - [ ] De telefoonknop bij een loper die zijn nummer deelt, met de naam in de naam van de link, en zonder nummer geen
   knop. (Open vraag 1)
-- [ ] De vaste balk met knoppen boven de tabbalk: de focus blijft zichtbaar en de knop is op 844 px in beeld (beslissing
-  44). (Open vraag 1)
+- [ ] De vaste balk met knoppen boven de tabbalk, met de ruimte uit de README van het ontwerp (Rules for parts that
+  return): de focus blijft zichtbaar en de knop is op 844 px in beeld (beslissing 44). (Open vraag 1)
 - [ ] Ronde niet gevonden bij een 404 en Geen toegang bij een 403, met 112 nergens op het scherm (beslissing 61), en een
   link uit een mail die na het inloggen de ronde opent.
 - [ ] Loopmaatje nodig met alle rondes (`buddy-needed-list`): elke komende ronde die een loopmaatje zoekt, uit
