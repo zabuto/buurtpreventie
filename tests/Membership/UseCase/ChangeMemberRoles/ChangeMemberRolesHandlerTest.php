@@ -38,6 +38,7 @@ final class ChangeMemberRolesHandlerTest extends TestCase
     private InMemoryMemberRepository $members;
     private InMemoryRoundRepository $rounds;
     private RecordingAuditTrail $auditTrail;
+    private ImmediateTransaction $transaction;
     private Member $jan;
 
     #[Override]
@@ -45,7 +46,8 @@ final class ChangeMemberRolesHandlerTest extends TestCase
     {
         $this->members = new InMemoryMemberRepository();
         $this->rounds = new InMemoryRoundRepository();
-        $this->auditTrail = new RecordingAuditTrail();
+        $this->transaction = new ImmediateTransaction();
+        $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->jan = MemberFixture::stored($this->members, 'jan@example.org', 'Jan Bakker', 'Jan B.', [Role::Walker]);
     }
 
@@ -214,12 +216,11 @@ final class ChangeMemberRolesHandlerTest extends TestCase
     private function handler(?FakeAuthorization $authorization = null, bool $recent = true): ChangeMemberRolesHandler
     {
         $authorization ??= FakeAuthorization::granting();
-        $transaction = new ImmediateTransaction();
 
         return new ChangeMemberRolesHandler(
             $authorization,
             $this->auditTrail,
-            $transaction,
+            $this->transaction,
             new LastAdminGuard($this->members),
             new FixedRecentAuthentication($recent),
             new WithdrawMemberFromUpcomingRoundsHandler(
@@ -227,7 +228,7 @@ final class ChangeMemberRolesHandlerTest extends TestCase
                 $authorization,
                 $this->auditTrail,
                 new RecordingNotifier(),
-                $transaction,
+                $this->transaction,
                 new MockClock('2026-11-15T12:00:00+00:00'),
             ),
         );

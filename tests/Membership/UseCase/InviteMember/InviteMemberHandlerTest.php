@@ -39,6 +39,7 @@ final class InviteMemberHandlerTest extends TestCase
     private InMemoryInvitationRepository $invitations;
     private RecordingNotifier $notifier;
     private RecordingAuditTrail $auditTrail;
+    private ImmediateTransaction $transaction;
     private Member $jan;
 
     #[Override]
@@ -47,7 +48,8 @@ final class InviteMemberHandlerTest extends TestCase
         $this->members = new InMemoryMemberRepository();
         $this->invitations = new InMemoryInvitationRepository();
         $this->notifier = new RecordingNotifier();
-        $this->auditTrail = new RecordingAuditTrail();
+        $this->transaction = new ImmediateTransaction();
+        $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->jan = MemberFixture::stored($this->members, 'jan@example.org', 'Jan Bakker', 'Jan B.');
     }
 
@@ -111,7 +113,7 @@ final class InviteMemberHandlerTest extends TestCase
                 new CredentialPolicy(),
                 new FixedRecentAuthentication(recent: true),
                 $this->auditTrail,
-                new ImmediateTransaction(),
+                $this->transaction,
                 new MockClock('2026-11-16T10:00:00+00:00'),
             ),
         );

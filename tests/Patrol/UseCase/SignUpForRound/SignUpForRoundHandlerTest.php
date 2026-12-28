@@ -34,6 +34,7 @@ final class SignUpForRoundHandlerTest extends TestCase
 
     private InMemoryRoundRepository $rounds;
     private RecordingAuditTrail $auditTrail;
+    private ImmediateTransaction $transaction;
     private Uuid $jan;
     private Uuid $ria;
     private Round $round;
@@ -42,7 +43,8 @@ final class SignUpForRoundHandlerTest extends TestCase
     protected function setUp(): void
     {
         $this->rounds = new InMemoryRoundRepository();
-        $this->auditTrail = new RecordingAuditTrail();
+        $this->transaction = new ImmediateTransaction();
+        $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->jan = Uuid::v7();
         $this->ria = Uuid::v7();
         $this->round = RoundFixture::withWalkers(Uuid::v7(), 1, maximum: 3);
@@ -155,7 +157,7 @@ final class SignUpForRoundHandlerTest extends TestCase
             $this->rounds,
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
-            new ImmediateTransaction(),
+            $this->transaction,
             new MockClock(self::NOW),
             new FixedExecutionContext($actor ?? new Actor($this->jan, [Role::Walker])),
             $directory ?? new FixedMemberDirectory([

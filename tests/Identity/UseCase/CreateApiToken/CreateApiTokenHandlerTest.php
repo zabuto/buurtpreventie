@@ -42,6 +42,7 @@ final class CreateApiTokenHandlerTest extends TestCase
 
     private InMemoryApiTokenRepository $tokens;
     private RecordingAuditTrail $auditTrail;
+    private ImmediateTransaction $transaction;
     private RecordingNotifier $notifier;
     private InMemorySettingRepository $settings;
     private Uuid $memberId;
@@ -50,7 +51,8 @@ final class CreateApiTokenHandlerTest extends TestCase
     protected function setUp(): void
     {
         $this->tokens = new InMemoryApiTokenRepository();
-        $this->auditTrail = new RecordingAuditTrail();
+        $this->transaction = new ImmediateTransaction();
+        $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->notifier = new RecordingNotifier();
         $this->settings = new InMemorySettingRepository();
         $this->memberId = Uuid::v7();
@@ -215,7 +217,7 @@ final class CreateApiTokenHandlerTest extends TestCase
             new FixedRecentAuthentication($recent),
             $this->auditTrail,
             $this->notifier,
-            new ImmediateTransaction(),
+            $this->transaction,
             new MockClock(self::NOW),
             new GetApiTokenAccessHandler($this->settings),
             new FixedMemberDirectory([new MemberProfile($this->memberId, 'Mila J.', 'Mila J. Bakker', null, $active)]),

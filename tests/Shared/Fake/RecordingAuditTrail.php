@@ -8,11 +8,13 @@ use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\AuditTrail;
 use App\Shared\Domain\Channel;
 use App\Shared\Domain\ExecutionContext;
+use App\Shared\Domain\Transaction;
 use Override;
 
 /**
- * Keeps every action it is asked to record; in a kernel also the channel it came in through, which the real trail
- * takes from the same execution context.
+ * Keeps every action once the outermost run of the transaction commits, as the real trail does: outside a run it throws,
+ * and a run that fails leaves nothing. In a kernel it also keeps the channel the action came in through, which the real
+ * trail takes from the same execution context.
  */
 final class RecordingAuditTrail implements AuditTrail
 {
@@ -23,6 +25,7 @@ final class RecordingAuditTrail implements AuditTrail
     public array $channels = [];
 
     public function __construct(
+        private readonly Transaction $transaction,
         private readonly ?ExecutionContext $context = null,
     ) {
     }
@@ -30,9 +33,12 @@ final class RecordingAuditTrail implements AuditTrail
     #[Override]
     public function record(AuditedAction $action): void
     {
-        $this->recorded[] = $action;
-        if (null !== $this->context) {
-            $this->channels[] = $this->context->channel();
-        }
+        $channel = $this->context?->channel();
+        $this->transaction->beforeCommit(function () use ($action, $channel): void {
+            $this->recorded[] = $action;
+            if (null !== $channel) {
+                $this->channels[] = $channel;
+            }
+        });
     }
 }

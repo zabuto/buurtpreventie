@@ -23,13 +23,15 @@ final class RestoreMeetingPointHandlerTest extends TestCase
 {
     private InMemoryMeetingPointRepository $meetingPoints;
     private RecordingAuditTrail $auditTrail;
+    private ImmediateTransaction $transaction;
     private MeetingPoint $speeltuin;
 
     #[Override]
     protected function setUp(): void
     {
         $this->meetingPoints = new InMemoryMeetingPointRepository();
-        $this->auditTrail = new RecordingAuditTrail();
+        $this->transaction = new ImmediateTransaction();
+        $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->speeltuin = MeetingPoint::create('Speeltuin');
         $this->speeltuin->archive();
         $this->meetingPoints->add($this->speeltuin);
@@ -95,7 +97,7 @@ final class RestoreMeetingPointHandlerTest extends TestCase
             $this->meetingPoints,
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
-            new ImmediateTransaction(),
+            $this->transaction,
         );
     }
 }

@@ -33,6 +33,7 @@ final class AddRoundCommentHandlerTest extends TestCase
     private InMemoryRoundRepository $rounds;
     private InMemoryRoundCommentRepository $comments;
     private RecordingAuditTrail $auditTrail;
+    private ImmediateTransaction $transaction;
     private Uuid $jan;
     private Round $round;
 
@@ -41,7 +42,8 @@ final class AddRoundCommentHandlerTest extends TestCase
     {
         $this->rounds = new InMemoryRoundRepository();
         $this->comments = new InMemoryRoundCommentRepository();
-        $this->auditTrail = new RecordingAuditTrail();
+        $this->transaction = new ImmediateTransaction();
+        $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->jan = Uuid::v7();
         $this->round = RoundFixture::withWalkers($this->jan, 1);
         $this->rounds->add($this->round);
@@ -115,7 +117,7 @@ final class AddRoundCommentHandlerTest extends TestCase
             $this->comments,
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
-            new ImmediateTransaction(),
+            $this->transaction,
             new MockClock(self::NOW),
             new FixedExecutionContext(new Actor($this->jan, [Role::Walker]), $channel),
         );

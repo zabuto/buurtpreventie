@@ -26,13 +26,15 @@ final class EraseActorNameHandlerTest extends TestCase
 {
     private RecordingAuditEntryRepository $entries;
     private RecordingAuditTrail $auditTrail;
+    private ImmediateTransaction $transaction;
     private Uuid $jan;
 
     #[Override]
     protected function setUp(): void
     {
         $this->entries = new RecordingAuditEntryRepository();
-        $this->auditTrail = new RecordingAuditTrail();
+        $this->transaction = new ImmediateTransaction();
+        $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->jan = Uuid::v7();
     }
 
@@ -96,7 +98,7 @@ final class EraseActorNameHandlerTest extends TestCase
             $this->entries,
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
-            new ImmediateTransaction(),
+            $this->transaction,
         );
     }
 }

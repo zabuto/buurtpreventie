@@ -32,6 +32,7 @@ final class EraseAccountHandlerTest extends TestCase
     private InMemoryInvitationRepository $invitations;
     private InMemoryLoginChallengeRepository $challenges;
     private RecordingAuditTrail $auditTrail;
+    private ImmediateTransaction $transaction;
     private Uuid $jan;
     private Uuid $piet;
 
@@ -42,7 +43,8 @@ final class EraseAccountHandlerTest extends TestCase
         $this->tokens = new InMemoryApiTokenRepository();
         $this->invitations = new InMemoryInvitationRepository();
         $this->challenges = new InMemoryLoginChallengeRepository();
-        $this->auditTrail = new RecordingAuditTrail();
+        $this->transaction = new ImmediateTransaction();
+        $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->jan = Uuid::v7();
         $this->piet = Uuid::v7();
         $this->logins($this->jan, 'a');
@@ -116,7 +118,7 @@ final class EraseAccountHandlerTest extends TestCase
             $this->challenges,
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
-            new ImmediateTransaction(),
+            $this->transaction,
         );
     }
 }

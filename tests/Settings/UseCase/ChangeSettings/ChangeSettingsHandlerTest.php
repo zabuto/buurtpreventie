@@ -25,12 +25,14 @@ final class ChangeSettingsHandlerTest extends TestCase
 {
     private InMemorySettingRepository $settings;
     private RecordingAuditTrail $auditTrail;
+    private ImmediateTransaction $transaction;
 
     #[Override]
     protected function setUp(): void
     {
         $this->settings = new InMemorySettingRepository();
-        $this->auditTrail = new RecordingAuditTrail();
+        $this->transaction = new ImmediateTransaction();
+        $this->auditTrail = new RecordingAuditTrail($this->transaction);
     }
 
     #[Test]
@@ -213,7 +215,7 @@ final class ChangeSettingsHandlerTest extends TestCase
             $this->settings,
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
-            new ImmediateTransaction(),
+            $this->transaction,
         );
     }
 

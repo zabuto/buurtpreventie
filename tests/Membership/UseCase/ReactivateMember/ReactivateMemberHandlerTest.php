@@ -22,13 +22,15 @@ final class ReactivateMemberHandlerTest extends TestCase
 {
     private InMemoryMemberRepository $members;
     private RecordingAuditTrail $auditTrail;
+    private ImmediateTransaction $transaction;
     private Member $jan;
 
     #[Override]
     protected function setUp(): void
     {
         $this->members = new InMemoryMemberRepository();
-        $this->auditTrail = new RecordingAuditTrail();
+        $this->transaction = new ImmediateTransaction();
+        $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->jan = MemberFixture::stored($this->members, 'jan@example.org', 'Jan Bakker', 'Jan B.');
         $this->jan->deactivate();
     }
@@ -72,7 +74,7 @@ final class ReactivateMemberHandlerTest extends TestCase
             $this->members,
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
-            new ImmediateTransaction(),
+            $this->transaction,
         );
     }
 }

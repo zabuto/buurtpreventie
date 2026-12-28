@@ -34,6 +34,7 @@ final class ArchiveMeetingPointHandlerTest extends TestCase
     private InMemoryMeetingPointRepository $meetingPoints;
     private InMemoryRoundRepository $rounds;
     private RecordingAuditTrail $auditTrail;
+    private ImmediateTransaction $transaction;
     private MeetingPoint $speeltuin;
 
     #[Override]
@@ -41,7 +42,8 @@ final class ArchiveMeetingPointHandlerTest extends TestCase
     {
         $this->meetingPoints = new InMemoryMeetingPointRepository();
         $this->rounds = new InMemoryRoundRepository();
-        $this->auditTrail = new RecordingAuditTrail();
+        $this->transaction = new ImmediateTransaction();
+        $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->speeltuin = MeetingPoint::create('Speeltuin');
         $this->meetingPoints->add($this->speeltuin);
     }
@@ -137,7 +139,7 @@ final class ArchiveMeetingPointHandlerTest extends TestCase
             new MeetingPointInUseGuard($this->rounds),
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
-            new ImmediateTransaction(),
+            $this->transaction,
             new MockClock(self::NOW),
         );
     }

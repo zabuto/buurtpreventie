@@ -266,6 +266,8 @@ change to the navigation or a form:
   `DoctrineTransaction`: a mail after the commit and the response, none after a rollback.
 - **Images are made in the test.** `Settings\Fake\TestImages` draws PNGs and JPEGs with GD, a JPEG with a GPS location
   and a PNG with a script after its end included, so no binary file sits in `tests/`.
+- **The audit trail and the handler share one transaction.** `RecordingAuditTrail` takes the `ImmediateTransaction` the
+  handler runs in: an action recorded outside it throws, and one of a run that fails is not kept, as in the real trail.
 - **Tampering in memory.** `Audit\Fake\TamperedEntry` copies an entry with stored values replaced, through reflection,
   as someone with access to the database would leave it; `ChainVerifierTest` points at every such change.
   `VerifyAuditChainDatabaseTest` does the same with SQL.

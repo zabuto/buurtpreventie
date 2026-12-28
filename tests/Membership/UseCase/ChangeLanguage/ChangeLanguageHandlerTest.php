@@ -23,13 +23,15 @@ final class ChangeLanguageHandlerTest extends TestCase
 {
     private InMemoryMemberRepository $members;
     private RecordingAuditTrail $auditTrail;
+    private ImmediateTransaction $transaction;
     private Member $sam;
 
     #[Override]
     protected function setUp(): void
     {
         $this->members = new InMemoryMemberRepository();
-        $this->auditTrail = new RecordingAuditTrail();
+        $this->transaction = new ImmediateTransaction();
+        $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->sam = MemberFixture::stored($this->members, 'sam@example.org', 'Sam Carter', 'Sam C.');
     }
 
@@ -72,7 +74,7 @@ final class ChangeLanguageHandlerTest extends TestCase
             $this->members,
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
-            new ImmediateTransaction(),
+            $this->transaction,
         );
     }
 }

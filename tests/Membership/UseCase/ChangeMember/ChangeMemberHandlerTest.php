@@ -37,6 +37,7 @@ final class ChangeMemberHandlerTest extends TestCase
     private InMemoryMemberRepository $members;
     private InMemoryInvitationRepository $invitations;
     private RecordingAuditTrail $auditTrail;
+    private ImmediateTransaction $transaction;
     private Member $jan;
 
     #[Override]
@@ -44,7 +45,8 @@ final class ChangeMemberHandlerTest extends TestCase
     {
         $this->members = new InMemoryMemberRepository();
         $this->invitations = new InMemoryInvitationRepository();
-        $this->auditTrail = new RecordingAuditTrail();
+        $this->transaction = new ImmediateTransaction();
+        $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->jan = MemberFixture::stored($this->members, 'jan@example.org', 'Jan Bakker', 'Jan B.');
     }
 
@@ -274,20 +276,19 @@ final class ChangeMemberHandlerTest extends TestCase
     private function handler(?FakeAuthorization $authorization = null, bool $recent = true): ChangeMemberHandler
     {
         $authorization ??= FakeAuthorization::granting();
-        $transaction = new ImmediateTransaction();
 
         return new ChangeMemberHandler(
             $this->members,
             new UniqueMemberDetails($this->members),
             $authorization,
             $this->auditTrail,
-            $transaction,
+            $this->transaction,
             new EndMailedLoginsHandler(
                 $this->invitations,
                 new InMemoryLoginChallengeRepository(),
                 $authorization,
                 $this->auditTrail,
-                $transaction,
+                $this->transaction,
                 new MockClock(self::NOW),
             ),
             new FixedRecentAuthentication($recent),

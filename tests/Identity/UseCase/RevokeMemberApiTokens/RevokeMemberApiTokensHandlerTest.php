@@ -26,13 +26,15 @@ final class RevokeMemberApiTokensHandlerTest extends TestCase
 
     private InMemoryApiTokenRepository $tokens;
     private RecordingAuditTrail $auditTrail;
+    private ImmediateTransaction $transaction;
     private Uuid $memberId;
 
     #[Override]
     protected function setUp(): void
     {
         $this->tokens = new InMemoryApiTokenRepository();
-        $this->auditTrail = new RecordingAuditTrail();
+        $this->transaction = new ImmediateTransaction();
+        $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->memberId = Uuid::v7();
     }
 
@@ -84,7 +86,7 @@ final class RevokeMemberApiTokensHandlerTest extends TestCase
             $this->tokens,
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
-            new ImmediateTransaction(),
+            $this->transaction,
             new MockClock(self::NOW),
         );
     }

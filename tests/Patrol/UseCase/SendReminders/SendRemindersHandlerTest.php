@@ -41,6 +41,7 @@ final class SendRemindersHandlerTest extends TestCase
 
     private InMemoryRoundRepository $rounds;
     private RecordingAuditTrail $auditTrail;
+    private ImmediateTransaction $transaction;
     private RecordingNotifier $notifier;
     private InMemorySettingRepository $settings;
     private Uuid $jan;
@@ -49,7 +50,8 @@ final class SendRemindersHandlerTest extends TestCase
     protected function setUp(): void
     {
         $this->rounds = new InMemoryRoundRepository();
-        $this->auditTrail = new RecordingAuditTrail();
+        $this->transaction = new ImmediateTransaction();
+        $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->notifier = new RecordingNotifier();
         $this->settings = new InMemorySettingRepository();
         $this->jan = Uuid::v7();
@@ -306,7 +308,7 @@ final class SendRemindersHandlerTest extends TestCase
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
             $this->notifier,
-            new ImmediateTransaction(),
+            $this->transaction,
             new MockClock($now),
             new GetReminderLeadTimeHandler($this->settings),
         );

@@ -28,12 +28,14 @@ final class AddMemberHandlerTest extends TestCase
 {
     private InMemoryMemberRepository $members;
     private RecordingAuditTrail $auditTrail;
+    private ImmediateTransaction $transaction;
 
     #[Override]
     protected function setUp(): void
     {
         $this->members = new InMemoryMemberRepository();
-        $this->auditTrail = new RecordingAuditTrail();
+        $this->transaction = new ImmediateTransaction();
+        $this->auditTrail = new RecordingAuditTrail($this->transaction);
     }
 
     #[Test]
@@ -171,7 +173,7 @@ final class AddMemberHandlerTest extends TestCase
             new UniqueMemberDetails($this->members),
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
-            new ImmediateTransaction(),
+            $this->transaction,
             new FixedRecentAuthentication($recent),
         );
     }

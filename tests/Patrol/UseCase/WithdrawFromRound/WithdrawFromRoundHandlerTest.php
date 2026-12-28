@@ -33,6 +33,7 @@ final class WithdrawFromRoundHandlerTest extends TestCase
 
     private InMemoryRoundRepository $rounds;
     private RecordingAuditTrail $auditTrail;
+    private ImmediateTransaction $transaction;
     private RecordingNotifier $notifier;
     private Uuid $jan;
     private Uuid $piet;
@@ -42,7 +43,8 @@ final class WithdrawFromRoundHandlerTest extends TestCase
     protected function setUp(): void
     {
         $this->rounds = new InMemoryRoundRepository();
-        $this->auditTrail = new RecordingAuditTrail();
+        $this->transaction = new ImmediateTransaction();
+        $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->notifier = new RecordingNotifier();
         $this->jan = Uuid::v7();
         $this->piet = Uuid::v7();
@@ -212,7 +214,7 @@ final class WithdrawFromRoundHandlerTest extends TestCase
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
             $this->notifier,
-            new ImmediateTransaction(),
+            $this->transaction,
             new MockClock(self::NOW),
             new FixedExecutionContext($actor ?? new Actor($this->jan, [Role::Walker])),
             $mails ?? new FakeWithdrawalMails(),

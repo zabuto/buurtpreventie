@@ -45,6 +45,7 @@ final class CreateRoundHandlerTest extends TestCase
     private InMemoryMeetingPointRepository $meetingPoints;
     private InMemoryRoundCommentRepository $comments;
     private RecordingAuditTrail $auditTrail;
+    private ImmediateTransaction $transaction;
     private Uuid $jan;
     private Uuid $ria;
 
@@ -54,7 +55,8 @@ final class CreateRoundHandlerTest extends TestCase
         $this->rounds = new InMemoryRoundRepository();
         $this->meetingPoints = new InMemoryMeetingPointRepository();
         $this->comments = new InMemoryRoundCommentRepository();
-        $this->auditTrail = new RecordingAuditTrail();
+        $this->transaction = new ImmediateTransaction();
+        $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->jan = Uuid::fromString('0193a3c0-0000-7000-8000-00000000000a');
         $this->ria = Uuid::fromString('0193a3c0-0000-7000-8000-00000000000b');
     }
@@ -219,7 +221,7 @@ final class CreateRoundHandlerTest extends TestCase
             $this->comments,
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
-            new ImmediateTransaction(),
+            $this->transaction,
             new MockClock(self::NOW),
             $context ?? new FixedExecutionContext($actor ?? new Actor($this->jan, [Role::Walker])),
             $directory ?? new FixedMemberDirectory([

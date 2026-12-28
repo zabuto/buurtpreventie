@@ -29,13 +29,15 @@ final class ChangeOwnContactDetailsHandlerTest extends TestCase
 {
     private InMemoryMemberRepository $members;
     private RecordingAuditTrail $auditTrail;
+    private ImmediateTransaction $transaction;
     private Member $jan;
 
     #[Override]
     protected function setUp(): void
     {
         $this->members = new InMemoryMemberRepository();
-        $this->auditTrail = new RecordingAuditTrail();
+        $this->transaction = new ImmediateTransaction();
+        $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->jan = MemberFixture::stored($this->members, 'jan@example.org', 'Jan Bakker', 'Jan B.');
     }
 
@@ -160,17 +162,16 @@ final class ChangeOwnContactDetailsHandlerTest extends TestCase
     private function handler(?FakeAuthorization $authorization = null, bool $withActor = true): ChangeOwnContactDetailsHandler
     {
         $authorization ??= FakeAuthorization::granting();
-        $transaction = new ImmediateTransaction();
 
         return new ChangeOwnContactDetailsHandler(
             $this->members,
-            new ChangeContactConsentHandler($this->members, $authorization, $this->auditTrail, $transaction),
-            new ChangeOpenRoundNotificationsHandler($this->members, $authorization, $this->auditTrail, $transaction),
-            new ChangeLanguageHandler($this->members, $authorization, $this->auditTrail, $transaction),
+            new ChangeContactConsentHandler($this->members, $authorization, $this->auditTrail, $this->transaction),
+            new ChangeOpenRoundNotificationsHandler($this->members, $authorization, $this->auditTrail, $this->transaction),
+            new ChangeLanguageHandler($this->members, $authorization, $this->auditTrail, $this->transaction),
             $authorization,
             new FixedExecutionContext($withActor ? new Actor($this->jan->id(), []) : null),
             $this->auditTrail,
-            $transaction,
+            $this->transaction,
         );
     }
 }

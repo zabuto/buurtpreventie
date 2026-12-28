@@ -32,13 +32,15 @@ final class CancelRoundHandlerTest extends TestCase
 
     private InMemoryRoundRepository $rounds;
     private RecordingAuditTrail $auditTrail;
+    private ImmediateTransaction $transaction;
     private Round $round;
 
     #[Override]
     protected function setUp(): void
     {
         $this->rounds = new InMemoryRoundRepository();
-        $this->auditTrail = new RecordingAuditTrail();
+        $this->transaction = new ImmediateTransaction();
+        $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->round = RoundFixture::withWalkers(Uuid::v7(), 2);
         $this->rounds->add($this->round);
     }
@@ -109,7 +111,7 @@ final class CancelRoundHandlerTest extends TestCase
             $this->rounds,
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
-            new ImmediateTransaction(),
+            $this->transaction,
             new MockClock($now),
         );
     }

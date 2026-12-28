@@ -32,6 +32,7 @@ final class TokenLimitTraceTest extends TestCase
     private InMemoryApiTokenRepository $tokens;
 
     private RecordingAuditTrail $auditTrail;
+    private ImmediateTransaction $transaction;
 
     private RecordingNotifier $notifier;
 
@@ -44,7 +45,8 @@ final class TokenLimitTraceTest extends TestCase
     protected function setUp(): void
     {
         $this->tokens = new InMemoryApiTokenRepository();
-        $this->auditTrail = new RecordingAuditTrail();
+        $this->transaction = new ImmediateTransaction();
+        $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->notifier = new RecordingNotifier();
         $this->clock = new MockClock('2026-11-16T10:00:00+00:00');
         $this->traced = new ArrayAdapter();
@@ -145,7 +147,7 @@ final class TokenLimitTraceTest extends TestCase
             $this->tokens,
             $this->auditTrail,
             $this->notifier,
-            new ImmediateTransaction(),
+            $this->transaction,
             $this->clock,
             $this->traced,
             new LockFactory($locks),

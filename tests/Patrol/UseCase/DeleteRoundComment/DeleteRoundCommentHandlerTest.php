@@ -26,6 +26,7 @@ final class DeleteRoundCommentHandlerTest extends TestCase
 {
     private InMemoryRoundCommentRepository $comments;
     private RecordingAuditTrail $auditTrail;
+    private ImmediateTransaction $transaction;
     private Round $round;
     private RoundComment $comment;
 
@@ -33,7 +34,8 @@ final class DeleteRoundCommentHandlerTest extends TestCase
     protected function setUp(): void
     {
         $this->comments = new InMemoryRoundCommentRepository();
-        $this->auditTrail = new RecordingAuditTrail();
+        $this->transaction = new ImmediateTransaction();
+        $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $jan = Uuid::v7();
         $this->round = RoundFixture::withWalkers($jan, 1);
         $this->comment = RoundComment::post($this->round, $jan, 'Ik neem een zaklamp mee', new DateTimeImmutable(RoundFixture::CREATED_AT), Channel::Web);
@@ -82,7 +84,7 @@ final class DeleteRoundCommentHandlerTest extends TestCase
             $this->comments,
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
-            new ImmediateTransaction(),
+            $this->transaction,
         );
     }
 }
