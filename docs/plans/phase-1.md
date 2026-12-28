@@ -626,7 +626,7 @@ beide databases:
 - de ronde met acht lopers krijgt `maximumWalkers` 8, met een waarschuwing in de dry-run; de andere rondes krijgen
   minimum en maximum uit de opties, en de instellingen ook;
 - `--maximum-walkers` kleiner dan `--minimum-walkers` geeft een fout zonder wijzigingen;
-- elk voorbeeldlid met een v3-wachtwoord: `VerifyPassword` slaagt met het v3-wachtwoord en faalt met een ander;
+- elk voorbeeldlid met een v3-wachtwoord heeft na de conversie geen wachtwoord en logt in met een code per mail;
 - een tweede conversie naar een lege database geeft hetzelfde (beslissing 28);
 - een niet-lege v4-database en een afwijkend v3-schema geven een duidelijke fout zonder wijzigingen.
 

@@ -71,7 +71,7 @@ legacy import.
 - W3 A file outside `public/` is served, or a secret or credential is written outside `shared/`, such as to a log.
   Where: S1, S2, S11. Why: these secrets sign remember-me cookies, open the database or act as a member.
 - W4 A session, login code, invitation or token stays usable after it ended, expired or was revoked, or after its
-  member was deactivated or erased. Where: S1, S2, S11. Why: revocation is the answer to a leak.
+  member was deactivated or erased, beyond N7. Where: S1, S2, S11. Why: revocation is the answer to a leak.
 - W5 A change without its audit entry, or an audit log changed by P3 or P10 without `app:audit:verify` showing it,
   beyond N1. Where: S3, S6. Why: the log is how an association answers who did what.
 - W6 A denial of service as V4 defines it, such as through image decoding, CSV export or mail.
@@ -94,6 +94,12 @@ legacy import.
   can prevent it (an account of its own, or `open_basedir`). Source: `docs/admin-guide/installation.md`.
 - N6 No HSTS while `HSTS_MAX_AGE` is 0, the default. Reason: operator choice, as a browser that has HSTS locks
   visitors out once the certificate is lost. Source: `docs/configuration.md`.
+- N7 A copied remember-me cookie that keeps working after its member logs out, until a new password, a deactivation or its
+  90 days end it. Reason: accepted risk; the copy takes access to the device or browser, and a session from the cookie
+  passes no action of I6 without a login code or the password. Source: `docs/adr/0006-authentication.md`.
+- N8 Failed logins on one address from many IP addresses, which no limit counts together. Reason: accepted risk; a
+  password has at least 15 characters and is not easy to guess, and a limit per address would let anyone keep a member
+  from logging in with it. Source: ADR 0006.
 
 ## Validation
 - V1 A finding names the principal, the request, tool call or command it sends, and the path from the entry point to

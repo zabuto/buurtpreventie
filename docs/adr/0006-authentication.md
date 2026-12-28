@@ -68,10 +68,13 @@ the token storage, with the member and the channel.
   `__Host-` prefix makes the browser refuse the cookie from any other host, a sibling subdomain included.
 - **Stay logged in for 90 days** with Symfony's `remember_me`, signed over the member and the moment of the last
   new password or deactivation: either one ends every remembered device, and every session but the one that set the
-  password.
+  password. A logout clears the cookie on that device only, and a copy of it keeps working: ending it there would log
+  the member out on every device, or take a table of devices.
 - **Rate limits** with `symfony/rate-limiter`: 5 failed logins per address and IP address in 15 minutes, 30 per IP
   address in an hour, 3 code requests per address and 10 per IP address (for IPv6 per /64 network) in an hour; then 429
-  with `Retry-After`. `symfony/lock` makes requests at the same moment each count; it locks a file, so it needs no
+  with `Retry-After`. No limit counts the failed logins on one address over all IP addresses: a password of at least 15
+  characters that is not easy to guess withstands them, and such a limit would let anyone keep a member from logging in
+  with it. `symfony/lock` makes requests at the same moment each count; it locks a file, so it needs no
   service a shared host may lack.
 - **Login entries** in the audit log, with the IP address shortened.
 

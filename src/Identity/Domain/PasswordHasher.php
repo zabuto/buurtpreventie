@@ -18,7 +18,7 @@ interface PasswordHasher
     public function verify(string $hash, #[SensitiveParameter] string $password): bool;
 
     /**
-     * Whether the hash was made with an older algorithm or cost than a new one gets, such as a hash the legacy app made.
+     * Whether the hash was made with an older algorithm or cost than a new one gets.
      */
     public function needsRehash(string $hash): bool;
 }
