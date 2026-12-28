@@ -1395,7 +1395,7 @@
                 },
                 "responses": {
                     "204": {
-                        "description": "The roles are set."
+                        "description": "The roles are set. A member who loses the role walker is withdrawn from every round that has not started."
                     },
                     "401": {
                         "description": "Not logged in; a refused API token gets this answer without a body.",

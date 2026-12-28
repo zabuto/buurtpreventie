@@ -102,7 +102,8 @@ final readonly class RoundPolicy
     }
 
     /**
-     * Part of managing members: deactivating or erasing a member takes them out of every round that has not started.
+     * Part of managing members: deactivating or erasing a member, or taking away the role walker, takes them out of
+     * every round that has not started.
      */
     public function mayWithdrawFromUpcomingRounds(Actor $actor): bool
     {

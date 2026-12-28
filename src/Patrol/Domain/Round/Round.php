@@ -276,7 +276,7 @@ final class Round
     }
 
     /**
-     * Takes a deactivated member out of the round, unless it has started: who walked stays part of its history.
+     * Takes a member who stops walking out of the round, unless it has started: who walked stays part of its history.
      *
      * @return Withdrawal|null null when the round has started and nothing changed
      */

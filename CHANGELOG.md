@@ -59,6 +59,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Membership: members with one email address for mail and login, a unique display name and an
   erasure that keeps the member; adding, changing, roles, consent, (de)activating, erasing and a
   member list that shows full names only to coordinators and admins.
+- A member who loses the role walker is withdrawn from every round that has not started; walkers of a round that drops
+  below its minimum get a mail.
 - Deactivating or erasing a member withdraws it from every round that has not started and revokes its
   tokens, in one transaction. A round left without walkers is deleted; walkers of a round that drops
   below its minimum get a notification, which the log records.

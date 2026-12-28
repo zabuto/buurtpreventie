@@ -19,8 +19,9 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Takes a member who stops walking, deactivated or erased, out of every round that has not started. A round left
- * without walkers goes; a round that drops below its minimum tells the walkers who stay, so they can find a buddy.
+ * Takes a member who stops walking (deactivated, erased or without the role walker) out of every round that has not
+ * started. A round left without walkers goes; a round that drops below its minimum tells the walkers who stay, so they
+ * can find a buddy.
  */
 #[WriteAction(
     authorization: 'participation.withdraw_member_from_upcoming',
