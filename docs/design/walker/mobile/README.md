@@ -243,13 +243,17 @@ in the look of the status "good". The image shows the steps for the iPhone.
 
 | Image | Canvas title | Status | Size (CSS px) |
 | --- | --- | --- | --- |
-| `maintenance.png` | Even dicht | draft | 390 × 844 |
-| `maintenance-desktop.png` | Even dicht — computer | draft | 1280 × 800 |
+| `maintenance-mobile.png` | Onderhoud (503) — mobiel | draft | 390 × 844 |
+| `maintenance-desktop.png` | Onderhoud (503) — desktop | draft | 1280 × 900 |
+| `under-construction-mobile.png` | In aanbouw — mobiel | draft | 390 × 844 |
+| `under-construction-desktop.png` | In aanbouw — desktop | draft | 1280 × 900 |
 
-"Even dicht" is one web page outside the app: the server gives it with status 503 while an admin has the app offline.
-It is the same for everybody, on a phone and on a computer, so both images stand here. It belongs to phase 6c, not to
-phase 5. Its page in the canvas is "Serverpagina's". Titles and sizes follow the assignment for the canvas; a page longer
-than its frame gets its full height here.
+These are web pages outside the app, on the page "Serverpagina's" of the canvas. They are the same for everybody, on a
+phone and on a computer, so both sizes stand here. They belong to phase 6, not to phase 5:
+
+- "Onderhoud (503)" is what the server gives with status 503 while an admin has the app offline (phase 6c).
+- "In aanbouw" is for an app that is not in use yet, such as during the installation. No plan says yet when the server
+  gives it. It is another page than `under-construction.png`, the screen in the app for one page to come.
 
 Why the groups are as they are:
 
