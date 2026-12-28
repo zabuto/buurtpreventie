@@ -148,6 +148,13 @@ Punten 1 tot en met 12 vullen in wat de beslissingen openlaten. In `draft` kan d
 12. **De status `cancelled` heet "Afgelast"** (besloten op 28 december 2026). Dat is kort, en bekend van bijvoorbeeld
     een wedstrijd die niet doorgaat. Het vervangt "Niet doorgegaan" uit beslissing 62; "Niet gelopen" blijft de naam
     voor een ronde zonder loopmaatje. De knop en het scherm "De ronde ging niet door" houden hun tekst.
+13. **De week leest per dag** (besloten op 28 december 2026): maandag ochtend, middag en avond, dan dinsdag. Die
+    volgorde geldt voor een schermlezer en voor Tab, op een telefoon en op een breed scherm. De HTML heeft daarom een rij
+    per dag en een kolom per dagdeel. Op een breed scherm (fase 5c) staan de dagen naast elkaar; dat doet alleen de CSS,
+    met dezelfde HTML. Een rij per dagdeel mag niet: dan leest een schermlezer eerst alle ochtenden voor en dan alle
+    middagen. De dagdelen hebben een vaste volgorde: ochtend, middag, avond. Op een telefoon staan ze van links naar
+    rechts, op een breed scherm van boven naar beneden. De blokken met een ronde zijn op beide gelijk: dezelfde kleuren,
+    iconen en teksten, uit dezelfde code.
 
 | Route | Scherm | Fase |
 | --- | --- | --- |
@@ -265,8 +272,9 @@ Hangt af van: fase 1, Open vraag 1. Schermen: `calendar`, `calendar-past`, `cale
 - [ ] Wat er in een vak staat: Maatje nodig, Lopers, Vol, Jij en de uitkomsten, twee rondes in één dagdeel, en "Melden"
   of "Niet gemeld" (Ontwerp, punt 7). (Open vraag 1)
 - [ ] De plus per dagdeel (Ontwerp, punt 8) met dag en dagdeel in zijn naam. (Open vraag 1)
-- [ ] De week als tabel voor een schermlezer, met dagen en dagdelen als koppen, en elke link met de volledige uitkomst
-  als naam. (Open vraag 1)
+- [ ] De week als tabel voor een schermlezer, met een rij per dag en een kolom per dagdeel (Ontwerp, punt 13), beide met
+  een kop, en elke link met de volledige uitkomst als naam. Een test controleert de volgorde: maandag ochtend, middag en
+  avond, dan dinsdag, in de HTML en met Tab. (Open vraag 1)
 - [ ] Een laat antwoord van een andere week telt niet, met een test die het antwoord vasthoudt. (Open vraag 1)
 - [ ] Terug in de app na een minuut haalt de week opnieuw op (beslissing 36). (Open vraag 1)
 - [ ] Kalender is een kernscherm (beslissing 85): een test met alleen het toetsenbord, een met een traag antwoord en een
