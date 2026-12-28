@@ -1,6 +1,6 @@
 # Set a password from Mijn gegevens
 
-The rules behind [`confirm-identity.png`](confirm-identity.png), approved on 26 December 2026. The image shows how the
+The rules behind [`confirm-identity.png`](confirm-identity.png), approved on 27 December 2026. The image shows how the
 screen looks, this page says what it does.
 
 "Wachtwoord instellen" on Mijn gegevens opens this screen. The walker proves who they are with a code by mail and

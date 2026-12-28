@@ -81,11 +81,11 @@ De README zegt wat goedgekeurd is, deze tabel wat gebouwd is:
 | 1 | T6 | `login`, `login-error`, `session-expired`, `login-code`, `login-code-error`, `start`, `start-empty`, `no-connection`, `error`, `error-offline`, `page-not-found`, `under-construction` | ja |
 | 1 | T9 | `start-during-round` | ja |
 | 2 | T11 | `welcome`, `set-password`, `set-password-error`, `help`, `error-no-member`, de schermen onder Account (behalve `handbook`, dat later komt) en Integrations | ja |
-| 3a | T9 | de schermen onder Round, My rounds en Errors with a round, en `round-past` | nee |
-| 3a | T10 | de schermen onder Calendar | nee |
+| 3a | T9 | `buddy-needed-list`, `round-past`, `round-past-unreported`, en de schermen onder Round, My rounds (behalve `my-rounds-offline` en `my-rounds-offline-past`) en Errors with a round | nee |
+| 3a | T10 | de schermen onder Calendar (behalve `calendar-offline`) | nee |
 | 3b | T9 | de schermen onder Comment and withdrawal, en `report-result` en `round-not-walked` | nee |
 | 3b | T10 | de schermen onder Planning a round | nee |
-| 4 | T12 | `start-offline`, `update-available` | nee |
+| 4 | T12 | `start-offline`, `calendar-offline`, `my-rounds-offline`, `my-rounds-offline-past`, `update-available` | nee |
 
 `start`, `start-during-round`, `start-empty` en `no-connection` zijn gebouwd naar het ontwerp van 25 en 26 december
 2026. Het ontwerp van 28 december 2026, met een link naar `buddy-needed-list`, bouwt deel 3a
@@ -987,9 +987,9 @@ de schermen van de beheerder in fase 5b.
     de app niet weet wie er is. Alternatief: 112 als link in een regel op die schermen; dat scheelt een scherm, maar één
     verkeerde tik belt het alarmnummer.
 62. **Een afgelaste ronde heet "Niet doorgegaan", een ronde zonder loopmaatje "Niet gelopen"** (vastgesteld 28), in
-    Kalender, Mijn rondes en Afgelopen ronde. Op Mijn rondes staan ze met de gelopen rondes onder de kop "Eerder".
-    "Ronde ging niet door" zegt al dat de ronde de status "niet doorgegaan" krijgt. Alternatief: één naam voor beide;
-    dan leest een loper bij noodweer dat er geen loopmaatje was.
+    Kalender, Mijn rondes en Afgelopen ronde. Op Mijn rondes staan ze met de gelopen rondes onder de kop
+    "Eerdere rondes". "Ronde ging niet door" zegt al dat de ronde de status "niet doorgegaan" krijgt. Alternatief: één
+    naam voor beide; dan leest een loper bij noodweer dat er geen loopmaatje was.
 63. **Nieuwe koppeling begint op "Alleen lezen"**. Wie niet kiest, geeft zo het minste recht; wijzigen namens de loper
     is een bewuste keuze. Alternatief: "Lezen en wijzigen" vooraf gekozen; dat scheelt een tik voor wie
     dat wil.
@@ -1431,14 +1431,16 @@ notitie. Lees de bron van elk scherm opnieuw en ga niet af op wat je eerder deed
 A. Welke schermen er zijn. Verwacht, op bestandsnaam:
    Inloggen: login, login-error, session-expired, login-code, login-code-error, welcome, set-password,
    set-password-error.
-   Start: Main (Start), start-during-round, start-empty, start-offline, no-connection, update-available.
-   Kalender: calendar, calendar-list, calendar-past.
-   Ronde plannen: plan-round, form-error, change-round.
-   Ronde: round-buddy-needed, round-open-spots, round-just-full, round-with-others, round-in-progress, round-alone,
-   round-full.
-   Opmerking en afmelden: add-comment, confirm-withdrawal, confirm-withdrawal-last.
-   Resultaat: report-result, round-not-walked, round-past.
-   Mijn rondes: my-rounds, my-rounds-empty.
+   Start: Main (Start), start-during-round, start-empty, start-offline, no-connection, update-available,
+   buddy-needed-list.
+   Kalender: calendar, calendar-list, calendar-past, calendar-thursday, calendar-offline.
+   Ronde plannen: plan-round, form-error, change-round, delete-round.
+   Ronde: round-buddy-needed, round-open-spots, round-just-full, round-with-others, round-in-progress,
+   round-started-alone, round-alone, round-full.
+   Opmerking en afmelden: add-comment, delete-comment, confirm-withdrawal, confirm-withdrawal-enough,
+   confirm-withdrawal-last.
+   Resultaat: report-result, round-not-walked, round-past, round-past-unreported.
+   Mijn rondes: my-rounds, my-rounds-past, my-rounds-offline, my-rounds-offline-past, my-rounds-empty.
    Fouten bij een ronde: not-found, no-access.
    Mijn account: my-account, my-details, download-data, confirm-identity, confirm-identity-no-code, notifications,
    display, language, help, help-error, install-app, my-activity.

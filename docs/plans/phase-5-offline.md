@@ -38,7 +38,7 @@ De app opent zonder bereik met de laatst opgehaalde rondes en meldt een nieuwe v
 | Groep in `docs/design/walker/mobile/README.md` | Schermen | Ontwerp |
 | --- | --- | --- |
 | Start | `start-offline`, `update-available` | goedgekeurd |
-| Calendar, My rounds | `calendar-offline`, `my-rounds-offline` | concept |
+| Calendar, My rounds | `calendar-offline`, `my-rounds-offline`, `my-rounds-offline-past` | concept |
 
 Bronnen: `docs/plans/phase-5.md` voor de feiten (vastgesteld 1 tot en met 29), de beslissingen (1 tot en met 86), de
 afspraken en [de lessen uit deel 2](phase-5.md#lessen-uit-deel-2); een beslissing zonder bestandsnaam hieronder staat
@@ -49,16 +49,21 @@ de release die `frontend/` naar `public/app/` kopieert (fase 6b) en de pagina me
 
 ## Open vragen
 
-1. **`calendar-offline` en `my-rounds-offline` goedkeuren.** De gebruiker. Blokkeert: in fase 3 de stappen
-   over die twee schermen.
+1. **`calendar-offline`, `my-rounds-offline` en `my-rounds-offline-past` goedkeuren.** De gebruiker. Blokkeert: in fase
+   3 de stappen over die drie schermen. Daarbij horen twee vragen over het ontwerp:
+   - Op `calendar-offline` staat de melding onder het bladeren per week. Blijft dat zo, of komt ze direct onder de
+     bovenbalk, zoals in punt 7 van het Ontwerp?
+   - Op `my-rounds-offline-past` is "Meer rondes laten zien" grijs. De telefoon bewaart alle rondes van die 93 dagen
+     (Ontwerp, punt 2), dus de knop kan ook zonder bereik werken.
 
 De andere vragen zijn beantwoord op 27 december 2026: beslissing 82 (de offline modus), 83 (het eigen icoon) en 84 (wat
 er anders gaat dan in beslissing 32) in `docs/plans/phase-5.md`.
 
 ## Klaar als
 
-1. `start-offline`, `calendar-offline`, `my-rounds-offline` en `update-available` gebouwd zijn, en elk ander scherm
-   zonder bereik voldoet aan beslissing 82, met Spoed en contact als uitzondering (Ontwerp, punt 7).
+1. `start-offline`, `calendar-offline`, `my-rounds-offline`, `my-rounds-offline-past` en `update-available` gebouwd
+   zijn, en elk ander scherm zonder bereik voldoet aan beslissing 82, met Spoed en contact als uitzondering (Ontwerp,
+   punt 7).
 2. Een test de hele opslag van de browser (`localStorage`, `sessionStorage` en elke cache) naast de lijst onder Ontwerp,
    punt 3, legt, en na uitloggen en na een 401 alleen overblijft wat daar "blijft" heet.
 3. De app zonder `HTMLScriptElement.supports` (iOS 15) geen service worker heeft en zonder bereik `error-offline` toont.
@@ -205,7 +210,8 @@ Hangt af van: fase 1.
 
 ### Fase 3: Start, Kalender en Mijn rondes zonder bereik
 
-Hangt af van: fase 2. Schermen: `start-offline`, en na Open vraag 1 `calendar-offline` en `my-rounds-offline`.
+Hangt af van: fase 2. Schermen: `start-offline`, en na Open vraag 1 `calendar-offline`,
+`my-rounds-offline` en `my-rounds-offline-past`.
 
 - [ ] Starten zonder bereik, met en zonder bewaarde gegevens, en het bereik dat terugkomt (Ontwerp, punt 6), ook als de
   sessie intussen voorbij is.
@@ -217,7 +223,7 @@ Hangt af van: fase 2. Schermen: `start-offline`, en na Open vraag 1 `calendar-of
 - [ ] De offline modus op één plek (Ontwerp, punt 7): dezelfde melding op de drie schermen, met de dag erbij als de
   gegevens van een andere dag zijn, en weg zodra de gegevens ververst zijn.
 - [ ] Kalender zonder bereik, met een week die wel en een die niet bewaard is. (Open vraag 1)
-- [ ] Mijn rondes zonder bereik. (Open vraag 1)
+- [ ] Mijn rondes zonder bereik, met beide kanten, Komend en Eerder. (Open vraag 1)
 - [ ] De 503 met `app_offline` (Ontwerp, punt 9): een scherm openen gaat naar `../`, ook als de app uit de cache komt;
   opslaan houdt het formulier; een andere 503 toont `error`.
 
@@ -283,7 +289,7 @@ Hangt af van: elke fase die klaar is. Blijft er een fase open, dan beschrijft de
 | Wat | Blokkeert | Hoe |
 | --- | --- | --- |
 | Deel 3b mergen | ja, alles | Alleen de beheerder van de repo |
-| `calendar-offline` en `my-rounds-offline` goedkeuren en exporteren | ja, twee stappen van fase 3 | Met prompt B en D uit `phase-5.md` |
+| `calendar-offline`, `my-rounds-offline` en `my-rounds-offline-past` goedkeuren en exporteren | ja, twee stappen van fase 3 | Met prompt B en D uit `phase-5.md` |
 | Database, Mailpit en de Symfony-server starten | ja, voor browsertests en Hurl | Staan ze uit, dan meldt de sessie welke |
 | De dev-database vullen met `demo` | ja, voor Hurl na fase 5 | Met akkoord, want elke sessie deelt hem |
 | De app installeren op een Android-telefoon en een iPhone, en het icoon en de start zonder bereik bekijken | nee | Met de hand; geen browsertest ziet een beginscherm |
