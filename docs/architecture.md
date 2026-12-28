@@ -434,7 +434,8 @@ address, contact details, roles and choices (`ListMembers`); `POST` (`AddMember`
 /admin/members/{id}` (`ChangeMember`) changes name, display name, email address, contact details, certificate and
 `mcpAllowed` (MCP with every role of the member, whatever `mcpRoles` holds; erasing switches it off); a changed
 address ends the invitations and login codes mailed to the old one (`EndMailedLogins`, `account.end_mailed_logins`),
-`PUT /admin/members/{id}/roles` (`ChangeMemberRoles`) sets the roles, `POST` and `DELETE
+`PUT /admin/members/{id}/roles` (`ChangeMemberRoles`) sets the roles and withdraws a member who loses the role walker
+from every round that has not started, as a deactivation does, `POST` and `DELETE
 /admin/members/{id}/deactivation` (`DeactivateMember`, `ReactivateMember`) deactivate and reactivate, `DELETE
 /admin/members/{id}` (`EraseMember`) erases, and removes the account, API tokens, invitations and login codes with it
 (`EraseAccount`, `account.erase`). Adding a member with a role, changing an email address, changing roles and erasing
