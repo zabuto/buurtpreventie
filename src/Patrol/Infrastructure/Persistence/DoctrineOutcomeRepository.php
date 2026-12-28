@@ -75,16 +75,15 @@ final readonly class DoctrineOutcomeRepository implements OutcomeRepository
             return null;
         }
 
-        ['id' => $id, 'name' => $name] = $row;
-        \assert(\is_string($id) && \is_string($name), 'The columns id and name are BINARY and VARCHAR.');
+        ['id' => $id, 'name' => $name, 'archived' => $archived] = $row;
+        \assert(\is_string($id) && \is_string($name) && \is_scalar($archived), 'The columns are BINARY, VARCHAR and TINYINT.');
 
-        return OutcomeNameTaken::existing(Uuid::fromBinary($id), $name, (bool) $row['archived']);
+        return OutcomeNameTaken::existing(Uuid::fromBinary($id), $name, (bool) $archived);
     }
 
     #[Override]
     public function all(): array
     {
-        /** @var list<Outcome> */
         return $this->entityManager->getRepository(Outcome::class)->findBy([], ['nameKey' => 'ASC', 'id' => 'ASC']);
     }
 }

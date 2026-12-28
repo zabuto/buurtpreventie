@@ -325,7 +325,7 @@ are CI jobs of their own.
 | `lint:container` | Services that do not match the types of their constructor |
 | `lint:yaml config` | Invalid YAML |
 | `composer deprecations` | A deprecation while building the container |
-| Mago format, lint, analyze | Deviating layout, lint warnings, analyzer errors; see [code-style.md](code-style.md) |
+| Mago format, lint, analyze | Deviating layout, any issue of the linter, warnings and errors of the analyzer; see [code-style.md](code-style.md) |
 | Rector (dry run) | Code a PHP 8.4, Symfony or PHPUnit rule of Rector would change |
 | PHPStan | Errors at level max, deprecations, PHPUnit and Symfony rules, architecture rules |
 | PHPUnit | A failing test, and also any deprecation, notice, warning or risky test |

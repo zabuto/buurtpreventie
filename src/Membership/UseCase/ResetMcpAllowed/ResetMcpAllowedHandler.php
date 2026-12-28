@@ -61,9 +61,11 @@ final readonly class ResetMcpAllowedHandler
     {
         $ids = [];
         foreach ($this->members->search() as $member) {
-            if ($member->isMcpAllowed()) {
-                $ids[] = $member->id();
+            if (!$member->isMcpAllowed()) {
+                continue;
             }
+
+            $ids[] = $member->id();
         }
         \usort($ids, static fn(Uuid $one, Uuid $other): int => $one->compare($other));
 

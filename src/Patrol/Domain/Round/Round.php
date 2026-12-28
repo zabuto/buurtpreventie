@@ -205,7 +205,7 @@ final class Round
 
     public function participationOf(Uuid $memberId): ?Participation
     {
-        return $this->participations->findFirst(static fn(int $key, Participation $participation): bool => $participation->memberId()->equals($memberId));
+        return $this->participations->findFirst(static fn(int $_, Participation $participation): bool => $participation->memberId()->equals($memberId));
     }
 
     /**

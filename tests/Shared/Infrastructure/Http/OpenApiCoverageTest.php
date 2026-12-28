@@ -46,9 +46,11 @@ final class OpenApiCoverageTest extends WebTestCase
                 429 => $protected,
             ]));
             foreach ($expected as $status) {
-                if (!OpenApiOperations::isProblem($described['responses'][$status] ?? null)) {
-                    $missing[] = $operation . ' ' . $status;
+                if (OpenApiOperations::isProblem($described['responses'][$status] ?? null)) {
+                    continue;
                 }
+
+                $missing[] = $operation . ' ' . $status;
             }
         }
 

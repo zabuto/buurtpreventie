@@ -41,9 +41,11 @@ final class BrowserJobImagesTest extends TestCase
     protected function tearDown(): void
     {
         foreach (['docker', 'log'] as $file) {
-            if (\is_file($this->folder . '/' . $file)) {
-                \unlink($this->folder . '/' . $file);
+            if (!\is_file($this->folder . '/' . $file)) {
+                continue;
             }
+
+            \unlink($this->folder . '/' . $file);
         }
         \rmdir($this->folder);
     }

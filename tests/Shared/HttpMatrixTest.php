@@ -269,9 +269,11 @@ final class HttpMatrixTest extends ApiTestCase
         self::assertInstanceOf(RouterInterface::class, $router);
         $routes = [];
         foreach ($router->getRouteCollection()->all() as $name => $route) {
-            if (\str_starts_with($route->getPath(), '/api/v1/') && !\str_starts_with((string) $name, 'test_probe_')) {
-                $routes[] = $name;
+            if (!\str_starts_with($route->getPath(), '/api/v1/') || \str_starts_with($name, 'test_probe_')) {
+                continue;
             }
+
+            $routes[] = $name;
         }
 
         $rows = \array_keys(self::rows());

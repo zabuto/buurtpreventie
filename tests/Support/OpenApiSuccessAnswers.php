@@ -27,9 +27,11 @@ final readonly class OpenApiSuccessAnswers
             }
 
             foreach ($successes as $status => $response) {
-                if (!self::describesBody((int) $status, $response)) {
-                    $missing[] = $operation . ' ' . $status;
+                if (self::describesBody((int) $status, $response)) {
+                    continue;
                 }
+
+                $missing[] = $operation . ' ' . $status;
             }
         }
 
