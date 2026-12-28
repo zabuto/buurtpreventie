@@ -17,10 +17,10 @@ use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 
 /**
- * Holds requests for a login code to 3 per hour per address and 10 per hour per IP address, or per /64 network for
- * IPv6, where one client has them all, so nobody floods a member's mailbox or tries addresses in bulk. Every request
- * counts, for a member or not. The keys are keyed hashes, so neither the cache nor the name of a lock file tells an
- * address or an IP address.
+ * Holds requests for a login code to 3 per hour per address from one IP address, 6 per address from all of them and 10
+ * per IP address, so nobody floods a mailbox, tries addresses in bulk or uses up the codes of a member. IPv6 counts per
+ * /64 network, where one client has every address. Every accepted request counts, for a member or not. The keys are
+ * keyed hashes, so neither the cache nor the name of a lock file tells an address or an IP address.
  */
 #[AsEventListener(event: KernelEvents::REQUEST, priority: 7)]
 final readonly class LoginCodeRequestThrottle
@@ -28,6 +28,8 @@ final readonly class LoginCodeRequestThrottle
     public function __construct(
         #[Autowire(service: 'limiter.login_code_per_address')]
         private RateLimiterFactoryInterface $perAddress,
+        #[Autowire(service: 'limiter.login_code_per_address_total')]
+        private RateLimiterFactoryInterface $perAddressTotal,
         #[Autowire(service: 'limiter.login_code_per_ip')]
         private RateLimiterFactoryInterface $perIp,
         #[Autowire(param: 'kernel.secret')]
@@ -46,9 +48,14 @@ final readonly class LoginCodeRequestThrottle
             return;
         }
 
+        $network = self::networkOf($request);
+        $address = self::addressOf($request);
+
+        // The total comes last: a request refused for its own client must not use it up.
         foreach ([
-            $this->perIp->create($this->keyOf(self::networkOf($request))),
-            $this->perAddress->create($this->keyOf(self::addressOf($request))),
+            $this->perIp->create($this->keyOf($network)),
+            $this->perAddress->create($this->keyOf($address . '-' . $network)),
+            $this->perAddressTotal->create($this->keyOf($address)),
         ] as $limiter) {
             $limit = $limiter->consume();
             if (!$limit->isAccepted()) {

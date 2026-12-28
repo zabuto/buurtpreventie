@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Identity\Infrastructure\Security;
 
 use App\Identity\Domain\CodeAttempt;
+use App\Identity\Domain\LoginChallenge;
 use App\Identity\Domain\LoginChallengeRepository;
 use App\Identity\Domain\LoginCode;
 use App\Identity\Domain\LoginCodeHasher;
 use App\Shared\Domain\MemberDirectory;
 use App\Shared\Domain\Transaction;
 use App\Shared\Infrastructure\Security\MemberUser;
+use DateTimeImmutable;
 use Psr\Clock\ClockInterface;
 use SensitiveParameter;
 use Symfony\Component\Uid\Uuid;
@@ -18,7 +20,7 @@ use Symfony\Component\Uid\Uuid;
 /**
  * Checks a typed login code against its challenge, for a login (LoginCodeAuthenticator) or to confirm the member of a
  * session (ConfirmationAuthenticator), after the login throttling. The attempt is stored before the refusal, so a
- * wrong code counts even though the request fails.
+ * wrong code counts even though the request fails. A code that is accepted ends the other open codes of its member.
  */
 final readonly class LoginCodeCheck
 {
@@ -89,7 +91,25 @@ final readonly class LoginCodeCheck
                 return [CodeAttempt::Ended, null, 0];
             }
 
-            return [$challenge->attempt($hash, $this->clock->now()), $challenge->memberId(), $challenge->attemptsLeft()];
+            $now = $this->clock->now();
+            $attempt = $challenge->attempt($hash, $now);
+            $memberId = $challenge->memberId();
+            if (CodeAttempt::Accepted === $attempt && null !== $memberId) {
+                $this->endOtherCodes($challenge, $memberId, $now);
+            }
+
+            return [$attempt, $memberId, $challenge->attemptsLeft()];
         });
+    }
+
+    private function endOtherCodes(LoginChallenge $used, Uuid $memberId, DateTimeImmutable $now): void
+    {
+        foreach ($this->challenges->openOfMember($memberId, $now) as $open) {
+            if ($open->id() === $used->id()) {
+                continue;
+            }
+
+            $open->disarm();
+        }
     }
 }

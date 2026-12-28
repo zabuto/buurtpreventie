@@ -54,8 +54,9 @@ the token storage, with the member and the channel.
   HMAC-SHA-256 with `APP_SECRET` over the id of the request and the code, and compared with `hash_equals()`.
 - A login code works only with the request it belongs to, which the browser keeps: a forwarded mail, a link a virus
   scanner opens, or someone who sees only the mail logs in nobody. It is valid for 60 minutes, once, for at most 5
-  attempts, and a new request ends the earlier ones. There is no separate password reset: a forgotten password is a
-  login with a code, after which the recent session sets a new one.
+  attempts. An earlier code stays valid after a new request, because anyone can ask for a code for an address and would
+  otherwise end the one the member is about to type; a code that is used ends the others. There is no separate password
+  reset: a forgotten password is a login with a code, after which the recent session sets a new one.
 - An invitation is a link, valid 48 hours and once, because a new member has no screen to ask for a code in. The
   secret sits after a `#`, which the browser never sends to a server, and the page posts it.
 
@@ -70,8 +71,10 @@ the token storage, with the member and the channel.
   new password or deactivation: either one ends every remembered device, and every session but the one that set the
   password.
 - **Rate limits** with `symfony/rate-limiter`: 5 failed logins per address and IP address in 15 minutes, 30 per IP
-  address in an hour, 3 code requests per address and 10 per IP address (for IPv6 per /64 network) in an hour; then 429
-  with `Retry-After`. `symfony/lock` makes requests at the same moment each count; it locks a file, so it needs no
+  address in an hour, 3 code requests per address and IP address, 6 per address and 10 per IP address in an hour (for
+  IPv6 per /64 network); then 429 with `Retry-After`. The total per address lies above the limit of one client, so a
+  member gets a code while somebody else keeps asking for one, and bounds the guesses at codes for one address to 30 an
+  hour. `symfony/lock` makes requests at the same moment each count; it locks a file, so it needs no
   service a shared host may lack.
 - **Login entries** in the audit log, with the IP address shortened.
 

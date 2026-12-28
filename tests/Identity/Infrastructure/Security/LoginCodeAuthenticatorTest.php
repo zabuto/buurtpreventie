@@ -179,6 +179,51 @@ final class LoginCodeAuthenticatorTest extends ApiTestCase
     }
 
     /**
+     * The other code fails like a wrong one, the answer for an address without a member.
+     */
+    #[Test]
+    public function it_ends_the_other_codes_of_the_member_once_one_is_used(): void
+    {
+        $client = self::client();
+        $jan = self::member();
+        self::challenge($jan, self::CHALLENGE, '482913');
+        self::challenge($jan, self::OTHER_CHALLENGE, '105729');
+        self::verify($client, self::CHALLENGE, '482913');
+
+        self::verify($client, self::OTHER_CHALLENGE, '105729');
+
+        self::assertResponseStatusCodeSame(401);
+        self::assertSame('urn:buurtpreventie:problem:login_code_wrong', self::json($client)['type'] ?? null);
+    }
+
+    #[Test]
+    public function it_leaves_the_other_codes_of_the_member_open_after_a_wrong_one(): void
+    {
+        $client = self::client();
+        $jan = self::member();
+        self::challenge($jan, self::CHALLENGE, '482913');
+        self::challenge($jan, self::OTHER_CHALLENGE, '105729');
+        self::verify($client, self::CHALLENGE, '000000');
+
+        self::verify($client, self::OTHER_CHALLENGE, '105729');
+
+        self::assertResponseStatusCodeSame(204);
+    }
+
+    #[Test]
+    public function it_leaves_the_code_of_another_member_open_when_one_is_used(): void
+    {
+        $client = self::client();
+        self::challenge(self::member(), self::CHALLENGE, '482913');
+        self::challenge(self::member('piet@example.org', 'Piet de Vries', 'Piet V.'), self::OTHER_CHALLENGE, '105729');
+        self::verify($client, self::CHALLENGE, '482913');
+
+        self::verify($client, self::OTHER_CHALLENGE, '105729');
+
+        self::assertResponseStatusCodeSame(204);
+    }
+
+    /**
      * @return iterable<string, array{string, int}>
      */
     public static function momentsAfterTheRequest(): iterable

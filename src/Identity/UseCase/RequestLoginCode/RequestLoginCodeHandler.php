@@ -22,8 +22,9 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Mails an active member a login code and disarms the member's earlier requests. An unknown address or inactive member
- * gets a challenge too, which no code opens, so the answer never tells whether an address belongs to a member.
+ * Mails an active member a login code. An earlier code keeps working, because anyone can ask for one for an address and
+ * would otherwise end the code the member is about to type. An unknown address or inactive member gets a challenge too,
+ * which no code opens, so the answer never tells whether an address belongs to a member.
  */
 #[WriteAction(authorization: 'account.request_login_code', audit: 'account.login_code_requested')]
 final readonly class RequestLoginCodeHandler
@@ -54,12 +55,6 @@ final readonly class RequestLoginCodeHandler
 
         $this->transaction->run(function () use ($email, $owner, $challengeId, $code, $codeHash, $now): void {
             $memberId = null !== $owner && $this->keepsAddressUntilCommit($owner, $email) ? $owner : null;
-            if (null !== $memberId) {
-                foreach ($this->challenges->openOfMember($memberId, $now) as $earlier) {
-                    $earlier->disarm();
-                }
-            }
-
             $this->challenges->add(LoginChallenge::open($challengeId, $memberId, $codeHash, $now));
             if (null === $memberId) {
                 return;
