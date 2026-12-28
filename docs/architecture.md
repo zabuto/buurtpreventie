@@ -525,8 +525,8 @@ setting names them once more by then, so a reader always finds the files the set
 stored file it cannot read is an error, never an empty image under a name that browsers keep for a year. `GET /media/brand/{file}` (`GetBrandImage`) is public: `BrandImageFile`
 reads kind, size and version from the name, and anything outside that pattern, or a version no setting names, is not
 found before a path is made; while no icon is uploaded, the version `BrandImageKind::defaultVersion()` names the icon
-of `DefaultBrandIcon`: the logo of the app (`HouseLogo`) on the primary colour, which that version ends in. The answer
-keeps `Cache-Control: public` for a logged-in member too, through the header Symfony reads to leave the cache headers
+of `DefaultBrandIcon`: the logo of the app (`HouseLogo`) on the primary colour, which that version ends in.
+`CachedDefaultBrandIcon` has each size drawn once per colour. The answer keeps `Cache-Control: public` for a logged-in member too, through the header Symfony reads to leave the cache headers
 of a session alone.
 
 `GET /config` (`GetPublicConfig`) gives the frontend name, colours, logo and icons, the welcome and emergency text and
@@ -628,9 +628,10 @@ missing.
 3. `TokenScopeGuard`: `read`.
 4. `TokenRateLimit`: every message in the request counts as a read toward the limits of the token, shared with REST;
    above one the 429 problem `too_many_requests` with `Retry-After`.
-5. The DNS rebinding protection of the bundle: the `Host` must be the host of `DEFAULT_URI`, and an `Origin`, when a
+5. `McpBodyLimit`: a body above 128 KiB, twice what the longest note takes, is the 413 problem `content_too_large`.
+6. The DNS rebinding protection of the bundle: the `Host` must be the host of `DEFAULT_URI`, and an `Origin`, when a
    client sends one, that same origin; in `dev` the MCP Inspector at `http://localhost:6274` too. Otherwise 403.
-6. Per tool call the scope and, for a tool that writes, the write limit of the token, then the voter in the
+7. Per tool call the scope and, for a tool that writes, the write limit of the token, then the voter in the
    handler.
 
 `McpSwitch`, the authenticator, `TokenScopeGuard` and `TokenRateLimit` tell `/mcp` by `McpSwitch::isMcp()`. Like every
@@ -640,8 +641,8 @@ the router match it, so a check and the route it guards judge the same path; the
 below it as part of the API.
 
 **Protocol eras.** A client of revision `2026-07-28` needs no session. A client of the handshake era (`2025-11-25`
-and older) gets a session that keeps only the negotiated revision, in files under `var/cache/<env>/mcp-sessions/`;
-who acts comes from the token on every request, never from the session.
+and older) gets a session that keeps the negotiated revision and the name, version, capabilities and request metadata
+the client sent, in files under `var/cache/<env>/mcp-sessions/`; `McpBodyLimit` bounds their size. Who acts comes from the token on every request, never from the session.
 
 **Plugin.** `plugins/buurtpreventie` is a Claude Code plugin, listed by the marketplace in `.claude-plugin/`. The
 marketplace is read from `develop`, the default branch, but its entry fetches the plugin from `main` (a `git-subdir`

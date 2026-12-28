@@ -51,6 +51,7 @@ reauthentication_required: 'Confirm it is you: enter your password, or log in ag
 not_found: This does not exist (any more).
 method_not_allowed: This cannot be done at this address.
 not_acceptable: The app cannot answer in that form.
+content_too_large: This is more than the app can take in one request.
 unsupported_media_type: The app cannot read this kind of data.
 too_many_requests: Too many requests. Try again later.
 request_failed: This request did not succeed.

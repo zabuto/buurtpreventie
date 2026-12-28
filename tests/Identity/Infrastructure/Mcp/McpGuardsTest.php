@@ -76,17 +76,44 @@ final class McpGuardsTest extends McpTestCase
     }
 
     /**
-     * The server refuses such a body unread, so it counts as one call and its messages are not counted.
+     * McpBodyLimit refuses such a body unread, so it counts as one call and its messages are not counted.
      */
     #[Test]
-    public function it_counts_a_body_larger_than_the_server_takes_as_one_call(): void
+    public function it_counts_a_body_above_the_limit_as_one_call(): void
     {
         $browser = self::mcpBrowser();
         self::token(self::member());
-        self::post($browser, content: '[' . \implode(',', \array_fill(0, 61, self::LIST_TOOLS)) . \str_repeat(' ', 4 * 1024 * 1024) . ']');
+        self::post($browser, content: '[' . \implode(',', \array_fill(0, 61, self::LIST_TOOLS)) . \str_repeat(' ', 128 * 1024) . ']');
         self::assertResponseStatusCodeSame(413);
 
         self::post($browser);
+
+        self::assertResponseIsSuccessful();
+    }
+
+    #[Test]
+    public function it_refuses_a_body_far_larger_than_any_call_needs(): void
+    {
+        $browser = self::mcpBrowser();
+        self::token(self::member());
+
+        self::openSession($browser, \str_repeat('a', 128 * 1024));
+
+        self::assertResponseStatusCodeSame(413);
+        self::assertSame('urn:buurtpreventie:problem:content_too_large', self::json($browser)['type']);
+    }
+
+    /**
+     * The longest note, 5000 characters outside the Basic Multilingual Plane, takes twelve bytes each when a client
+     * escapes them.
+     */
+    #[Test]
+    public function it_takes_a_body_as_long_as_the_longest_note(): void
+    {
+        $browser = self::mcpBrowser();
+        self::token(self::member());
+
+        self::openSession($browser, \str_repeat('\ud83d\ude00', 5000));
 
         self::assertResponseIsSuccessful();
     }
@@ -147,6 +174,21 @@ final class McpGuardsTest extends McpTestCase
     private const string LIST_TOOLS = '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}';
 
     private const string SUBSCRIBE = '{"jsonrpc":"2.0","id":1,"method":"subscriptions/listen","params":{"notifications":{},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}';
+
+    /**
+     * Sends the first message of a client of the handshake era, which names no protocol revision in a header.
+     */
+    private static function openSession(KernelBrowser $browser, string $escapedClientName): void
+    {
+        $browser->request(
+            'POST',
+            self::ENDPOINT,
+            server: \array_diff_key(self::headers(), ['HTTP_MCP_PROTOCOL_VERSION' => true]),
+            content: '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"'
+                . $escapedClientName
+                . '","version":"1.0"}}}',
+        );
+    }
 
     private static function post(
         KernelBrowser $browser,
