@@ -13,8 +13,8 @@ De app opent zonder bereik met de laatst opgehaalde rondes en meldt een nieuwe v
 | --- | --- | --- |
 | 1. De app in de cache van de telefoon | 0 van 8 | open |
 | 2. Wat de telefoon bewaart, en wissen | 0 van 6 | open |
-| 3. Start, Kalender en Mijn rondes zonder bereik | 0 van 8 | open; vier stappen: Open vraag 1 en 2 |
-| 4. Nieuwe versie beschikbaar | 0 van 4 | open; één stap: Open vraag 2 |
+| 3. Start, Kalender en Mijn rondes zonder bereik | 0 van 8 | open; twee stappen: Open vraag 1 |
+| 4. Nieuwe versie beschikbaar | 0 van 4 | open |
 | 5. Iconen voor het beginscherm | 0 van 3 | open |
 | 6. Links en `ACCESSIBILITY.md` | 0 van 4 | open |
 | 7. Opleveren | 0 van 5 | open |
@@ -37,7 +37,7 @@ De app opent zonder bereik met de laatst opgehaalde rondes en meldt een nieuwe v
 
 | Groep in `docs/design/walker/mobile/README.md` | Schermen | Ontwerp |
 | --- | --- | --- |
-| Start | `start-offline`, `update-available` | concept |
+| Start | `start-offline`, `update-available` | goedgekeurd |
 | Calendar, My rounds | `calendar-offline`, `my-rounds-offline` | concept |
 
 Bronnen: `docs/plans/phase-5.md` voor de feiten (vastgesteld 1 tot en met 29), de beslissingen (1 tot en met 86), de
@@ -51,8 +51,6 @@ de release die `frontend/` naar `public/app/` kopieert (fase 6b) en de pagina me
 
 1. **`calendar-offline` en `my-rounds-offline` goedkeuren.** De gebruiker. Blokkeert: in fase 3 de stappen
    over die twee schermen.
-2. **`start-offline` en `update-available` goedkeuren.** De gebruiker. Blokkeert: in fase 3 de stappen over het uiterlijk
-   van Start zonder bereik, in fase 4 de stap over de melding. Het canvas heeft van beide een nieuw concept.
 
 De andere vragen zijn beantwoord op 27 december 2026: beslissing 82 (de offline modus), 83 (het eigen icoon) en 84 (wat
 er anders gaat dan in beslissing 32) in `docs/plans/phase-5.md`.
@@ -207,16 +205,14 @@ Hangt af van: fase 1.
 
 ### Fase 3: Start, Kalender en Mijn rondes zonder bereik
 
-Hangt af van: fase 2. Schermen, na goedkeuring: `start-offline` (Open vraag 2), `calendar-offline` en
-`my-rounds-offline` (Open vraag 1).
+Hangt af van: fase 2. Schermen: `start-offline`, en na Open vraag 1 `calendar-offline` en `my-rounds-offline`.
 
 - [ ] Starten zonder bereik, met en zonder bewaarde gegevens, en het bereik dat terugkomt (Ontwerp, punt 6), ook als de
   sessie intussen voorbij is.
 - [ ] Spoed en contact zonder bereik houdt "Bel 112", met en zonder bewaarde gegevens (Ontwerp, punt 7).
 - [ ] Start zonder bereik zoals de afbeelding: de tijd in de melding, geen pijlen en geen links, "Ik loop mee" uit met
-  de zin eronder. De melding is `role="status"` als het bereik uit zichzelf wegvalt (T7, besluit 3).
-  (Open vraag 2)
-- [ ] De ronde die nu bezig is, op Start zonder bereik: de klok loopt door. (Open vraag 2)
+  de zin eronder. Ook "Alle 5 rondes zonder maatje" is geen link (Schermen terug naar concept). De melding is `role="status"` als het bereik uit zichzelf wegvalt (T7, besluit 3).
+- [ ] De ronde die nu bezig is, op Start zonder bereik: de klok loopt door.
 - [ ] De offline modus op één plek (Ontwerp, punt 7): dezelfde melding op de drie schermen, met de dag erbij als de
   gegevens van een andere dag zijn, en weg zodra de gegevens ververst zijn.
 - [ ] Kalender zonder bereik, met een week die wel en een die niet bewaard is. (Open vraag 1)
@@ -228,10 +224,10 @@ Hangt af van: fase 2. Schermen, na goedkeuring: `start-offline` (Open vraag 2), 
 
 ### Fase 4: Nieuwe versie beschikbaar
 
-Hangt af van: fase 1. Scherm, na goedkeuring: `update-available` (Open vraag 2).
+Hangt af van: fase 1. Scherm: `update-available`.
 
 - [ ] De melding met "Vernieuwen" en het kruisje, niet bij de eerste installatie, met een test die twee versies na
-  elkaar serveert. (Open vraag 2)
+  elkaar serveert.
 - [ ] "Vernieuwen" laadt de pagina één keer, met de nieuwe bestanden, ook met een tweede tabblad open.
 - [ ] Een half ingevuld formulier blijft staan; de melding komt daarna (Ontwerp, punt 8).
 - [ ] Hoe een beheerder een kapotte service worker uitzet, in `docs/operations.md`, met een test die het doet.
@@ -287,7 +283,6 @@ Hangt af van: elke fase die klaar is. Blijft er een fase open, dan beschrijft de
 | --- | --- | --- |
 | Deel 3b mergen | ja, alles | Alleen de beheerder van de repo |
 | `calendar-offline` en `my-rounds-offline` goedkeuren en exporteren | ja, twee stappen van fase 3 | Met prompt B en D uit `phase-5.md` |
-| `start-offline` en `update-available` goedkeuren en exporteren | ja, twee stappen van fase 3 en één van fase 4 | De concepten staan in het canvas |
 | Database, Mailpit en de Symfony-server starten | ja, voor browsertests en Hurl | Staan ze uit, dan meldt de sessie welke |
 | De dev-database vullen met `demo` | ja, voor Hurl na fase 5 | Met akkoord, want elke sessie deelt hem |
 | De app installeren op een Android-telefoon en een iPhone, en het icoon en de start zonder bereik bekijken | nee | Met de hand; geen browsertest ziet een beginscherm |
@@ -359,15 +354,19 @@ bestand.
 
 ### Zonder toezicht
 
-Unattended: no, because Open vraag 1 en 2 blokkeren stappen in fase 3 en 4, en deel 3b is er nog niet. Is deel 3b
-gemergd, zijn de vier schermen goedgekeurd en draaien de database, Mailpit en de Symfony-server, dan kan dit deel in één
+Unattended: no, because Open vraag 1 blokkeert twee stappen in fase 3, en deel 3b is er nog niet. Is deel 3b gemergd,
+zijn de twee nieuwe schermen goedgekeurd en draaien de database, Mailpit en de Symfony-server, dan kan dit deel in één
 nacht, met de opdracht uit [phase-5-account.md](phase-5-account.md#zonder-toezicht) als basis.
 
 ## Bijlagen
 
 ### Schermen terug naar concept
 
-Wat bij het bouwen bewust anders wordt dan de goedgekeurde afbeelding, staat hier, met de reden. Nog leeg.
+Wat bij het bouwen bewust anders wordt dan de goedgekeurde afbeelding, staat hier, met de reden.
+
+- **`start-offline`, "Alle 5 rondes zonder maatje"** (besloten op 28 december 2026): op de afbeelding een link met een
+  pijl, in de app gewone tekst zonder pijl. Die lijst openen kan niet zonder bereik, en wat niet kan, is geen link
+  (beslissing 82).
 
 ### Keuzes en teksten
 

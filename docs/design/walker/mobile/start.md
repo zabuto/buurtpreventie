@@ -1,15 +1,14 @@
 # Start
 
-The rules behind [`start.png`](start.png), the design of 25 December 2026. The canvas holds a newer draft
-([list of screens](README.md#start)); its rules come here once it is approved. The canvas calls this screen
-`Main.dc.html`; in the app it is Start. The image shows how it looks, this page says what it does.
+The rules behind [`start.png`](start.png), approved on 28 December 2026. The canvas calls this screen `Main.dc.html`;
+in the app it is Start. The image shows how it looks, this page says what it does.
 
 Start is the first screen for a signed-in walker. It shows what is waiting for the walker and which rounds need a buddy.
 
 ## Fixed text and data
 
 - **Fixed:** "Je volgende ronde", "Daarna nog", "Daarna heb je nog geen ronde gepland.", "Mijn rondes", "Nog te doen",
-  "Resultaat melden", "Loopmaatje nodig", "Vandaag" and "Ik loop mee".
+  "Resultaat melden", "Loopmaatje nodig", "De komende 7 dagen", "Vandaag" and "Ik loop mee".
 - **From the data:** the walker's name, the name of the neighbourhood, dates, times, the daypart ("Avond") and the names
   of the other walkers. The values in the image are examples.
 - **Greeting:** follows the hour in `Europe/Amsterdam`: "Goedemorgen" from 6:00, "Goedemiddag" from 12:00,
@@ -32,6 +31,9 @@ Start is the first screen for a signed-in walker. It shows what is waiting for t
 - **Loopmaatje nodig** has a number next to its heading: the number of cards. A round of today carries "Vandaag". A
   round the walker is already on has no card, because "Ik loop mee" does nothing there. A member without the role
   walker sees the cards without the button.
+- **"De komende 7 dagen"** stands below the heading, in grey. It says which rounds the cards and the number are about.
+- **"Alle 5 rondes zonder maatje"** below the cards opens the list of every coming round that needs a walker
+  (`buddy-needed-list`). Its number counts that whole list, with the rounds on the cards.
 - **The date or the arrow** on a card opens the round.
 - **"Ik loop mee"** signs the walker up at once, without a question. A notice with "Ongedaan maken" follows, and stays
   until the walker does something else or opens another screen.
@@ -64,5 +66,5 @@ Start; the [list of screens](README.md#start) has their status. Each is an examp
   tick and with the same button. This state has no image.
 - **Offline** nothing between the top bar and the tab bar can be tapped: no arrows and no link to Mijn rondes. "Ik loop
   mee" is grey, with "Je kunt je aanmelden als je weer internet hebt." below it. The heading "Loopmaatje nodig" has no
-  number.
+  number. "Alle 5 rondes zonder maatje" is plain text without an arrow; the image shows it as a link.
 - **New version:** at 320 px wide, the button "Vernieuwen" stands below the text of the notice.

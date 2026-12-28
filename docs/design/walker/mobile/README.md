@@ -70,17 +70,13 @@ invitation works once, so the walker logs in first.
 
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
-| `start.png` | Start | draft | 922 (scrolls) |
-| `start-during-round.png` | Start — tijdens een ronde | draft | 851 (scrolls) |
+| `start.png` | Start | approved 2026-12-28 | 922 (scrolls) |
+| `start-during-round.png` | Start — tijdens een ronde | approved 2026-12-28 | 851 (scrolls) |
 | `start-empty.png` | Start — geen loopmaatje nodig | approved 2026-12-25 | 844 |
-| `start-offline.png` | Start — offline | draft | 844 |
-| `no-connection.png` | Geen verbinding | draft | 853 (scrolls) |
-| `update-available.png` | Nieuwe versie beschikbaar | draft | 844 |
+| `start-offline.png` | Start — offline | approved 2026-12-28 | 844 |
+| `no-connection.png` | Geen verbinding | approved 2026-12-28 | 853 (scrolls) |
+| `update-available.png` | Nieuwe versie beschikbaar | approved 2026-12-28 | 844 |
 | `buddy-needed-list.png` | Loopmaatje nodig — alle rondes | draft | 877 (scrolls) |
-
-The drafts add "De komende 7 dagen" and a link to every round without a buddy ("Alle 5 rondes zonder maatje") to
-"Loopmaatje nodig"; the link opens `buddy-needed-list`. Until they are approved, the images here show the design of 25
-and 26 December 2026, 844 px high, and `buddy-needed-list` has none.
 
 What Start does and which rules it follows: [start.md](start.md).
 
