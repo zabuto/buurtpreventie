@@ -47,6 +47,12 @@ reachable. The kernel keeps its container in `var/cache/test_in_memory/`. A test
 takes from the container (`self::service()`), then makes one request; the client boots a fresh kernel per request, so state does not
 leak between tests.
 
+The client of `ApiTestCase` is `DescribedApiClient`. It holds every answer to the committed `openapi.json`
+(`OpenApiAnswers`, on `opis/json-schema`), so a request fails without an assertion of its own when the description lacks
+the status, the media type or a field, or when a value has another type than described. A problem may have members the
+description does not name. After a change to an output, `composer openapi` comes before the endpoint tests. A request to
+an address outside the description is not checked, and neither is the content of a body that is not JSON.
+
 The test client sends `Accept-Language: en-us` unless told otherwise (`Request::create()`). A test that expects
 Dutch says so with its own header. `ApiTestCase::createClient()` adds `Sec-Fetch-Site: same-origin`, so a changing
 request passes the CSRF check; a test passes another value, or `null` to leave the header out.
@@ -152,9 +158,9 @@ it fails until `composer openapi` has run and the file is committed. An update o
 `zircote/swagger-php` that writes the description differently fails it too, so such a pull request waits for a new
 build. `OpenApiCoverageTest` reads `/api/v1/docs.json` on the regular test kernel: every route under `/api/v1` is in it with
 its method and nothing else is; every operation names its successful answer (204 without a body, any other with a
-schema for each media type) and the problem answers it can give (401 and 403 off the public
-paths, 404 with an id in the path, 409 for a write off the public paths, 422 with a body or query parameters, 429 off
-the public paths); and every request in `hurl/` to `{{baseUrl}}` matches a path and method of the spec, a `{parameter}` standing for one segment (`HurlRequests`). `OpenApiNamingTest`
+schema for each media type) and the problem answers it can give (401 and 429 off the public
+paths, 403 there and for any write, 404 with an id in the path, 409 for a write off the public paths, 422 with a body or
+query parameters, 400 and 415 with a JSON body); and every request in `hurl/` to `{{baseUrl}}` matches a path and method of the spec, a `{parameter}` standing for one segment (`HurlRequests`). `OpenApiNamingTest`
 holds every property and query parameter of the spec to camelCase, and `OutputKeyNamingTest` the keys of
 the array shapes in the outputs. `OpenApiSummariesTest` wants a summary of one sentence for every operation, given in an
 attribute of the controller.

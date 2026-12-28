@@ -117,6 +117,8 @@ final readonly class InMemoryServices implements CompilerPassInterface
         // the container insists stays in use.
         $container->getDefinition('mcp.server.buurtpreventie.middleware_factory')->setArgument(0, ['example.org', '%env(key:host:url:DEFAULT_URI)%']);
 
+        $container->getDefinition('test.client')->setClass(DescribedApiClient::class);
+
         $container->register('logger', RecordingLogger::class)->setPublic(true);
         $container->setAlias(RecordingLogger::class, 'logger')->setPublic(true);
 

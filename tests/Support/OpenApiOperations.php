@@ -16,7 +16,7 @@ final readonly class OpenApiOperations
     /**
      * Security holds the names of the schemes that let a client in, one being enough; none means no login.
      *
-     * @param array<string, array{path: string, responses: array<array-key, mixed>, takesInput: bool, security: list<string>}> $operations
+     * @param array<string, array{path: string, responses: array<array-key, mixed>, takesInput: bool, takesJson: bool, security: list<string>}> $operations
      */
     private function __construct(
         public array $operations,
@@ -28,7 +28,7 @@ final readonly class OpenApiOperations
      */
     public static function fromJson(string $json): self
     {
-        /** @var array{security?: list<array<string, mixed>>, paths: array<string, array<string, array{responses?: array<array-key, mixed>, parameters?: list<array{in?: string}>, requestBody?: mixed, security?: list<array<string, mixed>>}>>} $document */
+        /** @var array{security?: list<array<string, mixed>>, paths: array<string, array<string, array{responses?: array<array-key, mixed>, parameters?: list<array{in?: string}>, requestBody?: array{content?: array<string, mixed>}, security?: list<array<string, mixed>>}>>} $document */
         $document = \json_decode($json, associative: true, flags: \JSON_THROW_ON_ERROR);
         $operations = [];
         foreach ($document['paths'] as $path => $item) {
@@ -38,6 +38,7 @@ final readonly class OpenApiOperations
                     'path' => $path,
                     'responses' => $operation['responses'] ?? [],
                     'takesInput' => \array_key_exists('requestBody', $operation) || [] !== $query,
+                    'takesJson' => \array_key_exists('application/json', $operation['requestBody']['content'] ?? []),
                     'security' => \array_keys(\array_merge(...$operation['security'] ?? $document['security'] ?? [])),
                 ];
             }

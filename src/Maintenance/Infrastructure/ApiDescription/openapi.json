@@ -44,6 +44,36 @@
                             }
                         }
                     },
+                    "400": {
+                        "description": "The body is missing or is not JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The request comes from another website.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "The body is sent as something else than JSON; the login endpoints answer 400 to that.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
                     "422": {
                         "description": "The input is invalid; violations names each field, or type names the rule.",
                         "content": {
@@ -96,6 +126,36 @@
                             }
                         }
                     },
+                    "400": {
+                        "description": "The body is missing or is not JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The request comes from another website.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "The body is sent as something else than JSON; the login endpoints answer 400 to that.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
                     "422": {
                         "description": "The input is invalid; violations names each field, or type names the rule.",
                         "content": {
@@ -140,6 +200,36 @@
                     },
                     "429": {
                         "description": "Too many failed attempts; Retry-After says when to try again.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "The body is missing or is not JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The request comes from another website.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "The body is sent as something else than JSON; the login endpoints answer 400 to that.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -207,6 +297,36 @@
                             }
                         }
                     },
+                    "400": {
+                        "description": "The body is missing or is not JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The request comes from another website.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "The body is sent as something else than JSON; the login endpoints answer 400 to that.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
                     "422": {
                         "description": "The input is invalid; violations names each field, or type names the rule.",
                         "content": {
@@ -232,6 +352,16 @@
                 "responses": {
                     "204": {
                         "description": "Logged out; session and stay-logged-in cookies are cleared."
+                    },
+                    "403": {
+                        "description": "The request comes from another website.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
                     }
                 },
                 "security": []
@@ -588,6 +718,16 @@
                             }
                         }
                     },
+                    "400": {
+                        "description": "The body is missing or is not JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
@@ -610,6 +750,16 @@
                     },
                     "409": {
                         "description": "The current state forbids it; type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "The body is sent as something else than JSON; the login endpoints answer 400 to that.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -726,6 +876,36 @@
                     },
                     "429": {
                         "description": "Too many requests for this address or from this connection; Retry-After says when to try again.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "The body is missing or is not JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The request comes from another website.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "The body is sent as something else than JSON; the login endpoints answer 400 to that.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -930,6 +1110,16 @@
                             }
                         }
                     },
+                    "400": {
+                        "description": "The body is missing or is not JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
@@ -952,6 +1142,16 @@
                     },
                     "409": {
                         "description": "The current state forbids it; type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "The body is sent as something else than JSON; the login endpoints answer 400 to that.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1093,6 +1293,16 @@
                             }
                         }
                     },
+                    "400": {
+                        "description": "The body is missing or is not JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
@@ -1115,6 +1325,16 @@
                     },
                     "409": {
                         "description": "The current state forbids it; type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "The body is sent as something else than JSON; the login endpoints answer 400 to that.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1317,6 +1537,16 @@
                     "204": {
                         "description": "Changed."
                     },
+                    "400": {
+                        "description": "The body is missing or is not JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
@@ -1349,6 +1579,16 @@
                     },
                     "409": {
                         "description": "The current state forbids it; type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "The body is sent as something else than JSON; the login endpoints answer 400 to that.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1409,6 +1649,16 @@
                     "204": {
                         "description": "The roles are set. A member who loses the role walker is withdrawn from every round that has not started."
                     },
+                    "400": {
+                        "description": "The body is missing or is not JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
@@ -1441,6 +1691,16 @@
                     },
                     "409": {
                         "description": "The current state forbids it; type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "The body is sent as something else than JSON; the login endpoints answer 400 to that.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1541,6 +1801,16 @@
                     "204": {
                         "description": "Changed."
                     },
+                    "400": {
+                        "description": "The body is missing or is not JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
@@ -1563,6 +1833,16 @@
                     },
                     "409": {
                         "description": "The current state forbids it; type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "The body is sent as something else than JSON; the login endpoints answer 400 to that.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2030,6 +2310,16 @@
                             }
                         }
                     },
+                    "400": {
+                        "description": "The body is missing or is not JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
@@ -2062,6 +2352,16 @@
                     },
                     "409": {
                         "description": "The current state forbids it; type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "The body is sent as something else than JSON; the login endpoints answer 400 to that.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2406,6 +2706,16 @@
                     "204": {
                         "description": "Recorded as not walked."
                     },
+                    "400": {
+                        "description": "The body is missing or is not JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
@@ -2438,6 +2748,16 @@
                     },
                     "409": {
                         "description": "The current state forbids it; type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "The body is sent as something else than JSON; the login endpoints answer 400 to that.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2498,6 +2818,16 @@
                     "204": {
                         "description": "Changed."
                     },
+                    "400": {
+                        "description": "The body is missing or is not JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
@@ -2530,6 +2860,16 @@
                     },
                     "409": {
                         "description": "The current state forbids it; type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "The body is sent as something else than JSON; the login endpoints answer 400 to that.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2590,6 +2930,16 @@
                     "204": {
                         "description": "Changed."
                     },
+                    "400": {
+                        "description": "The body is missing or is not JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
@@ -2622,6 +2972,16 @@
                     },
                     "409": {
                         "description": "The current state forbids it; type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "The body is sent as something else than JSON; the login endpoints answer 400 to that.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2819,6 +3179,16 @@
                     "204": {
                         "description": "Changed."
                     },
+                    "400": {
+                        "description": "The body is missing or is not JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
@@ -2851,6 +3221,16 @@
                     },
                     "409": {
                         "description": "The current state forbids it; type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "The body is sent as something else than JSON; the login endpoints answer 400 to that.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2953,6 +3333,16 @@
                             }
                         }
                     },
+                    "400": {
+                        "description": "The body is missing or is not JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
@@ -2975,6 +3365,16 @@
                     },
                     "409": {
                         "description": "The current state forbids it; type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "The body is sent as something else than JSON; the login endpoints answer 400 to that.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3077,6 +3477,16 @@
                             }
                         }
                     },
+                    "400": {
+                        "description": "The body is missing or is not JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
@@ -3099,6 +3509,16 @@
                     },
                     "409": {
                         "description": "The current state forbids it; type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "The body is sent as something else than JSON; the login endpoints answer 400 to that.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3259,6 +3679,16 @@
                             }
                         }
                     },
+                    "400": {
+                        "description": "The body is missing or is not JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
@@ -3281,6 +3711,16 @@
                     },
                     "409": {
                         "description": "The current state forbids it; type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "The body is sent as something else than JSON; the login endpoints answer 400 to that.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3872,6 +4312,16 @@
                             }
                         }
                     },
+                    "400": {
+                        "description": "The body is missing or is not JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
@@ -3904,6 +4354,16 @@
                     },
                     "409": {
                         "description": "The current state forbids it; type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "The body is sent as something else than JSON; the login endpoints answer 400 to that.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -4645,6 +5105,16 @@
                     "204": {
                         "description": "Changed; a refused value leaves every setting as it was."
                     },
+                    "400": {
+                        "description": "The body is missing or is not JSON.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "description": "Not logged in; a refused API token gets this answer without a body.",
                         "content": {
@@ -4667,6 +5137,16 @@
                     },
                     "409": {
                         "description": "The current state forbids it; type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "The body is sent as something else than JSON; the login endpoints answer 400 to that.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {

@@ -233,6 +233,7 @@ versions follow [Semantic Versioning](https://semver.org/).
   answer, with the schema of its body, and the problem answers of every operation; a test holds it to the router and to the Hurl files. A controller may carry
   OpenAPI attributes to document its endpoint.
 - Every operation in the OpenAPI description has a summary of one sentence that says what it does.
+- Every endpoint test holds the answer it gets to the OpenAPI description: status, media type and each field.
 - An HTTP matrix test runs every route against every role, next to the matrix of the voters, and a test signs a
   member up with a personal API token alone, as curl would. In the `demo` sample set the walker who uses the API has
   a token that reads and writes, whose secret the fixture command shows; `docs/getting-started.md` walks through
@@ -448,6 +449,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 - `mcp:server` answers every call with current data.
 - The API description leaves the id in the path out of the request body, tells a whole number from a decimal one and
   names every refusal of an operation.
+- The API description names the answers 400 and 415 to a body that is not JSON, and 403 to a login from another website.
 - In the `demo` sample set the walker who withdraws from a full round had a spot in it.
 - A refusal by a rule of the app is logged as information and one by a Voter as a notice, not as a critical error.
 - Two first changes of the settings at the same moment both succeed or name the conflict.
