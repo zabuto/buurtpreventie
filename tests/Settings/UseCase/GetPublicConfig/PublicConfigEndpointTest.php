@@ -153,6 +153,20 @@ final class PublicConfigEndpointTest extends ApiTestCase
     }
 
     /**
+     * A manifest can lock an installed app upright, and somebody with a phone fixed to a wheelchair cannot turn it
+     * (WCAG 1.3.4).
+     */
+    #[Test]
+    public function it_leaves_the_orientation_to_the_phone(): void
+    {
+        $client = self::createClient();
+
+        $client->request('GET', '/api/v1/manifest.webmanifest');
+
+        self::assertArrayNotHasKey('orientation', self::json($client));
+    }
+
+    /**
      * Each icon path, taken without the path of the base URL as the web server does before it hands a request to the
      * app, is an image the app serves.
      */

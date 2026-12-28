@@ -45,7 +45,7 @@ Klaar is deel 1 als:
 - een loper zich op Start in één tik aanmeldt en dat ongedaan maakt (browsertest); `plan.md` vraagt hooguit drie tikken;
 - de eigen code niets gebruikt wat Safari 15.0 mist (beslissing 27, test);
 - axe-core op elk gebouwd scherm en elke toestand in CI geen enkele overtreding vindt (WCAG 2.2 A en AA), in Chromium,
-  WebKit en Firefox, licht en donker, op 320, 360 en 390 px breed;
+  WebKit en Firefox, licht en donker, op 320, 360 en 390 px breed, en met de telefoon op zijn kant (568 bij 320 px, licht);
 - inloggen en aanmelden met alleen het toetsenbord lukken (test);
 - geen enkel scherm een CSP-overtreding geeft (test), en `frontend/.htaccess` de headers van beslissing 31 zet;
 - zoekmachines de app niet crawlen of indexeren (beslissing 35, test);
@@ -449,7 +449,7 @@ gebruikt.
     - `acorn` controleert elk JavaScript-bestand tegen ES2021, `unsupported.js` en `load-failure.js` tegen ES5.
     Geen geheimen, draait op elke pull request. Lokaal optioneel (`npm ci` in `tests/browser`), niet op de server.
 30. **Met de hand alleen als de ontwikkelaar dat wil** (besloten op 18 november 2026): een checklist in
-    `docs/testing.md` (alleen toetsenbord, VoiceOver op een iPhone, NVDA op Windows, het hoge contrast van Windows
+    `docs/testing.md` (alleen toetsenbord, VoiceOver op een iPhone, TalkBack op Android, NVDA op Windows, het hoge contrast van Windows
     met `forced-colors`, 400 % zoom) als hulpmiddel, geen
     voorwaarde voor een merge of release. Wat telt, zijn de standaarden en de tests in CI (plan, Werkwijze). Geen
     iPhone met iOS 15 (beslissing 27).
