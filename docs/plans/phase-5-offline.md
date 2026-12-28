@@ -211,7 +211,8 @@ Hangt af van: fase 2. Schermen: `start-offline`, en na Open vraag 1 `calendar-of
   sessie intussen voorbij is.
 - [ ] Spoed en contact zonder bereik houdt "Bel 112", met en zonder bewaarde gegevens (Ontwerp, punt 7).
 - [ ] Start zonder bereik zoals de afbeelding: de tijd in de melding, geen pijlen en geen links, "Ik loop mee" uit met
-  de zin eronder. Ook "Alle 5 rondes zonder maatje" is geen link (Schermen terug naar concept). De melding is `role="status"` als het bereik uit zichzelf wegvalt (T7, besluit 3).
+  de zin eronder. Ook "Alle 5 rondes zonder maatje" is geen link (Schermen terug naar concept). De melding is
+  `role="status"` als het bereik uit zichzelf wegvalt (T7, besluit 3).
 - [ ] De ronde die nu bezig is, op Start zonder bereik: de klok loopt door.
 - [ ] De offline modus op één plek (Ontwerp, punt 7): dezelfde melding op de drie schermen, met de dag erbij als de
   gegevens van een andere dag zijn, en weg zodra de gegevens ververst zijn.
