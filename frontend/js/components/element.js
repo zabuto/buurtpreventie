@@ -19,7 +19,8 @@ let isFirstPage = true;
  * The base of every screen. A screen gives its `pageTitle`; when that or the address changes, the tab of the browser
  * gets the title and the focus goes to the heading, which tells a screen reader that the page is another one. The
  * heading may stand in the top bar, outside the screen. The page a visit starts with keeps the focus where the browser
- * puts it, and so does a title that changes with the language.
+ * puts it, and so does a title that changes with the language. Lit also updates a screen that the walker has left, when a
+ * late answer changes it: the title and the focus belong to the page that took its place.
  */
 export class Screen extends Element {
     static get properties() {
@@ -28,6 +29,9 @@ export class Screen extends Element {
 
     updated(changed) {
         super.updated(changed);
+        if (!this.isConnected) {
+            return;
+        }
         const isTranslated = this.shownLanguage !== undefined && this.shownLanguage !== language();
         this.shownLanguage = language();
         const page = `${location.hash} ${this.pageTitle}`;
@@ -48,6 +52,11 @@ export class Screen extends Element {
      */
     send(name, detail) {
         document.querySelector('bp-app').dispatchEvent(new CustomEvent(name, { detail }));
+    }
+
+    /** Tells what was done, and gives the page at `path` the place of this one unless the walker has left it already. */
+    finish(path, text) {
+        this.send('done', { path: this.isConnected ? path : null, text });
     }
 
     /** With content on the screen a failure to load is a message; without it there is no page to show. */

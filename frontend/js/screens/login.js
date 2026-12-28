@@ -132,12 +132,14 @@ class Login extends Screen {
             this.querySelector('#password').value = '';
             this.querySelector('#password').focus();
         } else if (error.status === 429) {
-            this.message = t('login.blocked');
+            this.message = t('login.blocked', { time: timeAfter(error.retryAfter) });
             this.block(error.retryAfter);
             await this.updateComplete;
             this.querySelector('.button-outline').focus();
         } else if (error.code === 'invalid_input') {
             await showFieldErrors(this, Object.fromEntries(error.violations.map(({ field, message }) => [field, message])));
+        } else if (error.code === 'invalid_email_address') {
+            await showFieldErrors(this, { email: t('login.email_invalid') });
         } else {
             this.message = failureText(error);
         }

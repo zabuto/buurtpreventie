@@ -1,6 +1,6 @@
 import { integration } from '../../support/integrations.js';
 import { MONDAY_EVENING, startAnswers } from '../../support/rounds.js';
-import { clickTwice, expect, mockApi, tabTo, test } from '../../support/test.js';
+import { clickTwice, expect, hold, mockApi, tabTo, test } from '../../support/test.js';
 
 const TABLET = integration(1);
 const SCRIPT = integration(2, { name: 'Weekly script', scopes: ['read', 'write'], lastUsedAt: null });
@@ -119,6 +119,21 @@ test('"Cancel" returns to the list and revokes nothing', async ({ page }) => {
     await expect(heading(page)).toBeFocused();
     await expect(active(page)).toHaveCount(2);
     expect(revoked(calls)).toEqual([]);
+});
+
+test('an integration revoked after the member moved on is told on the page they went to', async ({ page }) => {
+    await openQuestion(page, 'Weekly script', { tokens: [TABLET, SCRIPT] }, { [`DELETE /me/tokens/${SCRIPT.id}`]: [204] });
+    const release = await hold(page, `**/me/tokens/${SCRIPT.id}`);
+    await confirm(page).click();
+    await page.getByRole('link', { name: 'Annuleren' }).click();
+    await page.getByRole('link', { name: 'Start' }).click();
+    await expect(page.getByRole('region', { name: 'Loopmaatje nodig' })).toBeVisible();
+
+    release();
+
+    await expect(page.getByRole('status')).toHaveText('De koppeling Weekly script is ingetrokken.');
+    await expect(page.getByRole('region', { name: 'Loopmaatje nodig' })).toBeVisible();
+    await expect(page).toHaveURL(/#\/$/);
 });
 
 test('revoking takes one integration away, once, and leads to the list, which says so', async ({ page }) => {

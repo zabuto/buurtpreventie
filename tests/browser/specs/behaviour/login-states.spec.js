@@ -129,19 +129,31 @@ test('what the API finds wrong with a field shows at that field', async ({ page 
     await expect(password(page)).not.toHaveAttribute('aria-invalid', 'true');
 });
 
+test('an address that cannot exist is told at the field when a code is asked for', async ({ page }) => {
+    await mockApi(page, { ...VISITOR, 'POST /auth/login-code': refused('invalid_email_address', {}, 422) });
+    await page.goto('/app/');
+    await email(page).fill('mary@example,org');
+
+    await page.getByRole('button', { name: 'Stuur me een code per mail' }).click();
+
+    await expect(email(page)).toHaveAccessibleDescription('Dit e-mailadres klopt niet. Kijk of er een typfout in staat.');
+    await expect(email(page)).toBeFocused();
+    await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
 test('after too many wrong passwords only the code is left until the wait is over', async ({ page }) => {
-    await page.clock.install();
-    await mockApi(page, { ...VISITOR, 'POST /auth/login': [429, {}, { 'Retry-After': '900' }] });
+    await page.clock.install({ time: '2026-11-16T18:00:20Z' });
+    await mockApi(page, { ...VISITOR, 'POST /auth/login': [429, {}, { 'Retry-After': '3000' }] });
     await page.goto('/app/');
     await email(page).fill('mary@example.org');
     await password(page).fill('lantern bicycle harbour');
 
     await logIn(page).click();
 
-    await expect(page.getByRole('alert')).toHaveText('Te vaak een verkeerd wachtwoord. Wacht een kwartier, of log in met een code.');
+    await expect(page.getByRole('alert')).toHaveText('Te vaak een verkeerd wachtwoord. Wacht tot 19:51, of log in met een code.');
     await expect(logIn(page)).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Stuur me een code per mail' })).toBeFocused();
-    await page.clock.fastForward('15:01');
+    await page.clock.fastForward('50:01');
     await expect(logIn(page)).toBeVisible();
 });
 

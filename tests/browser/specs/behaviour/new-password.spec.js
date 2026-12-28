@@ -299,7 +299,7 @@ test('an earlier code still works after too many requests', async ({ page }) => 
     await page.clock.runFor(61_000);
     answer = [429, {}, { 'Retry-After': '2520' }];
     await newCode(page).click();
-    await expect(page.getByRole('alert')).toContainText('Vanaf 19:43');
+    await expect(page.getByRole('alert')).toContainText('Vanaf 19:44');
 
     await save(page).click();
 

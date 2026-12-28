@@ -66,6 +66,7 @@ class App extends Element {
         this.isReady = false;
         this.tab = null;
         this.visitorSettings = null;
+        this.completeStarts = 0;
         this.session = new Session(this);
         this.announcements = new Announcements(this);
         new FocusInView(this);
@@ -106,9 +107,14 @@ class App extends Element {
         }
     }
 
-    /** For a page that has no more use: another one takes its place, and tells what was done. */
+    /**
+     * For a page that has no more use: another one takes its place, and tells what was done. Without a `path` the walker
+     * has left that page already, and stays where they are.
+     */
     async leavePage({ path, text }) {
-        this.moveTo(path);
+        if (path) {
+            this.moveTo(path);
+        }
         // A screen reader reads the notice only in an area that is there before it.
         await this.updateComplete;
         this.announcements.showNotice({ text });
@@ -122,8 +128,13 @@ class App extends Element {
         this.start();
     }
 
-    /** The language of the phone comes first: it tells a failure too, and is what a visitor reads. */
+    /**
+     * The language of the phone comes first: it tells a failure too, and is what a visitor reads. "Try again" can start
+     * a second time while the first waits for an answer; a failure counts only when no other start succeeded since.
+     */
     async start() {
+        const completeBefore = this.completeStarts;
+        const isOutdated = () => this.completeStarts > completeBefore;
         try {
             if (!hasTexts()) {
                 await loadTexts(deviceLanguage());
@@ -143,11 +154,13 @@ class App extends Element {
             failures.push(error);
         }
         try {
-            await this.session.restore({ isVisitor });
+            await this.session.restore({ isVisitor, isOutdated });
         } catch (error) {
             failures.push(error);
         }
-        if (failures.length > 0) {
+        if (failures.length === 0) {
+            this.completeStarts += 1;
+        } else if (!isOutdated()) {
             this.showFailure(failures[0]);
         }
         this.isReady = true;

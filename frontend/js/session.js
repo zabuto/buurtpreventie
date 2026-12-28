@@ -112,12 +112,14 @@ export class Session {
      * their language arrive, and without any settings: a failure of those leaves the way to SOS and contact.
      * GET /me is not for a visitor: every browser writes its answer, a 401, in the console as an error.
      */
-    async restore({ isVisitor }) {
+    async restore({ isVisitor, isOutdated }) {
         try {
             this.member = isVisitor ? null : await loadMember();
         } catch (error) {
-            this.isVisitor = false;
-            this.app.requestUpdate();
+            if (!isOutdated()) {
+                this.isVisitor = false;
+                this.app.requestUpdate();
+            }
             throw error;
         }
         if (!this.member) {

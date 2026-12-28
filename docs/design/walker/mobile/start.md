@@ -29,7 +29,8 @@ Start is the first screen for a signed-in walker. It shows what is waiting for t
   - With more rounds, the row says "Daarna nog 1 ronde" or "Daarna nog 2 rondes" and links to Mijn rondes.
   - Without more rounds, it says "Daarna heb je nog geen ronde gepland." in grey, without a link.
 - **Loopmaatje nodig** has a number next to its heading: the number of cards. A round of today carries "Vandaag". A
-  round the walker is already on has no card, because "Ik loop mee" does nothing there.
+  round the walker is already on has no card, because "Ik loop mee" does nothing there. A member without the role
+  walker sees the cards without the button.
 - **The date or the arrow** on a card opens the round.
 - **"Ik loop mee"** signs the walker up at once, without a question. A notice with "Ongedaan maken" follows, and stays
   until the walker does something else or opens another screen.

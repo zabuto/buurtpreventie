@@ -133,8 +133,8 @@ association writes itself.
   again", also to somebody the app cannot recognise. Every other page is a dead end then. A member has the link to
   SOS and contact there, and so has somebody without a connection. A visitor of whom the API says that nobody is logged
   in gets neither the page nor the link.
-- The first screen waits for `GET /config` and `GET /me`, so both go through `callInTime()`: ten seconds without an
-  answer count as no connection. Without that limit the page stays empty for as long as a request hangs.
+- The first screen waits for `GET /config` and `GET /me`, so both go through `callInTime()`, and the files with the
+  texts through `inTime()`: ten seconds without an answer count as no connection. Without that limit the page stays empty for as long as a request hangs.
 - `phoneNumbersIn()` decides which other numbers in the text get a button: 0900 numbers and 14 with an area code. Any
   other number stays text.
 - An address under "Contact and reporting" that does not start with `https://` counts as a phone number, so a link never
@@ -244,8 +244,8 @@ reason) or `NoConnection`. `fetchFile(name)` does the same for a file and gives 
   the first wrong field gets the focus. An error about the whole form is one message with `role="alert"`.
 - `<bp-password-field>` is a password with its label, hint, error and the button that shows it. The form reads and
   focuses `#password` itself, so there is one on a page.
-- A form whose page has no more use after it sends `done` ({ path, text }): the page at `path` takes its place in the
-  history, with `text` as the notice.
+- A form whose page has no more use after it calls `finish(path, text)`: the page at `path` takes its place in the
+  history, with `text` as the notice. A walker who left the page before the answer came gets the notice where they are.
 - When a handler changes the text of a field, as the code field does, it sets both the property and
   `event.target.value`: Lit compares with the value it set before and skips one that looks the same.
 
