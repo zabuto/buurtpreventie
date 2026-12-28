@@ -171,8 +171,8 @@ final class ChangeRoundHandlerTest extends TestCase
     }
 
     /**
-     * Whoever gets the reminder later reads the change there. One who signed up after the reminder went out gets none, so
-     * one reminder is enough to tell everybody but the member who changed the round.
+     * Whoever gets the reminder later reads the change there. One who signs up after the day of the reminder gets none,
+     * so one reminder is enough to tell everybody but the member who changed the round.
      */
     #[Test]
     public function it_tells_the_other_walkers_of_a_new_start_once_the_reminder_went_out(): void
