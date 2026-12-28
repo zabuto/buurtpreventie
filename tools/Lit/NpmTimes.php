@@ -22,9 +22,11 @@ final readonly class NpmTimes
 
         $publications = [];
         foreach ($times as $version => $time) {
-            if (\is_string($version) && \is_string($time) && 1 === \preg_match('/^\d+\.\d+\.\d+$/D', $version)) {
-                $publications[$version] = new DateTimeImmutable($time);
+            if (!\is_string($version) || !\is_string($time) || 1 !== \preg_match('/^\d+\.\d+\.\d+$/D', $version)) {
+                continue;
             }
+
+            $publications[$version] = new DateTimeImmutable($time);
         }
 
         return $publications;

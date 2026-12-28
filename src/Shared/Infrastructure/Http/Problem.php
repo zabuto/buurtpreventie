@@ -89,9 +89,11 @@ final readonly class Problem
 
         $headers = [];
         foreach ($exception->getHeaders() as $name => $value) {
-            if (\is_string($value) || \is_int($value)) {
-                $headers[(string) $name] = (string) $value;
+            if (!\is_string($value) && !\is_int($value)) {
+                continue;
             }
+
+            $headers[(string) $name] = (string) $value;
         }
 
         return [$status, $code ?? self::HTTP_CODES[$status] ?? 'request_failed', $headers];

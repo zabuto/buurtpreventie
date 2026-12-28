@@ -40,9 +40,11 @@ final readonly class HurlRequests
 
         $requests = [];
         foreach ($matches as [, $method, $path]) {
-            if (self::DESCRIPTION !== $path) {
-                $requests[] = $method . ' ' . $path;
+            if (self::DESCRIPTION === $path) {
+                continue;
             }
+
+            $requests[] = $method . ' ' . $path;
         }
 
         return $requests;

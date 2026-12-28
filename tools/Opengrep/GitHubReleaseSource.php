@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tools\Opengrep;
 
 use RuntimeException;
+use SensitiveParameter;
 
 /**
  * Reads the newest 100 releases of opengrep/opengrep, which reach back months. In CI the GITHUB_TOKEN raises the
@@ -16,7 +17,7 @@ final readonly class GitHubReleaseSource implements ReleaseSource
 
     public function __construct(
         private float $timeoutSeconds,
-        #[\SensitiveParameter]
+        #[SensitiveParameter]
         private ?string $token,
     ) {
     }

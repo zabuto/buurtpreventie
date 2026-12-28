@@ -8,8 +8,10 @@ use App\Settings\Domain\BrandImageFile;
 use App\Settings\Domain\BrandImageKind;
 use App\Settings\Domain\Color;
 use App\Settings\Domain\ImageFacts;
+use App\Settings\Domain\Rendition;
 use App\Settings\Domain\UnsupportedImage;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -31,7 +33,7 @@ final class BrandImageKindTest extends TestCase
 
     #[Test]
     #[DataProvider('acceptedImages')]
-    #[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
+    #[DoesNotPerformAssertions]
     public function it_accepts_a_png_or_jpeg_within_the_limits_of_its_kind(BrandImageKind $kind, ImageFacts $image): void
     {
         $kind->check($image);
@@ -98,7 +100,7 @@ final class BrandImageKindTest extends TestCase
     #[Test]
     public function it_derives_a_logo_for_the_screen_and_one_for_mail(): void
     {
-        $sizes = \array_map(static fn(\App\Settings\Domain\Rendition $rendition): array => [
+        $sizes = \array_map(static fn(Rendition $rendition): array => [
             $rendition->size,
             $rendition->maxWidth,
             $rendition->maxHeight,
@@ -110,7 +112,7 @@ final class BrandImageKindTest extends TestCase
     #[Test]
     public function it_derives_the_icon_sizes_of_a_web_app_an_apple_home_screen_and_a_favicon(): void
     {
-        $sizes = \array_map(static fn(\App\Settings\Domain\Rendition $rendition): int => $rendition->size, BrandImageKind::Icon->renditions());
+        $sizes = \array_map(static fn(Rendition $rendition): int => $rendition->size, BrandImageKind::Icon->renditions());
 
         $this->assertSame([512, 192, 180, 32], $sizes);
     }

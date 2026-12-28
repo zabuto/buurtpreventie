@@ -40,7 +40,6 @@ final readonly class DoctrineRoundCommentRepository implements RoundCommentRepos
     #[Override]
     public function forRound(Round $round): array
     {
-        /** @var list<RoundComment> */
         return $this->entityManager
             ->getRepository(RoundComment::class)
             ->findBy(['round' => $round], ['postedAt' => 'ASC', 'id' => 'ASC'])
@@ -50,7 +49,6 @@ final readonly class DoctrineRoundCommentRepository implements RoundCommentRepos
     #[Override]
     public function byAuthor(Uuid $authorId): array
     {
-        /** @var list<RoundComment> */
         return $this->entityManager
             ->getRepository(RoundComment::class)
             ->findBy(['authorId' => $authorId], ['postedAt' => 'ASC', 'id' => 'ASC'])

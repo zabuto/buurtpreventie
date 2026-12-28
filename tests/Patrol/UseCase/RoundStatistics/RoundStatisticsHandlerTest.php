@@ -130,7 +130,7 @@ final class RoundStatisticsHandlerTest extends TestCase
         $this->assertSame([['round.statistics', null]], $authorization->asked);
     }
 
-    private function round(string $startsAt, int $walkers, bool $incident = false): Round
+    private function round(string $startsAt, int $walkers, bool $incident = false): void
     {
         $first = Uuid::v7();
         $round = Round::plan(
@@ -148,8 +148,6 @@ final class RoundStatisticsHandlerTest extends TestCase
         }
 
         $this->rounds->add($round);
-
-        return $round;
     }
 
     private function handler(?FakeAuthorization $authorization = null): RoundStatisticsHandler

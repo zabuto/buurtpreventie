@@ -50,9 +50,11 @@ final readonly class ChangeRoundHandler
 
             $changes = [];
             foreach (self::fields($round) as $field => $value) {
-                if ($value !== $before[$field]) {
-                    $changes[$field] = ['old' => $before[$field], 'new' => $value];
+                if ($value === $before[$field]) {
+                    continue;
                 }
+
+                $changes[$field] = ['old' => $before[$field], 'new' => $value];
             }
 
             if ([] !== $changes) {

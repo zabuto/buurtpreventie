@@ -20,9 +20,11 @@ final readonly class DistTags
 
         $commits = [];
         foreach ($tags as $tag) {
-            if (\is_array($tag) && \is_array($tag['commit'] ?? null)) {
-                $commits = [...$commits, ...self::commitOf($tag['name'] ?? null, $tag['commit']['sha'] ?? null)];
+            if (!\is_array($tag) || !\is_array($tag['commit'] ?? null)) {
+                continue;
             }
+
+            $commits = [...$commits, ...self::commitOf($tag['name'] ?? null, $tag['commit']['sha'] ?? null)];
         }
 
         return $commits;

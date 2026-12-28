@@ -35,7 +35,6 @@ final readonly class DoctrineApiTokenRepository implements ApiTokenRepository
     #[Override]
     public function ofMember(Uuid $memberId): array
     {
-        /** @var list<ApiToken> */
         return $this->entityManager->getRepository(ApiToken::class)->findBy(['memberId' => $memberId]);
     }
 

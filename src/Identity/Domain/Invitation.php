@@ -42,6 +42,7 @@ final class Invitation
         private readonly Uuid $memberId,
         #[SensitiveParameter]
         string $secret,
+        // @mago-expect analysis:unused-property - a column for whoever reads the table, no code reads it
         #[ORM\Column(type: 'utc_datetime_immutable')]
         private readonly DateTimeImmutable $createdAt,
     ) {

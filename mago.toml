@@ -70,3 +70,24 @@ find-unused-parameters = true
 analyze-dead-code = true
 check-use-statements = true
 check-missing-type-hints = true
+# Codes that speak against a choice of this project, so that every issue left is worth reading: PHPStan at level max
+# guards what happens to a mixed value, preg_match() and proc_open() fill the variable they get, and a handler takes its
+# input even when that has no fields. In tests an assertion shows a value that is null or false, and the checks of $_SERVER
+# and of the Symfony version look redundant only to Mago.
+ignore = [
+    "mixed-assignment",
+    "reference-to-undefined-variable",
+    { code = "unused-parameter", in = ["src/**/UseCase/**", "tests/"] },
+    { code = "implicit-resource-to-string-cast", in = "tests/" },
+    { code = "impossible-condition", in = "tests/" },
+    { code = "invalid-type-cast", in = "tests/" },
+    { code = "possibly-false-operand", in = "tests/" },
+    { code = "possibly-null-operand", in = "tests/" },
+    { code = "possibly-static-access-on-interface", in = "tests/" },
+    { code = "redundant-comparison", in = "tests/" },
+    { code = "redundant-condition", in = "tests/" },
+    { code = "redundant-docblock-type", in = "tests/" },
+    { code = "redundant-logical-operation", in = "tests/" },
+    { code = "redundant-null-coalesce", in = "tests/" },
+    { code = "redundant-type-comparison", in = "tests/" },
+]

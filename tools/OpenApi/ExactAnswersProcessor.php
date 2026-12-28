@@ -37,9 +37,11 @@ final readonly class ExactAnswersProcessor
             }
 
             foreach (\is_array($value) ? $value : [$value] as $child) {
-                if ($child instanceof OA\AbstractAnnotation) {
-                    self::correct($child);
+                if (!$child instanceof OA\AbstractAnnotation) {
+                    continue;
                 }
+
+                self::correct($child);
             }
         }
     }

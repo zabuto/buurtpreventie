@@ -14,6 +14,7 @@ use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\Channel;
 use App\Tests\Audit\Fake\TamperedEntry;
 use DateTimeImmutable;
+use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -23,7 +24,7 @@ final class ChainVerifierTest extends TestCase
 {
     private HmacChainHasher $hasher;
 
-    #[\Override]
+    #[Override]
     protected function setUp(): void
     {
         $this->hasher = new HmacChainHasher('audit-key');

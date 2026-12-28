@@ -75,16 +75,15 @@ final readonly class DoctrineMeetingPointRepository implements MeetingPointRepos
             return null;
         }
 
-        ['id' => $id, 'name' => $name] = $row;
-        \assert(\is_string($id) && \is_string($name), 'The columns id and name are BINARY and VARCHAR.');
+        ['id' => $id, 'name' => $name, 'archived' => $archived] = $row;
+        \assert(\is_string($id) && \is_string($name) && \is_scalar($archived), 'The columns are BINARY, VARCHAR and TINYINT.');
 
-        return MeetingPointNameTaken::existing(Uuid::fromBinary($id), $name, (bool) $row['archived']);
+        return MeetingPointNameTaken::existing(Uuid::fromBinary($id), $name, (bool) $archived);
     }
 
     #[Override]
     public function all(): array
     {
-        /** @var list<MeetingPoint> */
         return $this->entityManager->getRepository(MeetingPoint::class)->findBy([], ['nameKey' => 'ASC', 'id' => 'ASC']);
     }
 }
