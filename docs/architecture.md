@@ -881,14 +881,15 @@ answer with `#[OA\Response]`: 200, 201 or 202 with the `…Output` class as a Ne
 media type of a file such as a brand image.
 `SecurityRequirementsProcessor` in `tools/OpenApi/` names the operations that need no login or refuse an API token; every
 other one takes a session or a token (`securitySchemes`), and `OpenApiSecurityTest` lists the exceptions.
-`ProblemResponsesProcessor` in `tools/OpenApi/` gives every operation its problem answers: 401 and 403 off the
-public paths, 404 with a parameter in the path, 409 for a change off the public paths, 422 with a body or
-query parameters, 429 off the public paths. It is a swagger-php
+`ProblemResponsesProcessor` in `tools/OpenApi/` gives every operation its problem answers: 401 and 429 off the
+public paths, 403 there and for any change, 404 with a parameter in the path, 409 for a change off the public paths, 422
+with a body or query parameters, 400 and 415 with a JSON body. It is a swagger-php
 processor rather than a describer, because Nelmio adds bodies and query parameters in processors of its own, after
 every describer. An answer a controller documents itself, such as the 404 of a repeated withdrawal, stays.
 
 **Why.** `CommittedDescriptionTest` fails when the built file differs from what the code gives, so a change to a route,
-input or output reaches the spec. `OpenApiCoverageTest` holds the spec to the router and to the Hurl files in `hurl/`, so neither drifts from the
+input or output reaches the spec. `DescribedApiClient` holds every answer in the endpoint tests to the spec
+([Endpoint tests](testing.md#endpoint-tests)). `OpenApiCoverageTest` holds the spec to the router and to the Hurl files in `hurl/`, so neither drifts from the
 API, and the public paths of the processor to the access control of `security.yaml`, as the firewall reads it.
 
 **Fix.** Run `composer openapi` and commit the file. Code that needs the library belongs in `tools/`.

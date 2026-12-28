@@ -38,11 +38,14 @@ final class OpenApiCoverageTest extends WebTestCase
         $missing = [];
         foreach (self::operations()->operations as $operation => $described) {
             $protected = !self::isPublic($described['path']);
+            $changes = !\str_starts_with($operation, 'GET ');
             $expected = \array_keys(\array_filter([
+                400 => $described['takesJson'],
                 401 => $protected,
-                403 => $protected,
+                403 => $protected || $changes,
                 404 => \str_contains($described['path'], '{'),
-                409 => $protected && !\str_starts_with($operation, 'GET '),
+                409 => $protected && $changes,
+                415 => $described['takesJson'],
                 422 => $described['takesInput'],
                 429 => $protected,
             ]));

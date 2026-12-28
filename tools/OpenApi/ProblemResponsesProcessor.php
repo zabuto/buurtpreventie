@@ -12,18 +12,23 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
 /**
  * Gives every operation of the description the problem answers (RFC 9457) it can give, from what the operation is:
- * a protected path can refuse who asks, a path with an id can find nothing, input can be invalid, a change can meet
- * a state that forbids it. A processor, not a describer: Nelmio adds request bodies and query parameters in its own
- * processors, after every describer. An answer documented by hand stays as it is.
+ * a protected path can refuse who asks, any change can come from another site, a path with an id can find nothing,
+ * input can be invalid or unreadable, a change can meet a state that forbids it. A processor, not a describer: Nelmio
+ * adds request bodies and query parameters in its own processors, after every describer. An answer documented by hand
+ * stays as it is.
  */
 #[AutoconfigureTag('nelmio_api_doc.swagger.processor', ['priority' => -100])]
 final readonly class ProblemResponsesProcessor
 {
+    private const string OTHER_SITE = 'The request comes from another website.';
+
     private const array DESCRIPTIONS = [
+        400 => 'The body is missing or is not JSON.',
         401 => 'Not logged in; a refused API token gets this answer without a body.',
         403 => 'The role or token scope does not allow it, or the action needs a recent login (reauthentication_required).',
         404 => 'Nothing found under this id.',
         409 => 'The current state forbids it; type names the rule.',
+        415 => 'The body is sent as something else than JSON; the login endpoints answer 400 to that.',
         422 => 'The input is invalid; violations names each field, or type names the rule.',
         429 => 'The API token is over its limit; Retry-After says when to try again. A browser session has no limit.',
     ];
@@ -44,50 +49,45 @@ final readonly class ProblemResponsesProcessor
                 }
 
                 foreach (self::statuses($pathItem->path, $method, $operation) as $status) {
-                    self::describe($operation, $status);
+                    self::describe(
+                        $operation,
+                        $status,
+                        403 === $status && PublicPath::matches($pathItem->path) ? self::OTHER_SITE : self::DESCRIPTIONS[$status],
+                    );
                 }
             }
         }
     }
 
     /**
-     * @return list<int>
+     * @return list<key-of<self::DESCRIPTIONS>>
      */
     private static function statuses(string $path, string $method, OA\Operation $operation): array
     {
         $protected = !PublicPath::matches($path);
+        $changes = 'get' !== $method;
+        $takesJson = OperationInput::isJsonFor($operation);
 
         return \array_keys(\array_filter([
+            400 => $takesJson,
             401 => $protected,
-            403 => $protected,
+            403 => $protected || $changes,
             404 => \str_contains($path, '{'),
-            409 => $protected && 'get' !== $method,
-            422 => self::takesInput($operation),
+            409 => $protected && $changes,
+            415 => $takesJson,
+            422 => OperationInput::isTakenBy($operation),
             429 => $protected,
         ]));
     }
 
-    private static function takesInput(OA\Operation $operation): bool
-    {
-        if (!Undefined::isDefault($operation->requestBody)) {
-            return true;
-        }
-
-        if (Undefined::isDefault($operation->parameters)) {
-            return false;
-        }
-
-        return \array_any($operation->parameters, static fn(OA\Parameter $parameter): bool => 'query' === $parameter->in);
-    }
-
-    private static function describe(OA\Operation $operation, int $status): void
+    private static function describe(OA\Operation $operation, int $status, string $description): void
     {
         $response = self::documented($operation, $status) ?? Util::getIndexedCollectionItem($operation, OA\Response::class, (string) $status);
         if (!Undefined::isDefault($response->description)) {
             return;
         }
 
-        $response->description = self::DESCRIPTIONS[$status] ?? '';
+        $response->description = $description;
         $mediaType = Util::getIndexedCollectionItem($response, OA\MediaType::class, 'application/problem+json');
         Util::getChild($mediaType, OA\Schema::class)->ref = '#/components/schemas/Problem';
     }
