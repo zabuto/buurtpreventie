@@ -5,7 +5,8 @@ doctrine:
             utc_datetime_immutable: App\Shared\Infrastructure\Doctrine\UtcDateTimeImmutableType
         connections:
             default:
-                url: '%env(resolve:DATABASE_URL)%'
+                # Without "resolve:", which takes the text between two URL-encoded characters for a parameter name.
+                url: '%env(DATABASE_URL)%'
                 charset: utf8mb4
                 # MySQL 8.4 defaults to utf8mb4_0900_ai_ci and MariaDB 10.11 to utf8mb4_general_ci; one explicit
                 # collation keeps the generated schema identical on both.
