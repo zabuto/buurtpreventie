@@ -42,6 +42,7 @@ Start is the first screen for a signed-in walker. It shows what is waiting for t
 
 - Each tile has its heading inside the tile and a bar on the left: the accent colour for the walker's own round, orange
   for "Nog te doen".
+- A card below "Loopmaatje nodig" has the grey border of any card and no bar.
 - Whatever opens another screen has an arrow. There are no separate underlined links.
 - Tap areas are at least 44 px and buttons are 52 px high. At 320 px wide, the button on a card stands below the text.
 - Start does not mention 112. Calling goes through "Spoed en contact" only.

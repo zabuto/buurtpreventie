@@ -88,8 +88,8 @@ De README zegt wat goedgekeurd is, deze tabel wat gebouwd is:
 | 4 | T12 | `start-offline`, `calendar-offline`, `my-rounds-offline`, `my-rounds-offline-past`, `update-available` | nee |
 
 `start`, `start-during-round`, `start-empty` en `no-connection` zijn gebouwd naar het ontwerp van 25 en 26 december
-2026. Het ontwerp van 28 december 2026, met een link naar `buddy-needed-list`, bouwt deel 3a
-(`docs/plans/phase-5-rounds.md`, fase 2).
+2026. Het ontwerp van 28 december 2026, met een link naar `buddy-needed-list` en een grijze rand om de
+kaarten, bouwt deel 3a (`docs/plans/phase-5-rounds.md`, fase 2).
 
 De schermen op de pagina "Desktop" (in het canvas "🟡 … · later (fase 5c)") horen bij fase 5c en hebben in die README de
 status "later"; `flow` en `kleuren` zijn overzichten, geen schermen.

@@ -238,7 +238,8 @@ en `no-connection` in het ontwerp van 28 december 2026.
   uit dezelfde code.
 - [ ] Start: "De komende 7 dagen" onder Loopmaatje nodig, zonder aantal naast de kop. Onder de kaarten de link naar die
   lijst: "Daarna nog 3 rondes zonder maatje", met een test voor één ronde en voor geen
-  (`docs/design/walker/mobile/start.md`). De link komt samen met het scherm.
+  (`docs/design/walker/mobile/start.md`). De link komt samen met het scherm. De kaarten krijgen de grijze rand van elke
+  andere kaart, op Start en in die lijst; de app geeft ze een oranje rand (`.open-round` in `frontend/app.css`).
 - [ ] Start zonder kaarten (`start-empty`): zoekt een ronde na de komende 7 dagen een loopmaatje, dan "Daarna zoeken nog
   2 rondes een loopmaatje." met "Bekijk deze 2 rondes" naar die lijst en "Ronde plannen" eronder. Een test voor twee
   rondes, voor één en voor geen; bij geen blijft de tekst zoals die is. Zoekt in die 7 dagen alleen je eigen ronde een
