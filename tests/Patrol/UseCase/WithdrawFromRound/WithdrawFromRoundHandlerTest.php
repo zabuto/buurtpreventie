@@ -13,6 +13,7 @@ use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\Notification;
 use App\Shared\Domain\Role;
 use App\Tests\Patrol\Domain\Round\RoundFixture;
+use App\Tests\Patrol\Fake\FakeWithdrawalMails;
 use App\Tests\Patrol\Fake\InMemoryRoundRepository;
 use App\Tests\Shared\Fake\FakeAuthorization;
 use App\Tests\Shared\Fake\FixedExecutionContext;
@@ -130,6 +131,36 @@ final class WithdrawFromRoundHandlerTest extends TestCase
     }
 
     /**
+     * The last mail the others got says that the round is short of walkers, which it is.
+     */
+    #[Test]
+    public function it_withdraws_the_walker_without_a_mail_when_no_turn_is_free(): void
+    {
+        $round = $this->round($this->piet, $this->jan);
+
+        $this->handler(mails: new FakeWithdrawalMails(free: false))(new WithdrawFromRound($round->id()->toRfc4122()));
+
+        $this->assertSame([false, 1, []], [$round->isSignedUp($this->jan), \count($this->auditTrail->recorded), $this->notifier->sent]);
+    }
+
+    /**
+     * Counted for the walker who leaves, so a coordinator who removes several walkers has a turn for each.
+     */
+    #[Test]
+    public function it_claims_the_turn_of_the_walker_who_leaves(): void
+    {
+        $round = $this->round($this->piet, $this->jan);
+        $mails = new FakeWithdrawalMails();
+
+        $this->handler(actor: new Actor($this->ria, [Role::Coordinator]), mails: $mails)(new WithdrawFromRound(
+            $round->id()->toRfc4122(),
+            $this->jan->toRfc4122(),
+        ));
+
+        $this->assertEquals([[$round->id(), $this->jan]], $mails->claimed);
+    }
+
+    /**
      * Withdrawing twice, such as after a retry, changes nothing and fails nothing.
      */
     #[Test]
@@ -171,8 +202,11 @@ final class WithdrawFromRoundHandlerTest extends TestCase
         return $round;
     }
 
-    private function handler(?Actor $actor = null, ?FakeAuthorization $authorization = null): WithdrawFromRoundHandler
-    {
+    private function handler(
+        ?Actor $actor = null,
+        ?FakeAuthorization $authorization = null,
+        ?FakeWithdrawalMails $mails = null,
+    ): WithdrawFromRoundHandler {
         return new WithdrawFromRoundHandler(
             $this->rounds,
             $authorization ?? FakeAuthorization::granting(),
@@ -181,6 +215,7 @@ final class WithdrawFromRoundHandlerTest extends TestCase
             new ImmediateTransaction(),
             new MockClock(self::NOW),
             new FixedExecutionContext($actor ?? new Actor($this->jan, [Role::Walker])),
+            $mails ?? new FakeWithdrawalMails(),
         );
     }
 }

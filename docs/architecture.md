@@ -567,9 +567,10 @@ a round names date, time, daypart, meeting point and how many walk, never who, n
 (`RoundFacts`); a link leads to the round in the app. The mail on rounds that seek a buddy goes out once
 per local day: the first run of `NotifyBuddyNeeded` from the set hour on claims that day in `buddy_mail_day`
 (`BuddyMailDays::claim()`), in the transaction that marks the calls, also when there is nothing to mail. The table holds
-days only, no member. A deleted round is gone when its mail is written, so
-`round.cancelled` carries the start. The log holds one line per mail, accepted or failed; what that does and does not
-tell is in [operations.md](operations.md#mail).
+days only, no member. A walker who withdraws mails the walkers of a round that drops below its minimum at most twice in 24
+hours per round (`WithdrawalMails::claim()`); a further withdrawal goes through without a mail. A deleted round is gone
+when its mail is written, so `round.cancelled` carries the start. The log holds one line per mail, accepted or failed;
+what that does and does not tell is in [operations.md](operations.md#mail).
 
 ## MCP server
 

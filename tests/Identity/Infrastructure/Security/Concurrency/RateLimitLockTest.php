@@ -25,6 +25,7 @@ final class RateLimitLockTest extends ApiTestCase
         'token_reads_per_minute',
         'token_reads_per_day',
         'token_writes_per_hour',
+        'withdrawal_mails',
     ];
     private const int HEAD_START_IN_MICROSECONDS = 100_000;
     private const int TIMEOUT_IN_SECONDS = 20;

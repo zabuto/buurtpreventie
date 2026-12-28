@@ -43,3 +43,9 @@ framework:
             limit: 20
             interval: '1 hour'
             cache_pool: cache.token_requests
+        # Mails to the other walkers of a round that one walker withdrew from it; the withdrawal itself has no limit.
+        withdrawal_mails:
+            policy: sliding_window
+            limit: 2
+            interval: '1 day'
+            cache_pool: cache.mail_turns

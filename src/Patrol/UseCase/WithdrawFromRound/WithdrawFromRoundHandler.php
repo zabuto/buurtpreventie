@@ -7,6 +7,7 @@ namespace App\Patrol\UseCase\WithdrawFromRound;
 use App\Patrol\Domain\Round\Round;
 use App\Patrol\Domain\Round\RoundRepository;
 use App\Patrol\Domain\Round\Withdrawal;
+use App\Patrol\Domain\Round\WithdrawalMails;
 use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\AuditTrail;
@@ -21,7 +22,8 @@ use Symfony\Component\Uid\Uuid;
 
 /**
  * Withdraws a member: the actor, or a walker a coordinator removes. A round left without walkers goes; a round that
- * drops below its minimum tells the walkers who stay, so they can find a buddy.
+ * drops below its minimum tells the walkers who stay, so they can find a buddy. A walker who keeps signing up and
+ * withdrawing mails them a limited number of times.
  */
 #[WriteAction(authorization: 'participation.withdraw', audit: 'participation.withdrawn')]
 final readonly class WithdrawFromRoundHandler
@@ -34,6 +36,7 @@ final readonly class WithdrawFromRoundHandler
         private Transaction $transaction,
         private ClockInterface $clock,
         private ExecutionContext $executionContext,
+        private WithdrawalMails $mails,
     ) {
     }
 
@@ -67,7 +70,7 @@ final readonly class WithdrawFromRoundHandler
                 return;
             }
 
-            if (Withdrawal::DroppedBelowMinimum === $withdrawal) {
+            if (Withdrawal::DroppedBelowMinimum === $withdrawal && $this->mails->claim($round->id(), $memberId)) {
                 $this->tellRemainingWalkers($round);
             }
         });
