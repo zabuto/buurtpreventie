@@ -586,7 +586,7 @@ Elke wijziging door een lid wordt vastgelegd als regel in een alleen-toevoegen-l
 | Onderwerp | Acties |
 | --- | --- |
 | Rondes | aangemaakt, gewijzigd, verwijderd (ook als de laatste loper eraf gaat), geannuleerd, mail over een open plek verstuurd (met het aantal ontvangers) |
-| Aanmeldingen | loper aangemeld, afgemeld, door coördinator verwijderd, automatisch uitgeschreven (inactief of gewist lid), herinnerd |
+| Aanmeldingen | loper aangemeld, afgemeld, door coördinator verwijderd, automatisch uitgeschreven (inactief of gewist lid, of lid dat de rol loper verliest), herinnerd |
 | Na de ronde | terugmelding geplaatst of verwijderd, opmerking geplaatst of verwijderd |
 | Leden | toegevoegd, gewijzigd (ook gecertificeerd en MCP-toegang), eigen contactgegevens gewijzigd (alleen welk veld), rol gewijzigd, gedeactiveerd, weer geactiveerd, toestemming contactgegevens gewijzigd, mail over open rondes aan- of uitgezet, gewist, naam uit het auditlog gewist |
 | Account | ingelogd (met wachtwoord, code of uitnodiging), mislukte inlog, inlogcode aangevraagd, uitnodiging verstuurd, wachtwoord gewijzigd, open uitnodigingen en codes beëindigd, sessies en ingelogd blijven beëindigd, account gewist, API-token aangemaakt of ingetrokken, daggrens van een token gehaald |
