@@ -135,11 +135,11 @@ What Start does and which rules it follows: [start.md](start.md).
 
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
-| `my-rounds.png` | Mijn rondes | draft | 844 |
-| `my-rounds-past.png` | Mijn rondes — eerder | draft | 1240 (scrolls) |
-| `my-rounds-offline.png` | Mijn rondes — offline | draft | 844 |
-| `my-rounds-offline-past.png` | Mijn rondes — offline, eerder | draft | 1410 (scrolls) |
-| `my-rounds-empty.png` | Mijn rondes — leeg | draft | 844 |
+| `my-rounds.png` | Mijn rondes | approved 2026-12-28 | 844 |
+| `my-rounds-past.png` | Mijn rondes — eerder | approved 2026-12-28 | 1240 (scrolls) |
+| `my-rounds-offline.png` | Mijn rondes — offline | approved 2026-12-28 | 844 |
+| `my-rounds-offline-past.png` | Mijn rondes — offline, eerder | approved 2026-12-28 | 1410 (scrolls) |
+| `my-rounds-empty.png` | Mijn rondes — leeg | approved 2026-12-28 | 844 |
 
 Mijn rondes has two sides, Komend and Eerder, and opens on Komend. `my-rounds-past` and `my-rounds-offline-past` are
 `my-rounds` and `my-rounds-offline` with Eerder chosen.

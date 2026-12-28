@@ -14,7 +14,7 @@ Een loper opent een ronde, loopt met één tik mee, ziet de eigen rondes en vind
 | 1. Basis voor de schermen van een ronde | 0 van 9 | open |
 | 2. Ronde vóór de start, en meelopen | 0 van 11 | Open vraag 1 |
 | 3. Ronde tijdens en na de start | 0 van 7 | Open vraag 1 |
-| 4. Mijn rondes | 0 van 7 | Open vraag 1 en 2 |
+| 4. Mijn rondes | 0 van 7 | eerste stap: Open vraag 2 |
 | 5. Kalender: de week | 0 van 8 | Open vraag 1 |
 | 6. Kalender: de lijst | 0 van 3 | Open vraag 1 |
 | 7. Opleveren | 0 van 5 | open |
@@ -38,7 +38,7 @@ Een loper opent een ronde, loopt met één tik mee, ziet de eigen rondes en vind
 | Start | `start`, `start-during-round`, `start-empty`, `no-connection`, `buddy-needed-list` | goedgekeurd |
 | Round | alle acht | concept |
 | Result | `round-past`, `round-past-unreported` | concept |
-| My rounds | `my-rounds`, `my-rounds-past`, `my-rounds-empty` | concept |
+| My rounds | `my-rounds`, `my-rounds-past`, `my-rounds-empty` | goedgekeurd |
 | Calendar | `calendar`, `calendar-list`, `calendar-past`, `calendar-thursday` | concept |
 | Errors with a round | `not-found`, `no-access` | goedgekeurd |
 
@@ -54,8 +54,8 @@ ging niet door, plannen, wijzigen en verwijderen (`docs/plans/phase-5-round-acti
 
 ## Open vragen
 
-1. **De schermen goedkeuren.** De gebruiker. Blokkeert: fase 2 tot en met 6, elk alleen voor de eigen
-   schermen.
+1. **De schermen onder Round, Result en Calendar goedkeuren.** De gebruiker. Blokkeert: fase 2, 3, 5 en 6, elk alleen
+   voor de eigen schermen.
 2. **Waar komt een loper uit met "Terug" vanaf een eerdere ronde?** De gebruiker. Blokkeert: de eerste stap van fase 4.
    Staat de kant in het adres, zoals de week (Ontwerp, punt 6), dan is dat Eerder. Staat ze er niet in, dan opent Mijn
    rondes weer op Komend en moet de loper opnieuw kiezen.
@@ -277,23 +277,22 @@ Hangt af van: fase 2, Open vraag 1. Schermen: `round-in-progress`, `round-starte
 
 ### Fase 4: Mijn rondes
 
-Hangt af van: fase 1, Open vraag 1 en 2. Schermen: `my-rounds`, `my-rounds-past`, `my-rounds-empty`.
+Hangt af van: fase 1 en 2, Open vraag 2. Schermen: `my-rounds`, `my-rounds-past`, `my-rounds-empty`.
 
 - [ ] De keuze Komend of Eerder (Ontwerp, punt 9), met de drie blokken uit drie verzoeken: Nog te doen (`to_report`) en
   Komende rondes (`upcoming`) onder Komend, en Eerdere rondes (`all`, nieuwste eerst) onder Eerder. Een ronde staat er
-  één keer. (Open vraag 1 en 2)
+  één keer. (Open vraag 2)
 - [ ] Eerder per maand, met het aantal gelopen rondes en "Meer rondes laten zien" (Ontwerp, punt 9), met een test voor
-  één gelopen ronde, voor geen, en voor tien rondes of minder: dan staat de knop er niet. (Open vraag 1)
+  één gelopen ronde, voor geen, en voor tien rondes of minder: dan staat de knop er niet.
 - [ ] De periode van Eerder (Ontwerp, punt 9), met een test op een gewone dag, op 31 mei, die bij de laatste dag van
   februari begint, op 1 januari om 23:30 uur, waar 93 dagen de grens is, en op een telefoon in een andere tijdzone.
-  (Open vraag 1)
 - [ ] De uitkomst per ronde met de namen uit beslissing 54 en 62 en Ontwerp, punt 12, met een test per
-  uitkomst. (Open vraag 1)
+  uitkomst.
 - [ ] Leeg: geen enkele ronde, en alleen eerdere rondes. De knop "Rondes met Maatje nodig" opent `buddy-needed-list` uit
-  fase 2. (Open vraag 1)
-- [ ] Terug in de app na een minuut haalt de lijst opnieuw op (beslissing 36). (Open vraag 1)
+  fase 2.
+- [ ] Terug in de app na een minuut haalt de lijst opnieuw op (beslissing 36).
 - [ ] Mijn rondes is een kernscherm (beslissing 85): een test met alleen het toetsenbord, een met een traag antwoord en
-  een zonder bereik. (Open vraag 1)
+  een zonder bereik.
 
 **Acceptatie**: als fase 2.
 
@@ -351,7 +350,7 @@ Hangt af van: elke fase die klaar is. Blijft er een fase open, dan beschrijft de
 
 | Wat | Blokkeert | Hoe |
 | --- | --- | --- |
-| De schermen goedkeuren en exporteren | ja, elke fase voor haar eigen schermen | Met prompt B en D uit `phase-5.md` |
+| De schermen onder Round, Result en Calendar goedkeuren en exporteren | ja, fase 2, 3, 5 en 6 voor hun eigen schermen | Met prompt B en D uit `phase-5.md` |
 | Database, Mailpit en de Symfony-server starten | ja, voor browsertests | Staan ze uit, dan meldt de sessie welke |
 | De dev-database vullen met `demo` | ja, voor Hurl na fase 1 | Met akkoord, want elke sessie deelt hem |
 | De pull request van draft halen en mergen | nee | Alleen de beheerder van de repo |
@@ -428,9 +427,9 @@ misgaat en hoe zeker je bent. Een kwetsbaarheid meld je alleen hier, niet in een
 
 ### Zonder toezicht
 
-Unattended: no, because Open vraag 1 blokkeert fase 2 tot en met 6. Is elk scherm goedgekeurd en draaien de database,
-Mailpit en de Symfony-server, dan kan dit deel in één nacht. De opdracht voor de nacht uit
-[phase-5-account.md](phase-5-account.md#zonder-toezicht) is dan de basis.
+Unattended: no, because Open vraag 1 blokkeert fase 2, 3, 5 en 6, en Open vraag 2 fase 4. Is elk scherm goedgekeurd,
+is Open vraag 2 beantwoord en draaien de database, Mailpit en de Symfony-server, dan kan dit deel in één nacht. De
+opdracht voor de nacht uit [phase-5-account.md](phase-5-account.md#zonder-toezicht) is dan de basis.
 
 ## Bijlagen
 
