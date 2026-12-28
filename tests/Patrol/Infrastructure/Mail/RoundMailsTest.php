@@ -28,7 +28,7 @@ use Symfony\Component\Mime\Email;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * The four mails about a round. Each names the date, time, daypart and meeting point, and how many others walk, never
+ * The five mails about a round. Each names the date, time, daypart and meeting point, and how many others walk, never
  * who: who walks is in the app, behind the link every mail has. The round starts on Friday 20 November 2026 at 21:00
  * UTC, 22:00 on the local clock.
  */
@@ -48,6 +48,8 @@ final class RoundMailsTest extends ApiTestCase
         yield 'buddy needed in English' => ['round.buddy_needed', 'en', 'Will you walk on Friday 20 November?'];
         yield 'walker withdrawn in Dutch' => ['round.walker_withdrawn', 'nl', 'Je ronde van vrijdag 20 november heeft te weinig lopers'];
         yield 'walker withdrawn in English' => ['round.walker_withdrawn', 'en', 'Your round on Friday 20 November is short of walkers'];
+        yield 'changed in Dutch' => ['round.changed', 'nl', 'Je ronde van vrijdag 20 november is gewijzigd'];
+        yield 'changed in English' => ['round.changed', 'en', 'Your round on Friday 20 November has changed'];
         yield 'cancelled in Dutch' => ['round.cancelled', 'nl', 'De ronde van vrijdag 20 november gaat niet door'];
         yield 'cancelled in English' => ['round.cancelled', 'en', 'The round on Friday 20 November is off'];
     }
@@ -82,6 +84,7 @@ final class RoundMailsTest extends ApiTestCase
         yield 'reminder' => ['round.reminder'];
         yield 'buddy needed' => ['round.buddy_needed'];
         yield 'walker withdrawn' => ['round.walker_withdrawn'];
+        yield 'changed' => ['round.changed'];
     }
 
     /**
@@ -112,6 +115,7 @@ final class RoundMailsTest extends ApiTestCase
         yield 'reminder' => ['round.reminder'];
         yield 'buddy needed' => ['round.buddy_needed'];
         yield 'walker withdrawn' => ['round.walker_withdrawn'];
+        yield 'changed' => ['round.changed'];
         yield 'cancelled' => ['round.cancelled'];
     }
 
@@ -157,6 +161,26 @@ final class RoundMailsTest extends ApiTestCase
         self::service(MailNotifier::class)->send(self::notification('round.reminder', $anna, $round));
 
         self::assertStringContainsString("22:00, avondronde, startpunt Kerkplein.\nEr loopt 1 ander mee.", (string) self::sentMail()->getTextBody());
+    }
+
+    /**
+     * The walker knows the round by the date they signed up for; the plan is the new one.
+     */
+    #[Test]
+    public function it_names_a_changed_round_by_its_old_date_and_gives_the_new_plan(): void
+    {
+        self::bootKernel();
+        [$anna, , $round] = self::world();
+        $round->change(new RoundStart(new DateTimeImmutable('2026-11-21T19:30:00+00:00')), new DateTimeImmutable('2026-11-19T12:00:00+00:00'));
+
+        self::service(MailNotifier::class)->send(new Notification($anna->id(), 'round.changed', [
+            'roundId' => $round->id()->toRfc4122(),
+            'previousStartsAt' => '2026-11-20T21:00:00+00:00',
+        ]));
+
+        $mail = self::sentMail();
+        self::assertSame('Je ronde van vrijdag 20 november is gewijzigd', $mail->getSubject());
+        self::assertStringContainsString('zaterdag 21 november om 20:30, avondronde.', (string) $mail->getTextBody());
     }
 
     #[Test]
@@ -279,6 +303,7 @@ final class RoundMailsTest extends ApiTestCase
             'round.reminder' => ['roundIds' => $id, 'seekingBuddyRoundIds' => ''],
             'round.buddy_needed' => ['roundIds' => $id],
             'round.cancelled' => ['roundId' => $id, 'startsAt' => $round->startsAt()->format(\DATE_ATOM)],
+            'round.changed' => ['roundId' => $id, 'previousStartsAt' => $round->startsAt()->format(\DATE_ATOM)],
             default => ['roundId' => $id],
         });
     }

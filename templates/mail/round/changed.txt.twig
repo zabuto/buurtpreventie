@@ -1,0 +1,8 @@
+{% extends 'mail/layout.txt.twig' %}
+
+{% block content -%}
+{{ 'round.changed.intro'|trans({}, 'mail', locale) }}
+
+{{ include('mail/round/_round.txt.twig', {round: round, count: 'others'}) }}
+{{ 'round.changed.withdraw'|trans({}, 'mail', locale) }}
+{%- endblock %}

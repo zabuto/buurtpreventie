@@ -216,6 +216,14 @@ final class Round
         return \array_values($this->participations->filter(static fn(Participation $participation): bool => null === $participation->remindedAt())->toArray());
     }
 
+    /**
+     * Whether the reminder of the day of this round went out, to at least one walker.
+     */
+    public function isReminded(): bool
+    {
+        return $this->participations->exists(static fn(int $_, Participation $participation): bool => null !== $participation->remindedAt());
+    }
+
     public function markReminded(Uuid $memberId, DateTimeImmutable $now): void
     {
         $this->participationOf($memberId)?->markReminded($now);

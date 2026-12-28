@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Patrol\Domain\Round;
 
+use App\Shared\Domain\LocalDay;
 use App\Shared\Domain\LocalTime;
+use DateTimeImmutable;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -13,6 +15,15 @@ use Symfony\Component\Uid\Uuid;
  */
 final readonly class Reminders
 {
+    /**
+     * Whether the day on which the reminders of the round go out has begun. On that day itself nobody can tell whether
+     * they have gone out, so a walker may hear of the round twice rather than not at all.
+     */
+    public function mayHaveGoneOutFor(Round $round, int $daysAhead, DateTimeImmutable $now): bool
+    {
+        return LocalDay::of($round->startsAt())->daysBefore($daysAhead)->startsAt() <= $now;
+    }
+
     /**
      * @param iterable<Round> $rounds
      * @param list<Uuid> $activeMemberIds
