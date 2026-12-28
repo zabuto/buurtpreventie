@@ -13,7 +13,6 @@ use App\Shared\Domain\Channel;
 use App\Tests\Database\TestDatabase;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
-use LogicException;
 use Override;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -191,20 +190,21 @@ final class DoctrineAuditEntryRepositoryTest extends KernelTestCase
     }
 
     /**
-     * Sample data empties every table, the head and anchor included.
+     * Sample data empties every table, the head included.
      */
     #[Test]
-    public function it_starts_the_chain_when_head_and_anchor_are_missing(): void
+    public function it_starts_the_chain_when_the_head_is_missing(): void
     {
         $connection = $this->entityManager->getConnection();
         $connection->executeStatement('DELETE FROM audit_entry');
         $connection->executeStatement('DELETE FROM audit_chain');
 
-        $head = $this->repository()->lockHead();
+        $read = $this->repository()->head();
+        $locked = $this->repository()->lockHead();
 
         $this->assertEquals(
             [ChainLink::start(), ChainLink::start(), ['head']],
-            [$head, $this->repository()->anchor(), $connection->fetchFirstColumn('SELECT name FROM audit_chain')],
+            [$read, $locked, $connection->fetchFirstColumn('SELECT name FROM audit_chain')],
         );
     }
 
@@ -227,65 +227,21 @@ final class DoctrineAuditEntryRepositoryTest extends KernelTestCase
     }
 
     #[Test]
-    public function it_counts_the_entries_without_a_hash_up_to_a_position(): void
+    public function it_gives_the_lowest_position_before_the_first_that_holds_an_entry(): void
     {
         $connection = $this->entityManager->getConnection();
         $connection->executeStatement('DELETE FROM audit_entry');
-        $first = $this->linked($this->entry('round.created', 'round', Uuid::v7()));
-        $second = $this->linked($this->entry('round.changed', 'round', Uuid::v7()));
+        $connection->executeStatement('DELETE FROM audit_chain');
+        $this->linked($this->entry('round.created', 'round', Uuid::v7()));
+        $this->linked($this->entry('round.changed', 'round', Uuid::v7()));
         $this->linked($this->entry('round.deleted', 'round', Uuid::v7()));
         $this->entityManager->flush();
-        $connection->executeStatement('UPDATE audit_entry SET chain_hash = NULL');
+        $none = $this->repository()->firstBeforeStart();
+        $connection->executeStatement('UPDATE audit_entry SET chain_position = chain_position - 3 WHERE chain_position < 3 ORDER BY chain_position');
 
-        $count = $this->repository()->countUnchainedThrough((int) $second->chainPosition());
+        $lowest = $this->repository()->firstBeforeStart();
 
-        $this->assertSame([2, 1], [$count, $this->repository()->countUnchainedThrough((int) $first->chainPosition())]);
-    }
-
-    #[Test]
-    public function it_prunes_through_a_position_and_moves_the_anchor_to_the_last_entry_removed(): void
-    {
-        $first = $this->linked($this->entry('round.created', 'round', Uuid::v7()));
-        $second = $this->linked($this->entry('round.changed', 'round', Uuid::v7()));
-        $third = $this->linked($this->entry('round.deleted', 'round', Uuid::v7()));
-        $this->entityManager->flush();
-
-        $this->repository()->pruneThrough((int) $second->chainPosition());
-
-        $this->entityManager->clear();
-        $this->assertEquals(
-            [$second->chainLink(), [$third->id()->toRfc4122()]],
-            [
-                $this->repository()->anchor(),
-                \array_map(
-                    static fn(AuditEntry $entry): string => $entry->id()->toRfc4122(),
-                    $this->repository()->chainAfter((int) $first->chainPosition() - 1, 10),
-                ),
-            ],
-        );
-    }
-
-    #[Test]
-    public function it_leaves_the_anchor_when_pruning_entries_before_it(): void
-    {
-        $first = $this->linked($this->entry('round.created', 'round', Uuid::v7()));
-        $second = $this->linked($this->entry('round.changed', 'round', Uuid::v7()));
-        $this->entityManager->flush();
-        $this->repository()->pruneThrough((int) $second->chainPosition());
-
-        $this->repository()->pruneThrough((int) $first->chainPosition());
-
-        $this->assertEquals($second->chainLink(), $this->repository()->anchor());
-    }
-
-    #[Test]
-    public function it_refuses_to_prune_through_a_position_no_entry_holds(): void
-    {
-        $head = $this->repository()->lockHead();
-
-        $this->expectException(LogicException::class);
-
-        $this->repository()->pruneThrough($head->position + 1);
+        $this->assertSame([null, -2], [$none, $lowest]);
     }
 
     private function storedAbout(string $subjectType, Uuid $subjectId, string $at): AuditEntry

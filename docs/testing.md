@@ -106,11 +106,11 @@ database tests with `symfony php vendor/bin/phpunit --group database`.
 - **The schema.** `UuidColumnTest` keeps every UUID column `BINARY(16)`, also on MariaDB, which has a
   type of its own; `UuidColumnIndexTest` requires an index on every UUID column that is not a primary
   key, since no foreign key between modules adds one ([ADR 0005](adr/0005-database-approach.md)).
-- **The audit chain.** The chain runs over the whole log, so a test that checks it empties the log and sets head and
-  anchor to the start first, inside the rolled-back transaction. A test that locks the head opens a transaction of
+- **The audit chain.** The chain runs over the whole log, so a test that checks it empties the log and sets the head
+  to the start first, inside the rolled-back transaction. A test that locks the head opens a transaction of
   its own: the test bundle keeps its transaction out of sight of the ORM, which refuses a locking read without one.
   `AuditChainMigrationTest` migrates back to the version before the chain, stores entries as they were, migrates up
-  and checks their positions, head and anchor; it commits, so it leaves the schema at the latest version itself.
+  and checks their positions and the head; it commits, so it leaves the schema at the latest version itself.
 - **The sample data.** `LoadFixturesCommandTest` loads every set and checks what it holds: the same
   people and pattern on any day, the limits of the `demo` set, every hard case in `edge`, among them the start note
   and display name that try to instruct an AI client, for trying the plugin by hand.

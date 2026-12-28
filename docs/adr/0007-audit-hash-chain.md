@@ -50,24 +50,26 @@ writes a minute at most. Requests that sign up for the same round lock that roun
   the head could deadlock with an erasure, which takes them the other way around.
 - **The lock reads the committed row**, not the copy in the entity manager, which another process may have moved past.
 
-### Erasing, pruning and old entries
+### Erasing and pruning
 
 - **Erasing a member** removes the name from the member's entries and the changed fields of every entry about the
   member. The hashes stay, so those entries count as intact, without content to check.
-- **Pruning** removes the oldest entries up to a position and moves the anchor (row `anchor`) to the position and
-  hash of the last one removed, in the same transaction. The check starts at the anchor.
-- **Entries from before the chain** get a position by time and id, without a hash; the anchor and head start behind
-  them. The check counts them apart.
+- **Pruning records itself in the log**; it comes with the cleanup of phase 6b and is not built. In one transaction it
+  locks the head, checks the entries it removes and refuses when one does not hold, removes them, and adds an entry
+  `audit.pruned` with the position and hash of the last one removed. That entry is signed like any other, so the start of
+  the check is too. The check then starts where the newest `audit.pruned` entry says, under three conditions:
+  - the entry stands after the start it names, and the walk from that start finds it intact, its changed fields included;
+  - an `audit.pruned` entry with missing or unfitting fields is a break, never skipped;
+  - an entry stored at or below the start is a break.
 
 ### Checking
 
-- **`app:audit:verify`** (`VerifyAuditChain`, for the system only) reads head, anchor and entries in one transaction,
+- **`app:audit:verify`** (`VerifyAuditChain`, for the system only) reads head and entries in one transaction,
   so from one snapshot, 500 entries at a time. It reports the chain intact through an entry, or the first position
   that does not hold: a changed value, a missing position, an entry inserted or moved, or a head that does not point
   at the last entry. It exits with 1 then, so a cron job or monitor can alert on it.
-- **Nothing linked stands before the start of the check.** Pruning removes what it moves the anchor past, so an entry
-  with a hash at or before the anchor, or any entry there after pruning, counts as inserted. The command prints where
-  the check starts.
+- **The check starts at the first entry**, position 1. Only the head is stored apart from the entries, so no unsigned
+  value decides which entries are checked. An entry without a hash, or before position 1, is a break.
 - **An entry whose hash does not fit is judged by what follows it.** When the next entry, or the head, links to its
   stored hash, a value of the entry changed afterwards; otherwise it was never part of the chain at that place.
 
@@ -82,8 +84,8 @@ writes a minute at most. Requests that sign up for the same round lock that roun
 - **Not covered: whoever can read the key.** With access to the files, `AUDIT_SECRET` can be read and a fitting chain
   made. The chain guards against a database-only attacker, not a server-wide one.
 - A lost `AUDIT_SECRET` leaves the chain impossible to check: it belongs in the backup, apart from the database
-  backup. Replacing the key needs a key id per entry or a new anchor under the old key; that is not built.
+  backup. Replacing the key needs a key id per entry; that is not built.
 - The content of an erased entry cannot be checked; an attacker who empties the changed fields of an entry makes it
   look erased. The time, actor, action and subject of that entry are checked all the same.
 - Every write takes one more locking read and one update at the end of its transaction.
-- Emptying the database for sample data removes head and anchor too; the next entry starts the chain afresh.
+- Emptying the database for sample data removes the head too; the next entry starts the chain afresh.

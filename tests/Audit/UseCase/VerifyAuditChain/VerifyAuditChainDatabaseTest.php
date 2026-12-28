@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Tests\Audit\UseCase\VerifyAuditChain;
 
-use App\Audit\Domain\AuditEntryRepository;
 use App\Audit\UseCase\EraseActorName\EraseActorName;
 use App\Audit\UseCase\EraseActorName\EraseActorNameHandler;
 use App\Audit\UseCase\VerifyAuditChain\VerifyAuditChain;
@@ -106,26 +105,22 @@ final class VerifyAuditChainDatabaseTest extends KernelTestCase
     }
 
     #[Test]
-    public function it_reports_an_intact_chain_after_pruning(): void
+    public function it_points_at_the_first_position_when_the_oldest_entries_are_gone(): void
     {
-        $this->written(3);
-        $entries = self::service(AuditEntryRepository::class);
-        self::service(Transaction::class)->run(static fn() => $entries->pruneThrough(2));
+        $this->written(4);
+        $this->connection->executeStatement('DELETE FROM audit_entry WHERE chain_position <= 2');
 
         $output = $this->verify();
 
-        $this->assertSame([true, 3, 1], [$output->intact, $output->intactThrough, $output->checked]);
+        $this->assertSame([false, 'missing_entry', 1], [$output->intact, $output->breakReason, $output->breakPosition]);
     }
 
     #[Test]
-    public function it_points_at_the_first_entry_left_before_the_start_of_the_check(): void
+    public function it_points_at_the_first_entry_of_a_log_without_hashes(): void
     {
         $this->written(3);
-        $this->connection->executeStatement(<<<'SQL'
-            UPDATE audit_chain
-            SET chain_position = 2, chain_hash = (SELECT e.chain_hash FROM audit_entry e WHERE e.chain_position = 2)
-            WHERE name = 'anchor'
-            SQL);
+        $this->connection->executeStatement('UPDATE audit_entry SET chain_hash = NULL, changes_hash = NULL');
+        $this->connection->executeStatement("UPDATE audit_chain SET chain_hash = UNHEX(REPEAT('00', 32)), chain_position = 3");
 
         $output = $this->verify();
 

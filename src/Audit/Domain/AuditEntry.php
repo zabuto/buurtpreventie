@@ -217,7 +217,7 @@ final class AuditEntry
     }
 
     /**
-     * @return ChainLink|null null for an entry without a hash: not linked, or from before the chain
+     * @return ChainLink|null null for an entry without a hash, which is not linked
      */
     public function chainLink(): ?ChainLink
     {

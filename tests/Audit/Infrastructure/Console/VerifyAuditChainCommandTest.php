@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Tests\Audit\Infrastructure\Console;
 
 use App\Audit\Domain\AuditEntry;
-use App\Audit\Domain\ChainLink;
 use App\Audit\Infrastructure\Console\VerifyAuditChainCommand;
 use App\Audit\Infrastructure\HmacChainHasher;
 use App\Audit\UseCase\VerifyAuditChain\VerifyAuditChainHandler;
@@ -13,7 +12,6 @@ use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\Channel;
 use App\Shared\Infrastructure\Security\RunAs;
 use App\Tests\Audit\Fake\RecordingAuditEntryRepository;
-use App\Tests\Audit\Fake\TamperedEntry;
 use App\Tests\Shared\Fake\FakeAuthorization;
 use App\Tests\Shared\Fake\ImmediateTransaction;
 use DateTimeImmutable;
@@ -48,7 +46,7 @@ final class VerifyAuditChainCommandTest extends TestCase
 
         $display = $this->display($tester);
         $this->assertSame(Command::SUCCESS, $exitCode);
-        $this->assertStringContainsString('The audit chain is intact through entry 2 (2026-11-15T13:02:00+01:00).', $display);
+        $this->assertStringContainsString('The audit chain holds. It is intact from the first entry through entry 2 (2026-11-15T13:02:00+01:00).', $display);
         $this->assertStringContainsString('Last position: 2.', $display);
     }
 
@@ -63,40 +61,48 @@ final class VerifyAuditChainCommandTest extends TestCase
 
         $this->assertSame(Command::FAILURE, $exitCode);
         $this->assertStringContainsString(
-            'The audit chain breaks at entry 2: no entry holds this position. It is intact through entry 1 (2026-11-15T13:01:00+01:00).',
+            'The audit chain breaks at entry 2: no entry holds this position. It is intact from the first entry through entry 1 (2026-11-15T13:01:00+01:00).',
             $this->display($tester),
         );
     }
 
     #[Test]
-    public function it_names_the_entry_the_check_starts_after_once_the_log_is_pruned(): void
+    public function it_names_no_intact_entry_when_the_first_one_is_missing(): void
     {
-        $this->appended(3);
-        $this->entries->pruneThrough(2);
+        $entries = $this->appended(2);
+        $this->entries->replace($entries[0], null);
         $tester = $this->tester();
 
-        $tester->execute([]);
+        $exitCode = $tester->execute([]);
 
+        $this->assertSame(Command::FAILURE, $exitCode);
         $this->assertStringContainsString(
-            'The check starts after entry 2; the entries up to there were pruned or come from before the chain.',
+            'The audit chain breaks at entry 1: no entry holds this position. No entry holds.',
             $this->display($tester),
         );
     }
 
     #[Test]
-    public function it_names_the_entries_it_could_not_check(): void
+    public function it_says_that_an_empty_log_has_no_entries(): void
     {
-        $this->entries->add(TamperedEntry::of($this->entry(0), ['chainPosition' => 1]));
-        $this->entries->startChainAt(new ChainLink(1, \str_repeat("\0", 32)));
+        $tester = $this->tester();
+
+        $exitCode = $tester->execute([]);
+
+        $this->assertSame(Command::SUCCESS, $exitCode);
+        $this->assertStringContainsString('The audit log has no entries.', $this->display($tester));
+    }
+
+    #[Test]
+    public function it_counts_the_entries_whose_changed_fields_were_erased(): void
+    {
         $entries = $this->appended(1);
         $entries[0]->eraseChanges();
         $tester = $this->tester();
 
         $tester->execute([]);
 
-        $display = $this->display($tester);
-        $this->assertStringContainsString('Entries from before the chain, which are not checked: 1.', $display);
-        $this->assertStringContainsString('Entries with changed fields erased with a member: 1.', $display);
+        $this->assertStringContainsString('Entries with changed fields erased with a member: 1.', $this->display($tester));
     }
 
     /**

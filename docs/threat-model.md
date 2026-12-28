@@ -81,9 +81,9 @@ legacy import.
 
 ## Not wanted
 - N1 By whoever can write to the database (P3): removing the newest audit entries and setting the chain head back,
-  emptying the changed fields of an entry so it looks erased, changing the actor's name in an entry, or changing an
-  entry from before the chain. Reason: accepted risk; the operator notes the last position elsewhere, and an entry
-  keeps its time, actor id, action and subject checked. Source: `docs/adr/0007-audit-hash-chain.md`.
+  emptying the changed fields of an entry so it looks erased, or changing the actor's name in an entry. Reason:
+  accepted risk; the operator notes the last position elsewhere, and an entry keeps its time, actor id, action and
+  subject checked. Source: `docs/adr/0007-audit-hash-chain.md`.
 - N2 Rebuilding a fitting audit chain by whoever can read `AUDIT_SECRET` from the files.
   Reason: the chain guards against a database-only attacker, not a server-wide one. Source: ADR 0007.
 - N3 What software on the same origin can do in a path installation: receive the `__Host-` cookies and pass

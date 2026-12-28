@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Tests\Audit\UseCase\VerifyAuditChain;
 
 use App\Audit\Domain\AuditEntry;
-use App\Audit\Domain\ChainLink;
 use App\Audit\Infrastructure\HmacChainHasher;
 use App\Audit\UseCase\VerifyAuditChain\VerifyAuditChain;
 use App\Audit\UseCase\VerifyAuditChain\VerifyAuditChainHandler;
@@ -95,22 +94,37 @@ final class VerifyAuditChainHandlerTest extends TestCase
         $this->assertSame([true, 1001, 1001], [$output->intact, $output->intactThrough, $output->checked]);
     }
 
-    /**
-     * Entries stored before the chain existed have a position but no hash; they cannot be checked and are counted
-     * apart.
-     */
     #[Test]
-    public function it_counts_the_entries_from_before_the_chain_apart(): void
+    public function it_reports_the_first_position_when_the_log_starts_at_a_later_one(): void
     {
-        foreach ([1, 2] as $position) {
-            $this->entries->add(TamperedEntry::of($this->entry(1), ['chainPosition' => $position]));
-        }
-        $this->entries->startChainAt(new ChainLink(2, \str_repeat("\0", 32)));
-        $this->appended(1);
+        $entries = $this->appended(3);
+        $this->entries->replace($entries[0], null);
 
         $output = $this->handler()(new VerifyAuditChain());
 
-        $this->assertSame([true, 2, 1, 3], [$output->intact, $output->beforeChain, $output->checked, $output->intactThrough]);
+        $this->assertSame(
+            [false, 0, 0, 'missing_entry', 1],
+            [$output->intact, $output->intactThrough, $output->checked, $output->breakReason, $output->breakPosition],
+        );
+    }
+
+    #[Test]
+    public function it_reports_a_first_entry_without_a_hash(): void
+    {
+        $entries = $this->appended(2);
+        $this->entries->replace($entries[0], TamperedEntry::of($entries[0], ['chainHash' => null, 'changesHash' => null]));
+
+        $output = $this->handler()(new VerifyAuditChain());
+
+        $this->assertSame([false, 'inserted_or_relinked', 1], [$output->intact, $output->breakReason, $output->breakPosition]);
+    }
+
+    #[Test]
+    public function it_reports_an_empty_log_as_intact(): void
+    {
+        $output = $this->handler()(new VerifyAuditChain());
+
+        $this->assertSame([true, 0, null, 0], [$output->intact, $output->intactThrough, $output->intactThroughAt, $output->checked]);
     }
 
     #[Test]
@@ -122,34 +136,6 @@ final class VerifyAuditChainHandlerTest extends TestCase
         $output = $this->handler()(new VerifyAuditChain());
 
         $this->assertSame([true, 1], [$output->intact, $output->erased]);
-    }
-
-    /**
-     * Pruning removes the oldest entries and keeps the hash of the last one, so the check starts there.
-     */
-    #[Test]
-    public function it_reports_an_intact_chain_after_pruning(): void
-    {
-        $this->appended(3);
-        $this->entries->pruneThrough(2);
-
-        $output = $this->handler()(new VerifyAuditChain());
-
-        $this->assertSame([true, 3, 1], [$output->intact, $output->intactThrough, $output->checked]);
-    }
-
-    /**
-     * Pruning removes what it moves the anchor past, so a linked entry has no place there.
-     */
-    #[Test]
-    public function it_reports_the_first_linked_entry_that_the_start_of_the_check_has_passed(): void
-    {
-        $entries = $this->appended(3);
-        $this->entries->startChainAt($entries[2]->chainLink() ?? ChainLink::start());
-
-        $output = $this->handler()(new VerifyAuditChain());
-
-        $this->assertSame([false, 'inserted_or_relinked', 1], [$output->intact, $output->breakReason, $output->breakPosition]);
     }
 
     /**
@@ -172,18 +158,6 @@ final class VerifyAuditChainHandlerTest extends TestCase
         $output = $this->handler()(new VerifyAuditChain());
 
         $this->assertSame([false, 'inserted_or_relinked', $position], [$output->intact, $output->breakReason, $output->breakPosition]);
-    }
-
-    #[Test]
-    public function it_reports_an_entry_without_a_hash_that_pruning_should_have_removed(): void
-    {
-        $this->appended(3);
-        $this->entries->pruneThrough(2);
-        $this->entries->add(TamperedEntry::of($this->entry(1), ['chainPosition' => 2]));
-
-        $output = $this->handler()(new VerifyAuditChain());
-
-        $this->assertSame([false, 'inserted_or_relinked', 2], [$output->intact, $output->breakReason, $output->breakPosition]);
     }
 
     #[Test]

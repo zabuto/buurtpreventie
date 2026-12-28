@@ -119,7 +119,9 @@ final class ChainedAuditTrailDatabaseTest extends KernelTestCase
     #[Test]
     public function it_links_each_committed_entry_after_the_head_in_the_database(): void
     {
-        $head = $this->repository()->head();
+        $connection = $this->entityManager->getConnection();
+        $connection->executeStatement('DELETE FROM audit_entry');
+        $connection->executeStatement('DELETE FROM audit_chain');
         $trail = $this->trail(null, Channel::Console);
 
         $this->transaction()->run(static function () use ($trail): void {
@@ -128,10 +130,10 @@ final class ChainedAuditTrailDatabaseTest extends KernelTestCase
         });
 
         $this->entityManager->clear();
-        $verifier = new ChainVerifier(new HmacChainHasher(self::KEY), $head);
-        \array_map($verifier->add(...), $this->repository()->chainAfter($head->position, 10));
+        $verifier = new ChainVerifier(new HmacChainHasher(self::KEY));
+        \array_map($verifier->add(...), $this->repository()->chainAfter(0, 10));
         $report = $verifier->finish($this->repository()->head());
-        $this->assertSame([null, $head->position + 2], [$report->break, $report->intactThrough]);
+        $this->assertSame([null, 2], [$report->break, $report->intactThrough]);
     }
 
     /**

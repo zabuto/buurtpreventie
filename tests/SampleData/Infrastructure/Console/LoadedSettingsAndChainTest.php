@@ -106,7 +106,7 @@ final class LoadedSettingsAndChainTest extends KernelTestCase
     }
 
     /**
-     * Loading empties the log, its head and anchor included, and writes every entry through the use cases, so the
+     * Loading empties the log, its head included, and writes every entry through the use cases, so the
      * chain starts afresh and holds.
      */
     #[DataProvider('sets')]
@@ -117,8 +117,8 @@ final class LoadedSettingsAndChainTest extends KernelTestCase
 
         $verified = $this->verifiedChain();
         $this->assertSame(
-            [true, 0, $this->number('SELECT COUNT(*) FROM audit_entry')],
-            [$verified->intact, $verified->beforeChain, $verified->checked],
+            [true, $this->number('SELECT COUNT(*) FROM audit_entry')],
+            [$verified->intact, $verified->checked],
         );
     }
 

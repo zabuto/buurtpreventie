@@ -287,7 +287,7 @@ final class ConcurrentAuditChainTest extends KernelTestCase
         $this->connection->executeStatement('DELETE FROM audit_entry');
         $this->connection->executeStatement('DELETE FROM audit_chain');
         $this->connection->executeStatement(
-            "INSERT INTO audit_chain (name, chain_position, chain_hash) VALUES ('head', 0, UNHEX(REPEAT('00', 32))), ('anchor', 0, UNHEX(REPEAT('00', 32)))",
+            "INSERT INTO audit_chain (name, chain_position, chain_hash) VALUES ('head', 0, UNHEX(REPEAT('00', 32)))",
         );
     }
 
