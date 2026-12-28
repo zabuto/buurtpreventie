@@ -50,13 +50,13 @@ enum StatisticsGrouping: string
      */
     private static function months(StatisticsPeriod $period): array
     {
-        $last = LocalTime::of($period->to->modify('-1 second'))->format('Y-m');
+        $end = LocalTime::of($period->to);
         $month = LocalTime::of($period->from)->modify('first day of this month midnight');
         $months = [];
         do {
             $months[] = $month->format('Y-m');
             $month = $month->modify('first day of next month');
-        } while ($month->format('Y-m') <= $last);
+        } while ($month < $end);
 
         return $months;
     }

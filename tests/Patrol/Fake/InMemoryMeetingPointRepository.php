@@ -22,6 +22,15 @@ final class InMemoryMeetingPointRepository implements MeetingPointRepository
         return $this->items[$id->toRfc4122()] ?? throw NotFound::forId('meeting point', $id);
     }
 
+    /**
+     * The fake holds no locks: the database tests prove the locking.
+     */
+    #[Override]
+    public function getForUpdate(Uuid $id): MeetingPoint
+    {
+        return $this->get($id);
+    }
+
     #[Override]
     public function findByNameKey(LookupKey $nameKey): ?MeetingPoint
     {

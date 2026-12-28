@@ -5,12 +5,14 @@ declare(strict_types=1);
 /**
  * Runs one action in a process of its own, as a walker or for the actions on a member as an admin, and prints the
  * outcome: "done", for an invitation the address it was mailed to, or the short name of the exception.
- * Usage: php round-action.php sign-up|cancel|report|change|delete <round id> <walker id> [<outcome id>]
+ * Usage: php round-action.php sign-up|cancel|report|change|delete|comment <round id> <walker id> [<outcome id>]
+ *        php round-action.php plan <meeting point id> <walker id>
+ *        php round-action.php archive-meeting-point <meeting point id> <admin id>
  *        php round-action.php deactivate|demote <member id> <admin id>
  *        php round-action.php limit-walkers|reset-mcp <any id> <admin id>
  *        php round-action.php invite <member id> <admin id>
  *        php round-action.php change-phone|request-code <member id> <member id>
- *        php round-action.php call-buddies <member id> <member id>
+ *        php round-action.php call-buddies|send-reminders <member id> <member id>
  *        php round-action.php claim-buddy-mail-day <any id> <any id>, which prints "claimed" or "taken"
  */
 
@@ -20,11 +22,15 @@ use App\Membership\UseCase\ChangeMemberRoles\ChangeMemberRoles;
 use App\Membership\UseCase\ChangeOwnContactDetails\ChangeOwnContactDetails;
 use App\Membership\UseCase\DeactivateMember\DeactivateMember;
 use App\Membership\UseCase\ResetMcpAllowed\ResetMcpAllowed;
+use App\Patrol\UseCase\AddRoundComment\AddRoundComment;
+use App\Patrol\UseCase\ArchiveMeetingPoint\ArchiveMeetingPoint;
 use App\Patrol\UseCase\CancelRound\CancelRound;
 use App\Patrol\UseCase\ChangeRound\ChangeRound;
+use App\Patrol\UseCase\CreateRound\CreateRound;
 use App\Patrol\UseCase\DeleteRound\DeleteRound;
 use App\Patrol\UseCase\NotifyBuddyNeeded\NotifyBuddyNeeded;
 use App\Patrol\UseCase\ReportRoundResult\ReportRoundResult;
+use App\Patrol\UseCase\SendReminders\SendReminders;
 use App\Patrol\UseCase\SignUpForRound\SignUpForRound;
 use App\Settings\UseCase\ChangeSettings\ChangeSettings;
 use App\Shared\Domain\Actor;
@@ -45,7 +51,9 @@ if (!\is_string($action) || !\is_string($subjectId) || !\is_string($actorId) || 
 }
 
 $handlers = RoundKernel::handlers();
-$role = \in_array($action, ['deactivate', 'demote', 'limit-walkers', 'reset-mcp', 'invite'], strict: true) ? Role::Admin : Role::Walker;
+$role = \in_array($action, ['deactivate', 'demote', 'limit-walkers', 'reset-mcp', 'invite', 'archive-meeting-point'], strict: true)
+    ? Role::Admin
+    : Role::Walker;
 
 try {
     $result = $handlers->runAs->member(
@@ -57,6 +65,9 @@ try {
             'report' => ($handlers->report)(new ReportRoundResult($subjectId, $outcomeId)),
             'change' => ($handlers->change)(new ChangeRound($subjectId, startNote: 'At the entrance')),
             'delete' => ($handlers->delete)(new DeleteRound($subjectId)),
+            'comment' => ($handlers->comment)(new AddRoundComment($subjectId, 'Lantern broken')),
+            'plan' => ($handlers->create)(new CreateRound(new DateTimeImmutable('+1 day')->format(\DATE_ATOM), meetingPointId: $subjectId)),
+            'archive-meeting-point' => ($handlers->archiveMeetingPoint)(new ArchiveMeetingPoint($subjectId)),
             'deactivate' => ($handlers->deactivate)(new DeactivateMember($subjectId)),
             'demote' => ($handlers->changeRoles)(new ChangeMemberRoles($subjectId, ['walker'])),
             'limit-walkers' => ($handlers->changeSettings)(new ChangeSettings(maximumWalkers: 5)),
@@ -67,6 +78,7 @@ try {
             ),
             'claim-buddy-mail-day' => $handlers->buddyMailDays->claim(LocalDay::of(new DateTimeImmutable(RoundKernel::BUDDY_MAIL_AT))),
             'call-buddies' => $handlers->runAs->system(Channel::Console, static fn() => ($handlers->notifyBuddyNeeded)(new NotifyBuddyNeeded())),
+            'send-reminders' => $handlers->runAs->system(Channel::Console, static fn() => ($handlers->sendReminders)(new SendReminders())),
             'invite' => ($handlers->invite)(new IssueInvitation($subjectId)),
             default => throw new InvalidArgumentException(\sprintf('Unknown action "%s".', $action)),
         },

@@ -48,6 +48,12 @@ final class InMemoryRoundRepository implements RoundRepository
     }
 
     #[Override]
+    public function betweenForUpdate(DateTimeImmutable $from, DateTimeImmutable $to): array
+    {
+        return $this->between($from, $to);
+    }
+
+    #[Override]
     public function upcoming(DateTimeImmutable $now): array
     {
         return $this->sortedWhere(static fn(Round $round): bool => !$round->hasStarted($now));

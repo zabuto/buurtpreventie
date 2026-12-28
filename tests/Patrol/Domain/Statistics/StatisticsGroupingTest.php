@@ -40,6 +40,14 @@ final class StatisticsGroupingTest extends TestCase
     }
 
     #[Test]
+    public function it_ends_at_the_last_month_of_the_year_9999(): void
+    {
+        $period = new StatisticsPeriod(new DateTimeImmutable('9999-12-01T00:00:00+00:00'), new DateTimeImmutable('9999-12-31T00:00:00+00:00'));
+
+        $this->assertSame(['9999-12'], StatisticsGrouping::Month->groupsIn($period));
+    }
+
+    #[Test]
     public function it_lists_the_weekdays_from_monday_and_the_dayparts_from_morning(): void
     {
         $period = new StatisticsPeriod(new DateTimeImmutable('2026-11-18T00:00:00+01:00'), new DateTimeImmutable('2026-11-19T00:00:00+01:00'));

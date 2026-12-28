@@ -10,6 +10,7 @@ use App\Patrol\Domain\Catalogue\MeetingPointRepository;
 use App\Shared\Domain\LookupKey;
 use App\Shared\Domain\NotFound;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
 use Symfony\Component\Uid\Uuid;
@@ -25,6 +26,12 @@ final readonly class DoctrineMeetingPointRepository implements MeetingPointRepos
     public function get(Uuid $id): MeetingPoint
     {
         return $this->entityManager->find(MeetingPoint::class, $id) ?? throw NotFound::forId('meeting point', $id);
+    }
+
+    #[Override]
+    public function getForUpdate(Uuid $id): MeetingPoint
+    {
+        return $this->entityManager->find(MeetingPoint::class, $id, LockMode::PESSIMISTIC_WRITE) ?? throw NotFound::forId('meeting point', $id);
     }
 
     #[Override]

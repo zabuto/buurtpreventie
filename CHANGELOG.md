@@ -52,8 +52,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Migrations and Doctrine repositories for every module, each query with an integration test on MariaDB and MySQL;
   no foreign key between modules, and an index on every member reference.
 - Signing up and withdrawing lock the round and count its walkers with a locking read: two walkers on the last spot
-  leave one signed up and the other refused, and a sign-up never vanishes with a deleted round. A test races two
-  real connections.
+  leave one signed up and the other refused, and a sign-up never vanishes with a deleted round. A comment, the
+  reminders and archiving a meeting point take such a lock too. A test races two real connections.
 - A clash on a unique email address, display name or catalogue name between two requests gives the same error as
   the check before it.
 - Membership: members with one email address for mail and login, a unique display name and an

@@ -6,9 +6,11 @@ namespace App\Tests\Patrol\Infrastructure\Persistence\Concurrency;
 
 use App\Membership\UseCase\DeactivateMember\DeactivateMember;
 use App\Patrol\UseCase\CancelRound\CancelRound;
+use App\Patrol\UseCase\DeleteRound\DeleteRound;
 use App\Patrol\UseCase\NotifyBuddyNeeded\NotifyBuddyNeeded;
 use App\Patrol\UseCase\ReportRoundResult\ReportRoundResult;
 use App\Patrol\UseCase\ReportRoundResult\ReportRoundResultOutput;
+use App\Patrol\UseCase\SendReminders\SendReminders;
 use App\Patrol\UseCase\WithdrawFromRound\WithdrawFromRound;
 use App\Shared\Domain\Actor;
 use App\Shared\Domain\Channel;
@@ -28,6 +30,7 @@ use Symfony\Component\Uid\Uuid;
 #[SkipDatabaseRollback]
 final class ConcurrentRoundTest extends RoundRaceTestCase
 {
+    private const string A_DAY_AFTER_THE_REMINDERS = '2026-11-16T20:00:00+00:00';
     private const int ENOUGH_ROUNDS_TO_USE_AN_INDEX = 100;
 
     #[Test]
@@ -146,6 +149,22 @@ final class ConcurrentRoundTest extends RoundRaceTestCase
     }
 
     #[Test]
+    public function a_comment_while_the_round_is_deleted_finds_it_gone(): void
+    {
+        $owner = $this->walker();
+        $round = $this->round($owner, maximumWalkers: 7);
+
+        $this->connection->beginTransaction();
+        $this->asWalker($owner, fn() => ($this->handlers->delete)(new DeleteRound($round->toRfc4122())));
+        $outcome = $this->whileHoldingTheLock('comment', $round, $owner);
+
+        $this->assertSame(
+            ['NotFound', 0],
+            [$outcome, $this->numberOf('SELECT COUNT(*) FROM round_comment WHERE round_id = ?', $round)],
+        );
+    }
+
+    #[Test]
     public function a_member_deactivated_while_a_buddy_signs_up_leaves_the_round_to_the_buddy(): void
     {
         $leaver = $this->walker();
@@ -254,6 +273,22 @@ final class ConcurrentRoundTest extends RoundRaceTestCase
         $this->assertSame(
             ['done', 1],
             [$outcome, $this->numberOf("SELECT COUNT(*) FROM audit_entry WHERE action = 'round.buddy_call_sent' AND subject_id = ?", $round)],
+        );
+    }
+
+    #[Test]
+    public function two_runs_at_once_remind_a_walker_once(): void
+    {
+        $walker = $this->walker();
+        $round = $this->round($walker, maximumWalkers: 3, startsAt: self::A_DAY_AFTER_THE_REMINDERS, createdAt: '2026-11-10T09:00:00+00:00');
+
+        $this->connection->beginTransaction();
+        $this->handlers->runAs->system(Channel::Console, fn() => ($this->handlers->sendReminders)(new SendReminders()));
+        $outcome = $this->whileHoldingTheLock('send-reminders', $walker, $walker);
+
+        $this->assertSame(
+            ['done', 1],
+            [$outcome, $this->numberOf("SELECT COUNT(*) FROM audit_entry WHERE action = 'participation.reminded' AND subject_id = ?", $round)],
         );
     }
 

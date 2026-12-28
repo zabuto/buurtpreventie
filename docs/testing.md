@@ -121,8 +121,9 @@ database tests with `symfony php vendor/bin/phpunit --group database`.
 
 `ConcurrentRoundTest` covers two sign-ups for the last spot, the same member signing up twice at once, a sign-up while
 the last walker leaves, a cancellation and a report of one round at once, in both orders, a sign-up while the owner
-deletes or changes the round, a deactivation next to a sign-up or a withdrawal, two runs of the buddy mail or the buddy
-call at once, and a round deleted while its buddy call starts. It switches the test bundle off for itself
+deletes or changes the round, a comment while the owner deletes it, a deactivation next to a sign-up or a withdrawal,
+two runs of the reminders, the buddy mail or the buddy call at once, and a round deleted while its buddy call starts.
+`ConcurrentMeetingPointTest` covers a meeting point archived while a round is planned there or moves there. Each switches the test bundle off for itself
 (`#[SkipDatabaseRollback]`), commits for real and removes its rows in `tearDown()`.
 
 One PHP process cannot wait on two connections. The test therefore runs the first action through the real handler in a
