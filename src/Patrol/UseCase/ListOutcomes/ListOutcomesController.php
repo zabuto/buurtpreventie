@@ -21,6 +21,7 @@ final readonly class ListOutcomesController
     /**
      * The list for members holds what they can choose; the one under /admin/ holds the archived items too.
      */
+    #[OA\Get(summary: 'Lists the outcomes; under /admin/ the archived ones too.')]
     #[Route('/outcomes', name: 'patrol_list_outcomes', methods: ['GET'])]
     #[Route('/admin/outcomes', name: 'patrol_list_all_outcomes', defaults: ['withArchived' => true], methods: ['GET'])]
     #[OA\Response(

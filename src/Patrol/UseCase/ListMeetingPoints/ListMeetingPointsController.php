@@ -21,6 +21,7 @@ final readonly class ListMeetingPointsController
     /**
      * The list for members holds what they can choose; the one under /admin/ holds the archived items too.
      */
+    #[OA\Get(summary: 'Lists the meeting points; under /admin/ the archived ones too.')]
     #[Route('/meeting-points', name: 'patrol_list_meeting_points', methods: ['GET'])]
     #[Route('/admin/meeting-points', name: 'patrol_list_all_meeting_points', defaults: ['withArchived' => true], methods: ['GET'])]
     #[OA\Response(

@@ -21,6 +21,7 @@ final readonly class SetPasswordController
     /**
      * Always for the member acting: a member id in the body counts for nothing.
      */
+    #[OA\Put(summary: 'Sets your own password.')]
     #[Route('/me/password', name: 'identity_set_password', methods: ['PUT'])]
     #[OA\Response(response: 204, description: 'The new password is set; every other remembered device has to log in again.')]
     #[OA\Response(

@@ -18,6 +18,7 @@ final readonly class ResetMcpAllowedController
     ) {
     }
 
+    #[OA\Post(summary: 'Switches MCP off for every member who was allowed it individually.')]
     #[Route('/admin/members/mcp-allowed/reset', name: 'membership_reset_mcp_allowed', methods: ['POST'])]
     #[OA\Response(
         response: 200,

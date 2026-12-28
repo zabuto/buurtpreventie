@@ -18,6 +18,7 @@ final readonly class RevokeMemberApiTokensController
     ) {
     }
 
+    #[OA\Post(summary: 'Revokes every API token of a member.')]
     #[Route(
         '/admin/members/{memberId}/api-tokens/revoke',
         name: 'identity_revoke_member_api_tokens',

@@ -21,6 +21,7 @@ final readonly class ChangeBrandImageController
     /**
      * The body is the file itself, not a form: its Content-Type, name and extension count for nothing.
      */
+    #[OA\Put(summary: 'Uploads the logo or icon of the association.')]
     #[Route('/admin/settings/images/{kind}', name: 'settings_change_brand_image', requirements: ['kind' => 'logo|icon'], methods: ['PUT'])]
     #[OA\RequestBody(
         description: 'A PNG or JPEG of at most 2 MB and 2048 × 2048 pixels; an icon is square and at least 512 × 512.',

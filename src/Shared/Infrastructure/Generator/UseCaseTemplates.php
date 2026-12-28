@@ -104,6 +104,7 @@ final readonly class UseCaseTemplates
                 ) {
                 }
 
+                #[OA\\Post(summary: 'What the endpoint does, in one sentence for whoever reads the API description.')]
                 #[Route('{$path}', name: '{$routeName}', methods: ['POST'])]
                 #[OA\\Response(
                     response: 200,

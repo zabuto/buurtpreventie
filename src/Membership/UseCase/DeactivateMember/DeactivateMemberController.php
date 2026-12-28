@@ -18,6 +18,7 @@ final readonly class DeactivateMemberController
     ) {
     }
 
+    #[OA\Post(summary: 'Deactivates a member.')]
     #[Route('/admin/members/{memberId}/deactivation', name: 'membership_deactivate_member', requirements: ['memberId' => Requirement::UUID], methods: ['POST'])]
     #[OA\Response(response: 204, description: 'Deactivated.')]
     public function __invoke(string $memberId): Response

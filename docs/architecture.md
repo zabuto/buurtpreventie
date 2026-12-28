@@ -148,7 +148,7 @@ endpoint (the answer, and that `POST` is refused).
    `tests/Shared/AuthorizationMatrixTest.php`; a read handler carries `#[ReadAction]`.
    `tests/Shared/HandlerGuardTest.php` fails without the marker, the rows or a handler test whose name starts with
    `it_records_`.
-5. Set the route and method in the controller, and name, description and annotations of the tool. Delete the
+5. Set the route, method and summary in the controller, and name, description and annotations of the tool. Delete the
    controller or tool when the use case has no such entry point. A tool gets a test of its own with a parity test
    against the controller; `tests/Shared/McpToolGuardTest.php` fails without one.
 6. Run `composer openapi` when a route, input or output changed, then `composer check`. An architecture error names the rule and links to the section below.
@@ -871,6 +871,8 @@ The build reads paths, path parameters, request bodies
 answers (`/auth/login`, `/auth/login-code/verify`, `/auth/invitation`, `/auth/confirm`, `/auth/logout`) and the
 `Problem` schema are written out in
 `config/packages/nelmio_api_doc.yaml`. Every controller in the spec
+says in one sentence what it does, as the `summary` of `#[OA\Get]` or the attribute of its other method
+(`OpenApiSummariesTest`): without it, the spec shows the docblock of the method, which is written for developers. It
 names its successful
 answer with `#[OA\Response]`: 200, 201 or 202 with the `…Output` class as a Nelmio `Model`, 204 without a body, or the
 media type of a file such as a brand image.

@@ -22,6 +22,7 @@ final readonly class ChangeMeetingPointController
     /**
      * The meeting point comes from the path: the body needs no id, and one it carries counts for nothing.
      */
+    #[OA\Patch(summary: 'Changes a meeting point.')]
     #[Route(
         '/admin/meeting-points/{meetingPointId}',
         name: 'patrol_change_meeting_point',

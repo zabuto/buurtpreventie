@@ -20,6 +20,7 @@ final readonly class AddMemberController
     ) {
     }
 
+    #[OA\Post(summary: 'Adds a member.')]
     #[Route('/admin/members', name: 'membership_add_member', methods: ['POST'])]
     #[OA\Response(
         response: 201,

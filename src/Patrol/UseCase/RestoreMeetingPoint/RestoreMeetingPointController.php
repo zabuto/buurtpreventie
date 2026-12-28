@@ -18,6 +18,7 @@ final readonly class RestoreMeetingPointController
     ) {
     }
 
+    #[OA\Delete(summary: 'Restores an archived meeting point.')]
     #[Route(
         '/admin/meeting-points/{meetingPointId}/archive',
         name: 'patrol_restore_meeting_point',

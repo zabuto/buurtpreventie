@@ -20,6 +20,7 @@ final readonly class GetMemberSummariesController
     ) {
     }
 
+    #[OA\Get(summary: 'Lists the active members, with the contact details they share.')]
     #[Route('/members', name: 'membership_get_member_summaries', methods: ['GET'])]
     #[OA\Response(
         response: 200,

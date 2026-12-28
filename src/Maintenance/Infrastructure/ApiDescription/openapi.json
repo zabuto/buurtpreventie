@@ -239,6 +239,7 @@
         },
         "/api/v1/rounds/{roundId}/history": {
             "get": {
+                "summary": "Lists the audit entries about a round.",
                 "operationId": "get_audit_get_round_history",
                 "parameters": [
                     {
@@ -307,7 +308,7 @@
         },
         "/api/v1/admin/audit": {
             "get": {
-                "summary": "JSON a page at a time, or with Accept: text/csv every matching entry at once as a file, streamed.",
+                "summary": "Lists the audit log a page at a time, or gives every matching entry as a CSV file.",
                 "operationId": "get_audit_list_audit_entries",
                 "parameters": [
                     {
@@ -442,6 +443,7 @@
         },
         "/api/v1/me/activity": {
             "get": {
+                "summary": "Lists your own actions from the audit log.",
                 "operationId": "get_audit_list_own_activity",
                 "parameters": [
                     {
@@ -512,6 +514,7 @@
         },
         "/api/v1/me/tokens": {
             "get": {
+                "summary": "Lists your own API tokens.",
                 "operationId": "get_identity_list_api_tokens",
                 "responses": {
                     "200": {
@@ -562,7 +565,7 @@
                 ]
             },
             "post": {
-                "summary": "Always for the member acting: a member id in the body counts for nothing.",
+                "summary": "Creates an API token for yourself.",
                 "operationId": "post_identity_create_api_token",
                 "requestBody": {
                     "required": true,
@@ -645,6 +648,7 @@
         },
         "/api/v1/admin/api-tokens": {
             "get": {
+                "summary": "Lists the API tokens of every member.",
                 "operationId": "get_identity_list_all_api_tokens",
                 "responses": {
                     "200": {
@@ -697,6 +701,7 @@
         },
         "/api/v1/auth/login-code": {
             "post": {
+                "summary": "Sends a login code by email.",
                 "operationId": "post_identity_request_login_code",
                 "requestBody": {
                     "required": true,
@@ -745,6 +750,7 @@
         },
         "/api/v1/me/tokens/{tokenId}": {
             "delete": {
+                "summary": "Revokes one of your own API tokens.",
                 "operationId": "delete_identity_revoke_api_token",
                 "parameters": [
                     {
@@ -821,6 +827,7 @@
         },
         "/api/v1/admin/members/{memberId}/api-tokens/revoke": {
             "post": {
+                "summary": "Revokes every API token of a member.",
                 "operationId": "post_identity_revoke_member_api_tokens",
                 "parameters": [
                     {
@@ -897,7 +904,7 @@
         },
         "/api/v1/me/password": {
             "put": {
-                "summary": "Always for the member acting: a member id in the body counts for nothing.",
+                "summary": "Sets your own password.",
                 "operationId": "put_identity_set_password",
                 "requestBody": {
                     "required": true,
@@ -973,6 +980,7 @@
         },
         "/api/v1/health": {
             "get": {
+                "summary": "Tells whether the app answers.",
                 "operationId": "get_maintenance_check_health",
                 "responses": {
                     "200": {
@@ -991,6 +999,7 @@
         },
         "/api/v1/admin/members": {
             "get": {
+                "summary": "Lists every member, deactivated ones included.",
                 "operationId": "get_membership_list_members",
                 "parameters": [
                     {
@@ -1061,6 +1070,7 @@
                 }
             },
             "post": {
+                "summary": "Adds a member.",
                 "operationId": "post_membership_add_member",
                 "requestBody": {
                     "required": true,
@@ -1138,6 +1148,7 @@
         },
         "/api/v1/admin/members/{memberId}": {
             "get": {
+                "summary": "Gives the details of a member.",
                 "operationId": "get_membership_get_member",
                 "parameters": [
                     {
@@ -1204,6 +1215,7 @@
                 }
             },
             "delete": {
+                "summary": "Erases a member and their personal data.",
                 "operationId": "delete_membership_erase_member",
                 "parameters": [
                     {
@@ -1278,7 +1290,7 @@
                 ]
             },
             "patch": {
-                "summary": "The member comes from the path: the body needs no member id, and one it carries counts for nothing.",
+                "summary": "Changes the details of a member.",
                 "operationId": "patch_membership_change_member",
                 "parameters": [
                     {
@@ -1370,7 +1382,7 @@
         },
         "/api/v1/admin/members/{memberId}/roles": {
             "put": {
-                "summary": "The member comes from the path: the body needs no member id, and one it carries counts for nothing.",
+                "summary": "Sets the roles of a member.",
                 "operationId": "put_membership_change_member_roles",
                 "parameters": [
                     {
@@ -1467,6 +1479,7 @@
         },
         "/api/v1/me": {
             "get": {
+                "summary": "Gives your own profile.",
                 "operationId": "get_membership_get_own_profile",
                 "responses": {
                     "200": {
@@ -1512,7 +1525,7 @@
                 }
             },
             "patch": {
-                "summary": "Always for the member acting: a member id in the body counts for nothing.",
+                "summary": "Changes your own contact details, sharing consent, language and mail settings.",
                 "operationId": "patch_membership_change_own_contact_details",
                 "requestBody": {
                     "required": true,
@@ -1583,6 +1596,7 @@
         },
         "/api/v1/admin/members/{memberId}/deactivation": {
             "post": {
+                "summary": "Deactivates a member.",
                 "operationId": "post_membership_deactivate_member",
                 "parameters": [
                     {
@@ -1652,6 +1666,7 @@
                 }
             },
             "delete": {
+                "summary": "Reactivates a member.",
                 "operationId": "delete_membership_reactivate_member",
                 "parameters": [
                     {
@@ -1723,6 +1738,7 @@
         },
         "/api/v1/me/export": {
             "get": {
+                "summary": "Exports your own data as a JSON file.",
                 "operationId": "get_membership_export_own_data",
                 "responses": {
                     "200": {
@@ -1770,6 +1786,7 @@
         },
         "/api/v1/members": {
             "get": {
+                "summary": "Lists the active members, with the contact details they share.",
                 "operationId": "get_membership_get_member_summaries",
                 "parameters": [
                     {
@@ -1842,7 +1859,7 @@
         },
         "/api/v1/admin/members/{memberId}/invitation": {
             "post": {
-                "summary": "The secret is in the answer only for an admin with a recent login inviting a member who never logged in, to pass on\nby hand when no email arrives; the frontend builds the link from it.",
+                "summary": "Sends a member an invitation by email.",
                 "operationId": "post_membership_invite_member",
                 "parameters": [
                     {
@@ -1921,6 +1938,7 @@
         },
         "/api/v1/admin/members/mcp-allowed/reset": {
             "post": {
+                "summary": "Switches MCP off for every member who was allowed it individually.",
                 "operationId": "post_membership_reset_mcp_allowed",
                 "responses": {
                     "200": {
@@ -1978,7 +1996,7 @@
         },
         "/api/v1/rounds/{roundId}/comments": {
             "post": {
-                "summary": "The round comes from the path: the body needs no round id, and one it carries counts for nothing.",
+                "summary": "Adds a comment to a round.",
                 "operationId": "post_patrol_add_round_comment",
                 "parameters": [
                     {
@@ -2077,6 +2095,7 @@
         },
         "/api/v1/admin/meeting-points/{meetingPointId}/archive": {
             "post": {
+                "summary": "Archives a meeting point.",
                 "operationId": "post_patrol_archive_meeting_point",
                 "parameters": [
                     {
@@ -2146,6 +2165,7 @@
                 }
             },
             "delete": {
+                "summary": "Restores an archived meeting point.",
                 "operationId": "delete_patrol_restore_meeting_point",
                 "parameters": [
                     {
@@ -2217,6 +2237,7 @@
         },
         "/api/v1/admin/outcomes/{outcomeId}/archive": {
             "post": {
+                "summary": "Archives an outcome.",
                 "operationId": "post_patrol_archive_outcome",
                 "parameters": [
                     {
@@ -2286,6 +2307,7 @@
                 }
             },
             "delete": {
+                "summary": "Restores an archived outcome.",
                 "operationId": "delete_patrol_restore_outcome",
                 "parameters": [
                     {
@@ -2357,7 +2379,7 @@
         },
         "/api/v1/rounds/{roundId}/cancellation": {
             "post": {
-                "summary": "The round comes from the path; the body, with an optional reason, may be left out.",
+                "summary": "Records that a round was not walked.",
                 "operationId": "post_patrol_cancel_round",
                 "parameters": [
                     {
@@ -2449,7 +2471,7 @@
         },
         "/api/v1/admin/meeting-points/{meetingPointId}": {
             "patch": {
-                "summary": "The meeting point comes from the path: the body needs no id, and one it carries counts for nothing.",
+                "summary": "Changes a meeting point.",
                 "operationId": "patch_patrol_change_meeting_point",
                 "parameters": [
                     {
@@ -2541,7 +2563,7 @@
         },
         "/api/v1/admin/outcomes/{outcomeId}": {
             "patch": {
-                "summary": "The outcome comes from the path: the body needs no id, and one it carries counts for nothing.",
+                "summary": "Changes an outcome.",
                 "operationId": "patch_patrol_change_outcome",
                 "parameters": [
                     {
@@ -2633,6 +2655,7 @@
         },
         "/api/v1/rounds/{roundId}": {
             "get": {
+                "summary": "Gives a round with its walkers, report and comments.",
                 "operationId": "get_patrol_get_round",
                 "parameters": [
                     {
@@ -2699,6 +2722,7 @@
                 }
             },
             "delete": {
+                "summary": "Deletes a round.",
                 "operationId": "delete_patrol_delete_round",
                 "parameters": [
                     {
@@ -2768,7 +2792,7 @@
                 }
             },
             "patch": {
-                "summary": "The round comes from the path: the body needs no round id, and one it carries counts for nothing.",
+                "summary": "Changes the start, meeting point or start note of a round.",
                 "operationId": "patch_patrol_change_round",
                 "parameters": [
                     {
@@ -2860,7 +2884,7 @@
         },
         "/api/v1/admin/meeting-points": {
             "get": {
-                "summary": "The list for members holds what they can choose; the one under /admin/ holds the archived items too.",
+                "summary": "Lists the meeting points; under /admin/ the archived ones too.",
                 "operationId": "get_patrol_list_all_meeting_points",
                 "responses": {
                     "200": {
@@ -2906,6 +2930,7 @@
                 }
             },
             "post": {
+                "summary": "Adds a meeting point.",
                 "operationId": "post_patrol_create_meeting_point",
                 "requestBody": {
                     "required": true,
@@ -2983,7 +3008,7 @@
         },
         "/api/v1/admin/outcomes": {
             "get": {
-                "summary": "The list for members holds what they can choose; the one under /admin/ holds the archived items too.",
+                "summary": "Lists the outcomes; under /admin/ the archived ones too.",
                 "operationId": "get_patrol_list_all_outcomes",
                 "responses": {
                     "200": {
@@ -3029,6 +3054,7 @@
                 }
             },
             "post": {
+                "summary": "Adds an outcome.",
                 "operationId": "post_patrol_create_outcome",
                 "requestBody": {
                     "required": true,
@@ -3106,6 +3132,7 @@
         },
         "/api/v1/rounds": {
             "get": {
+                "summary": "Lists the rounds in a period.",
                 "operationId": "get_patrol_list_rounds",
                 "parameters": [
                     {
@@ -3199,6 +3226,7 @@
                 }
             },
             "post": {
+                "summary": "Plans a round.",
                 "operationId": "post_patrol_create_round",
                 "requestBody": {
                     "required": true,
@@ -3286,6 +3314,7 @@
         },
         "/api/v1/comments/{commentId}": {
             "delete": {
+                "summary": "Deletes a comment on a round.",
                 "operationId": "delete_patrol_delete_round_comment",
                 "parameters": [
                     {
@@ -3357,6 +3386,7 @@
         },
         "/api/v1/reports/{reportId}": {
             "delete": {
+                "summary": "Deletes the report of a round.",
                 "operationId": "delete_patrol_delete_round_report",
                 "parameters": [
                     {
@@ -3428,6 +3458,7 @@
         },
         "/api/v1/staffing-gaps": {
             "get": {
+                "summary": "Lists the upcoming rounds that seek a buddy.",
                 "operationId": "get_patrol_find_staffing_gaps",
                 "parameters": [
                     {
@@ -3501,7 +3532,7 @@
         },
         "/api/v1/meeting-points": {
             "get": {
-                "summary": "The list for members holds what they can choose; the one under /admin/ holds the archived items too.",
+                "summary": "Lists the meeting points; under /admin/ the archived ones too.",
                 "operationId": "get_patrol_list_meeting_points",
                 "responses": {
                     "200": {
@@ -3549,6 +3580,7 @@
         },
         "/api/v1/me/rounds": {
             "get": {
+                "summary": "Lists your own rounds.",
                 "operationId": "get_patrol_list_my_rounds",
                 "parameters": [
                     {
@@ -3670,7 +3702,7 @@
         },
         "/api/v1/outcomes": {
             "get": {
-                "summary": "The list for members holds what they can choose; the one under /admin/ holds the archived items too.",
+                "summary": "Lists the outcomes; under /admin/ the archived ones too.",
                 "operationId": "get_patrol_list_outcomes",
                 "responses": {
                     "200": {
@@ -3718,6 +3750,7 @@
         },
         "/api/v1/reports": {
             "get": {
+                "summary": "Lists the reports of the rounds in a period.",
                 "operationId": "get_patrol_list_round_reports",
                 "parameters": [
                     {
@@ -3805,7 +3838,7 @@
         },
         "/api/v1/rounds/{roundId}/reports": {
             "post": {
-                "summary": "The round comes from the path: the body needs no round id, and one it carries counts for nothing.",
+                "summary": "Reports the result of a round.",
                 "operationId": "post_patrol_report_round_result",
                 "parameters": [
                     {
@@ -3904,6 +3937,7 @@
         },
         "/api/v1/stats": {
             "get": {
+                "summary": "Gives the statistics of the rounds in a period.",
                 "operationId": "get_patrol_round_statistics",
                 "parameters": [
                     {
@@ -3993,7 +4027,7 @@
         },
         "/api/v1/rounds/{roundId}/walkers/me": {
             "put": {
-                "summary": "A PUT, so a repeat signs up nobody twice and answers the same.",
+                "summary": "Signs you up for a round, or the member in the path.",
                 "operationId": "put_patrol_sign_up_for_round",
                 "parameters": [
                     {
@@ -4063,7 +4097,7 @@
                 }
             },
             "delete": {
-                "summary": "Withdrawing someone who is not signed up answers the same, so a repeat does no harm.",
+                "summary": "Withdraws you from a round, or the member in the path.",
                 "operationId": "delete_patrol_withdraw_from_round",
                 "parameters": [
                     {
@@ -4135,7 +4169,7 @@
         },
         "/api/v1/rounds/{roundId}/walkers/{memberId}": {
             "put": {
-                "summary": "A PUT, so a repeat signs up nobody twice and answers the same.",
+                "summary": "Signs you up for a round, or the member in the path.",
                 "operationId": "put_patrol_sign_up_member_for_round",
                 "parameters": [
                     {
@@ -4214,7 +4248,7 @@
                 }
             },
             "delete": {
-                "summary": "Withdrawing someone who is not signed up answers the same, so a repeat does no harm.",
+                "summary": "Withdraws you from a round, or the member in the path.",
                 "operationId": "delete_patrol_withdraw_member_from_round",
                 "parameters": [
                     {
@@ -4295,6 +4329,7 @@
         },
         "/api/v1/reports/summary": {
             "get": {
+                "summary": "Counts the reports of a period per outcome, and the incidents per month.",
                 "operationId": "get_patrol_summarise_round_reports",
                 "parameters": [
                     {
@@ -4370,7 +4405,7 @@
         },
         "/api/v1/admin/settings/images/{kind}": {
             "put": {
-                "summary": "The body is the file itself, not a form: its Content-Type, name and extension count for nothing.",
+                "summary": "Uploads the logo or icon of the association.",
                 "operationId": "put_settings_change_brand_image",
                 "parameters": [
                     {
@@ -4472,6 +4507,7 @@
                 }
             },
             "delete": {
+                "summary": "Removes the uploaded logo or icon.",
                 "operationId": "delete_settings_remove_brand_image",
                 "parameters": [
                     {
@@ -4547,6 +4583,7 @@
         },
         "/api/v1/admin/settings": {
             "get": {
+                "summary": "Gives every setting of the association.",
                 "operationId": "get_settings_get",
                 "responses": {
                     "200": {
@@ -4592,6 +4629,7 @@
                 }
             },
             "patch": {
+                "summary": "Changes the settings of the association.",
                 "operationId": "patch_settings_change",
                 "requestBody": {
                     "required": true,
@@ -4662,7 +4700,7 @@
         },
         "/api/v1/media/brand/{file}": {
             "get": {
-                "summary": "A new image gets new file names, so a file never changes and may be cached for a year.",
+                "summary": "Gives one size of the logo or icon.",
                 "operationId": "get_settings_get_brand_image",
                 "parameters": [
                     {
@@ -4702,6 +4740,7 @@
         },
         "/api/v1/config": {
             "get": {
+                "summary": "Gives the name, look and texts of the association.",
                 "operationId": "get_settings_get_public_config",
                 "responses": {
                     "200": {
@@ -4720,7 +4759,7 @@
         },
         "/api/v1/manifest.webmanifest": {
             "get": {
-                "summary": "The manifest standard names its members in snake case, unlike every other answer of the API.",
+                "summary": "Gives the web app manifest.",
                 "operationId": "get_settings_get_web_manifest",
                 "responses": {
                     "200": {

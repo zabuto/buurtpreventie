@@ -19,6 +19,7 @@ final readonly class GetRoundHistoryController
     ) {
     }
 
+    #[OA\Get(summary: 'Lists the audit entries about a round.')]
     #[Route('/rounds/{roundId}/history', name: 'audit_get_round_history', requirements: ['roundId' => Requirement::UUID], methods: ['GET'])]
     #[OA\Response(
         response: 200,

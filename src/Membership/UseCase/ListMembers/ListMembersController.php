@@ -20,6 +20,7 @@ final readonly class ListMembersController
     ) {
     }
 
+    #[OA\Get(summary: 'Lists every member, deactivated ones included.')]
     #[Route('/admin/members', name: 'membership_list_members', methods: ['GET'])]
     #[OA\Response(
         response: 200,

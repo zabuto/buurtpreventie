@@ -22,6 +22,7 @@ final readonly class CancelRoundController
     /**
      * The round comes from the path; the body, with an optional reason, may be left out.
      */
+    #[OA\Post(summary: 'Records that a round was not walked.')]
     #[Route('/rounds/{roundId}/cancellation', name: 'patrol_cancel_round', requirements: ['roundId' => Requirement::UUID], methods: ['POST'])]
     #[OA\Response(response: 204, description: 'Recorded as not walked.')]
     public function __invoke(

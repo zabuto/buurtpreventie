@@ -18,6 +18,7 @@ final readonly class GetOwnProfileController
     ) {
     }
 
+    #[OA\Get(summary: 'Gives your own profile.')]
     #[Route('/me', name: 'membership_get_own_profile', methods: ['GET'])]
     #[OA\Response(
         response: 200,

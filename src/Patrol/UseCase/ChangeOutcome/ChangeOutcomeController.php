@@ -22,6 +22,7 @@ final readonly class ChangeOutcomeController
     /**
      * The outcome comes from the path: the body needs no id, and one it carries counts for nothing.
      */
+    #[OA\Patch(summary: 'Changes an outcome.')]
     #[Route('/admin/outcomes/{outcomeId}', name: 'patrol_change_outcome', requirements: ['outcomeId' => Requirement::UUID], methods: ['PATCH'])]
     #[OA\Response(response: 204, description: 'Changed.')]
     public function __invoke(

@@ -18,6 +18,7 @@ final readonly class ChangeSettingsController
     ) {
     }
 
+    #[OA\Patch(summary: 'Changes the settings of the association.')]
     #[Route('/admin/settings', name: 'settings_change', methods: ['PATCH'])]
     #[OA\Response(response: 204, description: 'Changed; a refused value leaves every setting as it was.')]
     public function __invoke(#[MapRequestPayload] ChangeSettings $input): Response

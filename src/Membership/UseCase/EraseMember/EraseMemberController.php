@@ -18,6 +18,7 @@ final readonly class EraseMemberController
     ) {
     }
 
+    #[OA\Delete(summary: 'Erases a member and their personal data.')]
     #[Route('/admin/members/{memberId}', name: 'membership_erase_member', requirements: ['memberId' => Requirement::UUID], methods: ['DELETE'])]
     #[OA\Response(response: 204, description: 'Erased.')]
     public function __invoke(string $memberId): Response

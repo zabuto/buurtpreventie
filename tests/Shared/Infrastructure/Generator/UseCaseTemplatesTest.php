@@ -74,6 +74,19 @@ final class UseCaseTemplatesTest extends TestCase
         self::assertStringContainsString('content: new OA\\JsonContent(ref: new Model(type: SignUpForRoundOutput::class)),', $controller);
     }
 
+    /**
+     * OpenApiSummariesTest refuses an operation without a summary in an attribute, so a new use case starts with one.
+     */
+    #[Test]
+    public function controller_starts_with_a_summary_for_the_api_description(): void
+    {
+        $templates = new UseCaseTemplates();
+
+        $controller = $templates->render('Patrol', 'SignUpForRound')['SignUpForRoundController.php'];
+
+        self::assertStringContainsString("#[OA\\Post(summary: '", $controller);
+    }
+
     #[Test]
     public function controller_starts_as_post_on_the_kebab_cased_name(): void
     {

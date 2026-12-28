@@ -20,6 +20,7 @@ final readonly class GetWebManifestController
     /**
      * The manifest standard names its members in snake case, unlike every other answer of the API.
      */
+    #[OA\Get(summary: 'Gives the web app manifest.')]
     #[Route('/manifest.webmanifest', name: 'settings_get_web_manifest', methods: ['GET'])]
     #[OA\Response(
         response: 200,

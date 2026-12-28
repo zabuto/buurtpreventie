@@ -23,6 +23,7 @@ final readonly class CreateApiTokenController
     /**
      * Always for the member acting: a member id in the body counts for nothing.
      */
+    #[OA\Post(summary: 'Creates an API token for yourself.')]
     #[Route('/me/tokens', name: 'identity_create_api_token', methods: ['POST'])]
     #[OA\Response(
         response: 201,

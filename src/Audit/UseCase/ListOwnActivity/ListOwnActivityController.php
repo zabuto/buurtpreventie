@@ -20,6 +20,7 @@ final readonly class ListOwnActivityController
     ) {
     }
 
+    #[OA\Get(summary: 'Lists your own actions from the audit log.')]
     #[Route('/me/activity', name: 'audit_list_own_activity', methods: ['GET'])]
     #[OA\Response(
         response: 200,

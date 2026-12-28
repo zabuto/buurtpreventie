@@ -20,6 +20,7 @@ final readonly class ListRoundsController
     ) {
     }
 
+    #[OA\Get(summary: 'Lists the rounds in a period.')]
     #[Route('/rounds', name: 'patrol_list_rounds', methods: ['GET'])]
     #[OA\Response(
         response: 200,

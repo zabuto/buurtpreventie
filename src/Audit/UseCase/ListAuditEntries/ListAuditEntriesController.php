@@ -41,6 +41,7 @@ final readonly class ListAuditEntriesController
     /**
      * JSON a page at a time, or with Accept: text/csv every matching entry at once as a file, streamed.
      */
+    #[OA\Get(summary: 'Lists the audit log a page at a time, or gives every matching entry as a CSV file.')]
     #[Route('/admin/audit', name: 'audit_list_audit_entries', methods: ['GET'])]
     #[OA\Response(
         response: 200,

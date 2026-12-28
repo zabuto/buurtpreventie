@@ -19,6 +19,7 @@ final readonly class GetRoundController
     ) {
     }
 
+    #[OA\Get(summary: 'Gives a round with its walkers, report and comments.')]
     #[Route('/rounds/{roundId}', name: 'patrol_get_round', requirements: ['roundId' => Requirement::UUID], methods: ['GET'])]
     #[OA\Response(
         response: 200,

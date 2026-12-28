@@ -20,6 +20,7 @@ final readonly class ListMyRoundsController
     ) {
     }
 
+    #[OA\Get(summary: 'Lists your own rounds.')]
     #[Route('/me/rounds', name: 'patrol_list_my_rounds', methods: ['GET'])]
     #[OA\Response(
         response: 200,

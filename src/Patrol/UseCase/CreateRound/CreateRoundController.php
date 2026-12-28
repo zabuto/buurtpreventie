@@ -20,6 +20,7 @@ final readonly class CreateRoundController
     ) {
     }
 
+    #[OA\Post(summary: 'Plans a round.')]
     #[Route('/rounds', name: 'patrol_create_round', methods: ['POST'])]
     #[OA\Response(
         response: 201,

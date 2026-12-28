@@ -8,6 +8,7 @@ documentation and the texts users see.
 | Reader | Texts | Language |
 | --- | --- | --- |
 | Developer | Comments, docblocks, test names, assertion and log messages, developer exceptions, command output, identifiers, documentation | UK English |
+| Developer of an API client | Summaries and field texts in the API description (`/api/v1/docs.json`), see [below](#texts-in-the-api-description) | UK English |
 | User | Screen texts, labels, notifications, validation and error messages, emails, the installer | Dutch and English through translation files, at the levels below |
 | Unclear | Such as an exception that may reach the screen | Decide explicitly: a text that can reach a user goes through the translation files |
 
@@ -57,6 +58,18 @@ State the end result and the durable why, never the process that produced it.
 - **No Markdown fluff.** Do not document what tooling implies, such as how to run the test runner or
   standard framework commands. A precondition of one test goes in that test's docblock and skip
   message, not in `README.md` or `AGENTS.md`.
+
+## Texts in the API description
+
+`composer openapi` copies texts from the code into the public API description, where someone who does not know the code
+reads them.
+
+- **Summary of an endpoint.** One sentence on what it does, in the attribute of its method:
+  `#[OA\Get(summary: 'Lists your own rounds.')]`. "Your own" is the member who is logged in. `OpenApiSummariesTest` fails
+  without it.
+- **Docblock of a controller method.** For developers only: the summary keeps it out of the description.
+- **Docblock of a field in an input or output is public.** It says what the client sends or gets: limits, what null
+  means, when a value is refused. A reason that only matters inside the app goes in a `//` comment, which stays out.
 
 ## Dutch for users
 

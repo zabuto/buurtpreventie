@@ -18,6 +18,7 @@ final readonly class DeleteRoundCommentController
     ) {
     }
 
+    #[OA\Delete(summary: 'Deletes a comment on a round.')]
     #[Route('/comments/{commentId}', name: 'patrol_delete_round_comment', requirements: ['commentId' => Requirement::UUID], methods: ['DELETE'])]
     #[OA\Response(response: 204, description: 'Deleted.')]
     public function __invoke(string $commentId): Response

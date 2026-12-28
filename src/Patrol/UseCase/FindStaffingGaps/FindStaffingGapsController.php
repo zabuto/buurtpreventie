@@ -20,6 +20,7 @@ final readonly class FindStaffingGapsController
     ) {
     }
 
+    #[OA\Get(summary: 'Lists the upcoming rounds that seek a buddy.')]
     #[Route('/staffing-gaps', name: 'patrol_find_staffing_gaps', methods: ['GET'])]
     #[OA\Response(
         response: 200,

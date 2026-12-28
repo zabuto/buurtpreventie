@@ -19,6 +19,7 @@ final readonly class GetPublicConfigController
     ) {
     }
 
+    #[OA\Get(summary: 'Gives the name, look and texts of the association.')]
     #[Route('/config', name: 'settings_get_public_config', methods: ['GET'])]
     #[OA\Response(
         response: 200,
