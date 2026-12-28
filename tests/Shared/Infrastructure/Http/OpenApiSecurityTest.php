@@ -16,14 +16,20 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 #[Group('functional')]
 final class OpenApiSecurityTest extends WebTestCase
 {
-    /** Confirming a password sits among the open paths, yet confirms it for a session there already is. */
+    /**
+     * Confirming a password sits among the open paths, yet confirms it for a session there already is. A password, roles
+     * and an erasure take a recent login, which a token never is.
+     */
     private const array SESSION_ONLY = [
+        'DELETE /api/v1/admin/members/{memberId}',
         'DELETE /api/v1/me/tokens/{tokenId}',
         'GET /api/v1/admin/api-tokens',
         'GET /api/v1/me/tokens',
         'POST /api/v1/admin/members/{memberId}/api-tokens/revoke',
         'POST /api/v1/auth/confirm',
         'POST /api/v1/me/tokens',
+        'PUT /api/v1/admin/members/{memberId}/roles',
+        'PUT /api/v1/me/password',
     ];
 
     private const array WITHOUT_LOGIN = [

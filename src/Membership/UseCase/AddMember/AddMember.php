@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Membership\UseCase\AddMember;
 
 use App\Shared\Domain\Role;
+use OpenApi\Attributes as OA;
 use Symfony\Component\Validator\Constraints as Assert;
 
 final readonly class AddMember
@@ -26,6 +27,7 @@ final readonly class AddMember
         public ?string $phone = null,
         #[Assert\Length(max: 255)]
         public ?string $address = null,
+        #[OA\Property(items: new OA\Items(type: 'string', enum: ['admin', 'analyst', 'coordinator', 'walker']))]
         #[Assert\All([new Assert\NotNull(), new Assert\Choice(callback: [Role::class, 'values'])])]
         public array $roles = [],
     ) {

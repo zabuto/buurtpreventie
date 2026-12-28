@@ -170,6 +170,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 - ADR 0005 on the database approach; fixed limits in `docs/configuration.md`.
 - OpenAPI description of the API at `GET /api/v1/docs.json`, public, in JSON only and as OpenAPI 3.1. `composer openapi`
   builds the file the app serves, so an installation runs without NelmioApiDocBundle and swagger-php.
+  The description names every scope and role a list takes, and offers no API token for a password, for roles or for an
+  erasure, as these take a recent login.
 - API errors as `application/problem+json` with a title in Dutch or English (`Accept-Language`), also for an unknown
   address or a wrong method, field errors for invalid input, and no internal detail.
 - Personal API tokens in `Authorization: Bearer`: looked up by hash on every request, refused at once when revoked,

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Identity\UseCase\CreateApiToken;
 
 use App\Identity\Domain\TokenScope;
+use OpenApi\Attributes as OA;
 use Symfony\Component\Serializer\Attribute\Ignore;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -17,6 +18,7 @@ final readonly class CreateApiToken
         #[Assert\NotBlank(normalizer: 'trim')]
         #[Assert\Length(max: 100)]
         public string $name,
+        #[OA\Property(items: new OA\Items(type: 'string', enum: ['read', 'write', 'admin']))]
         #[Assert\Count(min: 1)]
         #[Assert\All([new Assert\NotNull(), new Assert\Choice(callback: [TokenScope::class, 'values'])])]
         public array $scopes,

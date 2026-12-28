@@ -21,6 +21,15 @@ final readonly class SecurityRequirementsProcessor
      */
     private const string SESSION_ONLY_PATH = '#^/api/v1/(me/tokens|admin/api-tokens|admin/members/[^/]+/api-tokens)(/|$)#';
 
+    /**
+     * The operations whose handler always asks for a recent login, which an API token never is.
+     */
+    private const array RECENT_LOGIN = [
+        'put /api/v1/me/password',
+        'put /api/v1/admin/members/{memberId}/roles',
+        'delete /api/v1/admin/members/{memberId}',
+    ];
+
     public function __invoke(Analysis $analysis): void
     {
         $paths = $analysis->openapi?->paths;
@@ -29,15 +38,11 @@ final readonly class SecurityRequirementsProcessor
         }
 
         foreach ($paths as $pathItem) {
-            $security = self::requirement($pathItem->path);
-            if (null === $security) {
-                continue;
-            }
-
             foreach (['get', 'post', 'put', 'patch', 'delete'] as $method) {
                 /** @var OA\Operation|string $operation the marker of swagger-php for a method the path lacks */
                 $operation = $pathItem->{$method};
-                if ($operation instanceof OA\Operation && Undefined::isDefault($operation->security)) {
+                $security = self::requirement($method, $pathItem->path);
+                if (null !== $security && $operation instanceof OA\Operation && Undefined::isDefault($operation->security)) {
                     $operation->security = $security;
                 }
             }
@@ -45,13 +50,13 @@ final readonly class SecurityRequirementsProcessor
     }
 
     /**
-     * @return list<array<string, list<string>>>|null null for a path that takes a session or a token
+     * @return list<array<string, list<string>>>|null null for an operation that takes a session or a token
      */
-    private static function requirement(string $path): ?array
+    private static function requirement(string $method, string $path): ?array
     {
         return match (true) {
             PublicPath::matches($path) => [],
-            1 === \preg_match(self::SESSION_ONLY_PATH, $path) => [['session' => []]],
+            1 === \preg_match(self::SESSION_ONLY_PATH, $path), \in_array($method . ' ' . $path, self::RECENT_LOGIN, strict: true) => [['session' => []]],
             default => null,
         };
     }

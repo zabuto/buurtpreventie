@@ -963,7 +963,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "session": []
+                    }
+                ]
             }
         },
         "/api/v1/health": {
@@ -1265,7 +1270,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "session": []
+                    }
+                ]
             },
             "patch": {
                 "summary": "The member comes from the path: the body needs no member id, and one it carries counts for nothing.",
@@ -1447,7 +1457,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "session": []
+                    }
+                ]
             }
         },
         "/api/v1/me": {
@@ -4911,7 +4926,12 @@
                     "scopes": {
                         "type": "array",
                         "items": {
-                            "type": "string"
+                            "type": "string",
+                            "enum": [
+                                "read",
+                                "write",
+                                "admin"
+                            ]
                         },
                         "minItems": 1
                     },
@@ -4986,7 +5006,13 @@
                     "roles": {
                         "type": "array",
                         "items": {
-                            "type": "string"
+                            "type": "string",
+                            "enum": [
+                                "admin",
+                                "analyst",
+                                "coordinator",
+                                "walker"
+                            ]
                         },
                         "default": []
                     }
@@ -5067,7 +5093,13 @@
                     "roles": {
                         "type": "array",
                         "items": {
-                            "type": "string"
+                            "type": "string",
+                            "enum": [
+                                "admin",
+                                "analyst",
+                                "coordinator",
+                                "walker"
+                            ]
                         }
                     }
                 },
