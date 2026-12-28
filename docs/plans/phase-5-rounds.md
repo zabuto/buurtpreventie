@@ -226,7 +226,9 @@ en `no-connection` in het ontwerp van 28 december 2026.
   (`docs/design/walker/mobile/start.md`). De link komt samen met het scherm.
 - [ ] Start zonder kaarten (`start-empty`): zoekt een ronde na de komende 7 dagen een loopmaatje, dan "Daarna zoeken nog
   2 rondes een loopmaatje." met "Bekijk deze 2 rondes" naar die lijst en "Ronde plannen" eronder. Een test voor twee
-  rondes, voor één en voor geen; bij geen blijft de tekst zoals die is.
+  rondes, voor één en voor geen; bij geen blijft de tekst zoals die is. Zoekt in die 7 dagen alleen je eigen ronde een
+  loopmaatje, dan is de kop met latere rondes "De komende 7 dagen zoekt alleen je eigen ronde een loopmaatje", met
+  dezelfde twee knoppen, en ook daarvoor een test.
 - [ ] Terug in de app na een minuut haalt de ronde opnieuw op (beslissing 36). (Open vraag 1)
 - [ ] Ronde is een kernscherm (beslissing 85): een test met alleen het toetsenbord, een met een traag antwoord en een
   zonder bereik. (Open vraag 1)
