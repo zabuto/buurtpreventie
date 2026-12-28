@@ -9,6 +9,7 @@ use App\Identity\Domain\AccountRepository;
 use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\AuditTrail;
 use App\Shared\Domain\Channel;
+use App\Shared\Domain\Deferral;
 use App\Shared\Domain\Transaction;
 use App\Shared\Infrastructure\Security\RunAs;
 use Psr\Clock\ClockInterface;
@@ -27,6 +28,7 @@ final readonly class LoginRecorder
         private AuditTrail $auditTrail,
         private Transaction $transaction,
         private RunAs $runAs,
+        private Deferral $deferral,
         private ClockInterface $clock,
     ) {
     }
@@ -50,13 +52,16 @@ final readonly class LoginRecorder
     }
 
     /**
-     * Nobody proved who made the attempt, so the entry names no actor.
+     * Nobody proved who made the attempt, so the entry names no actor. It waits until the answer has left, because an
+     * attempt on an unknown address leaves none and would otherwise be answered sooner.
      */
     public function failed(Uuid $memberId, ?string $ip, LoginMethod $method): void
     {
-        $this->runAs->system(Channel::Web, fn() => $this->transaction->run(function () use ($memberId, $ip, $method): void {
+        $record = function () use ($memberId, $ip, $method): void {
             $this->auditTrail->record(self::action('account.login_failed', $memberId, $ip, $method));
-        }));
+        };
+
+        $this->deferral->defer('account.login_failed', fn() => $this->runAs->system(Channel::Web, fn() => $this->transaction->run($record)));
     }
 
     private static function action(string $action, Uuid $memberId, ?string $ip, LoginMethod $method): AuditedAction

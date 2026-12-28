@@ -42,7 +42,8 @@ final readonly class LoginCodeCheck
     public function member(string $challengeId, #[SensitiveParameter] string $typedCode): MemberUser
     {
         [$attempt, $memberId, $attemptsLeft] = $this->attempt($challengeId, $typedCode);
-        $identity = null === $memberId ? null : $this->members->identity($memberId);
+        // Asked for an accepted code only: after a wrong one the extra query would tell of a member.
+        $identity = CodeAttempt::Accepted === $attempt && null !== $memberId ? $this->members->identity($memberId) : null;
 
         return match (true) {
             CodeAttempt::Wrong === $attempt => throw new LoginRefused('wrong_code', $memberId, 'login_code_wrong', $attemptsLeft),

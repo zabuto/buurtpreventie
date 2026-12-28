@@ -34,10 +34,12 @@ use App\Settings\UseCase\GetOpenRoundsMailHour\GetOpenRoundsMailHourHandler;
 use App\Settings\UseCase\GetReminderLeadTime\GetReminderLeadTimeHandler;
 use App\Shared\Domain\AuditTrail;
 use App\Shared\Domain\Authorization;
+use App\Shared\Domain\Deferral;
 use App\Shared\Domain\MemberDirectory;
 use App\Shared\Domain\Notifier;
 use App\Shared\Domain\Transaction;
 use App\Shared\Infrastructure\Security\RunAs;
+use App\Tests\Shared\Fake\ImmediateDeferral;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\MockClock;
@@ -54,6 +56,9 @@ abstract class RoundKernel extends KernelTestCase
 
     public static function handlers(): RoundHandlers
     {
+        // The one of the app logs a failure, which the test would never hear of.
+        self::getContainer()->set(Deferral::class, new ImmediateDeferral());
+
         return new RoundHandlers(
             self::service(SignUpForRoundHandler::class),
             self::service(WithdrawFromRoundHandler::class),
