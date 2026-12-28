@@ -18,6 +18,7 @@ use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\AuditTrail;
 use App\Shared\Domain\Authorization;
 use App\Shared\Domain\ExecutionContext;
+use App\Shared\Domain\MemberDirectory;
 use App\Shared\Domain\Notification;
 use App\Shared\Domain\Notifier;
 use App\Shared\Domain\ReauthenticationRequired;
@@ -47,11 +48,12 @@ final readonly class CreateApiTokenHandler
         private Transaction $transaction,
         private ClockInterface $clock,
         private GetApiTokenAccessHandler $access,
+        private MemberDirectory $members,
     ) {
     }
 
     /**
-     * @throws AccessDenied for another member, or nobody acting
+     * @throws AccessDenied for another member, nobody acting, or a member deactivated or erased in the meantime
      * @throws ApiTokensDisabled while the association has API tokens switched off
      * @throws ReauthenticationRequired without a recent login
      * @throws InvalidTokenExpiry for an expiry not within 365 days
@@ -86,6 +88,10 @@ final readonly class CreateApiTokenHandler
 
         $scopes = \implode(',', \array_map(static fn(TokenScope $scope): string => $scope->value, $token->scopes()));
         $this->transaction->run(function () use ($token, $input, $scopes): void {
+            if (!$this->members->isActiveUntilCommit($token->memberId())) {
+                throw AccessDenied::forAction('api_token.create');
+            }
+
             $this->tokens->add($token);
             $this->auditTrail->record(new AuditedAction('api_token.created', 'api_token', $token->id(), [
                 'name' => ['old' => null, 'new' => $token->name()],

@@ -48,7 +48,7 @@ final readonly class SetPasswordHandler
     }
 
     /**
-     * @throws AccessDenied for another member, or nobody acting
+     * @throws AccessDenied for another member, nobody acting, or a member deactivated or erased in the meantime
      * @throws ReauthenticationRequired without a recent login
      * @throws PasswordTooWeak for a common password, one with the member's name or email address, or a too simple one
      */
@@ -69,6 +69,10 @@ final readonly class SetPasswordHandler
         $hash = $this->passwordHasher->hash($input->password);
 
         $this->transaction->run(function () use ($memberId, $hash): void {
+            if (!$this->members->isActiveUntilCommit($memberId)) {
+                throw AccessDenied::forAction('account.set_password');
+            }
+
             $account = $this->accounts->ofMember($memberId);
             if (null === $account) {
                 $account = Account::open($memberId);

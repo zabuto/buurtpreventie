@@ -18,6 +18,8 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\Store\InMemoryStore;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\RateLimiter\Storage\InMemoryStorage;
 use Symfony\Component\Uid\Uuid;
@@ -113,6 +115,7 @@ final class TokenLimitsTest extends TestCase
                 new ImmediateTransaction(),
                 new MockClock('2026-11-16T10:00:00+00:00'),
                 new ArrayAdapter(),
+                new LockFactory(new InMemoryStore()),
             ),
         );
     }

@@ -12,6 +12,7 @@ use App\Identity\UseCase\SetPassword\SetPasswordHandler;
 use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\Actor;
 use App\Shared\Domain\AuditedAction;
+use App\Shared\Domain\MemberProfile;
 use App\Shared\Domain\ReauthenticationRequired;
 use App\Tests\Identity\Fake\InMemoryAccountRepository;
 use App\Tests\Identity\Fake\ListedPasswords;
@@ -184,7 +185,25 @@ final class SetPasswordHandlerTest extends TestCase
         $this->assertSame([null, [], []], [$this->accounts->ofMember($this->memberId), $this->auditTrail->recorded, $this->currentSession->kept]);
     }
 
-    private function handler(?FakeAuthorization $authorization = null, bool $recent = true): SetPasswordHandler
+    /**
+     * An erasure removes the account, so a password stored after it would leave an account of nobody.
+     */
+    #[Test]
+    public function it_sets_no_password_for_a_member_who_was_deactivated_or_erased_since_the_request_came_in(): void
+    {
+        $refusal = null;
+        try {
+            $this->handler(active: false)(new SetPassword('een lang voorbeeldwachtwoord', $this->memberId->toRfc4122()));
+        } catch (AccessDenied $exception) {
+            $refusal = $exception;
+        }
+
+        $this->assertNotNull($refusal);
+        $this->assertNull($this->accounts->ofMember($this->memberId));
+        $this->assertSame([], $this->auditTrail->recorded);
+    }
+
+    private function handler(?FakeAuthorization $authorization = null, bool $recent = true, bool $active = true): SetPasswordHandler
     {
         return new SetPasswordHandler(
             $this->accounts,
@@ -193,7 +212,7 @@ final class SetPasswordHandlerTest extends TestCase
             new FixedExecutionContext(new Actor($this->memberId, [])),
             new FixedRecentAuthentication($recent),
             new FixedMemberDirectory(
-                [FixedMemberDirectory::activeProfile($this->memberId, 'Mila J.')],
+                [new MemberProfile($this->memberId, 'Mila J.', 'Mila J. Bakker', null, $active)],
                 emails: [$this->memberId->toRfc4122() => 'wandelaar77@example.org'],
             ),
             new GuessablePasswords(new ListedPasswords(['ditwachtwoordisgeheim']), new SymfonyPasswordStrengthMeter()),

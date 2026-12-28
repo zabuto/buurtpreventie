@@ -15,6 +15,7 @@ use DateTimeInterface;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -33,10 +34,28 @@ final readonly class TokenLimitTrace
         private ClockInterface $clock,
         #[Autowire(service: 'cache.token_requests')]
         private CacheItemPoolInterface $traced,
+        private LockFactory $locks,
     ) {
     }
 
+    /**
+     * Leaves nothing while another request holds the lock, as that one leaves the trace.
+     */
     public function dailyLimitReached(string $tokenId): void
+    {
+        $lock = $this->locks->createLock('token_limit_trace-' . $tokenId);
+        if (!$lock->acquire()) {
+            return;
+        }
+
+        try {
+            $this->traceOnce($tokenId);
+        } finally {
+            $lock->release();
+        }
+    }
+
+    private function traceOnce(string $tokenId): void
     {
         $now = $this->clock->now();
         $marker = $this->traced->getItem('limit_reached.' . $tokenId . '.' . LocalTime::of($now)->format('Y-m-d'));

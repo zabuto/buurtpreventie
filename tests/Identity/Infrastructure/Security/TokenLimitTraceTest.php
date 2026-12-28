@@ -17,6 +17,10 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Lock\Exception\LockConflictedException;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\PersistingStoreInterface;
+use Symfony\Component\Lock\Store\InMemoryStore;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -33,6 +37,8 @@ final class TokenLimitTraceTest extends TestCase
 
     private MockClock $clock;
 
+    private ArrayAdapter $traced;
+
     private TokenLimitTrace $trace;
 
     protected function setUp(): void
@@ -41,7 +47,8 @@ final class TokenLimitTraceTest extends TestCase
         $this->auditTrail = new RecordingAuditTrail();
         $this->notifier = new RecordingNotifier();
         $this->clock = new MockClock('2026-11-16T10:00:00+00:00');
-        $this->trace = new TokenLimitTrace($this->tokens, $this->auditTrail, $this->notifier, new ImmediateTransaction(), $this->clock, new ArrayAdapter());
+        $this->traced = new ArrayAdapter();
+        $this->trace = $this->trace(new InMemoryStore());
     }
 
     #[Test]
@@ -96,6 +103,53 @@ final class TokenLimitTraceTest extends TestCase
         $this->trace->dailyLimitReached($this->token()->id()->toRfc4122());
 
         self::assertSame([2, 2], [\count($this->auditTrail->recorded), \count($this->notifier->sent)]);
+    }
+
+    /**
+     * The other request is leaving the trace, so this one has nothing to add and nothing to wait for.
+     */
+    #[Test]
+    public function it_leaves_no_trace_while_another_request_leaves_one(): void
+    {
+        $tokenId = $this->token()->id()->toRfc4122();
+        $store = $this->createStub(PersistingStoreInterface::class);
+        $store->method('save')->willThrowException(new LockConflictedException());
+
+        $this->trace($store)->dailyLimitReached($tokenId);
+
+        self::assertSame([[], []], [$this->auditTrail->recorded, $this->notifier->sent]);
+    }
+
+    /**
+     * The other request has left its trace by the time this one gets the lock.
+     */
+    #[Test]
+    public function it_leaves_no_second_trace_when_another_request_left_one_just_before_the_lock(): void
+    {
+        $tokenId = $this->token()->id()->toRfc4122();
+        $store = $this->createMock(PersistingStoreInterface::class);
+        $store
+            ->expects($this->once())
+            ->method('save')
+            ->willReturnCallback(fn() => $this->trace->dailyLimitReached($tokenId))
+        ;
+
+        $this->trace($store)->dailyLimitReached($tokenId);
+
+        self::assertSame([1, 1], [\count($this->auditTrail->recorded), \count($this->notifier->sent)]);
+    }
+
+    private function trace(PersistingStoreInterface $locks): TokenLimitTrace
+    {
+        return new TokenLimitTrace(
+            $this->tokens,
+            $this->auditTrail,
+            $this->notifier,
+            new ImmediateTransaction(),
+            $this->clock,
+            $this->traced,
+            new LockFactory($locks),
+        );
     }
 
     private function token(): ApiToken
