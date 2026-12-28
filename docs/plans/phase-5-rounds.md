@@ -12,9 +12,9 @@ Een loper opent een ronde, loopt met één tik mee, ziet de eigen rondes en vind
 | Fase | Stappen klaar | Stand |
 | --- | --- | --- |
 | 1. Basis voor de schermen van een ronde | 0 van 9 | open |
-| 2. Ronde vóór de start, en meelopen | 0 van 10 | Open vraag 1 |
+| 2. Ronde vóór de start, en meelopen | 0 van 11 | Open vraag 1 |
 | 3. Ronde tijdens en na de start | 0 van 7 | Open vraag 1 |
-| 4. Mijn rondes | 0 van 5 | Open vraag 1 |
+| 4. Mijn rondes | 0 van 7 | eerste stap: Open vraag 2 |
 | 5. Kalender: de week | 0 van 8 | Open vraag 1 |
 | 6. Kalender: de lijst | 0 van 3 | Open vraag 1 |
 | 7. Opleveren | 0 van 5 | open |
@@ -38,7 +38,7 @@ Een loper opent een ronde, loopt met één tik mee, ziet de eigen rondes en vind
 | Start | `start`, `start-during-round`, `start-empty`, `no-connection`, `buddy-needed-list` | goedgekeurd |
 | Round | alle acht | concept |
 | Result | `round-past`, `round-past-unreported` | concept |
-| My rounds | `my-rounds`, `my-rounds-empty` | concept |
+| My rounds | `my-rounds`, `my-rounds-past`, `my-rounds-empty` | goedgekeurd |
 | Calendar | `calendar`, `calendar-list`, `calendar-past`, `calendar-thursday` | concept |
 | Errors with a round | `not-found`, `no-access` | goedgekeurd |
 
@@ -46,7 +46,7 @@ Bronnen: `docs/plans/phase-5.md` voor de feiten (vastgesteld 1 tot en met 29), d
 afspraken en [de lessen uit deel 2](phase-5.md#lessen-uit-deel-2); een beslissing zonder bestandsnaam hieronder staat
 daar. `docs/design/walker/mobile/` voor de afbeeldingen en de README. De conceptschermen zijn op 27 december 2026 naast
 de API gelegd, in versie `1798323193-982e` van het canvas; wat niet klopte, is die dag
-aangepast met prompt S (Bijlagen).
+aangepast met prompt S (Bijlagen). Mijn rondes volgt het ontwerp van 28 december 2026 (Ontwerp, punt 9).
 
 **Buiten dit deel**: alles met een formulier of een bevestiging, dus afmelden, een opmerking plaatsen, resultaat melden,
 ging niet door, plannen, wijzigen en verwijderen (`docs/plans/phase-5-round-actions.md`), en offline
@@ -54,8 +54,11 @@ ging niet door, plannen, wijzigen en verwijderen (`docs/plans/phase-5-round-acti
 
 ## Open vragen
 
-1. **De schermen goedkeuren.** De gebruiker. Blokkeert: fase 2 tot en met 6, elk alleen voor de eigen
-   schermen.
+1. **De schermen onder Round, Result en Calendar goedkeuren.** De gebruiker. Blokkeert: fase 2, 3, 5 en 6, elk alleen
+   voor de eigen schermen.
+2. **Waar komt een loper uit met "Terug" vanaf een eerdere ronde?** De gebruiker. Blokkeert: de eerste stap van fase 4.
+   Staat de kant in het adres, zoals de week (Ontwerp, punt 6), dan is dat Eerder. Staat ze er niet in, dan opent Mijn
+   rondes weer op Komend en moet de loper opnieuw kiezen.
 
 De andere vragen zijn beantwoord op 27 december 2026: beslissing 77 (splitsen), 78 (wie een opmerking leest) en 79 (de
 grootte van de app) in `docs/plans/phase-5.md`.
@@ -102,7 +105,7 @@ grootte van de app) in `docs/plans/phase-5.md`.
 
 ## Ontwerp
 
-Punten 1 tot en met 12 vullen in wat de beslissingen openlaten. In `draft` kan de gebruiker ze nog wijzigen.
+Punten 1 tot en met 13 vullen in wat de beslissingen openlaten. In `draft` kan de gebruiker ze nog wijzigen.
 
 1. **Eén scherm Ronde (`frontend/js/screens/round.js`), één functie die de toestand kiest**, in `frontend/js/rounds.js`,
    uit het antwoord, de eigen `id` en de klok. De eerste rij die past, telt:
@@ -139,9 +142,21 @@ Punten 1 tot en met 12 vullen in wat de beslissingen openlaten. In `draft` kan d
    een ronde van anderen kan de loper niets melden: daar staat "Niet gemeld", en die opent de ronde.
 8. **Een plus staat alleen in een dagdeel dat nog kan**: niet in een dag die voorbij is, en vandaag niet in een dagdeel
    dat voorbij is. Hij opent `#/rounds/new/<dag>/<dagdeel>`, tot deel 3b In aanbouw.
-9. **"Eerder" op Mijn rondes gaat 93 dagen terug**, het meeste dat de API in één keer geeft (`ListingPeriod`), met een
-   regel die dat zegt. Alternatief: een knop om verder terug te gaan; dat is een extra scherm voor iets wat een loper
-   zelden zoekt.
+9. **Mijn rondes heeft twee kanten, Komend en Eerder** (ontwerp van 28 december 2026), en opent op Komend.
+   - **Komend** toont Nog te doen en Komende rondes.
+   - **Eerder** toont onder de kop "Eerdere rondes" de rondes van de laatste 3 maanden, nieuwste eerst en per maand.
+     Erboven staat: "Hier staan je rondes van de laatste 3 maanden. Je liep er 16." Dat aantal telt de rondes met status
+     `walked` uit hetzelfde antwoord. Een aantal per jaar kan niet (beslissing 57).
+   - **De laatste 3 maanden** beginnen om 0:00 uur in Nederland op dezelfde datum, drie maanden eerder (besloten op 28
+     december 2026): op 16 november is dat 16 augustus. Bestaat die datum niet, dan is het de laatste dag van die maand.
+     De API geeft hooguit 93 dagen in één keer (`ListingPeriod`). Gaat in de periode de wintertijd in, dan kan ze na
+     23:00 uur net langer zijn; ze begint dan precies 93 dagen voor nu. Alternatief: hele kalendermaanden; dan ziet een
+     loper op de eerste van de maand maar twee maanden en een dag.
+   - **"Meer rondes laten zien"** staat onder de eerste tien rondes en toont de rest uit hetzelfde antwoord, dus zonder
+     nieuw verzoek. Het verzoek vraagt daarom om 200 rondes (`limit`), want zonder die waarde geeft de API er hooguit
+     50.
+   - Alternatief: een knop die verder teruggaat dan 3 maanden; dat vraagt meer verzoeken voor iets wat een loper zelden
+     zoekt.
 10. **De keuze Week of Lijst** staat in `localStorage` onder `buurtpreventie.calendar-view` en blijft na uitloggen,
     zoals de keuzes van Weergave.
 11. **Een gewist lid** heet "verwijderd lid" (`docs/glossary.md`), bij een opmerking of terugmelding zonder naam.
@@ -160,7 +175,7 @@ Punten 1 tot en met 12 vullen in wat de beslissingen openlaten. In `draft` kan d
 | Route | Scherm | Fase |
 | --- | --- | --- |
 | `#/rounds/<id>` | `round-*`, `not-found`, `no-access` | 2 en 3 |
-| `#/my-rounds` | `my-rounds`, `my-rounds-empty` | 4 |
+| `#/my-rounds` | `my-rounds`, `my-rounds-past`, `my-rounds-empty` | 4 |
 | `#/calendar`, `#/calendar/<maandag>` | `calendar`, `calendar-past`, `calendar-thursday`, `calendar-list` | 5 en 6 |
 
 ## Stappen
@@ -214,8 +229,8 @@ en `no-connection` in het ontwerp van 28 december 2026.
   geen bereik. De code van Start wordt gedeeld, niet gekopieerd. (Open vraag 1)
 - [ ] De telefoonknop bij een loper die zijn nummer deelt, met de naam in de naam van de link, en zonder nummer geen
   knop. (Open vraag 1)
-- [ ] De vaste balk met knoppen boven de tabbalk: de focus blijft zichtbaar en de knop is op 844 px in beeld (beslissing
-  44). (Open vraag 1)
+- [ ] De vaste balk met knoppen boven de tabbalk, met de ruimte uit de README van het ontwerp (Rules for parts that
+  return): de focus blijft zichtbaar en de knop is op 844 px in beeld (beslissing 44). (Open vraag 1)
 - [ ] Ronde niet gevonden bij een 404 en Geen toegang bij een 403, met 112 nergens op het scherm (beslissing 61), en een
   link uit een mail die na het inloggen de ronde opent.
 - [ ] Loopmaatje nodig met alle rondes (`buddy-needed-list`): elke komende ronde die een loopmaatje zoekt, uit
@@ -223,7 +238,8 @@ en `no-connection` in het ontwerp van 28 december 2026.
   uit dezelfde code.
 - [ ] Start: "De komende 7 dagen" onder Loopmaatje nodig, zonder aantal naast de kop. Onder de kaarten de link naar die
   lijst: "Daarna nog 3 rondes zonder maatje", met een test voor één ronde en voor geen
-  (`docs/design/walker/mobile/start.md`). De link komt samen met het scherm.
+  (`docs/design/walker/mobile/start.md`). De link komt samen met het scherm. De kaarten krijgen de grijze rand van elke
+  andere kaart, op Start en in die lijst; de app geeft ze een oranje rand (`.open-round` in `frontend/app.css`).
 - [ ] Start zonder kaarten (`start-empty`): zoekt een ronde na de komende 7 dagen een loopmaatje, dan "Daarna zoeken nog
   2 rondes een loopmaatje." met "Bekijk deze 2 rondes" naar die lijst en "Ronde plannen" eronder. Een test voor twee
   rondes, voor één en voor geen; bij geen blijft de tekst zoals die is. Zoekt in die 7 dagen alleen je eigen ronde een
@@ -261,17 +277,22 @@ Hangt af van: fase 2, Open vraag 1. Schermen: `round-in-progress`, `round-starte
 
 ### Fase 4: Mijn rondes
 
-Hangt af van: fase 1, Open vraag 1. Schermen: `my-rounds`, `my-rounds-empty`.
+Hangt af van: fase 1 en 2, Open vraag 2. Schermen: `my-rounds`, `my-rounds-past`, `my-rounds-empty`.
 
-- [ ] De drie blokken uit drie verzoeken: Nog te doen (`to_report`), Komende rondes (`upcoming`) en Eerder (`all`,
-  nieuwste eerst, Ontwerp, punt 9). Een ronde staat er één keer. (Open vraag 1)
+- [ ] De keuze Komend of Eerder (Ontwerp, punt 9), met de drie blokken uit drie verzoeken: Nog te doen (`to_report`) en
+  Komende rondes (`upcoming`) onder Komend, en Eerdere rondes (`all`, nieuwste eerst) onder Eerder. Een ronde staat er
+  één keer. (Open vraag 2)
+- [ ] Eerder per maand, met het aantal gelopen rondes en "Meer rondes laten zien" (Ontwerp, punt 9), met een test voor
+  één gelopen ronde, voor geen, en voor tien rondes of minder: dan staat de knop er niet.
+- [ ] De periode van Eerder (Ontwerp, punt 9), met een test op een gewone dag, op 31 mei, die bij de laatste dag van
+  februari begint, op 1 januari om 23:30 uur, waar 93 dagen de grens is, en op een telefoon in een andere tijdzone.
 - [ ] De uitkomst per ronde met de namen uit beslissing 54 en 62 en Ontwerp, punt 12, met een test per
-  uitkomst. (Open vraag 1)
+  uitkomst.
 - [ ] Leeg: geen enkele ronde, en alleen eerdere rondes. De knop "Rondes met Maatje nodig" opent `buddy-needed-list` uit
-  fase 2. (Open vraag 1)
-- [ ] Terug in de app na een minuut haalt de lijst opnieuw op (beslissing 36). (Open vraag 1)
+  fase 2.
+- [ ] Terug in de app na een minuut haalt de lijst opnieuw op (beslissing 36).
 - [ ] Mijn rondes is een kernscherm (beslissing 85): een test met alleen het toetsenbord, een met een traag antwoord en
-  een zonder bereik. (Open vraag 1)
+  een zonder bereik.
 
 **Acceptatie**: als fase 2.
 
@@ -329,7 +350,7 @@ Hangt af van: elke fase die klaar is. Blijft er een fase open, dan beschrijft de
 
 | Wat | Blokkeert | Hoe |
 | --- | --- | --- |
-| De schermen goedkeuren en exporteren | ja, elke fase voor haar eigen schermen | Met prompt B en D uit `phase-5.md` |
+| De schermen onder Round, Result en Calendar goedkeuren en exporteren | ja, fase 2, 3, 5 en 6 voor hun eigen schermen | Met prompt B en D uit `phase-5.md` |
 | Database, Mailpit en de Symfony-server starten | ja, voor browsertests | Staan ze uit, dan meldt de sessie welke |
 | De dev-database vullen met `demo` | ja, voor Hurl na fase 1 | Met akkoord, want elke sessie deelt hem |
 | De pull request van draft halen en mergen | nee | Alleen de beheerder van de repo |
@@ -406,9 +427,9 @@ misgaat en hoe zeker je bent. Een kwetsbaarheid meld je alleen hier, niet in een
 
 ### Zonder toezicht
 
-Unattended: no, because Open vraag 1 blokkeert fase 2 tot en met 6. Is elk scherm goedgekeurd en draaien de database,
-Mailpit en de Symfony-server, dan kan dit deel in één nacht. De opdracht voor de nacht uit
-[phase-5-account.md](phase-5-account.md#zonder-toezicht) is dan de basis.
+Unattended: no, because Open vraag 1 blokkeert fase 2, 3, 5 en 6, en Open vraag 2 fase 4. Is elk scherm goedgekeurd,
+is Open vraag 2 beantwoord en draaien de database, Mailpit en de Symfony-server, dan kan dit deel in één nacht. De
+opdracht voor de nacht uit [phase-5-account.md](phase-5-account.md#zonder-toezicht) is dan de basis.
 
 ## Bijlagen
 

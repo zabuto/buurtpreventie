@@ -105,11 +105,11 @@ What Start does and which rules it follows: [start.md](start.md).
 | --- | --- | --- | --- |
 | `round-buddy-needed.png` | Ronde — loopmaatje nodig | draft | 844 |
 | `round-open-spots.png` | Ronde — genoeg lopers, je kunt mee | draft | 844 |
-| `round-just-full.png` | Ronde — net vol | draft | 870 (scrolls) |
+| `round-just-full.png` | Ronde — net vol | draft | 878 (scrolls) |
 | `round-with-others.png` | Ronde — jij en andere loper(s) | draft | 844 |
 | `round-in-progress.png` | Ronde — nu bezig | draft | 844 |
 | `round-started-alone.png` | Ronde — begonnen, te weinig lopers | draft | 844 |
-| `round-alone.png` | Ronde — alleen jij | draft | 912 (scrolls) |
+| `round-alone.png` | Ronde — alleen jij | draft | 920 (scrolls) |
 | `round-full.png` | Ronde — vol | draft | 844 |
 
 ### Comment and withdrawal
@@ -135,9 +135,14 @@ What Start does and which rules it follows: [start.md](start.md).
 
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
-| `my-rounds.png` | Mijn rondes | draft | 1124 (scrolls) |
-| `my-rounds-offline.png` | Mijn rondes — offline | draft | 1241 (scrolls) |
-| `my-rounds-empty.png` | Mijn rondes — leeg | draft | 844 |
+| `my-rounds.png` | Mijn rondes | approved 2026-12-28 | 844 |
+| `my-rounds-past.png` | Mijn rondes — eerder | approved 2026-12-28 | 1240 (scrolls) |
+| `my-rounds-offline.png` | Mijn rondes — offline | approved 2026-12-28 | 844 |
+| `my-rounds-offline-past.png` | Mijn rondes — offline, eerder | approved 2026-12-28 | 1410 (scrolls) |
+| `my-rounds-empty.png` | Mijn rondes — leeg | approved 2026-12-28 | 844 |
+
+Mijn rondes has two sides, Komend and Eerder, and opens on Komend. `my-rounds-past` and `my-rounds-offline-past` are
+`my-rounds` and `my-rounds-offline` with Eerder chosen.
 
 The button "Rondes met Maatje nodig" on `my-rounds-empty` opens `buddy-needed-list`.
 
@@ -396,6 +401,10 @@ A round under way has no colour of its own: a walker in the colour of the text o
   make it fainter by itself.
 - **"Ander e-mailadres"** on Code invullen and Code invullen — fout is an underlined link, like "Wachtwoord vergeten?"
   on Inloggen.
+- **The bar with the buttons of a round** stands above the bottom navigation and stays in view. It has 12px of space
+  above the buttons, 20px below its last line and at the sides, and 8px between its parts. A small grey text
+  ("Je krijgt vooraf een herinnering per mail.") stands below the buttons; the 20px keeps it readable, clear of the
+  navigation. A bar without such a text has the same space.
 - **The link at the top left of a round** is called "Terug", also on Afgelopen ronde: a walker gets there from the
   calendar and from Mijn rondes.
 - **The way out of a screen:** the installed app has no back button of a browser, so every screen below the three tabs

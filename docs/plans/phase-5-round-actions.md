@@ -49,7 +49,8 @@ alleen als enige loper van een eigen ronde (`phase-5-rounds.md`, Regels, punt 1)
 ## Open vragen
 
 1. **De schermen goedkeuren.** De gebruiker. Blokkeert: fase 1 tot en met 5, elk alleen voor de eigen
-   schermen.
+   schermen. Bij `round-not-walked` hoort de vraag of de tekst 'Dan krijgt de ronde de status "niet doorgegaan"' blijft:
+   die status heet in de app "Afgelast" (`phase-5-rounds.md`, Ontwerp, punt 12).
 
 De andere vragen zijn beantwoord op 27 december 2026: beslissing 80 (waar spreken jullie af) en 81 (bevestigen vóór
 verwijderen) in `docs/plans/phase-5.md`.

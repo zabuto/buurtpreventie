@@ -11,9 +11,9 @@ Gesplitst in vijf delen, elk met een eigen branch en pull request:
 | --- | --- | --- | --- |
 | 1 | dit plan (T1 tot en met T8, het begin van T9, T14 tot en met T16) | de basis, de proef met Lit, inloggen, Start, de doodlopende schermen, de velden in de API en de kleurthema's | klaar, in `develop` (pull request #100) |
 | 2 | [phase-5-account.md](phase-5-account.md) (T11, in elf fasen) | welkom, wachtwoord instellen, Mijn account, Koppelingen, Spoed en contact | klaar, in `develop` (pull request #105) |
-| 3a | [phase-5-rounds.md](phase-5-rounds.md) (T9 en T10, bekijken en meelopen) | ronde, afgelopen ronde, Mijn rondes, kalender | plan in concept; de schermen wachten op goedkeuring |
+| 3a | [phase-5-rounds.md](phase-5-rounds.md) (T9 en T10, bekijken en meelopen) | ronde, afgelopen ronde, Mijn rondes, kalender | plan in concept; Mijn rondes is goedgekeurd, de ronde en de kalender wachten op goedkeuring |
 | 3b | [phase-5-round-actions.md](phase-5-round-actions.md) (T9 en T10, wijzigen) | afmelden, opmerking, resultaat, ging niet door, ronde plannen, wijzigen en verwijderen | plan in concept; de schermen wachten op goedkeuring |
-| 4 | [phase-5-offline.md](phase-5-offline.md) (T12 en T13) | offline, nieuwe versie, geen kapotte links, `ACCESSIBILITY.md` | plan in concept; twee schermen zijn goedgekeurd, twee wachten op goedkeuring |
+| 4 | [phase-5-offline.md](phase-5-offline.md) (T12 en T13) | offline, nieuwe versie, geen kapotte links, `ACCESSIBILITY.md` | plan in concept; vier schermen zijn goedgekeurd, `calendar-offline` wacht op goedkeuring |
 
 Deel 3 is op 27 december 2026 verder gesplitst in 3a en 3b (beslissing 77).
 
@@ -81,15 +81,15 @@ De README zegt wat goedgekeurd is, deze tabel wat gebouwd is:
 | 1 | T6 | `login`, `login-error`, `session-expired`, `login-code`, `login-code-error`, `start`, `start-empty`, `no-connection`, `error`, `error-offline`, `page-not-found`, `under-construction` | ja |
 | 1 | T9 | `start-during-round` | ja |
 | 2 | T11 | `welcome`, `set-password`, `set-password-error`, `help`, `error-no-member`, de schermen onder Account (behalve `handbook`, dat later komt) en Integrations | ja |
-| 3a | T9 | de schermen onder Round, My rounds en Errors with a round, en `round-past` | nee |
-| 3a | T10 | de schermen onder Calendar | nee |
+| 3a | T9 | `buddy-needed-list`, `round-past`, `round-past-unreported`, en de schermen onder Round, My rounds (behalve `my-rounds-offline` en `my-rounds-offline-past`) en Errors with a round | nee |
+| 3a | T10 | de schermen onder Calendar (behalve `calendar-offline`) | nee |
 | 3b | T9 | de schermen onder Comment and withdrawal, en `report-result` en `round-not-walked` | nee |
 | 3b | T10 | de schermen onder Planning a round | nee |
-| 4 | T12 | `start-offline`, `update-available` | nee |
+| 4 | T12 | `start-offline`, `calendar-offline`, `my-rounds-offline`, `my-rounds-offline-past`, `update-available` | nee |
 
 `start`, `start-during-round`, `start-empty` en `no-connection` zijn gebouwd naar het ontwerp van 25 en 26 december
-2026. Het ontwerp van 28 december 2026, met een link naar `buddy-needed-list`, bouwt deel 3a
-(`docs/plans/phase-5-rounds.md`, fase 2).
+2026. Het ontwerp van 28 december 2026, met een link naar `buddy-needed-list` en een grijze rand om de
+kaarten, bouwt deel 3a (`docs/plans/phase-5-rounds.md`, fase 2).
 
 De schermen op de pagina "Desktop" (in het canvas "🟡 … · later (fase 5c)") horen bij fase 5c en hebben in die README de
 status "later"; `flow` en `kleuren` zijn overzichten, geen schermen.
@@ -987,9 +987,9 @@ de schermen van de beheerder in fase 5b.
     de app niet weet wie er is. Alternatief: 112 als link in een regel op die schermen; dat scheelt een scherm, maar één
     verkeerde tik belt het alarmnummer.
 62. **Een afgelaste ronde heet "Niet doorgegaan", een ronde zonder loopmaatje "Niet gelopen"** (vastgesteld 28), in
-    Kalender, Mijn rondes en Afgelopen ronde. Op Mijn rondes staan ze met de gelopen rondes onder de kop "Eerder".
-    "Ronde ging niet door" zegt al dat de ronde de status "niet doorgegaan" krijgt. Alternatief: één naam voor beide;
-    dan leest een loper bij noodweer dat er geen loopmaatje was.
+    Kalender, Mijn rondes en Afgelopen ronde. Op Mijn rondes staan ze met de gelopen rondes onder de kop
+    "Eerdere rondes". "Ronde ging niet door" zegt al dat de ronde de status "niet doorgegaan" krijgt. Alternatief: één
+    naam voor beide; dan leest een loper bij noodweer dat er geen loopmaatje was.
 63. **Nieuwe koppeling begint op "Alleen lezen"**. Wie niet kiest, geeft zo het minste recht; wijzigen namens de loper
     is een bewuste keuze. Alternatief: "Lezen en wijzigen" vooraf gekozen; dat scheelt een tik voor wie
     dat wil.
@@ -1340,8 +1340,8 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
 - `docs/design/walker/mobile/README.md`: de afspraken (2x, een maat uit de afbeelding gedeeld door twee is de maat in
   CSS-pixels) en de lijst van schermen met per scherm de status en de hoogte in CSS-pixels.
 - Jij keurt alle schermen goed (beslissing 3), ook de schermen voor inloggen die op 28 november 2026 al goedgekeurd
-  waren: sinds 25 december 2026 staat elk scherm op concept, zodat je ze opnieuw bekijkt. Goedgekeurd zijn 35 schermen:
-  de negen onder Inloggen, de zes onder Start, de negen onder Account, de vier onder Koppelingen, de zes
+  waren: sinds 25 december 2026 staat elk scherm op concept, zodat je ze opnieuw bekijkt. Op 26 december waren er 35
+  goedgekeurd: de negen onder Inloggen, de zes onder Start, de negen onder Account, de vier onder Koppelingen, de zes
   doodlopende schermen (beslissing 44) en `help`. Op 26 december 2026 kregen `set-password` en `set-password-error` een
   nieuwe hulptekst en een nieuwe goedkeuring: "Kies drie of vier losse woorden die niet bij elkaar horen", zonder
   voorbeeld, want een voorbeeld wordt overgenomen. `confirm-identity` heeft dezelfde tekst. Daarna is "drie of vier"
@@ -1355,8 +1355,8 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
   die dag goedgekeurd met `my-account` en `help`, die na hun goedkeuring veranderd waren (beslissingen 69, 74, 75 en
   76). `language` kreeg diezelfde dag een duidelijkere zin over teksten van de vereniging en is opnieuw goedgekeurd. Op
   27 december 2026 zijn zeventien schermen goedgekeurd met een nieuwe export; welke, staat in
-  [phase-5-account.md](phase-5-account.md#schermen-terug-naar-concept). De schermen van deel 3a, 3b en 4 volgen, en
-  `handbook` komt later.
+  [phase-5-account.md](phase-5-account.md#schermen-terug-naar-concept). Op 28 december 2026 volgden de schermen onder
+  Start en My rounds. De andere schermen van deel 3a, 3b en 4 volgen, en `handbook` komt later.
 - Per goedgekeurd scherm: prompt B in de chat van het canvas (titels en een tabel), dan export via het menu van het
   canvas, dan prompt D in Claude Code met die tabel: de PNG's en de status in `docs/design/walker/mobile/`
   (beslissingen 1 en 2).
@@ -1431,14 +1431,16 @@ notitie. Lees de bron van elk scherm opnieuw en ga niet af op wat je eerder deed
 A. Welke schermen er zijn. Verwacht, op bestandsnaam:
    Inloggen: login, login-error, session-expired, login-code, login-code-error, welcome, set-password,
    set-password-error.
-   Start: Main (Start), start-during-round, start-empty, start-offline, no-connection, update-available.
-   Kalender: calendar, calendar-list, calendar-past.
-   Ronde plannen: plan-round, form-error, change-round.
-   Ronde: round-buddy-needed, round-open-spots, round-just-full, round-with-others, round-in-progress, round-alone,
-   round-full.
-   Opmerking en afmelden: add-comment, confirm-withdrawal, confirm-withdrawal-last.
-   Resultaat: report-result, round-not-walked, round-past.
-   Mijn rondes: my-rounds, my-rounds-empty.
+   Start: Main (Start), start-during-round, start-empty, start-offline, no-connection, update-available,
+   buddy-needed-list.
+   Kalender: calendar, calendar-list, calendar-past, calendar-thursday, calendar-offline.
+   Ronde plannen: plan-round, form-error, change-round, delete-round.
+   Ronde: round-buddy-needed, round-open-spots, round-just-full, round-with-others, round-in-progress,
+   round-started-alone, round-alone, round-full.
+   Opmerking en afmelden: add-comment, delete-comment, confirm-withdrawal, confirm-withdrawal-enough,
+   confirm-withdrawal-last.
+   Resultaat: report-result, round-not-walked, round-past, round-past-unreported.
+   Mijn rondes: my-rounds, my-rounds-past, my-rounds-offline, my-rounds-offline-past, my-rounds-empty.
    Fouten bij een ronde: not-found, no-access.
    Mijn account: my-account, my-details, download-data, confirm-identity, confirm-identity-no-code, notifications,
    display, language, help, help-error, install-app, my-activity.
