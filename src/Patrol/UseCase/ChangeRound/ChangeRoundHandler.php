@@ -12,6 +12,9 @@ use App\Patrol\Domain\Round\RoundStart;
 use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\AuditTrail;
 use App\Shared\Domain\Authorization;
+use App\Shared\Domain\ExecutionContext;
+use App\Shared\Domain\Notification;
+use App\Shared\Domain\Notifier;
 use App\Shared\Domain\Transaction;
 use App\Shared\Domain\Unchanged;
 use App\Shared\Domain\WriteAction;
@@ -19,6 +22,10 @@ use DateTimeImmutable;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Uid\Uuid;
 
+/**
+ * Changes a round that has not started. Once its reminder went out, the other walkers get a mail about a new start or
+ * meeting point, as they count on what the reminder said; before that, the reminder tells it.
+ */
 #[WriteAction(authorization: 'round.change', audit: 'round.changed')]
 final readonly class ChangeRoundHandler
 {
@@ -27,8 +34,10 @@ final readonly class ChangeRoundHandler
         private MeetingPointRepository $meetingPoints,
         private Authorization $authorization,
         private AuditTrail $auditTrail,
+        private Notifier $notifier,
         private Transaction $transaction,
         private ClockInterface $clock,
+        private ExecutionContext $executionContext,
     ) {
     }
 
@@ -39,6 +48,7 @@ final readonly class ChangeRoundHandler
             $this->authorization->denyUnlessGranted('round.change', $round);
 
             $before = self::fields($round);
+            $wasReminded = $round->isReminded();
             $round->change(
                 new RoundStart(
                     $input->startsAt instanceof Unchanged ? $round->startsAt() : new DateTimeImmutable($input->startsAt),
@@ -60,7 +70,25 @@ final readonly class ChangeRoundHandler
             if ([] !== $changes) {
                 $this->auditTrail->record(new AuditedAction('round.changed', 'round', $round->id(), $changes));
             }
+            if ($wasReminded && (\array_key_exists('startsAt', $changes) || \array_key_exists('meetingPoint', $changes))) {
+                $this->tellOtherWalkers($round, $before['startsAt']);
+            }
         });
+    }
+
+    private function tellOtherWalkers(Round $round, string $previousStartsAt): void
+    {
+        $actorId = $this->executionContext->actor()?->memberId;
+        foreach ($round->walkerIds() as $walkerId) {
+            if (null !== $actorId && $walkerId->equals($actorId)) {
+                continue;
+            }
+
+            $this->notifier->send(new Notification($walkerId, 'round.changed', [
+                'roundId' => $round->id()->toRfc4122(),
+                'previousStartsAt' => $previousStartsAt,
+            ]));
+        }
     }
 
     private function meetingPoint(?string $id): ?MeetingPoint

@@ -48,6 +48,10 @@ round.walker_withdrawn.subject: Je ronde van {date} heeft te weinig lopers
 round.walker_withdrawn.intro: Een loper heeft zich afgemeld. Nu heeft deze ronde te weinig lopers.
 round.walker_withdrawn.ask: Ken je iemand die mee wil lopen? Vraag het dan. Kun je zelf ook niet meer? Meld je dan af in de app.
 
+round.changed.subject: Je ronde van {date} is gewijzigd
+round.changed.intro: 'De datum, de tijd of het startpunt van je ronde is gewijzigd. Dit is het nieuwe plan:'
+round.changed.withdraw: Kun je dan niet? Meld je dan af in de app.
+
 round.cancelled.subject: De ronde van {date} gaat niet door
 round.cancelled.intro: De ronde van {date} om {time} gaat niet door. Hij staat niet meer in de planning. Je hoeft niets te doen.
 round.cancelled.button: Open de app

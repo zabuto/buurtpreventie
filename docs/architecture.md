@@ -553,7 +553,7 @@ Git and runs no commands.
 as only that module can read what the ids in the message point at:
 `LoginCodeMail`, `InvitationMail`, `TokenCreatedMail` and
 `TokenLimitReachedMail` in Identity,
-`ReminderMail`, `BuddyNeededMail`, `WalkerWithdrawnMail` and `RoundCancelledMail` in Patrol. `MailComposers` finds it
+`ReminderMail`, `BuddyNeededMail`, `WalkerWithdrawnMail`, `RoundChangedMail` and `RoundCancelledMail` in Patrol. `MailComposers` finds it
 by type; a type without one, or with two, is a `LogicException`, and `MailNotifierTest` holds every type in `src/`
 against the composers. `MailRenderer` renders `templates/mail/<name>.html.twig` and `.txt.twig` on one layout, with styles inline
 and the texts of `translations/mail+intl-icu.<locale>.yaml` in the language of the member, or that of the association for
@@ -568,8 +568,10 @@ a round names date, time, daypart, meeting point and how many walk, never who, n
 per local day: the first run of `NotifyBuddyNeeded` from the set hour on claims that day in `buddy_mail_day`
 (`BuddyMailDays::claim()`), in the transaction that marks the calls, also when there is nothing to mail. The table holds
 days only, no member. A walker who withdraws mails the walkers of a round that drops below its minimum at most twice in 24
-hours per round (`WithdrawalMails::claim()`); a further withdrawal goes through without a mail. A deleted round is gone
-when its mail is written, so `round.cancelled` carries the start. The log holds one line per mail, accepted or failed;
+hours per round (`WithdrawalMails::claim()`); a further withdrawal goes through without a mail. A new start or meeting
+point (`ChangeRound`) goes by mail to the other walkers once the reminder of the round went out to any of them
+(`Round::isReminded()`); before that, the reminder tells it. A deleted round is gone when its mail is written, so
+`round.cancelled` carries the start. The log holds one line per mail, accepted or failed;
 what that does and does not tell is in [operations.md](operations.md#mail).
 
 ## MCP server

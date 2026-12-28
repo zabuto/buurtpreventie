@@ -1,0 +1,8 @@
+{% extends 'mail/layout.html.twig' %}
+{% import 'mail/_blocks.html.twig' as mail %}
+
+{% block content %}
+{{ mail.paragraph('round.changed.intro'|trans({}, 'mail', locale)) }}
+{{ include('mail/round/_round.html.twig', {round: round, count: 'others'}) }}
+{{ mail.paragraph('round.changed.withdraw'|trans({}, 'mail', locale)) }}
+{% endblock %}

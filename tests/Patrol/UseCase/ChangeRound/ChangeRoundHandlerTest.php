@@ -10,13 +10,19 @@ use App\Patrol\Domain\Round\Round;
 use App\Patrol\UseCase\ChangeRound\ChangeRound;
 use App\Patrol\UseCase\ChangeRound\ChangeRoundHandler;
 use App\Shared\Domain\AccessDenied;
+use App\Shared\Domain\Actor;
 use App\Shared\Domain\AuditedAction;
+use App\Shared\Domain\Notification;
+use App\Shared\Domain\Role;
 use App\Tests\Patrol\Domain\Round\RoundFixture;
 use App\Tests\Patrol\Fake\InMemoryMeetingPointRepository;
 use App\Tests\Patrol\Fake\InMemoryRoundRepository;
 use App\Tests\Shared\Fake\FakeAuthorization;
+use App\Tests\Shared\Fake\FixedExecutionContext;
 use App\Tests\Shared\Fake\ImmediateTransaction;
 use App\Tests\Shared\Fake\RecordingAuditTrail;
+use App\Tests\Shared\Fake\RecordingNotifier;
+use DateTimeImmutable;
 use Override;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -34,6 +40,7 @@ final class ChangeRoundHandlerTest extends TestCase
     private InMemoryRoundRepository $rounds;
     private InMemoryMeetingPointRepository $meetingPoints;
     private RecordingAuditTrail $auditTrail;
+    private RecordingNotifier $notifier;
     private Round $round;
 
     #[Override]
@@ -42,6 +49,7 @@ final class ChangeRoundHandlerTest extends TestCase
         $this->rounds = new InMemoryRoundRepository();
         $this->meetingPoints = new InMemoryMeetingPointRepository();
         $this->auditTrail = new RecordingAuditTrail();
+        $this->notifier = new RecordingNotifier();
         $this->round = RoundFixture::withWalkers(Uuid::v7(), 1);
         $this->rounds->add($this->round);
     }
@@ -162,6 +170,74 @@ final class ChangeRoundHandlerTest extends TestCase
         $this->assertSame([RoundFixture::STARTS_AT, []], [$this->round->startsAt()->format(\DATE_ATOM), $this->auditTrail->recorded]);
     }
 
+    /**
+     * Whoever gets the reminder later reads the change there. One who signed up after the reminder went out gets none, so
+     * one reminder is enough to tell everybody but the member who changed the round.
+     */
+    #[Test]
+    public function it_tells_the_other_walkers_of_a_new_start_once_the_reminder_went_out(): void
+    {
+        [$owner, $reminded, $late] = [Uuid::v7(), Uuid::v7(), Uuid::v7()];
+        $round = $this->roundOf($owner, $reminded, $late);
+        $round->markReminded($reminded, new DateTimeImmutable(self::NOW));
+
+        $this->handler(actor: $owner)(new ChangeRound($round->id()->toRfc4122(), '2026-11-21T23:00:00+01:00'));
+
+        $parameters = ['roundId' => $round->id()->toRfc4122(), 'previousStartsAt' => RoundFixture::STARTS_AT];
+        $this->assertEquals(
+            [new Notification($reminded, 'round.changed', $parameters), new Notification($late, 'round.changed', $parameters)],
+            $this->notifier->sent,
+        );
+    }
+
+    #[Test]
+    public function it_tells_the_walkers_of_a_new_meeting_point_once_the_reminder_went_out(): void
+    {
+        $walker = Uuid::v7();
+        $round = $this->roundOf($walker);
+        $round->markReminded($walker, new DateTimeImmutable(self::NOW));
+
+        $this->handler()(new ChangeRound($round->id()->toRfc4122(), meetingPointId: $this->meetingPoint('Speeltuin')->id()->toRfc4122()));
+
+        $this->assertSame(['round.changed'], \array_column($this->notifier->sent, 'type'));
+    }
+
+    #[Test]
+    public function it_tells_nobody_before_the_reminder_went_out(): void
+    {
+        $round = $this->roundOf(Uuid::v7(), Uuid::v7());
+
+        $this->handler()(new ChangeRound($round->id()->toRfc4122(), '2026-11-21T23:00:00+01:00'));
+
+        $this->assertSame([], $this->notifier->sent);
+    }
+
+    /**
+     * A mail never holds the note, so one about it would tell the walkers nothing.
+     */
+    #[Test]
+    public function it_tells_nobody_of_a_change_of_the_note_only(): void
+    {
+        $walker = Uuid::v7();
+        $round = $this->roundOf($walker);
+        $round->markReminded($walker, new DateTimeImmutable(self::NOW));
+
+        $this->handler()(new ChangeRound($round->id()->toRfc4122(), self::SAME_START, startNote: 'Bij het hek'));
+
+        $this->assertSame([[], ['round.changed']], [$this->notifier->sent, \array_column($this->auditTrail->recorded, 'action')]);
+    }
+
+    private function roundOf(Uuid $owner, Uuid ...$others): Round
+    {
+        $round = RoundFixture::withWalkers($owner, 1);
+        foreach ($others as $minute => $other) {
+            $round->signUp($other, new DateTimeImmutable(\sprintf('2026-11-11T09:%02d:00+00:00', $minute)));
+        }
+        $this->rounds->add($round);
+
+        return $round;
+    }
+
     private function meetingPoint(string $name): MeetingPoint
     {
         $meetingPoint = MeetingPoint::create($name);
@@ -170,15 +246,17 @@ final class ChangeRoundHandlerTest extends TestCase
         return $meetingPoint;
     }
 
-    private function handler(?FakeAuthorization $authorization = null): ChangeRoundHandler
+    private function handler(?FakeAuthorization $authorization = null, ?Uuid $actor = null): ChangeRoundHandler
     {
         return new ChangeRoundHandler(
             $this->rounds,
             $this->meetingPoints,
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
+            $this->notifier,
             new ImmediateTransaction(),
             new MockClock(self::NOW),
+            new FixedExecutionContext(new Actor($actor ?? Uuid::v7(), [Role::Coordinator])),
         );
     }
 }
