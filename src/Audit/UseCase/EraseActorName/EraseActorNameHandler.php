@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Audit\UseCase\EraseActorName;
 
+use App\Audit\Domain\AuditEntry;
 use App\Audit\Domain\AuditEntryRepository;
 use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\AuditTrail;
@@ -20,7 +21,7 @@ use Symfony\Component\Uid\Uuid;
  * It erases as the last step of the transaction, under the lock on the head: the updates lock the entries and the gaps
  * between them, where a transaction that holds the head may add one.
  */
-#[WriteAction(authorization: 'audit.erase_actor_name', audit: 'audit.actor_name_erased')]
+#[WriteAction(authorization: 'audit.erase_actor_name', audit: AuditEntry::NAME_ERASED)]
 final readonly class EraseActorNameHandler
 {
     public function __construct(
@@ -42,7 +43,7 @@ final readonly class EraseActorNameHandler
                 $this->entries->eraseActorName($memberId);
                 $this->entries->eraseChangesAbout($memberId);
             });
-            $this->auditTrail->record(new AuditedAction('audit.actor_name_erased', 'member', $memberId));
+            $this->auditTrail->record(new AuditedAction(AuditEntry::NAME_ERASED, 'member', $memberId));
         });
     }
 }

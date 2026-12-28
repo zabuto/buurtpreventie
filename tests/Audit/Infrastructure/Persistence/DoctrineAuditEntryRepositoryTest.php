@@ -60,6 +60,25 @@ final class DoctrineAuditEntryRepositoryTest extends KernelTestCase
     }
 
     #[Test]
+    public function it_knows_which_member_it_erased(): void
+    {
+        $jan = Uuid::v7();
+        $piet = Uuid::v7();
+        $this->storedAbout('member', $piet, '2026-11-14T12:00:00+00:00');
+        $this->linked(AuditEntry::of(
+            new AuditedAction('audit.actor_name_erased', 'member', $jan),
+            $piet,
+            'Piet J.',
+            Channel::Web,
+            new DateTimeImmutable('2026-11-15T12:00:00+00:00'),
+        ));
+        $this->entityManager->flush();
+        $entries = new DoctrineAuditEntryRepository($this->entityManager);
+
+        $this->assertSame([true, false], [$entries->isErased($jan), $entries->isErased($piet)]);
+    }
+
+    #[Test]
     public function it_finds_the_entries_of_one_actor_newest_first_a_page_at_a_time(): void
     {
         $jan = Uuid::v7();

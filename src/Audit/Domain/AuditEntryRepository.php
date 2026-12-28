@@ -53,6 +53,12 @@ interface AuditEntryRepository
     public function eraseChangesAbout(Uuid $memberId): void;
 
     /**
+     * Whether the log has erased the member, as last committed. Called after lockHead(): an erasure holds that lock until
+     * its own commit, so the answer stays true until this transaction ends.
+     */
+    public function isErased(Uuid $memberId): bool;
+
+    /**
      * Locks the head of the chain until the commit, so no other transaction links to the same entry, and returns it.
      * Called inside a transaction, as its last step.
      */

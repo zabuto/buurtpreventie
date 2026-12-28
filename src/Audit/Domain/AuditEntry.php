@@ -25,8 +25,13 @@ use Symfony\Component\Uid\Uuid;
 #[ORM\Index(name: 'audit_entry_occurred_at', columns: ['occurred_at'])]
 final class AuditEntry
 {
+    /** The action that tells the log has erased the member it is about. */
+    public const string NAME_ERASED = 'audit.actor_name_erased';
+
+    public const string MEMBER_SUBJECT = 'member';
+    public const string TOKEN_SUBJECT = 'api_token';
+
     private const string SECRET_FIELD = '/password|secret|token|hash/i';
-    private const string MEMBER_SUBJECT = 'member';
     private const int CHAIN_VERSION = 1;
 
     #[ORM\Id]

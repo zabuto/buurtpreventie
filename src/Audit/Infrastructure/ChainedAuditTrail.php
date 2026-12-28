@@ -22,6 +22,8 @@ use Psr\Clock\ClockInterface;
  * Last, because a lock on the head taken any earlier would be held while the transaction waits for another lock,
  * such as that of a round, and two such transactions could deadlock. A rollback drops the step, so a failed
  * transaction takes no position.
+ *
+ * The lock also tells which members the log has erased: an entry of or about one of them joins without what names them.
  */
 final readonly class ChainedAuditTrail implements AuditTrail
 {
@@ -49,7 +51,26 @@ final readonly class ChainedAuditTrail implements AuditTrail
 
         $this->transaction->beforeCommit(function () use ($entry): void {
             $entry->link($this->entries->lockHead(), $this->hasher);
+            $this->forgetErasedMembers($entry);
             $this->entries->append($entry);
         });
+    }
+
+    /**
+     * Removes what erasing a member removes from the entries stored by then.
+     */
+    private function forgetErasedMembers(AuditEntry $entry): void
+    {
+        $actorId = $entry->actorId();
+        if (null !== $actorId && $this->entries->isErased($actorId)) {
+            $entry->eraseActorName();
+            if (AuditEntry::TOKEN_SUBJECT === $entry->subjectType()) {
+                $entry->eraseChanges();
+            }
+        }
+
+        if (AuditEntry::MEMBER_SUBJECT === $entry->subjectType() && $this->entries->isErased($entry->subjectId())) {
+            $entry->eraseChanges();
+        }
     }
 }

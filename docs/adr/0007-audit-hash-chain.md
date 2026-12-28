@@ -45,6 +45,9 @@ writes a minute at most. Requests that sign up for the same round lock that roun
 - **Erasing locks the head first.** Its updates lock the member's entries and the gaps next to them in the indexes, where
   a transaction that holds the head may add one. `EraseActorNameHandler` therefore erases in `beforeCommit()` too, after
   it locks the head, so nobody holds a lock on the entries while they wait for the head.
+- **An entry checks for an erasure under the same lock.** It joins without the name and changed fields of a member the
+  log has erased. The check reads the entry `audit.actor_name_erased`, not the member: a lock on the member taken after
+  the head could deadlock with an erasure, which takes them the other way around.
 - **The lock reads the committed row**, not the copy in the entity manager, which another process may have moved past.
 
 ### Erasing, pruning and old entries

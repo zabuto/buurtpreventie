@@ -165,6 +165,31 @@ final readonly class DoctrineAuditEntryRepository implements AuditEntryRepositor
         ;
     }
 
+    /**
+     * A locking read, as a plain one shows the log as it was when the transaction started. It waits for nobody: every
+     * writer of an entry holds the head.
+     */
+    #[Override]
+    public function isErased(Uuid $memberId): bool
+    {
+        $erasures = $this->entityManager
+            ->createQueryBuilder()
+            ->select('e.id')
+            ->from(AuditEntry::class, 'e')
+            ->where('e.subjectId = :member')
+            ->andWhere("e.subjectType = 'member'")
+            ->andWhere('e.action = :action')
+            ->setParameter('member', $memberId, 'uuid')
+            ->setParameter('action', AuditEntry::NAME_ERASED)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->setLockMode(LockMode::PESSIMISTIC_READ)
+            ->getScalarResult()
+        ;
+
+        return [] !== $erasures;
+    }
+
     #[Override]
     public function lockHead(): ChainLink
     {
