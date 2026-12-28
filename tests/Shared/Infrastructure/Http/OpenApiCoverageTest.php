@@ -42,6 +42,7 @@ final class OpenApiCoverageTest extends WebTestCase
                 401 => $protected,
                 403 => $protected,
                 404 => \str_contains($described['path'], '{'),
+                409 => $protected && !\str_starts_with($operation, 'GET '),
                 422 => $described['takesInput'],
                 429 => $protected,
             ]));

@@ -6,10 +6,12 @@ namespace App\Tests\Support;
 
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 
+#[Group('functional')]
 final class InMemoryKernelTest extends KernelTestCase
 {
     #[Override]

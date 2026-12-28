@@ -8,16 +8,16 @@ use PHPUnit\Framework\Assert;
 use Symfony\Component\Yaml\Yaml;
 
 /**
- * The jobs of ci.yml, and a way to run the script of a step outside GitHub.
+ * The jobs of a workflow, and a way to run the script of a step outside GitHub.
  */
 final readonly class CiWorkflow
 {
     /**
      * @return array<array<mixed>> the jobs by their key
      */
-    public static function jobs(): array
+    public static function jobs(string $file = 'ci.yml'): array
     {
-        $workflow = Yaml::parseFile(__DIR__ . '/../../.github/workflows/ci.yml');
+        $workflow = Yaml::parseFile(__DIR__ . '/../../.github/workflows/' . $file);
         Assert::assertIsArray($workflow);
         $jobs = $workflow['jobs'] ?? null;
         Assert::assertIsArray($jobs);

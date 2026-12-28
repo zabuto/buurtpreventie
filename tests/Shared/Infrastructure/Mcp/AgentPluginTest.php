@@ -6,6 +6,7 @@ namespace App\Tests\Shared\Infrastructure\Mcp;
 
 use Mcp\Capability\Attribute\McpPrompt;
 use Mcp\Capability\Attribute\McpTool;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
@@ -17,6 +18,7 @@ use SplFileInfo;
  * The plugin in plugins/buurtpreventie ships to every member who installs it, and only a new version reaches them: a
  * mistake here stays on their machines until the next release of the plugin.
  */
+#[Group('integration')]
 final class AgentPluginTest extends TestCase
 {
     private const string PLUGIN = __DIR__ . '/../../../../plugins/buurtpreventie';

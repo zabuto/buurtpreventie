@@ -36,8 +36,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Security scan in CI: Opengrep, verified with Cosign, with rules and rule tests in
   `.opengrep/rules/`. A new Opengrep major is reported weekly and after `composer update`.
 - ADRs on Symfony 7.4 LTS and the PHP minimum, the licence, and supply-chain protection.
-- Doctrine ORM and Migrations on MariaDB and MySQL; the PHP extensions `ctype`, `iconv`, `intl` and
-  `mbstring` are required.
+- Doctrine ORM and Migrations on MariaDB and MySQL; the PHP extensions `ctype`, `fileinfo`, `gd`, `iconv`,
+  `intl` and `mbstring` are required.
 - Shared building blocks for handlers: `Transaction`, `ExecutionContext`, `AuditTrail`,
   `Authorization` and `Notifier`, the value objects `EmailAddress` and `LookupKey`, the Doctrine
   type `utc_datetime_immutable`, and authorization through Symfony's voters.
