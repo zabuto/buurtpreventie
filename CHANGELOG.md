@@ -462,6 +462,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   `symfony/psr-http-message-bridge`.
 - Twig on 3.32.1, which fixes four advisories of December 2026 in its sandbox and in the automatic escaping of blocks
   and macros.
+- `egulias/email-validator` on 4.0.7 and `masterminds/html5` on 2.13.1, which fix the three advisories of 28 December
+  2026.
 - No version that `composer.json` allows carries a known critical vulnerability: PHP 8.4.29 or later, and a floor in
   `conflict` for `symfony/psr-http-message-bridge` (7.4.27) and `twig/twig` (3.26).
 - The security scan runs Opengrep 2.x. Its releases are all signed from `main`, so a binary runs only when its
