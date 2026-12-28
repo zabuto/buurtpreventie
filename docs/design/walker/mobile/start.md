@@ -58,12 +58,18 @@ Start; the [list of screens](README.md#start) has their status. Each is an examp
   The card at the top appears 15 minutes before the start. Until the start it says "Je ronde begint zo" and "Start om
   20:00", from the start "Je loopt nu een ronde" and "Gestart om 20:00". The image shows a round that has started.
   The card goes once the round has a report or is cancelled, and at the latest 4 hours after the start.
-- **No buddy needed** (`start-empty`): when no round in the next 7 days needs a walker, "Loopmaatje nodig" holds no
-  cards. It says "Alle rondes hebben genoeg lopers" and "De komende 7 dagen zoekt niemand een loopmaatje. Wil je zelf
-  lopen? Plan een ronde.", with the button "Ronde plannen".
+- **No buddy needed** (`start-empty`, approved on 28 December 2026): when no round in the next 7 days needs a walker,
+  "Loopmaatje nodig" holds no cards, and "De komende 7 dagen" is not below the heading. What the tile says depends on
+  the rounds after those 7 days, counted as for "Daarna nog 3 rondes zonder maatje":
+  - **With later rounds**, as in the image: "Alle rondes van de komende 7 dagen hebben genoeg lopers" and "Daarna zoeken
+    nog 2 rondes een loopmaatje." The first button, "Bekijk deze 2 rondes", opens `buddy-needed-list`; the second is
+    "Ronde plannen". With one round: "Daarna zoekt nog 1 ronde een loopmaatje." and "Bekijk deze ronde".
+  - **Without later rounds:** "Alle rondes hebben genoeg lopers" and "De komende 7 dagen zoekt niemand een loopmaatje.
+    Wil je zelf lopen? Plan een ronde.", with "Ronde plannen" as the only button, in the primary colour. This state has
+    no image.
 - **Only the walker's own round needs a buddy:** there are no cards either, but the text of `start-empty` would be
   untrue. It says "Alleen je eigen ronde zoekt een loopmaatje" and "Wil je vaker lopen? Plan een ronde.", without the
-  tick and with the same button. This state has no image.
+  tick and with the button "Ronde plannen". This state has no image.
 - **Offline** nothing between the top bar and the tab bar can be tapped: no arrows on the rounds and no link to Mijn
   rondes. The cards of the next 7 days are all there, with "Ik loop mee" in grey and once, below the cards, "Je kunt je
   aanmelden als je weer internet hebt." "Daarna nog 3 rondes zonder maatje" is grey, keeps its arrow and is not a link.
@@ -72,8 +78,8 @@ Start; the [list of screens](README.md#start) has their status. Each is an examp
 ## All rounds without a buddy
 
 [`buddy-needed-list`](buddy-needed-list.png), approved on 28 December 2026, opens from "Daarna nog 3 rondes zonder
-maatje" on Start and from "Rondes met Maatje nodig" on an empty Mijn rondes. "Terug" goes to Start, and the tab Start
-stays selected.
+maatje" and "Bekijk deze 2 rondes" on Start, and from "Rondes met Maatje nodig" on an empty Mijn rondes. "Terug" goes to
+Start, and the tab Start stays selected.
 
 - **Rounds:** every coming round that needs a walker, also the ones on Start, earliest first, below "Deze week",
   "Volgende week" and "Later". A week starts on Monday.

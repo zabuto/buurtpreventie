@@ -72,7 +72,7 @@ invitation works once, so the walker logs in first.
 | --- | --- | --- | --- |
 | `start.png` | Start | approved 2026-12-28 | 922 (scrolls) |
 | `start-during-round.png` | Start — tijdens een ronde | approved 2026-12-28 | 851 (scrolls) |
-| `start-empty.png` | Start — geen loopmaatje nodig | approved 2026-12-25 | 844 |
+| `start-empty.png` | Start — geen loopmaatje nodig | approved 2026-12-28 | 844 |
 | `start-offline.png` | Start — offline | approved 2026-12-28 | 907 (scrolls) |
 | `no-connection.png` | Geen verbinding | approved 2026-12-28 | 853 (scrolls) |
 | `update-available.png` | Nieuwe versie beschikbaar | approved 2026-12-28 | 844 |
@@ -252,6 +252,7 @@ in the look of the status "good". The image shows the steps for the iPhone.
 | `calendar-desktop-next.png` | Kalender — desktop, volgende week | later (phase 5c) | 1280 × 900 |
 | `start-desktop.png` | Start — desktop | later (phase 5c) | 1280 × 900 |
 | `buddy-needed-list-desktop.png` | Loopmaatje nodig — desktop | later (phase 5c) | 1280 × 900 |
+| `page-not-found-desktop.png` | Pagina niet gevonden — desktop | later (phase 5c) | 1280 × 900 |
 
 These stand on the page Desktop of the canvas. Once approved, their images go in `docs/design/walker/desktop/`.
 
@@ -371,8 +372,8 @@ A round under way has no colour of its own: a walker in the colour of the text o
 ### Rules for parts that return
 
 - **Teal area:** in dark mode it always has a border in `#2E6E66`, because the area is almost as dark as the card. The
-  round tick ("Alle rondes hebben genoeg lopers" on Start) has one of 2px, a label or a message one of 1px. The tick has
-  no border in light mode. The border is an inset `box-shadow`, so nothing moves between the modes.
+  round tick (on `start-empty`) has one of 2px, a label or a message one of 1px. The tick has no border in light mode.
+  The border is an inset `box-shadow`, so nothing moves between the modes.
 - **Chosen option and active box of a code:** a border of 2px in the primary colour of the theme, in dark mode the one
   for dark mode. It holds for Code invullen, the code at Wachtwoord instellen (via Mijn gegevens) and at Nieuwe
   koppeling — bevestigen, Resultaat melden and Dagdeel in Ronde plannen.
