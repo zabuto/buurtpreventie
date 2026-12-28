@@ -48,7 +48,7 @@ mcp_not_for_role: You may not use the connection with AI apps (MCP). Ask the adm
 browser_only: 'Manage your tokens in the app, not with a token.'
 access_denied: You may not do this.
 reauthentication_required: 'Confirm it is you: enter your password, or log in again with a code.'
-not_found: This does not exist (any more).
+not_found: This does not exist.
 method_not_allowed: This cannot be done at this address.
 not_acceptable: The app cannot answer in that form.
 content_too_large: This is more than the app can take in one request.

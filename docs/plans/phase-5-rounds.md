@@ -12,15 +12,15 @@ Een loper opent een ronde, loopt met één tik mee, ziet de eigen rondes en vind
 | Fase | Stappen klaar | Stand |
 | --- | --- | --- |
 | 1. Basis voor de schermen van een ronde | 0 van 9 | open |
-| 2. Ronde vóór de start, en meelopen | 0 van 11 | Open vraag 1 |
+| 2. Ronde vóór de start, en meelopen | 0 van 12 | Open vraag 1 |
 | 3. Ronde tijdens en na de start | 0 van 7 | Open vraag 1 |
-| 4. Mijn rondes | 0 van 7 | eerste stap: Open vraag 2 |
+| 4. Mijn rondes | 0 van 8 | eerste stap: Open vraag 2 |
 | 5. Kalender: de week | 0 van 8 | Open vraag 1 |
 | 6. Kalender: de lijst | 0 van 3 | Open vraag 1 |
-| 7. Opleveren | 0 van 5 | open |
+| 7. Opleveren | 1 van 5 | open |
 
-- **Per**: 27 december 2026, `develop`, met deel 2 (pull request #105) erin.
-- **Gestopt bij**: nog niet begonnen.
+- **Per**: 29 december 2026, `develop`, met deel 2 (pull request #105) erin.
+- **Gestopt bij**: nog geen code; alleen de naam "Afgelast" (fase 7) staat in de documenten.
 - **Volgende**: fase 1, eerste stap.
 - **Wacht op een mens**: geen, buiten de open vragen.
 - **Let op**: alleen twee stappen in fase 1 wijzigen PHP: die over beslissing 78 en die over een verborgen toelichting.
@@ -59,6 +59,9 @@ ging niet door, plannen, wijzigen en verwijderen (`docs/plans/phase-5-round-acti
 2. **Waar komt een loper uit met "Terug" vanaf een eerdere ronde?** De gebruiker. Blokkeert: de eerste stap van fase 4.
    Staat de kant in het adres, zoals de week (Ontwerp, punt 6), dan is dat Eerder. Staat ze er niet in, dan opent Mijn
    rondes weer op Komend en moet de loper opnieuw kiezen.
+
+3. **Geldt de grens van drie namen (Ontwerp, punt 14) ook op Start en `buddy-needed-list`?** De gebruiker. Blokkeert
+   niets: tot het antwoord staan daar alle namen. Voorstel: ja, dan staan alleen op de ronde zelf alle namen.
 
 De andere vragen zijn beantwoord op 27 december 2026: beslissing 77 (splitsen), 78 (wie een opmerking leest) en 79 (de
 grootte van de app) in `docs/plans/phase-5.md`.
@@ -105,7 +108,7 @@ grootte van de app) in `docs/plans/phase-5.md`.
 
 ## Ontwerp
 
-Punten 1 tot en met 13 vullen in wat de beslissingen openlaten. In `draft` kan de gebruiker ze nog wijzigen.
+Punten 1 tot en met 14 vullen in wat de beslissingen openlaten. In `draft` kan de gebruiker ze nog wijzigen.
 
 1. **Eén scherm Ronde (`frontend/js/screens/round.js`), één functie die de toestand kiest**, in `frontend/js/rounds.js`,
    uit het antwoord, de eigen `id` en de klok. De eerste rij die past, telt:
@@ -160,10 +163,11 @@ Punten 1 tot en met 13 vullen in wat de beslissingen openlaten. In `draft` kan d
 10. **De keuze Week of Lijst** staat in `localStorage` onder `buurtpreventie.calendar-view` en blijft na uitloggen,
     zoals de keuzes van Weergave.
 11. **Een gewist lid** heet "verwijderd lid" (`docs/glossary.md`), bij een opmerking of terugmelding zonder naam.
-    `inactiveWalkerCount` telt mee in "en 2 anderen".
+    `inactiveWalkerCount` telt mee in het aantal lopers, zoals in "Jij en 4 anderen"; staan er namen (punt 14), dan
+    komt het erachter: "Kees en 1 ander".
 12. **De status `cancelled` heet "Afgelast"** (besloten op 28 december 2026). Dat is kort, en bekend van bijvoorbeeld
-    een wedstrijd die niet doorgaat. Het vervangt "Niet doorgegaan" uit beslissing 62; "Niet gelopen" blijft de naam
-    voor een ronde zonder loopmaatje. De knop en het scherm "De ronde ging niet door" houden hun tekst.
+    een wedstrijd die niet doorgaat. "Niet gelopen" is de naam voor een ronde zonder loopmaatje (beslissing 62). De knop
+    en het scherm "De ronde ging niet door" houden hun tekst.
 13. **De week leest per dag** (besloten op 28 december 2026): maandag ochtend, middag en avond, dan dinsdag. Die
     volgorde geldt voor een schermlezer en voor Tab, op een telefoon en op een breed scherm. De HTML gaat daarom per
     dag: elke dag is een groep met een naam, zoals "Vandaag, donderdag 19 november". Op een breed scherm (fase 5c) staan
@@ -171,6 +175,12 @@ Punten 1 tot en met 13 vullen in wat de beslissingen openlaten. In `draft` kan d
     schermlezer eerst alle ochtenden voor en dan alle middagen. De dagdelen hebben een vaste volgorde: ochtend, middag,
     avond. Op een telefoon staan ze van links naar rechts, op een breed scherm van boven naar beneden. De blokken met een
     ronde zijn op beide gelijk: dezelfde kleuren, iconen en teksten, uit dezelfde code.
+14. **Namen van lopers staan op alfabet, op elk scherm, met de loper zelf vooraan** (besloten op 29 december 2026).
+    - **In Kalender en op Mijn rondes** staan bij 1 tot 3 lopers de namen, en bij meer alleen het aantal: "7 lopers", of
+      "Jij en 4 anderen" als de loper meeloopt. Alle namen staan op de ronde zelf.
+    - **De app sorteert**, met de regels van de gekozen taal (`Intl.Collator`), uit één functie voor elk scherm. De API
+      geeft de lopers in de volgorde van aanmelden en weet niet in welke taal de lijst in beeld komt. Alternatief: de
+      API sorteert; dan verandert de volgorde ook voor MCP en voor andere programma's.
 
 | Route | Scherm | Fase |
 | --- | --- | --- |
@@ -245,6 +255,8 @@ en `no-connection` in het ontwerp van 28 december 2026.
   rondes, voor één en voor geen; bij geen blijft de tekst zoals die is. Zoekt in die 7 dagen alleen je eigen ronde een
   loopmaatje, dan is de kop met latere rondes "De komende 7 dagen zoekt alleen je eigen ronde een loopmaatje", met
   dezelfde twee knoppen, en ook daarvoor een test.
+- [ ] De namen van lopers op alfabet, met de loper zelf vooraan (Ontwerp, punt 14), uit één functie, op Ronde, Start en
+  `buddy-needed-list`. Een test met lopers die zich in een andere volgorde aanmeldden, en met een naam met een accent.
 - [ ] Terug in de app na een minuut haalt de ronde opnieuw op (beslissing 36). (Open vraag 1)
 - [ ] Ronde is een kernscherm (beslissing 85): een test met alleen het toetsenbord, een met een traag antwoord en een
   zonder bereik. (Open vraag 1)
@@ -288,6 +300,7 @@ Hangt af van: fase 1 en 2, Open vraag 2. Schermen: `my-rounds`, `my-rounds-past`
   februari begint, op 1 januari om 23:30 uur, waar 93 dagen de grens is, en op een telefoon in een andere tijdzone.
 - [ ] De uitkomst per ronde met de namen uit beslissing 54 en 62 en Ontwerp, punt 12, met een test per
   uitkomst.
+- [ ] De lopers per ronde: namen of het aantal (Ontwerp, punt 14), met een test bij drie en bij vier lopers.
 - [ ] Leeg: geen enkele ronde, en alleen eerdere rondes. De knop "Rondes met Maatje nodig" opent `buddy-needed-list` uit
   fase 2.
 - [ ] Terug in de app na een minuut haalt de lijst opnieuw op (beslissing 36).
@@ -323,8 +336,8 @@ Hangt af van: fase 5, Open vraag 1. Scherm: `calendar-list`.
 
 - [ ] De wissel Week en Lijst (beslissing 5), die de telefoon onthoudt (Ontwerp, punt 10), ook als de browser opslag
   weigert. (Open vraag 1)
-- [ ] De lijst met alleen de dagen met een ronde en de namen van de lopers, "jij" voorop, en een week zonder rondes.
-  (Open vraag 1)
+- [ ] De lijst met alleen de dagen met een ronde, de lopers met hun namen of het aantal (Ontwerp, punt 14), en een week
+  zonder rondes. (Open vraag 1)
 - [ ] Een week die voorbij is, met de uitkomsten uit `calendar-past`. (Open vraag 1)
 
 **Acceptatie**: als fase 2.
@@ -334,7 +347,7 @@ Hangt af van: fase 5, Open vraag 1. Scherm: `calendar-list`.
 Hangt af van: elke fase die klaar is. Blijft er een fase open, dan beschrijft deze fase alleen wat er is.
 
 - [ ] Een ronde vinden in de kalender en meelopen met alleen het toetsenbord, met een browsertest tegen de echte API.
-- [ ] "Afgelast" in plaats van "Niet doorgegaan" (Ontwerp, punt 12) in `docs/glossary.md`, de README van het ontwerp,
+- [x] "Afgelast" in plaats van "Niet doorgegaan" (Ontwerp, punt 12) in `docs/glossary.md`, de README van het ontwerp,
   `docs/plans/plan.md` en `docs/plans/phase-5.md` (beslissing 62 en de lijst van uitkomsten).
 - [ ] `docs/`, `CHANGELOG.md`, `docs/glossary.md` en `docs/threat-model.md` opnieuw gelezen tegen de code: wie een
   telefoonnummer, een opmerking en een toelichting ziet.

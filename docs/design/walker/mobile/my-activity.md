@@ -24,8 +24,8 @@ shows five of them, this page has them all.
 | `round.deleted` | Ronde verwijderd | Round deleted |
 | `comment.added` | Opmerking geplaatst bij de ronde van {date} | Comment added to the round of {date} |
 | `comment.deleted` | Opmerking verwijderd bij de ronde van {date} | Comment deleted from the round of {date} |
-| `report.submitted` | Resultaat gemeld van de ronde van {date} | Result reported of the round of {date} |
-| `report.deleted` | Resultaat verwijderd van de ronde van {date} | Result deleted of the round of {date} |
+| `report.submitted` | Resultaat gemeld van de ronde van {date} | Result reported for the round of {date} |
+| `report.deleted` | Resultaat verwijderd van de ronde van {date} | Result deleted for the round of {date} |
 | `account.logged_in`, `method` is `code` | Ingelogd met een code | Logged in with a code |
 | `account.logged_in`, `method` is `password` | Ingelogd met een wachtwoord | Logged in with a password |
 | `account.logged_in`, `method` is `invitation` | Ingelogd met een uitnodiging | Logged in with an invitation |
