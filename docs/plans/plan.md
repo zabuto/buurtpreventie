@@ -368,7 +368,7 @@ De frontend ís de PWA: dezelfde app krijgt een manifest en een service worker, 
 **Responsive.**
 
 - Mobiel eerst; bruikbaar vanaf 320 px breed en bij 400% zoom zonder horizontaal scrollen.
-- De kalender toont op een telefoon een week, met een rij per dag en de drie dagdelen ernaast, of een lijst; het maandraster alleen op brede schermen. Zeven kolommen op 360 px zijn niet te lezen of aan te tikken.
+- De kalender toont op een telefoon een week, met een rij per dag en de drie dagdelen ernaast, of een lijst. Vanaf 900 px breed toont Kalender dezelfde week met de dagen als kolommen, en heeft Start een maandkalender (Kalender (loopschema)). Zeven kolommen op 360 px zijn niet te lezen of aan te tikken.
 - Tikdoelen minstens 44 × 44 px (WCAG vraagt 24), knoppen voor de hoofdacties 52 px hoog.
 - Volgt systeeminstellingen: donkere modus en minder beweging.
 
@@ -378,8 +378,36 @@ De frontend ís de PWA: dezelfde app krijgt een manifest en een service worker, 
 - **Per ronde een regel in tekst**: "Avond 20:00 · 2 lopers" of "Avond 21:00 · zoekt loopmaatje", met een icoon; kleur komt erbij, niet in plaats van.
 - **Na afloop**: "Gelopen, geen bijzonderheden", "Gelopen, met opmerkingen", "Incident gemeld" of "Nog niet gemeld"; "Niet gelopen" als er geen loopmaatje was en "Niet doorgegaan" voor een geannuleerde ronde (`docs/plans/phase-5.md`, beslissingen 54 en 62).
 - **Eigen rondes** krijgen "Je loopt mee" en vallen op zonder geel als enige signaal.
-- **Telefoon**: een week met drie dagdelen per dag, met een plus in een dagdeel om daar een ronde te plannen, of een lijst met alleen de dagen waarop iets gepland staat. **Breed scherm**: maandraster met de dagdelen als gelabelde regels in elke dag.
+- **Telefoon**: een week met drie dagdelen per dag, met een plus in een dagdeel om daar een ronde te plannen, of een lijst met alleen de dagen waarop iets gepland staat. **Breed scherm**: een week in Kalender en een maand op Start, elk met een eigen doel; zie hieronder.
 - **Ronde toevoegen**: dag, tijd, en optioneel startpunt en opmerking ("start bij de school, route via het park"); een routekaart volgt eventueel in uitbreiding U9.
+
+**Kalender op desktop** (fase 5c, vanaf 900 px breed). Het doel is plannen en meedoen: hier zie je de rondes zelf en doe je er iets mee.
+
+- **Periode**: één week, met knoppen voor de vorige en de volgende week. De kop is "16 – 22 november" met "Week 47 · deze week".
+- **Raster**: dagen als kolommen (Ma t/m Zo), dagdelen als rijen (Ochtend, Middag, Avond).
+- **Per ronde een blok** met icoon, tijd, status in tekst en namen: "20:00 · Niet gelopen · Joost".
+- **Lege dagdelen** in de toekomst hebben een plus: Ronde plannen voor die dag en dat dagdeel. Lege dagdelen die voorbij zijn, zijn grijs en hebben geen plus.
+- **Bovenaan** staan de schakelaar Week/Lijst en de knop Ronde plannen.
+- **Legenda**: KOMENDE RONDES (Jij loopt mee, Loopmaatje nodig, Genoeg lopers je kunt mee, Vol) en EERDERE RONDES (Gelopen, Incident gemeld, Nog niet gemeld, Niet gelopen, Afgelast). Vorige week toont alleen de legenda voor rondes die voorbij zijn, volgende week alleen die voor komende rondes.
+- **Vandaag** heeft een lichte achtergrond in de themakleur en een rondje om het dagnummer. Dagnummers die voorbij zijn, zijn grijs.
+- **Geen zijblok**: de kalender gebruikt de volle breedte.
+- **Een schermlezer leest per dag voor** (ochtend, middag, avond), net als op een telefoon. Elke dag is een groep met een naam, zoals "Vandaag, donderdag 19 november". De zichtbare kolommen komen uit CSS (subgrid), niet uit de volgorde in de HTML.
+- **Een browser zonder subgrid** (Safari ouder dan 16; de app ondersteunt Safari vanaf 15.0) toont ook op een breed scherm de mobiele kalender, met `@supports`.
+- **Onder 900 px breed** toont de app de mobiele kalender: dagen als rijen, dagdelen als kolommen.
+
+**Maandkalender op Start** (fase 5c, desktop). Het doel is in één oogopslag zien hoe de maand loopt. Hij doet denken aan het Loopschema uit v3.
+
+- **Periode**: één maand, met knoppen voor de vorige en de volgende maand.
+- **Per dag** alleen het dagnummer, met daaronder een teken per ronde in de kleur van de status uit de weekkalender. Elke status heeft een eigen vorm of icoon, ook in de legenda, zodat een loper die kleuren slecht ziet hem herkent. Geen tijden, namen of knoppen.
+- **Kleuren in de legenda**: groen is gelopen of genoeg lopers, oranje is melden of loopmaatje nodig, rood is incident, grijs is niet gelopen, afgelast of vol, en de themakleur is jij loopt mee.
+- **Een dag aanklikken** opent de week van die dag in Kalender. Onderaan staat de link "Naar de kalender".
+- **Plannen en meelopen** kan hier niet. Dat doe je in Kalender, of via Loopmaatje nodig op Start.
+- **Elke dag heeft een `aria-label`** met alles wat er die dag is, bijvoorbeeld "vrijdag 13 november: incident gemeld". Een schermlezer leest dat voor.
+- **Vandaag** heeft hetzelfde rondje en dezelfde lichte achtergrond als in Kalender.
+
+**Start op desktop** (fase 5c) is een dashboard. Links staan Je volgende ronde, Nog te doen en Loopmaatje nodig, rechts de maandkalender. Op een telefoon heeft Start (nog) geen maandkalender.
+
+De week en de maand gebruiken allebei `ListRounds`. Een maand valt binnen de grens van 93 dagen.
 
 **Voor elke loper, ook met een oudere telefoon.** Lopers verschillen sterk in digitale vaardigheid, en niet iedereen heeft het nieuwste toestel. De app wordt ontworpen voor de minst ervaren loper.
 
@@ -960,8 +988,8 @@ Op dezelfde basis als fase 5, eerst op een telefoon, met een eigen ontwerp- en g
 
 ### Fase 5c — Frontend op tablet en desktop
 
-- [ ] Responsive vanaf de mobiele schermen: maandraster met dagdelen in de kalender, met pijltjestoetsen; lijsten en formulieren die de breedte benutten; de navigatie voor een breed scherm.
-- [ ] De kalender leest op een breed scherm in dezelfde volgorde als op een telefoon: per dag, met ochtend, middag en avond, en dan de volgende dag (`docs/plans/phase-5-rounds.md`, Ontwerp, punt 13). De HTML blijft per dag; alleen de CSS zet de dagen naast elkaar, met de dagdelen van boven naar beneden. De blokken met een ronde zijn die van de telefoon. Haalt die CSS de tabel weg voor een schermlezer, dan geeft de HTML de rollen zelf. Dezelfde test op de volgorde, ook met Tab, draait op de breedte van een desktop.
+- [ ] Responsive vanaf de mobiele schermen: de week in Kalender met de dagen als kolommen en met pijltjestoetsen, en Start als dashboard met de maandkalender (Kalender (loopschema)); lijsten en formulieren die de breedte benutten; de navigatie voor een breed scherm.
+- [ ] De kalender leest op een breed scherm in dezelfde volgorde als op een telefoon: per dag, met ochtend, middag en avond, en dan de volgende dag (`docs/plans/phase-5-rounds.md`, Ontwerp, punt 13). De HTML blijft per dag, met elke dag als groep met een naam; alleen de CSS zet de dagen naast elkaar, met de dagdelen van boven naar beneden. De blokken met een ronde zijn die van de telefoon. Dezelfde test op de volgorde, ook met Tab, draait op de breedte van een desktop.
 - [ ] Het vinkje "Ingelogd blijven" vanaf 768 px, standaard uit (fase 2, beslissing 9); op een telefoon blijft de loper altijd ingelogd, zonder vinkje (fase 5).
 - [ ] Browsertests op tablet- en desktopbreedte naast die van fase 5.
 
