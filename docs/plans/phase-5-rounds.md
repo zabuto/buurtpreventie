@@ -12,7 +12,7 @@ Een loper opent een ronde, loopt met één tik mee, ziet de eigen rondes en vind
 | Fase | Stappen klaar | Stand |
 | --- | --- | --- |
 | 1. Basis voor de schermen van een ronde | 0 van 9 | open |
-| 2. Ronde vóór de start, en meelopen | 0 van 8 | Open vraag 1 |
+| 2. Ronde vóór de start, en meelopen | 0 van 10 | Open vraag 1 |
 | 3. Ronde tijdens en na de start | 0 van 7 | Open vraag 1 |
 | 4. Mijn rondes | 0 van 5 | Open vraag 1 |
 | 5. Kalender: de week | 0 van 8 | Open vraag 1 |
@@ -35,6 +35,7 @@ Een loper opent een ronde, loopt met één tik mee, ziet de eigen rondes en vind
 
 | Groep in `docs/design/walker/mobile/README.md` | Schermen | Ontwerp |
 | --- | --- | --- |
+| Start | `start`, `start-during-round`, `no-connection`, `buddy-needed-list` | goedgekeurd |
 | Round | alle acht | concept |
 | Result | `round-past`, `round-past-unreported` | concept |
 | My rounds | `my-rounds`, `my-rounds-empty` | concept |
@@ -201,7 +202,8 @@ Hangt af van: deel 2 in `develop`. Deze fase heeft geen goedgekeurd scherm nodig
 ### Fase 2: Ronde vóór de start, en meelopen
 
 Hangt af van: fase 1, Open vraag 1. Schermen: `round-buddy-needed`, `round-open-spots`, `round-just-full`,
-`round-with-others`, `round-alone`, `round-full`.
+`round-with-others`, `round-alone`, `round-full`, `buddy-needed-list`, en `start`, `start-during-round` en
+`no-connection` in het ontwerp van 28 december 2026.
 
 - [ ] De zes schermen op één component, met de tekst over de herinnering zonder aantal dagen (beslissing 53). (Open
   vraag 1)
@@ -216,6 +218,12 @@ Hangt af van: fase 1, Open vraag 1. Schermen: `round-buddy-needed`, `round-open-
   44). (Open vraag 1)
 - [ ] Ronde niet gevonden bij een 404 en Geen toegang bij een 403, met 112 nergens op het scherm (beslissing 61), en een
   link uit een mail die na het inloggen de ronde opent.
+- [ ] Loopmaatje nodig met alle rondes (`buddy-needed-list`): elke komende ronde die een loopmaatje zoekt, uit
+  `GET /staffing-gaps` zonder `days`, onder Deze week, Volgende week en Later. "Ik loop mee" werkt er zoals op Start,
+  uit dezelfde code.
+- [ ] Start: "De komende 7 dagen" onder Loopmaatje nodig, zonder aantal naast de kop. Onder de kaarten de link naar die
+  lijst: "Daarna nog 3 rondes zonder maatje", met een test voor één ronde en voor geen
+  (`docs/design/walker/mobile/start.md`). De link komt samen met het scherm.
 - [ ] Terug in de app na een minuut haalt de ronde opnieuw op (beslissing 36). (Open vraag 1)
 - [ ] Ronde is een kernscherm (beslissing 85): een test met alleen het toetsenbord, een met een traag antwoord en een
   zonder bereik. (Open vraag 1)
@@ -254,7 +262,8 @@ Hangt af van: fase 1, Open vraag 1. Schermen: `my-rounds`, `my-rounds-empty`.
   nieuwste eerst, Ontwerp, punt 9). Een ronde staat er één keer. (Open vraag 1)
 - [ ] De uitkomst per ronde met de namen uit beslissing 54 en 62 en Ontwerp, punt 12, met een test per
   uitkomst. (Open vraag 1)
-- [ ] Leeg: geen enkele ronde, en alleen eerdere rondes. (Open vraag 1)
+- [ ] Leeg: geen enkele ronde, en alleen eerdere rondes. De knop "Rondes met Maatje nodig" opent `buddy-needed-list` uit
+  fase 2. (Open vraag 1)
 - [ ] Terug in de app na een minuut haalt de lijst opnieuw op (beslissing 36). (Open vraag 1)
 - [ ] Mijn rondes is een kernscherm (beslissing 85): een test met alleen het toetsenbord, een met een traag antwoord en
   een zonder bereik. (Open vraag 1)
