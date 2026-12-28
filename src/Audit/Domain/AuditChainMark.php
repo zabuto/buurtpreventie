@@ -7,15 +7,13 @@ namespace App\Audit\Domain;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * One of the two fixed points of the audit chain: the head, the last entry, which every writer locks; and the anchor,
- * the last pruned entry, from which the chain is checked.
+ * The head of the audit chain: the last entry, which every writer locks.
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'audit_chain')]
 final class AuditChainMark
 {
     public const string HEAD = 'head';
-    public const string ANCHOR = 'anchor';
 
     private function __construct(
         #[ORM\Id]
@@ -28,14 +26,11 @@ final class AuditChainMark
     ) {
     }
 
-    /**
-     * @param self::HEAD|self::ANCHOR $name
-     */
-    public static function startOf(string $name): self
+    public static function start(): self
     {
         $start = ChainLink::start();
 
-        return new self($name, $start->position, $start->hash);
+        return new self(self::HEAD, $start->position, $start->hash);
     }
 
     public function name(): string

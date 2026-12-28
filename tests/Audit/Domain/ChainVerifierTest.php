@@ -33,9 +33,9 @@ final class ChainVerifierTest extends TestCase
     #[Test]
     public function it_reports_an_intact_chain_through_its_last_entry(): void
     {
-        [$entries, $head] = $this->chain(ChainLink::start(), 3);
+        [$entries, $head] = $this->chain(3);
 
-        $report = $this->verify(ChainLink::start(), $entries, $head);
+        $report = $this->verify($entries, $head);
 
         $this->assertSame(
             [null, 3, '2026-11-15T12:03:00+00:00', 3],
@@ -44,27 +44,22 @@ final class ChainVerifierTest extends TestCase
     }
 
     #[Test]
-    public function it_reports_an_empty_chain_as_intact_through_the_anchor(): void
+    public function it_reports_an_empty_chain_as_intact(): void
     {
-        $anchor = new ChainLink(12, \str_repeat('a', 32));
+        $report = $this->verify([], ChainLink::start());
 
-        $report = $this->verify($anchor, [], $anchor);
-
-        $this->assertSame([null, 12, null, 0], [$report->break, $report->intactThrough, $report->intactThroughAt, $report->checked]);
+        $this->assertSame([null, 0, null, 0], [$report->break, $report->intactThrough, $report->intactThroughAt, $report->checked]);
     }
 
-    /**
-     * After pruning, the chain is checked from the hash of the last pruned entry.
-     */
     #[Test]
-    public function it_checks_the_chain_from_the_anchor(): void
+    public function it_points_at_the_first_position_when_the_chain_starts_at_a_later_one(): void
     {
-        $anchor = new ChainLink(40, \str_repeat('a', 32));
-        [$entries, $head] = $this->chain($anchor, 2);
+        [$entries, $head] = $this->chain(3);
+        unset($entries[0]);
 
-        $report = $this->verify($anchor, $entries, $head);
+        $report = $this->verify(\array_values($entries), $head);
 
-        $this->assertSame([null, 42], [$report->break, $report->intactThrough]);
+        $this->assertSame([ChainBreakReason::MissingEntry, 1, 0], [$report->break?->reason, $report->break?->position, $report->intactThrough]);
     }
 
     /**
@@ -87,10 +82,10 @@ final class ChainVerifierTest extends TestCase
     #[DataProvider('tamperings')]
     public function it_points_at_an_entry_whose_stored_value_changed(string $property, mixed $value, ChainBreakReason $reason): void
     {
-        [$entries, $head] = $this->chain(ChainLink::start(), 3);
+        [$entries, $head] = $this->chain(3);
         $tampered = [$entries[0], TamperedEntry::of($entries[1], [$property => $value]), $entries[2]];
 
-        $report = $this->verify(ChainLink::start(), $tampered, $head);
+        $report = $this->verify($tampered, $head);
 
         $this->assertSame([$reason, 2, 1], [$report->break?->reason, $report->break?->position, $report->intactThrough]);
     }
@@ -101,10 +96,10 @@ final class ChainVerifierTest extends TestCase
     #[Test]
     public function it_points_at_an_entry_that_lost_its_changes_and_their_hash(): void
     {
-        [$entries, $head] = $this->chain(ChainLink::start(), 3);
+        [$entries, $head] = $this->chain(3);
         $tampered = [$entries[0], TamperedEntry::of($entries[1], ['changes' => null, 'changesHash' => null]), $entries[2]];
 
-        $report = $this->verify(ChainLink::start(), $tampered, $head);
+        $report = $this->verify($tampered, $head);
 
         $this->assertSame([ChainBreakReason::ChangedContent, 2], [$report->break?->reason, $report->break?->position]);
     }
@@ -115,10 +110,10 @@ final class ChainVerifierTest extends TestCase
     #[Test]
     public function it_points_at_a_changed_last_entry(): void
     {
-        [$entries, $head] = $this->chain(ChainLink::start(), 3);
+        [$entries, $head] = $this->chain(3);
         $tampered = [$entries[0], $entries[1], TamperedEntry::of($entries[2], ['action' => 'round.deleted'])];
 
-        $report = $this->verify(ChainLink::start(), $tampered, $head);
+        $report = $this->verify($tampered, $head);
 
         $this->assertSame([ChainBreakReason::ChangedContent, 3], [$report->break?->reason, $report->break?->position]);
     }
@@ -126,10 +121,10 @@ final class ChainVerifierTest extends TestCase
     #[Test]
     public function it_points_at_the_position_of_a_removed_entry(): void
     {
-        [$entries, $head] = $this->chain(ChainLink::start(), 3);
+        [$entries, $head] = $this->chain(3);
         unset($entries[1]);
 
-        $report = $this->verify(ChainLink::start(), \array_values($entries), $head);
+        $report = $this->verify(\array_values($entries), $head);
 
         $this->assertSame([ChainBreakReason::MissingEntry, 2, 1], [$report->break?->reason, $report->break?->position, $report->intactThrough]);
     }
@@ -140,10 +135,10 @@ final class ChainVerifierTest extends TestCase
     #[Test]
     public function it_points_at_the_first_entry_renumbered_after_a_removal(): void
     {
-        [$entries, $head] = $this->chain(ChainLink::start(), 3);
+        [$entries, $head] = $this->chain(3);
         $renumbered = [$entries[0], TamperedEntry::of($entries[2], ['chainPosition' => 2])];
 
-        $report = $this->verify(ChainLink::start(), $renumbered, $head);
+        $report = $this->verify($renumbered, $head);
 
         $this->assertSame([ChainBreakReason::InsertedOrRelinked, 2], [$report->break?->reason, $report->break?->position]);
     }
@@ -151,11 +146,11 @@ final class ChainVerifierTest extends TestCase
     #[Test]
     public function it_points_at_an_entry_inserted_between_two_others(): void
     {
-        [$entries, $head] = $this->chain(ChainLink::start(), 2);
+        [$entries, $head] = $this->chain(2);
         $forged = TamperedEntry::of($entries[1], ['id' => Uuid::v7(), 'chainHash' => \str_repeat('f', 32)]);
         $shifted = [$entries[0], $forged, TamperedEntry::of($entries[1], ['chainPosition' => 3])];
 
-        $report = $this->verify(ChainLink::start(), $shifted, new ChainLink(3, $head->hash));
+        $report = $this->verify($shifted, new ChainLink(3, $head->hash));
 
         $this->assertSame([ChainBreakReason::InsertedOrRelinked, 2], [$report->break?->reason, $report->break?->position]);
     }
@@ -163,14 +158,14 @@ final class ChainVerifierTest extends TestCase
     #[Test]
     public function it_points_at_the_first_of_two_entries_that_swapped_places(): void
     {
-        [$entries, $head] = $this->chain(ChainLink::start(), 3);
+        [$entries, $head] = $this->chain(3);
         $swapped = [
             $entries[0],
             TamperedEntry::of($entries[2], ['chainPosition' => 2]),
             TamperedEntry::of($entries[1], ['chainPosition' => 3]),
         ];
 
-        $report = $this->verify(ChainLink::start(), $swapped, $head);
+        $report = $this->verify($swapped, $head);
 
         $this->assertSame([ChainBreakReason::InsertedOrRelinked, 2], [$report->break?->reason, $report->break?->position]);
     }
@@ -178,10 +173,10 @@ final class ChainVerifierTest extends TestCase
     #[Test]
     public function it_reports_a_head_that_points_past_the_last_entry(): void
     {
-        [$entries, $head] = $this->chain(ChainLink::start(), 3);
+        [$entries, $head] = $this->chain(3);
         \array_pop($entries);
 
-        $report = $this->verify(ChainLink::start(), $entries, $head);
+        $report = $this->verify($entries, $head);
 
         $this->assertSame([ChainBreakReason::HeadMismatch, 3, 2], [$report->break?->reason, $report->break?->position, $report->intactThrough]);
     }
@@ -192,11 +187,11 @@ final class ChainVerifierTest extends TestCase
     #[Test]
     public function it_reports_a_head_set_back_to_an_earlier_entry(): void
     {
-        [$entries, $head] = $this->chain(ChainLink::start(), 3);
+        [$entries, $head] = $this->chain(3);
         $earlier = $entries[1]->chainLink();
         $this->assertNotNull($earlier);
 
-        $report = $this->verify(ChainLink::start(), $entries, $earlier);
+        $report = $this->verify($entries, $earlier);
 
         $this->assertSame([ChainBreakReason::HeadMismatch, 2], [$report->break?->reason, $report->break?->position]);
     }
@@ -204,10 +199,10 @@ final class ChainVerifierTest extends TestCase
     #[Test]
     public function it_counts_an_entry_with_erased_changes_as_intact(): void
     {
-        [$entries, $head] = $this->chain(ChainLink::start(), 2, ['displayName' => ['old' => null, 'new' => 'Anna H.']]);
+        [$entries, $head] = $this->chain(2, ['displayName' => ['old' => null, 'new' => 'Anna H.']]);
         $entries[0]->eraseChanges();
 
-        $report = $this->verify(ChainLink::start(), $entries, $head);
+        $report = $this->verify($entries, $head);
 
         $this->assertSame([null, 2, 1], [$report->break, $report->intactThrough, $report->erased]);
     }
@@ -215,9 +210,9 @@ final class ChainVerifierTest extends TestCase
     #[Test]
     public function it_reports_the_head_it_checked_against(): void
     {
-        [$entries, $head] = $this->chain(ChainLink::start(), 2);
+        [$entries, $head] = $this->chain(2);
 
-        $report = $this->verify(ChainLink::start(), $entries, $head);
+        $report = $this->verify($entries, $head);
 
         $this->assertTrue($report->head->equals($head));
     }
@@ -225,12 +220,12 @@ final class ChainVerifierTest extends TestCase
     /**
      * @param array<string, array{old: scalar|null, new: scalar|null}> $changes
      *
-     * @return array{list<AuditEntry>, ChainLink} the entries after $anchor, each linked to the one before, and the head
+     * @return array{list<AuditEntry>, ChainLink} the entries, each linked to the one before, and the head
      */
-    private function chain(ChainLink $anchor, int $length, array $changes = ['startsAt' => ['old' => '22:00', 'new' => '23:00']]): array
+    private function chain(int $length, array $changes = ['startsAt' => ['old' => '22:00', 'new' => '23:00']]): array
     {
         $entries = [];
-        $link = $anchor;
+        $link = ChainLink::start();
         for ($minute = 1; $minute <= $length; ++$minute) {
             $entry = AuditEntry::of(
                 new AuditedAction('round.changed', 'round', Uuid::v7(), $changes),
@@ -249,9 +244,9 @@ final class ChainVerifierTest extends TestCase
     /**
      * @param list<AuditEntry> $entries
      */
-    private function verify(ChainLink $anchor, array $entries, ChainLink $head): ChainReport
+    private function verify(array $entries, ChainLink $head): ChainReport
     {
-        $verifier = new ChainVerifier($this->hasher, $anchor);
+        $verifier = new ChainVerifier($this->hasher);
         foreach ($entries as $entry) {
             $verifier->add($entry);
         }

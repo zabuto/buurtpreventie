@@ -125,7 +125,7 @@ same on hosting without SSH is planned, not built.
 - **Keep `AUDIT_SECRET` in the backup**, apart from the database backup: without it the chain cannot be checked, and
   with both in one place, whoever takes the backup can rebuild a chain that fits.
 - **Replacing the key is not built.** After a leak of `shared/.env.local`, the chain detects changes by anyone who
-  does not have the leaked key; replacing it needs a key id per entry or a new anchor.
+  does not have the leaked key; replacing it needs a key id per entry.
 - Loading sample data empties the log and starts the chain afresh; that happens only in `dev` and `test`.
 
 ## Mail

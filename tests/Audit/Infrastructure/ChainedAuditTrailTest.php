@@ -94,8 +94,6 @@ final class ChainedAuditTrailTest extends TestCase
     #[Test]
     public function it_links_each_entry_after_the_head_so_the_chain_holds(): void
     {
-        $head = new ChainLink(41, \str_repeat('h', 32));
-        $this->entries->startChainAt($head);
         $trail = $this->trail(null, Channel::Console);
 
         $this->transaction->run(static function () use ($trail): void {
@@ -104,11 +102,11 @@ final class ChainedAuditTrailTest extends TestCase
         });
         $this->transaction->run(static fn() => $trail->record(new AuditedAction('round.deleted', 'round', Uuid::v7())));
 
-        $verifier = new ChainVerifier($this->hasher, $head);
+        $verifier = new ChainVerifier($this->hasher);
         \array_map($verifier->add(...), $this->entries->all());
         $report = $verifier->finish($this->entries->head());
         $this->assertSame(
-            [[42, 43, 44], null],
+            [[1, 2, 3], null],
             [\array_map(static fn(AuditEntry $entry): ?int => $entry->chainPosition(), $this->entries->all()), $report->break],
         );
     }

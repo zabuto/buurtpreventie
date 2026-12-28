@@ -13,10 +13,8 @@ use Override;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Holds the entries a test arranges, the head and anchor of the chain, and records whose name was erased; the bulk
+ * Holds the entries a test arranges, the head of the chain, and records whose name was erased; the bulk
  * updates and the lock on the head have their own database test.
- *
- * @mago-expect lint:cyclomatic-complexity - one fake for the whole interface, so a test arranges entries and chain in one place
  */
 final class RecordingAuditEntryRepository implements AuditEntryRepository
 {
@@ -27,22 +25,11 @@ final class RecordingAuditEntryRepository implements AuditEntryRepository
     private array $entries = [];
 
     private ChainLink $head;
-    private ChainLink $anchor;
     private bool $headIsLocked = false;
 
     public function __construct()
     {
         $this->head = ChainLink::start();
-        $this->anchor = ChainLink::start();
-    }
-
-    /**
-     * Sets both fixed points of the chain, as after pruning or for entries from before the chain.
-     */
-    public function startChainAt(ChainLink $link): void
-    {
-        $this->head = $link;
-        $this->anchor = $link;
     }
 
     /**
@@ -192,12 +179,6 @@ final class RecordingAuditEntryRepository implements AuditEntryRepository
     }
 
     #[Override]
-    public function anchor(): ChainLink
-    {
-        return $this->anchor;
-    }
-
-    #[Override]
     public function chainAfter(int $position, int $limit): array
     {
         $entries = \array_values(\array_filter(
@@ -210,47 +191,13 @@ final class RecordingAuditEntryRepository implements AuditEntryRepository
     }
 
     #[Override]
-    public function countUnchainedThrough(int $position): int
+    public function firstBeforeStart(): ?int
     {
-        return \count(\array_filter(
-            $this->entries,
-            static fn(AuditEntry $entry): bool => ($entry->chainPosition() ?? \PHP_INT_MAX) <= $position && null === $entry->chainLink(),
-        ));
-    }
-
-    #[Override]
-    public function firstMisplacedThrough(ChainLink $anchor): ?int
-    {
-        $positions = \array_map(
-            static fn(AuditEntry $entry): int => (int) $entry->chainPosition(),
-            \array_filter(
-                $this->entries,
-                static fn(AuditEntry $entry): bool => (
-                    $entry->chainPosition() <= $anchor->position
-                    && ($anchor->isHashed() || $entry->chainPosition() < 1 || null !== $entry->chainLink())
-                ),
-            ),
+        $positions = \array_filter(
+            \array_map(static fn(AuditEntry $entry): int => (int) $entry->chainPosition(), $this->entries),
+            static fn(int $position): bool => $position < 1,
         );
 
         return [] === $positions ? null : \min($positions);
-    }
-
-    #[Override]
-    public function pruneThrough(int $position): void
-    {
-        if ($position > $this->anchor->position) {
-            $next = $this->chainAfter($position - 1, 1)[0] ?? null;
-            $link = $next?->chainLink();
-            if (null === $link || $link->position !== $position) {
-                throw new LogicException(\sprintf('No linked audit entry holds position %d.', $position));
-            }
-
-            $this->anchor = $link;
-        }
-
-        $this->entries = \array_values(\array_filter(
-            $this->entries,
-            static fn(AuditEntry $entry): bool => ($entry->chainPosition() ?? \PHP_INT_MAX) > $position,
-        ));
     }
 }

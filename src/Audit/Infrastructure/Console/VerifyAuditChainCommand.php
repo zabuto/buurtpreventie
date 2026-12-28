@@ -42,38 +42,29 @@ final class VerifyAuditChainCommand extends Command
         $io = new SymfonyStyle($input, $output);
         $report = $this->runAs->system(Channel::Console, fn(): VerifyAuditChainOutput => ($this->handler)(new VerifyAuditChain()));
 
-        $intactThrough = null === $report->intactThroughAt
-            ? \sprintf('entry %d, where the check starts', $report->intactThrough)
-            : \sprintf('entry %d (%s)', $report->intactThrough, $report->intactThroughAt);
-        $notes = \array_values(\array_filter([
-            \sprintf(
-                'Last position: %d. Note it down outside this server: the chain cannot show that the newest entries were removed and the head set back.',
-                $report->lastPosition,
-            ),
-            0 === $report->startsAfter
-                ? null
-                : \sprintf(
-                    'The check starts after entry %d; the entries up to there were pruned or come from before the chain.',
-                    $report->startsAfter,
-                ),
-            0 === $report->erased
-                ? null
-                : \sprintf('Entries with changed fields erased with a member: %d. Their place in the chain holds.', $report->erased),
-            0 === $report->beforeChain ? null : \sprintf('Entries from before the chain, which are not checked: %d.', $report->beforeChain),
-        ]));
+        $intact = null === $report->intactThroughAt
+            ? 'No entry holds.'
+            : \sprintf('It is intact from the first entry through entry %d (%s).', $report->intactThrough, $report->intactThroughAt);
+        $notes = [\sprintf(
+            'Last position: %d. Note it down outside this server: the chain cannot show that the newest entries were removed and the head set back.',
+            $report->lastPosition,
+        )];
+        if ($report->erased > 0) {
+            $notes[] = \sprintf('Entries with changed fields erased with a member: %d. Their place in the chain holds.', $report->erased);
+        }
 
         if (null === $report->breakReason) {
-            $io->success(\sprintf('The audit chain is intact through %s.', $intactThrough));
+            $io->success(0 === $report->checked ? 'The audit log has no entries.' : 'The audit chain holds. ' . $intact);
             $io->text($notes);
 
             return Command::SUCCESS;
         }
 
         $io->error(\sprintf(
-            'The audit chain breaks at entry %d: %s. It is intact through %s.',
+            'The audit chain breaks at entry %d: %s. %s',
             (int) $report->breakPosition,
             self::REASONS[$report->breakReason] ?? $report->breakReason,
-            $intactThrough,
+            $intact,
         ));
         $io->text($notes);
 

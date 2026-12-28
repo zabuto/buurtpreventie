@@ -496,14 +496,12 @@ the member or an API token of theirs, as those hold a display name or the name o
 while it waits for another lock, such as that of a round. Erasing changes entries at that moment too, under the same
 lock, so an entry that joins knows whether the log has erased the member who acted or whom it is about
 (`AuditEntryRepository::isErased()`), and then joins without their name or changed fields.
-The row `anchor` keeps the last pruned entry
-(`AuditEntryRepository::pruneThrough()`, which nothing calls until the retention cleanup of phase 6b), from where
-`app:audit:verify` (`VerifyAuditChain`, `audit.verify`, system only) walks the chain in batches of 500 inside one
-transaction. `ChainVerifier` reports the first position that does not hold: a changed value, a missing position, an
-entry inserted or moved, or a head that does not point at the last entry; an entry whose hash does not fit is judged
-by whether the next entry or the head links to its stored hash. At or before the anchor only entries from before the
-chain may stand, and none once the log is pruned (`AuditEntryRepository::firstMisplacedThrough()`).
-Entries from before the chain have a position but no hash, and are counted apart. Whoever can change the database can
+`app:audit:verify` (`VerifyAuditChain`, `audit.verify`, system only) walks the chain from its first entry in batches of
+500 inside one transaction. `ChainVerifier` reports the first position that does not hold: a changed value, a missing
+position, an entry inserted or moved, or a head that does not point at the last entry; an entry whose hash does not fit is judged
+by whether the next entry or the head links to its stored hash. An entry before
+position 1 is a break too (`AuditEntryRepository::firstBeforeStart()`). Nothing prunes the log until the retention
+cleanup of phase 6b; ADR 0007 holds the rule for it. Whoever can change the database can
 still remove the newest entries and set the head back to an earlier one they know; the command shows the last
 position, so an admin can note it down elsewhere.
 

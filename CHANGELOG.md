@@ -154,7 +154,7 @@ versions follow [Semantic Versioning](https://semver.org/).
   database visible: each entry takes the next position as the last step of its transaction, under a lock on the head.
   `symfony console app:audit:verify` reports the chain intact through an entry, or the first entry that was changed,
   removed or inserted, and exits with 1 then. Erasing a member also removes the changed fields of every entry about
-  that member or an API token of theirs; the chain holds. Entries from before the chain get a position and stay unchecked.
+  that member or an API token of theirs; the chain holds.
 - The `demo` sample set is the association "Buurtpreventie Voorbeeldwijk", with the colours and logo of the screen designs, and
   the coordinator as contact, all set through the settings and uploads; `edge` has a name at the limit of 100
   characters and a short name of two letters. CI checks the audit chain after loading each set.
@@ -466,8 +466,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   certificate also names the commit of the version's tag.
 - The security scan picks only an immutable Opengrep release, so a binary replaced on a release older than 7 days
   never runs without its cooldown.
-- `app:audit:verify` also checks the entries before the start of the chain: after pruning none may stand there, and
-  before it only entries from before the chain.
+- `app:audit:verify` checks the audit log from its first entry: an entry without a hash, or before the first position,
+  is a break.
 - Mail goes out after the response where the web server allows it (PHP-FPM and LiteSpeed), and a request for a login
   code gets the same answers for every address. Its limit counts an IPv6 network as one address.
 - A new email address for a member ends the login codes and invitations that went to the old one, also when one is

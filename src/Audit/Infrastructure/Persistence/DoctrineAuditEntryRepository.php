@@ -190,10 +190,28 @@ final readonly class DoctrineAuditEntryRepository implements AuditEntryRepositor
         return [] !== $erasures;
     }
 
+    /**
+     * A refresh with a lock reads the committed row with SELECT ... FOR UPDATE; the copy in the entity manager may
+     * be older, as another process may have moved the head since this one read it.
+     *
+     * A head that does not exist, after sample data emptied every table, starts at the start of the chain; the
+     * inserted row is locked until the commit like a read one.
+     */
     #[Override]
     public function lockHead(): ChainLink
     {
-        return $this->lockedMark(AuditChainMark::HEAD)->link();
+        $head = $this->entityManager->find(AuditChainMark::class, AuditChainMark::HEAD);
+        if (null === $head) {
+            $head = AuditChainMark::start();
+            $this->entityManager->persist($head);
+            $this->entityManager->flush();
+
+            return $head->link();
+        }
+
+        $this->entityManager->refresh($head, LockMode::PESSIMISTIC_WRITE);
+
+        return $head->link();
     }
 
     /**
@@ -218,16 +236,20 @@ final readonly class DoctrineAuditEntryRepository implements AuditEntryRepositor
         $this->entityManager->flush();
     }
 
+    /**
+     * A missing row, after sample data emptied every table, is the start of the chain.
+     */
     #[Override]
     public function head(): ChainLink
     {
-        return $this->freshMark(AuditChainMark::HEAD);
-    }
+        $head = $this->entityManager->find(AuditChainMark::class, AuditChainMark::HEAD);
+        if (null === $head) {
+            return ChainLink::start();
+        }
 
-    #[Override]
-    public function anchor(): ChainLink
-    {
-        return $this->freshMark(AuditChainMark::ANCHOR);
+        $this->entityManager->refresh($head);
+
+        return $head->link();
     }
 
     /**
@@ -256,103 +278,17 @@ final readonly class DoctrineAuditEntryRepository implements AuditEntryRepositor
     }
 
     #[Override]
-    public function countUnchainedThrough(int $position): int
+    public function firstBeforeStart(): ?int
     {
-        return (int) $this->entityManager
-            ->createQueryBuilder()
-            ->select('COUNT(e.id)')
-            ->from(AuditEntry::class, 'e')
-            ->where('e.chainPosition <= :position')
-            ->andWhere('e.chainHash IS NULL')
-            ->setParameter('position', $position)
-            ->getQuery()
-            ->getSingleScalarResult()
-        ;
-    }
-
-    #[Override]
-    public function firstMisplacedThrough(ChainLink $anchor): ?int
-    {
-        $query = $this->entityManager
+        $position = $this->entityManager
             ->createQueryBuilder()
             ->select('MIN(e.chainPosition)')
             ->from(AuditEntry::class, 'e')
-            ->where('e.chainPosition <= :position')
-            ->setParameter('position', $anchor->position)
+            ->where('e.chainPosition < 1')
+            ->getQuery()
+            ->getSingleScalarResult()
         ;
-        if (!$anchor->isHashed()) {
-            $query->andWhere('e.chainHash IS NOT NULL OR e.chainPosition < 1');
-        }
-
-        $position = $query->getQuery()->getSingleScalarResult();
 
         return null === $position ? null : (int) $position;
-    }
-
-    /**
-     * The anchor is locked first, so two prunes at once move it in turn rather than past each other, and flushed at
-     * once, as a later lock refreshes it from the database.
-     */
-    #[Override]
-    public function pruneThrough(int $position): void
-    {
-        $anchor = $this->lockedMark(AuditChainMark::ANCHOR);
-
-        if ($position > $anchor->link()->position) {
-            $last = $this->entityManager->getRepository(AuditEntry::class)->findOneBy(['chainPosition' => $position]);
-            $link = $last?->chainLink();
-            if (null === $link) {
-                throw new LogicException(\sprintf('No linked audit entry holds position %d.', $position));
-            }
-
-            $anchor->moveTo($link);
-            $this->entityManager->flush();
-        }
-
-        $this->entityManager
-            ->createQuery(\sprintf('DELETE FROM %s e WHERE e.chainPosition <= :position', AuditEntry::class))
-            ->setParameter('position', $position)
-            ->execute()
-        ;
-    }
-
-    /**
-     * A refresh with a lock reads the committed row with SELECT ... FOR UPDATE; the copy in the entity manager may
-     * be older, as another process may have moved the mark since this one read it.
-     *
-     * A mark that does not exist, after sample data emptied every table, starts at the start of the chain; the
-     * inserted row is locked until the commit like a read one.
-     *
-     * @param AuditChainMark::HEAD|AuditChainMark::ANCHOR $name
-     */
-    private function lockedMark(string $name): AuditChainMark
-    {
-        $mark = $this->entityManager->find(AuditChainMark::class, $name);
-        if (null === $mark) {
-            $mark = AuditChainMark::startOf($name);
-            $this->entityManager->persist($mark);
-            $this->entityManager->flush();
-
-            return $mark;
-        }
-
-        $this->entityManager->refresh($mark, LockMode::PESSIMISTIC_WRITE);
-
-        return $mark;
-    }
-
-    /**
-     * A missing row, after sample data emptied every table, is the start of the chain.
-     */
-    private function freshMark(string $name): ChainLink
-    {
-        $mark = $this->entityManager->find(AuditChainMark::class, $name);
-        if (null === $mark) {
-            return ChainLink::start();
-        }
-
-        $this->entityManager->refresh($mark);
-
-        return $mark->link();
     }
 }

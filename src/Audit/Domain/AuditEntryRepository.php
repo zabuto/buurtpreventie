@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace App\Audit\Domain;
 
-use LogicException;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Entries are only added, through the AuditTrail, each as the next link of the chain; the changes allowed are wiping
- * what an erased member leaves behind and pruning old entries, neither of which breaks the chain.
+ * Entries are only added, through the AuditTrail, each as the next link of the chain; the one change allowed is wiping
+ * what an erased member leaves behind, which does not break the chain.
  */
 interface AuditEntryRepository
 {
@@ -72,31 +71,12 @@ interface AuditEntryRepository
     public function head(): ChainLink;
 
     /**
-     * Where checking the chain starts: the last pruned entry, or the start of the chain.
-     */
-    public function anchor(): ChainLink;
-
-    /**
      * @return list<AuditEntry> at most $limit entries with a position above $position, in the order of their position
      */
     public function chainAfter(int $position, int $limit): array;
 
     /**
-     * Counts the entries from before the chain, which have a position but no hash, up to and including $position.
+     * The lowest position below 1 that holds an entry, where the chain has no place; null when there is none.
      */
-    public function countUnchainedThrough(int $position): int;
-
-    /**
-     * The lowest position at or below the anchor that holds an entry which does not belong there: any entry when the
-     * anchor is a pruned one, otherwise an entry with a hash or with a position below 1.
-     */
-    public function firstMisplacedThrough(ChainLink $anchor): ?int;
-
-    /**
-     * Removes every entry up to and including $position and moves the anchor to the last one removed, inside the
-     * running transaction, so the chain stays checkable from there.
-     *
-     * @throws LogicException when no linked entry holds $position past the anchor
-     */
-    public function pruneThrough(int $position): void;
+    public function firstBeforeStart(): ?int;
 }
