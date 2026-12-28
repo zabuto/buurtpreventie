@@ -87,6 +87,8 @@ test('a notice from before the end of a session does not come back after the log
     });
     await joinButton(page).click();
     await expect(notice(page)).toContainText('Je loopt mee op');
+    // The focus moves once the lists are in. Lists that arrive after the clock moved count as fresh, and then Start asks nothing.
+    await expect(page.getByRole('heading', { name: 'Loopmaatje nodig' })).toBeFocused();
     member = [401, { type: 'urn:buurtpreventie:problem:unauthorized' }];
     await page.clock.fastForward('01:01');
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
