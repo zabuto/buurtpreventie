@@ -18,6 +18,7 @@ final readonly class ArchiveMeetingPointController
     ) {
     }
 
+    #[OA\Post(summary: 'Archives a meeting point.')]
     #[Route(
         '/admin/meeting-points/{meetingPointId}/archive',
         name: 'patrol_archive_meeting_point',

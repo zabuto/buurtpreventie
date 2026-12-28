@@ -21,6 +21,7 @@ final readonly class SignUpForRoundController
     /**
      * A PUT, so a repeat signs up nobody twice and answers the same.
      */
+    #[OA\Put(summary: 'Signs you up for a round, or the member in the path.')]
     #[Route('/rounds/{roundId}/walkers/me', name: 'patrol_sign_up_for_round', requirements: ['roundId' => Requirement::UUID], methods: ['PUT'])]
     #[Route(
         '/rounds/{roundId}/walkers/{memberId}',

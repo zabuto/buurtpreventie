@@ -24,6 +24,7 @@ final readonly class ReportRoundResultController
     /**
      * The round comes from the path: the body needs no round id, and one it carries counts for nothing.
      */
+    #[OA\Post(summary: 'Reports the result of a round.')]
     #[Route('/rounds/{roundId}/reports', name: 'patrol_report_round_result', requirements: ['roundId' => Requirement::UUID], methods: ['POST'])]
     #[OA\Response(
         response: 201,

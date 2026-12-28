@@ -18,6 +18,7 @@ final readonly class RestoreOutcomeController
     ) {
     }
 
+    #[OA\Delete(summary: 'Restores an archived outcome.')]
     #[Route('/admin/outcomes/{outcomeId}/archive', name: 'patrol_restore_outcome', requirements: ['outcomeId' => Requirement::UUID], methods: ['DELETE'])]
     #[OA\Response(response: 204, description: 'Restored, also when it was not archived.')]
     public function __invoke(string $outcomeId): Response

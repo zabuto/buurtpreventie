@@ -22,6 +22,7 @@ final readonly class ChangeMemberController
     /**
      * The member comes from the path: the body needs no member id, and one it carries counts for nothing.
      */
+    #[OA\Patch(summary: 'Changes the details of a member.')]
     #[Route('/admin/members/{memberId}', name: 'membership_change_member', requirements: ['memberId' => Requirement::UUID], methods: ['PATCH'])]
     #[OA\Response(response: 204, description: 'Changed.')]
     public function __invoke(

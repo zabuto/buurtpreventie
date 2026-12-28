@@ -22,6 +22,7 @@ final readonly class RequestLoginCodeController
     ) {
     }
 
+    #[OA\Post(summary: 'Sends a login code by email.')]
     #[Route('/auth/login-code', name: self::ROUTE, methods: ['POST'])]
     #[OA\Response(
         response: 202,

@@ -22,6 +22,7 @@ final readonly class ChangeMemberRolesController
     /**
      * The member comes from the path: the body needs no member id, and one it carries counts for nothing.
      */
+    #[OA\Put(summary: 'Sets the roles of a member.')]
     #[Route('/admin/members/{memberId}/roles', name: 'membership_change_member_roles', requirements: ['memberId' => Requirement::UUID], methods: ['PUT'])]
     #[OA\Response(response: 204, description: 'The roles are set. A member who loses the role walker is withdrawn from every round that has not started.')]
     public function __invoke(

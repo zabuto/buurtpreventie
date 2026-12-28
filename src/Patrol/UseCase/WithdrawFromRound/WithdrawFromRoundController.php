@@ -21,6 +21,7 @@ final readonly class WithdrawFromRoundController
     /**
      * Withdrawing someone who is not signed up answers the same, so a repeat does no harm.
      */
+    #[OA\Delete(summary: 'Withdraws you from a round, or the member in the path.')]
     #[Route('/rounds/{roundId}/walkers/me', name: 'patrol_withdraw_from_round', requirements: ['roundId' => Requirement::UUID], methods: ['DELETE'])]
     #[Route(
         '/rounds/{roundId}/walkers/{memberId}',

@@ -20,6 +20,7 @@ final readonly class SummariseRoundReportsController
     ) {
     }
 
+    #[OA\Get(summary: 'Counts the reports of a period per outcome, and the incidents per month.')]
     #[Route('/reports/summary', name: 'patrol_summarise_round_reports', methods: ['GET'])]
     #[OA\Response(
         response: 200,

@@ -19,6 +19,7 @@ final readonly class GetMemberController
     ) {
     }
 
+    #[OA\Get(summary: 'Gives the details of a member.')]
     #[Route('/admin/members/{memberId}', name: 'membership_get_member', requirements: ['memberId' => Requirement::UUID], methods: ['GET'])]
     #[OA\Response(
         response: 200,

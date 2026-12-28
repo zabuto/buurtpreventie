@@ -18,6 +18,7 @@ final readonly class DeleteRoundController
     ) {
     }
 
+    #[OA\Delete(summary: 'Deletes a round.')]
     #[Route('/rounds/{roundId}', name: 'patrol_delete_round', requirements: ['roundId' => Requirement::UUID], methods: ['DELETE'])]
     #[OA\Response(response: 204, description: 'Deleted.')]
     public function __invoke(string $roundId): Response

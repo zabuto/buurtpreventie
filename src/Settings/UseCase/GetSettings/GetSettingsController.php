@@ -18,6 +18,7 @@ final readonly class GetSettingsController
     ) {
     }
 
+    #[OA\Get(summary: 'Gives every setting of the association.')]
     #[Route('/admin/settings', name: 'settings_get', methods: ['GET'])]
     #[OA\Response(
         response: 200,

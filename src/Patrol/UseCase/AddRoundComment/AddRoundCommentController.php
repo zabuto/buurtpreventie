@@ -24,6 +24,7 @@ final readonly class AddRoundCommentController
     /**
      * The round comes from the path: the body needs no round id, and one it carries counts for nothing.
      */
+    #[OA\Post(summary: 'Adds a comment to a round.')]
     #[Route('/rounds/{roundId}/comments', name: 'patrol_add_round_comment', requirements: ['roundId' => Requirement::UUID], methods: ['POST'])]
     #[OA\Response(
         response: 201,

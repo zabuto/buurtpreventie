@@ -18,6 +18,7 @@ final readonly class CheckHealthController
     ) {
     }
 
+    #[OA\Get(summary: 'Tells whether the app answers.')]
     #[Route('/health', name: 'maintenance_check_health', methods: ['GET'])]
     #[OA\Response(
         response: 200,

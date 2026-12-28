@@ -18,6 +18,7 @@ final readonly class ArchiveOutcomeController
     ) {
     }
 
+    #[OA\Post(summary: 'Archives an outcome.')]
     #[Route('/admin/outcomes/{outcomeId}/archive', name: 'patrol_archive_outcome', requirements: ['outcomeId' => Requirement::UUID], methods: ['POST'])]
     #[OA\Response(response: 204, description: 'Archived, also when it already was.')]
     public function __invoke(string $outcomeId): Response

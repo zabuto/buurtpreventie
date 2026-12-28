@@ -20,6 +20,7 @@ final readonly class CreateMeetingPointController
     ) {
     }
 
+    #[OA\Post(summary: 'Adds a meeting point.')]
     #[Route('/admin/meeting-points', name: 'patrol_create_meeting_point', methods: ['POST'])]
     #[OA\Response(
         response: 201,

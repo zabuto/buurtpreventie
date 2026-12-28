@@ -20,6 +20,7 @@ final readonly class CreateOutcomeController
     ) {
     }
 
+    #[OA\Post(summary: 'Adds an outcome.')]
     #[Route('/admin/outcomes', name: 'patrol_create_outcome', methods: ['POST'])]
     #[OA\Response(
         response: 201,

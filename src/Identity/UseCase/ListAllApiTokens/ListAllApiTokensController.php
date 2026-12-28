@@ -18,6 +18,7 @@ final readonly class ListAllApiTokensController
     ) {
     }
 
+    #[OA\Get(summary: 'Lists the API tokens of every member.')]
     #[Route('/admin/api-tokens', name: 'identity_list_all_api_tokens', methods: ['GET'])]
     #[OA\Response(
         response: 200,

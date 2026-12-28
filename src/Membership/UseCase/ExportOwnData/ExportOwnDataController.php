@@ -20,6 +20,7 @@ final readonly class ExportOwnDataController
     ) {
     }
 
+    #[OA\Get(summary: 'Exports your own data as a JSON file.')]
     #[Route('/me/export', name: 'membership_export_own_data', methods: ['GET'])]
     #[OA\Response(
         response: 200,

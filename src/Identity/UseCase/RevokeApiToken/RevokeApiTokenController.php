@@ -18,6 +18,7 @@ final readonly class RevokeApiTokenController
     ) {
     }
 
+    #[OA\Delete(summary: 'Revokes one of your own API tokens.')]
     #[Route('/me/tokens/{tokenId}', name: 'identity_revoke_api_token', requirements: ['tokenId' => Requirement::UUID], methods: ['DELETE'])]
     #[OA\Response(response: 204, description: 'Revoked.')]
     public function __invoke(string $tokenId): Response

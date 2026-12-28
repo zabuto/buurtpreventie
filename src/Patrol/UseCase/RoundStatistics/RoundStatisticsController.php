@@ -20,6 +20,7 @@ final readonly class RoundStatisticsController
     ) {
     }
 
+    #[OA\Get(summary: 'Gives the statistics of the rounds in a period.')]
     #[Route('/stats', name: 'patrol_round_statistics', methods: ['GET'])]
     #[OA\Response(
         response: 200,

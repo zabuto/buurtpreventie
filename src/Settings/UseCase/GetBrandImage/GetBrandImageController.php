@@ -26,6 +26,7 @@ final readonly class GetBrandImageController
     /**
      * A new image gets new file names, so a file never changes and may be cached for a year.
      */
+    #[OA\Get(summary: 'Gives one size of the logo or icon.')]
     #[Route('/media/brand/{file}', name: 'settings_get_brand_image', methods: ['GET'])]
     #[OA\Response(
         response: 200,

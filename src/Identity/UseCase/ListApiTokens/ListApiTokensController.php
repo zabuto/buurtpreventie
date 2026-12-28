@@ -18,6 +18,7 @@ final readonly class ListApiTokensController
     ) {
     }
 
+    #[OA\Get(summary: 'Lists your own API tokens.')]
     #[Route('/me/tokens', name: 'identity_list_api_tokens', methods: ['GET'])]
     #[OA\Response(
         response: 200,

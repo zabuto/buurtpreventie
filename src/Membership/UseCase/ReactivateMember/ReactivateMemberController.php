@@ -18,6 +18,7 @@ final readonly class ReactivateMemberController
     ) {
     }
 
+    #[OA\Delete(summary: 'Reactivates a member.')]
     #[Route(
         '/admin/members/{memberId}/deactivation',
         name: 'membership_reactivate_member',
