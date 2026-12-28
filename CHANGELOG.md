@@ -223,7 +223,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 - JSON keys and query parameters are camelCase, codes and enum values snake_case; tests hold the OpenAPI description
   and the outputs to it.
 - Every `PATCH` is a JSON Merge Patch: a field left out stays, null clears a field that may be empty, a value
-  replaces it, and null on a required field is refused. `PATCH /api/v1/me` refuses empty text for a phone number or
+  replaces it, and null on a required field is refused. A value of another type is refused with the types the field
+  takes. `PATCH /api/v1/me` refuses empty text for a phone number or
   address; null removes it. A meeting point takes latitude and longitude as a pair.
 - The OpenAPI description covers every route, the login routes of the firewall included, and names the successful
   answer, with the schema of its body, and the problem answers of every operation; a test holds it to the router and to the Hurl files. A controller may carry
