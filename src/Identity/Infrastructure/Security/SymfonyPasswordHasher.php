@@ -12,7 +12,7 @@ use Symfony\Component\PasswordHasher\PasswordHasherInterface;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 
 /**
- * The "auto" hasher from security.yaml. It verifies the bcrypt hashes the legacy app made, so members keep their password.
+ * The "auto" hasher from security.yaml, which also verifies a hash made with an older algorithm or cost.
  */
 final readonly class SymfonyPasswordHasher implements PasswordHasher
 {

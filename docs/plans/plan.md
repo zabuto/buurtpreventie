@@ -513,7 +513,7 @@ Regels die daaruit volgen:
 
 - `bin/console app:import-v3` leest de v3-database via een tweede, alleen-lezen databaseverbinding en vult de lege v4-database. Ook te starten vanuit de web-installer, voor hosts zonder SSH.
 - Eerst `--dry-run`: rapport met aantallen per soort en waarschuwingen, zoals een lid zonder e-mail, dubbele e-mailadressen, een ronde zonder lopers, een ronde met meer lopers dan het maximum (die krijgt het aantal lopers als maximum) of een terugmelding bij een niet-gelopen ronde.
-- Wachtwoorden gaan mee: v3 bewaart hashes via Symfony's `auto`-hasher, die v4 ook kan controleren. Lopers loggen in met hun bestaande wachtwoord; de hash wordt bij inloggen zo nodig vernieuwd.
+- Wachtwoorden gaan niet mee: v3 stelde minder eisen aan een wachtwoord dan v4. Een lid logt na de overstap in met een code per mail of een uitnodiging, en stelt daarna een nieuw wachtwoord in als het dat wil.
 - Verwijderde rondes en catalogusitems uit v3 gaan niet mee. Verwijderde leden die nog in de historie voorkomen, worden "verwijderd lid".
 - De v3-blamevelden worden startregels in het auditlog, met kanaal `import`. Het model krijgt geen velden die alleen voor de conversie bestaan.
 - **Standaard gaat alle historie mee.** Rondes en terugmeldingen ouder dan de bewaartermijn worden tijdens de conversie meteen geanonimiseerd: geen leden en geen notitietekst, wel datum, dagdeel, startpunt, aantal lopers, status en uitkomst. Zo kloppen de statistieken over de hele historie zonder oude persoonsgegevens. Auditregels uit v3 gaan alleen mee binnen de bewaartermijn van het auditlog. Met `--since=<datum>` neemt een vereniging minder mee.
@@ -944,7 +944,7 @@ Na fase 2 tot en met 5c staat het model dat uitgebracht wordt; de conversie volg
 - [ ] Review-focus 2 voor de conversie: een v3-tijd in het dubbele uur geeft een waarschuwing en een vaste keuze.
 - [ ] Integratietests op MariaDB 10.11 en 11.8 en MySQL 8.4; CI converteert de set `v3`; een korte pagina in `docs/admin-guide/`.
 
-**Klaar als:** `app:import-v3 --dry-run` en `app:import-v3` foutloos draaien op de verzonnen v3-set, de aantallen kloppen, voorbeeldlopers inloggen met hun v3-wachtwoord, en een tweede conversie naar een lege database hetzelfde oplevert.
+**Klaar als:** `app:import-v3 --dry-run` en `app:import-v3` foutloos draaien op de verzonnen v3-set, de aantallen kloppen, voorbeeldlopers inloggen met een code per mail en niet met hun v3-wachtwoord, en een tweede conversie naar een lege database hetzelfde oplevert.
 
 ### Fase 6b — Installeren en releasen
 
