@@ -74,6 +74,6 @@ final class ColorThemeTest extends TestCase
     {
         $ratios = \array_map(static fn(string $background): float => $color->contrastWith(Color::fromHex($background)), $others);
 
-        return \min($color->contrastWith(Color::fromHex($first)), ...$ratios);
+        return \min([$color->contrastWith(Color::fromHex($first)), ...$ratios]);
     }
 }
