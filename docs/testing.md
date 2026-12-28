@@ -387,7 +387,7 @@ hurl --test --variables-file hurl/local.variables --insecure --proxy http://127.
   local certificate authority, which the browser trusts through the system keychain and Hurl's libcurl does not.
   Locally that check protects nothing: the connection never leaves the machine. Never pass `--insecure` for a server
   elsewhere, where the check is what proves the server is the real one.
-- **Codes.** The app takes 3 requests for a code per address in an hour, the same limit as in production, and only
+- **Codes.** The app takes 3 requests for a code per address from one IP address in an hour, the same limit as in production, and only
   `account.hurl` asks for one, so a fourth run within the hour answers 429 there. Locally
   `symfony console cache:pool:clear cache.login_attempts` resets that count, and every count of failed logins with it.
 - **Hurl 7.1 or later** (`brew install hurl`), for `isList` and the filters on lists. It is no part of `composer check`

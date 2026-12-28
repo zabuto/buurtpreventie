@@ -204,8 +204,8 @@ The input of a use case refuses a longer value; the column holds at least as muc
 | API token expiry | Always, after the moment of creation and at most 365 days later | `ApiToken::MAXIMUM_LIFETIME_IN_DAYS` |
 | Session | Cookie `__Host-buurtpreventie_session`: `Secure`, `HttpOnly`, `SameSite=Lax`, path `/`, no domain; files in `var/sessions/<env>/`; a new id at login | `config/packages/framework.yaml` |
 | Failed logins | 5 per address (or login challenge, or invitation) and IP address in 15 minutes, 30 per IP address in an hour, for IPv6 per /64 network, then 429; a successful login clears the first count | `config/packages/rate_limiter.yaml` |
-| Login code | Six digits, 60 minutes, once, at most 5 attempts; a new request ends the earlier ones | `LoginChallenge` |
-| Login code requests | 3 per address and 10 per IP address (for IPv6 per /64 network) in an hour, then 429 | `config/packages/rate_limiter.yaml` |
+| Login code | Six digits, 60 minutes, once, at most 5 attempts; a code that is used ends the other open codes of the member | `LoginChallenge` |
+| Login code requests | 3 per address and IP address, 6 per address from all IP addresses and 10 per IP address in an hour, for IPv6 per /64 network, then 429 | `config/packages/rate_limiter.yaml` |
 | Requests with an API token | REST and MCP together, per token: 60 reads a minute, 2000 reads a day and 20 writes an hour, then 429 with `Retry-After` (via MCP a tool error with `retryAfter` for a write); counted in files | `config/packages/rate_limiter.yaml` (`token_reads_per_minute`, `token_reads_per_day`, `token_writes_per_hour`) |
 | Mails about a withdrawal | 2 in 24 hours per walker and round, to the other walkers of a round that drops below its minimum; withdrawing itself has no limit | `config/packages/rate_limiter.yaml` (`withdrawal_mails`) |
 | Locks of the limits above | One file per limit and key in `var/lock/<env>/`, so requests at the same moment each count. The PHP user writes there, on a disk that supports `flock()`; the files stay behind, empty and without an address in their name | `config/packages/lock.yaml` |

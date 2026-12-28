@@ -256,10 +256,11 @@ one address from one IP address within 15 minutes, or 30 from one IP address wit
 
 **Login code.** `POST /api/v1/auth/login-code` (`RequestLoginCode`) takes `{email}` and always answers 202 with a
 `challengeId`, which the browser keeps. An active member gets a six-digit code by mail; any other address gets a
-challenge that no code opens, and so does an earlier challenge of the member, so neither answer nor attempts tell
-whether the address belongs to a member. The address is looked up once the answer has left (`Deferral`), so its time does
-not tell either; a failure there reaches the log only. `LoginCodeRequestThrottle` allows 3 requests per address and 10
-per IP address (per /64 network for IPv6) in an hour, then 429 with `Retry-After`. `POST /api/v1/auth/login-code/verify` takes `{challengeId, code}`; spaces and
+challenge that no code opens, so neither answer nor attempts tell whether the address belongs to a member. The address is
+looked up once the answer has left (`Deferral`), so its time does not tell either; a failure there reaches the log only.
+`LoginCodeRequestThrottle` allows 3 requests per address and IP address, 6 per address from all IP addresses and 10 per IP
+address (per /64 network for IPv6) in an hour, then 429 with `Retry-After`. An earlier code of the member keeps working
+until one is used, which ends the others. `POST /api/v1/auth/login-code/verify` takes `{challengeId, code}`; spaces and
 hyphens in the code do not count. `LoginCodeCheck` stores the attempt before it answers: a wrong code is the 401
 problem `login_code_wrong` with `attemptsLeft`, a challenge that is unknown, used, older than 60 minutes, past 5
 attempts or of a member deactivated since is `login_code_ended`. Only an HMAC of challenge id and code is stored.

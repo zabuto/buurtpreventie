@@ -56,21 +56,53 @@ final class RequestLoginCodeControllerTest extends ApiTestCase
     }
 
     #[Test]
-    public function it_takes_three_requests_for_one_address_within_an_hour_and_refuses_the_fourth(): void
+    public function it_takes_three_requests_for_one_address_from_one_ip_address_within_an_hour_and_refuses_the_fourth(): void
     {
         $client = self::client();
         for ($request = 1; $request <= 3; ++$request) {
-            self::requestCode($client, 'jan@example.org', ip: \sprintf('192.0.2.%d', $request));
+            self::requestCode($client, 'jan@example.org');
             self::assertResponseStatusCodeSame(202, \sprintf('request %d', $request));
         }
 
-        self::requestCode($client, ' Jan@Example.org', ip: '192.0.2.4');
+        self::requestCode($client, ' Jan@Example.org');
 
         self::assertResponseStatusCodeSame(429);
         self::assertSame('urn:buurtpreventie:problem:too_many_requests', self::json($client)['type'] ?? null);
         $retryAfter = (int) $client->getResponse()->headers->get('Retry-After');
         // Rounded up to whole seconds, so the hour can show as 3601.
         self::assertTrue($retryAfter > 0 && $retryAfter <= 3601, \sprintf('Retry-After %d is not seconds within the hour', $retryAfter));
+    }
+
+    /**
+     * Refused requests do not count for the address, so one client that goes on asking leaves the member a code.
+     */
+    #[Test]
+    public function it_takes_a_request_from_another_ip_address_when_one_client_used_up_its_own(): void
+    {
+        $client = self::client();
+        for ($request = 1; $request <= 8; ++$request) {
+            self::requestCode($client, 'jan@example.org', ip: '192.0.2.1');
+        }
+
+        self::requestCode($client, 'jan@example.org', ip: '192.0.2.2');
+
+        self::assertResponseStatusCodeSame(202);
+    }
+
+    #[Test]
+    public function it_takes_six_requests_for_one_address_from_all_ip_addresses_within_an_hour_and_refuses_the_seventh(): void
+    {
+        $client = self::client();
+        for ($request = 1; $request <= 6; ++$request) {
+            self::requestCode($client, 'jan@example.org', ip: \sprintf('192.0.2.%d', $request));
+            self::assertResponseStatusCodeSame(202, \sprintf('request %d', $request));
+        }
+
+        self::requestCode($client, ' Jan@Example.org', ip: '192.0.2.7');
+
+        self::assertResponseStatusCodeSame(429);
+        self::requestCode($client, 'piet@example.org', ip: '192.0.2.7');
+        self::assertResponseStatusCodeSame(202);
     }
 
     #[Test]

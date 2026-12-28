@@ -98,10 +98,11 @@ final class RequestLoginCodeHandlerTest extends TestCase
     }
 
     /**
-     * Wrong rather than ended, the answer an address without a member gets.
+     * Anyone can ask for a code for an address, so a request that ended the earlier ones would take away the code the
+     * member is about to type.
      */
     #[Test]
-    public function it_disarms_the_open_challenge_of_the_member_when_a_new_one_is_requested(): void
+    public function it_leaves_an_earlier_code_of_the_member_open(): void
     {
         $handler = $this->handler();
         $handler(new RequestLoginCode('jan@example.org'));
@@ -109,7 +110,7 @@ final class RequestLoginCodeHandlerTest extends TestCase
         $handler(new RequestLoginCode('jan@example.org'));
 
         $this->assertSame(
-            [CodeAttempt::Wrong, CodeAttempt::Accepted],
+            [CodeAttempt::Accepted, CodeAttempt::Accepted],
             [$this->tryCode('0123456789abcdef0123456789abcdef', '482913'), $this->tryCode('fedcba9876543210fedcba9876543210', '482913')],
         );
     }
