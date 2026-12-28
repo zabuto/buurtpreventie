@@ -39,6 +39,6 @@ final readonly class ChangeMeetingPoint implements GroupSequenceProviderInterfac
     #[Ignore]
     public function getGroupSequence(): array
     {
-        return [[self::class, ...Unchanged::fieldsSetIn($this)]];
+        return Unchanged::validationGroups($this);
     }
 }

@@ -34,6 +34,6 @@ final readonly class ChangeOutcome implements GroupSequenceProviderInterface
     #[Ignore]
     public function getGroupSequence(): array
     {
-        return [[self::class, ...Unchanged::fieldsSetIn($this)]];
+        return Unchanged::validationGroups($this);
     }
 }

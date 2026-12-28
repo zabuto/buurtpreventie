@@ -77,13 +77,14 @@ final class AfterCommitNotifierTest extends TestCase
 
     /**
      * The change is stored by the time the mail fails, so the member who made it gets no error, and every other
-     * member still gets their message; the log is where the admin finds what went wrong.
+     * member still gets their message; the log is where the admin finds what went wrong. The answer of a mail server can
+     * hold the address, so the line names the kind of failure and its code, and not that answer.
      */
     #[Test]
     public function it_logs_a_failed_delivery_and_still_delivers_the_other_notifications(): void
     {
         $transaction = new ImmediateTransaction();
-        $failure = new RuntimeException('Connection to "mail.example.org:587" refused.');
+        $failure = new RuntimeException('Expected response code "250" but got "550 <jan@example.org> unknown".', 550);
         $delivery = new class($failure, self::JAN) implements Notifier {
             /** @var list<Notification> */
             public array $sent = [];
@@ -114,13 +115,14 @@ final class AfterCommitNotifierTest extends TestCase
         });
 
         $this->assertSame([$toPiet], $delivery->sent);
+        $this->assertSame([$failure], \array_map(static fn(array $record): mixed => $record['context']['exception'] ?? null, $logger->records));
         $this->assertSame(
-            [[
-                'level' => 'error',
-                'message' => 'Notification {type} for member {recipient} not delivered',
-                'context' => ['type' => 'round.reminder', 'recipient' => self::JAN, 'exception' => $failure],
-            ]],
-            $logger->records,
+            \sprintf(
+                '[error] Notification round.reminder for member %s not delivered: RuntimeException (code 550) at AfterCommitNotifierTest.php line %d',
+                self::JAN,
+                $failure->getLine(),
+            ),
+            $logger->lines()[0] ?? null,
         );
     }
 

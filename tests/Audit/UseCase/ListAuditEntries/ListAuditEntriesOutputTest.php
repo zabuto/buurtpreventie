@@ -68,9 +68,9 @@ final class ListAuditEntriesOutputTest extends TestCase
     #[Test]
     public function it_neutralises_a_formula_after_a_semicolon_or_line_break_inside_a_cell(): void
     {
-        $csv = self::csv(new ListAuditEntriesOutput([self::entry("Jan;=1+1;x\n@SUM(A1)")], null));
+        $csv = self::csv(new ListAuditEntriesOutput([self::entry("Jan;=1+1;x\n@SUM(A1)\r+1")], null));
 
-        $this->assertStringContainsString("Jan;'=1+1;x\n'@SUM(A1)", $csv);
+        $this->assertStringContainsString("Jan;'=1+1;x\n'@SUM(A1)\r'+1", $csv);
     }
 
     /**

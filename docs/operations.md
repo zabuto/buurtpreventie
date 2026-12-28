@@ -136,7 +136,7 @@ address or the text:
 | Line | Level | Meaning |
 | --- | --- | --- |
 | `Mail … accepted by the mail server` | notice | The server of `MAILER_DSN` took the mail |
-| `Notification … not delivered` | error | The server refused the mail or did not answer, or the mail could not be written; the exception is on the same line |
+| `Notification … not delivered` | error | The server refused the mail or did not answer, or the mail could not be written; the kind of failure and its code are on the same line, without the answer of the server, which can hold the address |
 | `No address for notification …` | notice | The member is deactivated or erased, so nothing was sent |
 
 What this does not tell, by design:

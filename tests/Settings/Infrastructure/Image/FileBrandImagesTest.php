@@ -131,23 +131,11 @@ final class FileBrandImagesTest extends TestCase
             \chmod($this->directory . '/brand', 0o755);
         }
 
-        $this->assertSame(
-            [
-                ['logo-128-' . $old . '.png', 'logo-512-' . $old . '.png'],
-                [['error', 'Brand image {kind} version {version} not removed', 'logo', $old]],
-            ],
-            [
-                $this->files(),
-                \array_map(
-                    static fn(array $record): array => [
-                        $record['level'],
-                        $record['message'],
-                        $record['context']['kind'] ?? null,
-                        $record['context']['version'] ?? null,
-                    ],
-                    $logger->records,
-                ),
-            ],
+        $this->assertSame(['logo-128-' . $old . '.png', 'logo-512-' . $old . '.png'], $this->files());
+        $this->assertCount(1, $logger->lines());
+        $this->assertStringMatchesFormat(
+            \sprintf('[error] Brand image logo version %s not removed: %%sIOException (code 0) at Filesystem.php line %%d', $old),
+            $logger->lines()[0],
         );
     }
 

@@ -7,6 +7,7 @@ namespace App\Shared\Infrastructure\Notification;
 use App\Shared\Domain\Notification;
 use App\Shared\Domain\Notifier;
 use App\Shared\Domain\Transaction;
+use App\Shared\Infrastructure\Log\Cause;
 use Override;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -41,9 +42,10 @@ final readonly class AfterCommitNotifier implements Notifier
         try {
             $this->delivery->send($notification);
         } catch (Throwable $exception) {
-            $this->logger->error('Notification {type} for member {recipient} not delivered', [
+            $this->logger->error('Notification {type} for member {recipient} not delivered: {cause}', [
                 'type' => $notification->type,
                 'recipient' => $notification->recipientId->toRfc4122(),
+                'cause' => Cause::of($exception),
                 'exception' => $exception,
             ]);
         }

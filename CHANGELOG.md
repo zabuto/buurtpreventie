@@ -473,4 +473,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 - A password or API token asked for while its member is deactivated or erased is refused, not stored afterwards.
 - While MCP is off, `/mcp` gives the same 404 to every method.
 - The error log of PHP holds one line per mail that the mail server accepted, with the type of the mail and the id of
-  the member. `docs/operations.md` states what that does not tell.
+  the member. `docs/operations.md` states what that does not tell. The line of a mail that failed, or of an image that could
+  not be removed, names the kind of failure and its code.
+- An error about the type of a value names only types a client can send, and a `PATCH` checks the id of what it changes
+  like any other field.

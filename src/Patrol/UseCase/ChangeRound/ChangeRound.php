@@ -43,6 +43,6 @@ final readonly class ChangeRound implements GroupSequenceProviderInterface
     #[Ignore]
     public function getGroupSequence(): array
     {
-        return [[self::class, ...Unchanged::fieldsSetIn($this)]];
+        return Unchanged::validationGroups($this);
     }
 }

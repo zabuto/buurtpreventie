@@ -103,6 +103,21 @@ final class ChangeMeetingPointEndpointTest extends ApiTestCase
         self::assertSame(['latitude'], \array_column($problem['violations'], 'field'));
     }
 
+    #[Test]
+    public function it_names_the_types_a_client_can_send_for_a_value_of_another_type(): void
+    {
+        $client = self::createClient();
+        self::actingAs($client, Role::Admin);
+
+        $client->jsonRequest('PATCH', self::path(self::meetingPoint()), ['latitude' => 'north'], ['HTTP_ACCEPT_LANGUAGE' => 'en']);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame(
+            [['field' => 'latitude', 'message' => 'This value should be of type float|null.']],
+            self::json($client)['violations'] ?? null,
+        );
+    }
+
     private static function meetingPoint(): MeetingPoint
     {
         $meetingPoint = MeetingPoint::create('Kerk');
