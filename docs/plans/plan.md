@@ -147,7 +147,7 @@ Taken meeliften op gewone verzoeken van lopers gebeurt bewust niet: dat zou de a
 | Uitnodiging, inlogcode | nee, direct | ja | — | De beheerder ziet de link van de uitnodiging in het beheerscherm, alleen na een recente aanmelding en voor een lid dat nog nooit inlogde, en geeft hem zelf door; zonder mail logt een lid alleen met een wachtwoord in |
 | Opruimen volgens bewaartermijnen (auditlog, routes) | ja | — | — | Beheerder ruimt op met de knop Nu opruimen; anders blijven gegevens langer staan dan de privacyverklaring belooft |
 | Dagelijkse controle op updates en beveiligingsadviezen | ja | ja (melding) | GitHub, Packagist | Geen melding; Onderhoud controleert wel als de beheerder het scherm opent |
-| Update installeren | — | — | GitHub (download) | Handmatig via FTP volgens `docs/admin-guide/` |
+| Update installeren | alleen voor een beveiligingspatch die vanzelf gaat | ja (melding) | GitHub (download) | Zonder tijdtrigger met de knop Bijwerken; anders handmatig via FTP volgens `docs/admin-guide/` |
 | Pushmelding (uitbreiding U4) | ja | — | Pushdiensten van Apple, Google, Mozilla | Alleen e-mail |
 | Kaart (uitbreiding U9) | — | — | PDOK of OpenStreetMap, vanuit de browser | Geen kaart; terugmelden werkt gewoon |
 | Controle op uitgelekte wachtwoorden (later, standaard uit) | nee, direct | — | Have I Been Pwned of een andere dienst | Alleen de lijst met veelgebruikte wachtwoorden in de repo |
@@ -498,7 +498,7 @@ Regels die daaruit volgen:
 | Inloggen per e-mail | `POST /auth/login-code`, `POST /auth/login-code/verify` (code van zes cijfers), `POST /auth/invitation` (uitnodiging) | iedereen |
 | Namens een loper | `PUT /rounds/{id}/walkers/{memberId}`, `DELETE /rounds/{id}/walkers/{memberId}` | coördinator |
 | Auditlog | `GET /me/activity?page=`, `GET /rounds/{id}/history`, `GET /admin/audit?member=&action=&from=&to=&page=` (met `Accept: text/csv` alle regels als bestand) | lid, coördinator, beheerder (zie Auditlog) |
-| Onderhoud (gepland, fase 6c) | `GET /admin/maintenance`, `POST /admin/maintenance/update`, `POST /admin/maintenance/rollback`, `POST /admin/maintenance/backup` | beheerder |
+| Onderhoud (gepland, fase 6c) | `GET /admin/maintenance`, `POST /admin/maintenance/update`, `POST /admin/maintenance/rollback`, `POST /admin/maintenance/backup`, `POST /admin/maintenance/offline` | beheerder |
 | Media | `GET /media/brand/{bestand}` | iedereen |
 | Privacy | `GET /me/export`, `DELETE /admin/members/{id}` (wissen) | lid (eigen gegevens), beheerder (wissen) |
 
@@ -680,7 +680,7 @@ De vereniging is verwerkingsverantwoordelijke: zij stelt de privacyverklaring en
 **Datalek.** `docs/admin-guide/data-breach.md` (fase 6c) krijgt de stappen:
 
 1. Wachtwoorden en tokens resetten.
-2. API en MCP uitzetten met de schakelaar.
+2. API en MCP uitzetten met de schakelaar, of de hele app offline zetten.
 3. In het auditlog nagaan wat er gebeurd is.
 4. Bij risico voor leden binnen 72 uur melden bij de Autoriteit Persoonsgegevens, en de leden informeren.
 
@@ -733,7 +733,7 @@ Hoe het doorwerkt:
 
 Ja: na de eerste installatie kan de webbeheerder updates zelf installeren met één knop in het beheerscherm. Voor beveiligingspatches hoeft de ontwikkelaar meestal alleen een automatisch klaargezette update goed te keuren; de release wordt daarna vanzelf gebouwd.
 
-Van beveiligingsadvies tot bijgewerkte site: Dependabot zet een update klaar en CI test hem; een groene patch- of minor-update wordt automatisch samengevoegd, de rest keurt de ontwikkelaar goed. Elke samengevoegde fix levert een ondertekende patchversie, en de beheerder krijgt een melding en klikt op Bijwerken.
+Van beveiligingsadvies tot bijgewerkte site: Dependabot zet een update klaar en CI test hem; een groene patch- of minor-update wordt automatisch samengevoegd, de rest keurt de ontwikkelaar goed. Elke samengevoegde fix levert een ondertekende patchversie. Een beveiligingspatch installeert de app 's nachts zelf; bij elke andere versie krijgt de beheerder een melding en klikt op Bijwerken.
 
 Alleen als CI rood blijft, moet de ontwikkelaar zelf iets doen; de beheerder merkt daar niets van tot de release er is.
 
@@ -746,7 +746,7 @@ Alleen als CI rood blijft, moet de ontwikkelaar zelf iets doen; de beheerder mer
 | Symfony, Doctrine, MCP SDK, overige Composer-pakketten | Ontwikkelaar, grotendeels automatisch | Dependabot + `composer audit`; patchrelease automatisch gebouwd |
 | Frontend-bibliotheek (Lit) | Ontwikkelaar | Versie in `frontend/vendor/vendor.json`, gecontroleerd in CI |
 | Eigen code | Ontwikkelaar | `SECURITY.md`, privé melden via GitHub, GitHub Security Advisory (met CVE-aanvraag) |
-| De app op de server bijwerken | Webbeheerder | Knop "Bijwerken" in het beheerscherm |
+| De app op de server bijwerken | Beveiligingspatch: de app zelf; elke andere versie: webbeheerder | Automatisch in de nacht (uit te zetten), of de knop "Bijwerken" in het beheerscherm |
 
 **Kant ontwikkelaar: eenmalig inrichten, daarna bijna vanzelf.**
 
@@ -763,11 +763,31 @@ Alleen als CI rood blijft, moet de ontwikkelaar zelf iets doen; de beheerder mer
 **Kant webbeheerder: het scherm "Onderhoud".**
 
 - **Dagelijkse controle** (via cron of tick): nieuwste release op GitHub, en de geïnstalleerde pakketten tegen de Packagist-adviezen. Bij een beveiligingsupdate: rode melding in beheer en een e-mail aan de beheerders.
+  - **Waar de informatie vandaan komt.** Een oude versie weet zelf niet dat er een lek in zit. De app vraagt het dus elke dag buiten zichzelf na, zonder account en zonder gegevens van leden mee te sturen, en vergelijkt het antwoord met het eigen `VERSION`.
+  - **Wat een release meestuurt.** Een klein bestand met de versie, of het een beveiligingspatch is, voor welke versies die geldt en het advies aan de vereniging. Het valt onder dezelfde handtekening als de zip. De app gelooft het alleen als die klopt met de publieke sleutel in de app.
+  - **Een advies voor een pakket** geeft de beheerder nog niets te doen: de fix komt met de volgende patchversie. Onderhoud toont zo'n advies, en er gaat pas mail uit als die versie er is.
+  - **Als de controle niet lukt.** Onderhoud toont wanneer die voor het laatst lukte. Na 7 dagen zonder geslaagde controle krijgen de beheerders een mail, want stilte lijkt anders op "alles in orde". Zonder cron of tick werkt ook die mail niet; dan toont beheer een waarschuwing.
+  - **Vanaf de eerste release.** De controle zit in de eerste release met echte leden, want een versie zonder controle hoort nooit van een update.
+- **Beveiligingspatches installeert de app zelf** (besloten op 28 december 2026), standaard aan en uit te zetten door een beheerder. Een vrijwilliger leest een mail soms pas na dagen of weken.
+  - Alleen een ondertekende patchversie van dezelfde minor die als beveiligingspatch gemarkeerd is, 's nachts, met dezelfde stappen als Bijwerken in één klik: back-up, gezondheidscheck en automatisch terugzetten.
+  - Daarna krijgen de beheerders een mail, ook als het mislukte, en komt er een regel in het auditlog. Een mislukte patch probeert de app niet elke nacht opnieuw.
+  - **Dit lukt niet op elke hosting.** Nodig zijn een tijdtrigger, een map waarin PHP mag schrijven, uitgaand verkeer naar GitHub, de extensies `zip` en `sodium`, een PHP-versie die hoog genoeg is, en ruimte voor twee releases en een back-up. Een goedkoop pakket mist soms een van deze.
+  - **De app test het vooraf.** De installer en daarna Onderhoud controleren elk punt echt, met een testbestand en een verzoek naar GitHub. Onderhoud toont "Automatisch bijwerken werkt hier" of wat er ontbreekt en waar de beheerder dat in het hostingpaneel aanzet. Een schakelaar die aan staat terwijl het niet kan, geeft valse zekerheid; de app toont dan dat de vereniging zelf moet bijwerken.
+  - **In stappen.** Een verzoek mag op goedkope hosting soms maar 30 seconden duren. Downloaden, uitpakken, back-up en migraties zijn daarom losse stappen, die een volgende run van cron of tick oppakt. Omzetten naar de nieuwe versie komt als laatste: stopt het eerder, dan draait de oude versie gewoon door.
+  - **Als het niet kan**, in deze volgorde: de knop Bijwerken als alleen de tijdtrigger ontbreekt; de zip via FTP volgens de handleiding als PHP niet mag schrijven; de app offline tot dat gedaan is als het advies dat zegt.
+  - De handtekeningsleutel wordt hiermee waardevoller voor een aanvaller: wie die heeft, bereikt elke installatie. De sleutel staat nooit in de repository; het taakplan van fase 6b kiest waar wel en wie er een release mee tekent.
+- **App offline zetten** (besloten op 28 december 2026), als noodrem bij een ernstig lek of een misbruikt account. Een paar dagen zonder app is op te vangen, gelekte namen en adressen niet.
+  - Op twee manieren: een knop in Onderhoud, en een bestand `shared/offline` dat de beheerder in het hostingpaneel aanmaakt. Het bestand werkt ook als de app of een beheerdersaccount niet te vertrouwen is. De knop maakt hetzelfde bestand.
+  - De app kijkt daarnaar vóór de autoloader, zodat ook een lek in een pakket niet te bereiken is. Elk verzoek krijgt 503: een korte pagina in het Nederlands en Engels, en `problem+json` voor de API en MCP. `mcp:server` en de taken van de scheduler stoppen ook, behalve de updatecontrole en een beveiligingspatch.
+  - Weer online gaat door het bestand weg te halen; een update doet dat nooit zelf.
+  - De ontwikkelaar kan een installatie niet op afstand offline zetten, en de app doet het nooit zelf: één vals alarm of een gekaapt releasekanaal legt anders elke vereniging tegelijk plat.
+  - Tegen een lek in PHP of de webserver helpt dit niet; dan sluit de beheerder de site af in het hostingpaneel.
+- **Een advies per lek.** Elke melding zegt wat de vereniging doet: "werk deze week bij", of "zet de app offline tot je hebt bijgewerkt". Dat tweede alleen bij een ernstig lek dat zonder inloggen te misbruiken is.
 - **Status in één oogopslag:** versie, PHP-versie en einddatum, laatste back-up, open adviezen, een test of de `Authorization`-header werkt, welke tijdtrigger actief is met de laatste run, en de laatste verzonden mail met een knop "Testmail sturen".
 - **Bijwerken in één klik:** handtekening controleren → database-back-up (downloadbaar) → nieuwe versie uitpakken naast de oude in `releases/<versie>/` → migraties → root-`.htaccess` naar de nieuwe map → gezondheidscheck. Mislukt een stap, dan zet de app zelf de vorige map en de back-up terug.
 - **Terugzetten** naar de vorige versie blijft beschikbaar tot de volgende update. Daarom zijn migraties vanaf de eerste release altijd terugdraaibaar: alleen toevoegen, nooit tabellen of kolommen weggooien (ADR 0005). Vóór de eerste release mag dat wel, want dan heeft nog geen installatie gegevens.
 - **Data staat buiten de releases**, in `shared/`: instellingen en geheimen (`.env.local.php`), uploads, back-ups en logs. Een update raakt die nooit. Elke release leest `.env.local.php` uit `shared/` via de `dotenv_path`-optie van Symfony Runtime (fase 6b); cache staat per release, logs in `shared/`.
-- Alleen beheerders mogen bijwerken, en ze bevestigen eerst met een code per mail, tenzij ze in de laatste 15 minuten inlogden of bevestigden.
+- Alleen beheerders mogen bijwerken, de app offline zetten en het automatisch bijwerken uitzetten, en ze bevestigen eerst met een code per mail, tenzij ze in de laatste 15 minuten inlogden of bevestigden.
 
 **Wat toch kennis of hulp vraagt.**
 
@@ -948,7 +968,7 @@ Na fase 2 tot en met 5c staat het model dat uitgebracht wordt; de conversie volg
 
 ### Fase 6b — Installeren en releasen
 
-- [ ] Release-workflow: zip met `vendor/`, frontend en `.htaccess` (pad of subdomein, `Authorization`-header) bij elke GitHub Release, met SHA-256 en libsodium-handtekening; patchversies automatisch na een samengevoegde fix. Vóór het zippen schrijft `tools/write-version.php` de versie uit de tag in `VERSION` (`docs/plans/phase-5.md`, beslissing 42).
+- [ ] Release-workflow: zip met `vendor/`, frontend en `.htaccess` (pad of subdomein, `Authorization`-header) bij elke GitHub Release, met SHA-256 en libsodium-handtekening; patchversies automatisch na een samengevoegde fix. Vóór het zippen schrijft `tools/write-version.php` de versie uit de tag in `VERSION` (`docs/plans/phase-5.md`, beslissing 42). Bij elke release hoort een ondertekend bestand met de versie, of het een beveiligingspatch is en het advies aan de vereniging (Beveiligingsupdates, Dagelijkse controle).
 - [ ] De zip wordt gebouwd uit `git archive` met daarna `composer install --no-dev`, zodat de `export-ignore`-regels in `.gitattributes` bepalen wat er op een server komt: geen tests, tools, documentatie, voorbeelddata of ontwikkelconfiguratie (al gebouwd, bewaakt door `tests/Release/ReleaseArchiveTest.php`). Een rooktest pakt de zip uit en controleert dat `src/SampleData/` en `tests/` ontbreken en dat `/api/v1/health` antwoordt.
 - [ ] De release bevat de frontend zonder commentaar (besloten op 27 december 2026). In de repository blijft het commentaar staan. Dat scheelt ongeveer 15 KB gecomprimeerd van de 77 KB; op die dag gemeten, met `acorn` over de 48 eigen scripts (62 naar 49 KB) en een schatting van 2 KB voor `app.css`.
   - Een script in `tools/` doet dit bij het bouwen van de zip, na `git archive`. `acorn` vindt het commentaar in JavaScript; dat pakket zit al in `tests/browser`, dus er komt geen nieuw pakket bij. Een vereniging heeft er geen Node voor nodig. Alleen commentaar gaat weg: namen, regels en bestanden blijven zoals ze zijn.
@@ -975,11 +995,13 @@ Na fase 2 tot en met 5c staat het model dat uitgebracht wordt; de conversie volg
 
 - [ ] Scherm Onderhoud: versie, PHP, certificaat, tijdtrigger en laatste mail; updatecheck en beveiligingsadviezen; knoppen Testmail sturen, Nu opruimen en Voorbeelddata wissen.
 - [ ] Updater: handtekening controleren, back-up, nieuwe release naast de oude, migraties, omzetten, gezondheidscheck, automatisch terugzetten bij een fout; knop Terugzetten.
+- [ ] Beveiligingspatches automatisch installeren, in stappen die een volgende run oppakt, met de controle vooraf of de hosting het kan, de instelling om dat uit te zetten, de mail erna en de mail na 7 dagen zonder geslaagde controle.
+- [ ] App offline: de knop, het bestand `shared/offline` en de pagina met 503, met een test dat een verzoek dan de autoloader niet laadt.
 - [ ] Overdracht mogelijk maken: updatebron en vertrouwde sleutels zijn te wijzigen via een ondertekende overdrachtsrelease, en met de hand in Onderhoud. Een echte overdracht is optioneel en nu niet aan de orde.
-- [ ] `docs/admin-guide/` in gewone taal: installeren, bijwerken, terugzetten, back-up terugzetten, PHP-versie, cron, testmail, datalek.
+- [ ] `docs/admin-guide/` in gewone taal: installeren, bijwerken, terugzetten, back-up terugzetten, PHP-versie, cron, testmail, datalek, en de app offline zetten in het hostingpaneel.
 - [ ] `docs/privacy/`: een voorstel voor de privacyverklaring en voor de toegankelijkheidsverklaring, en een sjabloon voor het verwerkingsregister, volgens Privacy en AVG. Een begin van de privacyverklaring staat in `docs/plans/phase-6c-privacy-statement.md`. De vereniging past ze aan en zet de verklaringen op haar eigen pagina.
 
-**Klaar als:** een update én een terugzetting op de proefinstallatie lukken met alleen de stappen uit `docs/admin-guide/`, en een test laat zien dat updatebron en sleutel via een overdrachtsrelease en via Onderhoud te wijzigen zijn. Een overdrachtsrelease naar een echte fork en de toets uit Overdraagbaarheid zijn optioneel. Daarmee is de MVP klaar.
+**Klaar als:** de proefinstallatie een beveiligingspatch 's nachts zelf installeert en een kapotte patch zelf terugzet, een onderbroken update de oude versie laat draaien, Onderhoud zonder schrijfrechten of tijdtrigger zegt dat automatisch bijwerken niet kan, het bestand `shared/offline` de app met 503 laat antwoorden, een update én een terugzetting op de proefinstallatie lukken met alleen de stappen uit `docs/admin-guide/`, en een test laat zien dat updatebron en sleutel via een overdrachtsrelease en via Onderhoud te wijzigen zijn. Een overdrachtsrelease naar een echte fork en de toets uit Overdraagbaarheid zijn optioneel. Daarmee is de MVP klaar.
 
 ### Testsessie na de eerste release
 
