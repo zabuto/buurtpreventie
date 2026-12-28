@@ -348,9 +348,11 @@ round has the start of that round in `roundStartsAt`, read through `RoundDirecto
 deleted round and for any other entry. `GET /me/export`
 (`ExportOwnData`) gathers profile (without `recentlyAuthenticated`, which is about the session), last login
 (`GetOwnAccount`), rounds, reports and comments
-(`ExportOwnPatrolData`), tokens and every activity entry through the use cases of each module, and of another member it
-holds a buddy's display name only. Its `Content-Disposition` names the file after `exportedAt`, on the clock of the
-Netherlands: `buurtpreventie-gegevens-2026-12-25-2047.json`.
+(`ExportOwnPatrolData`), the tokens not revoked and every activity entry through the use cases of each module, and of
+another member it holds a buddy's display name only. What another member or the system did to the member's data stays
+out; a revoked token is in the activity, where its creation and the member's own revocation stand. Its
+`Content-Disposition` names the file after `exportedAt`, on the clock of the Netherlands:
+`buurtpreventie-gegevens-2026-12-25-2047.json`.
 
 **Naming.** Every JSON key, in a body, an answer or a problem, and every query parameter is camelCase
 (`walkerCount`, `existingId`, `allEntries`). Codes and enum values are snake_case (`round_is_full`, `seeking_buddy`,

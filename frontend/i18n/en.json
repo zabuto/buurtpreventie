@@ -60,7 +60,7 @@
     "confirm.ended": "This code no longer works. Ask for a new code.",
     "confirm.too_many_requests": "You asked for a code too often. You can ask for a new one from {time}.",
     "confirm.too_late": "You logged in too long ago. First enter the code you get by email.",
-    "download.intro": "You get one file with everything the app keeps about you.",
+    "download.intro": "You get one file with your own details.",
     "download.contents": "What is in it",
     "download.profile": "Your name, email address, phone number and address",
     "download.rounds": "Your rounds and sign-ups",
