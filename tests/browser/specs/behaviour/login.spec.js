@@ -139,6 +139,36 @@ test('a walker who logs out on the account page stays logged out after a reload'
     await logIn(page, walker);
 });
 
+test('an answer that comes after the logout does not log the walker in', async ({ page, context, playwright }) => {
+    const walker = await createWalker('Mary');
+    let answerNow;
+    const loggedOut = new Promise((resolve) => { answerNow = resolve; });
+    let cookiesOfAnswer;
+    const answered = new Promise((resolve) => { cookiesOfAnswer = resolve; });
+    // The API answers a request that waited with the cookies it was sent with, so it starts a session from "stay logged in".
+    await page.route('**/me/rounds?view=to_report*', async (route) => {
+        const cookie = (await context.cookies()).map(({ name, value }) => `${name}=${value}`).join('; ');
+        await loggedOut;
+        const api = await playwright.request.newContext({ ignoreHTTPSErrors: true });
+        const response = await api.get(route.request().url(), { headers: { cookie } });
+        await route.fulfill({ response }).catch(() => {});
+        cookiesOfAnswer(response.headers()['set-cookie'] ?? '');
+    }, { times: 1 });
+    await page.goto('/app/');
+    await page.getByLabel('E-mailadres').fill(walker.email);
+    await page.getByLabel('Wachtwoord', { exact: true }).fill(walker.password);
+    await page.getByRole('button', { name: 'Inloggen' }).click();
+    await page.getByRole('link', { name: /Mijn account/ }).click();
+    await page.getByRole('button', { name: 'Uitloggen' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Inloggen' })).toBeVisible();
+
+    answerNow();
+    expect(await answered).toContain('__Host-buurtpreventie_remember=');
+
+    await page.reload();
+    await expect(page.getByRole('heading', { level: 1, name: 'Inloggen' })).toBeVisible();
+});
+
 for (const [browser, headers] of [['this browser', {}], ['Safari on iOS 15', { 'X-Test-Browser': 'ios-15' }]]) {
     test(`a walker signs up for a round and takes it back in ${browser}`, async ({ page, context, extraHTTPHeaders }) => {
         await context.setExtraHTTPHeaders({ ...extraHTTPHeaders, ...headers });

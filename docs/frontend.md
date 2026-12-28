@@ -203,6 +203,10 @@ The button "Log out" is on `#/account`.
 to Start. When the API does not answer, the walker stays logged in and the message says so. No address of the app logs
 out by itself: a link on another site could open it.
 
+`logOut()` in `js/api.js` logs out while no other request of the page is under way. It waits for a change that is being
+saved, for ten seconds at most, and cancels every other request: a browser ignores the cookies of a cancelled request. A
+request made during the logout goes out once the logout is answered or has failed.
+
 ## Fetching and changing data
 
 `call(name, { parameters, query, body })` gives the answer, or throws an `ApiError` (the API refused; `code` names the

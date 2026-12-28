@@ -1,4 +1,4 @@
-import { ApiError, call, callInTime, NoConnection } from './api.js';
+import { ApiError, call, callInTime, logOut, NoConnection } from './api.js';
 import { deviceLanguage, language, t } from './i18n.js';
 
 const CODE_REQUEST = 'buurtpreventie.code-request';
@@ -235,7 +235,7 @@ export class Session {
         }
         this.isLoggingOut = true;
         try {
-            await call('logout');
+            await logOut();
             forgetCodeRequest();
             this.expiredEmail = '';
             this.showVisitor();
