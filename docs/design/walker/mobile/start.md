@@ -68,8 +68,11 @@ Start; the [list of screens](README.md#start) has their status. Each is an examp
     Wil je zelf lopen? Plan een ronde.", with "Ronde plannen" as the only button, in the primary colour. This state has
     no image.
 - **Only the walker's own round needs a buddy:** there are no cards either, but the text of `start-empty` would be
-  untrue. It says "Alleen je eigen ronde zoekt een loopmaatje" and "Wil je vaker lopen? Plan een ronde.", without the
-  tick and with the button "Ronde plannen". This state has no image.
+  untrue. The tile has no tick, and depends on the later rounds in the same way. These states have no image:
+  - **With later rounds:** "De komende 7 dagen zoekt alleen je eigen ronde een loopmaatje", with the sentence and the
+    two buttons of `start-empty`.
+  - **Without later rounds:** "Alleen je eigen ronde zoekt een loopmaatje" and "Wil je vaker lopen? Plan een ronde.",
+    with "Ronde plannen" as the only button.
 - **Offline** nothing between the top bar and the tab bar can be tapped: no arrows on the rounds and no link to Mijn
   rondes. The cards of the next 7 days are all there, with "Ik loop mee" in grey and once, below the cards, "Je kunt je
   aanmelden als je weer internet hebt." "Daarna nog 3 rondes zonder maatje" is grey, keeps its arrow and is not a link.
