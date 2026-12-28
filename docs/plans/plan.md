@@ -480,6 +480,13 @@ Regels die daaruit volgen:
 
 **Conventies.** Alles onder `/api/v1`, JSON, datums als ISO 8601 met tijdzone `Europe/Amsterdam`, fouten als `application/problem+json` (RFC 9457) met veldfouten van de Validator. Muterende acties nooit via `GET`. Aan- en afmelden zijn idempotent (`PUT`/`DELETE`), zodat dubbelklikken en herhalingen geen dubbele aanmeldingen geven. OpenAPI-spec op `/api/v1/docs.json`.
 
+**Wat `/api/v1` belooft** (besloten op 28 december 2026). Vanaf de eerste release komt er binnen v1 alleen iets bij. Dat geldt voor koppelingen met een API-token, en voor een telefoon met een oudere app in de cache die met een bijgewerkte server praat.
+
+- Een adres, veld of code verdwijnt niet en houdt zijn betekenis. Een verzoek dat werkte, blijft werken: er komt geen verplichte invoer bij.
+- Nieuwe velden en nieuwe codes in een antwoord mogen wel. De documentatie voor koppelingen zegt daarom dat een client overslaat wat hij niet kent.
+- Wat een client toch breekt, komt in `/api/v2`, naast v1.
+- Een lek dichten gaat voor: kan dat niet zonder een client te breken, dan zegt het advies bij de release wat er verandert.
+
 **Endpoints.**
 
 | Groep | Endpoints | Wie |
@@ -991,10 +998,17 @@ Na fase 2 tot en met 5c staat het model dat uitgebracht wordt; de conversie volg
 - [ ] HSTS (`Strict-Transport-Security: max-age=31536000`) zodra de installer HTTPS heeft gecontroleerd, zonder `includeSubDomains`: de app staat vaak op een subdomein van een domein met andere sites, die anders ook HTTPS moeten hebben.
 - [ ] Proefinstallatie op shared hosting, op een subdomein én in een pad, zonder SSH, met cron en testmail. Op een gewoon basispakket, zonder iets aan de webserver te wijzigen: `/app/` en `/app/app.css` geven daar de headers en de compressie (`docs/admin-guide/installation.md`, Web server).
 - [ ] `docs/admin-guide/`: SPF, DKIM en DMARC per host, DMARC aanbevolen.
+- [ ] De belofte over `/api/v1` (API-ontwerp, Wat `/api/v1` belooft) in `docs/architecture.md` en in de documentatie voor koppelingen, vóór de eerste release.
+- [ ] Controle op die belofte met `oasdiff breaking` (Apache 2.0), in elke pull request en in de release-workflow. Eerst een proef op ons eigen `openapi.json` (OpenAPI 3.1): een verdwenen veld en nieuwe verplichte invoer worden gevonden, een nieuw veld en een nieuwe code in een antwoord niet.
+  - Ze vergelijkt `openapi.json` met die van de laatste releasetag, niet met `develop`: het gaat om wat er bij verenigingen draait. Zonder releasetag is er niets te vergelijken en slaagt de controle.
+  - Het programma zelf, in een vaste versie en met de SHA-256 gecontroleerd. Niet hun GitHub Action: die stuurt de API-beschrijving versleuteld naar hun site en vraagt schrijfrechten op pull requests.
+  - Een toegestane uitzondering staat in een bestand in de repository, met de reden erbij.
+  - Ze ziet geen ander gedrag bij dezelfde velden, zoals strengere rechten, en geen MCP-tools: die staan niet in `openapi.json`.
+- [ ] Eén keer Schemathesis vóór de eerste release: het bedenkt vreemde verzoeken bij `openapi.json` en zoekt een 500 of een antwoord dat niet bij de beschrijving past. Alleen tegen een lokale app met verzonnen voorbeelddata in een eigen database, want het vult die met rommel; nooit tegen een echte installatie. Het komt niet in de repository of in CI. Elke fout die het vindt, krijgt een eigen test.
 - [ ] Issueformulieren vóór de eerste release: `.github/ISSUE_TEMPLATE/bug.yml` vraagt naar versie, hosting en stappen, en laat de melder bevestigen dat er geen namen of andere persoonsgegevens in staan. `config.yml` zet lege issues uit en verwijst voor een kwetsbaarheid naar de privémelding uit `SECURITY.md`.
 - [ ] `docs/threat-model.md` nalopen: de release-workflow, de installer en de tick krijgen een eigen oppervlak, en wat de repository dan laat zien verliest `(assumed)`, zoals de zip die uit `git archive` wordt gebouwd.
 
-**Klaar als:** installatie volgens `docs/getting-started.md` lukt op shared hosting zonder SSH, op een subdomein en in een pad; herinneringen gaan via cron of tick; de testmail komt aan; de browsertests slagen op de frontend uit de zip, zonder commentaar; een test laat zien dat één run van de scheduler inlogregels ouder dan 90 dagen en andere auditregels ouder dan 24 maanden verwijdert, jongere laat staan, en dat `app:audit:verify` daarna slaagt.
+**Klaar als:** installatie volgens `docs/getting-started.md` lukt op shared hosting zonder SSH, op een subdomein en in een pad; herinneringen gaan via cron of tick; de testmail komt aan; de browsertests slagen op de frontend uit de zip, zonder commentaar; een test laat zien dat één run van de scheduler inlogregels ouder dan 90 dagen en andere auditregels ouder dan 24 maanden verwijdert, jongere laat staan, en dat `app:audit:verify` daarna slaagt; een pull request die een veld uit `openapi.json` haalt dat in de laatste release zat, faalt in CI.
 
 ### Fase 6c — Bijwerken, onderhoud en overdracht mogelijk maken
 
