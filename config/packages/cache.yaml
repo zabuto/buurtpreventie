@@ -22,3 +22,6 @@ framework:
             # Requests per API token on REST and MCP; files, for the same reason.
             cache.token_requests:
                 adapter: cache.app
+            # Mails per walker and round; files, for the same reason.
+            cache.mail_turns:
+                adapter: cache.app
