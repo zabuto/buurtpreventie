@@ -453,6 +453,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Two first changes of the settings at the same moment both succeed or name the conflict.
 - Erasing a member succeeds, and leaves other requests working, when an entry is added to the audit log at the same
   moment.
+- A database password with several URL-encoded characters in `DATABASE_URL` works: the app takes the address as it is.
 
 ### Security
 
