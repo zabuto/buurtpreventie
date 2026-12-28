@@ -73,7 +73,7 @@ invitation works once, so the walker logs in first.
 | `start.png` | Start | approved 2026-12-28 | 922 (scrolls) |
 | `start-during-round.png` | Start — tijdens een ronde | approved 2026-12-28 | 851 (scrolls) |
 | `start-empty.png` | Start — geen loopmaatje nodig | approved 2026-12-25 | 844 |
-| `start-offline.png` | Start — offline | approved 2026-12-28 | 844 |
+| `start-offline.png` | Start — offline | approved 2026-12-28 | 907 (scrolls) |
 | `no-connection.png` | Geen verbinding | approved 2026-12-28 | 853 (scrolls) |
 | `update-available.png` | Nieuwe versie beschikbaar | approved 2026-12-28 | 844 |
 | `buddy-needed-list.png` | Loopmaatje nodig — alle rondes | approved 2026-12-28 | 877 (scrolls) |
@@ -138,6 +138,8 @@ What Start does and which rules it follows: [start.md](start.md).
 | `my-rounds.png` | Mijn rondes | draft | 1124 (scrolls) |
 | `my-rounds-offline.png` | Mijn rondes — offline | draft | 1241 (scrolls) |
 | `my-rounds-empty.png` | Mijn rondes — leeg | draft | 844 |
+
+The button "Rondes met Maatje nodig" on `my-rounds-empty` opens `buddy-needed-list`.
 
 ### Errors with a round
 
@@ -249,6 +251,7 @@ in the look of the status "good". The image shows the steps for the iPhone.
 | `calendar-desktop-past.png` | Kalender — desktop, vorige week | later (phase 5c) | 1280 × 900 |
 | `calendar-desktop-next.png` | Kalender — desktop, volgende week | later (phase 5c) | 1280 × 900 |
 | `start-desktop.png` | Start — desktop | later (phase 5c) | 1280 × 900 |
+| `buddy-needed-list-desktop.png` | Loopmaatje nodig — desktop | later (phase 5c) | 1280 × 900 |
 
 These stand on the page Desktop of the canvas. Once approved, their images go in `docs/design/walker/desktop/`.
 

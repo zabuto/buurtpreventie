@@ -221,8 +221,9 @@ Hangt af van: fase 1, Open vraag 1. Schermen: `round-buddy-needed`, `round-open-
 - [ ] Loopmaatje nodig met alle rondes (`buddy-needed-list`): elke komende ronde die een loopmaatje zoekt, uit
   `GET /staffing-gaps` zonder `days`, onder Deze week, Volgende week en Later. "Ik loop mee" werkt er zoals op Start,
   uit dezelfde code.
-- [ ] Start: "De komende 7 dagen" onder Loopmaatje nodig, en onder de kaarten de link naar die lijst, met het aantal
-  rondes erin (`docs/design/walker/mobile/start.md`). De link komt samen met het scherm.
+- [ ] Start: "De komende 7 dagen" onder Loopmaatje nodig, zonder aantal naast de kop. Onder de kaarten de link naar die
+  lijst: "Daarna nog 3 rondes zonder maatje", met een test voor één ronde en voor geen
+  (`docs/design/walker/mobile/start.md`). De link komt samen met het scherm.
 - [ ] Terug in de app na een minuut haalt de ronde opnieuw op (beslissing 36). (Open vraag 1)
 - [ ] Ronde is een kernscherm (beslissing 85): een test met alleen het toetsenbord, een met een traag antwoord en een
   zonder bereik. (Open vraag 1)
@@ -261,7 +262,8 @@ Hangt af van: fase 1, Open vraag 1. Schermen: `my-rounds`, `my-rounds-empty`.
   nieuwste eerst, Ontwerp, punt 9). Een ronde staat er één keer. (Open vraag 1)
 - [ ] De uitkomst per ronde met de namen uit beslissing 54 en 62 en Ontwerp, punt 12, met een test per
   uitkomst. (Open vraag 1)
-- [ ] Leeg: geen enkele ronde, en alleen eerdere rondes. (Open vraag 1)
+- [ ] Leeg: geen enkele ronde, en alleen eerdere rondes. De knop "Rondes met Maatje nodig" opent `buddy-needed-list` uit
+  fase 2. (Open vraag 1)
 - [ ] Terug in de app na een minuut haalt de lijst opnieuw op (beslissing 36). (Open vraag 1)
 - [ ] Mijn rondes is een kernscherm (beslissing 85): een test met alleen het toetsenbord, een met een traag antwoord en
   een zonder bereik. (Open vraag 1)
