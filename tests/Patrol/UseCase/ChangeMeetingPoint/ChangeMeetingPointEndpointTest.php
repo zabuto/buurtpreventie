@@ -10,6 +10,7 @@ use App\Shared\Domain\Role;
 use App\Tests\Patrol\Fake\InMemoryMeetingPointRepository;
 use App\Tests\Shared\Fake\RecordingAuditTrail;
 use App\Tests\Support\ApiTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -103,19 +104,30 @@ final class ChangeMeetingPointEndpointTest extends ApiTestCase
         self::assertSame(['latitude'], \array_column($problem['violations'], 'field'));
     }
 
+    #[DataProvider('valuesOfAnotherType')]
     #[Test]
-    public function it_names_the_types_a_client_can_send_for_a_value_of_another_type(): void
+    public function it_names_the_types_a_client_can_send_for_a_value_of_another_type(mixed $latitude): void
     {
         $client = self::createClient();
         self::actingAs($client, Role::Admin);
 
-        $client->jsonRequest('PATCH', self::path(self::meetingPoint()), ['latitude' => 'north'], ['HTTP_ACCEPT_LANGUAGE' => 'en']);
+        $client->jsonRequest('PATCH', self::path(self::meetingPoint()), ['latitude' => $latitude], ['HTTP_ACCEPT_LANGUAGE' => 'en']);
 
         self::assertResponseStatusCodeSame(422);
         self::assertSame(
             [['field' => 'latitude', 'message' => 'This value should be of type float|null.']],
             self::json($client)['violations'] ?? null,
         );
+    }
+
+    /**
+     * @return iterable<string, array{mixed}>
+     */
+    public static function valuesOfAnotherType(): iterable
+    {
+        yield 'text' => ['north'];
+        yield 'a list' => [[52.2]];
+        yield 'an object' => [['degrees' => 52.2]];
     }
 
     private static function meetingPoint(): MeetingPoint

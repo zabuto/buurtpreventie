@@ -177,7 +177,7 @@ A handler reaches storage, rights, the audit log and messages only through inter
 | `LocalTime` | Converts an instant to `Europe/Amsterdam`, the clock of dayparts, calendar days and everything a walker reads | |
 | `LocalDay` | A calendar day on that clock, from midnight to midnight: 23 or 25 hours on the days the clock changes | |
 | `WriteAction`, `ReadAction` | Mark a handler as changing something, with its voter attribute and audit action, or as only reading | |
-| `Unchanged` | The default of an input field that a JSON Merge Patch leaves out, so a handler keeps the current value where null clears it; `fieldsSetIn()` gives the fields to validate | |
+| `Unchanged` | The default of an input field that a JSON Merge Patch leaves out, so a handler keeps the current value where null clears it; `validationGroups()` gives the groups to validate | |
 | `BackedEnumValues` | Gives an enum `values()`, so an input constraint takes its choices from the enum (`Assert\Choice(callback: ...)`) | |
 | `BrandingSource`, `Branding` | Name, sender name, primary colour for light and dark mode, language, mail logo and contact address of the association, read afresh for each mail as one snapshot (`now()`, one read of the settings and the logo), in the language given or else that of the association | `Settings\Infrastructure\Branding\SettingsBranding` |
 | `AppUrl` | The base URL of the app from `DEFAULT_URI`, on a subdomain or under a path; `to('app/#/…')` makes every absolute link that leaves the app outside a request, such as in a mail, so the path of the installation is in each | |
@@ -368,7 +368,8 @@ serializer leaves a field it does not find at that default. The handler applies 
 `Unchanged`, and the audit entry names only what changed. A constraint such as `Length` cannot read `Unchanged`, so
 each field's constraints sit in a validation group named after the field, and the input is a
 `GroupSequenceProviderInterface` that validates only the groups of the fields sent, and the constraints without a group
-(`Unchanged::validationGroups()`).
+(`Unchanged::validationGroups()`). A value of another type is refused with the types the field takes:
+`UnchangedDenormalizer` keeps the serializer from creating an `Unchanged` from it, and `Problem` leaves that type out.
 `MergePatchFieldsProcessor` describes such a field in the OpenAPI description by what a client sends, without
 `Unchanged`. Latitude and longitude of a meeting point go as a pair: both left out, both null or both a number,
 otherwise the 422 problem `invalid_coordinates`.
