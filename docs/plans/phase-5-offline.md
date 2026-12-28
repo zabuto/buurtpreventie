@@ -53,7 +53,7 @@ de release die `frontend/` naar `public/app/` kopieert (fase 6b) en de pagina me
    3 de stappen over die drie schermen. Daarbij horen twee vragen over het ontwerp:
    - Op `calendar-offline` staat de melding onder het bladeren per week. Blijft dat zo, of komt ze direct onder de
      bovenbalk, zoals in punt 7 van het Ontwerp?
-   - Op `my-rounds-offline-past` is "Meer rondes laten zien" grijs. De telefoon bewaart alle rondes van die 93 dagen
+   - Op `my-rounds-offline-past` is "Meer rondes laten zien" grijs. De telefoon bewaart alle rondes van die 3 maanden
      (Ontwerp, punt 2), dus de knop kan ook zonder bereik werken.
 
 De andere vragen zijn beantwoord op 27 december 2026: beslissing 82 (de offline modus), 83 (het eigen icoon) en 84 (wat
@@ -121,7 +121,7 @@ Punten 1, 4 en 5 werken beslissing 84 uit, en de andere punten beslissing 32 en 
    | `upcoming` | `/me/rounds?view=upcoming` | Start, Mijn rondes |
    | `current` | `/me/rounds?view=all` rond nu | Start |
    | `to-report` | `/me/rounds?view=to_report` | Start, Mijn rondes |
-   | `earlier` | `/me/rounds?view=all` van 93 dagen | Mijn rondes |
+   | `earlier` | `/me/rounds?view=all` van de laatste 3 maanden | Mijn rondes |
    | `gaps` | `/staffing-gaps?days=7`, met het aantal rondes zonder loopmaatje daarna | Start |
    | `week-<maandag>` | `/rounds` van die week | Kalender; hooguit deze week en de drie erna |
 

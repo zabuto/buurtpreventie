@@ -14,7 +14,7 @@ Een loper opent een ronde, loopt met één tik mee, ziet de eigen rondes en vind
 | 1. Basis voor de schermen van een ronde | 0 van 9 | open |
 | 2. Ronde vóór de start, en meelopen | 0 van 11 | Open vraag 1 |
 | 3. Ronde tijdens en na de start | 0 van 7 | Open vraag 1 |
-| 4. Mijn rondes | 0 van 6 | Open vraag 1 en 2 |
+| 4. Mijn rondes | 0 van 7 | Open vraag 1 en 2 |
 | 5. Kalender: de week | 0 van 8 | Open vraag 1 |
 | 6. Kalender: de lijst | 0 van 3 | Open vraag 1 |
 | 7. Opleveren | 0 van 5 | open |
@@ -144,14 +144,18 @@ Punten 1 tot en met 13 vullen in wat de beslissingen openlaten. In `draft` kan d
    dat voorbij is. Hij opent `#/rounds/new/<dag>/<dagdeel>`, tot deel 3b In aanbouw.
 9. **Mijn rondes heeft twee kanten, Komend en Eerder** (ontwerp van 28 december 2026), en opent op Komend.
    - **Komend** toont Nog te doen en Komende rondes.
-   - **Eerder** toont onder de kop "Eerdere rondes" de rondes van de laatste 93 dagen, het meeste dat de API in één keer
-     geeft (`ListingPeriod`), nieuwste eerst en per maand. Erboven staat: "Hier staan je rondes van de laatste 3
-     maanden. Je liep er 16." Dat aantal telt de rondes met status `walked` uit hetzelfde antwoord. Een aantal per jaar
-     kan niet (beslissing 57).
+   - **Eerder** toont onder de kop "Eerdere rondes" de rondes van de laatste 3 maanden, nieuwste eerst en per maand.
+     Erboven staat: "Hier staan je rondes van de laatste 3 maanden. Je liep er 16." Dat aantal telt de rondes met status
+     `walked` uit hetzelfde antwoord. Een aantal per jaar kan niet (beslissing 57).
+   - **De laatste 3 maanden** beginnen om 0:00 uur in Nederland op dezelfde datum, drie maanden eerder (besloten op 28
+     december 2026): op 16 november is dat 16 augustus. Bestaat die datum niet, dan is het de laatste dag van die maand.
+     De API geeft hooguit 93 dagen in één keer (`ListingPeriod`). Gaat in de periode de wintertijd in, dan kan ze na
+     23:00 uur net langer zijn; ze begint dan precies 93 dagen voor nu. Alternatief: hele kalendermaanden; dan ziet een
+     loper op de eerste van de maand maar twee maanden en een dag.
    - **"Meer rondes laten zien"** staat onder de eerste tien rondes en toont de rest uit hetzelfde antwoord, dus zonder
      nieuw verzoek. Het verzoek vraagt daarom om 200 rondes (`limit`), want zonder die waarde geeft de API er hooguit
      50.
-   - Alternatief: een knop die verder teruggaat dan 93 dagen; dat vraagt meer verzoeken voor iets wat een loper zelden
+   - Alternatief: een knop die verder teruggaat dan 3 maanden; dat vraagt meer verzoeken voor iets wat een loper zelden
      zoekt.
 10. **De keuze Week of Lijst** staat in `localStorage` onder `buurtpreventie.calendar-view` en blijft na uitloggen,
     zoals de keuzes van Weergave.
@@ -279,6 +283,9 @@ Hangt af van: fase 1, Open vraag 1 en 2. Schermen: `my-rounds`, `my-rounds-past`
   één keer. (Open vraag 1 en 2)
 - [ ] Eerder per maand, met het aantal gelopen rondes en "Meer rondes laten zien" (Ontwerp, punt 9), met een test voor
   één gelopen ronde, voor geen, en voor tien rondes of minder: dan staat de knop er niet. (Open vraag 1)
+- [ ] De periode van Eerder (Ontwerp, punt 9), met een test op een gewone dag, op 31 mei, die bij de laatste dag van
+  februari begint, op 1 januari om 23:30 uur, waar 93 dagen de grens is, en op een telefoon in een andere tijdzone.
+  (Open vraag 1)
 - [ ] De uitkomst per ronde met de namen uit beslissing 54 en 62 en Ontwerp, punt 12, met een test per
   uitkomst. (Open vraag 1)
 - [ ] Leeg: geen enkele ronde, en alleen eerdere rondes. De knop "Rondes met Maatje nodig" opent `buddy-needed-list` uit
