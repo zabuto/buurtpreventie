@@ -239,6 +239,18 @@ in the look of the status "good". The image shows the steps for the iPhone.
 | `under-construction.png` | In aanbouw | approved 2026-12-26 | 844 |
 | `browser-unsupported.png` | Browser te oud | approved 2026-12-25 | 844 |
 
+### Server pages
+
+| Image | Canvas title | Status | Size (CSS px) |
+| --- | --- | --- | --- |
+| `maintenance.png` | Even dicht | draft | 390 × 844 |
+| `maintenance-desktop.png` | Even dicht — computer | draft | 1280 × 800 |
+
+"Even dicht" is one web page outside the app: the server gives it with status 503 while an admin has the app offline.
+It is the same for everybody, on a phone and on a computer, so both images stand here. It belongs to phase 6c, not to
+phase 5. Its page in the canvas is "Serverpagina's". Titles and sizes follow the assignment for the canvas; a page longer
+than its frame gets its full height here.
+
 Why the groups are as they are:
 
 - "Geen verbinding" and "Nieuwe versie beschikbaar" belong to Start: each is the start screen with a notice at the top.

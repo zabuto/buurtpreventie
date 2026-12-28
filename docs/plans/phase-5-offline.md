@@ -63,7 +63,8 @@ er anders gaat dan in beslissing 32) in `docs/plans/phase-5.md`.
    punt 3, legt, en na uitloggen en na een 401 alleen overblijft wat daar "blijft" heet.
 3. De app zonder `HTMLScriptElement.supports` (iOS 15) geen service worker heeft en zonder bereik `error-offline` toont.
 4. Geen link in de app op Pagina niet gevonden uitkomt.
-5. Elk scherm uit `docs/design/walker/mobile/README.md`, behalve die met status "later", goedgekeurd en gebouwd is.
+5. Elk scherm uit `docs/design/walker/mobile/README.md`, behalve die met status "later" en de groep "Server pages"
+   (fase 6c), goedgekeurd en gebouwd is.
 6. `ACCESSIBILITY.md` alleen noemt wat getest is.
 7. axe-core op elke toestand van dit deel geen overtreding vindt en de hoofdtaken met alleen het toetsenbord lukken, in
    de job `browser` (beslissing 29).
