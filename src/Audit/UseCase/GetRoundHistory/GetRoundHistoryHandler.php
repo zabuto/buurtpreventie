@@ -65,7 +65,7 @@ final readonly class GetRoundHistoryHandler
             },
             'actorId' => $entry->actorId()?->toRfc4122(),
             'actorName' => $entry->actorName(),
-            'channel' => $entry->channel()->value,
+            'channel' => $entry->channel(),
             'changes' => new ArrayObject($entry->changes()),
         ];
     }

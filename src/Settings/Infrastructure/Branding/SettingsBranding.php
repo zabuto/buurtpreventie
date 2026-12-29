@@ -13,7 +13,10 @@ use App\Settings\Domain\Settings;
 use App\Shared\Domain\Branding;
 use App\Shared\Domain\BrandingSource;
 use App\Shared\Domain\Language;
+use App\Shared\Infrastructure\Log\Cause;
 use Override;
+use Psr\Log\LoggerInterface;
+use Symfony\Component\Filesystem\Exception\IOException;
 
 /**
  * Reads the settings afresh on every call, so a mail always carries the branding of the moment it leaves.
@@ -25,6 +28,7 @@ final readonly class SettingsBranding implements BrandingSource
     public function __construct(
         private SettingRepository $settings,
         private BrandImages $images,
+        private LoggerInterface $logger,
     ) {
     }
 
@@ -45,10 +49,26 @@ final readonly class SettingsBranding implements BrandingSource
         );
     }
 
+    /**
+     * A logo the app may not read, such as one with another owner after a restore, stays out of the mail: a login code has
+     * to arrive all the same.
+     */
     private function logo(Settings $settings): ?string
     {
         $version = $settings->value(SettingName::Logo);
+        if (null === $version) {
+            return null;
+        }
 
-        return null === $version ? null : $this->images->content(BrandImageFile::of(BrandImageKind::Logo, self::MAIL_LOGO_SIZE, $version));
+        try {
+            return $this->images->content(BrandImageFile::of(BrandImageKind::Logo, self::MAIL_LOGO_SIZE, $version));
+        } catch (IOException $exception) {
+            $this->logger->error('Mail logo not read, the mail goes without it: {cause}', [
+                'cause' => Cause::of($exception),
+                'exception' => $exception,
+            ]);
+
+            return null;
+        }
     }
 }

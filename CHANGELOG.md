@@ -548,3 +548,7 @@ versions follow [Semantic Versioning](https://semver.org/).
   cannot be deactivated.
 - A phone number takes every kind of space between its digits, and the statistics take 366 days on the local clock,
   also over a change of the clocks.
+- `app:audit:verify` names the position of an entry whose channel the app does not know, and the audit log shows it.
+- The CSV file of the audit log is read in one transaction before the answer starts, so a failure is an error, never a
+  shorter file.
+- A mail goes out without the logo when the app cannot read its file, and the error log says so.
