@@ -1,11 +1,10 @@
 import { html, nothing } from '../../vendor/lit-core.min.js';
-import { call } from '../api.js';
 import { Screen } from '../components/element.js';
 import { errorMessage, failureText, fieldError, infoMessage, showFieldErrors } from '../components/message.js';
 import '../components/password-field.js';
 import { timeAfter } from '../dates.js';
 import { t } from '../i18n.js';
-import { canRequestCode, remembersDevice, requestCode } from '../session.js';
+import { canRequestCode, logInWithPassword, requestCode } from '../session.js';
 
 /**
  * Logging in with a password, or asking for a code by mail. `email` fills in the address, `returnTo` is the page the
@@ -119,7 +118,7 @@ class Login extends Screen {
         }
 
         await this.sendOnce(
-            () => call('login', { body: { email, password, rememberMe: remembersDevice() } }),
+            () => logInWithPassword(email, password),
             () => this.send('signed-in'),
             (error) => this.showFailure(error),
         );
