@@ -161,14 +161,14 @@ final class OwnProfileEndpointsTest extends ApiTestCase
      * A hijacked session could otherwise move the address a login code goes to.
      */
     #[Test]
-    public function it_ignores_a_new_name_or_e_mail_address(): void
+    public function it_refuses_a_new_name_or_e_mail_address(): void
     {
         $client = self::createClient();
         $member = self::actingAs($client);
 
         $client->jsonRequest('PATCH', '/api/v1/me', ['email' => 'kaper@example.org', 'name' => 'Iemand Anders']);
 
-        self::assertResponseStatusCodeSame(204);
+        self::assertResponseStatusCodeSame(422);
         self::assertSame(['ingelogd@example.org', 'Ingelogd Lid', []], [
             $member->email()?->value,
             $member->name(),

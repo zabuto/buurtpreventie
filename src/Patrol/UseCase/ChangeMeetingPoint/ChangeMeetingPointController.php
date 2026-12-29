@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Patrol\UseCase\ChangeMeetingPoint;
 
+use App\Shared\Infrastructure\Http\JsonBody;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
-use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 
@@ -32,7 +32,7 @@ final readonly class ChangeMeetingPointController
     #[OA\Response(response: 204, description: 'Changed.')]
     public function __invoke(
         string $meetingPointId,
-        #[MapRequestPayload(serializationContext: [
+        #[JsonBody(serializationContext: [
             'default_constructor_arguments' => [ChangeMeetingPoint::class => ['meetingPointId' => '00000000-0000-7000-8000-000000000000']],
         ])]
         ChangeMeetingPoint $input,

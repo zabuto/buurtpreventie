@@ -181,10 +181,8 @@ final class RoundEndpointsTest extends ApiTestCase
         $client = self::client();
         $member = self::actingAs($client);
         $round = self::storedRound(self::UPCOMING, $member->id());
-        $other = self::storedRound(self::UPCOMING, $member->id());
 
         $client->jsonRequest('PATCH', '/api/v1/rounds/' . $round->id()->toRfc4122(), [
-            'roundId' => $other->id()->toRfc4122(),
             'startsAt' => '2026-11-21T20:00:00+01:00',
             'startNote' => 'Bij de kerk',
         ]);
@@ -192,7 +190,6 @@ final class RoundEndpointsTest extends ApiTestCase
         self::assertResponseStatusCodeSame(204);
         self::assertEquals(new DateTimeImmutable('2026-11-21T19:00:00+00:00'), $round->startsAt());
         self::assertSame('Bij de kerk', $round->startNote());
-        self::assertEquals(new DateTimeImmutable(self::UPCOMING), $other->startsAt());
     }
 
     #[Test]

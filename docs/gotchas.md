@@ -131,9 +131,11 @@ Things that are not obvious and cost time when you do not know them.
   `validationFailedStatusCode: 422`, as every controller here does.
 - **A `+` in a query string reads as a space**, so `?from=2026-11-16T00:00:00+01:00` fails validation. A client sends
   `%2B` or an offset `Z`.
-- **A route parameter does not reach `#[MapRequestPayload]`.** For an id in the path, the controller fills the id of
-  the input with the serializer context `default_constructor_arguments` and replaces it with the one from the path,
-  so an id in the body counts for nothing.
+- **A route parameter does not reach `#[JsonBody]`.** For an id in the path, the controller fills the id of
+  the input with the serializer context `default_constructor_arguments` and replaces it with the one from the path.
+  The property carries `#[Ignore]`, so a body that names the id gets 422.
+- **`allow_extra_attributes => false` alone answers an unknown field with 500**: the framework does not turn the
+  `ExtraAttributesException` of the serializer into an answer. `UnknownFields` makes it a 422 with violations.
 
 ## MCP
 
