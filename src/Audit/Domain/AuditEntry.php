@@ -73,8 +73,8 @@ final class AuditEntry
         private readonly string $subjectType,
         #[ORM\Column(type: 'uuid')]
         private readonly Uuid $subjectId,
-        #[ORM\Column(length: 10, enumType: Channel::class)]
-        private readonly Channel $channel,
+        #[ORM\Column(length: 10)]
+        private readonly string $channel,
         string $changes,
     ) {
         $this->id = Uuid::v7();
@@ -109,7 +109,7 @@ final class AuditEntry
             $action->action,
             $action->subjectType,
             $action->subjectId,
-            $channel,
+            $channel->value,
             (string) \preg_replace(self::SECRET_VALUE, '$1…', $changes),
         );
     }
@@ -154,7 +154,11 @@ final class AuditEntry
         return $this->subjectId;
     }
 
-    public function channel(): Channel
+    /**
+     * The value of a Channel, or whatever somebody with access to the database made of it: reading the log and checking
+     * the chain show such an entry rather than fail on it.
+     */
+    public function channel(): string
     {
         return $this->channel;
     }
@@ -278,7 +282,7 @@ final class AuditEntry
             $this->action,
             $this->subjectType,
             $this->subjectId->toRfc4122(),
-            $this->channel->value,
+            $this->channel,
             null === $this->changesHash ? null : \bin2hex($this->changesHash),
             \bin2hex($previous->hash),
         ]);

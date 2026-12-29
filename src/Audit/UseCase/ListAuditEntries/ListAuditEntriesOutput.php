@@ -17,7 +17,7 @@ final readonly class ListAuditEntriesOutput
     private const string FORMULA_START = '/(^|[;\n]|(?<!^)\r)(?=[=+\-@\t\r])/';
 
     /**
-     * @param iterable<int, array{
+     * @param list<array{
      *     occurredAt: string,
      *     action: string,
      *     actor: string,
@@ -27,11 +27,10 @@ final readonly class ListAuditEntriesOutput
      *     subjectId: string,
      *     channel: string,
      *     changes: ArrayObject<string, array{old: scalar|null, new: scalar|null}>,
-     * }> $entries newest first, a list for a page and read lazily for every entry at once; actor is member,
-     *      removed_member (erased, without a name) or system
+     * }> $entries newest first; actor is member, removed_member (erased, without a name) or system
      */
     public function __construct(
-        public iterable $entries,
+        public array $entries,
         public ?int $nextPage,
     ) {
     }

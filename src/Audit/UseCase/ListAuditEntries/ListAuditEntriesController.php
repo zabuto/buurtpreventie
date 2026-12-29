@@ -11,7 +11,6 @@ use Symfony\Component\HttpFoundation\AcceptHeader;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Exception\NotAcceptableHttpException;
@@ -39,7 +38,7 @@ final readonly class ListAuditEntriesController
     }
 
     /**
-     * JSON a page at a time, or with Accept: text/csv every matching entry at once as a file, streamed.
+     * JSON a page at a time, or with Accept: text/csv every matching entry at once as a file.
      */
     #[OA\Get(summary: 'Lists the audit log a page at a time, or gives every matching entry as a CSV file.')]
     #[Route('/admin/audit', name: 'audit_list_audit_entries', methods: ['GET'])]
@@ -70,23 +69,26 @@ final readonly class ListAuditEntriesController
             return new JsonResponse(($this->handler)($input));
         }
 
-        $output = ($this->handler)($input->withAllEntries());
-
-        return new StreamedResponse(
-            static function () use ($output): void {
-                $file = \fopen('php://output', 'w');
-                if (false === $file) {
-                    throw new RuntimeException('The audit file has no output to write to.');
-                }
-
-                $output->writeCsv($file);
-                \fclose($file);
-            },
+        return new Response(
+            self::file(($this->handler)($input->withAllEntries())),
             headers: [
                 'Content-Type' => self::CSV . '; charset=utf-8',
                 'Content-Disposition' => 'attachment; filename="audit.csv"',
             ],
         );
+    }
+
+    private static function file(ListAuditEntriesOutput $output): string
+    {
+        $file = \fopen('php://temp', 'w+');
+        if (false === $file) {
+            throw new RuntimeException('The audit file has no place to be written.');
+        }
+
+        $output->writeCsv($file);
+        \rewind($file);
+
+        return (string) \stream_get_contents($file);
     }
 
     /**

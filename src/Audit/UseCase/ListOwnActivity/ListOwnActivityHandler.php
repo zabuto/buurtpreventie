@@ -95,7 +95,7 @@ final readonly class ListOwnActivityHandler
             'subjectType' => $entry->subjectType(),
             'subjectId' => $aboutAnother ? null : $entry->subjectId()->toRfc4122(),
             'roundStartsAt' => LocalTime::iso($roundStarts[$entry->subjectId()->toRfc4122()] ?? null),
-            'channel' => $entry->channel()->value,
+            'channel' => $entry->channel(),
             'changes' => new ArrayObject($aboutAnother ? [] : $entry->changes()),
         ];
     }

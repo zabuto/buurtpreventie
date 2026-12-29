@@ -9,6 +9,7 @@ use App\Settings\Domain\BrandImageKind;
 use App\Settings\Domain\BrandImages;
 use App\Settings\Infrastructure\Image\GdBrandImageConverter;
 use Override;
+use Throwable;
 
 /**
  * Keeps the files in memory and checks an upload with the real converter, so a refused upload is refused here too.
@@ -20,6 +21,9 @@ final class InMemoryBrandImages implements BrandImages
 
     /** How often content() ran, for a test of how often an image is read. */
     public int $contentReads = 0;
+
+    /** What content() throws for a file the app may not read. */
+    public ?Throwable $unreadable = null;
 
     #[Override]
     public function store(BrandImageKind $kind, string $content): string
@@ -36,6 +40,9 @@ final class InMemoryBrandImages implements BrandImages
     public function content(BrandImageFile $file): ?string
     {
         ++$this->contentReads;
+        if (null !== $this->unreadable) {
+            throw $this->unreadable;
+        }
 
         return $this->files[$file->name()] ?? null;
     }

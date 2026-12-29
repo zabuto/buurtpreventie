@@ -11,15 +11,15 @@ use App\Audit\Domain\TooManyEntries;
 use App\Shared\Domain\Authorization;
 use App\Shared\Domain\LocalTime;
 use App\Shared\Domain\ReadAction;
+use App\Shared\Domain\Transaction;
 use ArrayObject;
 use DateTimeImmutable;
-use Generator;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Uid\Uuid;
 
 /**
  * The whole audit log for the admin, newest first, narrowed to a member, an action and a period: a page at a time,
- * or every matching entry at once for a CSV file, read lazily. IP addresses in it are shortened when recorded.
+ * or every matching entry at once for a CSV file. IP addresses in it are shortened when recorded.
  */
 #[ReadAction]
 final readonly class ListAuditEntriesHandler
@@ -36,6 +36,7 @@ final readonly class ListAuditEntriesHandler
     public function __construct(
         private AuditEntryRepository $entries,
         private Authorization $authorization,
+        private Transaction $transaction,
         private ClockInterface $clock,
     ) {
     }
@@ -55,13 +56,7 @@ final readonly class ListAuditEntriesHandler
         );
 
         if ($input->allEntries) {
-            $filter = $this->endingBeforeThisSecond($filter);
-            $count = $this->entries->countMatching($filter);
-            if ($count > self::MOST_ENTRIES_AT_ONCE) {
-                throw TooManyEntries::counted($count, self::MOST_ENTRIES_AT_ONCE);
-            }
-
-            return new ListAuditEntriesOutput($this->everyLine($filter), null);
+            return new ListAuditEntriesOutput($this->everyLine($this->endingBeforeThisSecond($filter)), null);
         }
 
         $page = \max(1, $input->page);
@@ -74,8 +69,8 @@ final readonly class ListAuditEntriesHandler
     }
 
     /**
-     * The log stores whole seconds: ending before the second of the request keeps out every entry of that second, also
-     * one recorded after the request started, so the file holds the entries that were counted.
+     * The log stores whole seconds: ending before the second of the request keeps out every entry of that second, as
+     * another one can still be recorded in it.
      */
     private function endingBeforeThisSecond(AuditFilter $filter): AuditFilter
     {
@@ -89,7 +84,10 @@ final readonly class ListAuditEntriesHandler
     }
 
     /**
-     * @return Generator<int, array{
+     * Reads every line before the answer starts, in one transaction: the lines are those that were counted, and a
+     * connection that drops halfway is an error rather than a file that ends early.
+     *
+     * @return list<array{
      *     occurredAt: string,
      *     action: string,
      *     actor: string,
@@ -100,17 +98,29 @@ final readonly class ListAuditEntriesHandler
      *     channel: string,
      *     changes: ArrayObject<string, array{old: scalar|null, new: scalar|null}>,
      * }>
+     *
+     * @throws TooManyEntries
      */
-    private function everyLine(AuditFilter $filter): Generator
+    private function everyLine(AuditFilter $filter): array
     {
-        $last = null;
-        do {
-            $batch = $this->entries->matchingOlderThan($last, $filter, self::BATCH_SIZE);
-            foreach ($batch as $entry) {
-                yield self::line($entry);
+        return $this->transaction->run(function () use ($filter): array {
+            $count = $this->entries->countMatching($filter);
+            if ($count > self::MOST_ENTRIES_AT_ONCE) {
+                throw TooManyEntries::counted($count, self::MOST_ENTRIES_AT_ONCE);
             }
-            $last = $batch[\count($batch) - 1] ?? null;
-        } while (null !== $last && \count($batch) === self::BATCH_SIZE);
+
+            $lines = [];
+            $last = null;
+            do {
+                $batch = $this->entries->matchingOlderThan($last, $filter, self::BATCH_SIZE);
+                foreach ($batch as $entry) {
+                    $lines[] = self::line($entry);
+                }
+                $last = $batch[\count($batch) - 1] ?? null;
+            } while (null !== $last && \count($batch) === self::BATCH_SIZE);
+
+            return $lines;
+        });
     }
 
     /**
@@ -140,7 +150,7 @@ final readonly class ListAuditEntriesHandler
             'actorName' => $entry->actorName(),
             'subjectType' => $entry->subjectType(),
             'subjectId' => $entry->subjectId()->toRfc4122(),
-            'channel' => $entry->channel()->value,
+            'channel' => $entry->channel(),
             'changes' => new ArrayObject($entry->changes()),
         ];
     }
