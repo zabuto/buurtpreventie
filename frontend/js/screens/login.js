@@ -170,7 +170,8 @@ class Login extends Screen {
 
     async showCodeFailure(error) {
         if (error.status === 429) {
-            this.message = t('code.too_many_requests', { time: timeAfter(error.retryAfter) });
+            const text = this.isBlocked ? 'confirm.too_many_requests' : 'code.too_many_requests';
+            this.message = t(text, { time: timeAfter(error.retryAfter) });
         } else {
             await this.showFailure(error);
         }

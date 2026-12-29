@@ -26,7 +26,7 @@ final readonly class DeleteRoundCommentHandler
     public function __invoke(DeleteRoundComment $input): void
     {
         $this->transaction->run(function () use ($input): void {
-            $comment = $this->comments->get(Uuid::fromString($input->commentId));
+            $comment = $this->comments->getForUpdate(Uuid::fromString($input->commentId));
             $this->authorization->denyUnlessGranted('comment.delete', $comment);
 
             $this->comments->remove($comment);

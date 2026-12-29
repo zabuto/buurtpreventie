@@ -157,6 +157,24 @@ test('after too many wrong passwords only the code is left until the wait is ove
     await expect(logIn(page)).toBeVisible();
 });
 
+test('after too many wrong passwords and too many codes the page does not send anyone to the password', async ({ page }) => {
+    await page.clock.install({ time: '2026-11-16T18:00:20Z' });
+    await mockApi(page, {
+        ...VISITOR,
+        'POST /auth/login': [429, {}, { 'Retry-After': '3000' }],
+        'POST /auth/login-code': [429, {}, { 'Retry-After': '2520' }],
+    });
+    await page.goto('/app/');
+    await email(page).fill('mary@example.org');
+    await password(page).fill('lantern bicycle harbour');
+    await logIn(page).click();
+    await expect(logIn(page)).toHaveCount(0);
+
+    await page.getByRole('button', { name: 'Stuur me een code per mail' }).click();
+
+    await expect(page.getByRole('alert')).toHaveText('Je hebt te vaak een code gevraagd. Vanaf 19:43 kun je een nieuwe code vragen.');
+});
+
 for (const [failure, answer, message] of [
     ['a failure of the app', [500, {}], 'Er ging iets mis. Probeer het opnieuw.'],
     ['no connection', 'no connection', 'Geen internet. Probeer het opnieuw als je weer internet hebt.'],

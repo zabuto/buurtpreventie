@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Audit\UseCase\ListAuditEntries;
 
+use App\Shared\Domain\LocalTime;
 use Symfony\Component\Serializer\Attribute\Ignore;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -22,8 +23,10 @@ final readonly class ListAuditEntries
         #[Assert\Length(max: 60)]
         public ?string $action = null,
         #[Assert\DateTime(format: \DATE_ATOM)]
+        #[Assert\Regex(LocalTime::USABLE_MOMENT, htmlPattern: '')]
         public ?string $from = null,
         #[Assert\DateTime(format: \DATE_ATOM)]
+        #[Assert\Regex(LocalTime::USABLE_MOMENT, htmlPattern: '')]
         public ?string $to = null,
         #[Assert\Range(min: 1, max: 100_000)]
         public int $page = 1,

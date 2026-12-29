@@ -7,6 +7,7 @@ namespace App\Patrol\Infrastructure\Persistence;
 use App\Patrol\Domain\Round\RoundReport;
 use App\Patrol\Domain\Round\RoundReportRepository;
 use App\Shared\Domain\NotFound;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
 use Symfony\Component\Uid\Uuid;
@@ -18,10 +19,22 @@ final readonly class DoctrineRoundReportRepository implements RoundReportReposit
     ) {
     }
 
+    /**
+     * A query, as find() with a lock refreshes a report the entity manager already holds, which its readonly properties
+     * refuse.
+     */
     #[Override]
-    public function get(Uuid $id): RoundReport
+    public function getForUpdate(Uuid $id): RoundReport
     {
-        return $this->entityManager->find(RoundReport::class, $id) ?? throw NotFound::forId('round report', $id);
+        /** @var RoundReport|null $report */
+        $report = $this->entityManager
+            ->createQuery(\sprintf('SELECT r FROM %s r WHERE r.id = :id', RoundReport::class))
+            ->setParameter('id', $id, 'uuid')
+            ->setLockMode(LockMode::PESSIMISTIC_WRITE)
+            ->getOneOrNullResult()
+        ;
+
+        return $report ?? throw NotFound::forId('round report', $id);
     }
 
     #[Override]

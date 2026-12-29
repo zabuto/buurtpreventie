@@ -15,12 +15,19 @@ use App\Membership\UseCase\ResetMcpAllowed\ResetMcpAllowedHandler;
 use App\Patrol\Domain\Round\BuddyMailDays;
 use App\Patrol\UseCase\AddRoundComment\AddRoundCommentHandler;
 use App\Patrol\UseCase\ArchiveMeetingPoint\ArchiveMeetingPointHandler;
+use App\Patrol\UseCase\ArchiveOutcome\ArchiveOutcomeHandler;
 use App\Patrol\UseCase\CancelRound\CancelRoundHandler;
+use App\Patrol\UseCase\ChangeMeetingPoint\ChangeMeetingPointHandler;
+use App\Patrol\UseCase\ChangeOutcome\ChangeOutcomeHandler;
 use App\Patrol\UseCase\ChangeRound\ChangeRoundHandler;
 use App\Patrol\UseCase\CreateRound\CreateRoundHandler;
 use App\Patrol\UseCase\DeleteRound\DeleteRoundHandler;
+use App\Patrol\UseCase\DeleteRoundComment\DeleteRoundCommentHandler;
+use App\Patrol\UseCase\DeleteRoundReport\DeleteRoundReportHandler;
 use App\Patrol\UseCase\NotifyBuddyNeeded\NotifyBuddyNeededHandler;
 use App\Patrol\UseCase\ReportRoundResult\ReportRoundResultHandler;
+use App\Patrol\UseCase\RestoreMeetingPoint\RestoreMeetingPointHandler;
+use App\Patrol\UseCase\RestoreOutcome\RestoreOutcomeHandler;
 use App\Patrol\UseCase\SendReminders\SendRemindersHandler;
 use App\Patrol\UseCase\SignUpForRound\SignUpForRoundHandler;
 use App\Patrol\UseCase\WithdrawFromRound\WithdrawFromRoundHandler;
@@ -45,6 +52,13 @@ final readonly class RoundHandlers
         public CreateRoundHandler $create,
         public AddRoundCommentHandler $comment,
         public ArchiveMeetingPointHandler $archiveMeetingPoint,
+        public DeleteRoundCommentHandler $deleteComment,
+        public DeleteRoundReportHandler $deleteReport,
+        public ArchiveOutcomeHandler $archiveOutcome,
+        public RestoreOutcomeHandler $restoreOutcome,
+        public ChangeOutcomeHandler $changeOutcome,
+        public RestoreMeetingPointHandler $restoreMeetingPoint,
+        public ChangeMeetingPointHandler $changeMeetingPoint,
         public DeactivateMemberHandler $deactivate,
         public EraseMemberHandler $erase,
         public ChangeMemberRolesHandler $changeRoles,

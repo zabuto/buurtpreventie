@@ -11,13 +11,9 @@ use Symfony\Component\Uid\Uuid;
 interface MeetingPointRepository
 {
     /**
-     * @throws NotFound
-     */
-    public function get(Uuid $id): MeetingPoint;
-
-    /**
      * Locks the meeting point for writing until the running transaction ends and reads it as it stands, so a round is
-     * never planned at a point that is archived at the same moment. Lock a round before its meeting point.
+     * never planned at a point that is archived at the same moment, and a change is recorded against what it replaces.
+     * Lock a round before its meeting point.
      *
      * @throws NotFound
      */

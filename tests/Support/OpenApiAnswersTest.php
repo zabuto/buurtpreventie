@@ -42,7 +42,12 @@ final class OpenApiAnswersTest extends TestCase
                   "walkers": {"type": "array", "items": {"$ref": "#/components/schemas/Walker"}}
                 }
               },
-              "Walker": {"type": "object", "required": ["name"], "properties": {"name": {"type": "string"}}},
+              "Walker": {
+                "type": "object",
+                "required": ["name"],
+                "properties": {"name": {"type": "string"}},
+                "additionalProperties": {"type": "string"}
+              },
               "Problem": {"type": "object", "required": ["title"], "properties": {"title": {"type": "string"}}}
             }
           }

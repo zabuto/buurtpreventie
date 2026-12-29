@@ -94,9 +94,10 @@ abstract class RoundRaceTestCase extends KernelTestCase
         );
         $rounds = [...\array_map(static fn(Uuid $id): string => $id->toBinary(), $this->roundIds), ...$roundsAtMeetingPoints];
         $members = \array_map(static fn(Uuid $id): string => $id->toBinary(), $this->memberIds);
+        $outcomes = \array_map(static fn(Uuid $id): string => $id->toBinary(), $this->outcomeIds);
         $this->connection->executeStatement(
             'DELETE FROM audit_entry WHERE subject_id IN (?)',
-            [[...$rounds, ...$members, ...$meetingPoints]],
+            [[...$rounds, ...$members, ...$meetingPoints, ...$outcomes]],
             [ArrayParameterType::BINARY],
         );
         $this->connection->executeStatement('DELETE FROM round WHERE id IN (?)', [$rounds], [ArrayParameterType::BINARY]);
@@ -105,7 +106,6 @@ abstract class RoundRaceTestCase extends KernelTestCase
         $this->connection->executeStatement('DELETE FROM login_challenge WHERE member_id IN (?)', [$members], [ArrayParameterType::BINARY]);
         $this->connection->executeStatement('DELETE FROM invitation WHERE member_id IN (?)', [$members], [ArrayParameterType::BINARY]);
         $this->connection->executeStatement('DELETE FROM member WHERE id IN (?)', [$members], [ArrayParameterType::BINARY]);
-        $outcomes = \array_map(static fn(Uuid $id): string => $id->toBinary(), $this->outcomeIds);
         $this->connection->executeStatement('DELETE FROM outcome WHERE id IN (?)', [$outcomes], [ArrayParameterType::BINARY]);
         $this->connection->executeStatement("DELETE FROM setting WHERE name IN ('patrol.minimum_walkers', 'patrol.maximum_walkers')");
 
@@ -120,6 +120,11 @@ abstract class RoundRaceTestCase extends KernelTestCase
     final protected function asAdmin(Uuid $admin, callable $action): void
     {
         $this->handlers->runAs->member(new Actor($admin, [Role::Admin]), Channel::Console, $action);
+    }
+
+    final protected function asCoordinator(Uuid $coordinator, callable $action): void
+    {
+        $this->handlers->runAs->member(new Actor($coordinator, [Role::Coordinator]), Channel::Console, $action);
     }
 
     final protected function cancelledCount(Uuid $round): int

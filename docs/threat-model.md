@@ -163,7 +163,7 @@ legacy import.
 - input: JSON bodies (`#[MapRequestPayload]`), query strings, ids in the path, `Accept` and `Accept-Language`
 - invariants:
   - I11 Every handler carries exactly one of `#[WriteAction]` and `#[ReadAction]`; every write handler's voter attribute
-    has matrix rows that prove its audit entry. Enforced: `tests/Shared/{HandlerGuard,AuthorizationMatrix}Test.php`.
+    has matrix rows, and its test one that starts with `it_records_`, for the audit entry. Enforced: `tests/Shared/{HandlerGuard,AuthorizationMatrix}Test.php`.
   - I12 A handler refuses through `denyUnlessGranted` what no voter grants; one without that call has no route or
     tool, or reads only the actor's own data or public data. Enforced: `SymfonyAuthorization`, the voters, policies.
   - I13 A note of a report and the comments of a round go only to its walkers, analysts, coordinators, the system and,

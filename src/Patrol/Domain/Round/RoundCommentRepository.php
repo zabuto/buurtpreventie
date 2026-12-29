@@ -10,9 +10,12 @@ use Symfony\Component\Uid\Uuid;
 interface RoundCommentRepository
 {
     /**
+     * Locks the comment for writing until the running transaction ends, so of two people who delete it at once the second
+     * finds it gone.
+     *
      * @throws NotFound
      */
-    public function get(Uuid $id): RoundComment;
+    public function getForUpdate(Uuid $id): RoundComment;
 
     /**
      * Stores the round comment when the running transaction commits.

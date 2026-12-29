@@ -10,6 +10,7 @@ use App\Patrol\Domain\Catalogue\OutcomeRepository;
 use App\Shared\Domain\LookupKey;
 use App\Shared\Domain\NotFound;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
 use Symfony\Component\Uid\Uuid;
@@ -25,6 +26,12 @@ final readonly class DoctrineOutcomeRepository implements OutcomeRepository
     public function get(Uuid $id): Outcome
     {
         return $this->entityManager->find(Outcome::class, $id) ?? throw NotFound::forId('outcome', $id);
+    }
+
+    #[Override]
+    public function getForUpdate(Uuid $id): Outcome
+    {
+        return $this->entityManager->find(Outcome::class, $id, LockMode::PESSIMISTIC_WRITE) ?? throw NotFound::forId('outcome', $id);
     }
 
     #[Override]

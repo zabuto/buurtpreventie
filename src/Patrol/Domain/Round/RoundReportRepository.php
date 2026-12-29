@@ -13,9 +13,12 @@ use Symfony\Component\Uid\Uuid;
 interface RoundReportRepository
 {
     /**
+     * Locks the report for writing until the running transaction ends, so of two people who delete it at once the second
+     * finds it gone.
+     *
      * @throws NotFound
      */
-    public function get(Uuid $id): RoundReport;
+    public function getForUpdate(Uuid $id): RoundReport;
 
     /**
      * @return list<RoundReport> oldest first

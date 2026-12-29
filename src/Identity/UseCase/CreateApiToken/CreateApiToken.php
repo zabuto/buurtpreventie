@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Identity\UseCase\CreateApiToken;
 
 use App\Identity\Domain\TokenScope;
+use App\Shared\Domain\LocalTime;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Serializer\Attribute\Ignore;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -25,6 +26,7 @@ final readonly class CreateApiToken
         /** At most 365 days ahead. */
         #[Assert\NotBlank]
         #[Assert\DateTime(format: \DATE_ATOM)]
+        #[Assert\Regex(LocalTime::USABLE_MOMENT, htmlPattern: '')]
         public string $expiresAt,
         /** Empty for the member acting; a request body cannot name another member. */
         #[Ignore]

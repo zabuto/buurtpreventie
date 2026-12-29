@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Patrol\UseCase\ListRoundReports;
 
+use App\Shared\Domain\LocalTime;
 use Symfony\Component\Validator\Constraints as Assert;
 
 final readonly class ListRoundReports
@@ -16,9 +17,11 @@ final readonly class ListRoundReports
     public function __construct(
         #[Assert\NotBlank]
         #[Assert\DateTime(format: \DATE_ATOM)]
+        #[Assert\Regex(LocalTime::USABLE_MOMENT, htmlPattern: '')]
         public string $from,
         #[Assert\NotBlank]
         #[Assert\DateTime(format: \DATE_ATOM)]
+        #[Assert\Regex(LocalTime::USABLE_MOMENT, htmlPattern: '')]
         public string $to,
         #[Assert\Uuid]
         public ?string $outcome = null,

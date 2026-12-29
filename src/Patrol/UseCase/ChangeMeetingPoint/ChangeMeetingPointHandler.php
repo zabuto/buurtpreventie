@@ -42,7 +42,7 @@ final readonly class ChangeMeetingPointHandler
         $coordinates = self::coordinates($input);
 
         $this->transaction->run(function () use ($input, $coordinates): void {
-            $meetingPoint = $this->meetingPoints->get(Uuid::fromString($input->meetingPointId));
+            $meetingPoint = $this->meetingPoints->getForUpdate(Uuid::fromString($input->meetingPointId));
 
             $old = ['name' => $meetingPoint->name(), ...$this->position($meetingPoint->coordinates())];
             $this->rename($meetingPoint, $input->name);

@@ -129,12 +129,14 @@ database tests with `symfony php vendor/bin/phpunit --group database`.
 the last walker leaves, a cancellation and a report of one round at once, in both orders, a sign-up while the owner
 deletes or changes the round, a comment while the owner deletes it, a deactivation next to a sign-up or a withdrawal,
 two runs of the reminders, the buddy mail or the buddy call at once, and a round deleted while its buddy call starts.
-`ConcurrentMeetingPointTest` covers a meeting point archived while a round is planned there or moves there. Each switches the test bundle off for itself
-(`#[SkipDatabaseRollback]`), commits for real and removes its rows in `tearDown()`.
+`ConcurrentMeetingPointTest` covers a meeting point archived while a round is planned there or moves there.
+`ConcurrentAuditTest` covers two people who delete one comment or report, archive or restore one outcome, restore one
+meeting point, or rename one of either at once: the audit log holds one entry for one change. Each switches the test
+bundle off for itself (`#[SkipDatabaseRollback]`), commits for real and removes its rows in `tearDown()`.
 
 One PHP process cannot wait on two connections. The test therefore runs the first action through the real handler in a
 transaction it keeps open, starts the second with `proc_open()` in a process of its own (`round-action.php`), waits
-until that process waits for the lock on the round, commits, and reads the outcome the process prints. It sees the wait
+until that process waits for the lock on the row, commits, and reads the outcome the process prints. It sees the wait
 in `information_schema.PROCESSLIST`: a `FOR UPDATE` or `ON DUPLICATE KEY UPDATE` query of another session on the same
 database that stays there waits for a lock; a run next to this one has a database of its own. The process list needs no
 `PROCESS` privilege for the sessions of the own user, unlike the InnoDB lock tables. When the second process never waits

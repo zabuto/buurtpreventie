@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Patrol\UseCase\CreateRound;
 
+use App\Shared\Domain\LocalTime;
 use Symfony\Component\Validator\Constraints as Assert;
 
 final readonly class CreateRound
@@ -16,6 +17,7 @@ final readonly class CreateRound
     public function __construct(
         #[Assert\NotBlank]
         #[Assert\DateTime(format: \DATE_ATOM)]
+        #[Assert\Regex(LocalTime::USABLE_MOMENT, htmlPattern: '')]
         public string $startsAt,
         #[Assert\NotBlank(allowNull: true)]
         #[Assert\Uuid]

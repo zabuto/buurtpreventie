@@ -100,6 +100,10 @@ The modules meet only through use cases or interfaces in `Shared\Domain`
 - **Planning a round at a meeting point locks the point** (`MeetingPointRepository::getForUpdate()`), after the member or
   the round, and archiving locks it before it counts the upcoming rounds there. Of the two at the same moment, one is
   refused: the round finds the point archived, or the point is in use.
+- **A change to a meeting point or an outcome, and the removal of a comment or a report, lock the row they change**
+  (`getForUpdate()` of its repository). Of two people who do the same thing at the same moment the second waits and
+  then finds the point or outcome archived, restored or renamed, or the comment or report gone. The audit log then holds
+  one entry for one change, and a second new name against the name it replaces.
 - **A write to a member locks the member first** (`MemberRepository::getForUpdate()`), so nothing lands
   on a member another request erased. Planning a round and signing up lock the member before the round
   (`MemberDirectory::isActiveUntilCommit()`), the order of a deactivation, so nobody signs up while being

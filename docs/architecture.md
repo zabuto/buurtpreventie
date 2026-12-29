@@ -175,7 +175,7 @@ A handler reaches storage, rights, the audit log and messages only through inter
 | `NotFound` | No item of a kind has a given id; entry points turn it into their own answer, such as HTTP 404 | |
 | `RuleViolation`, `StateConflict`, `InvalidValue` | A domain rule refused the action: the state forbids it (`RoundIsFull`) or a value breaks a rule (`StartInPast`). Every domain exception is one of these or `NotFound`; its code is the short class name in snake case | |
 | `RuleViolationDetails` | A refusal that tells the client what it needs to act on it, such as the item that already holds a name; `ProblemResponder` adds its `details()` to the problem answer | |
-| `LocalTime` | Converts an instant to `Europe/Amsterdam`, the clock of dayparts, calendar days and everything a walker reads | |
+| `LocalTime` | Converts an instant to `Europe/Amsterdam`, the clock of dayparts, calendar days and everything a walker reads. `USABLE_MOMENT` is the pattern every date in an input fits, next to its format (`MomentInputTest`) | |
 | `LocalDay` | A calendar day on that clock, from midnight to midnight: 23 or 25 hours on the days the clock changes | |
 | `WriteAction`, `ReadAction` | Mark a handler as changing something, with its voter attribute and audit action, or as only reading | |
 | `Unchanged` | The default of an input field that a JSON Merge Patch leaves out, so a handler keeps the current value where null clears it; `validationGroups()` gives the groups to validate | |

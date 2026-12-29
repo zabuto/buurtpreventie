@@ -72,12 +72,13 @@ final readonly class OpenApiSchemas
     }
 
     /**
-     * JSON Schema allows any field a schema does not name; here such a field is one the description forgot.
+     * JSON Schema allows any field a schema does not name; here such a field is one the description forgot. The generator
+     * writes the items of a list as named fields that also allow any other, so that permission goes as well.
      */
     private static function refuseOtherFields(mixed $node): void
     {
         if ($node instanceof stdClass) {
-            if (($node->properties ?? null) instanceof stdClass && !\property_exists($node, 'additionalProperties')) {
+            if (($node->properties ?? null) instanceof stdClass) {
                 $node->additionalProperties = false;
             }
 

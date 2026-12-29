@@ -64,6 +64,7 @@ final class MakeUseCaseCommandTest extends TestCase
         yield 'hyphen' => ['Sign-Up'];
         yield 'namespace separator' => ['Patrol\SignUp'];
         yield 'path traversal' => ['../SignUp'];
+        yield 'line break at the end' => ["SignUp\n"];
     }
 
     #[DataProvider('invalidNames')]

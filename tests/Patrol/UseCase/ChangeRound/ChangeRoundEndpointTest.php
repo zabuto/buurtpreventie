@@ -91,6 +91,22 @@ final class ChangeRoundEndpointTest extends ApiTestCase
         );
     }
 
+    /**
+     * In UTC this start lies in the year 10000, which a DATETIME column cannot hold.
+     */
+    #[Test]
+    public function it_refuses_a_start_after_the_last_year_the_database_can_hold(): void
+    {
+        $client = self::createClient();
+        self::actingAs($client, Role::Coordinator);
+        $round = self::round();
+
+        $client->jsonRequest('PATCH', self::path($round), ['startsAt' => '9999-12-31T23:00:00-05:00']);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame(self::STARTS_AT, $round->startsAt()->format(\DATE_ATOM));
+    }
+
     #[Test]
     public function it_refuses_a_start_that_is_no_date(): void
     {
