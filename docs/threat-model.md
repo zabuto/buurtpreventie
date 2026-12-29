@@ -215,6 +215,8 @@ legacy import.
     actor's name is not one (N1). Enforced: `ChainVerifier`.
   - I26 A CSV cell in which `=`, `+`, `-`, `@`, a tab or a carriage return starts a formula, at its start or after a
     semicolon or line break, gets an apostrophe there. Enforced: `ListAuditEntriesOutput`.
+  - I47 No entry holds a password, token or invitation: a field named after one is refused, and one typed in a text,
+    such as the name of a token, is cut to its prefix. Enforced: `AuditEntry::of`.
 - sinks: CSV export, erasure of actor names (`EraseActorName`)
 
 ### S7 Mail

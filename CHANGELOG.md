@@ -66,7 +66,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   below its minimum get a notification, which the log records.
 - One walker who withdraws from a round mails the others at most twice in 24 hours; withdrawing itself has no limit.
 - Audit log: every write action stores time, actor with their display name at that moment or the
-  system, channel and changed fields, never a field holding a password, token or other secret.
+  system, channel and changed fields, never a field holding a password, token or other secret; an API token or
+  invitation typed in a text is stored as its prefix only.
   Erasing a member wipes its name from the log and keeps its actions; an entry written at the same moment holds no
   name either.
 - Who acts comes from Symfony's token storage, for handlers and voters alike: `RunAs` sets a member or

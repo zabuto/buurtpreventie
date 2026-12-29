@@ -32,6 +32,12 @@ final class AuditEntry
     public const string TOKEN_SUBJECT = 'api_token';
 
     private const string SECRET_FIELD = '/password|secret|token|hash/i';
+
+    /**
+     * An API token or an invitation, as RandomSecretGenerator makes them. Someone can paste one into a text of their own,
+     * such as the name of a token; its prefix stays, to show what stood there.
+     */
+    private const string SECRET_VALUE = '/(bp[ti]_)[0-9a-f]{64}/';
     private const int CHAIN_VERSION = 1;
 
     #[ORM\Id]
@@ -94,6 +100,8 @@ final class AuditEntry
             }
         }
 
+        $changes = \json_encode($action->changes, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE);
+
         return new self(
             $now,
             $actorId,
@@ -102,7 +110,7 @@ final class AuditEntry
             $action->subjectType,
             $action->subjectId,
             $channel,
-            \json_encode($action->changes, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE),
+            (string) \preg_replace(self::SECRET_VALUE, '$1…', $changes),
         );
     }
 
