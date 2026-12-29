@@ -96,13 +96,13 @@ legacy import.
 - N6 No HSTS while `HSTS_MAX_AGE` is 0, the default. Reason: operator choice, as a browser that has HSTS locks
   visitors out once the certificate is lost. Source: `docs/configuration.md`.
 - N7 A copied remember-me cookie that keeps working after its member logs out, until a new password, a deactivation or its
-  90 days end it. Reason: accepted risk; the copy takes access to the device or browser, and a session from the cookie
+  90 days, counted from the login, end it. Reason: accepted risk; the copy takes access to the device or browser, and a session from the cookie
   passes no action of I6 without a login code or the password. Source: `docs/adr/0006-authentication.md`.
 - N8 Failed logins on one address from many IP addresses, which no limit counts together. Reason: accepted risk; a
   password has at least 15 characters and is not easy to guess, and a limit per address would let anyone keep a member
   from logging in with it. Source: ADR 0006.
-- N9 A request that another tab sent before a logout and that the API handles after it, so "stay logged in" holds on that
-  device. Reason: accepted risk; the tab in which the member logs out cancels its own requests only, and ending the
+- N9 A request that another tab sent before a logout and that the API handles after it, so its answer opens a session on
+  that device, without "stay logged in". Reason: accepted risk; the tab in which the member logs out cancels its own requests only, and ending the
   cookie at the API takes a table of devices. Source: ADR 0006.
 
 ## Validation

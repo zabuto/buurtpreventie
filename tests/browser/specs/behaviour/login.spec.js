@@ -163,7 +163,7 @@ test('an answer that comes after the logout does not log the walker in', async (
     await expect(page.getByRole('heading', { level: 1, name: 'Inloggen' })).toBeVisible();
 
     answerNow();
-    expect(await answered).toContain('__Host-buurtpreventie_remember=');
+    expect(await answered).toContain('__Host-buurtpreventie_session=');
 
     await page.reload();
     await expect(page.getByRole('heading', { level: 1, name: 'Inloggen' })).toBeVisible();

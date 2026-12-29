@@ -75,6 +75,10 @@ class LoginCode extends Screen {
         return !this.member && canUsePassword();
     }
 
+    get mustWait() {
+        return this.waitUntil > Date.now();
+    }
+
     get email() {
         return this.member ? this.member.email : this.request.email;
     }
@@ -107,16 +111,21 @@ class LoginCode extends Screen {
     }
 
     renderEnded() {
-        const mustWait = this.waitUntil > Date.now();
-
         return html`
-            ${mustWait ? nothing : html`<button class="button" type="button" @click=${this.sendNewCode}>${t('code.send_new')}</button>`}
-            ${this.offersPassword && this.ending === 'used-up' && !mustWait ? html`<p class="message">${t('code.limit')}</p>` : nothing}
-            ${this.offersPassword && (this.ending === 'used-up' || mustWait) ? html`<a class="button button-outline" href="#/login">${t('code.use_password')}</a>` : nothing}
+            ${this.mustWait ? nothing : html`<button class="button" type="button" @click=${this.sendNewCode}>${t('code.send_new')}</button>`}
+            ${this.offersPassword && this.ending === 'used-up' && !this.mustWait ? html`<p class="message">${t('code.limit')}</p>` : nothing}
+            ${this.offersPassword && (this.ending === 'used-up' || this.mustWait) ? this.renderPasswordLink() : nothing}
         `;
     }
 
+    renderPasswordLink() {
+        return html`<a class="button button-outline" href="#/login">${t('code.use_password')}</a>`;
+    }
+
     renderNewCode() {
+        if (this.mustWait) {
+            return this.offersPassword ? this.renderPasswordLink() : nothing;
+        }
         const { requestedAt } = this.request || {};
 
         return html`
@@ -195,10 +204,10 @@ class LoginCode extends Screen {
         await this.focusNextStep();
     }
 
-    /** The button that was tapped is gone, so the focus moves to the one in its place. */
+    /** The button that was tapped is gone, so the focus moves to the field of a code that works, or else what is in its place. */
     async focusNextStep() {
         await this.updateComplete;
-        this.querySelector('form > .button, .screen-actions > a').focus();
+        this.querySelector(this.ending ? 'form > .button, .screen-actions > a' : '#code').focus();
     }
 
     async sendNewCode() {
@@ -209,7 +218,7 @@ class LoginCode extends Screen {
         }
     }
 
-    /** Whether the request for a mail was accepted. */
+    /** Whether the request for a mail was accepted. After a refusal an earlier code still works, so its field stays. */
     async sendCode() {
         if (this.isSending) {
             return false;
@@ -221,11 +230,7 @@ class LoginCode extends Screen {
             return true;
         } catch (error) {
             if (error.status === 429) {
-                this.ending = this.ending || 'expired';
-                this.waitUntil = Date.now() + error.retryAfter * 1000;
-                const text = this.offersPassword ? 'code.too_many_requests' : 'confirm.too_many_requests';
-                this.message = t(text, { time: timeAfter(error.retryAfter) });
-                await this.focusNextStep();
+                await this.showWait(error.retryAfter);
             } else {
                 this.message = failureText(error);
             }
@@ -233,6 +238,16 @@ class LoginCode extends Screen {
         } finally {
             this.isSending = false;
         }
+    }
+
+    async showWait(seconds) {
+        this.waitUntil = Date.now() + seconds * 1000;
+        if (!this.request) {
+            this.ending = 'expired';
+        }
+        const text = this.ending && this.offersPassword ? 'code.too_many_requests' : 'confirm.too_many_requests';
+        this.message = t(text, { time: timeAfter(seconds) });
+        await this.focusNextStep();
     }
 }
 customElements.define('bp-login-code', LoginCode);

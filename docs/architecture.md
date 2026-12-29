@@ -272,7 +272,7 @@ ones, and so do a login by any method and a new password: a member with a way in
 
 **Every browser login** answers 204, records `account.logged_in` or `account.login_failed` with the method
 (`password`, `code`, `invitation`), and counts in Symfony's login throttling. `"rememberMe": true` in the body sets
-the cookie `__Host-buurtpreventie_remember` for 90 days, signed with `MemberUser::$credentialsVersion`, the moment of
+the cookie `__Host-buurtpreventie_remember` for 90 days from the login (`RememberedLogin`), signed with `MemberUser::$credentialsVersion`, the moment of
 the member's last new password or deactivation. Either one ends every remembered device and every session, because `MemberUser` is
 the same user
 only while that version is; the session that set it stays (`CurrentSession`), and so does its cookie. A login without
