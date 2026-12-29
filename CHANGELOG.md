@@ -467,8 +467,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 - A database password with several URL-encoded characters in `DATABASE_URL` works: the app takes the address as it is.
 - The mail about the daily limit of a token says that the token can look nothing up for a while. It can still make
   changes over REST.
-- After too many wrong passwords and too many codes, the login page says when to ask for a new code, and does not send
-  anyone to the password.
+- After too many wrong passwords and too many codes, in either order, the login page says how long to wait, and does not
+  send anyone to a password or a code that is refused.
 
 ### Security
 
