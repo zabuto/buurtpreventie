@@ -10,13 +10,13 @@ import { t } from '../i18n.js';
  */
 class Activity extends Screen {
     static get properties() {
-        return { ...super.properties, entries: { state: true }, nextPage: { state: true } };
+        return { ...super.properties, entries: { state: true }, next: { state: true } };
     }
 
     constructor() {
         super();
         this.entries = null;
-        this.nextPage = null;
+        this.next = null;
         this.latestLoad = null;
         this.isLoadingMore = false;
         this.hasMorePages = false;
@@ -33,13 +33,16 @@ class Activity extends Screen {
         return t('page.activity');
     }
 
-    /** The answer for a page, or nothing when it failed or a later load or another screen has taken its place. */
-    async fetchPage(page) {
+    /**
+     * The answer for the page after `before`, or for the newest entries without it. Nothing when it failed or a later load
+     * or another screen has taken its place.
+     */
+    async fetchPage(before) {
         const load = Symbol('load');
         this.latestLoad = load;
         const isOutdated = () => this.latestLoad !== load || !this.isConnected;
         try {
-            const answer = await call('activity', { query: { page } });
+            const answer = await call('activity', { query: before ? { before } : {} });
 
             return isOutdated() ? null : answer;
         } catch (error) {
@@ -52,10 +55,10 @@ class Activity extends Screen {
     }
 
     async load() {
-        const answer = await this.fetchPage(1);
+        const answer = await this.fetchPage(null);
         if (answer) {
             this.entries = answer.entries;
-            this.nextPage = answer.nextPage;
+            this.next = answer.next;
             this.refresh.done();
         }
     }
@@ -67,14 +70,14 @@ class Activity extends Screen {
         }
         this.isLoadingMore = true;
         this.send('attempt');
-        const answer = await this.fetchPage(this.nextPage);
+        const answer = await this.fetchPage(this.next);
         this.isLoadingMore = false;
         if (!answer) {
             return;
         }
         const shown = this.entries.length;
         this.entries = [...this.entries, ...answer.entries];
-        this.nextPage = answer.nextPage;
+        this.next = answer.next;
         this.hasMorePages = true;
         await this.updateComplete;
         const added = this.querySelectorAll('.activity li')[shown];
@@ -89,7 +92,7 @@ class Activity extends Screen {
                 <h1 tabindex="-1">${this.pageTitle}</h1>
                 <p>${t('activity.intro')}</p>
                 ${this.entries ? this.renderEntries() : html`<p class="hint">${t('activity.loading')}</p>`}
-                ${this.nextPage ? html`
+                ${this.next ? html`
                     <button class="button button-outline" type="button" @click=${() => this.loadMore()}>${t('activity.more')}</button>
                 ` : nothing}
             </div>

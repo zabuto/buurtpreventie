@@ -6,6 +6,7 @@ namespace App\Audit\UseCase\ListOwnActivity;
 
 use App\Audit\Domain\AuditEntry;
 use App\Audit\Domain\AuditEntryRepository;
+use App\Audit\Domain\EntryCursor;
 use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\ExecutionContext;
 use App\Shared\Domain\LocalTime;
@@ -42,22 +43,22 @@ final readonly class ListOwnActivityHandler
     {
         $memberId = $this->executionContext->actor()->memberId ?? throw AccessDenied::forAction('audit.list_own');
 
-        $page = \max(1, $input->page);
         $entries = $this->entries->byActor(
             $memberId,
-            ($page - 1) * self::PAGE_SIZE,
+            null === $input->before ? null : EntryCursor::fromString($input->before),
             self::PAGE_SIZE + 1,
             $this->executionContext->channel()->usesToken() ? AuditEntry::TOKEN_SUBJECT : null,
         );
         $onThisPage = \array_slice($entries, 0, self::PAGE_SIZE);
         $roundStarts = $this->roundStarts($onThisPage);
+        $last = $onThisPage[\count($onThisPage) - 1] ?? null;
 
         return new ListOwnActivityOutput(
             \array_map(
                 static fn(AuditEntry $entry): array => self::line($entry, $memberId, $roundStarts),
                 $onThisPage,
             ),
-            \count($entries) > self::PAGE_SIZE ? $page + 1 : null,
+            null === $last || \count($entries) <= self::PAGE_SIZE ? null : EntryCursor::of($last)->toString(),
         );
     }
 

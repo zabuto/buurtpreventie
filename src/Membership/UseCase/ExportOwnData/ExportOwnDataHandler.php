@@ -47,12 +47,12 @@ final readonly class ExportOwnDataHandler
         $profile = ($this->profile)(new GetOwnProfile());
 
         $activity = [];
-        $page = 1;
+        $next = null;
         do {
-            $output = ($this->activity)(new ListOwnActivity($page));
+            $output = ($this->activity)(new ListOwnActivity($next));
             $activity = [...$activity, ...$output->entries];
-            $page = $output->nextPage;
-        } while (null !== $page);
+            $next = $output->next;
+        } while (null !== $next);
 
         return new ExportOwnDataOutput(
             LocalTime::of($this->clock->now())->format(\DATE_ATOM),

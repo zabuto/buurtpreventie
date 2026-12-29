@@ -220,6 +220,29 @@ test('after too many codes on the code page the login page does not send anyone 
     await expect(page.getByRole('alert')).toHaveText(/^Te vaak een verkeerd wachtwoord\. Wacht tot 19:5\d en probeer het opnieuw\.$/);
 });
 
+test('the login page sends nobody to a password that is refused, also on a later visit to it', async ({ page }) => {
+    let answer = CHALLENGE['POST /auth/login-code'];
+    await mockApi(page, {
+        ...VISITOR,
+        'POST /auth/login': [429, {}, { 'Retry-After': '3000' }],
+        'POST /auth/login-code': () => answer,
+    });
+    await page.goto('/app/');
+    await email(page).fill('mary@example.org');
+    await password(page).fill('lantern bicycle harbour');
+    await logIn(page).click();
+    await expect(page.getByRole('alert')).toBeVisible();
+    await page.getByRole('button', { name: 'Stuur me een code per mail' }).click();
+    await page.getByRole('link', { name: 'Ander e-mailadres' }).click();
+
+    answer = [429, {}, { 'Retry-After': '2520' }];
+    await email(page).fill('mary@example.org');
+    await page.getByRole('button', { name: 'Stuur me een code per mail' }).click();
+
+    await expect(page.getByRole('alert')).toBeVisible();
+    await expect(page.getByRole('alert')).not.toContainText('wachtwoord');
+});
+
 test('after too many wrong passwords the code page offers the password only once it works', async ({ page }) => {
     await page.clock.install({ time: '2026-11-16T18:00:20Z' });
     let answer = CHALLENGE['POST /auth/login-code'];
@@ -546,6 +569,58 @@ test('the app forgets the address of a code after an hour', async ({ page }) => 
 
     await expect(page.getByRole('heading', { level: 1, name: 'Inloggen' })).toBeVisible();
     expect(await page.evaluate(() => localStorage.length)).toBe(0);
+});
+
+test('the app forgets the address of a code after an hour for a member who is logged in too', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('buurtpreventie.code-request', JSON.stringify(
+        { challengeId: '0123456789abcdef0123456789abcdef', email: 'mary@example.org', returnTo: '/', requestedAt: Date.now() - 3_601_000 },
+    )));
+    await mockApi(page, startAnswers());
+
+    await page.goto('/app/');
+
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem('buurtpreventie.code-request'))).toBeNull();
+});
+
+test('another tab shows the member who logged in last', async ({ page, context }) => {
+    const other = await context.newPage();
+    const jan = { ...MARY, id: '019a8b3c-0000-7000-8000-0000000000aa', name: 'Jan de Boer', displayName: 'Jan B.', email: 'jan@example.org' };
+    let member = MARY;
+    const answers = { ...startAnswers(), 'GET /me': () => member, 'POST /auth/logout': () => { member = VISITOR['GET /me']; return [204]; }, 'POST /auth/login': () => { member = jan; return [204]; } };
+    await mockApi(page, answers);
+    await mockApi(other, answers);
+    await other.goto('/app/#/account/details');
+    await expect(other.getByRole('definition').first()).toHaveText('Mary Vermeer');
+    await page.goto('/app/#/account');
+    await page.getByRole('button', { name: 'Uitloggen' }).click();
+
+    await email(page).fill('jan@example.org');
+    await password(page).fill('lantern bicycle harbour');
+    await logIn(page).click();
+
+    await expect(other.getByRole('definition').first()).toHaveText('Jan de Boer');
+    const kept = await page.evaluate(() => JSON.stringify(localStorage));
+    expect(kept).not.toContain(jan.id);
+});
+
+test('another tab keeps its page when the same member logs in', async ({ page, context }) => {
+    const other = await context.newPage();
+    let member = MARY;
+    const answers = { ...startAnswers(), 'GET /me': () => member, 'POST /auth/logout': () => { member = VISITOR['GET /me']; return [204]; }, 'POST /auth/login': () => { member = MARY; return [204]; } };
+    await mockApi(page, answers);
+    await mockApi(other, answers);
+    await other.goto('/app/#/account/details');
+    await other.getByLabel('Telefoonnummer').fill('099 123 45 67');
+    await page.goto('/app/#/account');
+    await page.getByRole('button', { name: 'Uitloggen' }).click();
+
+    await email(page).fill('mary@example.org');
+    await password(page).fill('lantern bicycle harbour');
+    await logIn(page).click();
+
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(other.getByLabel('Telefoonnummer')).toHaveValue('099 123 45 67');
 });
 
 test('a visitor who opens the code page without a request can still ask for a code', async ({ page }) => {

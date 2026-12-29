@@ -577,14 +577,16 @@
                 "operationId": "get_audit_list_own_activity",
                 "parameters": [
                     {
-                        "name": "page",
+                        "name": "before",
                         "in": "query",
                         "required": false,
                         "schema": {
-                            "type": "integer",
-                            "default": 1,
-                            "maximum": 100000,
-                            "minimum": 1
+                            "title": "Where the page starts: `next` of the page before, or nothing for the newest entries.",
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "default": null
                         }
                     }
                 ],
@@ -5422,11 +5424,13 @@
             },
             "ListOwnActivity": {
                 "properties": {
-                    "page": {
-                        "type": "integer",
-                        "default": 1,
-                        "maximum": 100000,
-                        "minimum": 1
+                    "before": {
+                        "title": "Where the page starts: `next` of the page before, or nothing for the newest entries.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "default": null
                     }
                 },
                 "type": "object"
@@ -6595,9 +6599,10 @@
                             }
                         }
                     },
-                    "nextPage": {
+                    "next": {
+                        "description": "Send this as before for the next page; null on the last page.",
                         "type": [
-                            "integer",
+                            "string",
                             "null"
                         ]
                     }

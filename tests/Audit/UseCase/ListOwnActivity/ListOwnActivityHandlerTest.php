@@ -123,17 +123,36 @@ final class ListOwnActivityHandlerTest extends TestCase
         $this->assertSame([[$round->toRfc4122()]], $rounds->asked);
     }
 
+    /**
+     * The next page starts after the last entry of this one, so what the member does in between repeats no line.
+     */
     #[Test]
-    public function it_gives_a_full_page_with_the_number_of_the_next_one(): void
+    public function it_continues_after_the_last_entry_shown_whatever_was_recorded_since(): void
     {
         for ($i = 0; $i <= ListOwnActivityHandler::PAGE_SIZE; ++$i) {
             $this->entry($this->jan, new AuditedAction('round.created', 'round', Uuid::v7()), \sprintf('2026-11-15T12:00:%02d+00:00', $i));
         }
 
         $first = $this->handler()(new ListOwnActivity());
-        $second = $this->handler()(new ListOwnActivity(page: 2));
+        $this->entry($this->jan, new AuditedAction('comment.added', 'round', Uuid::v7()), '2026-11-15T12:05:00+00:00');
+        $second = $this->handler()(new ListOwnActivity($first->next));
 
-        $this->assertSame([50, 2, 1, null], [\count($first->entries), $first->nextPage, \count($second->entries), $second->nextPage]);
+        $this->assertCount(50, $first->entries);
+        $this->assertSame(['2026-11-15T13:00:00+01:00'], \array_column($second->entries, 'occurredAt'));
+        $this->assertNull($second->next);
+    }
+
+    #[Test]
+    public function it_tells_entries_of_the_same_second_apart(): void
+    {
+        for ($i = 0; $i <= ListOwnActivityHandler::PAGE_SIZE; ++$i) {
+            $this->entry($this->jan, new AuditedAction('round.created', 'round', Uuid::v7()));
+        }
+
+        $first = $this->handler()(new ListOwnActivity());
+        $second = $this->handler()(new ListOwnActivity($first->next));
+
+        $this->assertCount(51, \array_unique([...\array_column($first->entries, 'subjectId'), ...\array_column($second->entries, 'subjectId')]));
     }
 
     /**
@@ -172,7 +191,7 @@ final class ListOwnActivityHandlerTest extends TestCase
 
         $output = $this->handler(channel: Channel::Api)(new ListOwnActivity());
 
-        $this->assertSame([50, null], [\count($output->entries), $output->nextPage]);
+        $this->assertSame([50, null], [\count($output->entries), $output->next]);
     }
 
     #[Test]

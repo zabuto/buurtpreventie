@@ -12,21 +12,21 @@ async function openActivity(page, activity, answers = {}) {
 
 for (const language of ['nl', 'en']) {
     test(`the activity of a member in ${language}, with more to load`, async ({ page }) => {
-        await openActivity(page, { entries: AS_IN_THE_DESIGN, nextPage: 2 }, { 'GET /me': { ...MARY, language } });
+        await openActivity(page, { entries: AS_IN_THE_DESIGN, next: 'last' }, { 'GET /me': { ...MARY, language } });
 
         await expectGoodAppearance(page);
     });
 }
 
 test('the activity without an entry', async ({ page }) => {
-    await openActivity(page, { entries: [], nextPage: null });
+    await openActivity(page, { entries: [], next: null });
 
     await expectGoodAppearance(page);
 });
 
 test('the activity after the next page failed', async ({ page }) => {
-    await openActivity(page, (request) => (request.url().endsWith('page=1') ? { entries: [entry('member.erased')], nextPage: 2 } : {}));
-    await page.route('**/me/activity?page=2', (route) => route.abort('internetdisconnected'));
+    await openActivity(page, { entries: [entry('member.erased')], next: 'last' });
+    await page.route('**/me/activity?before=last', (route) => route.abort('internetdisconnected'));
     await page.getByRole('button', { name: 'Meer laden' }).click();
     await expect(page.getByRole('alert')).toBeVisible();
 

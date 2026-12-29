@@ -77,5 +77,5 @@ Three actions have no line, because the system does them and they are in nobody'
 
 ## Behind it
 
-`GET /api/v1/me/activity` gives the entries, 50 a page. The lines with `{date}` and `{time}` take both from
+`GET /api/v1/me/activity` gives the entries, 50 at a time. The lines with `{date}` and `{time}` take both from
 `roundStartsAt`, the start of the round. It is null for a deleted round and for an entry that is not about a round.

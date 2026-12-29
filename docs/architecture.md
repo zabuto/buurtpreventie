@@ -346,7 +346,9 @@ token expires within 365 days and its secret is only in the answer to `POST`. Th
 (`account.token_created`) with its name, scopes and expiry, never the secret, so a token they did not make stands out.
 `GET /me/tokens` (`ListApiTokens`) lists the tokens not revoked, with `apiAccess` for whether the admin has tokens
 switched on, and `DELETE /me/tokens/{id}` (`RevokeApiToken`) revokes
-one. `GET /me/activity` (`ListOwnActivity`) gives the member's own audit entries, 50 a page; of an entry about another
+one. `GET /me/activity` (`ListOwnActivity`) gives the member's own audit entries, 50 at a time, and in `next`
+what to send as `before` for the ones after them (`EntryCursor`, the time and id of the last entry), so an entry recorded
+in between repeats none; of an entry about another
 member, such as a role an admin gave, it keeps the action but not who it was about or what changed. An entry about a
 round has the start of that round in `roundStartsAt`, read through `RoundDirectory` once per page; it is null for a
 deleted round and for any other entry. A request with an API token gets no entry about tokens, also not in the export,

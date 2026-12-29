@@ -36,6 +36,14 @@ class Details extends Screen {
         this.filledIn = { phone, address, consentContactShare };
     }
 
+    /** A save from an earlier visit to this page can still change the member: the fields then show that, so it counts. */
+    updated(changed) {
+        super.updated(changed);
+        if (changed.has('member')) {
+            this.readForm();
+        }
+    }
+
     get pageTitle() {
         return t('page.details');
     }

@@ -535,3 +535,10 @@ versions follow [Semantic Versioning](https://semver.org/).
   not be removed, names the kind of failure and its code.
 - An error about the type of a value names only types a client can send, and a `PATCH` checks the id of what it changes
   like any other field.
+- `GET /api/v1/me/activity` gives `next`, to send as `before` for the entries after the last one, so "Load more" repeats no
+  line.
+- My details shows what was saved to a member who left the page and came back while it was being saved.
+- A language whose texts cannot be fetched without a connection gives the message about the internet.
+- The login page offers no password while the app refuses it, also on a later visit to that page.
+- A request for a login code older than an hour goes at every start of the app, also for a member who is logged in.
+- A tab that shows one member loads anew when another member logs in with the same browser.
