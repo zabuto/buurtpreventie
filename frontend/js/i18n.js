@@ -1,4 +1,4 @@
-import { inTime } from './api.js';
+import { inTime, NoConnection } from './api.js';
 
 /** The texts fetched so far, by language: a language that was on the screen returns without a connection. */
 const textsByLanguage = {};
@@ -9,13 +9,25 @@ export function deviceLanguage() {
     return /^nl\b/i.test(navigator.language) ? 'nl' : 'en';
 }
 
-/** Fetches the texts of a language, 'nl' or 'en'; the screen keeps its language until `speak()`. */
+async function fetchTexts(language, signal) {
+    try {
+        return await fetch(`i18n/${language}.json`, { signal });
+    } catch (error) {
+        throw new NoConnection(error.message);
+    }
+}
+
+/**
+ * Fetches the texts of a language, 'nl' or 'en'; the screen keeps its language until `speak()`.
+ *
+ * @throws {Error|NoConnection}
+ */
 export async function loadTexts(language) {
     if (textsByLanguage[language]) {
         return;
     }
     textsByLanguage[language] = await inTime(async (signal) => {
-        const response = await fetch(`i18n/${language}.json`, { signal });
+        const response = await fetchTexts(language, signal);
         if (!response.ok) {
             throw new Error(`The texts answered ${response.status}.`);
         }

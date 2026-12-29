@@ -9,6 +9,7 @@ use App\Audit\Domain\AuditEntry;
 use App\Audit\Domain\AuditEntryRepository;
 use App\Audit\Domain\AuditFilter;
 use App\Audit\Domain\ChainLink;
+use App\Audit\Domain\EntryCursor;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
@@ -24,7 +25,7 @@ final readonly class DoctrineAuditEntryRepository implements AuditEntryRepositor
     }
 
     #[Override]
-    public function byActor(Uuid $memberId, int $offset, int $limit, ?string $exceptSubjectType = null): array
+    public function byActor(Uuid $memberId, ?EntryCursor $before, int $limit, ?string $exceptSubjectType = null): array
     {
         $query = $this->entityManager
             ->createQueryBuilder()
@@ -34,9 +35,16 @@ final readonly class DoctrineAuditEntryRepository implements AuditEntryRepositor
             ->setParameter('member', $memberId, 'uuid')
             ->orderBy('e.occurredAt', 'DESC')
             ->addOrderBy('e.id', 'DESC')
-            ->setFirstResult($offset)
             ->setMaxResults($limit)
         ;
+        if (null !== $before) {
+            $query
+                ->andWhere('e.occurredAt < :lastAt OR (e.occurredAt = :lastAt AND e.id < :lastId)')
+                ->setParameter('lastAt', $before->occurredAt, 'utc_datetime_immutable')
+                ->setParameter('lastId', $before->id, 'uuid')
+            ;
+        }
+
         if (null !== $exceptSubjectType) {
             $query->andWhere('e.subjectType <> :except')->setParameter('except', $exceptSubjectType);
         }

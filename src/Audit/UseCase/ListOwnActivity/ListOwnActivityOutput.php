@@ -13,7 +13,7 @@ final readonly class ListOwnActivityOutput
      * @param list<array{occurredAt: string, action: string, subjectType: string, subjectId: string|null, roundStartsAt: string|null, channel: string, changes: ArrayObject<string, array{old: scalar|null, new: scalar|null}>}> $entries
      *     subject id and changes are left out when the subject is another member; the start of the round is null for a
      *     deleted round and for an entry about anything else
-     * @param int|null $nextPage null on the last page
+     * @param string|null $next the value of `before` for the next page, null on the last page
      */
     public function __construct(
         #[OA\Property(items: new OA\Items(
@@ -39,7 +39,8 @@ final readonly class ListOwnActivityOutput
             type: 'object',
         ))]
         public array $entries,
-        public ?int $nextPage,
+        #[OA\Property(description: 'Send this as before for the next page; null on the last page.')]
+        public ?string $next,
     ) {
     }
 }

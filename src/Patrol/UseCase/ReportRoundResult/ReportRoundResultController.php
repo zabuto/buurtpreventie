@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Patrol\UseCase\ReportRoundResult;
 
+use App\Shared\Infrastructure\Http\JsonBody;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
-use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 
@@ -33,7 +33,7 @@ final readonly class ReportRoundResultController
     )]
     public function __invoke(
         string $roundId,
-        #[MapRequestPayload(serializationContext: [
+        #[JsonBody(serializationContext: [
             'default_constructor_arguments' => [ReportRoundResult::class => ['roundId' => '00000000-0000-7000-8000-000000000000']],
         ])]
         ReportRoundResult $input,

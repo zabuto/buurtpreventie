@@ -4,7 +4,7 @@ import { errorMessage, failureText, fieldError, infoMessage, showFieldErrors } f
 import '../components/password-field.js';
 import { timeAfter } from '../dates.js';
 import { t } from '../i18n.js';
-import { canRequestCode, logInWithPassword, requestCode } from '../session.js';
+import { canRequestCode, canUsePassword, logInWithPassword, requestCode } from '../session.js';
 
 /**
  * Logging in with a password, or asking for a code by mail. `email` fills in the address, `returnTo` is the page the
@@ -170,7 +170,7 @@ class Login extends Screen {
 
     async showCodeFailure(error) {
         if (error.status === 429) {
-            const text = this.isBlocked ? 'confirm.too_many_requests' : 'code.too_many_requests';
+            const text = canUsePassword() ? 'code.too_many_requests' : 'confirm.too_many_requests';
             this.message = t(text, { time: timeAfter(error.retryAfter) });
         } else {
             await this.showFailure(error);

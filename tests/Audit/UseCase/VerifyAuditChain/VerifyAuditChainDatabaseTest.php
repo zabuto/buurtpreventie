@@ -64,6 +64,20 @@ final class VerifyAuditChainDatabaseTest extends KernelTestCase
         $this->assertSame([false, 'changed_content', 2], [$output->intact, $output->breakReason, $output->breakPosition]);
     }
 
+    /**
+     * The channel is a list of values in the code, and the database takes any text.
+     */
+    #[Test]
+    public function it_points_at_an_entry_whose_channel_the_app_does_not_know(): void
+    {
+        $this->written(3);
+        $this->connection->executeStatement("UPDATE audit_entry SET channel = 'fax' WHERE chain_position = 2");
+
+        $output = $this->verify();
+
+        $this->assertSame([false, 'changed_content', 2], [$output->intact, $output->breakReason, $output->breakPosition]);
+    }
+
     #[Test]
     public function it_points_at_an_entry_removed_from_the_database(): void
     {

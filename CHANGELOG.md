@@ -535,6 +535,30 @@ versions follow [Semantic Versioning](https://semver.org/).
   not be removed, names the kind of failure and its code.
 - An error about the type of a value names only types a client can send, and a `PATCH` checks the id of what it changes
   like any other field.
+- The API takes JSON bodies only, 415 for another format, and refuses a field it does not know with 422 and the name of
+  the field.
+- A name, of a member, meeting point, outcome or API token, that holds an API token or invitation is the 422 problem
+  `name_holds_secret`.
+- A name whose search key is longer than 100 characters is the 422 problem `invalid_name`.
+- Planning a round and signing up check once more, with the member locked, that the member is active and has the role
+  walker.
+- Withdrawing from a round twice succeeds, also when the round started in between.
+- `GET /api/v1/me/activity`, and `activity` in the export, leave out which other member joined or left a round.
+- A login leaves no account or audit entry when the member is deactivated or erased at the same moment. An erased member
+  cannot be deactivated.
+- A phone number takes every kind of space between its digits, and the statistics take 366 days on the local clock,
+  also over a change of the clocks.
+- `app:audit:verify` names the position of an entry whose channel the app does not know, and the audit log shows it.
+- The CSV file of the audit log is read in one transaction before the answer starts, so a failure is an error, never a
+  shorter file.
+- A mail goes out without the logo when the app cannot read its file, and the error log says so.
+- `GET /api/v1/me/activity` gives `next`, to send as `before` for the entries after the last one, so "Load more" repeats no
+  line.
+- My details shows what was saved to a member who left the page and came back while it was being saved.
+- A language whose texts cannot be fetched without a connection gives the message about the internet.
+- The login page offers no password while the app refuses it, also on a later visit to that page.
+- A request for a login code older than an hour goes at every start of the app, also for a member who is logged in.
+- A tab that shows one member loads anew when another member logs in with the same browser.
 - The instructions of the MCP server name every field with text that members type, the names in `walkers`,
   `authorDisplayName` and `meetingPoint` included, so an AI client treats them as data.
 - The check for a new Opengrep release sends its GitHub token to the GitHub API only.

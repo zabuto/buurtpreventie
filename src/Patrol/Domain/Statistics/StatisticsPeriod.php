@@ -14,7 +14,7 @@ use DateTimeImmutable;
 final readonly class StatisticsPeriod
 {
     /**
-     * A leap year in local time; the hour the clocks change evens out over a year.
+     * A leap year, counted in days on the local clock: a day on which the clocks change lasts 23 or 25 hours.
      */
     private const int MAXIMUM_DAYS = 366;
 
@@ -29,7 +29,7 @@ final readonly class StatisticsPeriod
             throw new InvalidPeriod(\sprintf('The period from %s does not end after its start.', $from->format(\DATE_ATOM)));
         }
 
-        if (($to->getTimestamp() - $from->getTimestamp()) > (self::MAXIMUM_DAYS * 86_400)) {
+        if ($to > LocalTime::of($from)->modify(\sprintf('+%d days', self::MAXIMUM_DAYS))) {
             throw new InvalidPeriod(\sprintf('The period from %s lasts longer than %d days.', $from->format(\DATE_ATOM), self::MAXIMUM_DAYS));
         }
     }

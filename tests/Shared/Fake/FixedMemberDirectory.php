@@ -19,11 +19,13 @@ final readonly class FixedMemberDirectory implements MemberDirectory
      * @param list<MemberProfile> $profiles
      * @param list<Uuid> $openRoundSubscribers
      * @param array<string, string> $emails address by RFC 4122 member id
+     * @param list<Role> $roles of every member at the moment they are read
      */
     public function __construct(
         private array $profiles = [],
         private array $openRoundSubscribers = [],
         private array $emails = [],
+        private array $roles = [Role::Walker],
     ) {
     }
 
@@ -64,14 +66,14 @@ final readonly class FixedMemberDirectory implements MemberDirectory
     }
 
     /**
-     * A known member walks, and nothing more.
+     * A known member walks and nothing more, unless the directory got other roles.
      */
     #[Override]
     public function identity(Uuid $memberId): ?MemberIdentity
     {
         $profile = $this->profilesOf([$memberId])[$memberId->toRfc4122()] ?? null;
 
-        return null === $profile ? null : new MemberIdentity($memberId, [Role::Walker], $profile->active);
+        return null === $profile ? null : new MemberIdentity($memberId, $this->roles, $profile->active);
     }
 
     /**

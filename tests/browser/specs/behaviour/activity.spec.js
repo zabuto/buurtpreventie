@@ -8,9 +8,10 @@ const items = (page) => page.getByRole('main').getByRole('listitem');
 const lines = (page) => items(page).locator('.lead');
 const more = (page) => page.getByRole('button', { name: 'Meer laden' });
 const first = (number) => Array.from({ length: number }, () => entry('api_token.created'));
-const pages = (second) => (request) => (new URL(request.url()).searchParams.get('page') === '1'
-    ? { entries: first(50), nextPage: 2 }
-    : second);
+const LAST_SHOWN = '1763208000-019a8b3c-0000-7000-8000-000000000001';
+const pages = (second) => (request) => (new URL(request.url()).searchParams.get('before') === LAST_SHOWN
+    ? second
+    : { entries: first(50), next: LAST_SHOWN });
 
 /** The page on Monday 16 November 2026, 19:00. `activity` is the answer of the API, or a function that gives it. */
 async function openActivity(page, activity, answers = {}) {
@@ -22,7 +23,7 @@ async function openActivity(page, activity, answers = {}) {
 }
 
 test('every entry says what happened, and when', async ({ page }) => {
-    await openActivity(page, { entries: AS_IN_THE_DESIGN, nextPage: null });
+    await openActivity(page, { entries: AS_IN_THE_DESIGN, next: null });
 
     await expect(page.getByText('Wat je de afgelopen tijd in de app deed. Inloggen wordt 90 dagen bewaard, de rest twee jaar.')).toBeVisible();
     await expect(items(page).getByRole('paragraph')).toHaveText([
@@ -37,7 +38,7 @@ test('every entry says what happened, and when', async ({ page }) => {
 
 // Entries stay for two years, so a day and a month alone may mean two days.
 test('an entry of another year names that year', async ({ page }) => {
-    await openActivity(page, { entries: [entry('api_token.created', { occurredAt: '2025-12-31T23:30:00+01:00' })], nextPage: null });
+    await openActivity(page, { entries: [entry('api_token.created', { occurredAt: '2025-12-31T23:30:00+01:00' })], next: null });
 
     await expect(items(page).getByRole('paragraph')).toHaveText(['Koppeling gemaakt', '31 december 2025, 23:30']);
 });
@@ -100,7 +101,7 @@ const LINES = [
 
 for (const [language, column] of [['nl', 1], ['en', 2]]) {
     test(`every action has the line of my-activity.md in ${language}`, async ({ page }) => {
-        await openActivity(page, { entries: LINES.map(([line]) => line), nextPage: null }, { 'GET /me': { ...MARY, language } });
+        await openActivity(page, { entries: LINES.map(([line]) => line), next: null }, { 'GET /me': { ...MARY, language } });
 
         await expect(lines(page)).toHaveText(LINES.map((line) => line[column]));
     });
@@ -113,7 +114,7 @@ test('a line about a deleted round says "a round"', async ({ page }) => {
         'round.created', 'round.changed', 'round.cancelled', 'comment.added', 'comment.deleted', 'report.submitted', 'report.deleted',
     ];
 
-    await openActivity(page, { entries: actions.map((action) => entry(action)), nextPage: null });
+    await openActivity(page, { entries: actions.map((action) => entry(action)), next: null });
 
     await expect(lines(page)).toHaveText([
         'Aangemeld voor een ronde',
@@ -136,14 +137,14 @@ for (const [state, unknown] of [
     ['a change of details that names neither phone nor address', entry('member.contact_details_changed')],
 ]) {
     test(`${state} reads "Something changed", not its code`, async ({ page }) => {
-        await openActivity(page, { entries: [unknown], nextPage: null });
+        await openActivity(page, { entries: [unknown], next: null });
 
         await expect(lines(page)).toHaveText(['Iets gewijzigd']);
     });
 }
 
 test('"Load more" adds the next page and moves the focus to its first line', async ({ page }) => {
-    const calls = await openActivity(page, pages({ entries: [entry('api_token.revoked')], nextPage: null }));
+    const calls = await openActivity(page, pages({ entries: [entry('api_token.revoked')], next: null }));
     await expect(items(page)).toHaveCount(50);
 
     await more(page).click();
@@ -152,13 +153,13 @@ test('"Load more" adds the next page and moves the focus to its first line', asy
     await expect(items(page).nth(50)).toBeFocused();
     await expect(items(page).nth(50)).toContainText('Koppeling ingetrokken');
     await expect(more(page)).toHaveCount(0);
-    expect(calls.filter(({ key }) => key === 'GET /me/activity').map(({ query }) => query)).toEqual(['?page=1', '?page=2']);
+    expect(calls.filter(({ key }) => key === 'GET /me/activity').map(({ query }) => query)).toEqual(['', `?before=${LAST_SHOWN}`]);
 });
 
 test('the page says that the list is on its way while the answer is slow', async ({ page }) => {
     await page.clock.setFixedTime(MONDAY_EVENING);
-    await mockApi(page, { ...startAnswers(), 'GET /me/activity': { entries: AS_IN_THE_DESIGN, nextPage: null } });
-    const release = await hold(page, '**/me/activity?*');
+    await mockApi(page, { ...startAnswers(), 'GET /me/activity': { entries: AS_IN_THE_DESIGN, next: null } });
+    const release = await hold(page, '**/me/activity*');
     const waiting = page.getByText('Even geduld, je activiteit komt eraan.');
 
     await page.goto('/app/#/account/activity');
@@ -171,18 +172,18 @@ test('the page says that the list is on its way while the answer is slow', async
 });
 
 test('a second tap on "Load more" while the answer is slow adds the next page once', async ({ page }) => {
-    const calls = await openActivity(page, pages({ entries: [entry('api_token.revoked')], nextPage: null }));
+    const calls = await openActivity(page, pages({ entries: [entry('api_token.revoked')], next: null }));
     await expect(items(page)).toHaveCount(50);
 
     await clickTwice(page, more(page));
 
     await expect(items(page)).toHaveCount(51);
-    expect(calls.filter(({ key }) => key === 'GET /me/activity').map(({ query }) => query)).toEqual(['?page=1', '?page=2']);
+    expect(calls.filter(({ key }) => key === 'GET /me/activity').map(({ query }) => query)).toEqual(['', `?before=${LAST_SHOWN}`]);
 });
 
 test('a member opens the list and loads more with the keyboard alone', async ({ page }) => {
     await page.clock.setFixedTime(MONDAY_EVENING);
-    await mockApi(page, { ...startAnswers(), 'GET /me/activity': pages({ entries: [entry('api_token.revoked')], nextPage: null }) });
+    await mockApi(page, { ...startAnswers(), 'GET /me/activity': pages({ entries: [entry('api_token.revoked')], next: null }) });
     await page.goto('/app/#/account');
     await tabTo(page, page.getByRole('link', { name: 'Mijn activiteit' }));
     await page.keyboard.press('Enter');
@@ -230,7 +231,7 @@ test('a failure with nothing to show is a page of its own', async ({ page }) => 
 });
 
 test('an empty list says so', async ({ page }) => {
-    await openActivity(page, { entries: [], nextPage: null });
+    await openActivity(page, { entries: [], next: null });
 
     await expect(heading(page)).toBeVisible();
     await expect(page.getByText('Er staat nog niets in je activiteit.')).toBeVisible();
@@ -239,7 +240,7 @@ test('an empty list says so', async ({ page }) => {
 
 test('a member who returns to the app after a minute sees what happened since', async ({ page }) => {
     let entries = [entry('api_token.created')];
-    await openActivity(page, () => ({ entries, nextPage: null }));
+    await openActivity(page, () => ({ entries, next: null }));
     await expect(items(page)).toHaveCount(1);
     entries = [entry('api_token.revoked'), ...entries];
 
@@ -251,7 +252,7 @@ test('a member who returns to the app after a minute sees what happened since', 
 
 // A new load would take the pages that the member asked for away.
 test('a member who loaded more keeps that list on return to the app', async ({ page }) => {
-    const calls = await openActivity(page, pages({ entries: [entry('api_token.revoked')], nextPage: null }));
+    const calls = await openActivity(page, pages({ entries: [entry('api_token.revoked')], next: null }));
     await more(page).click();
     await expect(items(page)).toHaveCount(51);
 

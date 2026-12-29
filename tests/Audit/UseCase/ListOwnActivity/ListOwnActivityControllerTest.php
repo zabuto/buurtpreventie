@@ -65,21 +65,22 @@ final class ListOwnActivityControllerTest extends ApiTestCase
     /**
      * @return iterable<string, array{string}>
      */
-    public static function pagesOutOfRange(): iterable
+    public static function unusableStarts(): iterable
     {
-        yield 'below one' => ['0'];
-        yield 'past the last one it counts to' => ['100001'];
-        yield 'the largest integer' => ['9223372036854775807'];
+        yield 'empty' => [''];
+        yield 'the number of a page' => ['2'];
+        yield 'an id alone' => ['019a8b3c-0000-7000-8000-000000000001'];
+        yield 'a line break after it' => ['1763208000-019a8b3c-0000-7000-8000-000000000001%0A'];
     }
 
-    #[DataProvider('pagesOutOfRange')]
+    #[DataProvider('unusableStarts')]
     #[Test]
-    public function it_refuses_a_page_out_of_range(string $page): void
+    public function it_refuses_a_start_that_no_page_gave(string $before): void
     {
         $client = self::createClient();
         self::actingAs($client);
 
-        $client->request('GET', '/api/v1/me/activity?page=' . $page);
+        $client->request('GET', '/api/v1/me/activity?before=' . $before);
 
         self::assertResponseStatusCodeSame(422);
     }

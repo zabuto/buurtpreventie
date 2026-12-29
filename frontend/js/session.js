@@ -3,6 +3,7 @@ import { deviceLanguage, language, t } from './i18n.js';
 
 const CODE_REQUEST = 'buurtpreventie.code-request';
 const CODE_VALIDITY = 60 * 60 * 1000;
+const LOGIN = 'buurtpreventie.logged-in';
 
 /** The member logged in, or null for a visitor. */
 export async function loadMember() {
@@ -68,12 +69,30 @@ export function codeRequest() {
     return request;
 }
 
+/** For a member who is logged in no screen asks for the request, and it holds an email address. */
+function forgetOldCodeRequest() {
+    codeRequest();
+}
+
 export function forgetCodeRequest() {
     requestInMemory = null;
     try {
         localStorage.removeItem(CODE_REQUEST);
     } catch {
         // Nothing was stored either.
+    }
+}
+
+/**
+ * Tells the other tabs who logged in, as they share the session. The browser hands them the value although it is gone at
+ * once, so the device keeps nothing of the member.
+ */
+function announceLogin(member) {
+    try {
+        localStorage.setItem(LOGIN, member.id);
+        localStorage.removeItem(LOGIN);
+    } catch {
+        // Without storage the other tabs find out when they are loaded.
     }
 }
 
@@ -134,6 +153,7 @@ export class Session {
         app.addEventListener('session-ended', () => this.end());
         app.addEventListener('member-changed', (event) => this.changeMember(event.detail));
         app.addEventListener('log-out', () => this.logOut());
+        window.addEventListener('storage', (event) => this.followOtherTab(event));
     }
 
     /**
@@ -142,6 +162,7 @@ export class Session {
      * GET /me is not for a visitor: every browser writes its answer, a 401, in the console as an error.
      */
     async restore({ isVisitor, isOutdated }) {
+        forgetOldCodeRequest();
         try {
             this.member = isVisitor ? null : await loadMember();
         } catch (error) {
@@ -198,9 +219,17 @@ export class Session {
             this.app.applySettings(settings);
             this.member = member;
             this.app.requestUpdate();
+            announceLogin(member);
             keepLanguage(member);
         } catch (error) {
             this.app.showFailure(error);
+        }
+    }
+
+    /** Another member logged in elsewhere in this browser: every request is theirs from then on, so the page is too. */
+    followOtherTab({ key, newValue }) {
+        if (key === LOGIN && newValue && this.member && newValue !== this.member.id) {
+            location.reload();
         }
     }
 

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Membership\UseCase\ChangeMemberRoles;
 
+use App\Shared\Infrastructure\Http\JsonBody;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
-use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 
@@ -27,7 +27,7 @@ final readonly class ChangeMemberRolesController
     #[OA\Response(response: 204, description: 'The roles are set. A member who loses the role walker is withdrawn from every round that has not started.')]
     public function __invoke(
         string $memberId,
-        #[MapRequestPayload(serializationContext: [
+        #[JsonBody(serializationContext: [
             'default_constructor_arguments' => [ChangeMemberRoles::class => ['memberId' => '00000000-0000-7000-8000-000000000000']],
         ])]
         ChangeMemberRoles $input,

@@ -260,17 +260,20 @@ final class Round
     }
 
     /**
+     * Withdrawing twice is no error, also when the round started in between: an app that got no answer sends the
+     * withdrawal once more.
+     *
      * @throws RoundHasStarted
      */
     public function withdraw(Uuid $memberId, DateTimeImmutable $now): Withdrawal
     {
-        if ($this->hasStarted($now)) {
-            throw RoundHasStarted::forRound($this->id);
-        }
-
         $participation = $this->participationOf($memberId);
         if (null === $participation) {
             return Withdrawal::NotSignedUp;
+        }
+
+        if ($this->hasStarted($now)) {
+            throw RoundHasStarted::forRound($this->id);
         }
 
         $wasStaffed = $this->staffingRule->isStaffedBy($this->walkerCount());

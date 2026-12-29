@@ -175,7 +175,7 @@ final class SetPasswordControllerTest extends PasswordLoginTestCase
     }
 
     #[Test]
-    public function it_sets_the_password_of_the_member_acting_whatever_member_the_body_names(): void
+    public function it_refuses_a_body_that_names_a_member(): void
     {
         $client = self::client(['HTTPS' => 'on']);
         $piet = self::memberWithPassword('piet@example.org', 'Piet de Vries', 'Piet V.');
@@ -183,7 +183,7 @@ final class SetPasswordControllerTest extends PasswordLoginTestCase
 
         $client->jsonRequest('PUT', '/api/v1/me/password', ['password' => self::NEW_PASSWORD, 'memberId' => $piet->id()->toRfc4122()]);
 
-        self::assertResponseStatusCodeSame(204);
+        self::assertResponseStatusCodeSame(422);
         self::logIn($client, 'piet@example.org', self::PASSWORD);
         self::assertResponseStatusCodeSame(204);
     }

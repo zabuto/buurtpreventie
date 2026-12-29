@@ -56,7 +56,7 @@ final class ChainedAuditTrailTest extends TestCase
 
         [$entry] = $this->entries->all();
         $this->assertEquals(
-            [new DateTimeImmutable(self::NOW), $anna, 'Anna H.', 'round.changed', $round, Channel::Api, ['startsAt' => ['old' => '22:00', 'new' => '23:00']]],
+            [new DateTimeImmutable(self::NOW), $anna, 'Anna H.', 'round.changed', $round, 'api', ['startsAt' => ['old' => '22:00', 'new' => '23:00']]],
             [$entry->occurredAt(), $entry->actorId(), $entry->actorName(), $entry->action(), $entry->subjectId(), $entry->channel(), $entry->changes()],
         );
     }
