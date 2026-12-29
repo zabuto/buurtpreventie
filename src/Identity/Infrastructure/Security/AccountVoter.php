@@ -25,6 +25,7 @@ final readonly class AccountVoter implements CacheableVoterInterface
         'account.issue_invitation',
         'account.end_mailed_logins',
         'account.end_remembered_logins',
+        'account.end_old_address_access',
         'account.erase',
     ];
 
@@ -70,7 +71,7 @@ final readonly class AccountVoter implements CacheableVoterInterface
 
         return match ($attribute) {
             'account.issue_invitation' => $this->policy->mayInvite($actor),
-            'account.end_mailed_logins', 'account.end_remembered_logins' => $this->policy->mayEndLogins($actor),
+            'account.end_mailed_logins', 'account.end_remembered_logins', 'account.end_old_address_access' => $this->policy->mayEndLogins($actor),
             'account.erase' => $this->policy->mayEraseAccount($actor),
             default => $subject instanceof Uuid && $this->policy->maySetPassword($actor, $subject),
         };

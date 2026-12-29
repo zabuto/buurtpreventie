@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Membership\UseCase\ChangeMember;
 
-use App\Identity\UseCase\EndMailedLogins\EndMailedLogins;
-use App\Identity\UseCase\EndMailedLogins\EndMailedLoginsHandler;
+use App\Identity\UseCase\EndOldAddressAccess\EndOldAddressAccess;
+use App\Identity\UseCase\EndOldAddressAccess\EndOldAddressAccessHandler;
 use App\Membership\Domain\Member;
 use App\Membership\Domain\MemberDetails;
 use App\Membership\Domain\MemberErased;
@@ -25,8 +25,8 @@ use App\Shared\Domain\WriteAction;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * A new email address needs a recent login, as the login codes of the member go to it, and ends what was mailed to
- * the old one: its mailbox may be someone else's.
+ * A new email address needs a recent login, as the login codes of the member go to it, and ends every way in from the
+ * old one: its mailbox may be someone else's.
  */
 #[WriteAction(authorization: 'member.change', audit: 'member.changed')]
 final readonly class ChangeMemberHandler
@@ -37,7 +37,7 @@ final readonly class ChangeMemberHandler
         private Authorization $authorization,
         private AuditTrail $auditTrail,
         private Transaction $transaction,
-        private EndMailedLoginsHandler $endMailedLogins,
+        private EndOldAddressAccessHandler $endOldAddressAccess,
         private RecentAuthentication $recentAuthentication,
     ) {
     }
@@ -73,7 +73,7 @@ final readonly class ChangeMemberHandler
                 $this->auditTrail->record(new AuditedAction('member.changed', 'member', $member->id(), $changes));
             }
             if (\array_key_exists('email', $changes)) {
-                ($this->endMailedLogins)(new EndMailedLogins($input->memberId));
+                ($this->endOldAddressAccess)(new EndOldAddressAccess($input->memberId));
             }
         });
     }

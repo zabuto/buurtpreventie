@@ -127,7 +127,8 @@ legacy import.
 - invariants:
   - I1 A login refuses an unknown address, an inactive member, a member without a password and a wrong password alike:
     one password hash, then `login_failed`. What only the address of a member needs, such as the audit entry or a login
-    code, happens once the answer has left. Enforced: `PasswordCheck::activeMember`, `PasswordCheck::password`,
+    code, happens once the answer has left and without an actor, so the activity of whoever asks does not show it.
+    Enforced: `PasswordCheck::activeMember`, `PasswordCheck::password`,
     `LoginRecorder::failed`, `RequestLoginCodeHandler`, `AnswerTimeTest`.
   - I2 A login code is accepted only for a known, unused, unexpired challenge within its attempts, of an active
     member, and the attempt is stored before the answer. To confirm a session it is accepted only for the member of
@@ -136,8 +137,9 @@ legacy import.
   - I3 An invitation of an active member is accepted once, until it expires, is replaced, or the member logs in by any
     method or sets a password. Enforced: `InvitationCheck`, `LoginRecorder::loggedIn`, `SetPasswordHandler`.
   - I4 A session of a deactivated or erased member ends on its next request, and no session, remember-me cookie,
-    invitation or login code from before a deactivation works after a reactivation. Enforced: `MemberUserProvider`,
-    `DeactivateMemberHandler`.
+    invitation or login code from before a deactivation works after a reactivation. Once an admin gives another member a
+    new email address, none of these works either, nor does the password or an API token. Enforced: `MemberUserProvider`,
+    `DeactivateMemberHandler`, `EndOldAddressAccessHandler`.
   - I5 A changing request under `/api/` without an `Authorization` header is same-origin. Enforced: `SameOriginGuard`.
   - I6 Setting a password, creating a token, adding a member with a role, changing a member's email address, changing
     roles, erasing a member and seeing the secret of an invitation need a login from the last 15 minutes, never a

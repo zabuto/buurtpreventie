@@ -29,7 +29,6 @@ shows five of them, this page has them all.
 | `account.logged_in`, `method` is `code` | Ingelogd met een code | Logged in with a code |
 | `account.logged_in`, `method` is `password` | Ingelogd met een wachtwoord | Logged in with a password |
 | `account.logged_in`, `method` is `invitation` | Ingelogd met een uitnodiging | Logged in with an invitation |
-| `account.login_code_requested` | Code gevraagd per mail | Code requested by email |
 | `account.password_changed` | Wachtwoord ingesteld | Password set |
 | `member.contact_details_changed`, `phone` | Telefoonnummer gewijzigd | Phone number changed |
 | `member.contact_details_changed`, `address` | Adres gewijzigd | Address changed |
@@ -59,6 +58,7 @@ A coordinator or admin also sees what they did in that role:
 | `account.invitation_issued` | Uitnodiging gestuurd | Invitation sent |
 | `account.mailed_logins_ended` | Codes en uitnodigingen van een lid gestopt | Codes and invitations of a member ended |
 | `account.remembered_logins_ended` | Lid overal uitgelogd | Member logged out everywhere |
+| `account.old_address_access_ended` | Toegang via oud e-mailadres gestopt | Access through old email address ended |
 | `meeting_point.created` | Startpunt toegevoegd | Meeting point added |
 | `meeting_point.changed` | Startpunt gewijzigd | Meeting point changed |
 | `meeting_point.archived` | Startpunt gearchiveerd | Meeting point archived |

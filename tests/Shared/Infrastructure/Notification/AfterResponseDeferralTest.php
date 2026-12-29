@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Tests\Shared\Infrastructure\Notification;
 
-use App\Shared\Domain\Actor;
 use App\Shared\Domain\Channel;
 use App\Shared\Domain\Role;
 use App\Shared\Infrastructure\Notification\AfterResponse;
@@ -12,7 +11,6 @@ use App\Shared\Infrastructure\Notification\AfterResponseDeferral;
 use App\Shared\Infrastructure\Security\MemberUser;
 use App\Shared\Infrastructure\Security\RunAs;
 use App\Shared\Infrastructure\Security\TokenExecutionContext;
-use App\Shared\Infrastructure\Security\TokenRecentAuthentication;
 use App\Tests\Support\RecordingLogger;
 use Override;
 use PHPUnit\Framework\Attributes\Test;
@@ -73,28 +71,26 @@ final class AfterResponseDeferralTest extends TestCase
     }
 
     /**
-     * A session of "stay logged in" is no recent login, and the work must not turn it into one.
+     * The list of a member's own activity shows every entry with that member as actor.
      */
     #[Test]
-    public function it_runs_the_work_of_a_member_as_that_member_without_a_recent_login(): void
+    public function it_runs_the_work_of_a_member_on_their_channel_without_an_actor(): void
     {
-        $memberId = Uuid::fromString('0193a3c0-0000-7000-8000-000000000002');
-        $token = new UsernamePasswordToken(new MemberUser($memberId, [Role::Walker]), 'browser');
-        $token->setAttribute(TokenExecutionContext::CHANNEL, Channel::Web);
+        $token = new UsernamePasswordToken(
+            new MemberUser(Uuid::fromString('0193a3c0-0000-7000-8000-000000000002'), [Role::Walker]),
+            'api_token',
+        );
+        $token->setAttribute(TokenExecutionContext::CHANNEL, Channel::Api);
         $this->tokenStorage->setToken($token);
         $seen = [];
         $this->deferral()->defer('look', function () use (&$seen): void {
-            $seen = [
-                $this->context->actor(),
-                $this->context->channel(),
-                new TokenRecentAuthentication($this->tokenStorage, $this->clock)->isRecent(),
-            ];
+            $seen = [$this->context->actor(), $this->context->channel()];
         });
         $this->tokenStorage->setToken(null);
 
         $this->endRequest();
 
-        $this->assertEquals([new Actor($memberId, [Role::Walker]), Channel::Web, false], $seen);
+        $this->assertSame([null, Channel::Api], $seen);
         $this->assertNull($this->tokenStorage->getToken());
     }
 
@@ -127,7 +123,6 @@ final class AfterResponseDeferralTest extends TestCase
         return new AfterResponseDeferral(
             $this->afterResponse,
             $this->context,
-            $this->tokenStorage,
             new RunAs($this->tokenStorage, $this->clock),
             $this->logger,
         );

@@ -91,6 +91,15 @@ final class Account
     }
 
     /**
+     * Ends every session and "stay logged in" cookie and removes the password, so only a login code opens the account.
+     */
+    public function endAccess(DateTimeImmutable $now): void
+    {
+        $this->passwordHash = null;
+        $this->endRememberedLogins($now);
+    }
+
+    /**
      * The same password in a hash with a newer algorithm or cost; devices that stay logged in keep working.
      */
     public function renewPasswordHash(string $passwordHash): void

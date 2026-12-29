@@ -504,7 +504,9 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Mail goes out after the response where the web server allows it (PHP-FPM and LiteSpeed), and a request for a login
   code gets the same answers for every address. Its limit counts an IPv6 network as one address.
 - A new email address for a member ends the login codes and invitations that went to the old one, also when one is
-  asked for at the same moment.
+  asked for at the same moment. It also ends their sessions and remembered devices, revokes their API tokens and removes
+  their password, so they log in with a code to the new address. Admins who change their own address keep these.
+- The audit entry of a request for a login code names no actor, whoever asks, as that of a failed login does.
 - `GET /api/v1/me/export` lists the API tokens of the member in the browser only; with an API token, `tokens` is null.
 - `GET /api/v1/me/activity`, and `activity` in the export, hold the entries about API tokens in the browser only.
 - A release runs with `APP_ENV=prod` unless `.env.local` says otherwise; a checkout for development stays on `dev`. The

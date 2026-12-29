@@ -9,11 +9,9 @@ use App\Identity\Domain\AccountRepository;
 use App\Identity\Domain\InvitationRepository;
 use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\AuditTrail;
-use App\Shared\Domain\Channel;
 use App\Shared\Domain\Deferral;
 use App\Shared\Domain\MemberDirectory;
 use App\Shared\Domain\Transaction;
-use App\Shared\Infrastructure\Security\RunAs;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\IpUtils;
 use Symfony\Component\Uid\Uuid;
@@ -31,7 +29,6 @@ final readonly class LoginRecorder
         private MemberDirectory $members,
         private AuditTrail $auditTrail,
         private Transaction $transaction,
-        private RunAs $runAs,
         private Deferral $deferral,
         private ClockInterface $clock,
     ) {
@@ -73,7 +70,7 @@ final readonly class LoginRecorder
             $this->auditTrail->record(self::action('account.login_failed', $memberId, $ip, $method));
         };
 
-        $this->deferral->defer('account.login_failed', fn() => $this->runAs->system(Channel::Web, fn() => $this->transaction->run($record)));
+        $this->deferral->defer('account.login_failed', fn() => $this->transaction->run($record));
     }
 
     private static function action(string $action, Uuid $memberId, ?string $ip, LoginMethod $method): AuditedAction
