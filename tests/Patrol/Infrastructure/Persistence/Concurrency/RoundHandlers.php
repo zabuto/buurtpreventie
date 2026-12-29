@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Patrol\Infrastructure\Persistence\Concurrency;
 
+use App\Identity\Infrastructure\Security\InvitationCheck;
+use App\Identity\Infrastructure\Security\LoginCodeCheck;
 use App\Identity\Infrastructure\Security\LoginRecorder;
 use App\Identity\Infrastructure\Security\PasswordCheck;
 use App\Identity\UseCase\IssueInvitation\IssueInvitationHandler;
@@ -35,6 +37,7 @@ use App\Patrol\UseCase\SendReminders\SendRemindersHandler;
 use App\Patrol\UseCase\SignUpForRound\SignUpForRoundHandler;
 use App\Patrol\UseCase\WithdrawFromRound\WithdrawFromRoundHandler;
 use App\Settings\Domain\SettingRepository;
+use App\Settings\UseCase\ChangeBrandImage\ChangeBrandImageHandler;
 use App\Settings\UseCase\ChangeSettings\ChangeSettingsHandler;
 use App\Shared\Domain\MemberDirectory;
 use App\Shared\Infrastructure\Security\RunAs;
@@ -67,12 +70,15 @@ final readonly class RoundHandlers
         public ChangeMemberRolesHandler $changeRoles,
         public ChangeOwnContactDetailsHandler $changeContactDetails,
         public ChangeSettingsHandler $changeSettings,
+        public ChangeBrandImageHandler $changeBrandImage,
         public ResetMcpAllowedHandler $resetMcpAllowed,
         public ChangeMemberHandler $changeMember,
         public RequestLoginCodeHandler $requestLoginCode,
         public IssueInvitationHandler $invite,
         public LoginRecorder $logins,
         public PasswordCheck $check,
+        public LoginCodeCheck $loginCodes,
+        public InvitationCheck $invitations,
         public SetPasswordHandler $newCredentials,
         public MemberDirectory $members,
         public BuddyMailDays $buddyMailDays,

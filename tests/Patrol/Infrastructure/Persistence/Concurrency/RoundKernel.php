@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Patrol\Infrastructure\Persistence\Concurrency;
 
+use App\Identity\Infrastructure\Security\InvitationCheck;
+use App\Identity\Infrastructure\Security\LoginCodeCheck;
 use App\Identity\Infrastructure\Security\LoginRecorder;
 use App\Identity\Infrastructure\Security\PasswordCheck;
 use App\Identity\UseCase\IssueInvitation\IssueInvitationHandler;
@@ -39,6 +41,7 @@ use App\Patrol\UseCase\SendReminders\SendRemindersHandler;
 use App\Patrol\UseCase\SignUpForRound\SignUpForRoundHandler;
 use App\Patrol\UseCase\WithdrawFromRound\WithdrawFromRoundHandler;
 use App\Settings\Domain\SettingRepository;
+use App\Settings\UseCase\ChangeBrandImage\ChangeBrandImageHandler;
 use App\Settings\UseCase\ChangeSettings\ChangeSettingsHandler;
 use App\Settings\UseCase\GetOpenRoundsMailHour\GetOpenRoundsMailHourHandler;
 use App\Settings\UseCase\GetReminderLeadTime\GetReminderLeadTimeHandler;
@@ -54,6 +57,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Mime\Email;
+use Symfony\Component\Uid\Uuid;
 
 /**
  * The test kernel and its private services, for the test and for the process it races, which runs outside PHPUnit.
@@ -66,6 +70,24 @@ abstract class RoundKernel extends KernelTestCase
 
     // @mago-expect lint:no-literal-password - a made-up password the racing process logs in with
     public const string PASSWORD = 'lantaarn-paal-42';
+
+    public const string LOGIN_CODE = '123456';
+
+    /**
+     * The login code request of a member that both processes know.
+     */
+    public static function challengeId(Uuid $member): string
+    {
+        return \bin2hex($member->toBinary());
+    }
+
+    /**
+     * The secret of an invitation of a member that both processes know.
+     */
+    public static function invitationSecret(Uuid $member): string
+    {
+        return 'bpi_' . \hash('sha256', $member->toRfc4122());
+    }
 
     public static function handlers(): RoundHandlers
     {
@@ -94,12 +116,15 @@ abstract class RoundKernel extends KernelTestCase
             self::service(ChangeMemberRolesHandler::class),
             self::service(ChangeOwnContactDetailsHandler::class),
             self::service(ChangeSettingsHandler::class),
+            self::service(ChangeBrandImageHandler::class),
             self::service(ResetMcpAllowedHandler::class),
             self::service(ChangeMemberHandler::class),
             self::service(RequestLoginCodeHandler::class),
             self::service(IssueInvitationHandler::class),
             self::service(LoginRecorder::class),
             self::service(PasswordCheck::class),
+            self::service(LoginCodeCheck::class),
+            self::service(InvitationCheck::class),
             self::service(SetPasswordHandler::class),
             self::service(MemberDirectory::class),
             self::buddyMailDays(),

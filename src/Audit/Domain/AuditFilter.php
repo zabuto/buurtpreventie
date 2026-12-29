@@ -24,19 +24,4 @@ final readonly class AuditFilter
         public ?DateTimeImmutable $to = null,
     ) {
     }
-
-    public function matches(AuditEntry $entry): bool
-    {
-        return (
-            (null === $this->member || $this->isAboutMember($entry, $this->member))
-                && (null === $this->action || $entry->action() === $this->action)
-                && (null === $this->from || $entry->occurredAt() >= $this->from)
-                && (null === $this->to || $entry->occurredAt() < $this->to)
-        );
-    }
-
-    private function isAboutMember(AuditEntry $entry, Uuid $member): bool
-    {
-        return true === $entry->actorId()?->equals($member) || 'member' === $entry->subjectType() && $entry->subjectId()->equals($member);
-    }
 }

@@ -22,7 +22,7 @@ final readonly class ReportRoundResultController
     }
 
     /**
-     * The round comes from the path: the body needs no round id, and one it carries counts for nothing.
+     * The round comes from the path: a round id in the body is refused as an unknown field.
      */
     #[OA\Post(summary: 'Reports the result of a round.')]
     #[Route('/rounds/{roundId}/reports', name: 'patrol_report_round_result', requirements: ['roundId' => Requirement::UUID], methods: ['POST'])]

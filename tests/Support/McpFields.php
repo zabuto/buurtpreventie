@@ -29,6 +29,26 @@ final readonly class McpFields
     }
 
     /**
+     * @param array<array-key, mixed> $answer
+     *
+     * @return list<string> the key of each field whose value is the text, for a list the key of that list
+     */
+    public static function holding(string $text, array $answer, string $listKey = ''): array
+    {
+        $found = [];
+        foreach ($answer as $key => $value) {
+            $field = \is_string($key) ? $key : $listKey;
+            $found = match (true) {
+                $text === $value => [...$found, $field],
+                \is_array($value) => [...$found, ...self::holding($text, $value, $field)],
+                default => $found,
+            };
+        }
+
+        return $found;
+    }
+
+    /**
      * @param array<array-key, mixed> $node
      *
      * @return list<string>

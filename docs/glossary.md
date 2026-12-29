@@ -40,7 +40,7 @@ dezelfde naam.
 | Weergavenaam | `displayName` | Unieke naam in rondes, lijsten en auditlog, zoals "Jan H." |
 | Zoeksleutel | `LookupKey` | Naam zonder hoofdletters, accenten, leestekens en dubbele spaties; zoeken en uniek zijn gaan hierop |
 | Account | `Account` | Inloggegevens van een lid: wachtwoord en laatste login; het e-mailadres staat op het lid |
-| Toestemming contactgegevens | `consentContactShare` | Andere leden zien telefoon en adres alleen hiermee |
+| Toestemming contactgegevens | `consentContactShare` | Andere leden zien telefoon en adres alleen hiermee; de beheerder ziet ze altijd |
 | Certificaat | `certified` | Lid heeft een certificaat (in de legacy-app: `credited`) |
 | Melding bij open ronde | `notifyOpenRounds`, `ChangeOpenRoundNotifications` | Lid wil bericht over een ronde die een loopmaatje zoekt; alleen het lid zelf zet dit aan of uit |
 | Taal van een lid | `language` op `Member`, `Language`, `ChangeLanguage` | De taal waarin het lid de app en de mails leest: `nl` of `en`; leeg tot de eerste keer inloggen, dan geldt voor de mails de taal van de vereniging |
@@ -58,7 +58,7 @@ dezelfde naam.
 | Zoekt loopmaatje | `seeking_buddy` | Status: minder lopers dan het minimum |
 | Bezet | `staffed` | Status: minimum gehaald |
 | Gelopen | `walked` | Status: voorbij en minimum gehaald |
-| Niet gelopen | `not_walked` | Status: voorbij zonder loopmaatje |
+| Niet gelopen | `not_walked` | Status: voorbij met minder lopers dan het minimum |
 | Afgelast | `cancelled` | Status: geannuleerd, begonnen maar niet gelopen, zoals bij een no-show of overmacht |
 | Auditregel | `AuditEntry` | Eén regel in het auditlog |
 | Kanaal | channel: `web`, `api`, `mcp`, `cron`, `console` | Hoe een actie binnenkwam; `console` voor console-commando's en voorbeelddata |

@@ -9,6 +9,7 @@ use App\Settings\Domain\ContactLink;
 use App\Settings\Domain\ContactLinks;
 use App\Settings\Domain\SettingName;
 use App\Settings\Domain\StaffingDefaults;
+use App\Shared\Domain\Language;
 use App\Shared\Domain\Role;
 use App\Shared\Domain\Unchanged;
 use Nelmio\ApiDocBundle\Attribute\Model;
@@ -106,7 +107,7 @@ final readonly class ChangeSettings implements GroupSequenceProviderInterface
         /** The hour, on the clock of Europe/Amsterdam, of the one mail a day about rounds that seek a buddy. */
         #[Assert\Range(min: 7, max: 20, groups: ['openRoundsMailHour'])]
         public int|Unchanged|null $openRoundsMailHour = Unchanged::Field,
-        #[Assert\Choice(choices: ['nl', 'en'], groups: ['language'])]
+        #[Assert\Choice(callback: [Language::class, 'values'], groups: ['language'])]
         public string|Unchanged|null $language = Unchanged::Field,
         /** Off refuses every API token at once, as after a data breach; tokens can still be viewed and revoked. */
         public bool|Unchanged|null $apiAccess = Unchanged::Field,

@@ -101,7 +101,7 @@ final class InMemoryRoundRepository implements RoundRepository
     #[Override]
     public function forWalker(WalkerRoundQuery $query): array
     {
-        $rounds = $this->sortedWhere($query->matches(...));
+        $rounds = $this->sortedWhere(new WalkerRoundMatch($query));
 
         return \array_slice($query->newestFirst ? \array_reverse($rounds) : $rounds, 0, $query->limit);
     }

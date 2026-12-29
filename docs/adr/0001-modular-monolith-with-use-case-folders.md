@@ -30,8 +30,8 @@ permissions spread over controllers and templates.
 
 ## Consequences
 
-- REST and MCP allow exactly the same: they share handler and input, and the rules forbid adapters
-  their own logic.
+- REST and MCP apply the same rules: they share handler and input, and the rules forbid adapters
+  their own logic. MCP offers a part of the use cases (ADR 0008).
 - Domain rules are testable without the framework.
 - A successor learns one pattern and finds every action in a predictable place.
 - More files per action than one controller holding all logic. The generator and the fixed names keep

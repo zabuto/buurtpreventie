@@ -65,7 +65,7 @@ final class ClockChangeTest extends TestCase
         $tomorrow = LocalDay::of(new DateTimeImmutable($now))->next();
         $rounds = \array_values(\array_filter(
             [$this->roundAtTenInTheEvening($roundDate, $walker), $this->roundAtTenInTheEvening($tomorrow->next()->date(), $walker)],
-            static fn(Round $round): bool => $tomorrow->contains($round->startsAt()),
+            static fn(Round $round): bool => $round->startsAt() >= $tomorrow->startsAt() && $round->startsAt() < $tomorrow->endsAt(),
         ));
 
         $reminders = new Reminders()->due($rounds, activeMemberIds: [$walker]);

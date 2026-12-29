@@ -25,21 +25,4 @@ final readonly class WalkerRoundQuery
         public int $limit,
     ) {
     }
-
-    public function matches(Round $round): bool
-    {
-        if (!$round->isSignedUp($this->memberId)) {
-            return false;
-        }
-
-        if (null !== $this->period && ($round->startsAt() < $this->period->from || $round->startsAt() >= $this->period->to)) {
-            return false;
-        }
-
-        return match ($this->view) {
-            WalkerRoundView::Upcoming => !$round->hasStarted($this->now),
-            WalkerRoundView::ToReport => RoundStatus::Walked === $round->status($this->now) && null === $round->report(),
-            WalkerRoundView::All => true,
-        };
-    }
 }

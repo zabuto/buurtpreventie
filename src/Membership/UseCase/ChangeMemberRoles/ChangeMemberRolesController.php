@@ -20,7 +20,7 @@ final readonly class ChangeMemberRolesController
     }
 
     /**
-     * The member comes from the path: the body needs no member id, and one it carries counts for nothing.
+     * The member comes from the path: a member id in the body is refused as an unknown field.
      */
     #[OA\Put(summary: 'Sets the roles of a member.')]
     #[Route('/admin/members/{memberId}/roles', name: 'membership_change_member_roles', requirements: ['memberId' => Requirement::UUID], methods: ['PUT'])]

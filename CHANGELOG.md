@@ -559,3 +559,6 @@ versions follow [Semantic Versioning](https://semver.org/).
 - The login page offers no password while the app refuses it, also on a later visit to that page.
 - A request for a login code older than an hour goes at every start of the app, also for a member who is logged in.
 - A tab that shows one member loads anew when another member logs in with the same browser.
+- The instructions of the MCP server name every field with text that members type, the names in `walkers`,
+  `authorDisplayName` and `meetingPoint` included, so an AI client treats them as data.
+- The check for a new Opengrep release sends its GitHub token to the GitHub API only.

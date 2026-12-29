@@ -6,8 +6,6 @@ namespace App\Settings\Domain;
 
 interface SettingRepository
 {
-    public function find(string $name): ?Setting;
-
     /**
      * @return list<Setting> every stored setting
      */

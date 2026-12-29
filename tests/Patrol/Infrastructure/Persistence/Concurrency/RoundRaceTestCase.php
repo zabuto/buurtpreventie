@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Tests\Patrol\Infrastructure\Persistence\Concurrency;
 
 use App\Identity\Domain\Account;
+use App\Identity\Domain\Invitation;
+use App\Identity\Domain\LoginChallenge;
+use App\Identity\Domain\LoginCodeHasher;
 use App\Membership\Domain\Member;
 use App\Membership\Domain\MemberDetails;
 use App\Patrol\Domain\Catalogue\MeetingPoint;
@@ -14,6 +17,7 @@ use App\Patrol\Domain\Round\Round;
 use App\Patrol\Domain\Round\RoundStart;
 use App\Patrol\Domain\Round\StaffingRule;
 use App\Patrol\UseCase\SignUpForRound\SignUpForRound;
+use App\Settings\Domain\SettingName;
 use App\Shared\Domain\Actor;
 use App\Shared\Domain\Channel;
 use App\Shared\Domain\EmailAddress;
@@ -98,7 +102,7 @@ abstract class RoundRaceTestCase extends KernelTestCase
         $outcomes = \array_map(static fn(Uuid $id): string => $id->toBinary(), $this->outcomeIds);
         $this->connection->executeStatement(
             'DELETE FROM audit_entry WHERE subject_id IN (?)',
-            [[...$rounds, ...$members, ...$meetingPoints, ...$outcomes]],
+            [[...$rounds, ...$members, ...$meetingPoints, ...$outcomes, Uuid::fromString(SettingName::SUBJECT_ID)->toBinary()]],
             [ArrayParameterType::BINARY],
         );
         $this->connection->executeStatement('DELETE FROM round WHERE id IN (?)', [$rounds], [ArrayParameterType::BINARY]);
@@ -109,7 +113,7 @@ abstract class RoundRaceTestCase extends KernelTestCase
         $this->connection->executeStatement('DELETE FROM account WHERE member_id IN (?)', [$members], [ArrayParameterType::BINARY]);
         $this->connection->executeStatement('DELETE FROM member WHERE id IN (?)', [$members], [ArrayParameterType::BINARY]);
         $this->connection->executeStatement('DELETE FROM outcome WHERE id IN (?)', [$outcomes], [ArrayParameterType::BINARY]);
-        $this->connection->executeStatement("DELETE FROM setting WHERE name IN ('patrol.minimum_walkers', 'patrol.maximum_walkers')");
+        $this->connection->executeStatement("DELETE FROM setting WHERE name IN ('patrol.minimum_walkers', 'patrol.maximum_walkers', 'brand.logo')");
 
         parent::tearDown();
     }
@@ -247,6 +251,33 @@ abstract class RoundRaceTestCase extends KernelTestCase
         $account = Account::open($member);
         $account->renewPasswordHash($hash);
         $this->entityManager->persist($account);
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+    }
+
+    /**
+     * An open login code of the member, the one the racing process types.
+     */
+    final protected function loginCode(Uuid $member): void
+    {
+        $id = RoundKernel::challengeId($member);
+        $hasher = self::getContainer()->get(LoginCodeHasher::class);
+        // @phpstan-ignore method.alreadyNarrowedType (PHPStan reads the type from the container, Mago does not)
+        $this->assertInstanceOf(LoginCodeHasher::class, $hasher);
+        $this->store(LoginChallenge::open($id, $member, $hasher->hash($id, RoundKernel::LOGIN_CODE), new DateTimeImmutable()));
+    }
+
+    /**
+     * An open invitation of the member, the one the racing process presents.
+     */
+    final protected function invitation(Uuid $member): void
+    {
+        $this->store(Invitation::issue($member, RoundKernel::invitationSecret($member), new DateTimeImmutable()));
+    }
+
+    private function store(object $entity): void
+    {
+        $this->entityManager->persist($entity);
         $this->entityManager->flush();
         $this->entityManager->clear();
     }

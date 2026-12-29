@@ -11,8 +11,8 @@ messages) follow [writing.md](writing.md); tests follow [testing.md](testing.md)
 | Tool | Enforces |
 | --- | --- |
 | `.editorconfig` | UTF-8, LF, final newline, 4 spaces (2 in `compose*.yaml`), lines up to 160 characters in PHP, and the PhpStorm formatter settings for PHP |
-| Mago format (`mago.toml`) | The layout of every PHP file, matching the PhpStorm settings in `.editorconfig`, so a PhpStorm reformat and `mago format` agree |
-| Mago lint | Strict types, PHPUnit and Symfony rules, `#[Test]` instead of a `test` prefix, fully qualified global functions and constants (`\sprintf()`), yoda conditions, no shorthand ternary (`?:`), complexity limits. Warnings fail the check |
+| Mago format (`mago.toml`) | The layout of the PHP files in `src/`, `tests/`, `tools/`, `config/` and `public/` and of `index.php`, matching the PhpStorm settings in `.editorconfig`, so a PhpStorm reformat and `mago format` agree |
+| Mago lint | Strict types, PHPUnit and Symfony rules, `#[Test]` instead of a `test` prefix, fully qualified global functions and constants (`\sprintf()`), yoda conditions, no shorthand ternary (`?:`), complexity limits. Every issue fails the check, notes included |
 | Mago analyze | Type errors, unused code and parameters, missing type hints. Errors and warnings fail the check; the codes it leaves out are in `mago.toml`, with the reason |
 | Rector | PHP 8.4 syntax, Symfony and PHPUnit sets for the installed versions, dead code removal, type declarations |
 | PHPStan | Level max, no deprecated API, PHPUnit and Symfony rules, the architecture rules (PHPat) |
@@ -28,11 +28,12 @@ do not apply to them. Change them only through a recipe update.
 
 ## Conventions
 
-- **Final classes.** Every class is `final`; a class whose state never changes after construction is
+- **Final classes.** Every class is `final`, except the abstract base classes of the tests; a class whose state never changes after construction is
   `final readonly`, such as everything in a use-case folder. In any other class, a property set only
   by the constructor is `readonly`, entities included (an id, a creation time, an author). A
   Doctrine entity that a locking query refreshes (`Round`, `Participation`, `Member`, `Account`) has no readonly
-  property that holds an object: see [gotchas.md](gotchas.md#doctrine). Rector adds `readonly` everywhere else but
+  property that holds an object, and an entity that is loaded lazily (`MeetingPoint`, `Outcome`) keeps a writable id: see
+  [gotchas.md](gotchas.md#doctrine). Rector adds `readonly` everywhere else but
   skips entities, so a review checks those. Composition over inheritance: no
   abstract base classes for handlers or adapters. The recipe-owned `Kernel` is the exception.
 - **Types everywhere.** Native parameter, return, property and constant types (`private const string`).

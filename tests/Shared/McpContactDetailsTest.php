@@ -9,6 +9,8 @@ use App\Shared\Domain\Role;
 use App\Tests\Settings\Fake\InMemorySettingRepository;
 use App\Tests\Support\McpFields;
 use App\Tests\Support\McpTestCase;
+use Mcp\Client;
+use Mcp\Schema\Content\PromptMessage;
 use Mcp\Schema\Content\TextContent;
 use Mcp\Schema\Content\TextResourceContents;
 use PHPUnit\Framework\Attributes\Group;
@@ -54,7 +56,7 @@ final class McpContactDetailsTest extends McpTestCase
     }
 
     /**
-     * The answer of every tool, the resource and both prompts, for a member who sees the most. A tool that changes a
+     * The answer of every tool, resource and prompt, for a member who sees the most. A tool that changes a
      * round gets one on which it succeeds.
      *
      * @return array<string, string> the text of each answer by its source
@@ -87,17 +89,44 @@ final class McpContactDetailsTest extends McpTestCase
         self::assertStringContainsString('2026-11-20', $answers['my_rounds']);
         self::assertStringContainsString('2026-11-21', $answers['staffing_gaps']);
 
-        foreach ($client->readResource('buurtpreventie://config')->contents as $content) {
-            $answers['resource'] = ($answers['resource'] ?? '') . ($content instanceof TextResourceContents ? $content->text : '');
-        }
+        return [...$answers, ...self::resources($client), ...self::prompts($client)];
+    }
 
-        foreach (['monthly_report' => ['month' => '2026-11'], 'plan_week' => []] as $prompt => $promptArguments) {
-            foreach ($client->getPrompt($prompt, $promptArguments)->messages as $message) {
-                $answers[$prompt] =
-                    ($answers[$prompt] ?? '')
-                    . ($message->content instanceof TextContent && \is_string($message->content->text) ? $message->content->text : '');
-            }
+    /**
+     * @return array<string, string> the text of every resource the server lists, by its address
+     */
+    private static function resources(Client $client): array
+    {
+        self::assertSame([], $client->listResourceTemplates()->resourceTemplates, 'A resource with a variable in its address is not read here.');
+
+        $answers = [];
+        foreach ($client->listResources()->resources as $resource) {
+            $answers[$resource->uri] = \implode("\n", \array_map(
+                static fn(mixed $content): string => $content instanceof TextResourceContents ? $content->text : '',
+                $client->readResource($resource->uri)->contents,
+            ));
         }
+        self::assertArrayHasKey('buurtpreventie://config', $answers);
+
+        return $answers;
+    }
+
+    /**
+     * @return array<string, string> the text of every prompt the server lists, by its name
+     */
+    private static function prompts(Client $client): array
+    {
+        $answers = [];
+        foreach ($client->listPrompts()->prompts as $prompt) {
+            $arguments = 'monthly_report' === $prompt->name ? ['month' => '2026-11'] : [];
+            $answers[$prompt->name] = \implode("\n", \array_map(
+                static fn(PromptMessage $message): string => $message->content instanceof TextContent && \is_string($message->content->text)
+                    ? $message->content->text
+                    : '',
+                $client->getPrompt($prompt->name, $arguments)->messages,
+            ));
+        }
+        self::assertArrayHasKey('monthly_report', $answers);
 
         return $answers;
     }

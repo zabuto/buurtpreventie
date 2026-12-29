@@ -7,6 +7,7 @@ namespace App\Settings\Domain;
 use App\Shared\Domain\EmailAddress;
 use App\Shared\Domain\InvalidEmailAddress;
 use App\Shared\Domain\InvalidPhoneNumber;
+use App\Shared\Domain\Language;
 use App\Shared\Domain\PhoneNumber;
 
 /**
@@ -16,7 +17,6 @@ use App\Shared\Domain\PhoneNumber;
  */
 final readonly class SettingValue
 {
-    private const array LANGUAGES = ['nl', 'en'];
     private const int MOST_DAYS_AHEAD = 7;
     /** From seven in the morning to eight in the evening, so no mail goes out at night. */
     private const int FIRST_MAIL_HOUR = 7;
@@ -101,11 +101,9 @@ final readonly class SettingValue
      */
     private static function language(string $value): string
     {
-        if (!\in_array($value, self::LANGUAGES, strict: true)) {
-            throw new InvalidSetting(SettingName::Language->value, 'The app speaks Dutch and English only.');
-        }
-
-        return $value;
+        return (
+            Language::tryFrom($value)->value ?? throw new InvalidSetting(SettingName::Language->value, \sprintf('"%s" is not a language of the app.', $value))
+        );
     }
 
     /**

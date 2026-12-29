@@ -14,8 +14,8 @@ contact, texts) live in the database; the admin reads them with `GET /api/v1/adm
 | `shared/.env.local` | no | Planned, not built: settings and secrets of an installation on a server, kept across releases. Until then a server has `.env.local` |
 
 Symfony reads `.env`, then `.env.local` (not in `test`), then `.env.dev` or `.env.test` for the environment, and last
-`.env.dev.local` or `.env.test.local`; a later value wins. Real secrets live only in `.env.local` or
-`shared/.env.local`, never in a file in Git.
+`.env.dev.local` or `.env.test.local`; a later value wins. Real secrets live only in `.env.local`, never in
+a file in Git.
 
 `compose.yaml` takes `MARIADB_VERSION`, `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD` and
 `MYSQL_ROOT_PASSWORD` from the shell; the defaults (`10.11`, `buurtpreventie`, `app`, `app`,
@@ -26,7 +26,7 @@ Symfony reads `.env`, then `.env.local` (not in `test`), then `.env.dev` or `.en
 | Variable | Purpose | Default |
 | --- | --- | --- |
 | `APP_ENV` | Environment: `dev`, `test` or `prod`. An installation runs in `prod` only | `prod` in a release, whose `.env` `git archive` fills in; `dev` in a checkout |
-| `APP_SECRET` | Key for signed values such as CSRF tokens. Unique and secret per installation, and always generated, never typed: `php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'` makes one for `.env.local` | required in production, in `.env.local` |
+| `APP_SECRET` | Key that signs the remember-me cookies, the login codes and the keys of the rate limits. Unique and secret per installation; replacing it ends every remember-me cookie and open login code. Always generated, never typed: `php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'` makes one for `.env.local` | required in production, in `.env.local` |
 | `AUDIT_SECRET` | Key of the hash chain in the audit log (HMAC-SHA-256), apart from `APP_SECRET`, so replacing that leaves the chain intact. Generated like `APP_SECRET`. Without it the app writes no audit entry, so every change fails; a lost key leaves the chain impossible to check, so it belongs in the backup, kept apart from the database backup. Replacing it is not built | none: required everywhere, in `.env.local`; in `test` a public value in `.env.test` |
 | `DATABASE_URL` | Database connection. Locally the Symfony CLI sets it from the `database` container in `compose.yaml`; on a server it goes in `.env.local`, such as `mysql://db_user:db_password@localhost:3306/db_name?charset=utf8mb4` for MariaDB and MySQL alike. URL-encode special characters in the password (`@` becomes `%40`, `:` `%3A`, `/` `%2F`, `#` `%23`, `%` `%25`), or the connection fails with a misleading error. Leave out `serverVersion`: hosts upgrade without notice, and a stale version makes Doctrine generate SQL for the wrong platform; without it, DBAL reads the version when it connects. Tests add `_test` to the database name | none; in `test`, an unreachable address in `.env.test`, so the kernel boots and the database tests skip |
 | `MAILER_DSN` | How mail leaves the app, such as `smtp://user:password@smtp.example.org:587` on a server. Locally the Symfony CLI sets it from the `mailer` container (Mailpit) in `compose.yaml` | `null://null`, which sends nothing; always in `test` |
@@ -147,12 +147,14 @@ puts the default back with `DELETE`. What a file is follows from its content alo
 | Stored as | PNG within 512 × 512 (screen) and within 512 × 128 (mail) | PNG of 512, 192, 180 (Apple) and 32 (favicon) pixels |
 
 Without an uploaded icon the app uses its own logo, a white house, on the primary colour of the association. Without a
-logo the frontend shows the name of the association. `GET /api/v1/config` and the web app manifest give the paths of both.
+logo the frontend shows the name of the association. `GET /api/v1/config` gives the paths of both,
+the web app manifest those of the icon in 192 and 512 pixels.
 
 Every size is drawn afresh with GD, so only the pixels stay: no metadata such as the place a photo was taken, and
 nothing hidden after the image. A JPEG keeps the orientation of its pixels; GD ignores the rotation a phone notes
 in its metadata. The files are named `<kind>-<size>-<version>.png`, the version from the uploaded content, and
-`GET /api/v1/media/brand/<file>` serves, to anyone, only a file of the version a setting names, cached for a year.
+`GET /api/v1/media/brand/<file>` serves, to anyone, only a file of the version a setting names, or the app's own icon while none is
+uploaded, cached for a year.
 The files of the previous image go once the change is committed.
 
 ## Fixed limits
@@ -206,12 +208,13 @@ The input of a use case refuses a longer value; the column holds at least as muc
 | Failed logins | 5 per address (or login challenge, or invitation) and IP address in 15 minutes, 30 per IP address in an hour, for IPv6 per /64 network, then 429; a successful login clears the first count | `config/packages/rate_limiter.yaml` |
 | Login code | Six digits, 60 minutes, once, at most 5 attempts; a code that is used ends the other open codes of the member | `LoginChallenge` |
 | Login code requests | 3 per address and IP address, 6 per address from all IP addresses and 10 per IP address in an hour, for IPv6 per /64 network, then 429 | `config/packages/rate_limiter.yaml` |
-| Requests with an API token | REST and MCP together, per token: 60 reads a minute, 2000 reads a day and 20 writes an hour, then 429 with `Retry-After` (via MCP a tool error with `retryAfter` for a write); counted in files | `config/packages/rate_limiter.yaml` (`token_reads_per_minute`, `token_reads_per_day`, `token_writes_per_hour`) |
+| Requests with an API token | REST and MCP together, per token: 60 reads a minute, 2000 reads a day and 20 writes an hour, of which MCP over STDIO counts the writes only, then 429 with `Retry-After` (via MCP a tool error with `retryAfter` for a write); counted in files | `config/packages/rate_limiter.yaml` (`token_reads_per_minute`, `token_reads_per_day`, `token_writes_per_hour`) |
 | Mails about a withdrawal | 2 in 24 hours per walker and round, to the other walkers of a round that drops below its minimum; withdrawing itself has no limit | `config/packages/rate_limiter.yaml` (`withdrawal_mails`) |
 | Locks of the limits above | One file per limit and key in `var/lock/<env>/`, so requests at the same moment each count. The PHP user writes there, on a disk that supports `flock()`; the files stay behind, empty and without an address in their name | `config/packages/lock.yaml` |
+| Body of a request to the MCP server | At most 128 KiB, then 413 | `McpBodyLimit` |
 | MCP sessions | Only for a client of the handshake era: the negotiated revision and what the client says about itself, one hour, in `var/cache/<env>/mcp-sessions/` | `config/packages/mcp.yaml` |
-| Invitation | `bpi_` and 64 hexadecimal characters, stored as SHA-256; 48 hours, once; a new invitation, a login by any method and a new password end the open ones | `Invitation` |
-| Stay logged in | Cookie `__Host-buurtpreventie_remember` for 90 days from the login, however often it is used: `Secure`, `HttpOnly`, `SameSite=Lax`, path `/`, no domain; ends with a new password or a deactivation | `config/packages/security.yaml` |
+| Invitation | `bpi_` and 64 hexadecimal characters, stored as SHA-256; 48 hours, once; a new invitation, a login by any method, a new password, a new email address and a deactivation end the open ones | `Invitation` |
+| Stay logged in | Cookie `__Host-buurtpreventie_remember` for 90 days from the login, however often it is used: `Secure`, `HttpOnly`, `SameSite=Lax`, path `/`, no domain; ends with a new password, a deactivation or a new email address given by someone else | `config/packages/security.yaml` |
 | Recent login | 15 minutes after a login or a confirmation with a code or password; needed for a new password, a new API token, adding a member with a role, changing the email address of a member, changing roles, erasing a member and seeing the secret of an invitation. A console command run as a member counts as recent | `TokenRecentAuthentication`, `RunAs` |
 | Own activity | 50 entries per page, newest first | `ListOwnActivityHandler::PAGE_SIZE` |
 | Audit log of the admin | 50 entries per page, newest first; as CSV every matching entry, at most 10,000, read 500 at a time | `ListAuditEntriesHandler` |

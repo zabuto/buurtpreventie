@@ -7,8 +7,8 @@
 
 The screens are designed in a canvas in Inter, loaded from Google Fonts. The content security policy of the frontend
 allows its own origin only (`default-src 'self'` and `style-src 'self'`, so fonts as well). The app shell, Lit
-included, stays under 100 KB compressed, and the PWA works offline from the first visit (from iOS 16.4; on iOS 15 it
-runs online only). Walkers use their own phones: mostly iPhones and Android phones, often older ones, often with the
+included, stays under 100 KB compressed, and the plan has the PWA work offline from the first visit (from iOS 16.4; on
+iOS 15 it runs online only). Walkers use their own phones: mostly iPhones and Android phones, often older ones, often with the
 text size turned up. The app runs on iPhone, Android, Windows and the Mac.
 
 | Option for the app | For | Against |

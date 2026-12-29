@@ -14,6 +14,7 @@ use App\Patrol\Domain\Catalogue\OutcomeKind;
 use App\Patrol\Domain\Round\RoundStatus;
 use App\Patrol\UseCase\CreateOutcome\CreateOutcome;
 use App\Patrol\UseCase\ListRounds\ListRounds;
+use App\Settings\UseCase\ChangeSettings\ChangeSettings;
 use App\Shared\Domain\Language;
 use App\Shared\Domain\Role;
 use BackedEnum;
@@ -48,6 +49,10 @@ final class InputChoicesTest extends TestCase
         ];
         yield 'ChangeOwnContactDetails language' => [
             static fn(string $value): object => new ChangeOwnContactDetails(language: $value),
+            Language::class,
+        ];
+        yield 'ChangeSettings language' => [
+            static fn(string $value): object => new ChangeSettings(language: $value),
             Language::class,
         ];
         yield 'CreateApiToken scopes' => [

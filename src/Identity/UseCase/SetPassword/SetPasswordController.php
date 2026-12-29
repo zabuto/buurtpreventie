@@ -19,7 +19,7 @@ final readonly class SetPasswordController
     }
 
     /**
-     * Always for the member acting: a member id in the body counts for nothing.
+     * Always for the member acting: a member id in the body is refused as an unknown field.
      */
     #[OA\Put(summary: 'Sets your own password.')]
     #[Route('/me/password', name: 'identity_set_password', methods: ['PUT'])]

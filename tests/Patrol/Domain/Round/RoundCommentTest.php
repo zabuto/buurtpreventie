@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tests\Patrol\Domain\Round;
 
+use App\Patrol\Domain\Round\EmptyComment;
 use App\Patrol\Domain\Round\RoundComment;
 use App\Shared\Domain\Channel;
 use DateTimeImmutable;
-use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
@@ -32,7 +32,7 @@ final class RoundCommentTest extends TestCase
         $author = Uuid::v7();
         $round = RoundFixture::withWalkers($author, 1);
 
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(EmptyComment::class);
 
         RoundComment::post($round, $author, " \n ", new DateTimeImmutable(RoundFixture::CREATED_AT), Channel::Web);
     }

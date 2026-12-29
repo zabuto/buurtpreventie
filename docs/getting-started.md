@@ -4,7 +4,7 @@ From a clean machine to a running local environment and a first change.
 
 ## Requirements
 
-- PHP 8.4.29, 8.5.14 or 8.6.1, or a later release of the same line. These minimums rise with every
+- PHP 8.4.29, 8.5.14 or 8.6.1, a later release of the same line, or a later line. These minimums rise with every
   critical PHP vulnerability, and the app and its tools do not start on an earlier release. See
   [gotchas.md](gotchas.md). With the extensions
   `ctype`, `iconv`, `intl`, `mbstring`, `gd` and `fileinfo`.

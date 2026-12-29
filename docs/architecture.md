@@ -114,6 +114,7 @@ final readonly class CheckHealthController
     {
     }
 
+    #[OA\Get(summary: 'Tells whether the app answers.')]
     #[Route('/health', name: 'maintenance_check_health', methods: ['GET'])]
     #[OA\Response(
         response: 200,
@@ -158,8 +159,8 @@ endpoint (the answer, and that `POST` is refused).
 
 ## Shared building blocks
 
-A handler reaches storage, rights, the audit log and messages only through interfaces in
-`Shared\Domain`, so its tests run in memory with a small fake per interface.
+A handler reaches storage through the repository interfaces in the `Domain` of its module, and rights, the audit log and
+messages through interfaces in `Shared\Domain`, so its tests run in memory with a small fake per interface.
 
 | `Shared\Domain` | What it does | Implementation |
 | --- | --- | --- |
@@ -276,7 +277,8 @@ ones, and so do a login by any method and a new password: a member with a way in
 **Every browser login** answers 204, records `account.logged_in` or `account.login_failed` with the method
 (`password`, `code`, `invitation`), and counts in Symfony's login throttling. `"rememberMe": true` in the body sets
 the cookie `__Host-buurtpreventie_remember` for 90 days from the login (`RememberedLogin`), signed with `MemberUser::$credentialsVersion`, the moment of
-the member's last new password or deactivation. Either one ends every remembered device and every session, because `MemberUser` is
+the member's last new password, deactivation or new email address given by someone else. Each of them ends every
+remembered device and every session, because `MemberUser` is
 the same user
 only while that version is; the session that set it stays (`CurrentSession`), and so does its cookie. A login without
 an email address is the 422 problem `invalid_input` with a field error. A login stamps the token with `authenticated_at`, which makes
@@ -287,8 +289,8 @@ it recent for 15 minutes (`RecentAuthentication`); a session from the cookie and
 (`LoginCodeCheck::confirms`): one of another member, or for an address without one, is `login_code_ended` and stays
 unused. A refusal leaves the session and the stay-logged-in cookie as they were. A confirmation is no login, so only a
 refusal reaches the audit log. `BrowserTokenChannel` puts the channel `web` on every token of the browser firewall. A
-request without a token also runs on `web`, without an actor, and so does the work of a request for a code,
-whoever asks.
+request without a token also runs on `web`, without an actor. The work of a request for a code has no actor either,
+whoever asks, and runs on the channel of that request.
 
 `MemberUserProvider` reloads the member of a session on every request: a deactivated or erased member drops out at
 once, and a changed role counts from the next request without a new login (`MemberUser` is the same user as long as
@@ -332,7 +334,7 @@ that day leave no trace. Reading itself stays out of the audit log, which would 
 every member.
 
 **Own account.** Everything under `/api/v1/me` is about the member logged in, and the controllers there pass no member
-id, so one in the body counts for nothing. `GET /me` (`GetOwnProfile`) shows the whole profile, and in
+id: one in a JSON body is refused as an unknown field, with 422. `GET /me` (`GetOwnProfile`) shows the whole profile, and in
 `recentlyAuthenticated` whether the session is recent, so the frontend asks for a code only when one is needed; it is
 always false with an API token. `PATCH /me` (`ChangeOwnContactDetails`) takes phone number, address,
 consent, notifications about open rounds and the language, `nl` or `en`; null removes a phone number or address, empty
@@ -355,8 +357,8 @@ in between repeats none; of an entry about another
 member, such as a role an admin gave, it keeps the action but not who it was about or what changed, and of an entry
 about a round it leaves out which other member joined or left (`ReadableChanges`). An entry about a
 round has the start of that round in `roundStartsAt`, read through `RoundDirectory` once per page; it is null for a
-deleted round and for any other entry. A request with an API token gets no entry about tokens, also not in the export,
-as tokens are managed in the browser only. `GET /me/export`
+deleted round and for any other entry. A request with an API token gets no entry about tokens, and its export has neither
+those entries nor the list of tokens, as tokens are managed in the browser only. `GET /me/export`
 (`ExportOwnData`) gathers profile (without `recentlyAuthenticated`, which is about the session), last login
 (`GetOwnAccount`), rounds, reports and comments
 (`ExportOwnPatrolData`), the tokens not revoked and every activity entry through the use cases of each module, and of
@@ -366,14 +368,16 @@ out; a revoked token is in the activity, where its creation and the member's own
 `buurtpreventie-gegevens-2026-12-25-2047.json`.
 
 **Naming.** Every JSON key, in a body, an answer or a problem, and every query parameter is camelCase
-(`walkerCount`, `existingId`, `allEntries`). Codes and enum values are snake_case (`round_is_full`, `seeking_buddy`,
-`to_report`): they are values a client compares, not keys. `OpenApiNamingTest` checks every property and query
+(`walkerCount`, `existingId`, `groupBy`). Codes and enum values are snake_case (`round_is_full`, `seeking_buddy`,
+`to_report`): they are values a client compares, not keys. Two answers hold other keys: the `changes` of an audit entry about the settings
+name each setting as it is stored (`patrol.minimum_walkers`), and the web manifest follows its standard (`short_name`).
+`OpenApiNamingTest` checks every property and query
 parameter of the OpenAPI description, and `OutputKeyNamingTest` the keys of the array shapes in the `…Output`
 docblocks, which Nelmio leaves out of the description.
 
 **Changes.** Every `PATCH` is a JSON Merge Patch (RFC 7396): a field left out stays, null clears a field that may be
 empty, a value replaces it. Null on a field that may not be empty, such as a name or the start of a round, is 422, and
-so is empty text for a phone number or address. `?string` cannot tell a field left out from null, so each field of
+so is empty text for a phone number or address. In the settings null restores the default, whichever the setting. `?string` cannot tell a field left out from null, so each field of
 the input is typed as, say, `string|null|Unchanged` with `Shared\Domain\Unchanged::Field` as its default: the
 serializer leaves a field it does not find at that default. The handler applies only the fields that are not
 `Unchanged`, and the audit entry names only what changed. A constraint such as `Length` cannot read `Unchanged`, so
@@ -532,9 +536,9 @@ focus at 3:1 (WCAG 1.4.11), each against the page or a card, whichever gives les
 weaker colour is the 422 problem `insufficient_contrast` with the measured and the required ratio. `ChangeSettings`
 records one `setting.changed` entry with old and new per changed name, except contact details, the contact links and
 texts, recorded without a value (`SettingName::isAuditedWithValue()`). Other modules read a setting through a use case
-of Settings: `GetReminderLeadTime` for `SendReminders`, `GetOpenRoundsMailHour` for `NotifyBuddyNeeded`,
-`GetStaffingDefaults` for `CreateRound`, `GetApiTokenAccess` for the token authenticator, `GetMcpAccess` for the MCP
-server.
+of Settings: `GetReminderLeadTime` for `SendReminders` and `ChangeRound`, `GetOpenRoundsMailHour` for `NotifyBuddyNeeded`,
+`GetStaffingDefaults` for `CreateRound`, `GetApiTokenAccess` for the token authenticator, `CreateApiToken` and
+`ListApiTokens`, `GetMcpAccess` for the MCP server, `GetPublicConfig` for its resource and prompts.
 
 `GET` and `PATCH /admin/settings` (`GetSettings`, `ChangeSettings`) read and change every setting but
 the images, `PUT` and `DELETE /admin/settings/images/{logo|icon}` (`ChangeBrandImage`, `RemoveBrandImage`) the
@@ -583,7 +587,8 @@ are inline for light mode; a `prefers-color-scheme: dark` block with `!important
 mode a dark page, `#121212` behind the text, the dark primary colour for the name and links, and a white plate behind
 the logo, while the button keeps the light primary colour that white text needs. A mail about
 a round names date, time, daypart, meeting point and how many walk, never who, nor a phone number, address or note
-(`RoundFacts`); a link leads to the round in the app. The mail on rounds that seek a buddy goes out once
+(`RoundFacts`); a link leads to the round in the app. The mail about a deleted round names date and time only, and links
+to the start of the app. The mail on rounds that seek a buddy goes out once
 per local day: the first run of `NotifyBuddyNeeded` from the set hour on claims that day in `buddy_mail_day`
 (`BuddyMailDays::claim()`), in the transaction that marks the calls, also when there is nothing to mail. The table holds
 days only, no member. A walker who withdraws mails the walkers of a round that drops below its minimum at most twice in 24

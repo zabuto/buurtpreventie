@@ -16,7 +16,6 @@ final class InMemorySettingRepository implements SettingRepository
     /** @var array<string, Setting> */
     private array $settings = [];
 
-    #[Override]
     public function find(string $name): ?Setting
     {
         return $this->settings[$name] ?? null;
