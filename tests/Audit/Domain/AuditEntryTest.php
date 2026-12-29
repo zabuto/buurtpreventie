@@ -95,6 +95,54 @@ final class AuditEntryTest extends TestCase
         );
     }
 
+    /**
+     * @return iterable<string, array{typed: string, kept: string}>
+     */
+    public static function typedTexts(): iterable
+    {
+        $digits = \str_repeat('0123456789abcdef', 4);
+
+        yield 'an API token' => ['typed' => 'bpt_' . $digits, 'kept' => 'bpt_…'];
+        yield 'an invitation' => ['typed' => 'bpi_' . $digits, 'kept' => 'bpi_…'];
+        yield 'a token inside a text' => ['typed' => 'Script bpt_' . $digits . ' (old)', 'kept' => 'Script bpt_… (old)'];
+        yield 'two tokens' => ['typed' => 'bpt_' . $digits . ',bpt_' . $digits, 'kept' => 'bpt_…,bpt_…'];
+        yield 'the prefix alone' => ['typed' => 'My bpt_ token', 'kept' => 'My bpt_ token'];
+    }
+
+    /**
+     * A member types the name of a token, among others, so a secret can be pasted into an ordinary field.
+     */
+    #[Test]
+    #[DataProvider('typedTexts')]
+    public function it_keeps_no_token_that_someone_typed_in_a_text(string $typed, string $kept): void
+    {
+        $entry = AuditEntry::of(
+            new AuditedAction('api_token.created', 'api_token', Uuid::v7(), ['name' => ['old' => $typed, 'new' => $typed]]),
+            null,
+            null,
+            Channel::Web,
+            new DateTimeImmutable(self::NOW),
+        );
+
+        $this->assertSame(['name' => ['old' => $kept, 'new' => $kept]], $entry->changes());
+    }
+
+    #[Test]
+    public function it_keeps_a_value_that_is_no_text_as_it_is(): void
+    {
+        $changes = ['certified' => ['old' => false, 'new' => true], 'maximumWalkers' => ['old' => null, 'new' => 3]];
+
+        $entry = AuditEntry::of(
+            new AuditedAction('member.changed', 'member', Uuid::v7(), $changes),
+            null,
+            null,
+            Channel::Web,
+            new DateTimeImmutable(self::NOW),
+        );
+
+        $this->assertSame($changes, $entry->changes());
+    }
+
     #[Test]
     public function it_accepts_a_change_to_an_ordinary_field(): void
     {
