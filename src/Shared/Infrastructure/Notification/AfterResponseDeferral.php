@@ -10,9 +10,6 @@ use App\Shared\Infrastructure\Log\Cause;
 use App\Shared\Infrastructure\Security\RunAs;
 use Override;
 use Psr\Log\LoggerInterface;
-use SensitiveParameter;
-use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
-use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Throwable;
 
 /**
@@ -24,7 +21,6 @@ final readonly class AfterResponseDeferral implements Deferral
     public function __construct(
         private AfterResponse $afterResponse,
         private ExecutionContext $executionContext,
-        private TokenStorageInterface $tokenStorage,
         private RunAs $runAs,
         private LoggerInterface $logger,
     ) {
@@ -33,13 +29,11 @@ final readonly class AfterResponseDeferral implements Deferral
     #[Override]
     public function defer(string $task, callable $work): void
     {
-        $token = $this->tokenStorage->getToken();
         $channel = $this->executionContext->channel();
 
-        $this->afterResponse->run(function () use ($task, $work, $token, $channel): void {
+        $this->afterResponse->run(function () use ($task, $work, $channel): void {
             try {
-                // A request without a token has no channel of its own once it has ended.
-                null === $token ? $this->runAs->system($channel, $work) : $this->runWith($token, $work);
+                $this->runAs->system($channel, $work);
             } catch (Throwable $exception) {
                 $this->logger->error('Deferred task {task} failed: {cause}', [
                     'task' => $task,
@@ -48,21 +42,5 @@ final readonly class AfterResponseDeferral implements Deferral
                 ]);
             }
         });
-    }
-
-    /**
-     * The token itself and not RunAs, which would make a remembered session count as a recent login.
-     *
-     * @param callable(): void $work
-     */
-    private function runWith(#[SensitiveParameter] TokenInterface $token, callable $work): void
-    {
-        $previous = $this->tokenStorage->getToken();
-        $this->tokenStorage->setToken($token);
-        try {
-            $work();
-        } finally {
-            $this->tokenStorage->setToken($previous);
-        }
     }
 }

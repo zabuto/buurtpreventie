@@ -23,7 +23,7 @@ final class ActivityLinesTest extends TestCase
     private const string SOURCE = __DIR__ . '/../../src';
 
     /** The system does these, so they are in the list of no member. */
-    private const array OF_THE_SYSTEM = ['account.login_failed', 'participation.reminded', 'round.buddy_call_sent'];
+    private const array OF_THE_SYSTEM = ['account.login_code_requested', 'account.login_failed', 'participation.reminded', 'round.buddy_call_sent'];
 
     /** Where an action reaches the audit trail through a variable, with how to find its names there. */
     private const array THROUGH_A_VARIABLE = [

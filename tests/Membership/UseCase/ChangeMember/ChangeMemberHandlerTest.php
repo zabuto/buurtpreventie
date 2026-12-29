@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Tests\Membership\UseCase\ChangeMember;
 
+use App\Identity\Domain\Account;
 use App\Identity\Domain\Invitation;
 use App\Identity\UseCase\EndMailedLogins\EndMailedLoginsHandler;
+use App\Identity\UseCase\EndOldAddressAccess\EndOldAddressAccessHandler;
+use App\Identity\UseCase\RevokeMemberApiTokens\RevokeMemberApiTokensHandler;
 use App\Membership\Domain\DisplayNameTaken;
 use App\Membership\Domain\EmailAddressTaken;
 use App\Membership\Domain\Member;
@@ -16,11 +19,14 @@ use App\Membership\UseCase\ChangeMember\ChangeMemberHandler;
 use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\ReauthenticationRequired;
+use App\Tests\Identity\Fake\InMemoryAccountRepository;
+use App\Tests\Identity\Fake\InMemoryApiTokenRepository;
 use App\Tests\Identity\Fake\InMemoryInvitationRepository;
 use App\Tests\Identity\Fake\InMemoryLoginChallengeRepository;
 use App\Tests\Membership\Fake\InMemoryMemberRepository;
 use App\Tests\Membership\Fake\MemberFixture;
 use App\Tests\Shared\Fake\FakeAuthorization;
+use App\Tests\Shared\Fake\FixedExecutionContext;
 use App\Tests\Shared\Fake\FixedRecentAuthentication;
 use App\Tests\Shared\Fake\ImmediateTransaction;
 use App\Tests\Shared\Fake\RecordingAuditTrail;
@@ -35,6 +41,7 @@ final class ChangeMemberHandlerTest extends TestCase
     private const string NOW = '2026-11-15T12:00:00+00:00';
 
     private InMemoryMemberRepository $members;
+    private InMemoryAccountRepository $accounts;
     private InMemoryInvitationRepository $invitations;
     private RecordingAuditTrail $auditTrail;
     private ImmediateTransaction $transaction;
@@ -44,6 +51,7 @@ final class ChangeMemberHandlerTest extends TestCase
     protected function setUp(): void
     {
         $this->members = new InMemoryMemberRepository();
+        $this->accounts = new InMemoryAccountRepository();
         $this->invitations = new InMemoryInvitationRepository();
         $this->transaction = new ImmediateTransaction();
         $this->auditTrail = new RecordingAuditTrail($this->transaction);
@@ -190,13 +198,24 @@ final class ChangeMemberHandlerTest extends TestCase
     }
 
     #[Test]
-    public function it_leaves_the_invitation_open_when_the_address_stays(): void
+    public function it_removes_the_password_set_from_the_old_address(): void
+    {
+        $account = $this->withPassword();
+
+        $this->handler()($this->change(email: 'jan.bakker@example.org'));
+
+        $this->assertNull($account->passwordHash());
+    }
+
+    #[Test]
+    public function it_leaves_the_invitation_and_the_password_when_the_address_stays(): void
     {
         $invitation = $this->invited();
+        $account = $this->withPassword();
 
         $this->handler()($this->change(displayName: 'Jan Ba.'));
 
-        $this->assertTrue($invitation->isOpenAt(new DateTimeImmutable(self::NOW)));
+        $this->assertSame([true, 'hash'], [$invitation->isOpenAt(new DateTimeImmutable(self::NOW)), $account->passwordHash()]);
     }
 
     /**
@@ -273,9 +292,19 @@ final class ChangeMemberHandlerTest extends TestCase
         return $invitation;
     }
 
+    private function withPassword(): Account
+    {
+        $account = Account::open($this->jan->id());
+        $account->changePassword('hash', new DateTimeImmutable('2026-11-15T10:00:00+00:00'));
+        $this->accounts->add($account);
+
+        return $account;
+    }
+
     private function handler(?FakeAuthorization $authorization = null, bool $recent = true): ChangeMemberHandler
     {
         $authorization ??= FakeAuthorization::granting();
+        $clock = new MockClock(self::NOW);
 
         return new ChangeMemberHandler(
             $this->members,
@@ -283,13 +312,22 @@ final class ChangeMemberHandlerTest extends TestCase
             $authorization,
             $this->auditTrail,
             $this->transaction,
-            new EndMailedLoginsHandler(
-                $this->invitations,
-                new InMemoryLoginChallengeRepository(),
+            new EndOldAddressAccessHandler(
+                $this->accounts,
+                new EndMailedLoginsHandler(
+                    $this->invitations,
+                    new InMemoryLoginChallengeRepository(),
+                    $authorization,
+                    $this->auditTrail,
+                    $this->transaction,
+                    $clock,
+                ),
+                new RevokeMemberApiTokensHandler(new InMemoryApiTokenRepository(), $authorization, $this->auditTrail, $this->transaction, $clock),
                 $authorization,
+                new FixedExecutionContext(),
                 $this->auditTrail,
                 $this->transaction,
-                new MockClock(self::NOW),
+                $clock,
             ),
             new FixedRecentAuthentication($recent),
         );

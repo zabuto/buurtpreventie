@@ -169,7 +169,7 @@ A handler reaches storage, rights, the audit log and messages only through inter
 | `RoundDirectory` | When rounds start, for a list of ids at once, so another module can date what it knows of a round; a deleted round is missing | `Patrol\Infrastructure\RepositoryRoundDirectory` |
 | `Authorization`, `AccessDenied` | `denyUnlessGranted()` asks the voters of every module and throws `AccessDenied` on a refusal | `Shared\Infrastructure\Security\SymfonyAuthorization` |
 | `Notifier`, `Notification` | Sends a member a message by type and parameters; the domain holds no texts. A mail reads each parameter through `Notification::text()` or `number()`, which refuse one the sender left out | `Shared\Infrastructure\Notification\AfterCommitNotifier`, which hands each message on after the commit, in a request once the response has left (`AfterResponse`), and logs a delivery that fails rather than throwing, as the change is stored by then; then `MailNotifier`, which mails every type in HTML and text through the `MailComposer` of its type; neither logs the parameters, which can hold a code or secret |
-| `Deferral` | Puts off work whose time must not show in the answer, for the same actor and channel | `Shared\Infrastructure\Notification\AfterResponseDeferral`, which runs it once the response has left and logs a failure, as the answer is out by then |
+| `Deferral` | Puts off work that must not show, not in the time of the answer nor in the activity of whoever asked, so it runs without an actor, on the same channel | `Shared\Infrastructure\Notification\AfterResponseDeferral`, which runs it once the response has left and logs a failure, as the answer is out by then |
 | `RecentAuthentication`, `ReauthenticationRequired` | Whether the member acting proved who they are in the last 15 minutes (`@upgrade-8.4`, sudo mode), and the refusal of a sensitive action without that proof | `Shared\Infrastructure\Security\TokenRecentAuthentication`, which reads the token attribute `authenticated_at` |
 | `Role`, `Actor` | The fixed roles `walker`, `coordinator`, `analyst` and `admin`, without inheritance, and a member with their roles, as the policies of every module decide on them | |
 | `NotFound` | No item of a kind has a given id; entry points turn it into their own answer, such as HTTP 404 | |
@@ -284,7 +284,8 @@ it recent for 15 minutes (`RecentAuthentication`); a session from the cookie and
 (`LoginCodeCheck::confirms`): one of another member, or for an address without one, is `login_code_ended` and stays
 unused. A refusal leaves the session and the stay-logged-in cookie as they were. A confirmation is no login, so only a
 refusal reaches the audit log. `BrowserTokenChannel` puts the channel `web` on every token of the browser firewall. A
-request without a token, such as a request for a code, also runs on `web`, without an actor.
+request without a token also runs on `web`, without an actor, and so does the work of a request for a code,
+whoever asks.
 
 `MemberUserProvider` reloads the member of a session on every request: a deactivated or erased member drops out at
 once, and a changed role counts from the next request without a new login (`MemberUser` is the same user as long as
@@ -440,7 +441,9 @@ not erased, deactivated ones included, and `GET /admin/members/{id}` (`GetMember
 address, contact details, roles and choices (`ListMembers`); `POST` (`AddMember`) adds a member, `PATCH
 /admin/members/{id}` (`ChangeMember`) changes name, display name, email address, contact details, certificate and
 `mcpAllowed` (MCP with every role of the member, whatever `mcpRoles` holds; erasing switches it off); a changed
-address ends the invitations and login codes mailed to the old one (`EndMailedLogins`, `account.end_mailed_logins`),
+address ends every way in from the old one: invitations, login codes, sessions, remembered devices, the password and the
+tokens (`EndOldAddressAccess`, `account.end_old_address_access`), while admins who change their own address keep all but
+the invitations and codes,
 `PUT /admin/members/{id}/roles` (`ChangeMemberRoles`) sets the roles and withdraws a member who loses the role walker
 from every round that has not started, as a deactivation does, `POST` and `DELETE
 /admin/members/{id}/deactivation` (`DeactivateMember`, `ReactivateMember`) deactivate and reactivate, `DELETE

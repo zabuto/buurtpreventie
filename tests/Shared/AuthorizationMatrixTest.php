@@ -172,6 +172,7 @@ final class AuthorizationMatrixTest extends TestCase
         yield 'account.issue_invitation' => ['account.issue_invitation', $stranger, ['coordinator', 'admin']];
         yield 'account.end_mailed_logins' => ['account.end_mailed_logins', $stranger, ['admin']];
         yield 'account.end_remembered_logins' => ['account.end_remembered_logins', $stranger, ['admin']];
+        yield 'account.end_old_address_access' => ['account.end_old_address_access', $stranger, ['admin']];
         yield 'account.erase' => ['account.erase', $stranger, ['admin']];
         yield 'account.request_login_code' => ['account.request_login_code', static fn(Uuid $actor): null => null, ['nobody', 'system', ...self::MEMBERS]];
     }
