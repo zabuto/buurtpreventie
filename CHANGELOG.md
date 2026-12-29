@@ -502,6 +502,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 - A new email address for a member ends the login codes and invitations that went to the old one, also when one is
   asked for at the same moment.
 - `GET /api/v1/me/export` lists the API tokens of the member in the browser only; with an API token, `tokens` is null.
+- `GET /api/v1/me/activity`, and `activity` in the export, hold the entries about API tokens in the browser only.
 - A release runs with `APP_ENV=prod` unless `.env.local` says otherwise; a checkout for development stays on `dev`. The
   installation guide names it.
 - The Claude Code plugin connects over HTTPS only: a member types the address of the app without `https://`.

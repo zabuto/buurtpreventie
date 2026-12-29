@@ -29,6 +29,7 @@ use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Uid\Uuid;
 
 #[Group('functional')]
 final class ExportOwnDataControllerTest extends ApiTestCase
@@ -144,24 +145,36 @@ final class ExportOwnDataControllerTest extends ApiTestCase
     }
 
     /**
-     * Tokens are managed in the browser only, so whoever holds one gets no list of the others. Null instead of an empty
-     * list, which would say that the member has none.
+     * Tokens are managed in the browser only, so whoever holds one gets no list of the others and no activity about
+     * them. Null instead of an empty list, which would say that the member has none.
      */
     #[Test]
-    public function it_leaves_the_list_of_tokens_out_for_a_request_with_an_api_token(): void
+    public function it_leaves_out_everything_about_tokens_for_a_request_with_an_api_token(): void
     {
         $client = self::createClient();
         $jan = MemberFixture::stored(self::service(InMemoryMemberRepository::class), 'jan@example.org', 'Jan Bakker', 'Jan B.');
         self::sharedRound($jan, self::piet());
+        self::service(RecordingAuditEntryRepository::class)->add(AuditEntry::of(
+            new AuditedAction('api_token.created', 'api_token', Uuid::v7(), ['name' => ['old' => null, 'new' => 'Script']]),
+            $jan->id(),
+            'Jan B.',
+            Channel::Web,
+            new DateTimeImmutable('2026-11-01T10:00:00+00:00'),
+        ));
 
         $client->request('GET', '/api/v1/me/export', server: ['HTTP_AUTHORIZATION' => 'Bearer ' . self::SECRET]);
 
         self::assertResponseIsSuccessful();
-        /** @var array{profile: array{email: string}, patrol: array{rounds: list<mixed>}, tokens: mixed} $export */
+        /** @var array{profile: array{email: string}, patrol: array{rounds: list<mixed>}, tokens: mixed, activity: list<array{action: string}>} $export */
         $export = self::json($client);
         self::assertSame(
-            ['jan@example.org', 1, null],
-            [$export['profile']['email'], \count($export['patrol']['rounds']), $export['tokens']],
+            ['jan@example.org', 1, null, ['member.changed']],
+            [
+                $export['profile']['email'],
+                \count($export['patrol']['rounds']),
+                $export['tokens'],
+                \array_column($export['activity'], 'action'),
+            ],
         );
     }
 

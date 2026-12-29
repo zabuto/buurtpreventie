@@ -13,9 +13,11 @@ use Symfony\Component\Uid\Uuid;
 interface AuditEntryRepository
 {
     /**
+     * @param string|null $exceptSubjectType leaves out every entry about this type of subject
+     *
      * @return list<AuditEntry> the entries of actions the member took, newest first
      */
-    public function byActor(Uuid $memberId, int $offset, int $limit): array;
+    public function byActor(Uuid $memberId, int $offset, int $limit, ?string $exceptSubjectType = null): array;
 
     /**
      * @return list<AuditEntry> the entries about one subject, such as a round, oldest first

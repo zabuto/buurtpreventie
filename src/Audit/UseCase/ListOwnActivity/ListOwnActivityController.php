@@ -24,7 +24,7 @@ final readonly class ListOwnActivityController
     #[Route('/me/activity', name: 'audit_list_own_activity', methods: ['GET'])]
     #[OA\Response(
         response: 200,
-        description: 'A page of the audit entries of your own actions, newest first.',
+        description: 'A page of the audit entries of your own actions, newest first; a request with an API token gets none about API tokens.',
         content: new OA\JsonContent(ref: new Model(type: ListOwnActivityOutput::class)),
     )]
     public function __invoke(

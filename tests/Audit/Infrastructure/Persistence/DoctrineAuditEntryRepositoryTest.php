@@ -97,6 +97,24 @@ final class DoctrineAuditEntryRepositoryTest extends KernelTestCase
     }
 
     #[Test]
+    public function it_leaves_the_entries_about_one_type_of_subject_out_before_it_counts_a_page(): void
+    {
+        $jan = Uuid::v7();
+        $older = $this->stored($jan, 'Jan B.', '2026-11-13T12:00:00+00:00');
+        $newer = $this->stored($jan, 'Jan B.', '2026-11-14T12:00:00+00:00');
+        $this->linked($this->entry('api_token.created', 'api_token', Uuid::v7(), actorId: $jan));
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+
+        $found = new DoctrineAuditEntryRepository($this->entityManager)->byActor($jan, offset: 0, limit: 2, exceptSubjectType: 'api_token');
+
+        $this->assertSame(
+            [$newer->id()->toRfc4122(), $older->id()->toRfc4122()],
+            \array_map(static fn(AuditEntry $entry): string => $entry->id()->toRfc4122(), $found),
+        );
+    }
+
+    #[Test]
     public function it_finds_the_entries_about_one_subject_oldest_first(): void
     {
         $round = Uuid::v7();

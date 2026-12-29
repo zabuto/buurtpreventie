@@ -24,7 +24,7 @@ final readonly class ExportOwnDataController
     #[Route('/me/export', name: 'membership_export_own_data', methods: ['GET'])]
     #[OA\Response(
         response: 200,
-        description: 'Profile, last login, rounds, own reports and comments, tokens that are not revoked (null for a request with an API token) and own activity, as a JSON file to save (Content-Disposition: attachment).',
+        description: 'Profile, last login, rounds, own reports and comments, tokens that are not revoked (null for a request with an API token) and own activity (without entries about API tokens for such a request), as a JSON file to save (Content-Disposition: attachment).',
         content: new OA\JsonContent(ref: new Model(type: ExportOwnDataOutput::class)),
     )]
     public function __invoke(): JsonResponse
