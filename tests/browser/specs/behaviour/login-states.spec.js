@@ -445,6 +445,41 @@ test('who asked for too many codes reads until when to wait', async ({ page }) =
     await expect(email(page)).toHaveValue('mary@example.org');
 });
 
+test('a code still works after a refused request for a new one', async ({ page }) => {
+    await page.clock.install({ time: '2026-11-16T18:00:00Z' });
+    let answer = CHALLENGE['POST /auth/login-code'];
+    const calls = await askForCode(page, { 'POST /auth/login-code': () => answer, 'POST /auth/login-code/verify': [204] });
+    const again = page.getByRole('button', { name: 'Stuur een nieuwe code' });
+    await page.clock.runFor(61_000);
+    answer = [429, {}, { 'Retry-After': '2520' }];
+    await again.click();
+    await expect(page.getByRole('alert')).toHaveText(/^Je hebt te vaak een code gevraagd\. Vanaf 19:4\d kun je een nieuwe code vragen\.$/);
+    await expect(again).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Inloggen met wachtwoord' })).toBeVisible();
+    await expect(code(page)).toBeFocused();
+
+    await code(page).fill('123456');
+    await logIn(page).click();
+
+    await expect.poll(() => calls.filter((call) => call.key === 'POST /auth/login-code/verify').map((call) => call.body.code)).toEqual(['123456']);
+});
+
+test('a new code can be asked for once the wait is over', async ({ page }) => {
+    await page.clock.install({ time: '2026-11-16T18:00:00Z' });
+    let answer = CHALLENGE['POST /auth/login-code'];
+    await askForCode(page, { 'POST /auth/login-code': () => answer });
+    const again = page.getByRole('button', { name: 'Stuur een nieuwe code' });
+    await page.clock.runFor(61_000);
+    answer = [429, {}, { 'Retry-After': '2520' }];
+    await again.click();
+    await expect(again).toHaveCount(0);
+
+    await page.clock.runFor(2_521_000);
+
+    await expect(again).toBeEnabled();
+    await expect(code(page)).toBeEditable();
+});
+
 test('"Other email address" is an underlined link', async ({ page }) => {
     await askForCode(page);
 

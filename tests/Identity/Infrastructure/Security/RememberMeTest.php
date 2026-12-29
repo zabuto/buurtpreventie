@@ -101,6 +101,29 @@ final class RememberMeTest extends PasswordLoginTestCase
         self::assertSame(['memberId' => $jan->id()->toRfc4122(), 'roles' => ['walker'], 'channel' => 'web', 'recent' => false], self::json($client));
     }
 
+    /**
+     * A renewed cookie would let a copy that someone uses now and then work for ever.
+     */
+    #[Test]
+    public function it_keeps_the_end_of_the_cookie_when_a_session_starts_from_it(): void
+    {
+        $client = self::client(['HTTPS' => 'on']);
+        self::memberWithPassword();
+        self::logIn($client, 'jan@example.org', self::PASSWORD, rememberMe: true);
+        $atLogin = self::rememberMeCookie($client)?->getValue();
+
+        self::endSession($client);
+        $client->request('GET', '/api/v1/_probe-identity');
+
+        self::assertResponseIsSuccessful();
+        self::assertSame([], \array_filter(
+            $client->getResponse()->headers->all('set-cookie'),
+            static fn(?string $cookie): bool => \str_starts_with((string) $cookie, '__Host-buurtpreventie_remember='),
+        ));
+        self::assertNotNull($atLogin);
+        self::assertSame($atLogin, self::rememberMeCookie($client)?->getValue());
+    }
+
     #[Test]
     public function it_takes_the_cookie_no_more_once_the_member_sets_a_new_password(): void
     {

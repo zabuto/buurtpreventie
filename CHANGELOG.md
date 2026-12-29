@@ -113,7 +113,7 @@ versions follow [Semantic Versioning](https://semver.org/).
   is refused with 422 `password_too_weak`: one on the list of common passwords that ships with the app, one holding
   the member's name or the part of the email address before the @, or one below medium on Symfony's
   `PasswordStrength`.
-- Stay logged in for 90 days with `"rememberMe": true`. A new password ends every other session and every
+- Stay logged in for 90 days with `"rememberMe": true`, counted from the login however often the app is used. A new password ends every other session and every
   remembered device. A login without an email address gets a field error instead of a failed login.
 - `POST /api/v1/auth/confirm` makes a session recent with a code from `POST /api/v1/auth/login-code`, which also works
   for a member without a password, or with the password; `recentlyAuthenticated` in `GET /api/v1/me` tells whether it is
@@ -499,6 +499,7 @@ versions follow [Semantic Versioning](https://semver.org/).
   certificate also names the commit of the version's tag.
 - The security scan picks only an immutable Opengrep release, so a binary replaced on a release older than 7 days
   never runs without its cooldown.
+- After a refused request for a new login code the app keeps the field open, as the code mailed before still works.
 - `app:audit:verify` checks the audit log from its first entry: an entry without a hash, or before the first position,
   is a break.
 - Mail goes out after the response where the web server allows it (PHP-FPM and LiteSpeed), and a request for a login
