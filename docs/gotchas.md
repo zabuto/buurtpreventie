@@ -4,8 +4,8 @@ Things that are not obvious and cost time when you do not know them.
 
 ## PHP version
 
-- **A PHP minimum that moves up.** `require.php` in `composer.json` is the oldest PHP release without
-  a known critical vulnerability, and rises with each new one. `vendor/composer/platform_check.php`
+- **A PHP minimum that moves up.** `require.php` in `composer.json` holds the oldest PHP release of each
+  line without a known critical vulnerability, and rises with each new one. `vendor/composer/platform_check.php`
   stops the app on an older version with "Your Composer dependencies require a PHP version >= …".
   The fix is upgrading PHP, never lowering the requirement.
 - **PHP 8.4 as the target, whatever PHP runs the tools.** `config.platform.php` is the minimum 8.4, so
@@ -31,7 +31,8 @@ Things that are not obvious and cost time when you do not know them.
 ## Mago
 
 - **The Composer package downloads the Mago binary** for the platform on first use, from the Mago
-  releases on GitHub. Without network access on a fresh install, the Mago checks cannot run.
+  releases on GitHub. Without network access on a fresh install, the Mago checks cannot run. CI puts a verified binary
+  in place first ([ADR 0004](adr/0004-supply-chain-protection.md)).
 - **Recipe files stay as shipped**, and most tools skip them; see
   [code-style.md](code-style.md#symfony-recipe-files).
 - **`composer check` fails on every issue of `mago lint`, hints included**: an empty `catch` block, `?:`, a method with a high

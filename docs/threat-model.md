@@ -28,11 +28,11 @@ legacy import.
 - P3 Database-only attacker. Controls: the database rows (a copy or write access), not the files. Trusted for: nothing.
 - P4 Other software in the same hosting account, such as the association's website, running as the same system user
   (assumed). Controls: every file the account can read or write, `shared/` and `var/` included. Trusted for: nothing.
-- P5 Upstream maintainer of a Composer package, a GitHub Action or a service image in `compose.yaml`. Controls: the
-  code of a release Dependabot proposes; `dependabot-automerge.yml` merges a patch, or a minor update from 1.0 on, once
-  CI is green. The CI job `browser` runs the Mailpit image a pull request proposes, and the image of Playwright in the
-  version of the npm package, with a token that only reads the repository and without secrets. Every image of
-  `compose.yaml` reaches developer machines. Trusted for: that release.
+- P5 Upstream maintainer of a Composer package, a GitHub Action or a service image in `compose.yaml`. Controls: the code
+  of a release Dependabot proposes; `dependabot-automerge.yml` merges a patch, or a minor update from 1.0 on, once CI is
+  green, and only when no other package in `composer.lock` changes. The CI job `browser` runs the Mailpit image a pull
+  request proposes, and the image of Playwright in the version of the npm package, with a token that only reads the
+  repository and without secrets. Every image of `compose.yaml` reaches developer machines. Trusted for: that release.
 - P6 Holder of an API token, leaked ones included. Controls: method, path, body and MCP tool arguments. Trusted for:
   what its member may do, narrowed by its scopes and, on MCP, by `mcpRoles` unless the member has `mcpAllowed`.
 - P7 AI client of a member: reads text other members typed (names, meeting points, outcomes, `startNote`,
@@ -76,8 +76,9 @@ legacy import.
   beyond N1. Where: S3, S6. Why: the log is how an association answers who did what.
 - W6 A denial of service as V4 defines it, such as through image decoding, CSV export or mail.
   Where: S2, S3, S5, S6, S7. Why: shared hosting has little headroom.
-- W7 An update reaches `main` unreviewed: `dependabot-automerge.yml` merges more than a patch or a minor update from
-  1.0 on, or the cooldown of I31 stops holding. Where: S10. Why: what merges ships in `vendor/` to every installation.
+- W7 An update reaches `main` unreviewed: `dependabot-automerge.yml` merges more than a patch or a minor update from 1.0
+  on, or a Composer package it does not name, or the cooldown of I31 stops holding. Where: S10. Why: what merges ships
+  in `vendor/` to every installation.
 
 ## Not wanted
 - N1 By whoever can write to the database (P3): removing the newest audit entries and setting the chain head back,
@@ -254,6 +255,12 @@ legacy import.
     none under 7 days, security fixes excepted.
     Enforced: `tests/Dependencies/ComposerCooldownTest.php`, `tests/Dependencies/DependabotCooldownTest.php`.
   - I32 Every Symfony component stays on release line 7.4. Enforced: `tests/Dependencies/SymfonyReleaseLineTest.php`.
+  - I44 An update merges by itself only when every package that changes in `composer.lock` is one it names. Enforced:
+    `tests/Workflows/DependabotAutomergeTest.php`.
+  - I45 The look-ahead job runs packages that did not go through a pull request with a token that only reads. Another job
+    writes the issue, from the report as text. Enforced: `tests/Workflows/LookaheadReportTest.php`.
+  - I46 The CI job `checks` runs Mago only from an archive whose attestation names its release workflow and the version and
+    commit in `composer.lock`. Enforced: `ci.yml`, `tests/Workflows/VerifiedMagoTest.php`.
 - sinks: the shipped `vendor/`, CI secrets
 
 ### S11 Hosting and files

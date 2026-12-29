@@ -25,13 +25,49 @@ jobs:
           PR_URL: ${{ github.event.pull_request.html_url }}
           UPDATE_TYPE: ${{ steps.metadata.outputs.update-type }}
           DEPENDENCIES: ${{ steps.metadata.outputs.updated-dependencies-json }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         shell: bash
         run: |
+          # A later push of Dependabot keeps the automatic merge that an earlier one turned on, so a refusal ends it.
+          leave_for_review() {
+            echo "$1: left for review."
+            if [ "$(gh pr view "$PR_URL" --json autoMergeRequest --jq '.autoMergeRequest != null')" = true ]; then
+              gh pr merge --disable-auto "$PR_URL"
+            fi
+            exit 0
+          }
+
           # Below 1.0 a minor release may break the API under semantic versioning, so those wait for review, and so does
           # an update whose versions jq cannot read: only a clear answer merges.
           if [ "$UPDATE_TYPE" = 'version-update:semver-minor' ] \
             && ! jq -e 'length > 0 and all(.[]; (.prevVersion // "") | test("^v?[1-9]"))' <<<"$DEPENDENCIES" >/dev/null; then
-            echo 'Minor update of a package below 1.0, or of versions that cannot be read: left for review.'
-            exit 0
+            leave_for_review 'Minor update of a package below 1.0, or of versions that cannot be read'
           fi
-          gh pr merge --auto --squash "$PR_URL"
+
+          # The metadata names the packages Dependabot set out to update, and composer.lock holds every package that
+          # changes with them. The files come from the API, so nothing of the pull request is checked out or run.
+          # Composer rewrites published-time for packages whose code stays the same.
+          folder="$(mktemp -d)"
+          fetch_lock() {
+            gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/composer.lock?ref=$1" > "$2"
+          }
+          fork="$(gh api "repos/$GITHUB_REPOSITORY/compare/$BASE_SHA...$HEAD_SHA" --jq .merge_base_commit.sha)" \
+            && fetch_lock "$fork" "$folder/before.json" \
+            && fetch_lock "$HEAD_SHA" "$folder/after.json" \
+            || leave_for_review 'A composer.lock that cannot be fetched'
+
+          others="$(jq -nr --argjson named "$DEPENDENCIES" \
+            --slurpfile before "$folder/before.json" --slurpfile after "$folder/after.json" '
+              def packages: [(.packages[]), (."packages-dev"[] | .dev = true)] | map({(.name): del(."published-time")}) | add;
+              ($before[0] | packages) as $old
+              | ($after[0] | packages) as $new
+              | ([$old, $new | keys[]] | unique) - ($named | map(.dependencyName))
+              | map(select($old[.] != $new[.]))
+              | join(", ")
+            ')" || leave_for_review 'A composer.lock or a list of packages that cannot be read'
+          if [ -n "$others" ]; then
+            leave_for_review "An update that also changes $others"
+          fi
+
+          gh pr merge --auto --squash --match-head-commit "$HEAD_SHA" "$PR_URL"

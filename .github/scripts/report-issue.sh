@@ -3,8 +3,14 @@
 # recurring weekly failure stays in one thread.
 set -euo pipefail
 
-body="$(printf 'Run: %s/%s/actions/runs/%s\n\n```text\n%s\n```\n' \
-  "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" "$(tail -n 200 report.txt)")"
+report="$(tail -n 200 report.txt)"
+
+# A fence longer than any row of backticks in the report, as a line with one of the same length would end the block.
+fence='```'
+while [[ "$report" == *"$fence"* ]]; do fence+='`'; done
+
+body="$(printf 'Run: %s/%s/actions/runs/%s\n\n%stext\n%s\n%s\n' \
+  "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" "$fence" "$report" "$fence")"
 
 number="$(gh issue list --state open --search "in:title \"$TITLE\"" --json number,title \
   --jq "map(select(.title == \"$TITLE\")) | .[0].number // empty")"

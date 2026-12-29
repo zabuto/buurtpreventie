@@ -7,7 +7,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- Symfony 7.4 LTS base on PHP 8.4.29 or later, with the modules `Patrol`, `Membership`, `Identity`,
+- Symfony 7.4 LTS base on PHP 8.4.29, 8.5.14, 8.6.1 or later, with the modules `Patrol`, `Membership`, `Identity`,
   `Audit`, `Settings`, `Maintenance` and `SampleData`.
 - Health check `GET /api/v1/health`.
 - Generator `symfony console app:make:use-case <Module> <Name>`.
@@ -482,8 +482,14 @@ versions follow [Semantic Versioning](https://semver.org/).
   and macros.
 - `egulias/email-validator` on 4.0.7 and `masterminds/html5` on 2.13.1, which fix the three advisories of 28 December
   2026.
-- No version that `composer.json` allows carries a known critical vulnerability: PHP 8.4.29 or later, and a floor in
-  `conflict` for `symfony/psr-http-message-bridge` (7.4.27) and `twig/twig` (3.26).
+- No version that `composer.json` allows carries a known critical vulnerability: PHP from 8.4.29, 8.5.14 or 8.6.1 on
+  its release line, and a floor in `conflict` for `symfony/psr-http-message-bridge` (7.4.27) and `twig/twig` (3.26).
+- An update of Dependabot merges by itself only when `composer.lock` changes no package besides the ones it names; any
+  other update waits for a review.
+- The weekly look-ahead runs with a token that only reads; a job of its own opens the issue. The issue shows the whole
+  report as text, also when the report holds a fence of its own.
+- CI runs Mago only after its build attestation names the release workflow of Mago and the version and commit in
+  `composer.lock`.
 - The security scan runs Opengrep 2.x. Its releases are all signed from `main`, so a binary runs only when its
   certificate also names the commit of the version's tag.
 - The security scan picks only an immutable Opengrep release, so a binary replaced on a release older than 7 days

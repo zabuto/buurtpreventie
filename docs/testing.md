@@ -13,13 +13,13 @@
 | `tests/Shared/Fake/` | Fakes of the interfaces in `Shared\Domain`: transaction, execution context, authorization, audit trail, notifier, member directory, member names, round directory, recent authentication |
 | `tests/Support/` | `ApiTestCase` and `InMemoryKernel` for endpoint tests without a database, and the probe controllers of the in-memory kernel |
 | `tests/Database/` | The PHPUnit extension that builds the test database before the database tests |
-| `tests/Dependencies/` | Every Symfony component in `composer.json` and `composer.lock` is on the release line in `extra.symfony.require` (7.4 LTS); the Dependabot and Composer cooldowns stay at their minimums without exemptions |
+| `tests/Dependencies/` | Every Symfony component in `composer.json` and `composer.lock` is on the release line in `extra.symfony.require` (7.4 LTS); the Dependabot and Composer cooldowns stay at their minimums without exemptions; the PHP requirement leaves out the releases with a known critical vulnerability on every release line |
 | `tests/Tools/` | The development tools in `tools/`, such as the Opengrep version choice |
 | `tests/Frontend/` | What the source of `frontend/` may hold: nothing Safari 15.0 lacks, no inline code, the security headers, also in the nginx example of `docs/operations.md`, the endpoints of the API description, texts that are missing or unused, a line for every audit action on My activity, a size limit, and the vendored library as it was released |
 | `tests/browser/` | The browser tests, on Node and Playwright; see [Browser tests](#browser-tests) |
 | `tests/Hosting/` | The front controller in the project root, which `.htaccess` uses where the project sits in the web root, and `robots.txt` |
 | `tests/Release/` | What `git archive` puts in the release: only the files the app runs on, without tests, tools or sample data |
-| `tests/Workflows/` | The job "CI passed" waits for every other job of `ci.yml` and passes only when all of them succeeded; the job `browser` starts Mailpit and the database line of `compose.yaml`, runs every engine and part, and starts WebKit in the version of the installed Playwright |
+| `tests/Workflows/` | The job "CI passed" waits for every other job of `ci.yml` and passes only when all of them succeeded; the job `browser` starts Mailpit and the database line of `compose.yaml`, runs every engine and part, and starts WebKit in the version of the installed Playwright; an update of Dependabot merges by itself only when nothing else in `composer.lock` changes; the look-ahead job only reads, and its report reaches the issue as text; CI runs Mago only from an archive with a valid attestation |
 
 ## Kinds of tests
 

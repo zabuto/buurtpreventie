@@ -36,16 +36,16 @@ The jobs of `ci.yml` start at the same time. Their names say how long they take:
 | Workflow | When | What |
 | --- | --- | --- |
 | `ci.yml`, job `security-scan`: "Quick: security scan" | Every pull request, every push to `develop` and `main` | Opengrep with the rules in `.opengrep/rules/`; see [testing.md](testing.md#security-scan) |
-| `ci.yml`, job `checks`: "Quick: code and API (PHP 8.4)" | Same | `composer check` on PHP 8.4; see [testing.md](testing.md) |
+| `ci.yml`, job `checks`: "Quick: code and API (PHP 8.4)" | Same | `composer check` on PHP 8.4, with a Mago binary whose build attestation holds; see [testing.md](testing.md) |
 | `ci.yml`, job `database`: "Quick: database (…)", for MariaDB 10.11, MariaDB 11.8 and MySQL 8.4 | Same | A fresh `APP_SECRET` and `AUDIT_SECRET` per run, migrations from an empty database, `doctrine:schema:validate`, every `down()` and up again, the database tests with `REQUIRE_DATABASE=1`, and every sample data set; see [testing.md](testing.md#database-tests) |
 | `ci.yml`, job `browser`: "Long: app in … (part 1 of 3)" | Same | The frontend in Chromium, WebKit and Firefox, with axe-core; see [testing.md](testing.md#browser-tests) |
 | `ci.yml`, job "CI passed" | Same, after the jobs above | Fails unless every other job of `ci.yml` succeeded; a failed, cancelled or skipped job counts as not succeeded. Branch protection requires this job and none of the others by name, so a job added to its `needs` is required without a change to the settings; `CiPassedJobTest` fails when one is missing there |
 | `pull-request-title.yml` | A pull request opened, edited, reopened or pushed to | The title is a Conventional Commit (`type(scope): summary`), because the squash merge makes it the commit message on `develop` |
 | `weekly.yml`, audit job | Monday 05:00 UTC and by hand | `composer audit` on `develop`; opens an issue on an advisory |
-| `weekly.yml`, look-ahead job | Same | Newest Symfony 8 on PHP 8.5, all checks; opens an issue on failure. Blocks nothing. Its checkout moves the release-line conflicts to `<8.0 \|\| >=9.0` and imports the logout routes through `security.route_loader`, which 7.4 lacks |
+| `weekly.yml`, look-ahead job | Same | Newest Symfony 8 on PHP 8.5, all checks; opens an issue on failure. Blocks nothing. Its checkout moves the release-line conflicts to `<8.0 \|\| >=9.0` and imports the logout routes through `security.route_loader`, which 7.4 lacks. It runs packages nobody has reviewed yet with a token that only reads; the job `lookahead-report` gets the end of the report as text and opens the issue |
 | `weekly.yml`, Opengrep major job | Same | Opens an issue once a new Opengrep major is 14 days old, or when the check fails |
 | `weekly.yml`, vendored libraries job | Same | Opens an issue once a newer Lit is 7 days old, another one once a new major is 14 days old, or when a check fails |
-| `dependabot-automerge.yml` | Dependabot pull requests | Merges patch and minor updates once CI is green, except minor updates of packages below 1.0 |
+| `dependabot-automerge.yml` | Dependabot pull requests | Merges patch and minor updates once CI is green, except minor updates of packages below 1.0 and updates that change a package in `composer.lock` they do not name |
 
 The weekly jobs open one issue per kind and add a comment to that issue on a later failure. Actions
 are pinned to a commit SHA; Dependabot keeps them up to date.
@@ -84,6 +84,11 @@ updates are not subject to it. Composer itself withholds every release younger t
 | Major | One per package | By the developer |
 
 GitHub Actions minor and patch updates arrive together in one pull request and merge the same way.
+
+**Other packages in `composer.lock`.** An update can add, change or remove a package that the pull request does not
+name, as a dependency of one it does. The workflow compares `composer.lock` with the commit the pull request started from,
+leaves such an update to the developer, and lists those packages in its log. Most Composer updates bring one along. The
+lock file of the browser tests is not compared: nothing of it reaches an installation.
 
 Automatic merging relies on CI: a minor update that breaks a test, a PHPStan rule or the code style
 stays open. The `SymfonyReleaseLineTest` fails when an update would put a Symfony component outside
@@ -154,10 +159,11 @@ What this does not tell, by design:
 
 ## PHP version
 
-The minimum PHP version is the oldest release without a known critical vulnerability, as set in
-`require.php` of `composer.json`; Composer's runtime check refuses to start the app on an older
-version. A new critical PHP vulnerability raises this minimum, in `require.php` and
-`config.platform.php`, followed by a patch release. Dependabot does not watch PHP itself, so this
+The minimum PHP version is the oldest release without a known critical vulnerability, set per release line in
+`require.php` of `composer.json`: 8.4.29, 8.5.14 and 8.6.1. The app does not start below 8.4.29, and
+`composer check-platform-reqs` checks the PHP it runs on against all three. A new critical PHP vulnerability raises the
+minimum of every line it affects, in `require.php`, with the lowest in `config.platform.php` too, followed by a patch
+release. Dependabot does not watch PHP itself, so this
 takes following the PHP security announcements.
 
 The extensions `ctype`, `iconv`, `intl`, `mbstring`, `gd` and `fileinfo` are required as well: search keys strip accents
