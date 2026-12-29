@@ -495,6 +495,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 - A new email address for a member ends the login codes and invitations that went to the old one, also when one is
   asked for at the same moment.
 - `GET /api/v1/me/export` lists the API tokens of the member in the browser only; with an API token, `tokens` is null.
+- The app cleans up sessions itself, whatever the `php.ini` of the host says: each session that starts removes those
+  unused for 60 minutes.
 - A login by any method and a new password end the open invitations of the member.
 - A request to `/mcp` above 128 KiB is the 413 problem `content_too_large`.
 - The default icon is drawn once per size and colour, and then comes from the cache.

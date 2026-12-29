@@ -261,7 +261,8 @@ legacy import.
 - reached by: P1, P2, P4
 - input: requests for any path under the document root, `X-Forwarded-Proto`, parent-domain cookies, the account's files
 - invariants:
-  - I33 Sessions are files in `var/sessions/`, outside `public/`. Enforced: `framework.yaml` `session.save_path`.
+  - I33 Sessions are files in `var/sessions/`, outside `public/`, and each session that starts removes those unused for an
+    hour. Enforced: `framework.yaml` `session.save_path` and `session.gc_*`, `SessionLifetimeTest`.
   - I34 A remember-me cookie is signed with `APP_SECRET` and the member's `credentialsVersion`, so a new password
     or a deactivation ends it on every device. Enforced: `security.yaml` `remember_me.signature_properties`.
   - I35 Where the host reads `.htaccess`, every request maps into `public/`, so nothing outside it is served; without

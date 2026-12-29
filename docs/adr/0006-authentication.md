@@ -69,7 +69,8 @@ the token storage, with the member and the channel.
   `Sec-Fetch-Site` and `Origin`, and for a browser that sends neither (Safari on iOS 15) a header the frontend
   sets. A check on `Origin` alone would either lock those devices out or leave them unprotected.
 - **Session cookie `__Host-buurtpreventie_session`**: `Secure`, `HttpOnly`, `SameSite=Lax`, a new id at login. The
-  `__Host-` prefix makes the browser refuse the cookie from any other host, a sibling subdomain included.
+  `__Host-` prefix makes the browser refuse the cookie from any other host, a sibling subdomain included. The app sets the
+  clean-up itself, as hosts differ in it: every session that starts removes those unused for 60 minutes.
 - **Stay logged in for 90 days** with Symfony's `remember_me`, signed over the member and the moment of the last
   new password or deactivation: either one ends every remembered device, and every session but the one that set the
   password. A logout clears the cookie on that device only, and a copy of it keeps working: ending it there would log

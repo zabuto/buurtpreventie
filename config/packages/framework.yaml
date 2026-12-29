@@ -11,6 +11,12 @@ framework:
         cookie_samesite: lax
         handler_id: session.handler.native_file
         save_path: '%kernel.project_dir%/var/sessions/%kernel.environment%'
+        # An hour without a request, as long as a login code works; "stay logged in" has a cookie of its own. Every start
+        # of a session cleans up (1 in 1): with few visitors a chance of 1 in 100 leaves old sessions for days, and a
+        # host may leave the clean-up to a cron job that knows only its own folder.
+        gc_maxlifetime: 3600
+        gc_probability: 1
+        gc_divisor: 1
 
     # Same-origin check for every changing request of the browser (SameOriginGuard); the csrf-token header is the
     # fallback for browsers that send neither Sec-Fetch-Site nor Origin.
