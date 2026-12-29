@@ -46,7 +46,8 @@ This is the only list of walker screens on a phone; the phase plan points here. 
 gets a row here with status "draft" and its height in the same change. Canvas titles are quoted from the canvas,
 without the mark in front and the status after the "·".
 
-As of 29 December 2026, version `1798502230-b8ce` of the canvas.
+As of 29 December 2026, version `1798502230-b8ce` of the canvas. The group Round follows the exports approved later that
+day.
 
 ### Sign-in
 
@@ -103,14 +104,15 @@ What Start does and which rules it follows: [start.md](start.md).
 
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
-| `round-buddy-needed.png` | Ronde — loopmaatje nodig | draft | 844 |
-| `round-open-spots.png` | Ronde — genoeg lopers, je kunt mee | draft | 844 |
-| `round-just-full.png` | Ronde — net vol | draft | 878 (scrolls) |
-| `round-with-others.png` | Ronde — jij en andere loper(s) | draft | 844 |
-| `round-in-progress.png` | Ronde — nu bezig | draft | 844 |
-| `round-started-alone.png` | Ronde — begonnen, te weinig lopers | draft | 844 |
-| `round-alone.png` | Ronde — alleen jij | draft | 920 (scrolls) |
-| `round-full.png` | Ronde — vol | draft | 844 |
+| `round-buddy-needed.png` | Ronde — loopmaatje nodig | approved 2026-12-29 | 844 |
+| `round-open-spots.png` | Ronde — genoeg lopers, je kunt mee | approved 2026-12-29 | 844 |
+| `round-just-full.png` | Ronde — net vol | approved 2026-12-29 | 878 (scrolls) |
+| `round-full.png` | Ronde — vol | approved 2026-12-29 | 844 |
+| `round-with-others.png` | Ronde — jij en andere loper(s) | approved 2026-12-29 | 1029 (scrolls) |
+| `round-with-daan.png` | Ronde — jij en Daan | approved 2026-12-29 | 903 (scrolls) |
+| `round-alone.png` | Ronde — alleen jij | approved 2026-12-29 | 996 (scrolls) |
+| `round-in-progress.png` | Ronde — nu bezig | approved 2026-12-29 | 850 (scrolls) |
+| `round-started-alone.png` | Ronde — te weinig lopers | approved 2026-12-29 | 844 |
 
 ### Comment and withdrawal
 

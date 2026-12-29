@@ -401,7 +401,7 @@ gebruikt.
     | `security/account`, `password-change`, `permitted-change` | Mijn gegevens, Wachtwoord instellen, Wachtwoord instellen (via Mijn gegevens) |
     | `page/home` | Start |
     | `walk/calendar`, `calendar-day`, `calender-new-round` | Kalender, Ronde plannen |
-    | `walk/detail`, `round/detail` | Ronde (acht toestanden), Afgelopen ronde, Ronde wijzigen |
+    | `walk/detail`, `round/detail` | Ronde (negen schermen), Afgelopen ronde, Ronde wijzigen |
     | `walk/walked`, `walk/result-form`, `result/modal*`, `result/inline` | Mijn rondes, Resultaat melden, Opmerking |
     | nieuw | Meldingen, Koppelingen, Mijn activiteit, Spoed en contact, Ronde ging niet door |
 
@@ -1439,7 +1439,7 @@ A. Welke schermen er zijn. Verwacht, op bestandsnaam:
    buddy-needed-list.
    Kalender: calendar, calendar-list, calendar-past, calendar-thursday, calendar-offline.
    Ronde plannen: plan-round, form-error, change-round, delete-round.
-   Ronde: round-buddy-needed, round-open-spots, round-just-full, round-with-others, round-in-progress,
+   Ronde: round-buddy-needed, round-open-spots, round-just-full, round-with-others, round-with-daan, round-in-progress,
    round-started-alone, round-alone, round-full.
    Opmerking en afmelden: add-comment, delete-comment, confirm-withdrawal, confirm-withdrawal-enough,
    confirm-withdrawal-last.
