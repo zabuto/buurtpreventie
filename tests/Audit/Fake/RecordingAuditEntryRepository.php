@@ -56,12 +56,13 @@ final class RecordingAuditEntryRepository implements AuditEntryRepository
     }
 
     #[Override]
-    public function byActor(Uuid $memberId, int $offset, int $limit): array
+    public function byActor(Uuid $memberId, int $offset, int $limit, ?string $exceptSubjectType = null): array
     {
         $entries = \array_values(\array_filter(
             $this->entries,
             static fn(AuditEntry $entry): bool => true === $entry->actorId()?->equals($memberId),
         ));
+        $entries = \array_values(\array_filter($entries, static fn(AuditEntry $entry): bool => $entry->subjectType() !== $exceptSubjectType));
         \usort(
             $entries,
             static fn(AuditEntry $a, AuditEntry $b): int => [$b->occurredAt(), $b->id()->toRfc4122()] <=> [$a->occurredAt(), $a->id()->toRfc4122()],

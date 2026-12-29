@@ -348,7 +348,8 @@ switched on, and `DELETE /me/tokens/{id}` (`RevokeApiToken`) revokes
 one. `GET /me/activity` (`ListOwnActivity`) gives the member's own audit entries, 50 a page; of an entry about another
 member, such as a role an admin gave, it keeps the action but not who it was about or what changed. An entry about a
 round has the start of that round in `roundStartsAt`, read through `RoundDirectory` once per page; it is null for a
-deleted round and for any other entry. `GET /me/export`
+deleted round and for any other entry. A request with an API token gets no entry about tokens, also not in the export,
+as tokens are managed in the browser only. `GET /me/export`
 (`ExportOwnData`) gathers profile (without `recentlyAuthenticated`, which is about the session), last login
 (`GetOwnAccount`), rounds, reports and comments
 (`ExportOwnPatrolData`), the tokens not revoked and every activity entry through the use cases of each module, and of

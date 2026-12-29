@@ -18,7 +18,8 @@ use Symfony\Component\Uid\Uuid;
 /**
  * What the member acting did, a page at a time. An entry about another member, such as a role an admin gave, keeps
  * the action but not who it was about or what changed: that is the other member's data. An entry about a round carries
- * the start of that round, as the log holds its id only.
+ * the start of that round, as the log holds its id only. A request with an API token gets no entry about tokens, as
+ * those are managed in the browser only.
  */
 #[ReadAction]
 final readonly class ListOwnActivityHandler
@@ -42,7 +43,12 @@ final readonly class ListOwnActivityHandler
         $memberId = $this->executionContext->actor()->memberId ?? throw AccessDenied::forAction('audit.list_own');
 
         $page = \max(1, $input->page);
-        $entries = $this->entries->byActor($memberId, ($page - 1) * self::PAGE_SIZE, self::PAGE_SIZE + 1);
+        $entries = $this->entries->byActor(
+            $memberId,
+            ($page - 1) * self::PAGE_SIZE,
+            self::PAGE_SIZE + 1,
+            $this->executionContext->channel()->usesToken() ? AuditEntry::TOKEN_SUBJECT : null,
+        );
         $onThisPage = \array_slice($entries, 0, self::PAGE_SIZE);
         $roundStarts = $this->roundStarts($onThisPage);
 

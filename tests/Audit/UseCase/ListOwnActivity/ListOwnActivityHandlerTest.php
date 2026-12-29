@@ -17,6 +17,7 @@ use App\Tests\Shared\Fake\RecordingRoundDirectory;
 use ArrayObject;
 use DateTimeImmutable;
 use Override;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
@@ -135,6 +136,45 @@ final class ListOwnActivityHandlerTest extends TestCase
         $this->assertSame([50, 2, 1, null], [\count($first->entries), $first->nextPage, \count($second->entries), $second->nextPage]);
     }
 
+    /**
+     * @return iterable<string, array{channel: Channel, actions: list<string>}>
+     */
+    public static function channels(): iterable
+    {
+        yield 'the browser' => ['channel' => Channel::Web, 'actions' => ['api_token.created', 'round.created']];
+        yield 'the console' => ['channel' => Channel::Console, 'actions' => ['api_token.created', 'round.created']];
+        yield 'the API with a token' => ['channel' => Channel::Api, 'actions' => ['round.created']];
+        yield 'MCP with a token' => ['channel' => Channel::Mcp, 'actions' => ['round.created']];
+    }
+
+    /**
+     * @param list<string> $actions
+     */
+    #[DataProvider('channels')]
+    #[Test]
+    public function it_leaves_out_what_the_member_did_with_tokens_for_whoever_holds_one(Channel $channel, array $actions): void
+    {
+        $this->entry($this->jan, new AuditedAction('round.created', 'round', Uuid::v7()), '2026-11-15T12:00:00+00:00');
+        $this->entry($this->jan, new AuditedAction('api_token.created', 'api_token', Uuid::v7()), '2026-11-15T12:00:01+00:00');
+
+        $output = $this->handler(channel: $channel)(new ListOwnActivity());
+
+        $this->assertSame($actions, \array_column($output->entries, 'action'));
+    }
+
+    #[Test]
+    public function it_fills_a_page_past_the_entries_it_leaves_out(): void
+    {
+        for ($i = 0; $i < ListOwnActivityHandler::PAGE_SIZE; ++$i) {
+            $this->entry($this->jan, new AuditedAction('round.created', 'round', Uuid::v7()), '2026-11-15T12:00:00+00:00');
+        }
+        $this->entry($this->jan, new AuditedAction('api_token.created', 'api_token', Uuid::v7()), '2026-11-15T12:00:01+00:00');
+
+        $output = $this->handler(channel: Channel::Api)(new ListOwnActivity());
+
+        $this->assertSame([50, null], [\count($output->entries), $output->nextPage]);
+    }
+
     #[Test]
     public function it_refuses_when_nobody_acts(): void
     {
@@ -148,8 +188,10 @@ final class ListOwnActivityHandlerTest extends TestCase
         $this->entries->add(AuditEntry::of($action, $actor, 'Jan B.', Channel::Web, new DateTimeImmutable($at)));
     }
 
-    private function handler(RecordingRoundDirectory $rounds = new RecordingRoundDirectory()): ListOwnActivityHandler
-    {
-        return new ListOwnActivityHandler($this->entries, $rounds, new FixedExecutionContext(new Actor($this->jan, [])));
+    private function handler(
+        RecordingRoundDirectory $rounds = new RecordingRoundDirectory(),
+        Channel $channel = Channel::Web,
+    ): ListOwnActivityHandler {
+        return new ListOwnActivityHandler($this->entries, $rounds, new FixedExecutionContext(new Actor($this->jan, []), $channel));
     }
 }

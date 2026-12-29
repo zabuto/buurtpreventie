@@ -154,8 +154,8 @@ legacy import.
   - I8 A token request needs `admin` under `/api/v1/admin/`, `write` for an unsafe method outside `/mcp`, `read`
     otherwise. Enforced: `TokenScopeGuard::requiredScope`.
   - I9 A token never lists, creates or revokes tokens, of its member or of others; deactivating or erasing a member
-    with an `admin` token revokes theirs. The own-data export leaves its list of tokens out for a token. Enforced:
-    `TokenManagementGuard`, `ExportOwnDataHandler`.
+    with an `admin` token revokes theirs. For a token the own-data export leaves its list of tokens out, and the own
+    activity its entries about tokens. Enforced: `TokenManagementGuard`, `ExportOwnDataHandler`, `ListOwnActivityHandler`.
   - I10 Every token request that passes the scope checks counts towards its token's limits, a list of MCP messages once
     per message. Enforced: `TokenRateLimit`.
 - sinks: `ApiToken::markUsed`, every handler a token reaches

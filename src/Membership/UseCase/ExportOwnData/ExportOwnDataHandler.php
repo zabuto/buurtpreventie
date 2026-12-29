@@ -15,7 +15,6 @@ use App\Membership\UseCase\GetOwnProfile\GetOwnProfileHandler;
 use App\Patrol\UseCase\ExportOwnPatrolData\ExportOwnPatrolData;
 use App\Patrol\UseCase\ExportOwnPatrolData\ExportOwnPatrolDataHandler;
 use App\Shared\Domain\AccessDenied;
-use App\Shared\Domain\Channel;
 use App\Shared\Domain\ExecutionContext;
 use App\Shared\Domain\LocalTime;
 use App\Shared\Domain\ReadAction;
@@ -23,7 +22,8 @@ use Psr\Clock\ClockInterface;
 
 /**
  * Gathers the own data of the member acting from every module, through their use cases, each of which reads only
- * that member's data. A request with an API token gets no list of tokens, as tokens are managed in the browser only.
+ * that member's data. A request with an API token gets no list of tokens and no activity about them, as tokens are
+ * managed in the browser only.
  */
 #[ReadAction]
 final readonly class ExportOwnDataHandler
@@ -54,8 +54,6 @@ final readonly class ExportOwnDataHandler
             $page = $output->nextPage;
         } while (null !== $page);
 
-        $byToken = \in_array($this->executionContext->channel(), [Channel::Api, Channel::Mcp], strict: true);
-
         return new ExportOwnDataOutput(
             LocalTime::of($this->clock->now())->format(\DATE_ATOM),
             [
@@ -74,7 +72,7 @@ final readonly class ExportOwnDataHandler
             ],
             ($this->account)(new GetOwnAccount()),
             ($this->patrol)(new ExportOwnPatrolData()),
-            $byToken ? null : ($this->tokens)(new ListApiTokens()),
+            $this->executionContext->channel()->usesToken() ? null : ($this->tokens)(new ListApiTokens()),
             $activity,
         );
     }

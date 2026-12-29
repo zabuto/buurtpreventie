@@ -24,10 +24,9 @@ final readonly class DoctrineAuditEntryRepository implements AuditEntryRepositor
     }
 
     #[Override]
-    public function byActor(Uuid $memberId, int $offset, int $limit): array
+    public function byActor(Uuid $memberId, int $offset, int $limit, ?string $exceptSubjectType = null): array
     {
-        /** @var list<AuditEntry> */
-        return $this->entityManager
+        $query = $this->entityManager
             ->createQueryBuilder()
             ->select('e')
             ->from(AuditEntry::class, 'e')
@@ -37,9 +36,13 @@ final readonly class DoctrineAuditEntryRepository implements AuditEntryRepositor
             ->addOrderBy('e.id', 'DESC')
             ->setFirstResult($offset)
             ->setMaxResults($limit)
-            ->getQuery()
-            ->getResult()
         ;
+        if (null !== $exceptSubjectType) {
+            $query->andWhere('e.subjectType <> :except')->setParameter('except', $exceptSubjectType);
+        }
+
+        /** @var list<AuditEntry> */
+        return $query->getQuery()->getResult();
     }
 
     #[Override]
