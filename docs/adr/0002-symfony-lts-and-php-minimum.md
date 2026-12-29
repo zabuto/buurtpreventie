@@ -25,7 +25,8 @@ lines got the fixes of 8.4.29 on the same day, in 8.5.14 and 8.6.1.
   syntax that exists only in 8.5 fails.
 - **A minimum per release line** in `require`: `~8.4.29 || ~8.5.14 || >=8.6.1`. A single minimum would
   accept an earlier 8.5 and 8.6.0. A later line needs no part of its own until one of its
-  releases carries a critical vulnerability.
+  releases carries a critical vulnerability. Composer's platform check knows the lowest version only, so
+  `PhpRequirement`, loaded with the autoloader, stops the app on the others.
 - **No deprecations:** PHPUnit fails on a deprecation, PHPStan runs the deprecation rules and
   `composer check` fails when building the container triggers one.
 - **A weekly look-ahead job** runs every check on the newest Symfony 8 with PHP 8.5. It blocks nothing
@@ -40,7 +41,8 @@ lines got the fixes of 8.4.29 on the same day, in 8.5.14 and 8.6.1.
 - The move to 8.4 LTS is an ordinary release that administrators install with the update button,
   because the code holds no deprecations and the look-ahead job reports breakage early.
 - A vulnerability in PHP itself is not covered by Dependabot: the maintainer raises the minimum of each
-  release line in `composer.json` and publishes a patch release.
+  release line in `composer.json` and in `PhpRequirement`, and publishes a patch release. `PhpVersionTest`
+  compares the two.
 - Symfony 8 features such as sudo mode and encrypted Doctrine fields wait for the move or get a
   smaller replacement of the project's own.
 - Development machines may run PHP 8.5; CI on PHP 8.4 is the binding check

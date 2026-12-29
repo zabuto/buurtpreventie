@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Dependencies;
 
+use App\Shared\Infrastructure\Php\PhpRequirement;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -14,7 +15,7 @@ use Symfony\Component\Filesystem\Filesystem;
 /**
  * Every release line of PHP gets its security fixes in a release of its own, so one minimum for all lines lets an old
  * release of a newer line through. Composer judges the requirement here for a given version, in a project without
- * packages.
+ * packages. When the app starts, Composer checks the lowest version only, so the app checks the same versions itself.
  */
 #[Group('integration')]
 final class PhpVersionTest extends TestCase
@@ -69,6 +70,13 @@ final class PhpVersionTest extends TestCase
 
         self::assertSame($accepted, !\str_contains($output, 'Your requirements could not be resolved'), $output);
         self::assertSame($accepted, \str_contains($output, 'Nothing to modify in lock file'), $output);
+    }
+
+    #[DataProvider('versions')]
+    #[Test]
+    public function the_app_starts_on_the_versions_the_requirement_accepts(string $version, bool $accepted): void
+    {
+        self::assertSame($accepted, PhpRequirement::isMetBy($version));
     }
 
     private function composerUpdate(): string

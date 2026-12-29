@@ -502,6 +502,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 - A new email address for a member ends the login codes and invitations that went to the old one, also when one is
   asked for at the same moment.
 - `GET /api/v1/me/export` lists the API tokens of the member in the browser only; with an API token, `tokens` is null.
+- The app does not start on a PHP release that `composer.json` refuses, such as 8.5.13 or 8.6.0; the error log names the
+  version to install.
 - A release runs with `APP_ENV=prod` unless `.env.local` says otherwise; a checkout for development stays on `dev`. The
   installation guide names it.
 - The Claude Code plugin connects over HTTPS only: a member types the address of the app without `https://`.
