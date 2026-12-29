@@ -6,6 +6,7 @@ namespace App\Identity\Infrastructure\Persistence;
 
 use App\Identity\Domain\Account;
 use App\Identity\Domain\AccountRepository;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
 use Symfony\Component\Uid\Uuid;
@@ -21,6 +22,18 @@ final readonly class DoctrineAccountRepository implements AccountRepository
     public function ofMember(Uuid $memberId): ?Account
     {
         return $this->entityManager->getRepository(Account::class)->findOneBy(['memberId' => $memberId]);
+    }
+
+    /**
+     * The locking read overwrites the account in the entity manager, so what this transaction changed is written first.
+     */
+    #[Override]
+    public function ofMemberForUpdate(Uuid $memberId): ?Account
+    {
+        $this->entityManager->flush();
+        $account = $this->ofMember($memberId);
+
+        return null === $account ? null : $this->entityManager->find(Account::class, $account->id(), LockMode::PESSIMISTIC_WRITE);
     }
 
     #[Override]

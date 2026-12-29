@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Patrol\Infrastructure\Persistence\Concurrency;
 
+use App\Identity\Domain\Account;
 use App\Membership\Domain\Member;
 use App\Membership\Domain\MemberDetails;
 use App\Patrol\Domain\Catalogue\MeetingPoint;
@@ -239,6 +240,15 @@ abstract class RoundRaceTestCase extends KernelTestCase
         $this->memberIds[] = $member->id();
 
         return $member->id();
+    }
+
+    final protected function passwordHash(Uuid $member, string $hash): void
+    {
+        $account = Account::open($member);
+        $account->renewPasswordHash($hash);
+        $this->entityManager->persist($account);
+        $this->entityManager->flush();
+        $this->entityManager->clear();
     }
 
     final protected function round(Uuid $owner, int $maximumWalkers, string $startsAt = '+1 day', string $createdAt = 'now'): Uuid

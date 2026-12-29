@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Tests\Patrol\Infrastructure\Persistence\Concurrency;
 
 use App\Identity\Infrastructure\Security\LoginRecorder;
+use App\Identity\Infrastructure\Security\PasswordCheck;
 use App\Identity\UseCase\IssueInvitation\IssueInvitationHandler;
 use App\Identity\UseCase\RequestLoginCode\RequestLoginCodeHandler;
+use App\Identity\UseCase\SetPassword\SetPasswordHandler;
 use App\Membership\UseCase\ChangeMember\ChangeMemberHandler;
 use App\Membership\UseCase\ChangeMemberRoles\ChangeMemberRolesHandler;
 use App\Membership\UseCase\ChangeOwnContactDetails\ChangeOwnContactDetailsHandler;
@@ -62,6 +64,9 @@ abstract class RoundKernel extends KernelTestCase
     /** 9:00 local time, the default hour of the mail on open rounds. */
     public const string BUDDY_MAIL_AT = '2026-11-15T08:00:00+00:00';
 
+    // @mago-expect lint:no-literal-password - a made-up password the racing process logs in with
+    public const string PASSWORD = 'lantaarn-paal-42';
+
     public static function handlers(): RoundHandlers
     {
         // The one of the app logs a failure, which the test would never hear of.
@@ -94,6 +99,8 @@ abstract class RoundKernel extends KernelTestCase
             self::service(RequestLoginCodeHandler::class),
             self::service(IssueInvitationHandler::class),
             self::service(LoginRecorder::class),
+            self::service(PasswordCheck::class),
+            self::service(SetPasswordHandler::class),
             self::service(MemberDirectory::class),
             self::buddyMailDays(),
             self::notifyBuddyNeeded(),

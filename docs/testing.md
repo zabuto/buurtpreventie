@@ -143,6 +143,10 @@ database that stays there waits for a lock; a run next to this one has a databas
 within ten seconds, or succeeds next to the first action, the test fails: without the lock on the round, or with a count
 that does not lock, a second sign-up joins next to the first and a round ends both cancelled and reported.
 
+`ConcurrentMailedLoginTest` covers a login code or invitation sent while the address of its member changes, and an
+invitation sent while its member logs in. `ConcurrentPasswordTest` covers a new password while a login renews the hash of
+the earlier one.
+
 `RateLimitLockTest` holds the lock of every rate limit while a second process (`consume-limits.php`) takes a request
 from each, and proves that it waits.
 

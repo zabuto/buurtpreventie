@@ -13,6 +13,7 @@ use App\Shared\Domain\Transaction;
 use App\Shared\Infrastructure\Security\MemberUser;
 use SensitiveParameter;
 use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Uid\Uuid;
 
 /**
  * The two steps of a password login, run by the passport of PasswordAuthenticator: find the active member of an
@@ -76,9 +77,24 @@ final readonly class PasswordCheck
 
         if ($this->passwordHasher->needsRehash($hash)) {
             $renewed = $this->passwordHasher->hash($password);
-            $this->transaction->run(static fn() => $account->renewPasswordHash($renewed));
+            $this->renew($user->memberId, $hash, $renewed);
         }
 
         return true;
+    }
+
+    /**
+     * Only while the account holds the hash that was checked: a password set in the meantime stays.
+     */
+    private function renew(Uuid $memberId, #[SensitiveParameter] string $checked, #[SensitiveParameter] string $renewed): void
+    {
+        $this->transaction->run(function () use ($memberId, $checked, $renewed): void {
+            $account = $this->accounts->ofMemberForUpdate($memberId);
+            if (null === $account || !\hash_equals($checked, (string) $account->passwordHash())) {
+                return;
+            }
+
+            $account->renewPasswordHash($renewed);
+        });
     }
 }

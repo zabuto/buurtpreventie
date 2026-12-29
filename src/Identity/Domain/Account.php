@@ -15,9 +15,10 @@ use Symfony\Component\Uid\Uuid;
 #[ORM\UniqueConstraint(name: 'account_member', columns: ['member_id'])]
 final class Account
 {
+    /** Not readonly, and neither is the member id: locking the account refreshes it, and Doctrine refuses to refresh a readonly object value. */
     #[ORM\Id]
     #[ORM\Column(type: 'uuid')]
-    private readonly Uuid $id;
+    private Uuid $id;
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $passwordHash = null;
@@ -31,7 +32,7 @@ final class Account
 
     private function __construct(
         #[ORM\Column(type: 'uuid')]
-        private readonly Uuid $memberId,
+        private Uuid $memberId,
     ) {
         $this->id = Uuid::v7();
     }

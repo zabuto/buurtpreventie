@@ -245,7 +245,7 @@ Under `/api/` a request needs a logged-in member, except `/api/v1/health`, `/api
 (`__Host-buurtpreventie_session`); the session gets a new id at login. `PasswordCheck` runs as two steps of the
 passport, after Symfony's login throttling: it
 finds the active member by address through `MemberDirectory::identify()`, then checks the password and renews a
-hash made with an older algorithm or cost. Every refusal is the same 401 problem
+hash made with an older algorithm or cost, under a lock on the account and only while that hash is still the stored one. Every refusal is the same 401 problem
 `login_failed`; an unknown address or inactive member costs one hash too, so neither answer nor timing shows whether
 an address belongs to a member. `LoginRecorder` writes `account.logged_in` with the member as actor and
 `account.login_failed` for a known member without an actor, nobody having proved who tried; both carry the IP
