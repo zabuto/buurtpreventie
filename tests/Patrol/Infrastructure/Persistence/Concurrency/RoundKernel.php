@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Patrol\Infrastructure\Persistence\Concurrency;
 
+use App\Identity\Infrastructure\Security\LoginRecorder;
 use App\Identity\UseCase\IssueInvitation\IssueInvitationHandler;
 use App\Identity\UseCase\RequestLoginCode\RequestLoginCodeHandler;
 use App\Membership\UseCase\ChangeMember\ChangeMemberHandler;
@@ -92,6 +93,7 @@ abstract class RoundKernel extends KernelTestCase
             self::service(ChangeMemberHandler::class),
             self::service(RequestLoginCodeHandler::class),
             self::service(IssueInvitationHandler::class),
+            self::service(LoginRecorder::class),
             self::service(MemberDirectory::class),
             self::buddyMailDays(),
             self::notifyBuddyNeeded(),

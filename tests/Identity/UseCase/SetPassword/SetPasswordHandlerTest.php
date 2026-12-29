@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Identity\UseCase\SetPassword;
 
 use App\Identity\Domain\GuessablePasswords;
+use App\Identity\Domain\Invitation;
 use App\Identity\Domain\PasswordTooWeak;
 use App\Identity\Infrastructure\Password\SymfonyPasswordStrengthMeter;
 use App\Identity\UseCase\SetPassword\SetPassword;
@@ -15,6 +16,7 @@ use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\MemberProfile;
 use App\Shared\Domain\ReauthenticationRequired;
 use App\Tests\Identity\Fake\InMemoryAccountRepository;
+use App\Tests\Identity\Fake\InMemoryInvitationRepository;
 use App\Tests\Identity\Fake\ListedPasswords;
 use App\Tests\Identity\Fake\PasswordHashers;
 use App\Tests\Identity\Fake\RecordingCurrentSession;
@@ -36,6 +38,7 @@ use Symfony\Component\Uid\Uuid;
 final class SetPasswordHandlerTest extends TestCase
 {
     private InMemoryAccountRepository $accounts;
+    private InMemoryInvitationRepository $invitations;
     private RecordingAuditTrail $auditTrail;
     private ImmediateTransaction $transaction;
     private RecordingCurrentSession $currentSession;
@@ -45,6 +48,7 @@ final class SetPasswordHandlerTest extends TestCase
     protected function setUp(): void
     {
         $this->accounts = new InMemoryAccountRepository();
+        $this->invitations = new InMemoryInvitationRepository();
         $this->transaction = new ImmediateTransaction();
         $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->currentSession = new RecordingCurrentSession();
@@ -119,6 +123,20 @@ final class SetPasswordHandlerTest extends TestCase
         $this->handler()(new SetPassword('een lang voorbeeldwachtwoord', $this->memberId->toRfc4122()));
 
         $this->assertEquals(new DateTimeImmutable('2026-11-16T10:00:00+00:00'), $this->accounts->ofMember($this->memberId)?->credentialsChangedAt());
+    }
+
+    #[Test]
+    public function it_ends_the_open_invitations_of_the_member_and_of_nobody_else(): void
+    {
+        $now = new DateTimeImmutable('2026-11-16T10:00:00+00:00');
+        $own = Invitation::issue($this->memberId, 'bpi_' . \str_repeat('a', 64), $now);
+        $ofAnother = Invitation::issue(Uuid::v7(), 'bpi_' . \str_repeat('b', 64), $now);
+        $this->invitations->add($own);
+        $this->invitations->add($ofAnother);
+
+        $this->handler()(new SetPassword('een lang voorbeeldwachtwoord', $this->memberId->toRfc4122()));
+
+        $this->assertSame([false, true], [$own->isOpenAt($now), $ofAnother->isOpenAt($now)]);
     }
 
     #[Test]
@@ -209,6 +227,7 @@ final class SetPasswordHandlerTest extends TestCase
     {
         return new SetPasswordHandler(
             $this->accounts,
+            $this->invitations,
             PasswordHashers::cheap(),
             $authorization ?? FakeAuthorization::granting(),
             new FixedExecutionContext(new Actor($this->memberId, [])),

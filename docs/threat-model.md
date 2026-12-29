@@ -130,7 +130,8 @@ legacy import.
     member, and the attempt is stored before the answer. To confirm a session it is accepted only for the member of
     that session; a challenge of anyone else ends alike and stays unused. Enforced: `LoginCodeCheck::member`,
     `LoginCodeCheck::confirms`.
-  - I3 An invitation of an active member is accepted once, until it expires or is replaced. Enforced: `InvitationCheck`.
+  - I3 An invitation of an active member is accepted once, until it expires, is replaced, or the member logs in by any
+    method or sets a password. Enforced: `InvitationCheck`, `LoginRecorder::loggedIn`, `SetPasswordHandler`.
   - I4 A session of a deactivated or erased member ends on its next request, and no session, remember-me cookie,
     invitation or login code from before a deactivation works after a reactivation. Enforced: `MemberUserProvider`,
     `DeactivateMemberHandler`.

@@ -13,11 +13,12 @@ declare(strict_types=1);
  *        php round-action.php deactivate|demote <member id> <admin id>
  *        php round-action.php limit-walkers|reset-mcp <any id> <admin id>
  *        php round-action.php invite <member id> <admin id>
- *        php round-action.php change-phone|request-code <member id> <member id>
+ *        php round-action.php change-phone|request-code|log-in <member id> <member id>
  *        php round-action.php call-buddies|send-reminders <member id> <member id>
  *        php round-action.php claim-buddy-mail-day <any id> <any id>, which prints "claimed" or "taken"
  */
 
+use App\Identity\Infrastructure\Security\LoginMethod;
 use App\Identity\UseCase\IssueInvitation\IssueInvitation;
 use App\Identity\UseCase\RequestLoginCode\RequestLoginCode;
 use App\Membership\UseCase\ChangeMemberRoles\ChangeMemberRoles;
@@ -107,6 +108,7 @@ try {
             'request-code' => ($handlers->requestLoginCode)(
                 new RequestLoginCode($handlers->members->emailOf(Uuid::fromString($subjectId))->value ?? ''),
             ),
+            'log-in' => $handlers->logins->loggedIn(Uuid::fromString($subjectId), null, LoginMethod::Password),
             'claim-buddy-mail-day' => $handlers->buddyMailDays->claim(LocalDay::of(new DateTimeImmutable(RoundKernel::BUDDY_MAIL_AT))),
             'call-buddies' => $handlers->runAs->system(Channel::Console, static fn() => ($handlers->notifyBuddyNeeded)(new NotifyBuddyNeeded())),
             'send-reminders' => $handlers->runAs->system(Channel::Console, static fn() => ($handlers->sendReminders)(new SendReminders())),

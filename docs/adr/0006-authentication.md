@@ -59,7 +59,8 @@ the token storage, with the member and the channel.
   attempts. An earlier code stays valid after a new request, because anyone can ask for a code for an address and would
   otherwise end the one the member is about to type; a code that is used ends the others. There is no separate password
   reset: a forgotten password is a login with a code, after which the recent session sets a new one.
-- An invitation is a link, valid 48 hours and once, because a new member has no screen to ask for a code in. The
+- An invitation is a link, valid 48 hours and once, because a new member has no screen to ask for a code in. A login by
+  any method or a new password ends it: the member has a way in by then. The
   secret sits after a `#`, which the browser never sends to a server, and the page posts it.
 
 ### Browser protection

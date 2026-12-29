@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Patrol\Infrastructure\Persistence\Concurrency;
 
+use App\Identity\Infrastructure\Security\LoginRecorder;
 use App\Identity\UseCase\IssueInvitation\IssueInvitationHandler;
 use App\Identity\UseCase\RequestLoginCode\RequestLoginCodeHandler;
 use App\Membership\UseCase\ChangeMember\ChangeMemberHandler;
@@ -68,6 +69,7 @@ final readonly class RoundHandlers
         public ChangeMemberHandler $changeMember,
         public RequestLoginCodeHandler $requestLoginCode,
         public IssueInvitationHandler $invite,
+        public LoginRecorder $logins,
         public MemberDirectory $members,
         public BuddyMailDays $buddyMailDays,
         public NotifyBuddyNeededHandler $notifyBuddyNeeded,

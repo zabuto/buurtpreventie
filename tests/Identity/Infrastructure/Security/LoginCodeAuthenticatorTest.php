@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Tests\Identity\Infrastructure\Security;
 
+use App\Identity\Domain\Invitation;
 use App\Identity\Domain\LoginChallenge;
 use App\Identity\Domain\LoginCodeHasher;
 use App\Membership\Domain\Member;
 use App\Shared\Domain\AuditedAction;
 use App\Tests\Identity\Fake\InMemoryAccountRepository;
+use App\Tests\Identity\Fake\InMemoryInvitationRepository;
 use App\Tests\Identity\Fake\InMemoryLoginChallengeRepository;
 use App\Tests\Membership\Fake\InMemoryMemberRepository;
 use App\Tests\Membership\Fake\MemberFixture;
@@ -45,6 +47,21 @@ final class LoginCodeAuthenticatorTest extends ApiTestCase
         self::assertResponseStatusCodeSame(204);
         $client->request('GET', '/api/v1/_probe-identity');
         self::assertSame(['memberId' => $jan->id()->toRfc4122(), 'roles' => ['walker'], 'channel' => 'web', 'recent' => true], self::json($client));
+    }
+
+    #[Test]
+    public function it_ends_the_open_invitations_of_the_member(): void
+    {
+        $client = self::client();
+        $jan = self::member();
+        self::challenge($jan, self::CHALLENGE, '482913');
+        $now = self::service(MockClock::class)->now();
+        $invitation = Invitation::issue($jan->id(), 'bpi_' . \str_repeat('a', 64), $now);
+        self::service(InMemoryInvitationRepository::class)->add($invitation);
+
+        self::verify($client, self::CHALLENGE, '482913');
+
+        self::assertFalse($invitation->isOpenAt($now));
     }
 
     #[Test]

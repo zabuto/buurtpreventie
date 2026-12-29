@@ -268,7 +268,7 @@ attempts or of a member deactivated since is `login_code_ended`. Only an HMAC of
 **Invitation.** `POST /api/v1/auth/invitation` takes `{secret}`, which the frontend reads from behind the `#` of the
 link in the mail, so it reaches no access log. `InvitationCheck` accepts an invitation once, within 48 hours, for an
 active member; anything else is the 401 problem `invitation_ended`. `IssueInvitation` sends one and ends the earlier
-ones; only an admin with a recent authentication who invites a member who never logged in gets the secret back.
+ones, and so do a login by any method and a new password: a member with a way in needs no invitation. Only an admin with a recent authentication who invites a member who never logged in gets the secret back.
 
 **Every browser login** answers 204, records `account.logged_in` or `account.login_failed` with the method
 (`password`, `code`, `invitation`), and counts in Symfony's login throttling. `"rememberMe": true` in the body sets
