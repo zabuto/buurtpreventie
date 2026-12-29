@@ -12,8 +12,8 @@ Een loper opent een ronde, loopt met één tik mee, ziet de eigen rondes en vind
 | Fase | Stappen klaar | Stand |
 | --- | --- | --- |
 | 1. Basis voor de schermen van een ronde | 0 van 9 | open |
-| 2. Ronde vóór de start, en meelopen | 0 van 12 | Open vraag 1 |
-| 3. Ronde tijdens en na de start | 0 van 7 | Open vraag 1 |
+| 2. Ronde vóór de start, en meelopen | 0 van 12 | Open vraag 4 |
+| 3. Ronde tijdens en na de start | 0 van 7 | Open vragen 1 en 4 |
 | 4. Mijn rondes | 0 van 8 | eerste stap: Open vraag 2 |
 | 5. Kalender: de week | 0 van 8 | Open vraag 1 |
 | 6. Kalender: de lijst | 0 van 3 | Open vraag 1 |
@@ -36,7 +36,7 @@ Een loper opent een ronde, loopt met één tik mee, ziet de eigen rondes en vind
 | Groep in `docs/design/walker/mobile/README.md` | Schermen | Ontwerp |
 | --- | --- | --- |
 | Start | `start`, `start-during-round`, `start-empty`, `no-connection`, `buddy-needed-list` | goedgekeurd |
-| Round | alle acht | concept |
+| Round | alle negen | goedgekeurd |
 | Result | `round-past`, `round-past-unreported` | concept |
 | My rounds | `my-rounds`, `my-rounds-past`, `my-rounds-empty` | goedgekeurd |
 | Calendar | `calendar`, `calendar-list`, `calendar-past`, `calendar-thursday` | concept |
@@ -55,14 +55,27 @@ ging niet door, plannen, wijzigen en verwijderen (`docs/plans/phase-5-round-acti
 
 ## Open vragen
 
-1. **De schermen onder Round, Result en Calendar goedkeuren.** De gebruiker. Blokkeert: fase 2, 3, 5 en 6, elk alleen
-   voor de eigen schermen.
+1. **De schermen onder Result en Calendar goedkeuren.** De gebruiker. Blokkeert: fase 3, 5 en 6, elk alleen voor de
+   eigen schermen. De schermen onder Round zijn goedgekeurd op 29 december 2026.
 2. **Waar komt een loper uit met "Terug" vanaf een eerdere ronde?** De gebruiker. Blokkeert: de eerste stap van fase 4.
    Staat de kant in het adres, zoals de week (Ontwerp, punt 6), dan is dat Eerder. Staat ze er niet in, dan opent Mijn
    rondes weer op Komend en moet de loper opnieuw kiezen.
 
 3. **Geldt de grens van drie namen (Ontwerp, punt 14) ook op Start en `buddy-needed-list`?** De gebruiker. Blokkeert
    niets: tot het antwoord staan daar alle namen. Voorstel: ja, dan staan alleen op de ronde zelf alle namen.
+
+4. **Welke regels horen bij de goedgekeurde schermen onder Round?** De gebruiker. Blokkeert: de stappen over die
+   schermen in fase 2 en 3. De afbeeldingen van 29 december 2026 tonen op deze punten iets anders dan dit plan:
+   - **`round-started-alone`** heeft het label "Te weinig lopers", geen knop, en de tekst "Er loopt nog niemand mee.
+     Komt er nog iemand bij, dan gaat de ronde alsnog door. Zo niet, dan vervalt de ronde vanzelf." De API weigert aanmelden
+     vanaf de start (`Round::signUp()`), en een begonnen ronde met te weinig lopers krijgt vanzelf de status
+     `not_walked`. Beslissing 52 geeft de loper hier de knop "De ronde ging niet door". Geldt het scherm vlak vóór de
+     start, of verandert de regel voor aanmelden?
+   - **STARTPUNT** staat ook op een eigen ronde, met "Nog niet afgesproken" als er geen plek is. De opmerkingen hebben
+     een eigen blok, OPMERKINGEN. Ontwerp, punt 16, zet beide onder AFSPRAAK.
+   - **`round-with-daan`** heeft onder Afmelden de zin "Meld je je af? Dan heeft Daan weer een loopmaatje nodig.";
+     `round-with-others` heeft daar geen zin. De tabel onder Ontwerp, punt 1, kent alleen `round-with-others`.
+   - **Een eigen opmerking** heeft een prullenbak in plaats van de link "Verwijderen".
 
 De andere vragen zijn beantwoord op 27 december 2026: beslissing 77 (splitsen), 78 (wie een opmerking leest) en 79 (de
 grootte van de app) in `docs/plans/phase-5.md`.
@@ -253,22 +266,22 @@ Hangt af van: deel 2 in `develop`. Deze fase heeft geen goedgekeurd scherm nodig
 
 ### Fase 2: Ronde vóór de start, en meelopen
 
-Hangt af van: fase 1, Open vraag 1. Schermen: `round-buddy-needed`, `round-open-spots`, `round-just-full`,
-`round-with-others`, `round-alone`, `round-full`, `buddy-needed-list`, en `start`, `start-during-round`, `start-empty`
-en `no-connection` in het ontwerp van 28 december 2026.
+Hangt af van: fase 1, Open vraag 4. Schermen: `round-buddy-needed`, `round-open-spots`, `round-just-full`,
+`round-with-others`, `round-with-daan`, `round-alone`, `round-full`, `buddy-needed-list`, en `start`,
+`start-during-round`, `start-empty` en `no-connection` in het ontwerp van 28 december 2026.
 
-- [ ] De zes schermen op één component, met de tekst over de herinnering zonder aantal dagen (beslissing 53). Het blok
+- [ ] De zeven schermen op één component, met de tekst over de herinnering zonder aantal dagen (beslissing 53). Het blok
   LOPERS, STARTPUNT of AFSPRAAK, en de labels volgen Ontwerp, punten 15 tot en met 17, met een test per rij van de
-  tabel, met een minimum van drie lopers, en voor vandaag, zondag en de maandag erna. (Open vraag 1)
+  tabel, met een minimum van drie lopers, en voor vandaag, zondag en de maandag erna. (Open vraag 4)
 - [ ] De knoppen volgen `actions` (beslissing 52), met een browsertest per toestand, ook als `actions` leeg is, en voor
   een coördinator op een ronde van anderen, op een eigen ronde alleen en op een eigen ronde met een loopmaatje (Regels,
-  punt 1). De knoppen van 3b openen In aanbouw. (Open vraag 1)
+  punt 1). De knoppen van 3b openen In aanbouw. (Open vraag 4)
 - [ ] "Ik loop mee" met "Ongedaan maken", één verzoek bij dubbel tikken, een ronde die net vol is (Ontwerp, punt 3) en
-  geen bereik. De code van Start wordt gedeeld, niet gekopieerd. (Open vraag 1)
+  geen bereik. De code van Start wordt gedeeld, niet gekopieerd. (Open vraag 4)
 - [ ] De telefoonknop bij een loper die zijn nummer deelt, met de naam in de naam van de link, en zonder nummer geen
-  knop. (Open vraag 1)
+  knop. (Open vraag 4)
 - [ ] De vaste balk met knoppen boven de tabbalk, met de ruimte uit de README van het ontwerp (Rules for parts that
-  return): de focus blijft zichtbaar en de knop is op 844 px in beeld (beslissing 44). (Open vraag 1)
+  return): de focus blijft zichtbaar en de knop is op 844 px in beeld (beslissing 44). (Open vraag 4)
 - [ ] Ronde niet gevonden bij een 404 en Geen toegang bij een 403, met 112 nergens op het scherm (beslissing 61), en een
   link uit een mail die na het inloggen de ronde opent.
 - [ ] Loopmaatje nodig met alle rondes (`buddy-needed-list`): elke komende ronde die een loopmaatje zoekt, uit
@@ -285,25 +298,25 @@ en `no-connection` in het ontwerp van 28 december 2026.
   dezelfde twee knoppen, en ook daarvoor een test.
 - [ ] De namen van lopers op alfabet, met de loper zelf vooraan (Ontwerp, punt 14), uit één functie, op Ronde, Start en
   `buddy-needed-list`. Een test met lopers die zich in een andere volgorde aanmeldden, en met een naam met een accent.
-- [ ] Terug in de app na een minuut haalt de ronde opnieuw op (beslissing 36). (Open vraag 1)
+- [ ] Terug in de app na een minuut haalt de ronde opnieuw op (beslissing 36). (Open vraag 4)
 - [ ] Ronde is een kernscherm (beslissing 85): een test met alleen het toetsenbord, een met een traag antwoord en een
-  zonder bereik. (Open vraag 1)
+  zonder bereik. (Open vraag 4)
 
 **Acceptatie**: de browsertests in Chromium, WebKit en Firefox voor de nieuwe bestanden, `tests/Frontend`, en de
 afbeeldingen naast de schermen gelegd.
 
 ### Fase 3: Ronde tijdens en na de start
 
-Hangt af van: fase 2, Open vraag 1. Schermen: `round-in-progress`, `round-started-alone`, `round-past`,
+Hangt af van: fase 2, Open vragen 1 en 4. Schermen: `round-in-progress`, `round-started-alone`, `round-past`,
 `round-past-unreported`.
 
 - [ ] De ronde die nu bezig is en de ronde zonder loopmaatje, met een vaste klok vóór, op en na de start. Het scherm
   wisselt vanzelf van toestand als de minuut omslaat (beslissing 46). Er is dan geen lege plek (Ontwerp, punt 15), en
-  wie niet meeloopt, ziet STARTPUNT (punt 16). (Open vraag 1)
+  wie niet meeloopt, ziet STARTPUNT (punt 16). (Open vraag 4)
 - [ ] Spoed en contact in de bovenbalk met de tests uit beslissing 46: 16 en 15 minuten vóór de start, 4 uur erna, na
-  een terugmelding, bij een afgelaste ronde en voor wie niet meeloopt. (Open vraag 1)
+  een terugmelding, bij een afgelaste ronde en voor wie niet meeloopt. (Open vraag 4)
 - [ ] Op 320 px staat de tekst "Spoed en contact" er en is "Terug" alleen de pijl, met een test op de zichtbare tekst en
-  op de naam van beide links (beslissing 64). (Open vraag 1)
+  op de naam van beide links (beslissing 64). (Open vraag 4)
 - [ ] Afgelopen ronde met de vijf uitkomsten, "Afgelast" met de reden en "Niet gelopen" zonder (beslissing 62;
   Ontwerp, punt 12), en de ronde die nog niet gemeld is. (Open vraag 1)
 - [ ] De toelichting alleen voor wie haar mag lezen: zegt de API dat ze verborgen is, dan staat er geen leeg blok maar
@@ -469,9 +482,10 @@ misgaat en hoe zeker je bent. Een kwetsbaarheid meld je alleen hier, niet in een
 
 ### Zonder toezicht
 
-Unattended: no, because Open vraag 1 blokkeert fase 2, 3, 5 en 6, en Open vraag 2 fase 4. Is elk scherm goedgekeurd,
-is Open vraag 2 beantwoord en draaien de database, Mailpit en de Symfony-server, dan kan dit deel in één nacht. De
-opdracht voor de nacht uit [phase-5-account.md](phase-5-account.md#zonder-toezicht) is dan de basis.
+Unattended: no, because Open vraag 1 blokkeert fase 3, 5 en 6, Open vraag 2 fase 4, en Open vraag 4 fase 2 en 3. Is elk
+scherm goedgekeurd, zijn Open vragen 2 en 4 beantwoord en draaien de database, Mailpit en de Symfony-server, dan kan dit
+deel in één nacht. De opdracht voor de nacht uit [phase-5-account.md](phase-5-account.md#zonder-toezicht) is dan de
+basis.
 
 ## Bijlagen
 
