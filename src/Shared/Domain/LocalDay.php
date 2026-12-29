@@ -61,9 +61,4 @@ final readonly class LocalDay
     {
         return $this->next()->startsAt();
     }
-
-    public function contains(DateTimeImmutable $instant): bool
-    {
-        return $instant >= $this->startsAt() && $instant < $this->endsAt();
-    }
 }

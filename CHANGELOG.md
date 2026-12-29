@@ -535,3 +535,6 @@ versions follow [Semantic Versioning](https://semver.org/).
   not be removed, names the kind of failure and its code.
 - An error about the type of a value names only types a client can send, and a `PATCH` checks the id of what it changes
   like any other field.
+- The instructions of the MCP server name every field with text that members type, the names in `walkers`,
+  `authorDisplayName` and `meetingPoint` included, so an AI client treats them as data.
+- The check for a new Opengrep release sends its GitHub token to the GitHub API only.

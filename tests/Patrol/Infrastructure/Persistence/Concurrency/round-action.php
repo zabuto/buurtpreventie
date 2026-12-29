@@ -11,9 +11,9 @@ declare(strict_types=1);
  *        php round-action.php archive-outcome|restore-outcome|rename-outcome <outcome id> <admin id>
  *        php round-action.php delete-comment|delete-report <comment or report id> <coordinator id>
  *        php round-action.php deactivate|demote <member id> <admin id>
- *        php round-action.php limit-walkers|reset-mcp <any id> <admin id>
+ *        php round-action.php limit-walkers|reset-mcp|upload-logo <any id> <admin id>
  *        php round-action.php invite <member id> <admin id>
- *        php round-action.php change-phone|request-code|log-in|check-password <member id> <member id>
+ *        php round-action.php change-phone|request-code|log-in|check-password|use-code|accept-invitation <member id> <member id>
  *        php round-action.php call-buddies|send-reminders <member id> <member id>
  *        php round-action.php claim-buddy-mail-day <any id> <any id>, which prints "claimed" or "taken"
  */
@@ -42,12 +42,14 @@ use App\Patrol\UseCase\RestoreMeetingPoint\RestoreMeetingPoint;
 use App\Patrol\UseCase\RestoreOutcome\RestoreOutcome;
 use App\Patrol\UseCase\SendReminders\SendReminders;
 use App\Patrol\UseCase\SignUpForRound\SignUpForRound;
+use App\Settings\UseCase\ChangeBrandImage\ChangeBrandImage;
 use App\Settings\UseCase\ChangeSettings\ChangeSettings;
 use App\Shared\Domain\Actor;
 use App\Shared\Domain\Channel;
 use App\Shared\Domain\LocalDay;
 use App\Shared\Domain\Role;
 use App\Tests\Patrol\Infrastructure\Persistence\Concurrency\RoundKernel;
+use App\Tests\Settings\Fake\TestImages;
 use Symfony\Component\Uid\Uuid;
 
 require __DIR__ . '/../../../../bootstrap.php';
@@ -66,6 +68,7 @@ $adminActions = [
     'demote',
     'limit-walkers',
     'reset-mcp',
+    'upload-logo',
     'invite',
     'archive-meeting-point',
     'restore-meeting-point',
@@ -104,11 +107,14 @@ try {
             'demote' => ($handlers->changeRoles)(new ChangeMemberRoles($subjectId, ['walker'])),
             'limit-walkers' => ($handlers->changeSettings)(new ChangeSettings(maximumWalkers: 5)),
             'reset-mcp' => ($handlers->resetMcpAllowed)(new ResetMcpAllowed()),
+            'upload-logo' => ($handlers->changeBrandImage)(new ChangeBrandImage('logo', TestImages::png(40, 20))),
             'change-phone' => ($handlers->changeContactDetails)(new ChangeOwnContactDetails(phone: '06 12345678')),
             'request-code' => ($handlers->requestLoginCode)(
                 new RequestLoginCode($handlers->members->emailOf(Uuid::fromString($subjectId))->value ?? ''),
             ),
             'log-in' => $handlers->logins->loggedIn(Uuid::fromString($subjectId), null, LoginMethod::Password),
+            'use-code' => $handlers->loginCodes->member(RoundKernel::challengeId(Uuid::fromString($subjectId)), RoundKernel::LOGIN_CODE),
+            'accept-invitation' => $handlers->invitations->member(RoundKernel::invitationSecret(Uuid::fromString($subjectId))),
             'check-password' => $handlers->check->password(
                 $handlers->check->activeMember($handlers->members->emailOf(Uuid::fromString($subjectId))->value ?? '', RoundKernel::PASSWORD),
                 RoundKernel::PASSWORD,

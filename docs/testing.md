@@ -17,7 +17,7 @@
 | `tests/Tools/` | The development tools in `tools/`, such as the Opengrep version choice |
 | `tests/Frontend/` | What the source of `frontend/` may hold: nothing Safari 15.0 lacks, no inline code, the security headers, also in the nginx example of `docs/operations.md`, the endpoints of the API description, texts that are missing or unused, a line for every audit action on My activity, a size limit, and the vendored library as it was released |
 | `tests/browser/` | The browser tests, on Node and Playwright; see [Browser tests](#browser-tests) |
-| `tests/Hosting/` | The front controller in the project root, which `.htaccess` uses where the project sits in the web root, and `robots.txt` |
+| `tests/Hosting/` | The front controller in the project root, which `.htaccess` uses where the project sits in the web root; the rules of `.htaccess` and `public/.htaccess` in an Apache that the test starts on a free port and stops, skipped where Apache is not installed; and `robots.txt` |
 | `tests/Release/` | What `git archive` puts in the release: only the files the app runs on, without tests, tools or sample data |
 | `tests/Workflows/` | The job "CI passed" waits for every other job of `ci.yml` and passes only when all of them succeeded; the job `browser` starts Mailpit and the database line of `compose.yaml`, runs every engine and part, and starts WebKit in the version of the installed Playwright; an update of Dependabot merges by itself only when nothing else in `composer.lock` changes; the look-ahead job only reads, and its report reaches the issue as text; CI runs Mago only from an archive with a valid attestation |
 
@@ -145,7 +145,12 @@ that does not lock, a second sign-up joins next to the first and a round ends bo
 
 `ConcurrentMailedLoginTest` covers a login code or invitation sent while the address of its member changes, and an
 invitation sent while its member logs in. `ConcurrentPasswordTest` covers a new password while a login renews the hash of
-the earlier one.
+the earlier one. `ConcurrentLoginTest` covers a login code or invitation presented twice at once, which logs in once.
+
+`ConcurrentMemberTest` covers a member who is erased during a change of their contact details, a comment or a reset of
+`mcpAllowed`, and a member deactivated while an invitation is issued. `ConcurrentSettingsTest` covers two changes that
+together leave a minimum above the maximum, also as the first change ever. `ConcurrentBrandImageTest` covers two logos
+uploaded at once: the second replaces the first, files included.
 
 `RateLimitLockTest` holds the lock of every rate limit while a second process (`consume-limits.php`) takes a request
 from each, and proves that it waits.

@@ -23,7 +23,7 @@ final readonly class HmacChainHasher implements ChainHasher
         private string $key,
     ) {
         if ('' === $key) {
-            throw new LogicException('The audit log needs AUDIT_SECRET; set it in .env.local or shared/.env.local.');
+            throw new LogicException('The audit log needs AUDIT_SECRET; set it in .env.local.');
         }
     }
 

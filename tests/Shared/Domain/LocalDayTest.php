@@ -71,24 +71,4 @@ final class LocalDayTest extends TestCase
 
         $this->assertSame($expected, $day->daysBefore($days)->at(9)->format(\DATE_ATOM));
     }
-
-    /**
-     * @return iterable<string, array{string, bool}>
-     */
-    public static function instantsAroundTheDay(): iterable
-    {
-        yield 'local midnight at the start' => ['2026-10-24T22:00:00+00:00', true];
-        yield 'the last minute' => ['2026-10-25T22:59:00+00:00', true];
-        yield 'local midnight at the end' => ['2026-10-25T23:00:00+00:00', false];
-        yield 'a minute before the start' => ['2026-10-24T21:59:00+00:00', false];
-    }
-
-    #[DataProvider('instantsAroundTheDay')]
-    #[Test]
-    public function it_contains_its_start_but_not_its_end(string $instant, bool $expected): void
-    {
-        $day = LocalDay::of(new DateTimeImmutable('2026-10-25T12:00:00+00:00'));
-
-        $this->assertSame($expected, $day->contains(new DateTimeImmutable($instant)));
-    }
 }

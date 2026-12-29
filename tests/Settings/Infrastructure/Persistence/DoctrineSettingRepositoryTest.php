@@ -42,7 +42,7 @@ final class DoctrineSettingRepositoryTest extends KernelTestCase
         $this->entityManager->flush();
         $this->entityManager->clear();
 
-        $read = $this->repository->find($name);
+        $read = $this->entityManager->wrapInTransaction(fn(): ?Setting => $this->repository->findForUpdate($name));
 
         $this->assertSame('3', $read?->value());
     }
@@ -50,6 +50,8 @@ final class DoctrineSettingRepositoryTest extends KernelTestCase
     #[Test]
     public function it_finds_no_setting_by_an_unknown_name(): void
     {
-        $this->assertNull($this->repository->find('test.' . Uuid::v7()->toRfc4122()));
+        $read = $this->entityManager->wrapInTransaction(fn(): ?Setting => $this->repository->findForUpdate('test.' . Uuid::v7()->toRfc4122()));
+
+        $this->assertNull($read);
     }
 }

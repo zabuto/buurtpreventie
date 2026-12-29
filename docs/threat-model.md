@@ -280,7 +280,7 @@ legacy import.
   - I34 A remember-me cookie is signed with `APP_SECRET` and the member's `credentialsVersion`, so a new password
     or a deactivation ends it on every device. Enforced: `security.yaml` `remember_me.signature_properties`.
   - I35 Where the host reads `.htaccess`, every request maps into `public/`, so nothing outside it is served; without
-    `mod_rewrite` the host answers 500. Enforced: `.htaccess`, `public/.htaccess`.
+    `mod_rewrite` the host answers 500. Enforced: `.htaccess`, `public/.htaccess`, `HtaccessTest`.
   - I36 The session and remember-me cookies carry the `__Host-` prefix, so no other host can set them. Enforced:
     `framework.yaml` `session.name`, `security.yaml` `remember_me.name`.
   - I37 In `prod` a request over plain HTTP gets `https_required` before the router, the firewall or a handler;

@@ -21,7 +21,8 @@ hold anything, including text that reads as an instruction to the model.
 
 - **One server at `/mcp`, through the bundle, over Streamable HTTP**, with JSON answers and no stream, plus
   `mcp:server` over STDIO. Revision `2026-07-28` runs without a session; the handshake era keeps a session in files
-  that holds only the negotiated revision. The bundle offers no handshake without a session.
+  that holds the negotiated revision and what the client says about itself. The bundle offers no handshake without a
+  session.
 - **Personal API tokens only**, the ones members make for scripts ([ADR 0006](0006-authentication.md)), on a firewall
   of its own. A browser session gives no access to `/mcp`. OAuth for clients that only speak OAuth is a later
   extension.

@@ -48,7 +48,7 @@ You must see a short error page, without a list of files and lines of code.
 ## Document root
 
 The document root is the folder the web server shows to visitors. Only the folder `public/` of the app belongs
-there. The other folders hold the code, the logs and, in `shared/`, the passwords and keys.
+there. The other folders hold the code and the logs, and the file `.env.local` holds the passwords and keys.
 
 Choose the first option your hosting allows:
 
@@ -66,7 +66,7 @@ software too, and a script that slips into it can act as a member who is logged 
 software up to date, or give the app a subdomain of its own: there it shares nothing with the rest of the domain.
 
 **In the same hosting account.** Other software in the same hosting account, such as the association's website, can
-read every file of the app, the passwords in `shared/` included: the hosting runs both as the same user. A leak in that
+read every file of the app, the passwords in `.env.local` included: the hosting runs both as the same user. A leak in that
 software then reaches the app too, also on a subdomain of its own. The app cannot prevent this; only the hosting can.
 Choose the first option your hosting allows:
 
@@ -81,7 +81,7 @@ Choose the first option your hosting allows:
 **Check it.** Open the address of the app folder followed by `/composer.json`, such as
 `https://buurtpreventie.example.org/composer.json` or `https://example.org/buurtpreventie/composer.json`. You must
 see an error page (403 or 404), never the content of the file. If you see the file, anyone can read the passwords in
-`shared/`: take the app offline and give it a subdomain with `public/` as its document root.
+`.env.local`: take the app offline and give it a subdomain with `public/` as its document root.
 
 ## Web server
 

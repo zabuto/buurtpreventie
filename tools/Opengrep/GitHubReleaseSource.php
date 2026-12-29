@@ -24,16 +24,7 @@ final readonly class GitHubReleaseSource implements ReleaseSource
 
     public function releases(): array
     {
-        $headers = ['Accept: application/vnd.github+json', 'User-Agent: buurtpreventie-opengrep-release'];
-        if (null !== $this->token && '' !== $this->token) {
-            $headers[] = 'Authorization: Bearer ' . $this->token;
-        }
-
-        $context = \stream_context_create(['http' => [
-            'header' => $headers,
-            'timeout' => $this->timeoutSeconds,
-            'ignore_errors' => true,
-        ]]);
+        $context = \stream_context_create(['http' => $this->options()]);
         // Without a network PHP raises a warning; the exception below carries the failure instead.
         \set_error_handler(static fn(): bool => true);
         try {
@@ -48,5 +39,26 @@ final readonly class GitHubReleaseSource implements ReleaseSource
         }
 
         return GitHubReleaseList::parse($body);
+    }
+
+    /**
+     * No redirect is followed with a token, as PHP repeats the header at the address the redirect names.
+     *
+     * @return array{header: list<string>, timeout: float, ignore_errors: true, follow_location: 0|1}
+     */
+    public function options(): array
+    {
+        $withToken = null !== $this->token && '' !== $this->token;
+
+        return [
+            'header' => [
+                'Accept: application/vnd.github+json',
+                'User-Agent: buurtpreventie-opengrep-release',
+                ...($withToken ? ['Authorization: Bearer ' . $this->token] : []),
+            ],
+            'timeout' => $this->timeoutSeconds,
+            'ignore_errors' => true,
+            'follow_location' => $withToken ? 0 : 1,
+        ];
     }
 }

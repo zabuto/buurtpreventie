@@ -89,7 +89,7 @@ final class RecordingAuditEntryRepository implements AuditEntryRepository
     #[Override]
     public function matching(AuditFilter $filter, int $offset, int $limit): array
     {
-        $entries = \array_values(\array_filter($this->entries, $filter->matches(...)));
+        $entries = \array_values(\array_filter($this->entries, new AuditFilterMatch($filter)));
         \usort(
             $entries,
             static fn(AuditEntry $a, AuditEntry $b): int => [$b->occurredAt(), $b->id()->toRfc4122()] <=> [$a->occurredAt(), $a->id()->toRfc4122()],
@@ -110,7 +110,7 @@ final class RecordingAuditEntryRepository implements AuditEntryRepository
     #[Override]
     public function countMatching(AuditFilter $filter): int
     {
-        return \count(\array_filter($this->entries, $filter->matches(...)));
+        return \count(\array_filter($this->entries, new AuditFilterMatch($filter)));
     }
 
     #[Override]

@@ -155,7 +155,7 @@ final readonly class DemoSet implements FixtureSet
             contactPhone: self::COORDINATOR_PHONE,
             contactLinks: [
                 ['name' => 'WhatsApp-groep van de buurt', 'link' => 'https://example.org/groep', 'explanation' => 'Deel hier wat je in de buurt ziet.'],
-                ['name' => 'BuitenBeter', 'link' => 'https://example.org/melden', 'explanation' => 'Iets kapot of vies op straat? Meld het hier.'],
+                ['name' => 'Meldpunt Voorbeeldwijk', 'link' => 'https://example.org/melden', 'explanation' => 'Iets kapot of vies op straat? Meld het hier.'],
                 ['name' => 'Gemeente bellen', 'link' => '14 0123', 'explanation' => 'Lukt online melden niet? Bel 14 0123.'],
             ],
         ));

@@ -6,7 +6,6 @@ namespace App\Tests\Shared\Infrastructure\Mcp;
 
 use App\Identity\Domain\TokenScope;
 use App\Settings\Domain\Setting;
-use App\Settings\Domain\SettingRepository;
 use App\Shared\Infrastructure\Mcp\ProblemReferenceHandler;
 use App\Tests\Database\TestDatabase;
 use Doctrine\ORM\EntityManagerInterface;
@@ -32,8 +31,7 @@ final class FreshDataReferenceHandlerTest extends KernelTestCase
     {
         TestDatabase::require();
         $entityManager = self::service(EntityManagerInterface::class);
-        $settings = self::service(SettingRepository::class);
-        $settings->add(Setting::of('test.fresh', 'before'));
+        $entityManager->persist(Setting::of('test.fresh', 'before'));
         $entityManager->flush();
         $token = new UsernamePasswordToken(new InMemoryUser('member', null), 'mcp');
         $token->setAttribute('scopes', [TokenScope::Read]);
@@ -41,7 +39,7 @@ final class FreshDataReferenceHandlerTest extends KernelTestCase
         $references = self::service(ProblemReferenceHandler::class);
         $element = new ResourceReference(
             new ResourceDefinition('buurtpreventie://sample', 'sample'),
-            static fn(): ?string => $settings->find('test.fresh')?->value(),
+            static fn(): ?string => $entityManager->find(Setting::class, 'test.fresh')?->value(),
         );
 
         $first = $references->handle($element, ['_session' => new Session(new InMemorySessionStore())]);

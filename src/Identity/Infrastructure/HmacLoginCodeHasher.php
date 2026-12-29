@@ -24,7 +24,7 @@ final readonly class HmacLoginCodeHasher implements LoginCodeHasher
         private string $key,
     ) {
         if ('' === $key) {
-            throw new LogicException('Login codes need APP_SECRET; set it in .env.local or shared/.env.local.');
+            throw new LogicException('Login codes need APP_SECRET; set it in .env.local.');
         }
     }
 

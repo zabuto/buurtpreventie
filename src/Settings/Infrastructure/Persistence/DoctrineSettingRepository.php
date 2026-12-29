@@ -22,12 +22,6 @@ final readonly class DoctrineSettingRepository implements SettingRepository
     }
 
     #[Override]
-    public function find(string $name): ?Setting
-    {
-        return $this->entityManager->find(Setting::class, $name);
-    }
-
-    #[Override]
     public function all(): array
     {
         /** @var list<Setting> */
