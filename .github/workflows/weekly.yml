@@ -45,12 +45,15 @@ jobs:
           TITLE: 'Security advisories for packages on develop'
         run: .github/scripts/report-issue.sh
 
+  # Runs packages that nobody has reviewed yet, so its token only reads and the job below writes the issue.
   lookahead:
     name: Look-ahead (Symfony 8, PHP 8.5)
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      issues: write
+    outputs:
+      outcome: ${{ steps.checks.outcome }}
+      report: ${{ steps.report.outputs.report }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -83,12 +86,43 @@ jobs:
             composer check
           } 2>&1 | tee report.txt
 
-      - name: Open or update an issue
+      # A random end marker, as a line of the report could otherwise end the output and add another one. The limit in
+      # bytes keeps the report within an environment variable and an issue.
+      - name: Hand over the end of the report
+        id: report
         if: steps.checks.outcome == 'failure'
+        run: |
+          marker="$(openssl rand -hex 16)"
+          {
+            echo "report<<$marker"
+            tail -n 200 report.txt | tail -c 60000
+            echo
+            echo "$marker"
+          } >> "$GITHUB_OUTPUT"
+
+  lookahead-report:
+    name: Report of the look-ahead
+    needs: lookahead
+    if: needs.lookahead.outputs.outcome == 'failure'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: develop
+          persist-credentials: false
+
+      # The report reaches the shell as a variable only: an expression in the script would run what it says.
+      - name: Open or update an issue
         env:
           GH_TOKEN: ${{ github.token }}
           TITLE: 'Look-ahead: develop breaks on Symfony 8 or PHP 8.5'
-        run: .github/scripts/report-issue.sh
+          REPORT: ${{ needs.lookahead.outputs.report }}
+        run: |
+          printf '%s\n' "$REPORT" > report.txt
+          .github/scripts/report-issue.sh
 
   opengrep-major:
     name: Opengrep major version (develop)

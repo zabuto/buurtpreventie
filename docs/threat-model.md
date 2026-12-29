@@ -255,6 +255,8 @@ legacy import.
   - I32 Every Symfony component stays on release line 7.4. Enforced: `tests/Dependencies/SymfonyReleaseLineTest.php`.
   - I44 An update merges by itself only when every package that changes in `composer.lock` is one it names. Enforced:
     `tests/Workflows/DependabotAutomergeTest.php`.
+  - I45 The look-ahead job runs packages that did not go through a pull request with a token that only reads. Another job
+    writes the issue, from the report as text. Enforced: `tests/Workflows/LookaheadReportTest.php`.
 - sinks: the shipped `vendor/`, CI secrets
 
 ### S11 Hosting and files
