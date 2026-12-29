@@ -45,7 +45,7 @@ final class DoctrineRoundCommentRepositoryTest extends KernelTestCase
         $this->entityManager->flush();
         $this->entityManager->clear();
 
-        $read = $this->repository->get($comment->id());
+        $read = $this->locked($comment->id());
 
         $this->assertSame(['Ik neem een zaklamp mee.', Channel::Web], [$read->text(), $read->channel()]);
     }
@@ -68,7 +68,7 @@ final class DoctrineRoundCommentRepositoryTest extends KernelTestCase
         $this->entityManager->clear();
         $this->entityManager->getConnection()->update('round_comment', ['channel' => null], ['id' => $comment->id()->toBinary()]);
 
-        $read = $this->repository->get($comment->id());
+        $read = $this->locked($comment->id());
 
         $this->assertNull($read->channel());
     }
@@ -78,7 +78,7 @@ final class DoctrineRoundCommentRepositoryTest extends KernelTestCase
     {
         $this->expectException(NotFound::class);
 
-        $this->repository->get(Uuid::v7());
+        $this->locked(Uuid::v7());
     }
 
     #[Test]
@@ -112,7 +112,12 @@ final class DoctrineRoundCommentRepositoryTest extends KernelTestCase
         $this->entityManager->flush();
 
         $this->expectException(NotFound::class);
-        $this->repository->get($comment->id());
+        $this->locked($comment->id());
+    }
+
+    private function locked(Uuid $id): RoundComment
+    {
+        return $this->entityManager->wrapInTransaction(fn(): RoundComment => $this->repository->getForUpdate($id));
     }
 
     private function round(): Round

@@ -88,7 +88,7 @@ final class CatalogueEndpointsTest extends ApiTestCase
         self::assertResponseStatusCodeSame(201);
         $id = self::json($client)['id'] ?? null;
         self::assertIsString($id);
-        self::assertSame('Kerk', self::service(InMemoryMeetingPointRepository::class)->get(Uuid::fromString($id))->name());
+        self::assertSame('Kerk', self::service(InMemoryMeetingPointRepository::class)->getForUpdate(Uuid::fromString($id))->name());
     }
 
     /**

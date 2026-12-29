@@ -16,8 +16,11 @@ final class InMemoryRoundCommentRepository implements RoundCommentRepository
     /** @var array<string, RoundComment> */
     private array $comments = [];
 
+    /**
+     * The fake holds no locks: the database tests prove the locking.
+     */
     #[Override]
-    public function get(Uuid $id): RoundComment
+    public function getForUpdate(Uuid $id): RoundComment
     {
         return $this->comments[$id->toRfc4122()] ?? throw NotFound::forId('round comment', $id);
     }

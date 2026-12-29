@@ -43,7 +43,7 @@ final class CreateMeetingPointHandlerTest extends TestCase
     {
         $output = $this->handler()(new CreateMeetingPoint(' Speeltuin ', 52.1, 5.1));
 
-        $meetingPoint = $this->meetingPoints->get(Uuid::fromString($output->id));
+        $meetingPoint = $this->meetingPoints->getForUpdate(Uuid::fromString($output->id));
         $this->assertEquals(['Speeltuin', new Coordinates(52.1, 5.1), false], [
             $meetingPoint->name(),
             $meetingPoint->coordinates(),
@@ -56,7 +56,7 @@ final class CreateMeetingPointHandlerTest extends TestCase
     {
         $output = $this->handler()(new CreateMeetingPoint('Speeltuin', null, null));
 
-        $this->assertNull($this->meetingPoints->get(Uuid::fromString($output->id))->coordinates());
+        $this->assertNull($this->meetingPoints->getForUpdate(Uuid::fromString($output->id))->coordinates());
     }
 
     #[Test]

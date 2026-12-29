@@ -23,12 +23,6 @@ final readonly class DoctrineMeetingPointRepository implements MeetingPointRepos
     }
 
     #[Override]
-    public function get(Uuid $id): MeetingPoint
-    {
-        return $this->entityManager->find(MeetingPoint::class, $id) ?? throw NotFound::forId('meeting point', $id);
-    }
-
-    #[Override]
     public function getForUpdate(Uuid $id): MeetingPoint
     {
         return $this->entityManager->find(MeetingPoint::class, $id, LockMode::PESSIMISTIC_WRITE) ?? throw NotFound::forId('meeting point', $id);

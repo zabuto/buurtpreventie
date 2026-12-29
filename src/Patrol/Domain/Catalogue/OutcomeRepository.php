@@ -16,6 +16,14 @@ interface OutcomeRepository
     public function get(Uuid $id): Outcome;
 
     /**
+     * Locks the outcome for writing until the running transaction ends and reads it as it stands, so of two changes at
+     * once the second is recorded against what the first left.
+     *
+     * @throws NotFound
+     */
+    public function getForUpdate(Uuid $id): Outcome;
+
+    /**
      * Archived items included, as their names stay taken.
      */
     public function findByNameKey(LookupKey $nameKey): ?Outcome;

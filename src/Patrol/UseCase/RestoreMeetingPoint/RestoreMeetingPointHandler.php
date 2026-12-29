@@ -32,7 +32,7 @@ final readonly class RestoreMeetingPointHandler
         $this->authorization->denyUnlessGranted('catalogue.manage');
 
         $this->transaction->run(function () use ($input): void {
-            $meetingPoint = $this->meetingPoints->get(Uuid::fromString($input->meetingPointId));
+            $meetingPoint = $this->meetingPoints->getForUpdate(Uuid::fromString($input->meetingPointId));
             if (!$meetingPoint->isArchived()) {
                 return;
             }

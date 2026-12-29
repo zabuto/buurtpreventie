@@ -32,7 +32,7 @@ final readonly class RestoreOutcomeHandler
         $this->authorization->denyUnlessGranted('catalogue.manage');
 
         $this->transaction->run(function () use ($input): void {
-            $outcome = $this->outcomes->get(Uuid::fromString($input->outcomeId));
+            $outcome = $this->outcomes->getForUpdate(Uuid::fromString($input->outcomeId));
             if (!$outcome->isArchived()) {
                 return;
             }

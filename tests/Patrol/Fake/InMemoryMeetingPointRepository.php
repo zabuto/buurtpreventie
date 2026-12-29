@@ -16,19 +16,13 @@ final class InMemoryMeetingPointRepository implements MeetingPointRepository
     /** @var array<string, MeetingPoint> */
     private array $items = [];
 
-    #[Override]
-    public function get(Uuid $id): MeetingPoint
-    {
-        return $this->items[$id->toRfc4122()] ?? throw NotFound::forId('meeting point', $id);
-    }
-
     /**
      * The fake holds no locks: the database tests prove the locking.
      */
     #[Override]
     public function getForUpdate(Uuid $id): MeetingPoint
     {
-        return $this->get($id);
+        return $this->items[$id->toRfc4122()] ?? throw NotFound::forId('meeting point', $id);
     }
 
     #[Override]

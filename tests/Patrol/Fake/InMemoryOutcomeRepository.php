@@ -22,6 +22,15 @@ final class InMemoryOutcomeRepository implements OutcomeRepository
         return $this->items[$id->toRfc4122()] ?? throw NotFound::forId('outcome', $id);
     }
 
+    /**
+     * The fake holds no locks: the database tests prove the locking.
+     */
+    #[Override]
+    public function getForUpdate(Uuid $id): Outcome
+    {
+        return $this->get($id);
+    }
+
     #[Override]
     public function findByNameKey(LookupKey $nameKey): ?Outcome
     {

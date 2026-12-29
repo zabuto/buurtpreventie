@@ -26,7 +26,7 @@ final readonly class DeleteRoundReportHandler
     public function __invoke(DeleteRoundReport $input): void
     {
         $this->transaction->run(function () use ($input): void {
-            $report = $this->reports->get(Uuid::fromString($input->reportId));
+            $report = $this->reports->getForUpdate(Uuid::fromString($input->reportId));
             $this->authorization->denyUnlessGranted('report.delete', $report);
 
             $round = $report->round();

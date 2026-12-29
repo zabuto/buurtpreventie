@@ -7,7 +7,9 @@ declare(strict_types=1);
  * outcome: "done", for an invitation the address it was mailed to, or the short name of the exception.
  * Usage: php round-action.php sign-up|cancel|report|change|delete|comment <round id> <walker id> [<outcome id>]
  *        php round-action.php plan <meeting point id> <walker id>
- *        php round-action.php archive-meeting-point <meeting point id> <admin id>
+ *        php round-action.php archive-meeting-point|restore-meeting-point|rename-meeting-point <meeting point id> <admin id>
+ *        php round-action.php archive-outcome|restore-outcome|rename-outcome <outcome id> <admin id>
+ *        php round-action.php delete-comment|delete-report <comment or report id> <coordinator id>
  *        php round-action.php deactivate|demote <member id> <admin id>
  *        php round-action.php limit-walkers|reset-mcp <any id> <admin id>
  *        php round-action.php invite <member id> <admin id>
@@ -24,12 +26,19 @@ use App\Membership\UseCase\DeactivateMember\DeactivateMember;
 use App\Membership\UseCase\ResetMcpAllowed\ResetMcpAllowed;
 use App\Patrol\UseCase\AddRoundComment\AddRoundComment;
 use App\Patrol\UseCase\ArchiveMeetingPoint\ArchiveMeetingPoint;
+use App\Patrol\UseCase\ArchiveOutcome\ArchiveOutcome;
 use App\Patrol\UseCase\CancelRound\CancelRound;
+use App\Patrol\UseCase\ChangeMeetingPoint\ChangeMeetingPoint;
+use App\Patrol\UseCase\ChangeOutcome\ChangeOutcome;
 use App\Patrol\UseCase\ChangeRound\ChangeRound;
 use App\Patrol\UseCase\CreateRound\CreateRound;
 use App\Patrol\UseCase\DeleteRound\DeleteRound;
+use App\Patrol\UseCase\DeleteRoundComment\DeleteRoundComment;
+use App\Patrol\UseCase\DeleteRoundReport\DeleteRoundReport;
 use App\Patrol\UseCase\NotifyBuddyNeeded\NotifyBuddyNeeded;
 use App\Patrol\UseCase\ReportRoundResult\ReportRoundResult;
+use App\Patrol\UseCase\RestoreMeetingPoint\RestoreMeetingPoint;
+use App\Patrol\UseCase\RestoreOutcome\RestoreOutcome;
 use App\Patrol\UseCase\SendReminders\SendReminders;
 use App\Patrol\UseCase\SignUpForRound\SignUpForRound;
 use App\Settings\UseCase\ChangeSettings\ChangeSettings;
@@ -51,9 +60,24 @@ if (!\is_string($action) || !\is_string($subjectId) || !\is_string($actorId) || 
 }
 
 $handlers = RoundKernel::handlers();
-$role = \in_array($action, ['deactivate', 'demote', 'limit-walkers', 'reset-mcp', 'invite', 'archive-meeting-point'], strict: true)
-    ? Role::Admin
-    : Role::Walker;
+$adminActions = [
+    'deactivate',
+    'demote',
+    'limit-walkers',
+    'reset-mcp',
+    'invite',
+    'archive-meeting-point',
+    'restore-meeting-point',
+    'rename-meeting-point',
+    'archive-outcome',
+    'restore-outcome',
+    'rename-outcome',
+];
+$role = match (true) {
+    \in_array($action, $adminActions, strict: true) => Role::Admin,
+    \in_array($action, ['delete-comment', 'delete-report'], strict: true) => Role::Coordinator,
+    default => Role::Walker,
+};
 
 try {
     $result = $handlers->runAs->member(
@@ -68,6 +92,13 @@ try {
             'comment' => ($handlers->comment)(new AddRoundComment($subjectId, 'Lantern broken')),
             'plan' => ($handlers->create)(new CreateRound(new DateTimeImmutable('+1 day')->format(\DATE_ATOM), meetingPointId: $subjectId)),
             'archive-meeting-point' => ($handlers->archiveMeetingPoint)(new ArchiveMeetingPoint($subjectId)),
+            'restore-meeting-point' => ($handlers->restoreMeetingPoint)(new RestoreMeetingPoint($subjectId)),
+            'rename-meeting-point' => ($handlers->changeMeetingPoint)(new ChangeMeetingPoint($subjectId, 'Second ' . $subjectId)),
+            'archive-outcome' => ($handlers->archiveOutcome)(new ArchiveOutcome($subjectId)),
+            'restore-outcome' => ($handlers->restoreOutcome)(new RestoreOutcome($subjectId)),
+            'rename-outcome' => ($handlers->changeOutcome)(new ChangeOutcome($subjectId, 'Second ' . $subjectId)),
+            'delete-comment' => ($handlers->deleteComment)(new DeleteRoundComment($subjectId)),
+            'delete-report' => ($handlers->deleteReport)(new DeleteRoundReport($subjectId)),
             'deactivate' => ($handlers->deactivate)(new DeactivateMember($subjectId)),
             'demote' => ($handlers->changeRoles)(new ChangeMemberRoles($subjectId, ['walker'])),
             'limit-walkers' => ($handlers->changeSettings)(new ChangeSettings(maximumWalkers: 5)),

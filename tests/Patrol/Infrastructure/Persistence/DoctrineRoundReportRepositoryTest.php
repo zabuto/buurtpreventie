@@ -7,6 +7,7 @@ namespace App\Tests\Patrol\Infrastructure\Persistence;
 use App\Patrol\Domain\Catalogue\Outcome;
 use App\Patrol\Domain\Catalogue\OutcomeKind;
 use App\Patrol\Domain\Round\Round;
+use App\Patrol\Domain\Round\RoundReport;
 use App\Patrol\Domain\Round\RoundStart;
 use App\Patrol\Domain\Round\StaffingRule;
 use App\Patrol\Infrastructure\Persistence\DoctrineRoundReportRepository;
@@ -56,7 +57,7 @@ final class DoctrineRoundReportRepositoryTest extends KernelTestCase
         $this->entityManager->flush();
         $this->entityManager->clear();
 
-        $read = $this->repository->get($report->id());
+        $read = $this->locked($report->id());
 
         $this->assertSame(
             [$round->id()->toRfc4122(), 'Poort stond open.', Channel::Web],
@@ -86,7 +87,7 @@ final class DoctrineRoundReportRepositoryTest extends KernelTestCase
         $this->entityManager->clear();
         $this->entityManager->getConnection()->update('round_report', ['channel' => null], ['id' => $report->id()->toBinary()]);
 
-        $read = $this->repository->get($report->id());
+        $read = $this->locked($report->id());
 
         $this->assertNull($read->channel());
     }
@@ -113,7 +114,7 @@ final class DoctrineRoundReportRepositoryTest extends KernelTestCase
         $this->entityManager->flush();
         $this->entityManager->clear();
 
-        $read = $this->repository->get($report->id());
+        $read = $this->locked($report->id());
 
         $this->assertSame([$name, OutcomeKind::Remarks], [$read->outcome()->name(), $read->outcome()->kind()]);
     }
@@ -123,6 +124,11 @@ final class DoctrineRoundReportRepositoryTest extends KernelTestCase
     {
         $this->expectException(NotFound::class);
 
-        $this->repository->get(Uuid::v7());
+        $this->locked(Uuid::v7());
+    }
+
+    private function locked(Uuid $id): RoundReport
+    {
+        return $this->entityManager->wrapInTransaction(fn(): RoundReport => $this->repository->getForUpdate($id));
     }
 }

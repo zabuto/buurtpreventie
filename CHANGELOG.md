@@ -459,6 +459,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Two first changes of the settings at the same moment both succeed or name the conflict.
 - Erasing a member succeeds, and leaves other requests working, when an entry is added to the audit log at the same
   moment.
+- Two people who delete the same comment or report, or archive, restore or rename the same outcome or meeting point, at
+  the same moment leave one entry in the audit log for each change.
 - A date without an offset such as `+01:00` or `Z`, or in the year 0 or 9999, which can fall in a year the database cannot
   hold, is refused with a field error, for a round, a period, the audit log and the end of a token.
 - A new integration with a year of five digits gets a message at the date, and the button works.

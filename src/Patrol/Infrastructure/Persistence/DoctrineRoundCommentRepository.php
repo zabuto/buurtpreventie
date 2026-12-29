@@ -8,6 +8,7 @@ use App\Patrol\Domain\Round\Round;
 use App\Patrol\Domain\Round\RoundComment;
 use App\Patrol\Domain\Round\RoundCommentRepository;
 use App\Shared\Domain\NotFound;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
 use Symfony\Component\Uid\Uuid;
@@ -19,10 +20,22 @@ final readonly class DoctrineRoundCommentRepository implements RoundCommentRepos
     ) {
     }
 
+    /**
+     * A query, as find() with a lock refreshes a comment the entity manager already holds, which its readonly properties
+     * refuse.
+     */
     #[Override]
-    public function get(Uuid $id): RoundComment
+    public function getForUpdate(Uuid $id): RoundComment
     {
-        return $this->entityManager->find(RoundComment::class, $id) ?? throw NotFound::forId('round comment', $id);
+        /** @var RoundComment|null $comment */
+        $comment = $this->entityManager
+            ->createQuery(\sprintf('SELECT c FROM %s c WHERE c.id = :id', RoundComment::class))
+            ->setParameter('id', $id, 'uuid')
+            ->setLockMode(LockMode::PESSIMISTIC_WRITE)
+            ->getOneOrNullResult()
+        ;
+
+        return $comment ?? throw NotFound::forId('round comment', $id);
     }
 
     #[Override]

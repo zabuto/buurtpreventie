@@ -45,7 +45,7 @@ final class DoctrineMeetingPointRepositoryTest extends KernelTestCase
         $meetingPoint = $this->stored('Café');
         $this->entityManager->clear();
 
-        $read = $this->repository->get($meetingPoint->id());
+        $read = $this->entityManager->wrapInTransaction(fn(): MeetingPoint => $this->repository->getForUpdate($meetingPoint->id()));
 
         $this->assertSame('Café ' . $this->suffix, $read->name());
     }
@@ -55,7 +55,7 @@ final class DoctrineMeetingPointRepositoryTest extends KernelTestCase
     {
         $this->expectException(NotFound::class);
 
-        $this->repository->get(Uuid::v7());
+        $this->entityManager->wrapInTransaction(fn(): MeetingPoint => $this->repository->getForUpdate(Uuid::v7()));
     }
 
     #[Test]

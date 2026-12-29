@@ -20,8 +20,11 @@ final readonly class InMemoryRoundReportRepository implements RoundReportReposit
     ) {
     }
 
+    /**
+     * The fake holds no locks: the database tests prove the locking.
+     */
     #[Override]
-    public function get(Uuid $id): RoundReport
+    public function getForUpdate(Uuid $id): RoundReport
     {
         foreach ($this->rounds->all() as $round) {
             $report = $round->report();
