@@ -165,7 +165,7 @@ Values in the code that no setting changes. A new limit gets a row here.
 | --- | --- | --- |
 | Local clock | `Europe/Amsterdam` for dayparts, calendar days, reminders and buddy calls; stored instants are UTC | `LocalTime::ZONE` |
 | Default walkers of a new round | Minimum 2, maximum 7, until an admin changes the settings `minimumWalkers` and `maximumWalkers` | `StaffingDefaults` |
-| Walkers of one round | Minimum at least 1, maximum at least the minimum; fixed when the round is created | `StaffingRule` |
+| Walkers of one round | Minimum at least 2, maximum at least the minimum; fixed when the round is created | `StaffingRule` |
 | Dayparts | `morning` before 12:00, `afternoon` before 18:00, `evening` from 18:00 | `Daypart` |
 | Start of a round | After the moment it is created or moved; no change once started | `RoundStart`, `Round::change()` |
 | Round and report lists | A period that ends after its start and lasts at most 93 days: a quarter in local time, the hour the clocks go back included | `ListingPeriod` |
