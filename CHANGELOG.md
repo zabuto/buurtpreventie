@@ -460,6 +460,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Erasing a member succeeds, and leaves other requests working, when an entry is added to the audit log at the same
   moment.
 - A round in the year 9999 is refused with a field error, as its start can fall in a year the database cannot hold.
+- A new integration with a year of five digits gets a message at the date, and the button works.
 - A database password with several URL-encoded characters in `DATABASE_URL` works: the app takes the address as it is.
 - The mail about the daily limit of a token says that the token can look nothing up for a while. It can still make
   changes over REST.

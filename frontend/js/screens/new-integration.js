@@ -16,6 +16,9 @@ const LONGEST_LIFETIME_IN_DAYS = 365;
 
 const LONGEST_NAME = 100;
 
+/** Of "2027-02-14". A date field also takes a year of five or six digits. */
+const LENGTH_OF_A_DAY = 10;
+
 const READ_ONLY = ['read'];
 const READ_AND_CHANGE = ['read', 'write'];
 
@@ -171,9 +174,9 @@ class NewIntegration extends Screen {
         event.preventDefault();
         await this.once(async () => {
             this.readForm();
-            const missing = this.missingFields();
-            if (Object.keys(missing).length > 0) {
-                await showFieldErrors(this, missing);
+            const unusable = this.unusableFields();
+            if (Object.keys(unusable).length > 0) {
+                await showFieldErrors(this, unusable);
                 return;
             }
             await this.sendForm();
@@ -204,12 +207,14 @@ class NewIntegration extends Screen {
         };
     }
 
-    missingFields() {
+    /** What the API cannot be asked: a field without a value, or a day that is no date to JavaScript. */
+    unusableFields() {
         const { name, expiresOn } = this.filledIn;
 
         return {
             ...(name ? {} : { name: t('integration.name_missing') }),
             ...(expiresOn ? {} : { expiresAt: t('integration.until_missing') }),
+            ...(expiresOn.length > LENGTH_OF_A_DAY ? { expiresAt: t('integration.until_hint') } : {}),
         };
     }
 

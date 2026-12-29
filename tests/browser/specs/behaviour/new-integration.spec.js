@@ -194,6 +194,19 @@ test('a day after 365 days is refused at its field, and the form keeps what was 
     expect(created(calls).map(({ expiresAt }) => expiresAt)).toEqual(['2027-11-17T00:00:00+01:00']);
 });
 
+test('a year of five digits is refused at its field, without a request', async ({ page }) => {
+    const calls = await openForm(page);
+    await name(page).fill('Weekly script');
+    await until(page).fill('20277-01-01');
+
+    await create(page).click();
+
+    await expect(until(page)).toBeFocused();
+    await expect(until(page)).toHaveAttribute('aria-invalid', 'true');
+    await expect(until(page)).toHaveAccessibleDescription('Hooguit een jaar vooruit.');
+    expect(created(calls)).toEqual([]);
+});
+
 for (const [state, field, value, reason] of [
     ['name', name, '   ', 'Vul een naam in.'],
     ['day', until, '', 'Kies een datum.'],
