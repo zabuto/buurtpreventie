@@ -8,12 +8,12 @@ use App\Audit\Domain\AuditEntry;
 use App\Audit\Domain\TooManyEntries;
 use App\Audit\UseCase\ListAuditEntries\ListAuditEntries;
 use App\Audit\UseCase\ListAuditEntries\ListAuditEntriesHandler;
-use App\Audit\UseCase\ListAuditEntries\ListAuditEntriesOutput;
 use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\Channel;
 use App\Tests\Audit\Fake\RecordingAuditEntryRepository;
 use App\Tests\Shared\Fake\FakeAuthorization;
+use App\Tests\Shared\Fake\ImmediateTransaction;
 use ArrayObject;
 use DateTimeImmutable;
 use Override;
@@ -30,12 +30,14 @@ final class ListAuditEntriesHandlerTest extends TestCase
     private const string NOW = '2026-11-16T12:00:00.500000+00:00';
 
     private RecordingAuditEntryRepository $entries;
+    private ImmediateTransaction $transaction;
     private Uuid $jan;
 
     #[Override]
     protected function setUp(): void
     {
         $this->entries = new RecordingAuditEntryRepository();
+        $this->transaction = new ImmediateTransaction();
         $this->jan = Uuid::v7();
     }
 
@@ -63,9 +65,9 @@ final class ListAuditEntriesHandlerTest extends TestCase
                 'channel' => 'web',
                 'changes' => new ArrayObject(['roles' => ['old' => 'walker', 'new' => 'walker,coordinator']]),
             ],
-            self::entries($output)[0] ?? null,
+            $output->entries[0] ?? null,
         );
-        $this->assertSame(['member.roles_changed', 'member.added'], \array_column(self::entries($output), 'action'));
+        $this->assertSame(['member.roles_changed', 'member.added'], \array_column($output->entries, 'action'));
     }
 
     #[Test]
@@ -91,7 +93,7 @@ final class ListAuditEntriesHandlerTest extends TestCase
 
         $this->assertSame([['round.created', '2026-11-14T13:00:00+01:00']], \array_map(
             static fn(array $entry): array => [$entry['action'], $entry['occurredAt']],
-            self::entries($output),
+            $output->entries,
         ));
     }
 
@@ -105,7 +107,7 @@ final class ListAuditEntriesHandlerTest extends TestCase
         $first = $this->handler()(new ListAuditEntries());
         $second = $this->handler()(new ListAuditEntries(page: 2));
 
-        $this->assertSame([50, 2, 1, null], [\count(self::entries($first)), $first->nextPage, \count(self::entries($second)), $second->nextPage]);
+        $this->assertSame([50, 2, 1, null], [\count($first->entries), $first->nextPage, \count($second->entries), $second->nextPage]);
     }
 
     /**
@@ -130,7 +132,7 @@ final class ListAuditEntriesHandlerTest extends TestCase
             ['system',         null],
         ], \array_map(
             static fn(array $entry): array => [$entry['actor'], $entry['actorName']],
-            self::entries($output),
+            $output->entries,
         ));
     }
 
@@ -141,12 +143,27 @@ final class ListAuditEntriesHandlerTest extends TestCase
 
         $output = $this->handler()(new ListAuditEntries(allEntries: true));
 
-        $this->assertSame([51, null], [\count(self::entries($output)), $output->nextPage]);
+        $this->assertSame([51, null], [\count($output->entries), $output->nextPage]);
     }
 
     /**
-     * The entries are counted before they are read, and the log stores whole seconds: ending before the second of the
-     * request keeps an entry recorded while the file streams out of it.
+     * A file read while it is sent ends early without a sign when the connection to the database drops.
+     */
+    #[Test]
+    public function it_reads_every_entry_of_the_file_in_one_transaction_before_it_answers(): void
+    {
+        $entry = $this->stored(new AuditedAction('round.created', 'round', Uuid::v7()), '2026-11-14T12:00:00+00:00');
+
+        $output = $this->handler()(new ListAuditEntries(allEntries: true));
+        $this->entries->replace($entry, null);
+
+        $this->assertSame([$entry->subjectId()->toRfc4122()], \array_column($output->entries, 'subjectId'));
+        $this->assertSame([1], $this->transaction->depths);
+    }
+
+    /**
+     * The log stores whole seconds: the file ends before the second of the request, so it holds the whole of every
+     * second it covers.
      */
     #[Test]
     public function it_leaves_out_of_the_file_what_is_recorded_from_the_second_of_the_request(): void
@@ -157,7 +174,7 @@ final class ListAuditEntriesHandlerTest extends TestCase
 
         $output = $this->handler()(new ListAuditEntries(allEntries: true));
 
-        $this->assertSame([$before->subjectId()->toRfc4122()], \array_column(self::entries($output), 'subjectId'));
+        $this->assertSame([$before->subjectId()->toRfc4122()], \array_column($output->entries, 'subjectId'));
     }
 
     #[Test]
@@ -168,7 +185,7 @@ final class ListAuditEntriesHandlerTest extends TestCase
 
         $output = $this->handler()(new ListAuditEntries(to: '2026-11-14T00:00:00+00:00', allEntries: true));
 
-        $this->assertSame([$inside->subjectId()->toRfc4122()], \array_column(self::entries($output), 'subjectId'));
+        $this->assertSame([$inside->subjectId()->toRfc4122()], \array_column($output->entries, 'subjectId'));
     }
 
     #[Test]
@@ -178,7 +195,7 @@ final class ListAuditEntriesHandlerTest extends TestCase
 
         $output = $this->handler()(new ListAuditEntries(allEntries: true));
 
-        $this->assertCount(ListAuditEntriesHandler::MOST_ENTRIES_AT_ONCE, self::entries($output));
+        $this->assertCount(ListAuditEntriesHandler::MOST_ENTRIES_AT_ONCE, $output->entries);
     }
 
     /**
@@ -204,7 +221,7 @@ final class ListAuditEntriesHandlerTest extends TestCase
 
         $output = $this->handler()(new ListAuditEntries());
 
-        $this->assertSame([ListAuditEntriesHandler::PAGE_SIZE, 2], [\count(self::entries($output)), $output->nextPage]);
+        $this->assertSame([ListAuditEntriesHandler::PAGE_SIZE, 2], [\count($output->entries), $output->nextPage]);
     }
 
     #[Test]
@@ -242,16 +259,8 @@ final class ListAuditEntriesHandlerTest extends TestCase
         }
     }
 
-    /**
-     * @return list<array<string, mixed>>
-     */
-    private static function entries(ListAuditEntriesOutput $output): array
-    {
-        return \iterator_to_array($output->entries, preserve_keys: false);
-    }
-
     private function handler(?FakeAuthorization $authorization = null): ListAuditEntriesHandler
     {
-        return new ListAuditEntriesHandler($this->entries, $authorization ?? FakeAuthorization::granting(), new MockClock(self::NOW));
+        return new ListAuditEntriesHandler($this->entries, $authorization ?? FakeAuthorization::granting(), $this->transaction, new MockClock(self::NOW));
     }
 }

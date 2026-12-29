@@ -64,7 +64,7 @@ final class ChainedAuditTrailDatabaseTest extends KernelTestCase
 
         $entry = $this->readBack($round);
         $this->assertEquals(
-            [new DateTimeImmutable(self::NOW), $jan, 'Jan B.', 'round.changed', Channel::Api],
+            [new DateTimeImmutable(self::NOW), $jan, 'Jan B.', 'round.changed', 'api'],
             [$entry->occurredAt(), $entry->actorId(), $entry->actorName(), $entry->action(), $entry->channel()],
         );
         $this->assertSame(['startsAt' => ['old' => '22:00', 'new' => '23:00']], $entry->changes());

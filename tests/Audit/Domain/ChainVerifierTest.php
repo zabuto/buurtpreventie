@@ -72,7 +72,7 @@ final class ChainVerifierTest extends TestCase
         yield 'the actor' => ['actorId', Uuid::fromString('0196b0a4-0000-7000-8000-000000000001'), ChainBreakReason::ChangedContent];
         yield 'the subject' => ['subjectId', Uuid::fromString('0196b0a4-0000-7000-8000-000000000002'), ChainBreakReason::ChangedContent];
         yield 'the kind of subject' => ['subjectType', 'member', ChainBreakReason::ChangedContent];
-        yield 'the channel' => ['channel', Channel::Mcp, ChainBreakReason::ChangedContent];
+        yield 'the channel' => ['channel', 'mcp', ChainBreakReason::ChangedContent];
         yield 'a changed field' => ['changes', '{"startsAt":{"old":"22:00","new":"23:30"}}', ChainBreakReason::ChangedContent];
         yield 'the hash of the changed fields' => ['changesHash', \str_repeat('c', 32), ChainBreakReason::ChangedContent];
         yield 'the hash of the entry' => ['chainHash', \str_repeat('h', 32), ChainBreakReason::InsertedOrRelinked];

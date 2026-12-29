@@ -33,7 +33,7 @@ final class AuditEntryTest extends TestCase
         );
 
         $this->assertEquals(
-            [new DateTimeImmutable(self::NOW), $actor, 'Jan B.', 'round.changed', 'round', $round, Channel::Api],
+            [new DateTimeImmutable(self::NOW), $actor, 'Jan B.', 'round.changed', 'round', $round, 'api'],
             [
                 $entry->occurredAt(),
                 $entry->actorId(),

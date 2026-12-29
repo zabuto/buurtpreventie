@@ -488,11 +488,11 @@ its actor as `member`, `removed_member` or `system`. The Accept header
 picks the format: `application/json`, `application/*`, `*/*`
 or none gives the page as JSON, `text/csv` or `text/*` every matching
 entry at once as a file, and anything else the 406 problem
-`not_acceptable`; the query string cannot ask for a format (`allEntries` is `#[Ignore]`d). The file is streamed, read
-in batches of 500, with a fixed column order, the changes as JSON and every cell that starts with `=`, `+`, `-`, `@`,
+`not_acceptable`; the query string cannot ask for a format (`allEntries` is `#[Ignore]`d). The file is read
+in one transaction before the answer starts, in batches of 500, so it holds the entries that were counted and a failure
+halfway is an error, never a shorter file. It has a fixed column order, the changes as JSON and every cell that starts with `=`, `+`, `-`, `@`,
 a tab or a carriage return prefixed with an apostrophe, also after a semicolon or line break, so a spreadsheet never
-runs it as a formula. A batch continues at the last entry of the one before, newest first, so an entry recorded while
-the file streams never makes another one appear twice. The file ends before the second of the request (`to` is the start
+runs it as a formula. The file ends before the second of the request (`to` is the start
 of that second, or stays when it is earlier), as the log stores whole seconds. It holds at most
 10,000 entries: more is the 422 problem `too_many_entries` with their `count` (`AuditEntryRepository::countMatching()`),
 never a file cut short that would look complete. IP addresses
@@ -513,7 +513,7 @@ lock, so an entry that joins knows whether the log has erased the member who act
 (`AuditEntryRepository::isErased()`), and then joins without their name or changed fields.
 `app:audit:verify` (`VerifyAuditChain`, `audit.verify`, system only) walks the chain from its first entry in batches of
 500 inside one transaction. `ChainVerifier` reports the first position that does not hold: a changed value, a missing
-position, an entry inserted or moved, or a head that does not point at the last entry; an entry whose hash does not fit is judged
+position, an entry inserted or moved (`AuditEntry` reads the channel as text, so an unknown one is a changed value too), or a head that does not point at the last entry; an entry whose hash does not fit is judged
 by whether the next entry or the head links to its stored hash. An entry before
 position 1 is a break too (`AuditEntryRepository::firstBeforeStart()`). Nothing prunes the log until the retention
 cleanup of phase 6b; ADR 0007 holds the rule for it. Whoever can change the database can
@@ -541,7 +541,7 @@ the images, `PUT` and `DELETE /admin/settings/images/{logo|icon}` (`ChangeBrandI
 images, all for the admin (`settings.view`, `settings.change`). `BrandImages` stores every size of an upload before
 the setting names its version, and `UnusedBrandImages` removes the previous files through `Transaction::afterCommit()`, unless the
 setting names them once more by then, so a reader always finds the files the setting names; a file it cannot remove then is logged and left, as the change is stored. A
-stored file it cannot read is an error, never an empty image under a name that browsers keep for a year. `GET /media/brand/{file}` (`GetBrandImage`) is public: `BrandImageFile`
+stored file it cannot read is an error, never an empty image under a name that browsers keep for a year; a mail goes out without that logo, with an error in the log. `GET /media/brand/{file}` (`GetBrandImage`) is public: `BrandImageFile`
 reads kind, size and version from the name, and anything outside that pattern, or a version no setting names, is not
 found before a path is made; while no icon is uploaded, the version `BrandImageKind::defaultVersion()` names the icon
 of `DefaultBrandIcon`: the logo of the app (`HouseLogo`) on the primary colour, which that version ends in.
