@@ -71,7 +71,7 @@ final class BrandImageEndpointTest extends ApiTestCase
     }
 
     #[Test]
-    public function it_refuses_an_upload_over_2_mb_without_reading_all_of_it(): void
+    public function it_refuses_an_upload_over_2_mb(): void
     {
         $client = self::createClient();
         self::actingAs($client, Role::Admin);
