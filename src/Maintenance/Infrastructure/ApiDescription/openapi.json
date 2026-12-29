@@ -5783,7 +5783,6 @@
             "ChangeRound": {
                 "properties": {
                     "startsAt": {
-                        "pattern": "^(?!9999)",
                         "oneOf": [
                             {
                                 "type": "string"
@@ -5871,8 +5870,7 @@
                 ],
                 "properties": {
                     "startsAt": {
-                        "type": "string",
-                        "pattern": "^(?!9999)"
+                        "type": "string"
                     },
                     "firstWalkerId": {
                         "type": [

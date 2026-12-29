@@ -131,20 +131,31 @@ final class RoundEndpointsTest extends ApiTestCase
     }
 
     /**
-     * In UTC this start lies in the year 10000, which a DATETIME column cannot hold.
+     * @return iterable<string, array{string}>
      */
+    public static function unusableStarts(): iterable
+    {
+        yield 'another format' => ['20-11-2026 22:00'];
+        yield 'the year 10000 in UTC, which a DATETIME column cannot hold' => ['9999-12-31T23:00:00-05:00'];
+        yield 'an offset PHP cannot read' => ['2026-11-20T22:00:00+99:00'];
+    }
+
+    #[DataProvider('unusableStarts')]
     #[Test]
-    public function it_refuses_a_round_in_the_last_year_the_database_can_hold(): void
+    public function it_refuses_a_round_with_a_start_it_cannot_use(string $startsAt): void
     {
         $client = self::client();
         self::actingAs($client);
 
-        $client->jsonRequest('POST', '/api/v1/rounds', ['startsAt' => '9999-12-31T23:00:00-05:00']);
+        $client->jsonRequest('POST', '/api/v1/rounds', ['startsAt' => $startsAt]);
 
         self::assertResponseStatusCodeSame(422);
-        /** @var array{violations: list<array{field: string}>} $problem */
+        /** @var array{type: string, violations: list<array{field: string}>} $problem */
         $problem = self::json($client);
-        self::assertSame(['startsAt'], \array_column($problem['violations'], 'field'));
+        self::assertSame(
+            ['urn:buurtpreventie:problem:invalid_input', ['startsAt']],
+            [$problem['type'], \array_column($problem['violations'], 'field')],
+        );
     }
 
     #[Test]
@@ -162,18 +173,6 @@ final class RoundEndpointsTest extends ApiTestCase
             static fn(Uuid $walker): string => $walker->toRfc4122(),
             self::service(InMemoryRoundRepository::class)->get(Uuid::fromString($id))->walkerIds(),
         ));
-    }
-
-    #[Test]
-    public function it_refuses_a_round_with_a_start_in_another_format(): void
-    {
-        $client = self::client();
-        self::actingAs($client);
-
-        $client->jsonRequest('POST', '/api/v1/rounds', ['startsAt' => '20-11-2026 22:00']);
-
-        self::assertResponseStatusCodeSame(422);
-        self::assertSame('urn:buurtpreventie:problem:invalid_input', self::json($client)['type'] ?? null);
     }
 
     #[Test]

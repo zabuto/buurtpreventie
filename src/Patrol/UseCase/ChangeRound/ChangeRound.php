@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Patrol\UseCase\ChangeRound;
 
+use App\Shared\Domain\LocalTime;
 use App\Shared\Domain\Unchanged;
 use Override;
 use Symfony\Component\Serializer\Attribute\Ignore;
@@ -18,7 +19,7 @@ use Symfony\Component\Validator\GroupSequenceProviderInterface;
 final readonly class ChangeRound implements GroupSequenceProviderInterface
 {
     /**
-     * @param string|Unchanged $startsAt ISO 8601 with offset, before the year 9999, as in CreateRound
+     * @param string|Unchanged $startsAt ISO 8601 with offset
      */
     public function __construct(
         #[Ignore]
@@ -27,7 +28,7 @@ final readonly class ChangeRound implements GroupSequenceProviderInterface
         public string $roundId,
         #[Assert\NotBlank(groups: ['startsAt'])]
         #[Assert\DateTime(format: \DATE_ATOM, groups: ['startsAt'])]
-        #[Assert\Regex('/^(?!9999)/', htmlPattern: '^(?!9999)', groups: ['startsAt'])]
+        #[Assert\Regex(LocalTime::USABLE_MOMENT, htmlPattern: '', groups: ['startsAt'])]
         public string|Unchanged $startsAt = Unchanged::Field,
         #[Assert\NotBlank(allowNull: true, groups: ['meetingPointId'])]
         #[Assert\Uuid(groups: ['meetingPointId'])]

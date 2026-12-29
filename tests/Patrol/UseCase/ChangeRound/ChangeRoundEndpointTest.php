@@ -95,7 +95,7 @@ final class ChangeRoundEndpointTest extends ApiTestCase
      * In UTC this start lies in the year 10000, which a DATETIME column cannot hold.
      */
     #[Test]
-    public function it_refuses_a_start_in_the_last_year_the_database_can_hold(): void
+    public function it_refuses_a_start_after_the_last_year_the_database_can_hold(): void
     {
         $client = self::createClient();
         self::actingAs($client, Role::Coordinator);

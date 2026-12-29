@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Patrol\UseCase\ListMyRounds;
 
 use App\Patrol\Domain\Round\WalkerRoundView;
+use App\Shared\Domain\LocalTime;
 use Symfony\Component\Validator\Constraints as Assert;
 
 final readonly class ListMyRounds
@@ -20,9 +21,11 @@ final readonly class ListMyRounds
         public string $view = 'upcoming',
         #[Assert\NotBlank(allowNull: true)]
         #[Assert\DateTime(format: \DATE_ATOM)]
+        #[Assert\Regex(LocalTime::USABLE_MOMENT, htmlPattern: '')]
         public ?string $from = null,
         #[Assert\NotBlank(allowNull: true)]
         #[Assert\DateTime(format: \DATE_ATOM)]
+        #[Assert\Regex(LocalTime::USABLE_MOMENT, htmlPattern: '')]
         public ?string $to = null,
         #[Assert\Choice(choices: ['asc', 'desc'])]
         public string $order = 'asc',

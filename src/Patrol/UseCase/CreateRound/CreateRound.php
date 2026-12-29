@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace App\Patrol\UseCase\CreateRound;
 
+use App\Shared\Domain\LocalTime;
 use Symfony\Component\Validator\Constraints as Assert;
 
 final readonly class CreateRound
 {
     /**
-     * @param string $startsAt ISO 8601 with offset, before the year 9999: with an offset that year can end up in 10000,
-     *     which no DATETIME column holds
+     * @param string $startsAt ISO 8601 with offset
      * @param string|null $firstWalkerId the member who walks and owns the round; the actor when null
      * @param string|null $comment a first comment on the round by the actor
      */
     public function __construct(
         #[Assert\NotBlank]
         #[Assert\DateTime(format: \DATE_ATOM)]
-        #[Assert\Regex('/^(?!9999)/', htmlPattern: '^(?!9999)')]
+        #[Assert\Regex(LocalTime::USABLE_MOMENT, htmlPattern: '')]
         public string $startsAt,
         #[Assert\NotBlank(allowNull: true)]
         #[Assert\Uuid]
