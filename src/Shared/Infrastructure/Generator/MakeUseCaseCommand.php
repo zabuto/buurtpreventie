@@ -25,7 +25,7 @@ use Symfony\Component\DependencyInjection\Attribute\When;
 #[When(env: 'test')]
 final class MakeUseCaseCommand extends Command
 {
-    private const string PASCAL_CASE = '/^[A-Z][A-Za-z0-9]*$/';
+    private const string PASCAL_CASE = '/^[A-Z][A-Za-z0-9]*\z/';
 
     public function __construct(
         #[Autowire('%kernel.project_dir%/src')]
