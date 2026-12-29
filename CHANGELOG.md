@@ -535,6 +535,19 @@ versions follow [Semantic Versioning](https://semver.org/).
   not be removed, names the kind of failure and its code.
 - An error about the type of a value names only types a client can send, and a `PATCH` checks the id of what it changes
   like any other field.
+- The API takes JSON bodies only, 415 for another format, and refuses a field it does not know with 422 and the name of
+  the field.
+- A name, of a member, meeting point, outcome or API token, that holds an API token or invitation is the 422 problem
+  `name_holds_secret`.
+- A name whose search key is longer than 100 characters is the 422 problem `invalid_name`.
+- Planning a round and signing up check once more, with the member locked, that the member is active and has the role
+  walker.
+- Withdrawing from a round twice succeeds, also when the round started in between.
+- `GET /api/v1/me/activity`, and `activity` in the export, leave out which other member joined or left a round.
+- A login leaves no account or audit entry when the member is deactivated or erased at the same moment. An erased member
+  cannot be deactivated.
+- A phone number takes every kind of space between its digits, and the statistics take 366 days on the local clock,
+  also over a change of the clocks.
 - `app:audit:verify` names the position of an entry whose channel the app does not know, and the audit log shows it.
 - The CSV file of the audit log is read in one transaction before the answer starts, so a failure is an error, never a
   shorter file.

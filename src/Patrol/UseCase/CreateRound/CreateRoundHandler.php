@@ -6,13 +6,13 @@ namespace App\Patrol\UseCase\CreateRound;
 
 use App\Patrol\Domain\Catalogue\MeetingPoint;
 use App\Patrol\Domain\Catalogue\MeetingPointRepository;
-use App\Patrol\Domain\Round\MemberInactive;
 use App\Patrol\Domain\Round\Round;
 use App\Patrol\Domain\Round\RoundComment;
 use App\Patrol\Domain\Round\RoundCommentRepository;
 use App\Patrol\Domain\Round\RoundRepository;
 use App\Patrol\Domain\Round\RoundStart;
 use App\Patrol\Domain\Round\StaffingRule;
+use App\Patrol\Domain\Round\WalkerCheck;
 use App\Settings\UseCase\GetStaffingDefaults\GetStaffingDefaults;
 use App\Settings\UseCase\GetStaffingDefaults\GetStaffingDefaultsHandler;
 use App\Shared\Domain\AccessDenied;
@@ -20,7 +20,6 @@ use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\AuditTrail;
 use App\Shared\Domain\Authorization;
 use App\Shared\Domain\ExecutionContext;
-use App\Shared\Domain\MemberDirectory;
 use App\Shared\Domain\Transaction;
 use App\Shared\Domain\WriteAction;
 use DateTimeImmutable;
@@ -42,7 +41,7 @@ final readonly class CreateRoundHandler
         private Transaction $transaction,
         private ClockInterface $clock,
         private ExecutionContext $executionContext,
-        private MemberDirectory $members,
+        private WalkerCheck $walkerCheck,
         private GetStaffingDefaultsHandler $staffingDefaults,
     ) {
     }
@@ -69,9 +68,7 @@ final readonly class CreateRoundHandler
 
     private function plan(CreateRound $input, Uuid $firstWalker, Uuid $actorId, DateTimeImmutable $now): Round
     {
-        if (!$this->members->isActiveUntilCommit($firstWalker)) {
-            throw MemberInactive::forMember($firstWalker);
-        }
+        $this->walkerCheck->ensureMayJoin($firstWalker, $this->executionContext->actor());
 
         $defaults = ($this->staffingDefaults)(new GetStaffingDefaults());
         $round = Round::plan(

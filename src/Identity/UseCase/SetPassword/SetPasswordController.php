@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Identity\UseCase\SetPassword;
 
+use App\Shared\Infrastructure\Http\JsonBody;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
-use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 
 #[AsController]
@@ -31,7 +31,7 @@ final readonly class SetPasswordController
             . 'of the email address of the member, or one too simple for a passphrase.',
         content: new OA\MediaType(mediaType: 'application/problem+json', schema: new OA\Schema(ref: '#/components/schemas/Problem')),
     )]
-    public function __invoke(#[MapRequestPayload] SetPassword $input): Response
+    public function __invoke(#[JsonBody] SetPassword $input): Response
     {
         ($this->handler)(new SetPassword($input->password));
 

@@ -167,7 +167,7 @@ legacy import.
 ### S3 REST API for members and admins
 - paths: `config/routes.yaml`, `config/routes/**`, `config/packages/**`, `config/bundles.php`, `src/Kernel.php`, `translations/problems.*.yaml`, `src/*/UseCase/**`, `src/*/Domain/**`, `src/*/Infrastructure/Persistence/**`, `src/Membership/Infrastructure/*.php`, `src/Shared/Infrastructure/Doctrine/**`, `src/*/Infrastructure/Security/*Voter.php`, `src/*/Domain/**/*Policy.php`, `src/Membership/Domain/*Guard.php`, `src/Shared/Infrastructure/Security/**`, `src/Shared/Infrastructure/Http/**`
 - reached by: P1 (public paths), P2, P6, P8, P9, P10
-- input: JSON bodies (`#[MapRequestPayload]`), query strings, ids in the path, `Accept` and `Accept-Language`
+- input: JSON bodies (`#[JsonBody]`, which refuses unknown fields), query strings, ids in the path, `Accept` and `Accept-Language`
 - invariants:
   - I11 Every handler carries exactly one of `#[WriteAction]` and `#[ReadAction]`; every write handler's voter attribute
     has matrix rows, and its test one that starts with `it_records_`, for the audit entry. Enforced: `tests/Shared/{HandlerGuard,AuthorizationMatrix}Test.php`.
@@ -219,8 +219,8 @@ legacy import.
     actor's name is not one (N1). Enforced: `ChainVerifier`.
   - I26 A CSV cell in which `=`, `+`, `-`, `@`, a tab or a carriage return starts a formula, at its start or after a
     semicolon or line break, gets an apostrophe there. Enforced: `ListAuditEntriesOutput`.
-  - I47 No entry holds a password, token or invitation: a field named after one is refused, and one typed in a text,
-    such as the name of a token, is cut to its prefix. Enforced: `AuditEntry::of`.
+  - I47 No entry holds a password, token or invitation: a field named after one is refused, and one typed in a text
+    is cut to its prefix. Enforced: `AuditEntry::of`.
 - sinks: CSV export, erasure of actor names (`EraseActorName`)
 
 ### S7 Mail
@@ -316,5 +316,6 @@ legacy import.
   query sits in a repository. Enforced: `tests/Architecture/ArchitectureRules.php`, Opengrep `sql-outside-repository`.
 - G2 A change and its audit entry commit together or not at all. Enforced: `DoctrineTransaction`.
 - G3 No secret is stored readable: API tokens and invitations as SHA-256, login codes as HMAC, passwords through
-  the `auto` hasher. Enforced: `ApiToken::hash`, `Invitation::hash`, `HmacLoginCodeHasher`, `SymfonyPasswordHasher`.
+  the `auto` hasher. Enforced: `ApiToken::hash`, `Invitation::hash`, `HmacLoginCodeHasher`, `SymfonyPasswordHasher`. A name that holds an API token or invitation is refused. Enforced: `LookupKey::fromName`,
+  `TokenTerms`.
 - G4 Every check on the request path reads it through `RequestPath`. Enforced: Opengrep `request-path-outside-helper`.

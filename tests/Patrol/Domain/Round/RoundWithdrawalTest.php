@@ -104,6 +104,19 @@ final class RoundWithdrawalTest extends TestCase
         $round->withdraw($this->firstWalker, new DateTimeImmutable(RoundFixture::AT_START));
     }
 
+    /**
+     * An app that got no answer to a withdrawal sends it once more, also when the round started in the meantime.
+     */
+    #[Test]
+    public function it_ignores_a_repeated_withdrawal_after_the_start(): void
+    {
+        $round = RoundFixture::withWalkers($this->firstWalker, 2);
+
+        $withdrawal = $round->withdraw(Uuid::v7(), new DateTimeImmutable(RoundFixture::AT_START));
+
+        $this->assertSame(Withdrawal::NotSignedUp, $withdrawal);
+    }
+
     #[Test]
     public function it_removes_an_inactive_member_from_rounds_that_have_not_started(): void
     {

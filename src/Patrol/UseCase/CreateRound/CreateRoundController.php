@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Patrol\UseCase\CreateRound;
 
+use App\Shared\Infrastructure\Http\JsonBody;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
-use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 
 #[AsController]
@@ -32,7 +32,7 @@ final readonly class CreateRoundController
         description: 'No meeting point under this id.',
         content: new OA\MediaType(mediaType: 'application/problem+json', schema: new OA\Schema(ref: '#/components/schemas/Problem')),
     )]
-    public function __invoke(#[MapRequestPayload] CreateRound $input): JsonResponse
+    public function __invoke(#[JsonBody] CreateRound $input): JsonResponse
     {
         return new JsonResponse(($this->handler)($input), Response::HTTP_CREATED);
     }

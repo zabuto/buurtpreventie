@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Identity\UseCase\RequestLoginCode;
 
+use App\Shared\Infrastructure\Http\JsonBody;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
-use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 
 #[AsController]
@@ -34,7 +34,7 @@ final readonly class RequestLoginCodeController
         description: 'Too many requests for this address or from this connection; Retry-After says when to try again.',
         content: new OA\MediaType(mediaType: 'application/problem+json', schema: new OA\Schema(ref: '#/components/schemas/Problem')),
     )]
-    public function __invoke(#[MapRequestPayload(acceptFormat: 'json')] RequestLoginCode $input): JsonResponse
+    public function __invoke(#[JsonBody] RequestLoginCode $input): JsonResponse
     {
         return new JsonResponse(($this->handler)($input), Response::HTTP_ACCEPTED);
     }

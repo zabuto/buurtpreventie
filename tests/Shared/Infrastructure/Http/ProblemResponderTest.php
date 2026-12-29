@@ -163,6 +163,56 @@ final class ProblemResponderTest extends ApiTestCase
     }
 
     #[Test]
+    public function it_names_each_field_that_the_input_lacks(): void
+    {
+        $client = self::createClient();
+        self::actingAs($client);
+
+        $client->request(
+            'POST',
+            '/api/v1/_probe',
+            server: [...self::DUTCH, 'CONTENT_TYPE' => 'application/json'],
+            content: '{"name":"Jan","nmae":"Jan","age":7}',
+        );
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame(
+            [
+                'type' => 'urn:buurtpreventie:problem:invalid_input',
+                'title' => 'Niet alle gegevens kloppen.',
+                'status' => 422,
+                'violations' => [
+                    ['field' => 'nmae', 'message' => 'Dit veld werd niet verwacht.'],
+                    ['field' => 'age', 'message' => 'Dit veld werd niet verwacht.'],
+                ],
+            ],
+            self::json($client),
+        );
+    }
+
+    /**
+     * @return iterable<string, array{type: string, body: string}>
+     */
+    public static function bodiesInAnotherFormat(): iterable
+    {
+        yield 'a form' => ['type' => 'application/x-www-form-urlencoded', 'body' => 'name=Jan'];
+        yield 'XML' => ['type' => 'application/xml', 'body' => '<input><name>Jan</name></input>'];
+    }
+
+    #[DataProvider('bodiesInAnotherFormat')]
+    #[Test]
+    public function it_answers_a_body_in_another_format_with_415(string $type, string $body): void
+    {
+        $client = self::createClient();
+        self::actingAs($client);
+
+        $client->request('POST', '/api/v1/_probe', server: ['CONTENT_TYPE' => $type], content: $body);
+
+        self::assertResponseStatusCodeSame(415);
+        self::assertSame('urn:buurtpreventie:problem:unsupported_media_type', self::json($client)['type'] ?? null);
+    }
+
+    #[Test]
     public function it_answers_unreadable_json_with_400(): void
     {
         $client = self::createClient();

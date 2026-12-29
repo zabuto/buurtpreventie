@@ -37,13 +37,17 @@ final readonly class LoginRecorder
     /**
      * Runs once the member is in the token storage, so the entry names the member as actor. A member who never set a
      * password gets an account here, so the first login is known however the member logged in. The login ends every open
-     * invitation, as a member with a way in needs none.
+     * invitation, as a member with a way in needs none. A member deactivated or erased while the login waited gets no
+     * entry and no account: the next request refuses the session.
      */
     public function loggedIn(Uuid $memberId, ?string $ip, LoginMethod $method): void
     {
         $this->transaction->run(function () use ($memberId, $ip, $method): void {
             // Locks the member, as sending an invitation does, so one sent at the same moment is seen here.
-            $this->members->isActiveUntilCommit($memberId);
+            if (!$this->members->isActiveUntilCommit($memberId)) {
+                return;
+            }
+
             $now = $this->clock->now();
             $account = $this->accounts->ofMember($memberId);
             if (null === $account) {

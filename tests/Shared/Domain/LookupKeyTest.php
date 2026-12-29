@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tests\Shared\Domain;
 
+use App\Shared\Domain\InvalidName;
 use App\Shared\Domain\LookupKey;
-use InvalidArgumentException;
+use App\Shared\Domain\NameHoldsSecret;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -89,10 +90,40 @@ final class LookupKeyTest extends TestCase
         $this->assertSame('한글', $key->value);
     }
 
+    /**
+     * U+1D160 is one character that decomposes into three, and its parts do not compose into one.
+     */
+    #[Test]
+    public function it_takes_a_key_that_just_fits_its_column(): void
+    {
+        $key = LookupKey::fromName(\str_repeat("\u{1D160}", 33) . 'a');
+
+        $this->assertSame(100, \mb_strlen($key->value));
+    }
+
+    #[Test]
+    public function it_refuses_a_name_whose_key_is_longer_than_its_column(): void
+    {
+        $this->expectException(InvalidName::class);
+
+        LookupKey::fromName(\str_repeat("\u{1D160}", 33) . 'ab');
+    }
+
+    /**
+     * Whoever reads the name could use the secret.
+     */
+    #[Test]
+    public function it_refuses_a_name_that_holds_a_secret_of_the_app(): void
+    {
+        $this->expectException(NameHoldsSecret::class);
+
+        LookupKey::fromName('Jan bpt_' . \str_repeat('0a', 32));
+    }
+
     #[Test]
     public function it_refuses_invalid_utf8(): void
     {
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(InvalidName::class);
 
         LookupKey::fromName("Jos\xC3\x28");
     }
@@ -111,7 +142,7 @@ final class LookupKeyTest extends TestCase
     #[Test]
     public function it_refuses_a_name_without_anything_to_key(string $name): void
     {
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(InvalidName::class);
 
         LookupKey::fromName($name);
     }
@@ -132,7 +163,7 @@ final class LookupKeyTest extends TestCase
     #[Test]
     public function it_refuses_a_search_in_invalid_utf8(): void
     {
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(InvalidName::class);
 
         LookupKey::forSearch("Jos\xC3\x28");
     }
