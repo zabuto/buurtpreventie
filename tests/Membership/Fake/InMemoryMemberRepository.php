@@ -19,6 +19,9 @@ final class InMemoryMemberRepository implements MemberRepository
     /** @var array<string, Member> */
     private array $members = [];
 
+    /** @var list<list<Member>> the members of each call of updateMany() */
+    public private(set) array $updatedTogether = [];
+
     #[Override]
     public function get(Uuid $id): Member
     {
@@ -41,6 +44,24 @@ final class InMemoryMemberRepository implements MemberRepository
     public function update(Member $member): void
     {
         $this->members[$member->id()->toRfc4122()] = $member;
+    }
+
+    #[Override]
+    public function updateMany(array $members): void
+    {
+        $this->updatedTogether[] = $members;
+        foreach ($members as $member) {
+            $this->update($member);
+        }
+    }
+
+    #[Override]
+    public function getManyForUpdate(array $ids): array
+    {
+        $found = $this->getMany($ids);
+        \usort($found, static fn(Member $one, Member $other): int => $one->id()->compare($other->id()));
+
+        return $found;
     }
 
     #[Override]

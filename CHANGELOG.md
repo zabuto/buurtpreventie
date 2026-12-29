@@ -469,6 +469,7 @@ versions follow [Semantic Versioning](https://semver.org/).
   changes over REST.
 - After too many wrong passwords and too many codes, in either order, the login page and the page for the code say how
   long to wait, and do not send anyone to a password or a code that is refused.
+- Switching MCP off for every member stores all members in one go, with an audit entry for each.
 
 ### Security
 

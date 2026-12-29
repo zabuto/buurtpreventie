@@ -57,6 +57,18 @@ final class ResetMcpAllowedHandlerTest extends TestCase
     }
 
     #[Test]
+    public function it_stores_the_picked_members_in_one_go(): void
+    {
+        $jan = $this->member('jan', picked: true);
+        $piet = $this->member('piet', picked: true);
+        $this->member('kees', picked: false);
+
+        $this->handler()(new ResetMcpAllowed());
+
+        $this->assertEquals([[$jan, $piet]], $this->members->updatedTogether);
+    }
+
+    #[Test]
     public function it_records_nothing_without_picked_members(): void
     {
         $this->member('kees', picked: false);

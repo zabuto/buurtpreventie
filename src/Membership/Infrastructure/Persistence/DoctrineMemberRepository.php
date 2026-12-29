@@ -16,6 +16,7 @@ use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Query;
 use Override;
 use Symfony\Component\Uid\Uuid;
 
@@ -43,6 +44,27 @@ final readonly class DoctrineMemberRepository implements MemberRepository
         return $this->entityManager->find(Member::class, $id, LockMode::PESSIMISTIC_WRITE) ?? throw NotFound::forId('member', $id);
     }
 
+    /**
+     * The hint overwrites members already in the entity manager, so what this transaction changed is written first.
+     */
+    #[Override]
+    public function getManyForUpdate(array $ids): array
+    {
+        $this->entityManager->flush();
+        if ([] === $ids) {
+            return [];
+        }
+
+        /** @var list<Member> */
+        return $this->entityManager
+            ->createQuery(\sprintf('SELECT m FROM %s m WHERE m.id IN (:ids) ORDER BY m.id', Member::class))
+            ->setParameter('ids', \array_map(static fn(Uuid $id): string => $id->toBinary(), $ids), ArrayParameterType::BINARY)
+            ->setHint(Query::HINT_REFRESH, true)
+            ->setLockMode(LockMode::PESSIMISTIC_WRITE)
+            ->getResult()
+        ;
+    }
+
     #[Override]
     public function add(Member $member): void
     {
@@ -54,6 +76,15 @@ final readonly class DoctrineMemberRepository implements MemberRepository
     public function update(Member $member): void
     {
         $this->write($member);
+    }
+
+    /**
+     * One flush writes every change the entity manager holds.
+     */
+    #[Override]
+    public function updateMany(array $members): void
+    {
+        $this->entityManager->flush();
     }
 
     #[Override]

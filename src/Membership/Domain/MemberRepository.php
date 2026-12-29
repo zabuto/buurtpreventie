@@ -25,6 +25,16 @@ interface MemberRepository
     public function getForUpdate(Uuid $id): Member;
 
     /**
+     * Read afresh and locked for writing until the running transaction ends, as with getForUpdate(). By id, the order in
+     * which the database locks members it scans, so a role change at the same moment cannot deadlock with this.
+     *
+     * @param list<Uuid> $ids
+     *
+     * @return list<Member> the members found, by id; an unknown id is skipped
+     */
+    public function getManyForUpdate(array $ids): array;
+
+    /**
      * Writes the new member within the running transaction, so a clash with another member surfaces here.
      *
      * @throws EmailAddressTaken when another member committed the same address in the meantime
@@ -39,6 +49,13 @@ interface MemberRepository
      * @throws DisplayNameTaken when another member committed the same display name in the meantime
      */
     public function update(Member $member): void;
+
+    /**
+     * Writes the changes to all members at once, for a change that no other member can clash with.
+     *
+     * @param list<Member> $members
+     */
+    public function updateMany(array $members): void;
 
     /**
      * @param list<Uuid> $ids
