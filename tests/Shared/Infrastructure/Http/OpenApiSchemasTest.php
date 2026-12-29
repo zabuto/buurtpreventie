@@ -8,12 +8,14 @@ use App\Identity\Domain\TokenScope;
 use App\Shared\Domain\Role;
 use App\Tests\Support\OpenApiNodes;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The committed description accepts what the app sends and takes, so a client that validates against it works.
  */
+#[Group('integration')]
 final class OpenApiSchemasTest extends TestCase
 {
     /**
@@ -68,7 +70,7 @@ final class OpenApiSchemasTest extends TestCase
     /**
      * @return iterable<string, array{string, string}>
      */
-    public static function ignoredIds(): iterable
+    public static function refusedIds(): iterable
     {
         yield 'comment on a round' => ['AddRoundComment', 'roundId'];
         yield 'cancellation' => ['CancelRound', 'roundId'];
@@ -84,11 +86,11 @@ final class OpenApiSchemasTest extends TestCase
     }
 
     /**
-     * The path names the round, member or item, and a member acts for themselves: an id in the body counts for nothing.
+     * The path names the round, member or item, and a member acts for themselves: an id in the body is refused.
      */
-    #[DataProvider('ignoredIds')]
+    #[DataProvider('refusedIds')]
     #[Test]
-    public function a_request_body_asks_for_no_id_the_server_ignores(string $schema, string $id): void
+    public function a_request_body_asks_for_no_id_the_server_refuses(string $schema, string $id): void
     {
         $properties = OpenApiNodes::all()['/components/schemas/' . $schema . '/properties'] ?? [];
 

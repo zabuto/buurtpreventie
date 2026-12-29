@@ -134,7 +134,7 @@ Choose the transport "Streamable HTTP", the address `https://…/mcp` of your ap
 
 | Tool | What it does | Who |
 | --- | --- | --- |
-| `list_rounds` | Rounds in a period, with status, walkers needed, who walks and the kind of outcome | every member |
+| `list_rounds` | Rounds in a period, with status, number of walkers, minimum and maximum, open spots, who walks and the kind of outcome | every member |
 | `get_round` | One round with its walkers (display names), its result and what you can do with it; notes and comments only in the app | every member |
 | `my_rounds` | Your own upcoming rounds, walked ones that wait for your result, or all in a period, with who walks along | every member |
 | `staffing_gaps` | Upcoming rounds that need walkers, with who walks already | every member |

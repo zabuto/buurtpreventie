@@ -20,7 +20,7 @@ final readonly class ChangeRoundController
     }
 
     /**
-     * The round comes from the path: the body needs no round id, and one it carries counts for nothing.
+     * The round comes from the path: a round id in the body is refused as an unknown field.
      */
     #[OA\Patch(summary: 'Changes the start, meeting point or start note of a round.')]
     #[Route('/rounds/{roundId}', name: 'patrol_change_round', requirements: ['roundId' => Requirement::UUID], methods: ['PATCH'])]

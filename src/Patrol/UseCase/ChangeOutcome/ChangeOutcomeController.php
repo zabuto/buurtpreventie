@@ -20,7 +20,7 @@ final readonly class ChangeOutcomeController
     }
 
     /**
-     * The outcome comes from the path: the body needs no id, and one it carries counts for nothing.
+     * The outcome comes from the path: an id in the body is refused as an unknown field.
      */
     #[OA\Patch(summary: 'Changes an outcome.')]
     #[Route('/admin/outcomes/{outcomeId}', name: 'patrol_change_outcome', requirements: ['outcomeId' => Requirement::UUID], methods: ['PATCH'])]

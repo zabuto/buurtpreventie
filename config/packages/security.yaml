@@ -39,8 +39,8 @@ security:
             login_throttling:
                 limiter: app.login_rate_limiter
             # Stays logged in for 90 days from a login whose body holds "rememberMe": true; the cookie is signed with the
-            # credentials version, so a new password or a deactivation ends it on every device. The __Host- prefix
-            # requires Secure and path /, so neither may change.
+            # credentials version, so a new password, a deactivation or a new email address given by someone else ends it
+            # on every device. The __Host- prefix requires Secure and path /, so neither may change.
             remember_me:
                 secret: '%kernel.secret%'
                 name: __Host-buurtpreventie_remember

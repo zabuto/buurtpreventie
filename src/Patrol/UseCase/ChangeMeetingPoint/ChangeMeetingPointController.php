@@ -20,7 +20,7 @@ final readonly class ChangeMeetingPointController
     }
 
     /**
-     * The meeting point comes from the path: the body needs no id, and one it carries counts for nothing.
+     * The meeting point comes from the path: an id in the body is refused as an unknown field.
      */
     #[OA\Patch(summary: 'Changes a meeting point.')]
     #[Route(

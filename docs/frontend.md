@@ -218,8 +218,8 @@ reason) or `NoConnection`. `fetchFile(name)` does the same for a file and gives 
   to load again when that id changes.
 - Only the answers of the latest `load()` count, and none after the walker left the screen. An older answer may arrive
   later and would undo what the walker sees.
-- `Refresh` calls `load()` when the walker returns to the app after more than a minute. A screen with a form does not
-  use it: a half-filled form stays as it is.
+- `Refresh` calls `load()` when the walker returns to the app and its data is more than a minute old. A screen with a
+  form does not use it: a half-filled form stays as it is.
 - `MinuteClock` renders a screen that depends on the time each minute, from the data it has.
 - A change goes out once, however often its button is tapped. Changes to two rounds go out side by side.
 - `send()` reaches the app after the walker has left the screen too, so a change that fails late is told as well.

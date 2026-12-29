@@ -10,7 +10,7 @@
 | `tests/Architecture/` | The PHPat rules, the test that proves they fire, the folder layout test, the camelCase test for the keys of the outputs, and the test that every linked section of `architecture.md` exists |
 | `tests/Architecture/Fixtures/` | Deliberate violations; outside the regular PHPStan run and the autoloader |
 | `tests/<Module>/Fake/` | In-memory repositories and other small fakes of the interfaces in `Domain`, for the handler tests |
-| `tests/Shared/Fake/` | Fakes of the interfaces in `Shared\Domain`: transaction, execution context, authorization, audit trail, notifier, member directory, member names, round directory, recent authentication |
+| `tests/Shared/Fake/` | Fakes of the interfaces in `Shared\Domain`: transaction, execution context, authorization, audit trail, notifier, member directory, member names, round directory, recent authentication, deferral |
 | `tests/Support/` | `ApiTestCase` and `InMemoryKernel` for endpoint tests without a database, and the probe controllers of the in-memory kernel |
 | `tests/Database/` | The PHPUnit extension that builds the test database before the database tests |
 | `tests/Dependencies/` | Every Symfony component in `composer.json` and `composer.lock` is on the release line in `extra.symfony.require` (7.4 LTS); the Dependabot and Composer cooldowns stay at their minimums without exemptions; the PHP requirement leaves out the releases with a known critical vulnerability on every release line |
@@ -127,7 +127,7 @@ database tests with `symfony php vendor/bin/phpunit --group database`.
 
 `ConcurrentRoundTest` covers two sign-ups for the last spot, the same member signing up twice at once, a sign-up while
 the last walker leaves, a cancellation and a report of one round at once, in both orders, a sign-up while the owner
-deletes or changes the round, a comment while the owner deletes it, a deactivation next to a sign-up or a withdrawal,
+deletes or changes the round, a comment while the owner deletes it, a deactivation next to a sign-up or a withdrawal, a sign-up while the member loses the role walker,
 two runs of the reminders, the buddy mail or the buddy call at once, and a round deleted while its buddy call starts.
 `ConcurrentMeetingPointTest` covers a meeting point archived while a round is planned there or moves there.
 `ConcurrentAuditTest` covers two people who delete one comment or report, archive or restore one outcome, restore one
@@ -148,7 +148,8 @@ invitation sent while its member logs in. `ConcurrentPasswordTest` covers a new 
 the earlier one. `ConcurrentLoginTest` covers a login code or invitation presented twice at once, which logs in once.
 
 `ConcurrentMemberTest` covers a member who is erased during a change of their contact details, a comment or a reset of
-`mcpAllowed`, and a member deactivated while an invitation is issued. `ConcurrentSettingsTest` covers two changes that
+`mcpAllowed`, a member deactivated while an invitation is issued, and two admins who take each other's role, which leaves
+one admin. `ConcurrentSettingsTest` covers two changes that
 together leave a minimum above the maximum, also as the first change ever. `ConcurrentBrandImageTest` covers two logos
 uploaded at once: the second replaces the first, files included.
 
@@ -156,8 +157,9 @@ uploaded at once: the second replaces the first, files included.
 from each, and proves that it waits.
 
 `ConcurrentAuditChainTest` uses the same order for the audit chain: two sign-ups for different rounds take
-consecutive positions in an intact chain, as the second waits for the lock on the head; and a sign-up that waits for
-the round held by the first finishes without a deadlock, as the first takes the head only as its last step. It empties
+consecutive positions in an intact chain, as the second waits for the lock on the head; a sign-up that waits for
+the round held by the first finishes without a deadlock, as the first takes the head only as its last step; and so does
+an erasure next to a writer that takes the head before it. It empties
 the log before and after itself.
 
 `MakeUseCaseCommandTest` lets the generator create a use case in a temporary folder, checks that
@@ -174,7 +176,7 @@ paths, 403 there and for any write, 404 with an id in the path, 409 for a write 
 query parameters, 400 and 415 with a JSON body); and every request in `hurl/` to `{{baseUrl}}` matches a path and method of the spec, a `{parameter}` standing for one segment (`HurlRequests`). `OpenApiNamingTest`
 holds every property and query parameter of the spec to camelCase, and `OutputKeyNamingTest` the keys of
 the array shapes in the outputs. `OpenApiSummariesTest` wants a summary of one sentence for every operation, given in an
-attribute of the controller.
+attribute of the controller, or in `nelmio_api_doc.yaml` for a route the firewall answers.
 
 ## MCP tests
 
@@ -347,7 +349,7 @@ are CI jobs of their own.
 | `lint:yaml config` | Invalid YAML |
 | `composer deprecations` | A deprecation while building the container |
 | Mago format, lint, analyze | Deviating layout, any issue of the linter, warnings and errors of the analyzer; see [code-style.md](code-style.md) |
-| Rector (dry run) | Code a PHP 8.4, Symfony or PHPUnit rule of Rector would change |
+| Rector (dry run) | Code a rule of `rector.php` would change: PHP 8.4, Symfony, PHPUnit, attributes, dead code, type declarations |
 | PHPStan | Errors at level max, deprecations, PHPUnit and Symfony rules, architecture rules |
 | PHPUnit | A failing test, and also any deprecation, notice, warning or risky test |
 
@@ -443,7 +445,7 @@ that a scanner takes for a real one gets `// gitleaks:allow` at the end of its l
 | Rule | Refuses |
 | --- | --- |
 | `command-execution` | Shell commands and generated PHP (`exec()`, `eval()`, backticks, ...) outside `tools/Version/GitVersion.php`, which asks Git for the version of a build and is not in the release |
-| `unserialize` | `unserialize()` on anything but a literal string, unless `allowed_classes` is `false` |
+| `unserialize-on-variable` | `unserialize()` on anything but a literal string, unless `allowed_classes` is `false` |
 | `request-value-as-file-path` | A request value that reaches a file path |
 | `twig-raw-filter` | The `raw` filter in a template |
 | `sql-built-from-strings` | SQL or DQL built with concatenation, interpolation or `sprintf()`, also in the parts of the query builder (`select`, `from`, `join`, `where`, `groupBy`, the expression of `set`, ...). A `sprintf()` that fills in only class names (`Round::class`) stays a fixed text and is allowed, as is the `set()` of a response's headers |
@@ -451,8 +453,8 @@ that a scanner takes for a real one gets `// gitleaks:allow` at the end of its l
 | `secret-compared-with-equals` | `==`, `===`, `!=`, `!==` and `strcmp()` (and its variants) on a variable or property with `token`, `secret` or `hash` in its name; compare with `hash_equals()`. A check against `null`, a boolean, a literal or a constant is allowed |
 | `security-disabled` | `security: false` on any firewall but `dev`, and `csrf_protection: false` or `enabled: false` under it |
 | `insecure-session-cookie` | `cookie_secure: false` and `cookie_samesite: none` outside `when@test` |
-| `sql-outside-repository` | `executeQuery`, `executeStatement`, `fetch*`, `createQuery`, `createNativeQuery` and `createQueryBuilder` outside `src/*/Infrastructure/Persistence/` |
-| `weak-random-or-hash` | `md5`, `sha1`, `rand`, `mt_rand`, `uniqid`, `lcg_value` and `str_shuffle`, also `hash()`, `hash_file()` and `hash_hmac()` with `md5` or `sha1`; secrets come from `random_bytes()` and are hashed with SHA-256 |
+| `sql-outside-repository` | `executeQuery`, `executeStatement`, `executeCacheQuery`, `executeUpdate`, `fetch*`, `iterate*`, `createQuery`, `createNativeQuery` and `createQueryBuilder` outside `src/*/Infrastructure/Persistence/` |
+| `weak-random-or-hash` | `md5`, `md5_file`, `sha1`, `sha1_file`, `rand`, `srand`, `mt_rand`, `mt_srand`, `uniqid`, `lcg_value` and `str_shuffle`, also `hash()`, `hash_file()` and `hash_hmac()` with `md5` or `sha1`; secrets come from `random_bytes()` and are hashed with SHA-256 |
 | `byte-lowercase` | `strtolower()` and `strtoupper()`, which leave `É` as it is; use `mb_strtolower()` or `LookupKey` |
 | `client-file-metadata` | `getClientOriginalName()`, `getClientOriginalExtension()`, `getClientMimeType()` and `guessClientExtension()`: the client picks name and type of an upload, so the format comes from the content |
 | `twig-autoescape-disabled` | `{% autoescape false %}` in a template and `autoescape: false` in the configuration; its tests are a `.twig` and a `.test.yaml` file |

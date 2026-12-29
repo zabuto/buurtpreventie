@@ -97,8 +97,8 @@ legacy import.
   can prevent it (an account of its own, or `open_basedir`). Source: `docs/admin-guide/installation.md`.
 - N6 No HSTS while `HSTS_MAX_AGE` is 0, the default. Reason: operator choice, as a browser that has HSTS locks
   visitors out once the certificate is lost. Source: `docs/configuration.md`.
-- N7 A copied remember-me cookie that keeps working after its member logs out, until a new password, a deactivation or its
-  90 days, counted from the login, end it. Reason: accepted risk; the copy takes access to the device or browser, and a session from the cookie
+- N7 A copied remember-me cookie that keeps working after its member logs out, until a new password, a deactivation, a new
+  email address given by someone else or its 90 days, counted from the login, end it. Reason: accepted risk; the copy takes access to the device or browser, and a session from the cookie
   passes no action of I6 without a login code or the password. Source: `docs/adr/0006-authentication.md`.
 - N8 Failed logins on one address from many IP addresses, which no limit counts together. Reason: accepted risk; a
   password has at least 15 characters and is not easy to guess, and a limit per address would let anyone keep a member
@@ -219,8 +219,8 @@ legacy import.
     actor's name is not one (N1). Enforced: `ChainVerifier`.
   - I26 A CSV cell in which `=`, `+`, `-`, `@`, a tab or a carriage return starts a formula, at its start or after a
     semicolon or line break, gets an apostrophe there. Enforced: `ListAuditEntriesOutput`.
-  - I47 No entry holds a password, token or invitation: a field named after one is refused, and one typed in a text
-    is cut to its prefix. Enforced: `AuditEntry::of`.
+  - I47 No entry holds an API token, an invitation secret or a field for a password: a field whose name contains `password`,
+    `secret`, `token` or `hash` is refused, and a token or invitation secret in a text is cut to its prefix. Enforced: `AuditEntry::of`.
 - sinks: CSV export, erasure of actor names (`EraseActorName`)
 
 ### S7 Mail
@@ -277,8 +277,8 @@ legacy import.
 - invariants:
   - I33 Sessions are files in `var/sessions/`, outside `public/`, and each session that starts removes those unused for an
     hour. Enforced: `framework.yaml` `session.save_path` and `session.gc_*`, `SessionLifetimeTest`.
-  - I34 A remember-me cookie is signed with `APP_SECRET` and the member's `credentialsVersion`, so a new password
-    or a deactivation ends it on every device. Enforced: `security.yaml` `remember_me.signature_properties`.
+  - I34 A remember-me cookie is signed with `APP_SECRET` and the member's `credentialsVersion`, so a new password,
+    a deactivation or a new email address given by someone else ends it on every device. Enforced: `security.yaml` `remember_me.signature_properties`.
   - I35 Where the host reads `.htaccess`, every request maps into `public/`, so nothing outside it is served; without
     `mod_rewrite` the host answers 500. Enforced: `.htaccess`, `public/.htaccess`, `HtaccessTest`.
   - I36 The session and remember-me cookies carry the `__Host-` prefix, so no other host can set them. Enforced:

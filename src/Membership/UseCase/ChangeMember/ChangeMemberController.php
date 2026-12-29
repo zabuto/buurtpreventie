@@ -20,7 +20,7 @@ final readonly class ChangeMemberController
     }
 
     /**
-     * The member comes from the path: the body needs no member id, and one it carries counts for nothing.
+     * The member comes from the path: a member id in the body is refused as an unknown field.
      */
     #[OA\Patch(summary: 'Changes the details of a member.')]
     #[Route('/admin/members/{memberId}', name: 'membership_change_member', requirements: ['memberId' => Requirement::UUID], methods: ['PATCH'])]

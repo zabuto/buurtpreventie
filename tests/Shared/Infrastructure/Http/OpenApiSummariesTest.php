@@ -6,6 +6,7 @@ namespace App\Tests\Shared\Infrastructure\Http;
 
 use App\Tests\Support\OpenApiNodes;
 use OpenApi\Annotations\Operation;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ReflectionAttribute;
@@ -15,6 +16,7 @@ use Symfony\Component\Finder\Finder;
 /**
  * The summary is what a reader of the API description sees first: one sentence on what the operation does.
  */
+#[Group('integration')]
 final class OpenApiSummariesTest extends TestCase
 {
     /** The routes the firewall answers; nelmio_api_doc.yaml describes them, as they have no controller. */

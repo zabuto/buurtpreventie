@@ -19,7 +19,7 @@ final readonly class ChangeOwnContactDetailsController
     }
 
     /**
-     * Always for the member acting: a member id in the body counts for nothing.
+     * Always for the member acting: a member id in the body is refused as an unknown field.
      */
     #[OA\Patch(summary: 'Changes your own contact details, sharing consent, language and mail settings.')]
     #[Route('/me', name: 'membership_change_own_contact_details', methods: ['PATCH'])]

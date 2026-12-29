@@ -33,9 +33,9 @@ the token storage, with the member and the channel.
 
 - **The token authenticator is a class of our own**, not Symfony's `access_token`, which skips a request without a
   header so that a missing token would never reach our log. It looks the token up by the SHA-256 of its secret, and
-  names every reason to refuse: malformed, unknown, revoked, expired, member deactivated or erased. A refusal is a
-  401 without a body, with `WWW-Authenticate: Bearer`; the reason goes to the log only. `markUsed()` writes at most
-  once a minute.
+  names every reason to refuse: tokens switched off, malformed, unknown, revoked, expired, member deactivated or
+  erased. A refusal is a 401 without a body, with `WWW-Authenticate: Bearer`; the reason goes to the log only.
+  `markUsed()` writes at most once a minute.
 - **Login with a password, a code or an invitation and the confirmation of a session are authenticators** on the
   browser firewall, not `json_login` and not use cases. The member user carries no hash, the checks are steps of the
   passport, so Symfony's login throttling decides before anything is hashed, and an unknown address costs the same
@@ -72,8 +72,8 @@ the token storage, with the member and the channel.
   `__Host-` prefix makes the browser refuse the cookie from any other host, a sibling subdomain included. The app sets the
   clean-up itself, as hosts differ in it: every session that starts removes those unused for 60 minutes.
 - **Stay logged in for 90 days** with Symfony's `remember_me`, signed over the member and the moment of the last
-  new password or deactivation: either one ends every remembered device, and every session but the one that set the
-  password. The 90 days count from the login: a session that starts from the cookie leaves its end as it is
+  new password, deactivation or new email address given by someone else: each of them ends every remembered device, and
+  every session but the one that set the password. The 90 days count from the login: a session that starts from the cookie leaves its end as it is
   (`RememberedLogin`), so a member logs in once every 90 days. A logout clears the cookie on that device only, and a
   copy of it keeps working: ending it there would log the member out on every device, or take a table of devices. For
   the same reason a request of another tab that the API handles after the logout opens a session on that device, which
