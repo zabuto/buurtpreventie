@@ -46,7 +46,7 @@ This is the only list of walker screens on a phone; the phase plan points here. 
 gets a row here with status "draft" and its height in the same change. Canvas titles are quoted from the canvas,
 without the mark in front and the status after the "·".
 
-As of 29 December 2026, version `1798500837-2255` of the canvas.
+As of 29 December 2026, version `1798502230-b8ce` of the canvas.
 
 ### Sign-in
 
@@ -337,8 +337,8 @@ another theme or in dark mode.
 | Light | Dark | In the canvas | In the app | Used for |
 | --- | --- | --- | --- | --- |
 | `#1D4ED8` | `#93B4FC` | primair | primary colour | buttons, links, the active tab, the bar at "Je volgende ronde", the border of a chosen option |
-| `#1E3A8A` | `#DBE5FF` | accent | accent | the initials, the focus ring, a link under the mouse |
-| `#E8EEFC` | `#343E51` | accentvlak | primary colour at 10%, in dark mode 20% | the circle behind the initials |
+| `#1E3A8A` | `#DBE5FF` | accent | accent | the initials, the text of "Jij loopt mee", the focus ring, a link under the mouse |
+| `#E8EEFC` | `#343E51` | accentvlak | primary colour at 10%, in dark mode 20% | behind the initials, "Jij loopt mee", the walker's own round in the calendar, and the numbers of the steps on App op de telefoon |
 
 The app works out the accentvlak, so a theme or an own colour needs no value for it. For Blue that gives `#E8EDFB` in
 light mode, which looks the same.

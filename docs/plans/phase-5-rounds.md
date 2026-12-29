@@ -108,7 +108,7 @@ grootte van de app) in `docs/plans/phase-5.md`.
 
 ## Ontwerp
 
-Punten 1 tot en met 14 vullen in wat de beslissingen openlaten. In `draft` kan de gebruiker ze nog wijzigen.
+Punten 1 tot en met 17 vullen in wat de beslissingen openlaten. In `draft` kan de gebruiker ze nog wijzigen.
 
 1. **Eén scherm Ronde (`frontend/js/screens/round.js`), één functie die de toestand kiest**, in `frontend/js/rounds.js`,
    uit het antwoord, de eigen `id` en de klok. De eerste rij die past, telt:
@@ -181,6 +181,32 @@ Punten 1 tot en met 14 vullen in wat de beslissingen openlaten. In `draft` kan d
     - **De app sorteert**, met de regels van de gekozen taal (`Intl.Collator`), uit één functie voor elk scherm. De API
       geeft de lopers in de volgorde van aanmelden en weet niet in welke taal de lijst in beeld komt. Alternatief: de
       API sorteert; dan verandert de volgorde ook voor MCP en voor andere programma's.
+15. **Het blok LOPERS heeft een regel per loper, en een regel voor een lege plek** (besloten op 29 december 2026).
+    Alleen vóór de start is er een lege plek, en nooit meer dan één regel, hoeveel lopers er ook bij kunnen. De eerste
+    rij die past, telt:
+
+    | Ronde | Lege plek |
+    | --- | --- |
+    | `round-alone` | "?" met "Nog geen loopmaatje" |
+    | `seeking_buddy` | "?" met "Nog 1 loper nodig"; het aantal is `minimumWalkers` min `walkerCount` |
+    | `round-open-spots` | "+" met "Er kunnen nog 5 lopers bij"; het aantal is `openSpots` |
+    | `round-with-others`, `round-full`, `round-just-full` | geen |
+
+    - **De loper zelf** staat bovenaan, met een vinkje en "(jij)" achter de naam. Bellen kan alleen op een eigen ronde.
+    - **Op `round-full` en `round-just-full`** staan de namen als één zin, zonder rondjes: "Abdelrahman, Jan B., Jan H.,
+      Marie-Louise, Sanne, Wilhelmina en Yıldız". Zo blijft een lange lijst kort. Op een eigen ronde die vol is, houdt
+      elke loper een regel, want daar staat de knop om te bellen.
+16. **De plek staat onder STARTPUNT of onder AFSPRAAK** (besloten op 29 december 2026), vóór en tijdens de ronde:
+    - **STARTPUNT** staat op een ronde waar het lid niet op staat, met alleen de plek.
+    - **AFSPRAAK** staat op een eigen ronde, met "Start: " en de plek, de opmerkingen en de link "Opmerking". Is er geen
+      plek, dan staat er "Start: nog niet afgesproken".
+    - Een coördinator ziet op een ronde van anderen ook STARTPUNT. De API geeft de opmerkingen daar wel (beslissing 78);
+      ze tonen hoort bij de schermen van de coördinator (fase 5b).
+17. **"Vandaag" en "Deze week" staan alleen op een ronde waar de loper aan mee kan doen** (besloten op 29 december
+    2026): `round-buddy-needed` en `round-open-spots`. Vandaag geeft "Vandaag", een latere dag tot en met zondag "Deze
+    week", en een ronde daarna heeft geen van beide. De dag volgt de klok in Nederland, zoals op Start (beslissing
+    48). Het label is grijs en staat vóór "Loopmaatje nodig" of "Genoeg lopers". Op een eigen ronde staat daar "Jij
+    loopt mee", op het lichte vlak van de accentkleur.
 
 | Route | Scherm | Fase |
 | --- | --- | --- |
@@ -230,8 +256,9 @@ Hangt af van: fase 1, Open vraag 1. Schermen: `round-buddy-needed`, `round-open-
 `round-with-others`, `round-alone`, `round-full`, `buddy-needed-list`, en `start`, `start-during-round`, `start-empty`
 en `no-connection` in het ontwerp van 28 december 2026.
 
-- [ ] De zes schermen op één component, met de tekst over de herinnering zonder aantal dagen (beslissing 53). (Open
-  vraag 1)
+- [ ] De zes schermen op één component, met de tekst over de herinnering zonder aantal dagen (beslissing 53). Het blok
+  LOPERS, STARTPUNT of AFSPRAAK, en de labels volgen Ontwerp, punten 15 tot en met 17, met een test per rij van de
+  tabel, met een minimum van drie lopers, en voor vandaag, zondag en de maandag erna. (Open vraag 1)
 - [ ] De knoppen volgen `actions` (beslissing 52), met een browsertest per toestand, ook als `actions` leeg is, en voor
   een coördinator op een ronde van anderen, op een eigen ronde alleen en op een eigen ronde met een loopmaatje (Regels,
   punt 1). De knoppen van 3b openen In aanbouw. (Open vraag 1)
@@ -270,7 +297,8 @@ Hangt af van: fase 2, Open vraag 1. Schermen: `round-in-progress`, `round-starte
 `round-past-unreported`.
 
 - [ ] De ronde die nu bezig is en de ronde zonder loopmaatje, met een vaste klok vóór, op en na de start. Het scherm
-  wisselt vanzelf van toestand als de minuut omslaat (beslissing 46). (Open vraag 1)
+  wisselt vanzelf van toestand als de minuut omslaat (beslissing 46). Er is dan geen lege plek (Ontwerp, punt 15), en
+  wie niet meeloopt, ziet STARTPUNT (punt 16). (Open vraag 1)
 - [ ] Spoed en contact in de bovenbalk met de tests uit beslissing 46: 16 en 15 minuten vóór de start, 4 uur erna, na
   een terugmelding, bij een afgelaste ronde en voor wie niet meeloopt. (Open vraag 1)
 - [ ] Op 320 px staat de tekst "Spoed en contact" er en is "Terug" alleen de pijl, met een test op de zichtbare tekst en

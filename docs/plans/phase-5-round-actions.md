@@ -88,7 +88,7 @@ verwijderen) in `docs/plans/phase-5.md`.
 
 ## Ontwerp
 
-Punten 1 tot en met 9 vullen in wat de beslissingen openlaten. In `draft` kan de gebruiker ze nog wijzigen.
+Punten 1 tot en met 10 vullen in wat de beslissingen openlaten. In `draft` kan de gebruiker ze nog wijzigen.
 
 1. **Elk scherm haalt eerst de ronde op en kijkt in `actions`.** Mag de actie niet (meer), dan opent de ronde, met een
    melding in gewone taal. Zo werkt ook een adres dat een loper bewaarde. Hetzelfde geldt voor een coördinator bij
@@ -122,6 +122,10 @@ Punten 1 tot en met 9 vullen in wat de beslissingen openlaten. In `draft` kan de
 8. **Het dagdeel is een hulp bij het kiezen** en gaat niet naar de API: die rekent het uit de begintijd.
 9. **Toelichting verdwijnt bij een uitkomst zonder toelichting** (beslissing 54). Kiest de loper daarna weer een andere
    uitkomst, dan staat de tekst er nog; alleen wat in beeld is, gaat mee.
+10. **"Niets bijzonders" is vooraf gekozen op Resultaat melden** (besloten op 29 december 2026), want zo gaan de meeste
+    rondes. De app kiest op soort en niet op naam: de eerste uitkomst met `nothing_to_report`. Heeft de vereniging er
+    zo geen, dan is er niets gekozen. Alternatief: nooit iets vooraf kiezen; dan kost elke melding een tik meer, maar
+    kan niemand per ongeluk "Niets bijzonders" versturen na een incident.
 
 | Route | Scherm | "Annuleren" gaat naar | Fase |
 | --- | --- | --- | --- |
@@ -179,7 +183,8 @@ Hangt af van: fase 1, Open vraag 1. Schermen: `add-comment`, `delete-comment`.
 Hangt af van: fase 1, Open vraag 1. Schermen: `report-result`, `round-not-walked`.
 
 - [ ] De uitkomsten uit `GET /outcomes` in de volgorde van de API, met de uitleg per `kind` uit de vertalingen
-  (beslissing 54), ook met twee uitkomsten van dezelfde soort en zonder uitkomst. (Open vraag 1)
+  (beslissing 54), ook met twee uitkomsten van dezelfde soort en zonder uitkomst. De eerste met `nothing_to_report` is
+  vooraf gekozen (Ontwerp, punt 10), met een test voor een lijst zonder die soort. (Open vraag 1)
 - [ ] Toelichting alleen bij `remarks` en `incident` (Ontwerp, punt 9), met een test op wat er verstuurd wordt. (Open
   vraag 1)
 - [ ] Versturen, de melding met "Ongedaan maken", en een ronde die een ander net meldde. (Open vraag 1)
