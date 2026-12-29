@@ -16,8 +16,9 @@ use Symfony\Component\Validator\Constraints\DateTime;
 use Symfony\Component\Validator\Validation;
 
 /**
- * The constraint for a date also accepts a moment that a handler cannot read (an offset of 25 hours or more) or that a
- * DATETIME column cannot hold (outside the years 1 to 9999 in UTC). Without a check of its own the request ends in a 500.
+ * The constraint for a date also accepts a moment that a handler cannot read (such as an offset of 25 hours, or +1:60)
+ * or that a DATETIME column cannot hold (outside the years 1 to 9999 in UTC). Without a check of its own the request
+ * ends in a 500.
  */
 #[Group('integration')]
 final class MomentInputTest extends TestCase
@@ -27,6 +28,13 @@ final class MomentInputTest extends TestCase
         '2026-11-30T22:00:00-25:00',
         '2026-11-20T22:00:00+01:60',
         '2026-11-20T22:00:00+0199',
+        '2026-11-20T22:00:00+1:60',
+        '2026-11-20T22:00:00+01:00:99',
+        '2026-11-20T2:0:0+01:60',
+        '26-11-20T22:00:00+00:60',
+        '2026-11-20T22:00:00+1',
+        '2026-11-20T22:00:00CET',
+        '2026-11-20T22:00:00Europe/Amsterdam',
         '9999-12-31T23:00:00-05:00',
         '0000-01-01T00:00:00+05:00',
     ];

@@ -459,8 +459,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Two first changes of the settings at the same moment both succeed or name the conflict.
 - Erasing a member succeeds, and leaves other requests working, when an entry is added to the audit log at the same
   moment.
-- A date with an offset that does not exist, or in the year 0 or 9999, which can fall in a year the database cannot hold,
-  is refused with a field error, for a round, a period, the audit log and the end of a token.
+- A date without an offset such as `+01:00` or `Z`, or in the year 0 or 9999, which can fall in a year the database cannot
+  hold, is refused with a field error, for a round, a period, the audit log and the end of a token.
 - A new integration with a year of five digits gets a message at the date, and the button works.
 - A database password with several URL-encoded characters in `DATABASE_URL` works: the app takes the address as it is.
 - The mail about the daily limit of a token says that the token can look nothing up for a while. It can still make
