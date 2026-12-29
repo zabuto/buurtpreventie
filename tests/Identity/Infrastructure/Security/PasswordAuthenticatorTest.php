@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tests\Identity\Infrastructure\Security;
 
+use App\Identity\Domain\Invitation;
 use App\Identity\Domain\PasswordHasher;
 use App\Shared\Domain\AuditedAction;
+use App\Tests\Identity\Fake\InMemoryInvitationRepository;
 use App\Tests\Membership\Fake\InMemoryMemberRepository;
 use App\Tests\Membership\Fake\MemberFixture;
 use App\Tests\Shared\Fake\RecordingAuditTrail;
@@ -16,6 +18,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use SensitiveParameter;
+use Symfony\Component\Clock\MockClock;
 
 #[Group('functional')]
 final class PasswordAuthenticatorTest extends PasswordLoginTestCase
@@ -66,6 +69,38 @@ final class PasswordAuthenticatorTest extends PasswordLoginTestCase
             self::service(RecordingAuditTrail::class)->recorded,
         );
         self::assertEquals(new DateTimeImmutable(InMemoryKernel::NOW), self::account($jan)->lastLoginAt());
+    }
+
+    /**
+     * An invitation is for a member without a way in.
+     */
+    #[Test]
+    public function it_ends_the_open_invitations_of_the_member_and_of_nobody_else(): void
+    {
+        $client = self::client();
+        $now = self::service(MockClock::class)->now();
+        $invitations = self::service(InMemoryInvitationRepository::class);
+        $ofJan = Invitation::issue(self::memberWithPassword()->id(), 'bpi_' . \str_repeat('a', 64), $now);
+        $ofPiet = Invitation::issue(self::memberWithPassword('piet@example.org', 'Piet de Vries', 'Piet V.')->id(), 'bpi_' . \str_repeat('b', 64), $now);
+        $invitations->add($ofJan);
+        $invitations->add($ofPiet);
+
+        self::logIn($client, 'jan@example.org', self::PASSWORD);
+
+        self::assertSame([false, true], [$ofJan->isOpenAt($now), $ofPiet->isOpenAt($now)]);
+    }
+
+    #[Test]
+    public function it_leaves_an_invitation_open_after_a_failed_attempt(): void
+    {
+        $client = self::client();
+        $now = self::service(MockClock::class)->now();
+        $invitation = Invitation::issue(self::memberWithPassword()->id(), 'bpi_' . \str_repeat('a', 64), $now);
+        self::service(InMemoryInvitationRepository::class)->add($invitation);
+
+        self::logIn($client, 'jan@example.org', 'lantaarn-paal-43');
+
+        self::assertTrue($invitation->isOpenAt($now));
     }
 
     /**

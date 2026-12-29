@@ -6,6 +6,21 @@ The app works over HTTPS only: it refuses a request over plain `http://`, and on
 sends a browser that opens such an address on to HTTPS. Set up a certificate for the address
 of the app before you install it; most hosting panels offer a free one.
 
+## Production mode
+
+An installation runs in production mode, `APP_ENV=prod`. A release has this set in its file `.env`. When you install the
+app from a copy of the repository instead, add this line to `.env.local`:
+
+```text
+APP_ENV=prod
+```
+
+Never put another value there on a server. The other modes are for developers: they show the inside of the app in an error
+page and answer over plain `http://`.
+
+**Check it.** Open an address of the app that does not exist, such as `https://buurtpreventie.example.org/nothing-here`.
+You must see a short error page, without a list of files and lines of code.
+
 ## Document root
 
 The document root is the folder the web server shows to visitors. Only the folder `public/` of the app belongs

@@ -494,6 +494,14 @@ versions follow [Semantic Versioning](https://semver.org/).
   code gets the same answers for every address. Its limit counts an IPv6 network as one address.
 - A new email address for a member ends the login codes and invitations that went to the old one, also when one is
   asked for at the same moment.
+- `GET /api/v1/me/export` lists the API tokens of the member in the browser only; with an API token, `tokens` is null.
+- A release runs with `APP_ENV=prod` unless `.env.local` says otherwise; a checkout for development stays on `dev`. The
+  installation guide names it.
+- The Claude Code plugin connects over HTTPS only: a member types the address of the app without `https://`.
+- A login that renews the hash of a password leaves a password alone that the member sets at the same moment.
+- The app cleans up sessions itself, whatever the `php.ini` of the host says: each session that starts removes those
+  unused for 60 minutes.
+- A login by any method and a new password end the open invitations of the member.
 - A request to `/mcp` above 128 KiB is the 413 problem `content_too_large`.
 - The default icon is drawn once per size and colour, and then comes from the cache.
 - The limits of an API token count every message of an MCP batch, and an MCP subscription ends at once.

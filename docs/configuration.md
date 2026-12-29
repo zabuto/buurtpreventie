@@ -25,7 +25,7 @@ Symfony reads `.env`, then `.env.local` (not in `test`), then `.env.dev` or `.en
 
 | Variable | Purpose | Default |
 | --- | --- | --- |
-| `APP_ENV` | Environment: `dev`, `test` or `prod` | `dev` |
+| `APP_ENV` | Environment: `dev`, `test` or `prod`. An installation runs in `prod` only | `prod` in a release, whose `.env` `git archive` fills in; `dev` in a checkout |
 | `APP_SECRET` | Key for signed values such as CSRF tokens. Unique and secret per installation, and always generated, never typed: `php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'` makes one for `.env.local` | required in production, in `.env.local` |
 | `AUDIT_SECRET` | Key of the hash chain in the audit log (HMAC-SHA-256), apart from `APP_SECRET`, so replacing that leaves the chain intact. Generated like `APP_SECRET`. Without it the app writes no audit entry, so every change fails; a lost key leaves the chain impossible to check, so it belongs in the backup, kept apart from the database backup. Replacing it is not built | none: required everywhere, in `.env.local`; in `test` a public value in `.env.test` |
 | `DATABASE_URL` | Database connection. Locally the Symfony CLI sets it from the `database` container in `compose.yaml`; on a server it goes in `.env.local`, such as `mysql://db_user:db_password@localhost:3306/db_name?charset=utf8mb4` for MariaDB and MySQL alike. URL-encode special characters in the password (`@` becomes `%40`, `:` `%3A`, `/` `%2F`, `#` `%23`, `%` `%25`), or the connection fails with a misleading error. Leave out `serverVersion`: hosts upgrade without notice, and a stale version makes Doctrine generate SQL for the wrong platform; without it, DBAL reads the version when it connects. Tests add `_test` to the database name | none; in `test`, an unreachable address in `.env.test`, so the kernel boots and the database tests skip |
@@ -202,7 +202,7 @@ The input of a use case refuses a longer value; the column holds at least as muc
 | API token secret | `bpt_` and 64 hexadecimal characters from 32 random bytes, stored as SHA-256; any other value is refused | `ApiToken`, `RandomSecretGenerator` |
 | API token scopes | At least one of `read`, `write` and `admin` | `CreateApiToken`, `TokenScope` |
 | API token expiry | Always, after the moment of creation and at most 365 days later | `ApiToken::MAXIMUM_LIFETIME_IN_DAYS` |
-| Session | Cookie `__Host-buurtpreventie_session`: `Secure`, `HttpOnly`, `SameSite=Lax`, path `/`, no domain; files in `var/sessions/<env>/`; a new id at login | `config/packages/framework.yaml` |
+| Session | Cookie `__Host-buurtpreventie_session`: `Secure`, `HttpOnly`, `SameSite=Lax`, path `/`, no domain; files in `var/sessions/<env>/`; a new id at login. A session nobody used for 60 minutes is removed as soon as any session starts, whatever the `php.ini` of the host says | `config/packages/framework.yaml` |
 | Failed logins | 5 per address (or login challenge, or invitation) and IP address in 15 minutes, 30 per IP address in an hour, for IPv6 per /64 network, then 429; a successful login clears the first count | `config/packages/rate_limiter.yaml` |
 | Login code | Six digits, 60 minutes, once, at most 5 attempts; a code that is used ends the other open codes of the member | `LoginChallenge` |
 | Login code requests | 3 per address and IP address, 6 per address from all IP addresses and 10 per IP address in an hour, for IPv6 per /64 network, then 429 | `config/packages/rate_limiter.yaml` |
@@ -210,7 +210,7 @@ The input of a use case refuses a longer value; the column holds at least as muc
 | Mails about a withdrawal | 2 in 24 hours per walker and round, to the other walkers of a round that drops below its minimum; withdrawing itself has no limit | `config/packages/rate_limiter.yaml` (`withdrawal_mails`) |
 | Locks of the limits above | One file per limit and key in `var/lock/<env>/`, so requests at the same moment each count. The PHP user writes there, on a disk that supports `flock()`; the files stay behind, empty and without an address in their name | `config/packages/lock.yaml` |
 | MCP sessions | Only for a client of the handshake era: the negotiated revision and what the client says about itself, one hour, in `var/cache/<env>/mcp-sessions/` | `config/packages/mcp.yaml` |
-| Invitation | `bpi_` and 64 hexadecimal characters, stored as SHA-256; 48 hours, once; a new invitation ends the earlier ones | `Invitation` |
+| Invitation | `bpi_` and 64 hexadecimal characters, stored as SHA-256; 48 hours, once; a new invitation, a login by any method and a new password end the open ones | `Invitation` |
 | Stay logged in | Cookie `__Host-buurtpreventie_remember` for 90 days: `Secure`, `HttpOnly`, `SameSite=Lax`, path `/`, no domain; ends with a new password or a deactivation | `config/packages/security.yaml` |
 | Recent login | 15 minutes after a login or a confirmation with a code or password; needed for a new password, a new API token, adding a member with a role, changing the email address of a member, changing roles, erasing a member and seeing the secret of an invitation. A console command run as a member counts as recent | `TokenRecentAuthentication`, `RunAs` |
 | Own activity | 50 entries per page, newest first | `ListOwnActivityHandler::PAGE_SIZE` |

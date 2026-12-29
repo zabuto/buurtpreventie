@@ -15,6 +15,7 @@ final readonly class ExportOwnDataOutput
     /**
      * @param array{id: string, email: string|null, name: string|null, displayName: string|null, phone: string|null, address: string|null, roles: list<string>, consentContactShare: bool, notifyOpenRounds: bool, language: string|null, certified: bool, mcpAllowed: bool} $profile
      *     as GetOwnProfileOutput gives it, without the state of the session
+     * @param ListApiTokensOutput|null $tokens the tokens that are not revoked; null for a request with an API token
      * @param list<array{occurredAt: string, action: string, subjectType: string, subjectId: string|null, roundStartsAt: string|null, channel: string, changes: ArrayObject<string, array{old: scalar|null, new: scalar|null}>}> $activity
      *     every entry, newest first, as ListOwnActivityOutput gives them
      */
@@ -55,7 +56,7 @@ final readonly class ExportOwnDataOutput
         public array $profile,
         public GetOwnAccountOutput $account,
         public ExportOwnPatrolDataOutput $patrol,
-        public ListApiTokensOutput $tokens,
+        public ?ListApiTokensOutput $tokens,
         public array $activity,
     ) {
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Patrol\Infrastructure\Persistence\Concurrency;
 
+use App\Identity\Domain\Account;
 use App\Membership\Domain\Member;
 use App\Membership\Domain\MemberDetails;
 use App\Patrol\Domain\Catalogue\MeetingPoint;
@@ -105,6 +106,7 @@ abstract class RoundRaceTestCase extends KernelTestCase
         $this->connection->executeStatement('DELETE FROM buddy_mail_day');
         $this->connection->executeStatement('DELETE FROM login_challenge WHERE member_id IN (?)', [$members], [ArrayParameterType::BINARY]);
         $this->connection->executeStatement('DELETE FROM invitation WHERE member_id IN (?)', [$members], [ArrayParameterType::BINARY]);
+        $this->connection->executeStatement('DELETE FROM account WHERE member_id IN (?)', [$members], [ArrayParameterType::BINARY]);
         $this->connection->executeStatement('DELETE FROM member WHERE id IN (?)', [$members], [ArrayParameterType::BINARY]);
         $this->connection->executeStatement('DELETE FROM outcome WHERE id IN (?)', [$outcomes], [ArrayParameterType::BINARY]);
         $this->connection->executeStatement("DELETE FROM setting WHERE name IN ('patrol.minimum_walkers', 'patrol.maximum_walkers')");
@@ -238,6 +240,15 @@ abstract class RoundRaceTestCase extends KernelTestCase
         $this->memberIds[] = $member->id();
 
         return $member->id();
+    }
+
+    final protected function passwordHash(Uuid $member, string $hash): void
+    {
+        $account = Account::open($member);
+        $account->renewPasswordHash($hash);
+        $this->entityManager->persist($account);
+        $this->entityManager->flush();
+        $this->entityManager->clear();
     }
 
     final protected function round(Uuid $owner, int $maximumWalkers, string $startsAt = '+1 day', string $createdAt = 'now'): Uuid

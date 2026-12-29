@@ -9,10 +9,10 @@
     "license": "PolyForm-Noncommercial-1.0.0",
     "keywords": ["neighbourhood-watch", "mcp"],
     "userConfig": {
-        "server_url": {
+        "app_address": {
             "type": "string",
             "title": "App address",
-            "description": "The address of your Buurtpreventie app, such as https://buurtpreventie.example.org, without /mcp",
+            "description": "The address of your Buurtpreventie app, without https:// in front and without /mcp, such as buurtpreventie.example.org. The plugin always connects over https",
             "required": true
         },
         "token": {

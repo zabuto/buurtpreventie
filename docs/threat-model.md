@@ -7,9 +7,9 @@ A statement marked `(assumed)` is not shown by the repository.
 A Symfony 7.4 app for one neighbourhood watch association: members plan rounds on foot, find a buddy and report back.
 Entry points, all calling the same use cases: REST under `/api/v1`, MCP at `/mcp` (Streamable HTTP) and over STDIO, and
 console commands. One installation per association, with one or a few admins, on shared hosting, on its own subdomain
-or in a path, in an account that may hold other software. HTTPS only (I37); on Apache and LiteSpeed `public/.htaccess`
-redirects `GET` and `HEAD` to it; the host has a certificate (assumed). HSTS goes out on API and MCP answers only once
-`HSTS_MAX_AGE` is above 0 (default 0). Built for a server without a proxy or CDN in front: per-IP limits use the
+or in a path, in an account that may hold other software. A release runs in `prod`, HTTPS only (I37);
+on Apache and LiteSpeed `public/.htaccess` redirects `GET` and `HEAD` to it; the host has a certificate (assumed). HSTS
+goes out on API and MCP answers only once `HSTS_MAX_AGE` is above 0 (default 0). Built for a server without a proxy or CDN in front: per-IP limits use the
 connecting address; behind one, the operator sets `SYMFONY_TRUSTED_PROXIES` to its addresses only. The document root
 is `public/`, or the project sits in the web root of an Apache or LiteSpeed host that reads `.htaccess` (assumed). The
 operator publishes SPF and DMARC where the DNS allows, DKIM where the host signs mail, and redirects the legacy app's
@@ -130,7 +130,8 @@ legacy import.
     member, and the attempt is stored before the answer. To confirm a session it is accepted only for the member of
     that session; a challenge of anyone else ends alike and stays unused. Enforced: `LoginCodeCheck::member`,
     `LoginCodeCheck::confirms`.
-  - I3 An invitation of an active member is accepted once, until it expires or is replaced. Enforced: `InvitationCheck`.
+  - I3 An invitation of an active member is accepted once, until it expires, is replaced, or the member logs in by any
+    method or sets a password. Enforced: `InvitationCheck`, `LoginRecorder::loggedIn`, `SetPasswordHandler`.
   - I4 A session of a deactivated or erased member ends on its next request, and no session, remember-me cookie,
     invitation or login code from before a deactivation works after a reactivation. Enforced: `MemberUserProvider`,
     `DeactivateMemberHandler`.
@@ -152,7 +153,8 @@ legacy import.
   - I8 A token request needs `admin` under `/api/v1/admin/`, `write` for an unsafe method outside `/mcp`, `read`
     otherwise. Enforced: `TokenScopeGuard::requiredScope`.
   - I9 A token never lists, creates or revokes tokens, of its member or of others; deactivating or erasing a member
-    with an `admin` token revokes theirs. Enforced: `TokenManagementGuard`.
+    with an `admin` token revokes theirs. The own-data export leaves its list of tokens out for a token. Enforced:
+    `TokenManagementGuard`, `ExportOwnDataHandler`.
   - I10 Every token request that passes the scope checks counts towards its token's limits, a list of MCP messages once
     per message. Enforced: `TokenRateLimit`.
 - sinks: `ApiToken::markUsed`, every handler a token reaches
@@ -237,10 +239,10 @@ legacy import.
 ### S9 AI client plugin
 - paths: `plugins/buurtpreventie/**`, `.claude-plugin/**`
 - reached by: P7
-- input: the server URL and token a member configures
+- input: the app address and token a member configures
 - invariants:
-  - I30 `.mcp.json` takes the token only from the member's configuration, and the marketplace fetches the plugin from
-    `main`. Enforced: `tests/Shared/Infrastructure/Mcp/AgentPluginTest.php`.
+  - I30 `.mcp.json` takes the token only from the member's configuration and sends it over HTTPS only, whatever address
+    the member types, and the marketplace fetches the plugin from `main`. Enforced: `tests/Shared/Infrastructure/Mcp/AgentPluginTest.php`.
 - sinks: the member's AI client
 
 ### S10 Dependencies and CI
@@ -259,7 +261,8 @@ legacy import.
 - reached by: P1, P2, P4
 - input: requests for any path under the document root, `X-Forwarded-Proto`, parent-domain cookies, the account's files
 - invariants:
-  - I33 Sessions are files in `var/sessions/`, outside `public/`. Enforced: `framework.yaml` `session.save_path`.
+  - I33 Sessions are files in `var/sessions/`, outside `public/`, and each session that starts removes those unused for an
+    hour. Enforced: `framework.yaml` `session.save_path` and `session.gc_*`, `SessionLifetimeTest`.
   - I34 A remember-me cookie is signed with `APP_SECRET` and the member's `credentialsVersion`, so a new password
     or a deactivation ends it on every device. Enforced: `security.yaml` `remember_me.signature_properties`.
   - I35 Where the host reads `.htaccess`, every request maps into `public/`, so nothing outside it is served; without
@@ -267,7 +270,8 @@ legacy import.
   - I36 The session and remember-me cookies carry the `__Host-` prefix, so no other host can set them. Enforced:
     `framework.yaml` `session.name`, `security.yaml` `remember_me.name`.
   - I37 In `prod` a request over plain HTTP gets `https_required` before the router, the firewall or a handler;
-    `X-Forwarded-Proto` counts only from `SYMFONY_TRUSTED_PROXIES`. Enforced: `HttpsGuard`, `HttpsInProductionTest`.
+    `X-Forwarded-Proto` counts only from `SYMFONY_TRUSTED_PROXIES`. `prod` is the default of a release. Enforced:
+    `HttpsGuard`, `HttpsInProductionTest`, `ReleaseArchiveTest`.
 - sinks: the secrets in `shared/`, `var/sessions/`, the error log of PHP, which the host puts where it wants
 
 ### S12 Frontend

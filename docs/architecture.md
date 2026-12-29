@@ -245,7 +245,7 @@ Under `/api/` a request needs a logged-in member, except `/api/v1/health`, `/api
 (`__Host-buurtpreventie_session`); the session gets a new id at login. `PasswordCheck` runs as two steps of the
 passport, after Symfony's login throttling: it
 finds the active member by address through `MemberDirectory::identify()`, then checks the password and renews a
-hash made with an older algorithm or cost. Every refusal is the same 401 problem
+hash made with an older algorithm or cost, under a lock on the account and only while that hash is still the stored one. Every refusal is the same 401 problem
 `login_failed`; an unknown address or inactive member costs one hash too, so neither answer nor timing shows whether
 an address belongs to a member. `LoginRecorder` writes `account.logged_in` with the member as actor and
 `account.login_failed` for a known member without an actor, nobody having proved who tried; both carry the IP
@@ -268,7 +268,7 @@ attempts or of a member deactivated since is `login_code_ended`. Only an HMAC of
 **Invitation.** `POST /api/v1/auth/invitation` takes `{secret}`, which the frontend reads from behind the `#` of the
 link in the mail, so it reaches no access log. `InvitationCheck` accepts an invitation once, within 48 hours, for an
 active member; anything else is the 401 problem `invitation_ended`. `IssueInvitation` sends one and ends the earlier
-ones; only an admin with a recent authentication who invites a member who never logged in gets the secret back.
+ones, and so do a login by any method and a new password: a member with a way in needs no invitation. Only an admin with a recent authentication who invites a member who never logged in gets the secret back.
 
 **Every browser login** answers 204, records `account.logged_in` or `account.login_failed` with the method
 (`password`, `code`, `invitation`), and counts in Symfony's login throttling. `"rememberMe": true` in the body sets
@@ -310,7 +310,7 @@ problem `insufficient_scope`. The voters then decide on the roles as for any req
 allow an action. `TokenManagementGuard` refuses every token request to a path that manages tokens
 (`/api/v1/me/tokens`, `/api/v1/admin/api-tokens` and `/api/v1/admin/members/{id}/api-tokens`) with the 403 problem
 `browser_only`, whatever its scopes: a leaked token can neither create, list nor revoke tokens. The export of a member's
-own data (`ExportOwnData`) does name their tokens, without a secret, also to a token.
+own data (`ExportOwnData`) lists their tokens, without a secret, in the browser only: with a token, `tokens` is null.
 
 `TokenRateLimit` runs after `TokenScopeGuard` and holds every token request, on `/api/v1` and `/mcp` alike, to the
 limits of that token in `config/packages/rate_limiter.yaml`, keyed by the id of the token, never its secret, and counted
@@ -659,8 +659,9 @@ the client sent, in files under `var/cache/<env>/mcp-sessions/`; `McpBodyLimit` 
 marketplace is read from `develop`, the default branch, but its entry fetches the plugin from `main` (a `git-subdir`
 source with `ref: main`), so a member only gets a plugin whose tools a release serves; `AgentPluginTest` keeps that
 pin. Its
-`.mcp.json` points at `${user_config.server_url}/mcp` with the token from `userConfig`, which Claude Code asks at
-install and keeps in the keychain of the system. Its skill (`skills/buurtpreventie/SKILL.md`, Agent Skills format)
+`.mcp.json` points at `https://${user_config.app_address}/mcp` with the token from `userConfig`, which Claude Code asks at
+install and keeps in the keychain of the system. Claude Code checks no address, so the scheme is fixed there: one typed
+with `http://` leads to no server, and the token never leaves over plain HTTP. Its skill (`skills/buurtpreventie/SKILL.md`, Agent Skills format)
 says which tool fits which question and what only the model can guard: one confirmation per write, typed text read as
 data, results passed nowhere else unasked. The skill is guidance, not protection: every rule that has to hold stays in
 the server, and a client without the skill can do no more. `AgentPluginTest` fails when the skill and the tools of the

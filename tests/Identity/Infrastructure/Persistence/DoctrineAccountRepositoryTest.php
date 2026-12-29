@@ -51,6 +51,33 @@ final class DoctrineAccountRepositoryTest extends KernelTestCase
         );
     }
 
+    /**
+     * A caller that read the account before asks for the lock to see what another request stored since.
+     */
+    #[Test]
+    public function it_reads_the_account_afresh_under_the_lock(): void
+    {
+        $memberId = Uuid::v7();
+        $account = Account::open($memberId);
+        $account->renewPasswordHash('$2y$04$first');
+        $this->repository->add($account);
+        $this->entityManager->flush();
+        $this->entityManager->getConnection()->executeStatement(
+            'UPDATE account SET password_hash = ? WHERE member_id = ?',
+            ['$2y$04$second', $memberId->toBinary()],
+        );
+
+        $read = $this->entityManager->wrapInTransaction(fn(): ?Account => $this->repository->ofMemberForUpdate($memberId));
+
+        $this->assertSame('$2y$04$second', $read?->passwordHash());
+    }
+
+    #[Test]
+    public function it_locks_no_account_for_a_member_without_one(): void
+    {
+        $this->assertNull($this->entityManager->wrapInTransaction(fn(): ?Account => $this->repository->ofMemberForUpdate(Uuid::v7())));
+    }
+
     #[Test]
     public function it_removes_the_account_of_the_member_and_no_other(): void
     {

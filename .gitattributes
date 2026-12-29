@@ -6,6 +6,8 @@
 /.claude export-ignore
 /.claude-plugin export-ignore
 /.editorconfig export-ignore
+# Fills in the line of .env that makes a release run in production.
+/.env export-subst
 /.env.dev export-ignore
 /.env.test export-ignore
 /.gitattributes export-ignore

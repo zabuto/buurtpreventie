@@ -21,6 +21,12 @@ final class InMemoryAccountRepository implements AccountRepository
     }
 
     #[Override]
+    public function ofMemberForUpdate(Uuid $memberId): ?Account
+    {
+        return $this->ofMember($memberId);
+    }
+
+    #[Override]
     public function add(Account $account): void
     {
         $this->accounts[$account->memberId()->toRfc4122()] = $account;

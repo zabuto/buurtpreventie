@@ -59,7 +59,8 @@ the token storage, with the member and the channel.
   attempts. An earlier code stays valid after a new request, because anyone can ask for a code for an address and would
   otherwise end the one the member is about to type; a code that is used ends the others. There is no separate password
   reset: a forgotten password is a login with a code, after which the recent session sets a new one.
-- An invitation is a link, valid 48 hours and once, because a new member has no screen to ask for a code in. The
+- An invitation is a link, valid 48 hours and once, because a new member has no screen to ask for a code in. A login by
+  any method or a new password ends it: the member has a way in by then. The
   secret sits after a `#`, which the browser never sends to a server, and the page posts it.
 
 ### Browser protection
@@ -68,7 +69,8 @@ the token storage, with the member and the channel.
   `Sec-Fetch-Site` and `Origin`, and for a browser that sends neither (Safari on iOS 15) a header the frontend
   sets. A check on `Origin` alone would either lock those devices out or leave them unprotected.
 - **Session cookie `__Host-buurtpreventie_session`**: `Secure`, `HttpOnly`, `SameSite=Lax`, a new id at login. The
-  `__Host-` prefix makes the browser refuse the cookie from any other host, a sibling subdomain included.
+  `__Host-` prefix makes the browser refuse the cookie from any other host, a sibling subdomain included. The app sets the
+  clean-up itself, as hosts differ in it: every session that starts removes those unused for 60 minutes.
 - **Stay logged in for 90 days** with Symfony's `remember_me`, signed over the member and the moment of the last
   new password or deactivation: either one ends every remembered device, and every session but the one that set the
   password. A logout clears the cookie on that device only, and a copy of it keeps working: ending it there would log
@@ -104,7 +106,7 @@ the token storage, with the member and the channel.
 - **Tokens are managed in the browser only.** Every token request to a path that manages tokens, a member's own or
   those of every member, gets 403 `browser_only`, so a leaked token can neither make another nor revoke the one its owner
   needs. The export of own data
-  does list the names, scopes and dates of the tokens, without a secret.
+  lists the names, scopes and dates of the tokens, without a secret, in the browser only.
 - **Every token expires**, at most 365 days after it was made.
 
 ## Consequences
