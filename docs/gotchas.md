@@ -14,9 +14,8 @@ Things that are not obvious and cost time when you do not know them.
 
 ## PHPUnit
 
-- **Run the whole suite as `composer test`.** It needs more memory than PHP's default limit: Composer starts `@php`
-  with its own raised `memory_limit`, plain `vendor/bin/phpunit` stops with "Premature end of PHP process". A
-  filtered run that includes `OpenApiCoverageTest` needs `php -d memory_limit=-1 vendor/bin/phpunit --filter …`.
+- **The memory limit comes from `phpunit.dist.xml`.** The whole suite in one process needs more than PHP's default, so
+  the file sets 512 MB, which also overrules a `-d memory_limit` on the command line.
 - **The test bundle hides its transaction from the ORM.** A locking read (`LockMode::PESSIMISTIC_WRITE`, such as the
   lock on the head of the audit chain) then throws "An open transaction is required"; a test that locks opens a
   transaction on the connection first, which the test bundle rolls back with the rest.
