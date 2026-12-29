@@ -105,7 +105,7 @@ the token storage, with the member and the channel.
 - **Tokens are managed in the browser only.** Every token request to a path that manages tokens, a member's own or
   those of every member, gets 403 `browser_only`, so a leaked token can neither make another nor revoke the one its owner
   needs. The export of own data
-  does list the names, scopes and dates of the tokens, without a secret.
+  lists the names, scopes and dates of the tokens, without a secret, in the browser only.
 - **Every token expires**, at most 365 days after it was made.
 
 ## Consequences

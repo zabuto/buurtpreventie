@@ -310,7 +310,7 @@ problem `insufficient_scope`. The voters then decide on the roles as for any req
 allow an action. `TokenManagementGuard` refuses every token request to a path that manages tokens
 (`/api/v1/me/tokens`, `/api/v1/admin/api-tokens` and `/api/v1/admin/members/{id}/api-tokens`) with the 403 problem
 `browser_only`, whatever its scopes: a leaked token can neither create, list nor revoke tokens. The export of a member's
-own data (`ExportOwnData`) does name their tokens, without a secret, also to a token.
+own data (`ExportOwnData`) lists their tokens, without a secret, in the browser only: with a token, `tokens` is null.
 
 `TokenRateLimit` runs after `TokenScopeGuard` and holds every token request, on `/api/v1` and `/mcp` alike, to the
 limits of that token in `config/packages/rate_limiter.yaml`, keyed by the id of the token, never its secret, and counted

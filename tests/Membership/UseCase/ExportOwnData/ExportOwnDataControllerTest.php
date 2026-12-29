@@ -143,6 +143,28 @@ final class ExportOwnDataControllerTest extends ApiTestCase
         self::assertStringNotContainsString(\substr(self::SECRET, 4), (string) $client->getResponse()->getContent());
     }
 
+    /**
+     * Tokens are managed in the browser only, so whoever holds one gets no list of the others. Null instead of an empty
+     * list, which would say that the member has none.
+     */
+    #[Test]
+    public function it_leaves_the_list_of_tokens_out_for_a_request_with_an_api_token(): void
+    {
+        $client = self::createClient();
+        $jan = MemberFixture::stored(self::service(InMemoryMemberRepository::class), 'jan@example.org', 'Jan Bakker', 'Jan B.');
+        self::sharedRound($jan, self::piet());
+
+        $client->request('GET', '/api/v1/me/export', server: ['HTTP_AUTHORIZATION' => 'Bearer ' . self::SECRET]);
+
+        self::assertResponseIsSuccessful();
+        /** @var array{profile: array{email: string}, patrol: array{rounds: list<mixed>}, tokens: mixed} $export */
+        $export = self::json($client);
+        self::assertSame(
+            ['jan@example.org', 1, null],
+            [$export['profile']['email'], \count($export['patrol']['rounds']), $export['tokens']],
+        );
+    }
+
     #[Test]
     public function it_refuses_a_visitor_who_is_not_logged_in(): void
     {

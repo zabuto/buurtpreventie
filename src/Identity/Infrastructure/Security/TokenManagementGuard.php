@@ -13,7 +13,7 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
 /**
  * Refuses every request with an API token to a path that manages tokens, a member's own or those of every member,
  * whatever its scopes: tokens are managed in the browser only, so a leaked token can neither make another nor list or
- * revoke one. The export of own data names them.
+ * revoke one. The export of own data leaves its list of tokens out for a request with a token.
  */
 #[AsEventListener(event: KernelEvents::REQUEST, priority: 7)]
 final readonly class TokenManagementGuard
