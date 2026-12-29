@@ -41,12 +41,13 @@ final readonly class CiWorkflow
     }
 
     /**
-     * Runs the script of a step from the root of the repository, with the options GitHub gives `shell: bash`.
+     * Runs the script of a step with the options GitHub gives `shell: bash`, from the root of the repository unless a
+     * folder is given.
      *
      * @param array<mixed> $step
      * @param array<string, string> $environment
      */
-    public static function run(array $step, array $environment): int
+    public static function run(array $step, array $environment, ?string $folder = null): int
     {
         $script = $step['run'] ?? null;
         Assert::assertIsString($script);
@@ -56,7 +57,7 @@ final readonly class CiWorkflow
             ['bash', '--noprofile', '--norc', '-eo', 'pipefail', '-c', $script],
             [1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']],
             $pipes,
-            cwd: \dirname(__DIR__, 2),
+            cwd: ($folder ?? \dirname(__DIR__, 2)) . '/',
             env_vars: [...['PATH' => (string) \getenv('PATH')], ...$environment],
         );
         Assert::assertIsResource($process, 'bash could not be started.');

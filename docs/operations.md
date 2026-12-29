@@ -45,7 +45,7 @@ The jobs of `ci.yml` start at the same time. Their names say how long they take:
 | `weekly.yml`, look-ahead job | Same | Newest Symfony 8 on PHP 8.5, all checks; opens an issue on failure. Blocks nothing. Its checkout moves the release-line conflicts to `<8.0 \|\| >=9.0` and imports the logout routes through `security.route_loader`, which 7.4 lacks |
 | `weekly.yml`, Opengrep major job | Same | Opens an issue once a new Opengrep major is 14 days old, or when the check fails |
 | `weekly.yml`, vendored libraries job | Same | Opens an issue once a newer Lit is 7 days old, another one once a new major is 14 days old, or when a check fails |
-| `dependabot-automerge.yml` | Dependabot pull requests | Merges patch and minor updates once CI is green, except minor updates of packages below 1.0 |
+| `dependabot-automerge.yml` | Dependabot pull requests | Merges patch and minor updates once CI is green, except minor updates of packages below 1.0 and updates that change a package in `composer.lock` they do not name |
 
 The weekly jobs open one issue per kind and add a comment to that issue on a later failure. Actions
 are pinned to a commit SHA; Dependabot keeps them up to date.
@@ -84,6 +84,11 @@ updates are not subject to it. Composer itself withholds every release younger t
 | Major | One per package | By the developer |
 
 GitHub Actions minor and patch updates arrive together in one pull request and merge the same way.
+
+**Other packages in `composer.lock`.** An update can add, change or remove a package that the pull request does not
+name, as a dependency of one it does. The workflow compares `composer.lock` with the commit the pull request started from,
+leaves such an update to the developer, and lists those packages in its log. Most Composer updates bring one along. The
+lock file of the browser tests is not compared: nothing of it reaches an installation.
 
 Automatic merging relies on CI: a minor update that breaks a test, a PHPStan rule or the code style
 stays open. The `SymfonyReleaseLineTest` fails when an update would put a Symfony component outside
