@@ -182,6 +182,7 @@ A production installation answers every request over plain HTTP with the 403 pro
 `public/.htaccess` first redirects `GET` and `HEAD` to HTTPS, so a typed `http://` address still opens the app.
 Behind a proxy that ends TLS, Apache sees no HTTPS: the redirect then stands down when the proxy sends
 `X-Forwarded-Proto: https`, and `SYMFONY_TRUSTED_PROXIES` must name that proxy, or the app refuses every request.
+Such a refusal is logged at `info`, below what the error log of a production installation takes.
 
 ## Security headers
 
