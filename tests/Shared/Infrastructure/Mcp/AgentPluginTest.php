@@ -13,6 +13,7 @@ use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use ReflectionClass;
 use SplFileInfo;
+use Symfony\Component\Yaml\Yaml;
 
 /**
  * The plugin in plugins/buurtpreventie ships to every member who installs it, and only a new version reaches them: a
@@ -47,6 +48,19 @@ final class AgentPluginTest extends TestCase
     {
         $this->assertSame(1, \preg_match('/^---\n(?:.*\n)*?name: (\S+)\n(?:.*\n)*?---\n/', self::skill(), $match));
         $this->assertSame('buurtpreventie', $match[1]);
+    }
+
+    /**
+     * A client with a strict YAML parser skips a skill whose frontmatter it cannot read, so its member never gets it.
+     */
+    #[Test]
+    public function it_describes_the_skill_in_frontmatter_that_is_valid_yaml(): void
+    {
+        $frontmatter = Yaml::parse(\explode("---\n", self::skill(), 3)[1] ?? '');
+
+        $this->assertIsArray($frontmatter);
+        $this->assertSame(['name', 'description'], \array_keys($frontmatter));
+        $this->assertStringContainsString('find rounds that need a buddy', (string) $frontmatter['description']);
     }
 
     /**
