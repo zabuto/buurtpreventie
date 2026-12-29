@@ -64,15 +64,16 @@ ratio, rounded down.
 | Theme | Light: link on the page / on grey | Light: button text | Light: focus ring | Dark: link on a card / on grey | Dark: button text | Dark: focus ring |
 | --- | --- | --- | --- | --- | --- | --- |
 | Needed | 4.5 | 4.5 | 3 | 4.5 | 4.5 | 3 |
-| Blue | 6.25 / 5.86 | 6.70 | 9.66 | 7.92 / 6.90 | 8.93 | 11.30 |
-| Taupe | 6.69 / 6.28 | 7.17 | 14.37 | 8.40 / 7.32 | 9.47 | 12.24 |
-| Green | 5.83 / 5.48 | 6.25 | 13.44 | 9.01 / 7.85 | 10.16 | 12.78 |
-| Purple | 8.35 / 7.84 | 8.95 | 16.20 | 7.89 / 6.87 | 8.90 | 12.10 |
-| Grey | 12.60 / 11.83 | 13.50 | 17.58 | 11.07 / 9.64 | 12.48 | 14.24 |
+| Blue | 6.25 / 5.86 | 6.70 | 9.07 | 7.92 / 6.90 | 8.93 | 11.30 |
+| Taupe | 6.69 / 6.28 | 7.17 | 13.49 | 8.40 / 7.32 | 9.47 | 12.24 |
+| Green | 5.83 / 5.48 | 6.25 | 12.62 | 9.01 / 7.85 | 10.16 | 12.78 |
+| Purple | 8.35 / 7.84 | 8.95 | 15.21 | 7.89 / 6.87 | 8.90 | 12.10 |
+| Grey | 12.60 / 11.83 | 13.50 | 16.50 | 11.07 / 9.64 | 12.48 | 14.24 |
 
 The initials have at least 8.87 in light mode and 8.52 in dark mode.
 
-Start, the calendar page and the login page pass axe in all five themes, light and dark.
+The browser tests run axe on every screen in Blue, light and dark. For all five themes, a test calculates the contrast
+of links, button text and the focus ring from the colours.
 
 **One place does not use the accent: the focus ring on the notice at the bottom** ("Je loopt mee"). The notice is dark
 in light mode and light in dark mode, so a ring in the accent colour would disappear on it (1.02 to 1.70 in these

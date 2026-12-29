@@ -374,9 +374,9 @@ De frontend ís de PWA: dezelfde app krijgt een manifest en een service worker, 
 
 **Kalender (loopschema).** De v3-kalender toont per dag drie dagdelen naast elkaar: ochtend, middag, avond. Een dagdeel is groen als een ronde daar genoeg lopers heeft, lichtrood als die nog een loopmaatje zoekt. Na afloop kleurt het dagnummer groen (geen incidenten), rood (incident) of grijs (geen terugmelding); geel betekent dat je zelf meeloopt. v4 houdt die informatie, maar maakt hem leesbaar zonder kleur:
 
-- **Bovenaan "Zoekt een loopmaatje"**: de komende open rondes met datum, tijd en wie al loopt, plus de knop "Ik loop mee". Een ronde van vandaag staat vooraan met het label "Vandaag", want die kan na de mail van die dag gepland zijn. Dit is het belangrijkste blok van de app.
+- **"Loopmaatje nodig" op Start**: de komende open rondes met datum, tijd en wie al loopt, plus de knop "Ik loop mee". Een ronde van vandaag staat vooraan met het label "Vandaag", want die kan na de mail van die dag gepland zijn. Dit is het belangrijkste blok van de app.
 - **Per ronde een regel in tekst**: "Avond 20:00 · 2 lopers" of "Avond 21:00 · zoekt loopmaatje", met een icoon; kleur komt erbij, niet in plaats van.
-- **Na afloop**: "Gelopen, geen bijzonderheden", "Gelopen, met opmerkingen", "Incident gemeld" of "Nog niet gemeld"; "Niet gelopen" als er geen loopmaatje was en "Niet doorgegaan" voor een geannuleerde ronde (`docs/plans/phase-5.md`, beslissingen 54 en 62).
+- **Na afloop**: "Gelopen, geen bijzonderheden", "Gelopen, met opmerkingen", "Incident gemeld" of "Nog niet gemeld"; "Niet gelopen" als er geen loopmaatje was en "Afgelast" voor een geannuleerde ronde (`docs/plans/phase-5.md`, beslissingen 54 en 62).
 - **Eigen rondes** krijgen "Je loopt mee" en vallen op zonder geel als enige signaal.
 - **Telefoon**: een week met drie dagdelen per dag, met een plus in een dagdeel om daar een ronde te plannen, of een lijst met alleen de dagen waarop iets gepland staat. **Breed scherm**: een week in Kalender en een maand op Start, elk met een eigen doel; zie hieronder.
 - **Ronde toevoegen**: dag, tijd, en optioneel startpunt en opmerking ("start bij de school, route via het park"); een routekaart volgt eventueel in uitbreiding U9.
@@ -427,8 +427,8 @@ Technische keuzes die daarbij horen:
 
 Eenvoud in gebruik:
 
-- **Gewone taal (B1)**, geen vaktermen als "token" of "sessie". Knoppen zeggen wat ze doen: "Ik loop mee", "Ik kan toch niet".
-- **Startscherm met drie dingen:** Zoekt een loopmaatje, Mijn rondes, Terugmelden.
+- **Gewone taal (B1)**, geen vaktermen als "sessie". "Token" staat alleen in teksten over het koppelen van een AI-app (`docs/writing.md`). Knoppen zeggen wat ze doen: "Ik loop mee", "Afmelden".
+- **Startscherm met drie dingen:** Je volgende ronde, Nog te doen, Loopmaatje nodig.
 - **Grote basistekst (18 px)** die meeschaalt met de lettergrootte van de telefoon. Een loper kan de tekst op het scherm Weergave nog groter zetten, en daar licht of donker kiezen (`docs/plans/phase-5.md`, beslissing 72).
 - **Bevestiging in woorden na elke actie**, met ongedaan maken waar het kan ("Afgemeld. Ongedaan maken").
 - **Inloggen zonder gedoe:** "ingelogd blijven" voor 90 dagen, op een telefoon altijd aan en zonder vinkje (een telefoon is persoonlijk), op een breed scherm vanaf 768 px met een vinkje dat standaard uit staat; uitloggen staat altijd onder Mijn account. Inloggen kan ook met een code van zes cijfers per mail; "wachtwoord vergeten" is inloggen met een code. Een wachtwoord kan, maar is nooit verplicht. Een nieuw lid krijgt een uitnodiging: een link die één keer werkt. E-mails hebben een directe knop naar de ronde.
@@ -815,7 +815,7 @@ Alleen als CI rood blijft, moet de ontwikkelaar zelf iets doen; de beheerder mer
   - Op twee manieren: een knop in Onderhoud, en een bestand `shared/offline` dat de beheerder in het hostingpaneel aanmaakt. Het bestand werkt ook als de app of een beheerdersaccount niet te vertrouwen is. De knop maakt hetzelfde bestand.
   - De app kijkt daarnaar vóór de autoloader, zodat ook een lek in een pakket niet te bereiken is. Elk verzoek krijgt 503: een korte pagina in het Nederlands of Engels, en `problem+json` met de code `app_offline` voor de API en MCP. `mcp:server` en de taken van de scheduler stoppen ook, behalve de updatecontrole en een beveiligingspatch.
   - De server kiest de taal van de browser (`Accept-Language`): Engels als dat vóór Nederlands staat, en anders Nederlands (besloten op 28 december 2026). Er is geen keuze op de pagina zelf. Het antwoord heeft `Vary: Accept-Language` en `Cache-Control: no-store`, zodat niemand een bewaarde pagina ziet als de app weer online is. Het goedgekeurde ontwerp toont het Nederlands; het Engels heeft dezelfde opbouw. Dit geldt ook voor de pagina "De app komt eraan" (fase 6b).
-  - De pagina is één HTML-bestand per taal, met de stijl erin, zonder script en zonder iets op te halen: de rest van de app antwoordt dan niet. Ze krijgt een eigen CSP die alleen die stijl toestaat. Ze noemt geen vereniging, want de instellingen zijn dan niet te lezen. "Opnieuw proberen" is een link naar `app/`.
+  - De pagina is één HTML-bestand per taal, met de stijl erin, zonder script en zonder iets op te halen: de rest van de app antwoordt dan niet. Er is dus geen foto en geen extern lettertype: ze gebruikt het lettertype van het systeem. Er is ook geen animatie. Ze krijgt een eigen CSP die alleen die stijl toestaat. Ze noemt geen vereniging, want de instellingen zijn dan niet te lezen. "Opnieuw proberen" is een link naar `app/`.
   - Een app die uit de cache van de telefoon opent, gaat bij die code zelf naar `/`, waar de pagina ook staat (`docs/plans/phase-5-offline.md`, Ontwerp, punt 9). Is de app weer online, dan stuurt `/` door naar `app/`, zodat herladen daar werkt.
   - De bestanden onder `/app/` komen van de webserver, zonder PHP. Een regel in `.htaccess` kijkt daarom ook naar `shared/offline` en stuurt die verzoeken naar PHP, dat de pagina met 503 geeft. Zonder die regel opent de app gewoon en mislukt elk verzoek. Voor nginx komt dezelfde regel in het voorbeeld in `docs/operations.md`.
   - Weer online gaat door het bestand weg te halen; een update doet dat nooit zelf.

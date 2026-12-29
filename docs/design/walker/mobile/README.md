@@ -46,7 +46,7 @@ This is the only list of walker screens on a phone; the phase plan points here. 
 gets a row here with status "draft" and its height in the same change. Canvas titles are quoted from the canvas,
 without the mark in front and the status after the "·".
 
-As of 28 December 2026.
+As of 29 December 2026, version `1798502230-b8ce` of the canvas.
 
 ### Sign-in
 
@@ -136,9 +136,9 @@ What Start does and which rules it follows: [start.md](start.md).
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
 | `my-rounds.png` | Mijn rondes | approved 2026-12-28 | 844 |
-| `my-rounds-past.png` | Mijn rondes — eerder | approved 2026-12-28 | 1240 (scrolls) |
+| `my-rounds-past.png` | Mijn rondes — eerder | approved 2026-12-29 | 1217 (scrolls) |
 | `my-rounds-offline.png` | Mijn rondes — offline | approved 2026-12-28 | 844 |
-| `my-rounds-offline-past.png` | Mijn rondes — offline, eerder | approved 2026-12-28 | 1410 (scrolls) |
+| `my-rounds-offline-past.png` | Mijn rondes — offline, eerder | approved 2026-12-29 | 1387 (scrolls) |
 | `my-rounds-empty.png` | Mijn rondes — leeg | approved 2026-12-28 | 844 |
 
 Mijn rondes has two sides, Komend and Eerder, and opens on Komend. `my-rounds-past` and `my-rounds-offline-past` are
@@ -337,8 +337,8 @@ another theme or in dark mode.
 | Light | Dark | In the canvas | In the app | Used for |
 | --- | --- | --- | --- | --- |
 | `#1D4ED8` | `#93B4FC` | primair | primary colour | buttons, links, the active tab, the bar at "Je volgende ronde", the border of a chosen option |
-| `#1E3A8A` | `#DBE5FF` | accent | accent | the initials, the focus ring, a link under the mouse |
-| `#E8EEFC` | `#343E51` | accentvlak | primary colour at 10%, in dark mode 20% | the circle behind the initials |
+| `#1E3A8A` | `#DBE5FF` | accent | accent | the initials, the text of "Jij loopt mee", the focus ring, a link under the mouse |
+| `#E8EEFC` | `#343E51` | accentvlak | primary colour at 10%, in dark mode 20% | behind the initials, "Jij loopt mee", the walker's own round in the calendar, and the numbers of the steps on App op de telefoon |
 
 The app works out the accentvlak, so a theme or an own colour needs no value for it. For Blue that gives `#E8EDFB` in
 light mode, which looks the same.
@@ -391,12 +391,15 @@ A round under way has no colour of its own: a walker in the colour of the text o
 - **A list to choose from** ("Begintijd", "Startpunt") has its own arrow, 14px from the right edge, not the one of the
   browser. The first choice at "Startpunt" is "Kies later".
 - **A full round** has the label "Vol met 7 lopers"; in the calendar it is "Vol".
+- **Names of walkers** stand in alphabetical order on every screen, with the reader first: "Jij, Kees en Lotte". In
+  Kalender and on Mijn rondes a round with one to three walkers shows the names, and a larger one only the number:
+  "7 lopers" or "Jij en 4 anderen". The screen of the round has every name.
 - **Kalender — vorige week:** a part of the day without a round has a thin border in the colour of the lines, no grey
-  area and no plus, because nothing can be planned there. A round without a result is orange with a dashed border and
-  says "Melden", with "Nog niet gemeld" in the legend. "Niet gelopen" and "Niet doorgegaan" have the thin border of an
-  empty part, with grey text. A walked round says "Gelopen", with or without remarks: the icon and the legend tell them
-  apart, so the link needs the full outcome ("Gelopen, met opmerkingen") as its name for a screen reader. A line
-  separates the legend from the week.
+  area and no plus, because nothing can be planned there. A round without a result is orange with a dashed border, with
+  "Nog niet gemeld" in the legend. It says "Melden" for a walker of that round and "Niet gemeld" for anyone else.
+  "Niet gelopen" and "Afgelast" have the thin border of an empty part, with grey text. A walked round says "Gelopen",
+  with or without remarks: the icon and the legend tell them apart, so the link needs the full outcome ("Gelopen, met
+  opmerkingen") as its name for a screen reader. A line separates the legend from the week.
 - **Example text in an empty field** (the placeholder): the grey of the grey text, with `opacity: 1`, as a browser may
   make it fainter by itself.
 - **"Ander e-mailadres"** on Code invullen and Code invullen — fout is an underlined link, like "Wachtwoord vergeten?"

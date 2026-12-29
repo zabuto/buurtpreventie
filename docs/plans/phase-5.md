@@ -401,7 +401,7 @@ gebruikt.
     | `security/account`, `password-change`, `permitted-change` | Mijn gegevens, Wachtwoord instellen, Wachtwoord instellen (via Mijn gegevens) |
     | `page/home` | Start |
     | `walk/calendar`, `calendar-day`, `calender-new-round` | Kalender, Ronde plannen |
-    | `walk/detail`, `round/detail` | Ronde (zeven toestanden), Afgelopen ronde, Ronde wijzigen |
+    | `walk/detail`, `round/detail` | Ronde (acht toestanden), Afgelopen ronde, Ronde wijzigen |
     | `walk/walked`, `walk/result-form`, `result/modal*`, `result/inline` | Mijn rondes, Resultaat melden, Opmerking |
     | nieuw | Meldingen, Koppelingen, Mijn activiteit, Spoed en contact, Ronde ging niet door |
 
@@ -709,11 +709,12 @@ gebruikt.
       herkomst onbekend (een link uit een mail, de app net geopend), dan is geen tabblad actief en draagt geen
       tabblad `aria-current`; een gok zou de loper een plek tonen waar die niet was.
     - **Geen tabbalk** op een modaal scherm: Ronde plannen, Ronde wijzigen, Resultaat melden, Afmelden bevestigen,
-      Ronde ging niet door, Opmerking toevoegen en de twee schermen die om een code vragen. Die sluiten met één "Annuleren",
-      bovenaan op de plek van "Terug"; onderaan staat alleen de hoofdknop. Ronde ging niet door is net als Afmelden
-      bevestigen een bevestiging (beslissing 27), en een code vragen is een stap bij een gevoelige actie, waarna de loper
-      terugkomt waar die was (besloten op 19 december 2026). De kop en `<title>` noemen de actie waarvoor de loper
-      bevestigt, zodat de loper ziet dat die bij dezelfde actie is (besloten op 25 december 2026). De twee acties:
+      Ronde ging niet door, Opmerking toevoegen, Opmerking verwijderen, Ronde verwijderen, Koppeling intrekken en de
+      twee schermen die om een code vragen. Die sluiten met één "Annuleren", bovenaan op de plek van "Terug"; onderaan
+      staat alleen de hoofdknop. Ronde ging niet door is net als Afmelden bevestigen een bevestiging (beslissing 27), en
+      een code vragen is een stap bij een gevoelige actie, waarna de loper terugkomt waar die was (besloten op 19
+      december 2026). De kop en `<title>` noemen de actie waarvoor de loper bevestigt, zodat de loper ziet dat die bij
+      dezelfde actie is (besloten op 25 december 2026). De twee acties:
       - **Wachtwoord instellen**, vanuit Mijn gegevens (`confirm-identity`): de code en het nieuwe wachtwoord op één
         scherm, met één knop "Wachtwoord opslaan", en daarna terug naar Mijn gegevens. De app stuurt eerst de code en
         alleen als die klopt `PUT /me/password`. Een fout staat bij het veld waar die over gaat; is alleen het
@@ -803,8 +804,8 @@ gebruikt.
       staan in de JavaScript van de app, die iedereen kan ophalen.
 
 45. **In de spoedtekst worden alleen 0900-nummers en 14 met een netnummer een belknop** (besloten op 28 november 2026,
-    112 eruit op 25 december 2026). De spoedtekst is platte tekst die de beheerder kan aanpassen (vastgesteld 5); Hulp
-    en spoed maakt daarin alleen deze nummers belbaar:
+    112 eruit op 25 december 2026). De spoedtekst is platte tekst die de beheerder kan aanpassen (vastgesteld 5);
+    Spoed en contact maakt daarin alleen deze nummers belbaar:
 
     | Patroon | Voorbeeld | Link |
     | --- | --- | --- |
@@ -986,10 +987,11 @@ de schermen van de beheerder in fase 5b.
     86 heeft twee uitzonderingen: `error-no-member` heeft geen link, en zonder verbinding opent Spoed en contact ook als
     de app niet weet wie er is. Alternatief: 112 als link in een regel op die schermen; dat scheelt een scherm, maar één
     verkeerde tik belt het alarmnummer.
-62. **Een afgelaste ronde heet "Niet doorgegaan", een ronde zonder loopmaatje "Niet gelopen"** (vastgesteld 28), in
-    Kalender, Mijn rondes en Afgelopen ronde. Op Mijn rondes staan ze met de gelopen rondes onder de kop
-    "Eerdere rondes". "Ronde ging niet door" zegt al dat de ronde de status "niet doorgegaan" krijgt. Alternatief: één
-    naam voor beide; dan leest een loper bij noodweer dat er geen loopmaatje was.
+62. **Een afgelaste ronde heet "Afgelast", een ronde zonder loopmaatje "Niet gelopen"** (vastgesteld 28; de naam
+    "Afgelast" is van 28 december 2026, `phase-5-rounds.md`, Ontwerp, punt 12), in Kalender, Mijn rondes en Afgelopen
+    ronde. Op Mijn rondes staan ze met de gelopen rondes onder de kop "Eerdere rondes". Welke status de tekst op "Ronde
+    ging niet door" noemt, staat open (`phase-5-round-actions.md`, Open vraag 1). Alternatief: één naam voor beide; dan
+    leest een loper bij noodweer dat er geen loopmaatje was.
 63. **Nieuwe koppeling begint op "Alleen lezen"**. Wie niet kiest, geeft zo het minste recht; wijzigen namens de loper
     is een bewuste keuze. Alternatief: "Lezen en wijzigen" vooraf gekozen; dat scheelt een tik voor wie
     dat wil.
@@ -1356,7 +1358,9 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
   76). `language` kreeg diezelfde dag een duidelijkere zin over teksten van de vereniging en is opnieuw goedgekeurd. Op
   27 december 2026 zijn zeventien schermen goedgekeurd met een nieuwe export; welke, staat in
   [phase-5-account.md](phase-5-account.md#schermen-terug-naar-concept). Op 28 december 2026 volgden de schermen onder
-  Start en My rounds. De andere schermen van deel 3a, 3b en 4 volgen, en `handbook` komt later.
+  Start en My rounds. Op 29 december 2026 zijn `my-rounds-past` en `my-rounds-offline-past` opnieuw goedgekeurd met een
+  nieuwe export, door de regel voor namen (`phase-5-rounds.md`, Ontwerp, punt 14). De andere schermen van deel 3a, 3b en
+  4 volgen, en `handbook` komt later.
 - Per goedgekeurd scherm: prompt B in de chat van het canvas (titels en een tabel), dan export via het menu van het
   canvas, dan prompt D in Claude Code met die tabel: de PNG's en de status in `docs/design/walker/mobile/`
   (beslissingen 1 en 2).
@@ -1451,7 +1455,7 @@ A. Welke schermen er zijn. Verwacht, op bestandsnaam:
    ik het na deze controle goedkeurde.
 
 B. Navigatie
-   1. Zonder inloggen (de negen schermen onder Inloggen, en browser-unsupported): geen bovenbalk, geen tabbalk, geen
+   1. Zonder inloggen (de acht schermen onder Inloggen, en browser-unsupported): geen bovenbalk, geen tabbalk, geen
       belknop en geen link om te bellen. Onderaan, in deze volgorde: "Lukt het niet? Vraag het je coördinator." en
       "Spoed of gevaar? Bel direct 112.". error-no-member heeft die twee regels ook, met een bovenbalk met alleen
       BUURTPREVENTIE en een lege onderbalk: geen logo, vereniging, initialen, tabblad of link.
@@ -1460,11 +1464,11 @@ B. Navigatie
       tabblad op my-account en de schermen daaronder, help, help-error, page-not-found, not-found, no-access, error,
       error-offline en under-construction: in het canvas is niet te zien waar de loper vandaan kwam. In de app markeert
       een foutscherm het tabblad van de route (beslissing 44).
-   4. Modaal: plan-round, form-error, change-round, report-result, add-comment, confirm-withdrawal,
-      confirm-withdrawal-last, round-not-walked, confirm-identity, confirm-identity-no-code, confirm-identity-integration,
-      revoke-integration. Geen tabbalk, precies één "Annuleren" en die staat
-      bovenaan. Onderaan de hoofdknop; alleen change-round (Ronde verwijderen), report-result (De ronde ging niet door)
-      en de drie schermen confirm-identity (Stuur een nieuwe code) hebben daaronder een tweede actie.
+   4. Modaal: plan-round, form-error, change-round, report-result, add-comment, delete-comment, delete-round,
+      confirm-withdrawal, confirm-withdrawal-enough, confirm-withdrawal-last, round-not-walked, confirm-identity,
+      confirm-identity-no-code, confirm-identity-integration, revoke-integration. Geen tabbalk, precies één "Annuleren"
+      en die staat bovenaan. Onderaan de hoofdknop; alleen change-round (Ronde verwijderen), report-result (De ronde
+      ging niet door) en de drie schermen confirm-identity (Stuur een nieuwe code) hebben daaronder een tweede actie.
       De kop van confirm-identity is "Wachtwoord instellen", gelijk aan de knop op my-details, met de velden Code uit de
       e-mail en Nieuw wachtwoord en de knop "Wachtwoord opslaan". Die van confirm-identity-integration en
       new-integration is "Nieuwe koppeling maken", gelijk aan de knop op integrations; de eerste heeft alleen de code en
@@ -1503,7 +1507,7 @@ D. Vaste teksten, letterlijk
    15. round-buddy-needed en round-open-spots: "Je krijgt vooraf een herinnering per mail." Nergens "de dag ervoor" of
        "de dag voor je ronde".
    16. De uitkomst van een ronde heet overal "Gelopen, geen bijzonderheden", "Gelopen, met opmerkingen", "Incident
-       gemeld", "Nog niet gemeld", "Niet gelopen" (geen loopmaatje) of "Niet doorgegaan" (afgelast, met een reden).
+       gemeld", "Nog niet gemeld", "Niet gelopen" (geen loopmaatje) of "Afgelast" (met een reden).
        In een blokje van de kalender mag het korter. De keuzes op report-result stelt de vereniging in;
        Toelichting staat daar alleen als Opmerkingen of Incident gekozen is.
    17. Main: onder "Je volgende ronde" staat een tegel "Nog te doen" met "Resultaat melden". my-rounds: geen
@@ -1650,7 +1654,8 @@ betekent de drie schermen opnieuw bouwen zonder winst die de proef laat zien. Dr
 
 - "Opnieuw proberen" dat weer mislukt, verandert niets op het scherm.
 - Een verzoek heeft geen tijdslimiet. Opgelost: `api.js` stopt na 10 seconden (`ANSWER_WITHIN`).
-- "Wacht een kwartier" klopt niet bij de limiet per IP-adres, die een uur telt.
+- "Wacht een kwartier" klopt niet bij de limiet per IP-adres, die een uur telt. Opgelost: het inlogscherm noemt de tijd
+  ("Wacht tot 10:42").
 - Een telefoon die op zijn kant ligt, is breder dan 768 px en blijft dan niet ingelogd (tot het vinkje uit fase 5c).
 - Wie een link opent, met een code inlogt en op "Terug" tikt, moet twee keer tikken.
 - De regels voor `/app` in `public/.htaccess` zijn met de hand op Apache gecontroleerd en hebben geen test in CI.

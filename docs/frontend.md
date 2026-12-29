@@ -299,6 +299,6 @@ scripts cannot read.
   The initials in the top bar have the accent, on a tint of the primary colour: 10% in light mode, 20% in dark mode.
   The API asks only 3:1 of an accent, so `js/theme.js` gives the initials the text colour when an own accent stays
   under 4.5:1 there.
-  Orange, red and green have fixed values and never carry a meaning alone.
+  Orange, teal and red have fixed values and never carry a meaning alone.
 - The logo stands on a white plate in dark mode, as an association may upload a dark one with a clear background.
 - Movement stands within `@media (prefers-reduced-motion: no-preference)`.

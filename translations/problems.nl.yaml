@@ -48,7 +48,7 @@ mcp_not_for_role: Je mag de koppeling met AI-apps (MCP) niet gebruiken. Vraag he
 browser_only: 'Je tokens beheer je in de app, niet met een token.'
 access_denied: Dit mag je niet doen.
 reauthentication_required: 'Laat zien dat jij het bent: vul je wachtwoord in, of log opnieuw in met een code.'
-not_found: Dit bestaat niet (meer).
+not_found: Dit bestaat niet.
 method_not_allowed: Dit kan op dit adres niet.
 not_acceptable: De app kan dit antwoord niet in die vorm geven.
 content_too_large: Dit is meer dan de app in één keer aankan.

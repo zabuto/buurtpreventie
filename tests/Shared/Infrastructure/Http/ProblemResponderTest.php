@@ -205,13 +205,13 @@ final class ProblemResponderTest extends ApiTestCase
             'GET',
             '/api/v1/nothing-here',
             [],
-            ['type' => 'urn:buurtpreventie:problem:not_found', 'title' => 'This does not exist (any more).', 'status' => 404],
+            ['type' => 'urn:buurtpreventie:problem:not_found', 'title' => 'This does not exist.', 'status' => 404],
         ];
         yield 'an unknown address in Dutch' => [
             'GET',
             '/api/v1/nothing-here',
             self::DUTCH,
-            ['type' => 'urn:buurtpreventie:problem:not_found', 'title' => 'Dit bestaat niet (meer).', 'status' => 404],
+            ['type' => 'urn:buurtpreventie:problem:not_found', 'title' => 'Dit bestaat niet.', 'status' => 404],
         ];
         yield 'a wrong method in English' => [
             'DELETE',

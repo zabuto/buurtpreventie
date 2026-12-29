@@ -213,7 +213,7 @@ for (const [state, answer, message] of [
 
 test('an integration that another device revoked first is told to be gone, without a button', async ({ page }) => {
     await openQuestion(page, 'Claude on tablet', { tokens: [TABLET] }, {
-        [`DELETE /me/tokens/${TABLET.id}`]: refused('not_found', { title: 'Dit bestaat niet of niet meer.' }, 404),
+        [`DELETE /me/tokens/${TABLET.id}`]: refused('not_found', { title: 'Dit bestaat niet.' }, 404),
     });
 
     await confirm(page).click();

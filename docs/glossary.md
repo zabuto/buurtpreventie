@@ -26,7 +26,8 @@ dezelfde naam.
 | Namens | `onBehalfOf` | Aanmelding door de coördinator voor een loper |
 | Terugmelding, resultaat | `RoundReport` | Uitkomst en notitie van een gelopen ronde, één per ronde, door een loper of de coördinator. Teksten voor lopers zeggen "resultaat", in het Engels "result" |
 | Via een AI-app | `channel` `mcp` | De terugmelding of opmerking is via MCP gemaakt |
-| Uitkomst | `Outcome` | Soort terugmelding: `nothing_to_report`, `remarks`, `incident` |
+| Uitkomst | `Outcome` | Keuze bij een terugmelding, uit de lijst van de vereniging |
+| Soort uitkomst | `OutcomeKind` | Wat een uitkomst betekent: `nothing_to_report`, `remarks`, `incident` |
 | Startpunt | `MeetingPoint` | Optionele plek om te verzamelen |
 | Startnotitie | `startNote` | Vrije tekst bij de start van een ronde, zoals waar je precies verzamelt |
 | Coördinaten | `Coordinates` | Breedte- en lengtegraad van een startpunt in WGS84, op zes decimalen |
@@ -58,7 +59,7 @@ dezelfde naam.
 | Bezet | `staffed` | Status: minimum gehaald |
 | Gelopen | `walked` | Status: voorbij en minimum gehaald |
 | Niet gelopen | `not_walked` | Status: voorbij zonder loopmaatje |
-| Niet doorgegaan | `cancelled` | Status: geannuleerd, begonnen maar niet gelopen, zoals bij een no-show of overmacht |
+| Afgelast | `cancelled` | Status: geannuleerd, begonnen maar niet gelopen, zoals bij een no-show of overmacht |
 | Auditregel | `AuditEntry` | Eén regel in het auditlog |
 | Kanaal | channel: `web`, `api`, `mcp`, `cron`, `console` | Hoe een actie binnenkwam; `console` voor console-commando's en voorbeelddata |
 | Systeem | `ROLE_SYSTEM`, `RunAs::system()` | Uitvoerder zonder lid, voor geplande taken, de eerste beheerder en voorbeelddata; een auditregel zonder lid |
