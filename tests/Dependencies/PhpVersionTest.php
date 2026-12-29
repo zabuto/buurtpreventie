@@ -13,7 +13,8 @@ use Symfony\Component\Filesystem\Filesystem;
 
 /**
  * Every release line of PHP gets its security fixes in a release of its own, so one minimum for all lines lets an old
- * release of a newer line through. Composer itself judges the requirement here, in a project without packages.
+ * release of a newer line through. Composer judges the requirement here for a given version, in a project without
+ * packages.
  */
 #[Group('integration')]
 final class PhpVersionTest extends TestCase
@@ -33,23 +34,23 @@ final class PhpVersionTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{version: string, installs: bool}>
+     * @return iterable<string, array{version: string, accepted: bool}>
      */
     public static function versions(): iterable
     {
-        yield 'the last 8.4 with a critical vulnerability' => ['version' => '8.4.28', 'installs' => false];
-        yield 'the first 8.4 without one' => ['version' => '8.4.29', 'installs' => true];
-        yield 'the first 8.5' => ['version' => '8.5.0', 'installs' => false];
-        yield 'the last 8.5 with a critical vulnerability' => ['version' => '8.5.13', 'installs' => false];
-        yield 'the first 8.5 without one' => ['version' => '8.5.14', 'installs' => true];
-        yield 'the only 8.6 with a critical vulnerability' => ['version' => '8.6.0', 'installs' => false];
-        yield 'the first 8.6 without one' => ['version' => '8.6.1', 'installs' => true];
-        yield 'a later release line' => ['version' => '8.7.0', 'installs' => true];
+        yield 'the last 8.4 with a critical vulnerability' => ['version' => '8.4.28', 'accepted' => false];
+        yield 'the first 8.4 without one' => ['version' => '8.4.29', 'accepted' => true];
+        yield 'the first 8.5' => ['version' => '8.5.0', 'accepted' => false];
+        yield 'the last 8.5 with a critical vulnerability' => ['version' => '8.5.13', 'accepted' => false];
+        yield 'the first 8.5 without one' => ['version' => '8.5.14', 'accepted' => true];
+        yield 'the only 8.6 with a critical vulnerability' => ['version' => '8.6.0', 'accepted' => false];
+        yield 'the first 8.6 without one' => ['version' => '8.6.1', 'accepted' => true];
+        yield 'a later release line' => ['version' => '8.7.0', 'accepted' => true];
     }
 
     #[DataProvider('versions')]
     #[Test]
-    public function composer_installs_only_on_a_release_without_a_known_critical_vulnerability(string $version, bool $installs): void
+    public function the_requirement_accepts_only_a_release_without_a_known_critical_vulnerability(string $version, bool $accepted): void
     {
         $php = new ComposerFiles(__DIR__ . '/../..')->requirements()['php'] ?? null;
         new Filesystem()->dumpFile(
@@ -66,8 +67,8 @@ final class PhpVersionTest extends TestCase
 
         $output = $this->composerUpdate();
 
-        self::assertSame($installs, !\str_contains($output, 'Your requirements could not be resolved'), $output);
-        self::assertSame($installs, \str_contains($output, 'Nothing to modify in lock file'), $output);
+        self::assertSame($accepted, !\str_contains($output, 'Your requirements could not be resolved'), $output);
+        self::assertSame($accepted, \str_contains($output, 'Nothing to modify in lock file'), $output);
     }
 
     private function composerUpdate(): string

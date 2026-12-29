@@ -5,7 +5,7 @@ From a clean machine to a running local environment and a first change.
 ## Requirements
 
 - PHP 8.4.29, 8.5.14 or 8.6.1, or a later release of the same line. These minimums rise with every
-  critical PHP vulnerability, and `composer install` refuses an older release. See
+  critical PHP vulnerability; `composer check-platform-reqs` checks the PHP you have. See
   [gotchas.md](gotchas.md). With the extensions
   `ctype`, `iconv`, `intl`, `mbstring`, `gd` and `fileinfo`.
 - Composer 2.11 or later, which applies the 24-hour cooldown in `composer.json` to every update.

@@ -23,8 +23,8 @@ lines got the fixes of 8.4.29 on the same day, in 8.5.14 and 8.6.1.
 - **PHP 8.4.29 as the minimum**, in `require` and in `config.platform.php`. Composer's platform check
   stops the app on a vulnerable 8.4, and PHPStan analyses for PHP 8.4 (`phpVersion: 80400`), so
   syntax that exists only in 8.5 fails.
-- **A minimum per release line** in `require`: `~8.4.29 || ~8.5.14 || >=8.6.1`. A single minimum would let
-  Composer install on an earlier 8.5 or on 8.6.0. A later line needs no part of its own until one of its
+- **A minimum per release line** in `require`: `~8.4.29 || ~8.5.14 || >=8.6.1`. A single minimum would
+  accept an earlier 8.5 and 8.6.0. A later line needs no part of its own until one of its
   releases carries a critical vulnerability.
 - **No deprecations:** PHPUnit fails on a deprecation, PHPStan runs the deprecation rules and
   `composer check` fails when building the container triggers one.
