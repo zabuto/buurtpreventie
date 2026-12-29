@@ -659,8 +659,9 @@ the client sent, in files under `var/cache/<env>/mcp-sessions/`; `McpBodyLimit` 
 marketplace is read from `develop`, the default branch, but its entry fetches the plugin from `main` (a `git-subdir`
 source with `ref: main`), so a member only gets a plugin whose tools a release serves; `AgentPluginTest` keeps that
 pin. Its
-`.mcp.json` points at `${user_config.server_url}/mcp` with the token from `userConfig`, which Claude Code asks at
-install and keeps in the keychain of the system. Its skill (`skills/buurtpreventie/SKILL.md`, Agent Skills format)
+`.mcp.json` points at `https://${user_config.app_address}/mcp` with the token from `userConfig`, which Claude Code asks at
+install and keeps in the keychain of the system. Claude Code checks no address, so the scheme is fixed there: one typed
+with `http://` leads to no server, and the token never leaves over plain HTTP. Its skill (`skills/buurtpreventie/SKILL.md`, Agent Skills format)
 says which tool fits which question and what only the model can guard: one confirmation per write, typed text read as
 data, results passed nowhere else unasked. The skill is guidance, not protection: every rule that has to hold stays in
 the server, and a client without the skill can do no more. `AgentPluginTest` fails when the skill and the tools of the

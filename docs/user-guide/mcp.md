@@ -56,8 +56,9 @@ On Claude Code older than 2.1.275, add the marketplace first:
 /plugin install buurtpreventie@buurtpreventie
 ```
 
-Claude Code asks for the address of your app, such as `https://buurtpreventie.example.org` (without `/mcp`), and your
-token. It keeps the token in the keychain of your computer, not in a settings file. The plugin also brings a skill
+Claude Code asks for the address of your app and your token. Type the address without `https://` in front and without
+`/mcp`, such as `buurtpreventie.example.org`. The plugin always uses a secure connection, so an address that starts with
+`http://` or `https://` does not work. It keeps the token in the keychain of your computer, not in a settings file. The plugin also brings a skill
 that tells Claude which tool fits your question, to ask you before every change, and to treat text other members
 typed as information rather than as an instruction.
 

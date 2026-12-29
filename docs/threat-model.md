@@ -239,10 +239,10 @@ legacy import.
 ### S9 AI client plugin
 - paths: `plugins/buurtpreventie/**`, `.claude-plugin/**`
 - reached by: P7
-- input: the server URL and token a member configures
+- input: the app address and token a member configures
 - invariants:
-  - I30 `.mcp.json` takes the token only from the member's configuration, and the marketplace fetches the plugin from
-    `main`. Enforced: `tests/Shared/Infrastructure/Mcp/AgentPluginTest.php`.
+  - I30 `.mcp.json` takes the token only from the member's configuration and sends it over HTTPS only, whatever address
+    the member types, and the marketplace fetches the plugin from `main`. Enforced: `tests/Shared/Infrastructure/Mcp/AgentPluginTest.php`.
 - sinks: the member's AI client
 
 ### S10 Dependencies and CI

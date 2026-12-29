@@ -6,6 +6,7 @@ namespace App\Tests\Shared\Infrastructure\Mcp;
 
 use Mcp\Capability\Attribute\McpPrompt;
 use Mcp\Capability\Attribute\McpTool;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -77,13 +78,42 @@ final class AgentPluginTest extends TestCase
                 'mcpServers' => [
                     'buurtpreventie' => [
                         'type' => 'http',
-                        'url' => '${user_config.server_url}/mcp',
+                        'url' => 'https://${user_config.app_address}/mcp',
                         'headers' => ['Authorization' => 'Bearer ${user_config.token}'],
                     ],
                 ],
             ],
             $config,
         );
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function typedAddresses(): iterable
+    {
+        yield 'a subdomain' => ['buurtpreventie.example.org', 'https to buurtpreventie.example.org'];
+        yield 'a path' => ['example.org/buurtpreventie', 'https to example.org'];
+        yield 'a plain http address, which leads to no server' => ['http://buurtpreventie.example.org', 'https to http'];
+    }
+
+    /**
+     * The app refuses plain HTTP, but a request that gets there has already sent the token readable. Claude Code checks no
+     * address a member types, so the plugin itself fixes the scheme.
+     */
+    #[DataProvider('typedAddresses')]
+    #[Test]
+    public function it_sends_the_token_over_https_only_whatever_address_the_member_types(string $typed, string $connection): void
+    {
+        /** @var array{mcpServers: array{buurtpreventie: array{url: string}}} $config */
+        $config = self::json(self::PLUGIN . '/.mcp.json');
+        /** @var array{userConfig: array<string, mixed>} $manifest */
+        $manifest = self::json(self::PLUGIN . '/.claude-plugin/plugin.json');
+        $placeholder = \sprintf('${user_config.%s}', \array_key_first($manifest['userConfig']));
+
+        $url = \str_replace($placeholder, $typed, $config['mcpServers']['buurtpreventie']['url']);
+
+        $this->assertSame($connection, \sprintf('%s to %s', \parse_url($url, \PHP_URL_SCHEME), \parse_url($url, \PHP_URL_HOST)));
     }
 
     /**

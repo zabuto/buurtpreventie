@@ -8,7 +8,8 @@ your own Buurtpreventie app and adds a skill on when and how to use its tools.
 
 - Your association runs the Buurtpreventie app, and the admin has opened its MCP server for you.
 - You have an API token from the app, under Integrations. Claude Code asks for it and for the address of the app at
-  install, and keeps the token in the keychain of your computer.
+  install, and keeps the token in the keychain of your computer. Type the address without `https://` in front, such as
+  `buurtpreventie.example.org`: the plugin always uses a secure connection.
 
 ```text
 /plugin install buurtpreventie --marketplace zabuto/buurtpreventie
@@ -39,7 +40,8 @@ non-commercial use. The plugin and the app come as is, without warranty or suppo
 ## In het Nederlands
 
 Met deze plugin plan je buurtpreventierondes vanuit Claude Code, via de MCP-server van de app van je eigen
-vereniging. Je hebt een API-token uit de app nodig, en de beheerder moet MCP voor je openzetten. Een AI-app kan
+vereniging. Je hebt een API-token uit de app nodig, en de beheerder moet MCP voor je openzetten. Vul het adres van de app in
+zonder `https://` ervoor. De plugin gebruikt altijd een beveiligde verbinding. Een AI-app kan
 fouten maken: als hij je aanmeldt, afmeldt of een resultaat meldt, gebeurt dat op jouw naam. Lees dus eerst wat hij
 voorstelt en zeg dan pas ja. Wat de AI-app leest, gaat naar het bedrijf achter die app, onder de voorwaarden
 van dat bedrijf. De makers van deze repository krijgen niets van je vereniging te zien: geen rondes, namen,

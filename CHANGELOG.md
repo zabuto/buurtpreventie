@@ -495,6 +495,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 - A new email address for a member ends the login codes and invitations that went to the old one, also when one is
   asked for at the same moment.
 - `GET /api/v1/me/export` lists the API tokens of the member in the browser only; with an API token, `tokens` is null.
+- The Claude Code plugin connects over HTTPS only: a member types the address of the app without `https://`.
 - A login that renews the hash of a password leaves a password alone that the member sets at the same moment.
 - The app cleans up sessions itself, whatever the `php.ini` of the host says: each session that starts removes those
   unused for 60 minutes.
