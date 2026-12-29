@@ -112,7 +112,7 @@ final class MailNotifierTest extends ApiTestCase
         ]));
 
         self::assertBothBodiesHold(self::sentMail(), [
-            'Je token Claude Code kwam op maandag 16 november om 23:30 boven de grens voor één dag.',
+            'Je token Claude Code kwam op maandag 16 november om 23:30 boven de grens voor één dag. Je kunt er daarom een tijdje niets mee opvragen.',
             self::NOT_YOU,
         ]);
     }

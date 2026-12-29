@@ -159,8 +159,9 @@ A token has limits, through the AI client and through scripts together:
 - 60 reads a minute and 2,000 a day;
 - 20 changes an hour, such as signing up or reporting a result.
 
-A question to the AI client costs a few reads. Above a limit the app refuses the token for a while, and the AI client
-gets the number of seconds to wait. The first time a day that the token reaches its daily limit, you get an email.
+A question to the AI client costs a few reads. Above a limit on reads, the AI client can do nothing for a while, and a
+script can only make changes. Above the limit on changes, reading goes on. The AI client gets the number of seconds to
+wait. The first time a day that the token reaches its daily limit, you get an email.
 
 ## On your own computer (STDIO)
 
