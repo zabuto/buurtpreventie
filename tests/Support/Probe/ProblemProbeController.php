@@ -9,10 +9,10 @@ use App\Patrol\Domain\Round\StartInPast;
 use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\NotFound;
 use App\Shared\Domain\ReauthenticationRequired;
+use App\Shared\Infrastructure\Http\JsonBody;
 use DateTimeImmutable;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 use Symfony\Component\Routing\Route;
 use Symfony\Component\Uid\Uuid;
@@ -57,7 +57,7 @@ final readonly class ProblemProbeController
         };
     }
 
-    public function validate(#[MapRequestPayload] ProbeInput $input): JsonResponse
+    public function validate(#[JsonBody] ProbeInput $input): JsonResponse
     {
         return new JsonResponse(['name' => $input->name]);
     }

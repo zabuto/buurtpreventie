@@ -278,8 +278,13 @@ final class Member
         $this->mcpAllowed = $allowed;
     }
 
+    /**
+     * @throws MemberErased
+     */
     public function deactivate(): void
     {
+        $this->refuseWhenErased();
+
         $this->active = false;
     }
 

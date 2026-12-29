@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace App\Patrol\UseCase\SignUpForRound;
 
-use App\Patrol\Domain\Round\MemberInactive;
 use App\Patrol\Domain\Round\RoundRepository;
+use App\Patrol\Domain\Round\WalkerCheck;
 use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\AuditTrail;
 use App\Shared\Domain\Authorization;
 use App\Shared\Domain\ExecutionContext;
-use App\Shared\Domain\MemberDirectory;
 use App\Shared\Domain\Transaction;
 use App\Shared\Domain\WriteAction;
 use Psr\Clock\ClockInterface;
@@ -31,7 +30,7 @@ final readonly class SignUpForRoundHandler
         private Transaction $transaction,
         private ClockInterface $clock,
         private ExecutionContext $executionContext,
-        private MemberDirectory $members,
+        private WalkerCheck $walkerCheck,
     ) {
     }
 
@@ -46,9 +45,7 @@ final readonly class SignUpForRoundHandler
         $this->authorization->denyUnlessGranted('participation.sign_up', $memberId);
 
         $this->transaction->run(function () use ($input, $memberId, $actorId): void {
-            if (!$this->members->isActiveUntilCommit($memberId)) {
-                throw MemberInactive::forMember($memberId);
-            }
+            $this->walkerCheck->ensureMayJoin($memberId, $this->executionContext->actor());
 
             $round = $this->rounds->getForUpdate(Uuid::fromString($input->roundId));
             $onBehalfOf = null !== $actorId && !$actorId->equals($memberId) ? $actorId : null;

@@ -20,6 +20,17 @@ final class StatisticsPeriodTest extends TestCase
         $this->assertSame('2029-01-01T00:00:00+01:00', $period->to->format(\DATE_ATOM));
     }
 
+    /**
+     * The clocks go back on 31 October 2027 and not on 31 October 2028, so this leap year lasts 366 days and an hour.
+     */
+    #[Test]
+    public function it_takes_a_year_that_starts_on_the_day_the_clocks_go_back(): void
+    {
+        $period = new StatisticsPeriod(new DateTimeImmutable('2027-10-31T00:00:00+02:00'), new DateTimeImmutable('2028-10-31T00:00:00+01:00'));
+
+        $this->assertSame('2028-10-31T00:00:00+01:00', $period->to->format(\DATE_ATOM));
+    }
+
     #[Test]
     public function it_refuses_a_period_of_more_than_366_days(): void
     {

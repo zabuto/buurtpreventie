@@ -69,6 +69,46 @@ final class ListOwnActivityHandlerTest extends TestCase
         $this->assertSame(['member.roles_changed', null, []], [$line['action'], $line['subjectId'], $line['changes']->getArrayCopy()]);
     }
 
+    /**
+     * A coordinator plans a round for another member and signs members up and off.
+     */
+    #[Test]
+    public function it_leaves_out_which_other_member_walks_a_round(): void
+    {
+        $other = Uuid::v7()->toRfc4122();
+        $startsAt = ['old' => null, 'new' => '2026-11-20T21:00:00+00:00'];
+        $this->entry($this->jan, new AuditedAction('round.created', 'round', Uuid::v7(), [
+            'startsAt' => $startsAt,
+            'firstWalker' => ['old' => null, 'new' => $other],
+        ]), '2026-11-15T12:00:03+00:00');
+        $this->entry($this->jan, new AuditedAction('participation.signed_up', 'round', Uuid::v7(), ['walker' => [
+            'old' => null,
+            'new' => $other,
+        ]]), '2026-11-15T12:00:02+00:00');
+        $this->entry($this->jan, new AuditedAction('participation.walker_removed', 'round', Uuid::v7(), ['walker' => [
+            'old' => $other,
+            'new' => null,
+        ]]), '2026-11-15T12:00:01+00:00');
+
+        $output = $this->handler()(new ListOwnActivity());
+
+        $this->assertSame(
+            [['startsAt' => $startsAt], [], []],
+            \array_map(static fn(array $entry): array => $entry['changes']->getArrayCopy(), $output->entries),
+        );
+    }
+
+    #[Test]
+    public function it_shows_that_the_member_walks_a_round_themselves(): void
+    {
+        $walker = ['walker' => ['old' => null, 'new' => $this->jan->toRfc4122()]];
+        $this->entry($this->jan, new AuditedAction('participation.signed_up', 'round', Uuid::v7(), $walker));
+
+        $output = $this->handler()(new ListOwnActivity());
+
+        $this->assertSame($walker, ($output->entries[0]['changes'] ?? null)?->getArrayCopy());
+    }
+
     #[Test]
     public function it_shows_what_changed_for_the_member_themselves(): void
     {

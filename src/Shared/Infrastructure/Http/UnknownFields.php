@@ -1,0 +1,46 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Shared\Infrastructure\Http;
+
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+use Symfony\Component\HttpKernel\Event\ExceptionEvent;
+use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
+use Symfony\Component\HttpKernel\KernelEvents;
+use Symfony\Component\Serializer\Exception\ExtraAttributesException;
+use Symfony\Component\Validator\ConstraintViolation;
+use Symfony\Component\Validator\ConstraintViolationList;
+use Symfony\Component\Validator\Exception\ValidationFailedException;
+use Symfony\Contracts\Translation\TranslatorInterface;
+
+/**
+ * Turns the failure of the serializer on a field the input lacks into the refusal of any other invalid field, which the
+ * framework leaves as an error of the server. Runs before the failure is logged, as it is one of the client.
+ */
+#[AsEventListener(event: KernelEvents::EXCEPTION, priority: 10)]
+final readonly class UnknownFields
+{
+    private const string MESSAGE = 'This field was not expected.';
+
+    public function __construct(
+        private TranslatorInterface $translator,
+    ) {
+    }
+
+    public function __invoke(ExceptionEvent $event): void
+    {
+        $failure = $event->getThrowable();
+        if (!$failure instanceof ExtraAttributesException) {
+            return;
+        }
+
+        $message = $this->translator->trans(self::MESSAGE, domain: 'validators');
+        $violations = new ConstraintViolationList();
+        foreach ($failure->getExtraAttributes() as $field) {
+            $violations->add(new ConstraintViolation($message, self::MESSAGE, [], null, (string) $field, null));
+        }
+
+        $event->setThrowable(new UnprocessableEntityHttpException($failure->getMessage(), new ValidationFailedException(null, $violations)));
+    }
+}

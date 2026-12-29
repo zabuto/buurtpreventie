@@ -15,20 +15,34 @@ use Normalizer;
  */
 final readonly class LookupKey
 {
+    /**
+     * The columns of a key are as long as those of a name. A few characters, such as musical notes, make a longer key.
+     */
+    private const int MAXIMUM_LENGTH = 100;
+
     private function __construct(
         public string $value,
     ) {
     }
 
     /**
-     * @throws InvalidName for invalid UTF-8, on which Normalizer fails, or for a name of only whitespace
-     *                                  and punctuation
+     * @throws InvalidName for invalid UTF-8, on which Normalizer fails, for a name of only whitespace and punctuation,
+     *                     or for one whose key does not fit its column
+     * @throws NameHoldsSecret
      */
     public static function fromName(string $name): self
     {
+        if (AppSecret::isIn($name)) {
+            throw NameHoldsSecret::create();
+        }
+
         $key = self::key($name);
         if ('' === $key) {
             throw new InvalidName('A name needs at least one character besides whitespace and punctuation.');
+        }
+
+        if (\mb_strlen($key) > self::MAXIMUM_LENGTH) {
+            throw new InvalidName(\sprintf('The key of a name holds at most %d characters.', self::MAXIMUM_LENGTH));
         }
 
         return new self($key);

@@ -8,7 +8,9 @@ use App\Patrol\Domain\Catalogue\MeetingPoint;
 use App\Patrol\Domain\Catalogue\MeetingPointArchived;
 use App\Patrol\Domain\Round\MemberInactive;
 use App\Patrol\Domain\Round\RoundComment;
+use App\Patrol\Domain\Round\RoundPolicy;
 use App\Patrol\Domain\Round\StaffingRule;
+use App\Patrol\Domain\Round\WalkerCheck;
 use App\Patrol\UseCase\CreateRound\CreateRound;
 use App\Patrol\UseCase\CreateRound\CreateRoundHandler;
 use App\Settings\UseCase\GetStaffingDefaults\GetStaffingDefaultsHandler;
@@ -171,6 +173,25 @@ final class CreateRoundHandlerTest extends TestCase
         );
     }
 
+    /**
+     * The voter saw the role before the request waited for its lock on the member.
+     */
+    #[Test]
+    public function it_refuses_a_round_when_the_actor_lost_the_role_walker_in_the_meantime(): void
+    {
+        $directory = new FixedMemberDirectory([FixedMemberDirectory::activeProfile($this->jan)], roles: [Role::Analyst]);
+
+        $refusal = null;
+        try {
+            $this->handler(directory: $directory)(new CreateRound(self::STARTS_AT));
+        } catch (AccessDenied $exception) {
+            $refusal = $exception;
+        }
+
+        $this->assertInstanceOf(AccessDenied::class, $refusal);
+        $this->assertSame([[], []], [$this->rounds->all(), $this->auditTrail->recorded]);
+    }
+
     #[Test]
     public function it_changes_nothing_when_access_is_denied(): void
     {
@@ -224,10 +245,13 @@ final class CreateRoundHandlerTest extends TestCase
             $this->transaction,
             new MockClock(self::NOW),
             $context ?? new FixedExecutionContext($actor ?? new Actor($this->jan, [Role::Walker])),
-            $directory ?? new FixedMemberDirectory([
-                FixedMemberDirectory::activeProfile($this->jan),
-                FixedMemberDirectory::activeProfile($this->ria, 'Ria S.'),
-            ]),
+            new WalkerCheck(
+                $directory ?? new FixedMemberDirectory([
+                    FixedMemberDirectory::activeProfile($this->jan),
+                    FixedMemberDirectory::activeProfile($this->ria, 'Ria S.'),
+                ]),
+                new RoundPolicy(),
+            ),
             new GetStaffingDefaultsHandler(new InMemorySettingRepository()),
         );
     }
