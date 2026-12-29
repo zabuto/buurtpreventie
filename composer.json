@@ -6,7 +6,7 @@
     "minimum-stability": "stable",
     "prefer-stable": true,
     "require": {
-        "php": ">=8.4.29",
+        "php": "~8.4.29 || ~8.5.14 || >=8.6.1",
         "ext-ctype": "*",
         "ext-fileinfo": "*",
         "ext-gd": "*",

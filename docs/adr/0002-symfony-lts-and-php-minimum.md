@@ -14,7 +14,8 @@ November 2029. A Symfony 8 release outside LTS is maintained for a few months on
 offers PHP 8.4, which receives security fixes until the end of 2028. Every 8.4 release before 8.4.29
 carries a known critical vulnerability: up to 8.4.26 PHP2Shell (CVE-2026-109618 and CVE-2026-109619),
 unauthenticated remote code execution; 8.4.27 remote code execution through sessions; 8.4.28 SQL
-injection through MySQL string escaping and command injection through shell escaping.
+injection through MySQL string escaping and command injection through shell escaping. The other release
+lines got the fixes of 8.4.29 on the same day, in 8.5.14 and 8.6.1.
 
 ## Decision
 
@@ -22,6 +23,9 @@ injection through MySQL string escaping and command injection through shell esca
 - **PHP 8.4.29 as the minimum**, in `require` and in `config.platform.php`. Composer's platform check
   stops the app on a vulnerable 8.4, and PHPStan analyses for PHP 8.4 (`phpVersion: 80400`), so
   syntax that exists only in 8.5 fails.
+- **A minimum per release line** in `require`: `~8.4.29 || ~8.5.14 || >=8.6.1`. A single minimum would let
+  Composer install on an earlier 8.5 or on 8.6.0. A later line needs no part of its own until one of its
+  releases carries a critical vulnerability.
 - **No deprecations:** PHPUnit fails on a deprecation, PHPStan runs the deprecation rules and
   `composer check` fails when building the container triggers one.
 - **A weekly look-ahead job** runs every check on the newest Symfony 8 with PHP 8.5. It blocks nothing
@@ -35,8 +39,8 @@ injection through MySQL string escaping and command injection through shell esca
 - One framework upgrade in three years instead of one every six months.
 - The move to 8.4 LTS is an ordinary release that administrators install with the update button,
   because the code holds no deprecations and the look-ahead job reports breakage early.
-- A vulnerability in PHP itself is not covered by Dependabot: the maintainer raises the minimum in
-  `composer.json` and publishes a patch release.
+- A vulnerability in PHP itself is not covered by Dependabot: the maintainer raises the minimum of each
+  release line in `composer.json` and publishes a patch release.
 - Symfony 8 features such as sudo mode and encrypted Doctrine fields wait for the move or get a
   smaller replacement of the project's own.
 - Development machines may run PHP 8.5; CI on PHP 8.4 is the binding check

@@ -159,10 +159,10 @@ What this does not tell, by design:
 
 ## PHP version
 
-The minimum PHP version is the oldest release without a known critical vulnerability, as set in
-`require.php` of `composer.json`; Composer's runtime check refuses to start the app on an older
-version. A new critical PHP vulnerability raises this minimum, in `require.php` and
-`config.platform.php`, followed by a patch release. Dependabot does not watch PHP itself, so this
+The minimum PHP version is the oldest release without a known critical vulnerability, set per release line in
+`require.php` of `composer.json`: 8.4.29, 8.5.14 and 8.6.1. `composer install` refuses an older release of a line. A new
+critical PHP vulnerability raises the minimum of every line it affects, in `require.php`, with the lowest in
+`config.platform.php` too, followed by a patch release. Dependabot does not watch PHP itself, so this
 takes following the PHP security announcements.
 
 The extensions `ctype`, `iconv`, `intl`, `mbstring`, `gd` and `fileinfo` are required as well: search keys strip accents
