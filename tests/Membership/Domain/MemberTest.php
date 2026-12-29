@@ -76,10 +76,12 @@ final class MemberTest extends TestCase
     }
 
     #[Test]
-    public function it_erases_contact_details_the_name_and_the_language(): void
+    public function it_erases_contact_details_the_name_the_language_and_every_choice(): void
     {
         $member = $this->member();
         $member->changeRoles([Role::Walker]);
+        $member->certify(true);
+        $member->changeOpenRoundNotifications(true);
         $member->changeContactConsent(true);
         $member->allowMcp(true);
         $member->changeLanguage(Language::English);
@@ -87,7 +89,7 @@ final class MemberTest extends TestCase
         $member->erase(new DateTimeImmutable(self::NOW));
 
         $this->assertSame(
-            [null, null, null, null, null, null, null, null, [], false, false, false, false],
+            [null, null, null, null, null, null, null, null, [], false, false, false, false, false],
             [
                 $member->email(),
                 $member->name(),
@@ -99,6 +101,7 @@ final class MemberTest extends TestCase
                 $member->language(),
                 $member->roles(),
                 $member->consentsToContactShare(),
+                $member->isCertified(),
                 $member->wantsOpenRoundNotifications(),
                 $member->isMcpAllowed(),
                 $member->isActive(),
