@@ -11,7 +11,9 @@ or in a path, in an account that may hold other software. A release runs in `pro
 on Apache and LiteSpeed `public/.htaccess` redirects `GET` and `HEAD` to it; the host has a certificate (assumed). HSTS
 goes out on API and MCP answers only once `HSTS_MAX_AGE` is above 0 (default 0). Built for a server without a proxy or CDN in front: per-IP limits use the
 connecting address; behind one, the operator sets `SYMFONY_TRUSTED_PROXIES` to its addresses only. The document root
-is `public/`, or the project sits in the web root of an Apache or LiteSpeed host that reads `.htaccess` (assumed). The
+is `public/`, or the project sits in the web root of an Apache or LiteSpeed host that reads `.htaccess` (assumed). PHP
+runs as PHP-FPM or on LiteSpeed, so an answer leaves before the work after it (assumed; the installation guide asks for
+it, and I1 rests on it). The
 operator publishes SPF and DMARC where the DNS allows, DKIM where the host signs mail, and redirects the legacy app's
 addresses to fixed targets (assumed). `.gitattributes` keeps `tests/`, `hurl/`, `tools/`, `docs/`, `plugins/` and
 `src/SampleData/` out of `git archive` (`tests/Release/`); the release zip is built from it (assumed), the plugin
@@ -257,7 +259,8 @@ legacy import.
     none under 7 days, security fixes excepted.
     Enforced: `tests/Dependencies/ComposerCooldownTest.php`, `tests/Dependencies/DependabotCooldownTest.php`.
   - I32 Every Symfony component stays on release line 7.4. Enforced: `tests/Dependencies/SymfonyReleaseLineTest.php`.
-  - I44 An update merges by itself only when every package that changes in `composer.lock` is one it names. Enforced:
+  - I44 An update merges by itself only into `develop`, when every package that changes in `composer.lock` is one it names
+    and it leaves the workflow that decides this alone; a later push by anyone turns automatic merging off first. Enforced:
     `tests/Workflows/DependabotAutomergeTest.php`.
   - I45 The look-ahead job runs packages that did not go through a pull request with a token that only reads. Another job
     writes the issue, from the report as text. Enforced: `tests/Workflows/LookaheadReportTest.php`.

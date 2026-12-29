@@ -20,6 +20,7 @@ These are not stored in files and must be set again on a fork or a recreated rep
 | Setting | Where | Why |
 | --- | --- | --- |
 | Branch protection on `develop`: pull request required, checks "CI passed" and "Conventional Commit title" required, both from GitHub Actions | Settings → Branches | Auto-merge would not wait for green CI otherwise, an update that breaks the migrations or a query on one of the databases would merge, and a title outside Conventional Commits would become the commit message on `develop` |
+| Branch protection on `main`: the check "CI passed" required, from GitHub Actions. Set it before `main` becomes the default branch | Settings → Branches | Security updates of Dependabot target the default branch, and `main` holds released versions only |
 | Allow squash merging (default) and merge commits; no rebase merging | Settings → General | A pull request into `develop` lands as one commit; a release into `main` needs a merge commit |
 | Squash merge message: pull request title and description | Settings → General | The squash commit on `develop` carries the pull request title, which the commit convention expects, instead of the title of its first commit, and the description as its body |
 | Pull requests: collaborators only | Settings → General | The project takes no pull requests from others, as `.github/CONTRIBUTING.md` says |
@@ -45,7 +46,7 @@ The jobs of `ci.yml` start at the same time. Their names say how long they take:
 | `weekly.yml`, look-ahead job | Same | Newest Symfony 8 on PHP 8.5, all checks; opens an issue on failure. Blocks nothing. Its checkout moves the release-line conflicts to `<8.0 \|\| >=9.0` and imports the logout routes through `security.route_loader`, which 7.4 lacks. It runs packages nobody has reviewed yet with a token that only reads; the job `lookahead-report` gets the end of the report as text and opens the issue |
 | `weekly.yml`, Opengrep major job | Same | Opens an issue once a new Opengrep major is 14 days old, or when the check fails |
 | `weekly.yml`, vendored libraries job | Same | Opens an issue once a newer Lit is 7 days old, another one once a new major is 14 days old, or when a check fails |
-| `dependabot-automerge.yml` | Dependabot pull requests | Merges patch and minor updates once CI is green, except minor updates of packages below 1.0 and updates that change a package in `composer.lock` they do not name |
+| `dependabot-automerge.yml` | Dependabot pull requests into `develop` | Merges patch and minor updates once CI is green, except minor updates of packages below 1.0, updates that change a package in `composer.lock` they do not name, and updates of an action in this workflow. A push by a person turns automatic merging off until a maintainer turns it on |
 
 The weekly jobs open one issue per kind and add a comment to that issue on a later failure. Actions
 are pinned to a commit SHA; Dependabot keeps them up to date.
@@ -56,7 +57,7 @@ What to do about a security advisory, for a package or for the app itself, is in
 
 `.github/dependabot.yml`: weekly for Composer, the npm packages of the browser tests (`tests/browser`), GitHub Actions
 and the images in `compose.yaml` (Mailpit; the database image is set through a variable, which Dependabot skips),
-targeting `develop`. Security updates target the default branch.
+targeting `develop`. Security updates target the default branch; one into `main` never merges by itself.
 
 **Images in CI.** Dependabot does not read the commands in `ci.yml`, and it skips every database image. So each image has
 one place that decides:

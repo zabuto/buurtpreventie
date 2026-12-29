@@ -15,6 +15,21 @@ panel. If the panel shows only the first two numbers, such as 8.5, ask the host 
 **Check it.** Open the address of the app followed by `/api/v1/health`, such as
 `https://buurtpreventie.example.org/api/v1/health`. You must see `{"status":"ok"}`.
 
+## How the hosting runs PHP
+
+PHP must run as PHP-FPM or on LiteSpeed. Only then does the app send its answer first and do the slow work after it,
+such as sending a mail. On other hosting people wait for that work, and the time an answer takes can show a stranger
+whether an email address belongs to a member.
+
+**Check it.** Make a file `sapi.php` in the folder `public/` with this line:
+
+```php
+<?php echo PHP_SAPI;
+```
+
+Open the address of the app followed by `/sapi.php`. You must see `fpm-fcgi` or `litespeed`. Remove the file afterwards.
+With any other answer, such as `cgi-fcgi` or `apache2handler`, choose PHP-FPM in the hosting panel or ask the host for it.
+
 ## Production mode
 
 An installation runs in production mode, `APP_ENV=prod`. A release has this set in its file `.env`. When you install the
