@@ -66,11 +66,12 @@ ging niet door, plannen, wijzigen en verwijderen (`docs/plans/phase-5-round-acti
 
 4. **Welke regels horen bij de goedgekeurde schermen onder Round?** De gebruiker. Blokkeert: de stappen over die
    schermen in fase 2 en 3. De afbeeldingen van 29 december 2026 tonen op deze punten iets anders dan dit plan:
-   - **`round-started-alone`** heeft het label "Te weinig lopers", geen knop, en de tekst "Er loopt nog niemand mee.
-     Komt er nog iemand bij, dan gaat de ronde alsnog door. Zo niet, dan vervalt de ronde vanzelf." De API weigert aanmelden
-     vanaf de start (`Round::signUp()`), en een begonnen ronde met te weinig lopers krijgt vanzelf de status
-     `not_walked`. Beslissing 52 geeft de loper hier de knop "De ronde ging niet door". Geldt het scherm vlak vóór de
-     start, of verandert de regel voor aanmelden?
+   - **`round-started-alone`** geldt in de laatste 15 minuten vóór de start (besloten op 29 december 2026): aanmelden kan
+     dan nog, en vanaf de start niet meer. Open is nog:
+     - Er staat geen knop op, terwijl afmelden tot de start kan (beslissing 52).
+     - "Er loopt nog niemand mee" klopt niet voor twee lopers bij een minimum van drie.
+     - Vanaf de start ziet de loper `round-past`, "Niet gelopen". Voorstel: tot 4 uur na de start met Spoed en contact in
+       de bovenbalk (beslissing 46).
    - **STARTPUNT** staat ook op een eigen ronde, met "Nog niet afgesproken" als er geen plek is. De opmerkingen hebben
      een eigen blok, OPMERKINGEN. Ontwerp, punt 16, zet beide onder AFSPRAAK.
    - **`round-with-daan`** heeft onder Afmelden de zin "Meld je je af? Dan heeft Daan weer een loopmaatje nodig.";
@@ -132,9 +133,9 @@ Punten 1 tot en met 17 vullen in wat de beslissingen openlaten. In `draft` kan d
    | `round-past`, "Afgelast" | `status` is `cancelled` |
    | `round-past`, met de uitkomst | er is een `report` |
    | `round-in-progress` | begonnen, hooguit 4 uur geleden, en `walked` |
-   | `round-started-alone` | begonnen, hooguit 4 uur geleden, `not_walked`, en de loper staat erop, alleen of met te weinig anderen |
    | `round-past`, "Niet gelopen" | begonnen en `not_walked` |
    | `round-past-unreported` | langer dan 4 uur geleden begonnen, zonder terugmelding |
+   | `round-started-alone` | niet begonnen, hooguit 15 minuten vóór de start, `seeking_buddy`, en de loper staat erop (besloten op 29 december 2026) |
    | `round-alone` | niet begonnen, de loper staat er als enige op |
    | `round-with-others` | niet begonnen, de loper staat erop met anderen |
    | `round-full` | niet begonnen, geen plek meer |
@@ -201,6 +202,7 @@ Punten 1 tot en met 17 vullen in wat de beslissingen openlaten. In `draft` kan d
 
     | Ronde | Lege plek |
     | --- | --- |
+    | `round-started-alone` | geen |
     | `round-alone` | "?" met "Nog geen loopmaatje" |
     | `seeking_buddy` | "?" met "Nog 1 loper nodig"; het aantal is `minimumWalkers` min `walkerCount` |
     | `round-open-spots` | "+" met "Er kunnen nog 5 lopers bij"; het aantal is `openSpots` |
