@@ -187,6 +187,8 @@ jobs:
       - name: Check for a newer Lit
         id: release
         continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: php tools/vendor-lit.php check 2>&1 | tee report.txt
 
       - name: Open or update an issue for the release
@@ -199,6 +201,8 @@ jobs:
       - name: Check for a new major version of Lit
         id: major
         continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: php tools/vendor-lit.php check-major 2>&1 | tee report.txt
 
       - name: Open or update an issue for the major version

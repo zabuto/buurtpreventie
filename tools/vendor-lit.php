@@ -8,8 +8,9 @@ use App\Tools\Lit\VendorLitCommand;
 
 require \dirname(__DIR__) . '/vendor/autoload.php';
 
+$token = \getenv('GITHUB_TOKEN');
 $command = new VendorLitCommand(
-    new HttpFetcher(timeoutSeconds: 10.0),
+    new HttpFetcher(timeoutSeconds: 10.0, token: false === $token ? null : $token),
     new VendorFolder(\dirname(__DIR__) . '/frontend/vendor'),
     new DateTimeImmutable('now', new DateTimeZone('UTC')),
 );

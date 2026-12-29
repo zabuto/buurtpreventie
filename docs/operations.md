@@ -283,7 +283,8 @@ source, SHA-256 and release date; `VendoredLibraryTest` fails when the file diff
 The commits of `lit/dist` are unsigned. Two sources catch tampering on the way or at the CDN; against a hijacked
 repository only the cooldown helps, as for Composer packages.
 
-The weekly job opens an issue for a newer release. To update, run the tool on a branch and merge through a pull request.
+The weekly job opens an issue for a newer release, or with the status of the answer when a source gives none. It sends the
+token of the workflow to the GitHub API only, as that limits requests without one per address, and runners share theirs. To update, run the tool on a branch and merge through a pull request.
 For a new major, first read its upgrade guide and the list of supported browsers, then change the major in
 `tools/Lit/VendorLitCommand.php`.
 
