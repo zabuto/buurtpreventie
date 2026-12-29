@@ -142,7 +142,9 @@ final class RoundEndpointsTest extends ApiTestCase
         $client->jsonRequest('POST', '/api/v1/rounds', ['startsAt' => '9999-12-31T23:00:00-05:00']);
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSame(['startsAt'], \array_column((array) (self::json($client)['violations'] ?? []), 'field'));
+        /** @var array{violations: list<array{field: string}>} $problem */
+        $problem = self::json($client);
+        self::assertSame(['startsAt'], \array_column($problem['violations'], 'field'));
     }
 
     #[Test]

@@ -60,7 +60,8 @@ final class AgentPluginTest extends TestCase
 
         $this->assertIsArray($frontmatter);
         $this->assertSame(['name', 'description'], \array_keys($frontmatter));
-        $this->assertStringContainsString('find rounds that need a buddy', (string) $frontmatter['description']);
+        $this->assertIsString($frontmatter['description']);
+        $this->assertStringContainsString('find rounds that need a buddy', $frontmatter['description']);
     }
 
     /**
