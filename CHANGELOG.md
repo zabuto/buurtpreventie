@@ -459,6 +459,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Two first changes of the settings at the same moment both succeed or name the conflict.
 - Erasing a member succeeds, and leaves other requests working, when an entry is added to the audit log at the same
   moment.
+- A round in the year 9999 is refused with a field error, as its start can fall in a year the database cannot hold.
 - A database password with several URL-encoded characters in `DATABASE_URL` works: the app takes the address as it is.
 
 ### Security

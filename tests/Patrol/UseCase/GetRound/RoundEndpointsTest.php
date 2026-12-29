@@ -130,6 +130,21 @@ final class RoundEndpointsTest extends ApiTestCase
         self::assertResponseStatusCodeSame(404);
     }
 
+    /**
+     * In UTC this start lies in the year 10000, which a DATETIME column cannot hold.
+     */
+    #[Test]
+    public function it_refuses_a_round_in_the_last_year_the_database_can_hold(): void
+    {
+        $client = self::client();
+        self::actingAs($client);
+
+        $client->jsonRequest('POST', '/api/v1/rounds', ['startsAt' => '9999-12-31T23:00:00-05:00']);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame(['startsAt'], \array_column((array) (self::json($client)['violations'] ?? []), 'field'));
+    }
+
     #[Test]
     public function it_plans_a_round_with_the_member_logged_in_as_its_first_walker(): void
     {
