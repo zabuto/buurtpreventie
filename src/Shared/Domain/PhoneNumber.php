@@ -21,7 +21,7 @@ final readonly class PhoneNumber
      */
     public static function fromString(string $number): self
     {
-        $number = \trim((string) \preg_replace('/\s+/', ' ', $number));
+        $number = \trim((string) \preg_replace('/\s+/u', ' ', $number));
 
         if (1 !== \preg_match('/^\+?[0-9 ()\-]+$/', $number)) {
             throw new InvalidPhoneNumber('A phone number holds digits, spaces, brackets and hyphens only, after an optional plus.');

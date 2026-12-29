@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Architecture;
 
+use App\Shared\Infrastructure\Http\JsonBody;
 use App\Shared\Infrastructure\Mcp\ToolInput;
 use PHPat\Selector\Selector;
 use PHPat\Test\Attributes\TestRule;
@@ -95,6 +96,7 @@ final readonly class ArchitectureRules
                     Selector::inNamespace('Symfony\Component\HttpKernel\Attribute'),
                     Selector::inNamespace('Symfony\Component\Routing\Attribute'),
                     Selector::inNamespace('Symfony\Component\Routing\Requirement'),
+                    Selector::classname(JsonBody::class),
                     Selector::classname(NotAcceptableHttpException::class),
                     Selector::inNamespace('OpenApi\Attributes'),
                     Selector::inNamespace('Nelmio\ApiDocBundle\Attribute'),

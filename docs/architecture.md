@@ -127,7 +127,9 @@ final readonly class CheckHealthController
 }
 ```
 
-A use case with input receives it through `#[MapRequestPayload]`; the generator sets that up. Nelmio cannot read the
+A use case with input receives it through `#[JsonBody]`; the generator sets that up. It is the `#[MapRequestPayload]` of
+Symfony that takes JSON only (415 for another format) and refuses a field the input lacks (422 with the name of the
+field, through `UnknownFields`); `JsonBodyTest` fails on a controller that maps its body another way. Nelmio cannot read the
 output from a `JsonResponse`, so `#[OA\Response]` names the successful answer: the status with the `…Output` class
 as its schema, or a 204 without a body.
 
@@ -185,7 +187,8 @@ A handler reaches storage, rights, the audit log and messages only through inter
 | `Language` | The languages of the app, by their ISO 639-1 code | |
 | `EmailAddress`, `InvalidEmailAddress` | An address trimmed and in lower case, with accents kept | |
 | `PhoneNumber`, `InvalidPhoneNumber` | A phone number as a member types it, with whitespace tidied: digits, spaces, brackets and hyphens, an optional leading plus, at least six digits. Shared, as members and the contact of the association both have one | |
-| `LookupKey`, `InvalidName` | The search and uniqueness key of a name: no case, accents, punctuation or extra whitespace; a name that leaves nothing is refused | |
+| `LookupKey`, `InvalidName` | The search and uniqueness key of a name: no case, accents, punctuation or extra whitespace; a name that leaves nothing, or a key above 100 characters, is refused | |
+| `AppSecret`, `NameHoldsSecret` | Finds an API token or invitation in a text somebody typed: `LookupKey` and the name of an API token refuse a name that holds one, and the audit log cuts it to its prefix | |
 
 Time comes from `Psr\Clock\ClockInterface` in handlers and as a `DateTimeImmutable $now` argument in
 domain methods. Instants are stored with the Doctrine type `utc_datetime_immutable`
@@ -347,7 +350,8 @@ token expires within 365 days and its secret is only in the answer to `POST`. Th
 `GET /me/tokens` (`ListApiTokens`) lists the tokens not revoked, with `apiAccess` for whether the admin has tokens
 switched on, and `DELETE /me/tokens/{id}` (`RevokeApiToken`) revokes
 one. `GET /me/activity` (`ListOwnActivity`) gives the member's own audit entries, 50 a page; of an entry about another
-member, such as a role an admin gave, it keeps the action but not who it was about or what changed. An entry about a
+member, such as a role an admin gave, it keeps the action but not who it was about or what changed, and of an entry
+about a round it leaves out which other member joined or left (`ReadableChanges`). An entry about a
 round has the start of that round in `roundStartsAt`, read through `RoundDirectory` once per page; it is null for a
 deleted round and for any other entry. A request with an API token gets no entry about tokens, also not in the export,
 as tokens are managed in the browser only. `GET /me/export`
@@ -400,10 +404,12 @@ has. `/rounds` and `/me/rounds` have `outcomeKind`, the kind of outcome of the r
 (`CreateRound`) plans a round and answers 201 with its id; `PATCH /rounds/{id}` (`ChangeRound`) changes start, meeting point and start note; `DELETE
 /rounds/{id}` (`DeleteRound`) deletes a round that has not started; `POST /rounds/{id}/cancellation` (`CancelRound`)
 records that a started round was not walked, with an optional reason. A round id comes from the path only: the
-controllers fill the one in the input with `default_constructor_arguments` and replace it, so one in the body
-counts for nothing. `PUT` and `DELETE /rounds/{id}/walkers/me` sign the member up and withdraw them, and
+controllers fill the one in the input with `default_constructor_arguments` and replace it, and one in the body is
+refused as an unknown field. `PUT` and `DELETE /rounds/{id}/walkers/me` sign the member up and withdraw them, and
 `/walkers/{memberId}` does so on behalf of another member, which only a coordinator may; both answer 204 however
-often they are repeated, until the last walker leaves and the round goes, after which the round is not found.
+often they are repeated, a repeated withdrawal also after the start, until the last walker leaves and the round goes,
+after which the round is not found. `WalkerCheck` reads once more, with the member locked, whether a member who plans a
+round or signs up is active and has the role walker, as an admin can change both after the voter answered.
 
 **After the round.** `POST /rounds/{id}/reports` (`ReportRoundResult`) takes the one report of a walked round, a
 second gets the 409 problem `round_already_reported`; `DELETE /reports/{id}` (`DeleteRoundReport`) removes it. `POST
@@ -416,7 +422,7 @@ kept. The note of a report and the comments may be indirectly about a person, so
 (`ListRoundReports`, voter attribute `report.list`) lists the reports of the rounds that start in a period of at most 93
 days (`ListingPeriod`, shared with `ListRounds`), with notes, for analysts and coordinators. `GET
 /reports/summary?from=&to=` (`SummariseRoundReports`, also `report.list`) counts those reports per outcome and the
-incidents per local month, without notes or authors, over a period of at most 366 days (`StatisticsPeriod`). `GET
+incidents per local month, without notes or authors, over a period of at most 366 days on the local clock (`StatisticsPeriod`). `GET
 /stats?from=&to=&groupBy=` (`RoundStatistics`, voter attribute `round.statistics`, for analysts and coordinators) counts
 per local month, weekday or daypart (`StatisticsGrouping`) how the rounds of such a period went: planned, walked, not
 walked, cancelled, still to come and incidents, with percentages over the rounds that are over (`RoundTally`), next to
@@ -819,7 +825,8 @@ interface in the module's `Domain`, and wrap a change and its audit entry in `Tr
 - A controller depends only on classes in its own use-case folder and on Symfony's HttpFoundation,
   `HttpKernel\Attribute`, `Routing\Attribute` and `Routing\Requirement` (such as `Requirement::UUID` for an id in
   the path), and on `OpenApi\Attributes` and `Nelmio\ApiDocBundle\Attribute` to document the endpoint; the rest of
-  the OpenAPI library stays out. The one HTTP exception it may throw is `NotAcceptableHttpException`, for a client
+  the OpenAPI library stays out. From this project it may also use `Shared\Infrastructure\Http\JsonBody`, which maps the
+  body of the request. The one HTTP exception it may throw is `NotAcceptableHttpException`, for a client
   whose Accept header allows no format the endpoint gives: that choice is HTTP alone, and `ProblemResponder` turns it
   into the 406 problem `not_acceptable`.
 - A tool depends only on classes in its own use-case folder, on the MCP SDK and its bundle, and on
@@ -875,7 +882,7 @@ attribute whose class is missing, so controllers and outputs carry theirs in pro
 the library in `src/` breaks this rule. An app in a folder of its host adds that folder as the server.
 
 The build reads paths, path parameters, request bodies
-(`#[MapRequestPayload]`) and query parameters (`#[MapQueryString]`) from the controllers. The routes the firewall
+(`#[JsonBody]`) and query parameters (`#[MapQueryString]`) from the controllers. The routes the firewall
 answers (`/auth/login`, `/auth/login-code/verify`, `/auth/invitation`, `/auth/confirm`, `/auth/logout`) and the
 `Problem` schema are written out in
 `config/packages/nelmio_api_doc.yaml`. Every controller in the spec

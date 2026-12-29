@@ -31,6 +31,7 @@ emergency_number_as_contact_link: The app already has a button to call 112. Choo
 unsupported_image: The app cannot use this image. Check which images fit and choose another one.
 invalid_email_address: This email address is not valid.
 invalid_name: This name is not valid. Use at least one letter or digit.
+name_holds_secret: This name holds a secret code. Choose another name.
 api_tokens_disabled: The admin switched tokens off. While they are off, you cannot make a new token.
 invalid_token_expiry: Choose a date within a year.
 password_too_weak: This password is too easy to guess. Choose other words.

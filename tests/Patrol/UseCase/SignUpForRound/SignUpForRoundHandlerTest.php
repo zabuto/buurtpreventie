@@ -7,6 +7,8 @@ namespace App\Tests\Patrol\UseCase\SignUpForRound;
 use App\Patrol\Domain\Round\MemberInactive;
 use App\Patrol\Domain\Round\Round;
 use App\Patrol\Domain\Round\RoundIsFull;
+use App\Patrol\Domain\Round\RoundPolicy;
+use App\Patrol\Domain\Round\WalkerCheck;
 use App\Patrol\UseCase\SignUpForRound\SignUpForRound;
 use App\Patrol\UseCase\SignUpForRound\SignUpForRoundHandler;
 use App\Shared\Domain\AccessDenied;
@@ -131,6 +133,37 @@ final class SignUpForRoundHandlerTest extends TestCase
         $this->assertSame([false, []], [$this->round->isSignedUp($this->jan), $this->auditTrail->recorded]);
     }
 
+    /**
+     * The voter saw the role before the request waited for its lock on the member.
+     */
+    #[Test]
+    public function it_refuses_a_sign_up_when_the_actor_lost_the_role_walker_in_the_meantime(): void
+    {
+        $directory = new FixedMemberDirectory([FixedMemberDirectory::activeProfile($this->jan)], roles: [Role::Analyst]);
+
+        $refusal = null;
+        try {
+            $this->handler(directory: $directory)(new SignUpForRound($this->round->id()->toRfc4122()));
+        } catch (AccessDenied $exception) {
+            $refusal = $exception;
+        }
+
+        $this->assertInstanceOf(AccessDenied::class, $refusal);
+        $this->assertSame([false, []], [$this->round->isSignedUp($this->jan), $this->auditTrail->recorded]);
+    }
+
+    #[Test]
+    public function it_signs_up_a_member_without_the_role_walker_for_a_coordinator(): void
+    {
+        $directory = new FixedMemberDirectory([FixedMemberDirectory::activeProfile($this->jan)], roles: [Role::Analyst]);
+
+        $this->handler(actor: new Actor($this->ria, [Role::Coordinator]), directory: $directory)(
+            new SignUpForRound($this->round->id()->toRfc4122(), $this->jan->toRfc4122()),
+        );
+
+        $this->assertTrue($this->round->isSignedUp($this->jan));
+    }
+
     #[Test]
     public function it_changes_nothing_when_access_is_denied(): void
     {
@@ -160,10 +193,13 @@ final class SignUpForRoundHandlerTest extends TestCase
             $this->transaction,
             new MockClock(self::NOW),
             new FixedExecutionContext($actor ?? new Actor($this->jan, [Role::Walker])),
-            $directory ?? new FixedMemberDirectory([
-                FixedMemberDirectory::activeProfile($this->jan),
-                FixedMemberDirectory::activeProfile($this->ria, 'Ria S.'),
-            ]),
+            new WalkerCheck(
+                $directory ?? new FixedMemberDirectory([
+                    FixedMemberDirectory::activeProfile($this->jan),
+                    FixedMemberDirectory::activeProfile($this->ria, 'Ria S.'),
+                ]),
+                new RoundPolicy(),
+            ),
         );
     }
 }

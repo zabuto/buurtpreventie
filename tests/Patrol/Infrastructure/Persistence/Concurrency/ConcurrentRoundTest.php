@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Patrol\Infrastructure\Persistence\Concurrency;
 
+use App\Membership\UseCase\ChangeMemberRoles\ChangeMemberRoles;
 use App\Membership\UseCase\DeactivateMember\DeactivateMember;
 use App\Patrol\UseCase\CancelRound\CancelRound;
 use App\Patrol\UseCase\DeleteRound\DeleteRound;
@@ -213,6 +214,20 @@ final class ConcurrentRoundTest extends RoundRaceTestCase
         $outcome = $this->whileHoldingTheLock('sign-up', $round, $leaver);
 
         $this->assertSame(['MemberInactive', 1], [$outcome, $this->walkerCount($round)]);
+    }
+
+    #[Test]
+    public function a_member_signing_up_while_losing_the_role_walker_is_refused(): void
+    {
+        $owner = $this->walker();
+        $leaver = $this->walker();
+        $round = $this->round($owner, maximumWalkers: 7);
+
+        $this->connection->beginTransaction();
+        $this->asAdmin(Uuid::v7(), fn() => ($this->handlers->changeRoles)(new ChangeMemberRoles($leaver->toRfc4122(), ['analyst'])));
+        $outcome = $this->whileHoldingTheLock('sign-up', $round, $leaver);
+
+        $this->assertSame(['AccessDenied', 1], [$outcome, $this->walkerCount($round)]);
     }
 
     /**

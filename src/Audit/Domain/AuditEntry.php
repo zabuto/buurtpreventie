@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Audit\Domain;
 
+use App\Shared\Domain\AppSecret;
 use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\Channel;
 use DateTimeImmutable;
@@ -33,11 +34,6 @@ final class AuditEntry
 
     private const string SECRET_FIELD = '/password|secret|token|hash/i';
 
-    /**
-     * An API token or an invitation, as RandomSecretGenerator makes them. Someone can paste one into a text of their own,
-     * such as the name of a token; its prefix stays, to show what stood there.
-     */
-    private const string SECRET_VALUE = '/(bp[ti]_)[0-9a-f]{64}/';
     private const int CHAIN_VERSION = 1;
 
     #[ORM\Id]
@@ -110,7 +106,7 @@ final class AuditEntry
             $action->subjectType,
             $action->subjectId,
             $channel,
-            (string) \preg_replace(self::SECRET_VALUE, '$1…', $changes),
+            AppSecret::cutToPrefixIn($changes),
         );
     }
 

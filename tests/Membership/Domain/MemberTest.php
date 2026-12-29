@@ -122,6 +122,17 @@ final class MemberTest extends TestCase
     }
 
     #[Test]
+    public function it_refuses_to_deactivate_an_erased_member(): void
+    {
+        $member = $this->member();
+        $member->erase(new DateTimeImmutable(self::NOW));
+
+        $this->expectException(MemberErased::class);
+
+        $member->deactivate();
+    }
+
+    #[Test]
     public function it_refuses_to_reactivate_an_erased_member(): void
     {
         $member = $this->member();
