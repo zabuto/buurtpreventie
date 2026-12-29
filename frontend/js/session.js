@@ -77,10 +77,25 @@ export function forgetCodeRequest() {
     }
 }
 
+// The screens that ask for a code replace each other, so what one of them was refused is kept outside them.
+let codesRefusedUntil = 0;
+
+/** Whether a login with a code can be offered: not after too many requests for one, until the wait is over. */
+export function canRequestCode() {
+    return codesRefusedUntil <= Date.now();
+}
+
 /** Asks for a mail with a code; the answer is the same for an address the association does not know. */
 export async function requestCode(email, returnTo) {
-    const { challengeId } = await call('requestCode', { body: { email } });
-    keepCodeRequest({ challengeId, email, returnTo, requestedAt: Date.now() });
+    try {
+        const { challengeId } = await call('requestCode', { body: { email } });
+        keepCodeRequest({ challengeId, email, returnTo, requestedAt: Date.now() });
+    } catch (error) {
+        if (error.status === 429) {
+            codesRefusedUntil = Date.now() + error.retryAfter * 1000;
+        }
+        throw error;
+    }
 }
 
 /** The pages for logging in, which have nothing for a member who is logged in. */

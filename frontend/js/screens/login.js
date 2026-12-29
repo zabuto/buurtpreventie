@@ -5,7 +5,7 @@ import { errorMessage, failureText, fieldError, infoMessage, showFieldErrors } f
 import '../components/password-field.js';
 import { timeAfter } from '../dates.js';
 import { t } from '../i18n.js';
-import { remembersDevice, requestCode } from '../session.js';
+import { canRequestCode, remembersDevice, requestCode } from '../session.js';
 
 /**
  * Logging in with a password, or asking for a code by mail. `email` fills in the address, `returnTo` is the page the
@@ -132,7 +132,8 @@ class Login extends Screen {
             this.querySelector('#password').value = '';
             this.querySelector('#password').focus();
         } else if (error.status === 429) {
-            this.message = t('login.blocked', { time: timeAfter(error.retryAfter) });
+            const text = canRequestCode() ? 'login.blocked' : 'login.blocked_without_code';
+            this.message = t(text, { time: timeAfter(error.retryAfter) });
             this.block(error.retryAfter);
             await this.updateComplete;
             this.querySelector('.button-outline').focus();

@@ -175,6 +175,51 @@ test('after too many wrong passwords and too many codes the page does not send a
     await expect(page.getByRole('alert')).toHaveText('Je hebt te vaak een code gevraagd. Vanaf 19:43 kun je een nieuwe code vragen.');
 });
 
+for (const [state, wait, message] of [
+    ['do not send anyone to a code that is refused', '00:00', 'Te vaak een verkeerd wachtwoord. Wacht tot 19:51 en probeer het opnieuw.'],
+    ['offer a code once a new one is possible', '42:01', 'Te vaak een verkeerd wachtwoord. Wacht tot 20:33, of log in met een code.'],
+]) {
+    test(`after too many codes, too many wrong passwords ${state}`, async ({ page }) => {
+        await page.clock.install({ time: '2026-11-16T18:00:20Z' });
+        await mockApi(page, {
+            ...VISITOR,
+            'POST /auth/login': [429, {}, { 'Retry-After': '3000' }],
+            'POST /auth/login-code': [429, {}, { 'Retry-After': '2520' }],
+        });
+        await page.goto('/app/');
+        await email(page).fill('mary@example.org');
+        await password(page).fill('lantern bicycle harbour');
+        await page.getByRole('button', { name: 'Stuur me een code per mail' }).click();
+        await expect(page.getByRole('alert')).toHaveText('Je hebt te vaak een code gevraagd. Wacht tot 19:43, of log in met je wachtwoord.');
+        await page.clock.fastForward(wait);
+
+        await logIn(page).click();
+
+        await expect(page.getByRole('alert')).toHaveText(message);
+        await expect(page.getByRole('button', { name: 'Stuur me een code per mail' })).toBeFocused();
+    });
+}
+
+test('after too many codes on the code page the login page does not send anyone to a code', async ({ page }) => {
+    await page.clock.install({ time: '2026-11-16T18:00:20Z' });
+    let answer = CHALLENGE['POST /auth/login-code'];
+    await askForCode(page, {
+        'POST /auth/login-code': () => answer,
+        'POST /auth/login-code/verify': refused('login_code_ended'),
+        'POST /auth/login': [429, {}, { 'Retry-After': '3000' }],
+    });
+    await code(page).fill('123456');
+    await logIn(page).click();
+    answer = [429, {}, { 'Retry-After': '2520' }];
+    await page.getByRole('button', { name: 'Stuur een nieuwe code' }).click();
+    await page.getByRole('link', { name: 'Inloggen met wachtwoord' }).click();
+    await password(page).fill('lantern bicycle harbour');
+
+    await logIn(page).click();
+
+    await expect(page.getByRole('alert')).toHaveText(/^Te vaak een verkeerd wachtwoord\. Wacht tot 19:5\d en probeer het opnieuw\.$/);
+});
+
 for (const [failure, answer, message] of [
     ['a failure of the app', [500, {}], 'Er ging iets mis. Probeer het opnieuw.'],
     ['no connection', 'no connection', 'Geen internet. Probeer het opnieuw als je weer internet hebt.'],
