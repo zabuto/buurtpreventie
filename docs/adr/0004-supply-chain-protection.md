@@ -31,6 +31,9 @@ Noncommercial code base (see [ADR 0003](0003-polyform-noncommercial-licence.md))
   Composer package or container image, so Dependabot cannot update it.
 - **Only a verified binary runs:** `cosign verify-blob` checks the signature against the exact identity
   of the Opengrep release workflow and the commit of the version's tag. Never `install.sh` or PyPI.
+- **CI runs Mago from a verified archive:** `gh attestation verify` checks that the release workflow of Mago built it, for
+  the version and the commit in `composer.lock`. The Composer package downloads its binary itself and checks no
+  signature, and the releases of Mago are not immutable.
 - **A new Opengrep major never arrives automatically.** Once it is 14 days old, the weekly workflow
   opens an issue and `composer update` prints a warning; moving to it takes a pull request.
 - **Lit sits in the repository**, brought in by `tools/vendor-lit.php`: the same bytes from GitHub and jsDelivr,
@@ -44,6 +47,7 @@ Noncommercial code base (see [ADR 0003](0003-polyform-noncommercial-licence.md))
 - A security fix reaches `develop` after at most 24 hours instead of at once.
 - Opengrep releases and CI runs can change the scan result without a commit; the version and SHA-256
   of every run are in the log.
+- A release of Mago without an attestation fails CI until the package is updated or held back.
 - The scan runs only in CI; local runs would need Cosign on every machine.
 - GitHub CodeQL is ruled out: its licence only covers code under an OSI-approved licence. The Semgrep
   rule set never goes into the repository: its licence forbids distribution.

@@ -257,6 +257,8 @@ legacy import.
     `tests/Workflows/DependabotAutomergeTest.php`.
   - I45 The look-ahead job runs packages that did not go through a pull request with a token that only reads. Another job
     writes the issue, from the report as text. Enforced: `tests/Workflows/LookaheadReportTest.php`.
+  - I46 The CI job `checks` runs Mago only from an archive whose attestation names its release workflow and the version and
+    commit in `composer.lock`. Enforced: `ci.yml`, `tests/Workflows/VerifiedMagoTest.php`.
 - sinks: the shipped `vendor/`, CI secrets
 
 ### S11 Hosting and files

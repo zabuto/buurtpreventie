@@ -488,6 +488,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   other update waits for a review.
 - The weekly look-ahead runs with a token that only reads; a job of its own opens the issue. The issue shows the whole
   report as text, also when the report holds a fence of its own.
+- CI runs Mago only after its build attestation names the release workflow of Mago and the version and commit in
+  `composer.lock`.
 - The security scan runs Opengrep 2.x. Its releases are all signed from `main`, so a binary runs only when its
   certificate also names the commit of the version's tag.
 - The security scan picks only an immutable Opengrep release, so a binary replaced on a release older than 7 days

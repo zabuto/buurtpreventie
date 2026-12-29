@@ -109,6 +109,28 @@ jobs:
       - name: Install dependencies
         run: composer install --no-interaction --no-progress --prefer-dist
 
+      # vendor/bin/mago runs the binary it finds here and otherwise downloads one without checking who built it. The
+      # attestation has to come from the release workflow of Mago, for the version and the commit in composer.lock.
+      - name: Download and verify Mago
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          locked() { jq -er ".\"packages-dev\"[] | select(.name == \"carthage-software/mago\") | $1" composer.lock; }
+          version="$(locked .version)"
+          commit="$(locked .source.reference)"
+          name="mago-$version-x86_64-unknown-linux-gnu"
+          archive="$RUNNER_TEMP/mago/$name.tar.gz"
+          folder="vendor/carthage-software/mago/composer/bin/$version"
+          gh release download "$version" --repo carthage-software/mago --dir "$RUNNER_TEMP/mago" --pattern "$name.tar.gz"
+          gh attestation verify "$archive" \
+            --repo carthage-software/mago \
+            --cert-identity "https://github.com/carthage-software/mago/.github/workflows/cd.yml@refs/tags/$version" \
+            --source-digest "$commit" \
+            --deny-self-hosted-runners
+          mkdir -p "$folder"
+          tar -xzf "$archive" -C "$folder"
+          test -x "$folder/$name/mago"
+
       # The same script developers run locally; see docs/testing.md.
       - name: Run all checks
         run: composer check

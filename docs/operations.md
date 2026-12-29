@@ -36,7 +36,7 @@ The jobs of `ci.yml` start at the same time. Their names say how long they take:
 | Workflow | When | What |
 | --- | --- | --- |
 | `ci.yml`, job `security-scan`: "Quick: security scan" | Every pull request, every push to `develop` and `main` | Opengrep with the rules in `.opengrep/rules/`; see [testing.md](testing.md#security-scan) |
-| `ci.yml`, job `checks`: "Quick: code and API (PHP 8.4)" | Same | `composer check` on PHP 8.4; see [testing.md](testing.md) |
+| `ci.yml`, job `checks`: "Quick: code and API (PHP 8.4)" | Same | `composer check` on PHP 8.4, with a Mago binary whose build attestation holds; see [testing.md](testing.md) |
 | `ci.yml`, job `database`: "Quick: database (…)", for MariaDB 10.11, MariaDB 11.8 and MySQL 8.4 | Same | A fresh `APP_SECRET` and `AUDIT_SECRET` per run, migrations from an empty database, `doctrine:schema:validate`, every `down()` and up again, the database tests with `REQUIRE_DATABASE=1`, and every sample data set; see [testing.md](testing.md#database-tests) |
 | `ci.yml`, job `browser`: "Long: app in … (part 1 of 3)" | Same | The frontend in Chromium, WebKit and Firefox, with axe-core; see [testing.md](testing.md#browser-tests) |
 | `ci.yml`, job "CI passed" | Same, after the jobs above | Fails unless every other job of `ci.yml` succeeded; a failed, cancelled or skipped job counts as not succeeded. Branch protection requires this job and none of the others by name, so a job added to its `needs` is required without a change to the settings; `CiPassedJobTest` fails when one is missing there |
