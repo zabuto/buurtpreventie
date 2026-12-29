@@ -487,8 +487,10 @@ versions follow [Semantic Versioning](https://semver.org/).
   2026.
 - No version that `composer.json` allows carries a known critical vulnerability: PHP from 8.4.29, 8.5.14 or 8.6.1 on
   its release line, and a floor in `conflict` for `symfony/psr-http-message-bridge` (7.4.27) and `twig/twig` (3.26).
-- An update of Dependabot merges by itself only when `composer.lock` changes no package besides the ones it names; any
-  other update waits for a review.
+- An update of Dependabot merges by itself only into `develop`, and only when `composer.lock` changes no package besides
+  the ones it names and the update leaves the workflow that decides this alone; any other update waits for a review. A
+  later push to its pull request turns automatic merging off first.
+- The installation guide asks for PHP-FPM or LiteSpeed, with a way to check it.
 - The weekly look-ahead runs with a token that only reads; a job of its own opens the issue. The issue shows the whole
   report as text, also when the report holds a fence of its own.
 - CI runs Mago only after its build attestation names the release workflow of Mago and the version and commit in

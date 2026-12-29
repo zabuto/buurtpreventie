@@ -15,7 +15,8 @@ use Symfony\Contracts\Service\ResetInterface;
  * Holds slow work until the response of the running request has left, so nobody waits for it and the time of an answer
  * does not tell whether there was any. Outside a request, such as in a console command, the work runs at once.
  *
- * The response leaves first on PHP-FPM and LiteSpeed; under plain CGI PHP can only finish it with the process.
+ * The response leaves first on PHP-FPM and LiteSpeed, so the installation guide asks for one of them; elsewhere the
+ * connection stays open until the work is done.
  */
 final class AfterResponse implements ResetInterface
 {

@@ -6,13 +6,34 @@ permissions: {}
 
 jobs:
   automerge:
-    if: github.actor == 'dependabot[bot]'
+    # Only develop: main takes releases and hotfixes, and a security update targets whichever is the default branch.
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.base_ref == 'develop'
     runs-on: ubuntu-latest
     permissions:
       contents: write
       pull-requests: write
     steps:
+      # Automatic merging stays on through a later push, by anyone, so each run starts without it. The run that updates
+      # an action used here has the new version in this file; it stops before that version starts.
+      - id: start
+        name: Turn automatic merging off until this run decides
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        shell: bash
+        run: |
+          gh pr merge --disable-auto "$PR_URL" \
+            || [ "$(gh pr view "$PR_URL" --json autoMergeRequest --jq '.autoMergeRequest != null')" = false ]
+
+          files="$(gh pr diff "$PR_URL" --name-only)"
+          if grep -qxF '.github/workflows/dependabot-automerge.yml' <<<"$files"; then
+            echo 'An update of this workflow: left for review.'
+          else
+            echo 'may-merge=true' >> "$GITHUB_OUTPUT"
+          fi
+
       - id: metadata
+        if: github.actor == 'dependabot[bot]' && steps.start.outputs.may-merge == 'true'
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
 
       # Auto-merge waits for the required CI checks on develop; without branch protection GitHub would merge at once.
@@ -29,12 +50,8 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         shell: bash
         run: |
-          # A later push of Dependabot keeps the automatic merge that an earlier one turned on, so a refusal ends it.
           leave_for_review() {
             echo "$1: left for review."
-            if [ "$(gh pr view "$PR_URL" --json autoMergeRequest --jq '.autoMergeRequest != null')" = true ]; then
-              gh pr merge --disable-auto "$PR_URL"
-            fi
             exit 0
           }
 

@@ -12,9 +12,9 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Filesystem;
 
 /**
- * An update of Dependabot merges without anyone reading it, so the step that turns that on has to stop at whatever it
- * cannot judge. A `gh` of the test takes the place of the real one: it answers with the lock files of the test and
- * notes every other call.
+ * An update of Dependabot merges without anyone reading it, so every run starts by turning that off, and the step that
+ * turns it on has to stop at whatever it cannot judge. A `gh` of the test takes the place of the real one: it answers
+ * with the files of the test and notes every other call.
  *
  * @phpstan-type Package array{name: string, version: string, source?: array{reference: string}, 'published-time'?: string}
  */
@@ -33,6 +33,8 @@ final class DependabotAutomergeTest extends TestCase
             *composer.lock?ref=fork) cat "$FOLDER/before.json" ;;
             *composer.lock?ref=head) cat "$FOLDER/after.json" ;;
             *autoMergeRequest*) echo "$AUTO_MERGE" ;;
+            *"pr diff"*) cat "$FOLDER/files" ;;
+            *--disable-auto*) echo "$@" >> "$FOLDER/called"; [ "$DISABLES" = true ] ;;
             *) echo "$@" >> "$FOLDER/called" ;;
         esac
         SH;
@@ -177,16 +179,78 @@ final class DependabotAutomergeTest extends TestCase
     }
 
     /**
-     * Dependabot pushes a newer update to the same pull request, where GitHub keeps automatic merging on.
+     * GitHub keeps automatic merging on through a later push to the same pull request, by Dependabot or by a person.
      */
     #[Test]
-    public function it_turns_automatic_merging_off_when_a_later_push_changes_another_package(): void
+    public function it_turns_automatic_merging_off_before_it_judges_an_update(): void
     {
-        $this->writeLockFiles(self::lock(self::BEFORE), self::lock([...self::AFTER, ['name' => 'acme/added', 'version' => '1.0.0']]));
+        $exitCode = $this->start(files: 'composer.lock', disables: true);
 
-        $calls = $this->calls(self::PATCH, self::NAMED, mergesAlready: true);
+        self::assertSame([0, ['pr merge --disable-auto https://example.org/pull/1']], [$exitCode, $this->called()]);
+        self::assertSame("may-merge=true\n", $this->stepOutput());
+    }
 
-        self::assertSame(['pr merge --disable-auto https://example.org/pull/1'], $calls);
+    /**
+     * GitHub refuses to turn off what is not on.
+     */
+    #[Test]
+    public function it_goes_on_when_automatic_merging_was_not_on(): void
+    {
+        $exitCode = $this->start(files: 'composer.lock', disables: false, mergesAlready: false);
+
+        self::assertSame([0, "may-merge=true\n"], [$exitCode, $this->stepOutput()]);
+    }
+
+    #[Test]
+    public function it_fails_when_automatic_merging_stays_on(): void
+    {
+        $exitCode = $this->start(files: 'composer.lock', disables: false, mergesAlready: true);
+
+        self::assertSame([1, ''], [$exitCode, $this->stepOutput()]);
+    }
+
+    #[Test]
+    public function it_leaves_an_update_of_its_own_workflow_for_review(): void
+    {
+        $exitCode = $this->start(files: ".github/workflows/ci.yml\n.github/workflows/dependabot-automerge.yml", disables: true);
+
+        self::assertSame([0, ''], [$exitCode, $this->stepOutput()]);
+    }
+
+    /**
+     * GitHub decides these before any script runs. A pull request into another branch would merge without the checks that
+     * develop requires, and a version of the action that nobody has read may not start with the token of this job.
+     */
+    #[Test]
+    public function it_judges_only_updates_of_dependabot_into_develop_that_leave_the_workflow_alone(): void
+    {
+        $job = CiWorkflow::jobs('dependabot-automerge.yml')['automerge'] ?? [];
+        $steps = CiWorkflow::steps($job);
+
+        self::assertSame("github.event.pull_request.user.login == 'dependabot[bot]' && github.base_ref == 'develop'", $job['if'] ?? null);
+        self::assertSame(['start', 'metadata', null], \array_map(static fn(array $step): mixed => $step['id'] ?? null, $steps));
+        self::assertSame("github.actor == 'dependabot[bot]' && steps.start.outputs.may-merge == 'true'", $steps[1]['if'] ?? null);
+    }
+
+    private function start(string $files, bool $disables, bool $mergesAlready = true): int
+    {
+        new Filesystem()->dumpFile($this->folder . '/files', $files . "\n");
+        new Filesystem()->dumpFile($this->folder . '/output', '');
+        $steps = CiWorkflow::steps(CiWorkflow::jobs('dependabot-automerge.yml')['automerge'] ?? []);
+
+        return CiWorkflow::run($steps[0] ?? [], [
+            'PATH' => $this->folder . ':' . \getenv('PATH'),
+            'FOLDER' => $this->folder,
+            'GITHUB_OUTPUT' => $this->folder . '/output',
+            'AUTO_MERGE' => $mergesAlready ? 'true' : 'false',
+            'DISABLES' => $disables ? 'true' : 'false',
+            'PR_URL' => 'https://example.org/pull/1',
+        ]);
+    }
+
+    private function stepOutput(): string
+    {
+        return (string) \file_get_contents($this->folder . '/output');
     }
 
     private function writeLockFiles(string $before, string $after): void
@@ -199,13 +263,12 @@ final class DependabotAutomergeTest extends TestCase
     /**
      * @return list<string> what the step asked of the pull request
      */
-    private function calls(string $updateType, string $dependencies, bool $mergesAlready = false): array
+    private function calls(string $updateType, string $dependencies): array
     {
         $steps = CiWorkflow::steps(CiWorkflow::jobs('dependabot-automerge.yml')['automerge'] ?? []);
         $exitCode = CiWorkflow::run($steps[\count($steps) - 1] ?? [], [
             'PATH' => $this->folder . ':' . \getenv('PATH'),
             'FOLDER' => $this->folder,
-            'AUTO_MERGE' => $mergesAlready ? 'true' : 'false',
             'UPDATE_TYPE' => $updateType,
             'DEPENDENCIES' => $dependencies,
             'PR_URL' => 'https://example.org/pull/1',
@@ -215,6 +278,14 @@ final class DependabotAutomergeTest extends TestCase
         ]);
         self::assertSame(0, $exitCode);
 
+        return $this->called();
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function called(): array
+    {
         $called = $this->folder . '/called';
 
         return \is_file($called) ? \explode("\n", \trim((string) \file_get_contents($called))) : [];
