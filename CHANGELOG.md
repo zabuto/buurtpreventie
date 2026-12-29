@@ -319,7 +319,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 - `GET /api/v1/me/export` also holds the last login and whether MCP is open to the member; `GET /api/v1/me` gives the
   last of these too.
 - Lit 3.3.3 in `frontend/vendor`, brought in by `tools/vendor-lit.php`, which compares two sources and records the commit
-  and SHA-256. A weekly job reports a newer release once it is 7 days old, and a new major after 14 days.
+  and SHA-256. A weekly job reports a newer release once it is 7 days old, and a new major after 14 days; it asks the
+  GitHub API with the token of the workflow.
 - `GET /api/v1/rounds`, `GET /api/v1/staffing-gaps` and `GET /api/v1/me/rounds`, and the MCP tools `list_rounds`,
   `staffing_gaps` and `my_rounds`, give the display names of the active walkers of each round (`walkers`); all but the
   gaps also give the kind of outcome of its report (`outcomeKind`).
