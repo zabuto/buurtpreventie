@@ -31,6 +31,7 @@ framework:
         App\Shared\Domain\NotFound: { log_level: info }
         App\Shared\Domain\AccessDenied: { log_level: notice }
         App\Shared\Domain\ReauthenticationRequired: { log_level: info }
+        App\Shared\Infrastructure\Http\HttpsRequired: { log_level: info }
 
     #esi: true
     #fragments: true

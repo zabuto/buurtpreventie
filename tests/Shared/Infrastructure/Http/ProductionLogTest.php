@@ -48,6 +48,21 @@ final class ProductionLogTest extends KernelTestCase
     }
 
     /**
+     * Any scanner can send plain HTTP, and an error for each would hide the ones the admin has to act on. The log takes
+     * notices and up, so an answer without a line means the refusal is below that.
+     */
+    #[Test]
+    public function it_leaves_a_refused_request_over_plain_http_out(): void
+    {
+        $kernel = self::bootKernel(['environment' => 'prod', 'debug' => true]);
+
+        $response = $kernel->handle(Request::create('http://buurtpreventie.example.org/api/v1/me'));
+
+        self::assertSame(403, $response->getStatusCode());
+        self::assertSame('', (string) \file_get_contents($this->log));
+    }
+
+    /**
      * The router puts the page a request came from into its message.
      */
     #[Test]

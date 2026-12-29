@@ -469,13 +469,14 @@ versions follow [Semantic Versioning](https://semver.org/).
   changes over REST.
 - After too many wrong passwords and too many codes, in either order, the login page and the page for the code say how
   long to wait, and do not send anyone to a password or a code that is refused.
+- Switching MCP off for every member stores all members in one go, with an audit entry for each.
 
 ### Security
 
 - In `prod` the app refuses every request over plain HTTP with the 403 problem `https_required`, an unknown address or
   a wrong method included, and on Apache and LiteSpeed `public/.htaccess` redirects `GET` and `HEAD` to HTTPS, unless a
   proxy in front reports HTTPS in `X-Forwarded-Proto`. The refusal tells the client to replace a password or token it
-  sent, as that crossed the network unencrypted.
+  sent, as that crossed the network unencrypted, and stays out of the error log.
 - Symfony components on 7.4.27, which fixes the advisories of December 2026, among them a critical UriSigner bypass in
   `symfony/psr-http-message-bridge`.
 - Twig on 3.32.1, which fixes four advisories of December 2026 in its sandbox and in the automatic escaping of blocks
