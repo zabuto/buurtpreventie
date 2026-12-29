@@ -46,7 +46,8 @@ Bronnen: `docs/plans/phase-5.md` voor de feiten (vastgesteld 1 tot en met 29), d
 afspraken en [de lessen uit deel 2](phase-5.md#lessen-uit-deel-2); een beslissing zonder bestandsnaam hieronder staat
 daar. `docs/design/walker/mobile/` voor de afbeeldingen en de README. De conceptschermen zijn op 27 december 2026 naast
 de API gelegd, in versie `1798323193-982e` van het canvas; wat niet klopte, is die dag
-aangepast met prompt S (Bijlagen). Mijn rondes volgt het ontwerp van 28 december 2026 (Ontwerp, punt 9).
+aangepast met prompt S (Bijlagen). Mijn rondes volgt het ontwerp van 28 december 2026 (Ontwerp, punt 9), en
+de kant Eerder dat van 29 december 2026 (punt 14).
 
 **Buiten dit deel**: alles met een formulier of een bevestiging, dus afmelden, een opmerking plaatsen, resultaat melden,
 ging niet door, plannen, wijzigen en verwijderen (`docs/plans/phase-5-round-actions.md`), en offline

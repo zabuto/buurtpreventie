@@ -72,7 +72,8 @@ ratio, rounded down.
 
 The initials have at least 8.87 in light mode and 8.52 in dark mode.
 
-Start and the login page pass axe in all five themes, light and dark.
+The browser tests run axe on every screen in Blue, light and dark. For all five themes, a test calculates the contrast
+of links, button text and the focus ring from the colours.
 
 **One place does not use the accent: the focus ring on the notice at the bottom** ("Je loopt mee"). The notice is dark
 in light mode and light in dark mode, so a ring in the accent colour would disappear on it (1.02 to 1.70 in these

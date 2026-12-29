@@ -804,8 +804,8 @@ gebruikt.
       staan in de JavaScript van de app, die iedereen kan ophalen.
 
 45. **In de spoedtekst worden alleen 0900-nummers en 14 met een netnummer een belknop** (besloten op 28 november 2026,
-    112 eruit op 25 december 2026). De spoedtekst is platte tekst die de beheerder kan aanpassen (vastgesteld 5); Hulp
-    en spoed maakt daarin alleen deze nummers belbaar:
+    112 eruit op 25 december 2026). De spoedtekst is platte tekst die de beheerder kan aanpassen (vastgesteld 5);
+    Spoed en contact maakt daarin alleen deze nummers belbaar:
 
     | Patroon | Voorbeeld | Link |
     | --- | --- | --- |
@@ -1358,7 +1358,9 @@ Elke taak is één of enkele kleine commits; tests komen vóór de code. Een sch
   76). `language` kreeg diezelfde dag een duidelijkere zin over teksten van de vereniging en is opnieuw goedgekeurd. Op
   27 december 2026 zijn zeventien schermen goedgekeurd met een nieuwe export; welke, staat in
   [phase-5-account.md](phase-5-account.md#schermen-terug-naar-concept). Op 28 december 2026 volgden de schermen onder
-  Start en My rounds. De andere schermen van deel 3a, 3b en 4 volgen, en `handbook` komt later.
+  Start en My rounds. Op 29 december 2026 zijn `my-rounds-past` en `my-rounds-offline-past` opnieuw goedgekeurd met een
+  nieuwe export, door de regel voor namen (`phase-5-rounds.md`, Ontwerp, punt 14). De andere schermen van deel 3a, 3b en
+  4 volgen, en `handbook` komt later.
 - Per goedgekeurd scherm: prompt B in de chat van het canvas (titels en een tabel), dan export via het menu van het
   canvas, dan prompt D in Claude Code met die tabel: de PNG's en de status in `docs/design/walker/mobile/`
   (beslissingen 1 en 2).
@@ -1453,7 +1455,7 @@ A. Welke schermen er zijn. Verwacht, op bestandsnaam:
    ik het na deze controle goedkeurde.
 
 B. Navigatie
-   1. Zonder inloggen (de negen schermen onder Inloggen, en browser-unsupported): geen bovenbalk, geen tabbalk, geen
+   1. Zonder inloggen (de acht schermen onder Inloggen, en browser-unsupported): geen bovenbalk, geen tabbalk, geen
       belknop en geen link om te bellen. Onderaan, in deze volgorde: "Lukt het niet? Vraag het je coördinator." en
       "Spoed of gevaar? Bel direct 112.". error-no-member heeft die twee regels ook, met een bovenbalk met alleen
       BUURTPREVENTIE en een lege onderbalk: geen logo, vereniging, initialen, tabblad of link.
