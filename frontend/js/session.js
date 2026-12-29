@@ -77,25 +77,39 @@ export function forgetCodeRequest() {
     }
 }
 
-// The screens that ask for a code replace each other, so what one of them was refused is kept outside them.
-let codesRefusedUntil = 0;
+// Until when the API refuses each way to log in. The screens for it replace each other, so this is kept outside them.
+const refusedUntil = { login: 0, requestCode: 0 };
 
-/** Whether a login with a code can be offered: not after too many requests for one, until the wait is over. */
+/** Makes one of these requests, and keeps how long to wait after too many of them. */
+async function callLimited(operation, body) {
+    try {
+        return await call(operation, { body });
+    } catch (error) {
+        if (error.status === 429) {
+            refusedUntil[operation] = Date.now() + error.retryAfter * 1000;
+        }
+        throw error;
+    }
+}
+
+/** Whether a screen can offer the password: not after too many wrong ones, until the wait is over. */
+export function canUsePassword() {
+    return refusedUntil.login <= Date.now();
+}
+
+/** Whether a screen can offer a code: not after too many requests for one, until the wait is over. */
 export function canRequestCode() {
-    return codesRefusedUntil <= Date.now();
+    return refusedUntil.requestCode <= Date.now();
+}
+
+export async function logInWithPassword(email, password) {
+    await callLimited('login', { email, password, rememberMe: remembersDevice() });
 }
 
 /** Asks for a mail with a code; the answer is the same for an address the association does not know. */
 export async function requestCode(email, returnTo) {
-    try {
-        const { challengeId } = await call('requestCode', { body: { email } });
-        keepCodeRequest({ challengeId, email, returnTo, requestedAt: Date.now() });
-    } catch (error) {
-        if (error.status === 429) {
-            codesRefusedUntil = Date.now() + error.retryAfter * 1000;
-        }
-        throw error;
-    }
+    const { challengeId } = await callLimited('requestCode', { email });
+    keepCodeRequest({ challengeId, email, returnTo, requestedAt: Date.now() });
 }
 
 /** The pages for logging in, which have nothing for a member who is logged in. */

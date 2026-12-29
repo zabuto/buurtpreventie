@@ -220,6 +220,39 @@ test('after too many codes on the code page the login page does not send anyone 
     await expect(page.getByRole('alert')).toHaveText(/^Te vaak een verkeerd wachtwoord\. Wacht tot 19:5\d en probeer het opnieuw\.$/);
 });
 
+test('after too many wrong passwords the code page offers the password only once it works', async ({ page }) => {
+    await page.clock.install({ time: '2026-11-16T18:00:20Z' });
+    let answer = CHALLENGE['POST /auth/login-code'];
+    await mockApi(page, {
+        ...VISITOR,
+        'POST /auth/login': [429, {}, { 'Retry-After': '900' }],
+        'POST /auth/login-code': () => answer,
+        'POST /auth/login-code/verify': refused('login_code_wrong', { attemptsLeft: 0 }),
+    });
+    const usePassword = page.getByRole('link', { name: 'Inloggen met wachtwoord' });
+    const advice = page.getByText('Lukt dat niet meer? Log dan in met je wachtwoord.');
+    await page.goto('/app/');
+    await email(page).fill('mary@example.org');
+    await password(page).fill('lantern bicycle harbour');
+    await logIn(page).click();
+    await expect(logIn(page)).toHaveCount(0);
+    await page.getByRole('button', { name: 'Stuur me een code per mail' }).click();
+    await code(page).fill('123456');
+    await logIn(page).click();
+    await expect(page.getByRole('alert')).toContainText('Deze code werkt daarom niet meer.');
+    await expect(advice).toHaveCount(0);
+    await expect(usePassword).toHaveCount(0);
+    answer = [429, {}, { 'Retry-After': '2520' }];
+
+    await page.getByRole('button', { name: 'Stuur een nieuwe code' }).click();
+
+    await expect(page.getByRole('alert')).toHaveText(/^Je hebt te vaak een code gevraagd\. Vanaf 19:4\d kun je een nieuwe code vragen\.$/);
+    await expect(usePassword).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Ander e-mailadres' })).toBeFocused();
+    await page.clock.fastForward('15:01');
+    await expect(usePassword).toBeVisible();
+});
+
 for (const [failure, answer, message] of [
     ['a failure of the app', [500, {}], 'Er ging iets mis. Probeer het opnieuw.'],
     ['no connection', 'no connection', 'Geen internet. Probeer het opnieuw als je weer internet hebt.'],

@@ -5,7 +5,7 @@ import { Screen } from '../components/element.js';
 import { errorMessage, failureText } from '../components/message.js';
 import { timeAfter } from '../dates.js';
 import { t } from '../i18n.js';
-import { codeRequest, forgetCodeRequest, remembersDevice, requestCode } from '../session.js';
+import { canUsePassword, codeRequest, forgetCodeRequest, remembersDevice, requestCode } from '../session.js';
 
 /** What a code that ended says; both make way for a new code. */
 const ENDINGS = { expired: 'code.expired', 'used-up': 'code.used_up' };
@@ -70,6 +70,11 @@ class LoginCode extends Screen {
         return Boolean(this.request) && this.request.email === this.member.email;
     }
 
+    /** A member confirms the session there is, so another way to log in is no use to them. */
+    get offersPassword() {
+        return !this.member && canUsePassword();
+    }
+
     get email() {
         return this.member ? this.member.email : this.request.email;
     }
@@ -103,12 +108,11 @@ class LoginCode extends Screen {
 
     renderEnded() {
         const mustWait = this.waitUntil > Date.now();
-        const canUsePassword = !this.member;
 
         return html`
             ${mustWait ? nothing : html`<button class="button" type="button" @click=${this.sendNewCode}>${t('code.send_new')}</button>`}
-            ${canUsePassword && this.ending === 'used-up' && !mustWait ? html`<p class="message">${t('code.limit')}</p>` : nothing}
-            ${canUsePassword && (this.ending === 'used-up' || mustWait) ? html`<a class="button button-outline" href="#/login">${t('code.use_password')}</a>` : nothing}
+            ${this.offersPassword && this.ending === 'used-up' && !mustWait ? html`<p class="message">${t('code.limit')}</p>` : nothing}
+            ${this.offersPassword && (this.ending === 'used-up' || mustWait) ? html`<a class="button button-outline" href="#/login">${t('code.use_password')}</a>` : nothing}
         `;
     }
 
@@ -219,7 +223,8 @@ class LoginCode extends Screen {
             if (error.status === 429) {
                 this.ending = this.ending || 'expired';
                 this.waitUntil = Date.now() + error.retryAfter * 1000;
-                this.message = t(this.member ? 'confirm.too_many_requests' : 'code.too_many_requests', { time: timeAfter(error.retryAfter) });
+                const text = this.offersPassword ? 'code.too_many_requests' : 'confirm.too_many_requests';
+                this.message = t(text, { time: timeAfter(error.retryAfter) });
                 await this.focusNextStep();
             } else {
                 this.message = failureText(error);
