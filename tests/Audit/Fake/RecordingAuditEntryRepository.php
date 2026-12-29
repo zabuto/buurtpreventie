@@ -8,6 +8,7 @@ use App\Audit\Domain\AuditEntry;
 use App\Audit\Domain\AuditEntryRepository;
 use App\Audit\Domain\AuditFilter;
 use App\Audit\Domain\ChainLink;
+use App\Audit\Domain\EntryCursor;
 use LogicException;
 use Override;
 use Symfony\Component\Uid\Uuid;
@@ -56,7 +57,7 @@ final class RecordingAuditEntryRepository implements AuditEntryRepository
     }
 
     #[Override]
-    public function byActor(Uuid $memberId, int $offset, int $limit, ?string $exceptSubjectType = null): array
+    public function byActor(Uuid $memberId, ?EntryCursor $before, int $limit, ?string $exceptSubjectType = null): array
     {
         $entries = \array_values(\array_filter(
             $this->entries,
@@ -67,6 +68,10 @@ final class RecordingAuditEntryRepository implements AuditEntryRepository
             $entries,
             static fn(AuditEntry $a, AuditEntry $b): int => [$b->occurredAt(), $b->id()->toRfc4122()] <=> [$a->occurredAt(), $a->id()->toRfc4122()],
         );
+
+        $ids = \array_map(static fn(AuditEntry $entry): string => $entry->id()->toRfc4122(), $entries);
+        // The first page starts at the null, any other after the entry of the cursor.
+        $offset = (int) \array_search($before?->id->toRfc4122(), [null, ...$ids], strict: true);
 
         return \array_slice($entries, $offset, $limit);
     }

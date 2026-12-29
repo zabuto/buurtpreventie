@@ -100,13 +100,13 @@ for (const [state, more, message] of [
 test.describe('without the texts of the other language', () => {
     test.use({ allowedErrors: ['ERR_INTERNET_DISCONNECTED'] });
 
-    test('nothing is saved', async ({ page }) => {
+    test('nothing is saved, and the member reads that there is no internet', async ({ page }) => {
         const calls = await openLanguage(page);
         await page.route('**/i18n/en.json', (route) => route.abort('internetdisconnected'));
 
         await radio(page, 'English').click();
 
-        await expect(page.getByRole('alert')).toBeVisible();
+        await expect(page.getByRole('alert')).toHaveText('Geen internet. Probeer het opnieuw als je weer internet hebt.');
         await expect(radio(page, 'Nederlands')).toBeChecked();
         await expect(pageLanguage(page)).toHaveAttribute('lang', 'nl');
         expect(changed(calls)).toEqual([]);

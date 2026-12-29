@@ -1,6 +1,6 @@
 import { createWalker } from '../../support/backend.js';
 import { MARY, startAnswers } from '../../support/rounds.js';
-import { clickTwice, expect, mockApi, tabTo, test } from '../../support/test.js';
+import { clickTwice, expect, hold, mockApi, tabTo, test } from '../../support/test.js';
 
 const WITH_PHONE = { ...MARY, displayName: 'Mary V.', phone: '06 00 00 00 00', address: 'Example Lane 1', consentContactShare: true };
 const refused = (code, more = {}, status = 422) => [status, { type: `urn:buurtpreventie:problem:${code}`, ...more }];
@@ -98,6 +98,24 @@ test('only what changed is saved, once, and an emptied field is removed', async 
     await consent(page).uncheck();
     await save(page).click();
     await expect.poll(() => changed(calls)).toEqual([{ phone: '099 123 45 67', address: null }, { consentContactShare: false }]);
+});
+
+test('the form has what was saved for a walker who left the page and came back while it was being saved', async ({ page }) => {
+    const calls = await openDetails(page, WITH_PHONE);
+    await phone(page).fill('099 123 45 67');
+    const release = await hold(page, '**/api/v1/me');
+    await save(page).click();
+    await page.evaluate(() => { location.hash = '#/account'; });
+    await expect(page.getByRole('heading', { level: 1, name: 'Mijn account' })).toBeVisible();
+    await page.evaluate(() => { location.hash = '#/account/details'; });
+    await expect(phone(page)).toHaveValue('06 00 00 00 00');
+
+    release();
+
+    await expect(phone(page)).toHaveValue('099 123 45 67');
+    await expect(preview(page)).toHaveText(['Mary V.', 'Telefoon: 099 123 45 67', 'Adres: Example Lane 1']);
+    await save(page).click();
+    await expect.poll(() => changed(calls)).toEqual([{ phone: '099 123 45 67' }, {}]);
 });
 
 test('what was saved is there on returning to the page', async ({ page }) => {

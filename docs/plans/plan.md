@@ -532,7 +532,7 @@ Regels die daaruit volgen:
 | Systeem (gepland, fase 6b) | `POST /system/tick` (geheime sleutel; draait herinneringen, mails over open rondes en opruimen) | cron |
 | Inloggen per e-mail | `POST /auth/login-code`, `POST /auth/login-code/verify` (code van zes cijfers), `POST /auth/invitation` (uitnodiging) | iedereen |
 | Namens een loper | `PUT /rounds/{id}/walkers/{memberId}`, `DELETE /rounds/{id}/walkers/{memberId}` | coördinator |
-| Auditlog | `GET /me/activity?page=`, `GET /rounds/{id}/history`, `GET /admin/audit?member=&action=&from=&to=&page=` (met `Accept: text/csv` alle regels als bestand) | lid, coördinator, beheerder (zie Auditlog) |
+| Auditlog | `GET /me/activity?before=`, `GET /rounds/{id}/history`, `GET /admin/audit?member=&action=&from=&to=&page=` (met `Accept: text/csv` alle regels als bestand) | lid, coördinator, beheerder (zie Auditlog) |
 | Onderhoud (gepland, fase 6c) | `GET /admin/maintenance`, `POST /admin/maintenance/update`, `POST /admin/maintenance/rollback`, `POST /admin/maintenance/backup`, `POST /admin/maintenance/offline` | beheerder |
 | Media | `GET /media/brand/{bestand}` | iedereen |
 | Privacy | `GET /me/export`, `DELETE /admin/members/{id}` (wissen) | lid (eigen gegevens), beheerder (wissen) |

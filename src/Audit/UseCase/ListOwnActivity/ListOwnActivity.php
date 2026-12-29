@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Audit\UseCase\ListOwnActivity;
 
+use App\Audit\Domain\EntryCursor;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
@@ -12,8 +13,10 @@ use Symfony\Component\Validator\Constraints as Assert;
 final readonly class ListOwnActivity
 {
     public function __construct(
-        #[Assert\Range(min: 1, max: 100_000)]
-        public int $page = 1,
+        /** Where the page starts: `next` of the page before, or nothing for the newest entries. */
+        #[Assert\NotBlank(allowNull: true)]
+        #[Assert\Regex(EntryCursor::PATTERN, htmlPattern: '')]
+        public ?string $before = null,
     ) {
     }
 }

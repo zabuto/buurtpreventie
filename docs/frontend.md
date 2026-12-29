@@ -186,8 +186,9 @@ table with every action that the audit log records for a member, the lines of
 both text files; `ActivityLinesTest` finds the actions in `src/` and fails without one. An action that the app does not
 know, as when the app is older than the API, reads "Something changed" and never shows its code.
 
-A line about a round takes the date from `roundStartsAt` and says "a round" for a deleted round. "Load more" adds the
-next page and moves the focus to its first line. The screen fetches again on return to the app, unless the member loaded
+A line about a round takes the date from `roundStartsAt` and says "a round" for a deleted round. "Load more" asks for
+what comes after the last line (`before`, with `next` of the answer before), adds it and moves the focus to its first
+line. The screen fetches again on return to the app, unless the member loaded
 more: a new load would take those pages away.
 
 ## App on your phone
@@ -281,7 +282,8 @@ reason) or `NoConnection`. `fetchFile(name)` does the same for a file and gives 
 `localStorage` holds the choices on Display, which stay after a logout, and the request for a code, to log in or to
 confirm (its id, the email address, the time and the page to open), because a phone may close the app while its owner
 reads the mail. It goes after a login, a confirmation or a logout, with "Other email address", when a code asked for on
-a page with a sensitive action has ended, and at the first visit after an hour. The session itself is a cookie that
+a page with a sensitive action has ended, and at the first start of the app after an hour. A login puts the id of the
+member there and takes it away at once: the other tabs hear of it, and one that shows another member loads anew. The session itself is a cookie that
 scripts cannot read.
 
 ## Appearance

@@ -552,3 +552,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 - The CSV file of the audit log is read in one transaction before the answer starts, so a failure is an error, never a
   shorter file.
 - A mail goes out without the logo when the app cannot read its file, and the error log says so.
+- `GET /api/v1/me/activity` gives `next`, to send as `before` for the entries after the last one, so "Load more" repeats no
+  line.
+- My details shows what was saved to a member who left the page and came back while it was being saved.
+- A language whose texts cannot be fetched without a connection gives the message about the internet.
+- The login page offers no password while the app refuses it, also on a later visit to that page.
+- A request for a login code older than an hour goes at every start of the app, also for a member who is logged in.
+- A tab that shows one member loads anew when another member logs in with the same browser.
