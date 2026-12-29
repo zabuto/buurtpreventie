@@ -6,6 +6,15 @@ The app works over HTTPS only: it refuses a request over plain `http://`, and on
 sends a browser that opens such an address on to HTTPS. Set up a certificate for the address
 of the app before you install it; most hosting panels offer a free one.
 
+## PHP version
+
+The app needs PHP 8.4.29, 8.5.14 or 8.6.1, or a later release of the same line. On an earlier release the
+app does not work, and the error log of the hosting names the version to install. Choose the PHP version in the hosting
+panel. If the panel shows only the first two numbers, such as 8.5, ask the host which release that is.
+
+**Check it.** Open the address of the app followed by `/api/v1/health`, such as
+`https://buurtpreventie.example.org/api/v1/health`. You must see `{"status":"ok"}`.
+
 ## Production mode
 
 An installation runs in production mode, `APP_ENV=prod`. A release has this set in its file `.env`. When you install the

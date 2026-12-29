@@ -6,7 +6,8 @@ Things that are not obvious and cost time when you do not know them.
 
 - **A PHP minimum that moves up.** `require.php` in `composer.json` holds the oldest PHP release of each
   line without a known critical vulnerability, and rises with each new one. `vendor/composer/platform_check.php`
-  stops the app on an older version with "Your Composer dependencies require a PHP version >= …".
+  stops the app below the lowest of them with "Your Composer dependencies require a PHP version >= …", and
+  `PhpRequirement` on an old release of a newer line with "The app needs PHP … or later".
   The fix is upgrading PHP, never lowering the requirement.
 - **PHP 8.4 as the target, whatever PHP runs the tools.** `config.platform.php` is the minimum 8.4, so
   Composer picks packages that run on 8.4 even under a newer PHP. PHPStan checks with

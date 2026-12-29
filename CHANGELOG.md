@@ -506,6 +506,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 - A release runs with `APP_ENV=prod` unless `.env.local` says otherwise; a checkout for development stays on `dev`. The
   installation guide names it.
 - The Claude Code plugin connects over HTTPS only: a member types the address of the app without `https://`.
+- The app does not start on a PHP release that `composer.json` refuses, such as 8.5.13 or 8.6.0; the error log names the
+  version to install.
 - A login that renews the hash of a password leaves a password alone that the member sets at the same moment.
 - The app cleans up sessions itself, whatever the `php.ini` of the host says: each session that starts removes those
   unused for 60 minutes.
