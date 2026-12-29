@@ -7,9 +7,9 @@ A statement marked `(assumed)` is not shown by the repository.
 A Symfony 7.4 app for one neighbourhood watch association: members plan rounds on foot, find a buddy and report back.
 Entry points, all calling the same use cases: REST under `/api/v1`, MCP at `/mcp` (Streamable HTTP) and over STDIO, and
 console commands. One installation per association, with one or a few admins, on shared hosting, on its own subdomain
-or in a path, in an account that may hold other software. HTTPS only (I37); on Apache and LiteSpeed `public/.htaccess`
-redirects `GET` and `HEAD` to it; the host has a certificate (assumed). HSTS goes out on API and MCP answers only once
-`HSTS_MAX_AGE` is above 0 (default 0). Built for a server without a proxy or CDN in front: per-IP limits use the
+or in a path, in an account that may hold other software. A release runs in `prod`, HTTPS only (I37);
+on Apache and LiteSpeed `public/.htaccess` redirects `GET` and `HEAD` to it; the host has a certificate (assumed). HSTS
+goes out on API and MCP answers only once `HSTS_MAX_AGE` is above 0 (default 0). Built for a server without a proxy or CDN in front: per-IP limits use the
 connecting address; behind one, the operator sets `SYMFONY_TRUSTED_PROXIES` to its addresses only. The document root
 is `public/`, or the project sits in the web root of an Apache or LiteSpeed host that reads `.htaccess` (assumed). The
 operator publishes SPF and DMARC where the DNS allows, DKIM where the host signs mail, and redirects the legacy app's
@@ -270,7 +270,8 @@ legacy import.
   - I36 The session and remember-me cookies carry the `__Host-` prefix, so no other host can set them. Enforced:
     `framework.yaml` `session.name`, `security.yaml` `remember_me.name`.
   - I37 In `prod` a request over plain HTTP gets `https_required` before the router, the firewall or a handler;
-    `X-Forwarded-Proto` counts only from `SYMFONY_TRUSTED_PROXIES`. Enforced: `HttpsGuard`, `HttpsInProductionTest`.
+    `X-Forwarded-Proto` counts only from `SYMFONY_TRUSTED_PROXIES`. `prod` is the default of a release. Enforced:
+    `HttpsGuard`, `HttpsInProductionTest`, `ReleaseArchiveTest`.
 - sinks: the secrets in `shared/`, `var/sessions/`, the error log of PHP, which the host puts where it wants
 
 ### S12 Frontend

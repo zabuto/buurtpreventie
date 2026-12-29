@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Tests\Release;
 
+use Closure;
 use PharData;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use RecursiveIteratorIterator;
 use SplFileInfo;
+use Symfony\Component\Dotenv\Dotenv;
 
 /**
  * The release zip is built from `git archive`, so the export-ignore rules in .gitattributes decide what reaches a
@@ -109,31 +111,56 @@ final class ReleaseArchiveTest extends TestCase
     }
 
     /**
+     * Without APP_ENV Symfony runs in dev, which answers over plain HTTP and shows the code in an error page. A checkout
+     * names no environment, so development stays on that default.
+     */
+    #[Test]
+    public function the_release_runs_in_production_and_a_checkout_in_development(): void
+    {
+        $dotenv = new Dotenv();
+
+        $release = $dotenv->parse(self::fromArchive(static fn(PharData $tar): string => (string) \file_get_contents('phar://' . $tar->getPath() . '/.env')));
+        $checkout = $dotenv->parse((string) \file_get_contents(self::PROJECT_ROOT . '/.env'));
+
+        self::assertSame(['prod', null], [$release['APP_ENV'] ?? null, $checkout['APP_ENV'] ?? null]);
+    }
+
+    /**
      * @return list<string> every file in the archive, relative to the project root
      */
     private static function archivedPaths(): array
     {
-        if (null !== self::$paths) {
-            return self::$paths;
-        }
-
-        $archive = \sys_get_temp_dir() . '/release-archive-' . \bin2hex(\random_bytes(6)) . '.tar';
-        try {
-            self::runGitArchive($archive);
-            $tar = new PharData($archive);
+        return self::$paths ??= self::fromArchive(static function (PharData $tar): array {
             $prefix = 'phar://' . $tar->getPath() . '/';
             $paths = [];
             /** @var SplFileInfo $file */
             foreach (new RecursiveIteratorIterator($tar) as $file) {
                 $paths[] = \substr($file->getPathname(), \strlen($prefix));
             }
+
+            return $paths;
+        });
+    }
+
+    /**
+     * @template T
+     *
+     * @param Closure(PharData): T $read
+     *
+     * @return T
+     */
+    private static function fromArchive(Closure $read): mixed
+    {
+        $archive = \sys_get_temp_dir() . '/release-archive-' . \bin2hex(\random_bytes(6)) . '.tar';
+        try {
+            self::runGitArchive($archive);
+
+            return $read(new PharData($archive));
         } finally {
             if (\is_file($archive)) {
                 \unlink($archive);
             }
         }
-
-        return self::$paths = $paths;
     }
 
     private static function runGitArchive(string $archive): void
