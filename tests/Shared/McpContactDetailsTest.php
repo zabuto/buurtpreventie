@@ -54,7 +54,8 @@ final class McpContactDetailsTest extends McpTestCase
     }
 
     /**
-     * The answer of every tool, the resource and both prompts, for a member who sees the most.
+     * The answer of every tool, the resource and both prompts, for a member who sees the most. A tool that changes a
+     * round gets one on which it succeeds.
      *
      * @return array<string, string> the text of each answer by its source
      */
@@ -67,13 +68,21 @@ final class McpContactDetailsTest extends McpTestCase
         self::service(InMemorySettingRepository::class)->add(Setting::of('contact.email', 'coordinator@example.org'));
         $arguments = self::toolArguments();
         self::round('2026-11-20T20:00:00+00:00', $member, self::walker('Anna D.'));
-        self::round('2026-11-21T20:00:00+00:00', self::walker('Els M.'));
+        $upcoming = ['roundId' => self::round('2026-11-21T20:00:00+00:00', self::walker('Els M.'))->id()->toRfc4122()];
+        $unreported = ['roundId' => self::round('2026-11-13T20:00:00+00:00', $member, self::walker('Bo J.'))->id()->toRfc4122()];
+        $own = [
+            'sign_up_for_round' => $upcoming,
+            'withdraw_from_round' => $upcoming,
+            'report_round_result' => [...$unreported, 'note' => 'Bel me terug op 06 1234 5678.'],
+        ];
         $client = self::connect($browser);
 
         $answers = ['get_round' => self::text($client->callTool('get_round', $arguments))];
         self::assertStringContainsString('Piet K.', $answers['get_round']);
         foreach ([...McpMatrixTest::MEMBER_TOOLS, ...McpMatrixTest::ANALYSIS_TOOLS, ...McpMatrixTest::WRITE_TOOLS] as $tool) {
-            $answers[$tool] = self::text($client->callTool($tool, $arguments));
+            $result = $client->callTool($tool, [...$arguments, ...($own[$tool] ?? [])]);
+            self::assertFalse($result->isError, \sprintf('%s failed, so its answer holds nothing to check: %s', $tool, self::text($result)));
+            $answers[$tool] = self::text($result);
         }
         self::assertStringContainsString('2026-11-20', $answers['my_rounds']);
         self::assertStringContainsString('2026-11-21', $answers['staffing_gaps']);
