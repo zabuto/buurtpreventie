@@ -40,14 +40,6 @@ final class RateLimitLockTest extends ApiTestCase
         $this->key = \bin2hex(\random_bytes(6));
     }
 
-    #[Override]
-    protected function tearDown(): void
-    {
-        \array_map(\unlink(...), self::lockFiles('*-' . $this->key . '.*'));
-
-        parent::tearDown();
-    }
-
     #[Test]
     public function it_counts_no_request_while_another_process_counts_one(): void
     {
@@ -101,7 +93,7 @@ final class RateLimitLockTest extends ApiTestCase
      */
     private static function lockFiles(string $pattern): array
     {
-        $files = \glob(\dirname(__DIR__, 5) . '/var/lock/test/' . $pattern);
+        $files = \glob(\getenv('STATE_DIR') . '/lock/test/' . $pattern);
 
         return false === $files ? [] : $files;
     }

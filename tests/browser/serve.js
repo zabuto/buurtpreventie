@@ -29,6 +29,8 @@ const environment = {
     APP_SECRET: randomBytes(32).toString('hex'),
     AUDIT_SECRET: randomBytes(32).toString('hex'),
     APP_SHARE_DIR: path.join(temporaryFolder, 'share'),
+    STATE_DIR: path.join(temporaryFolder, 'state'),
+    UPLOAD_DIR: path.join(temporaryFolder, 'uploads'),
     DATABASE_URL: databaseUrl.href,
     DEFAULT_URI: ORIGIN,
     SYMFONY_TRUSTED_PROXIES: '127.0.0.1',

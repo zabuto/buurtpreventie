@@ -39,6 +39,7 @@
     </testsuites>
 
     <extensions>
+        <bootstrap class="App\Tests\Support\RunFolderExtension" />
         <bootstrap class="App\Tests\Database\DatabaseSchemaExtension" />
         <bootstrap class="DAMA\DoctrineTestBundle\PHPUnit\PHPUnitExtension" />
     </extensions>

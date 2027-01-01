@@ -306,9 +306,9 @@ legacy import.
 - reached by: P1, P2, P4
 - input: requests for any path under the document root, `X-Forwarded-Proto`, parent-domain cookies, the account's files
 - invariants:
-  - I33 Sessions are files in `var/sessions/`, outside `public/`, one unused for an hour does not open, and each session
-    that starts removes the files of those. Enforced: `framework.yaml` `session.save_path` and `session.gc_*`,
-    `ExpiringSessionFiles`, `SessionLifetimeTest`.
+  - I33 Sessions are files in `sessions/` under `STATE_DIR` (`var/` by default), outside `public/`, one unused for an
+    hour does not open, and each session that starts removes the files of those. Enforced: `framework.yaml`
+    `session.save_path` and `session.gc_*`, `ExpiringSessionFiles`, `SessionLifetimeTest`.
   - I34 A remember-me cookie is signed with `APP_SECRET` and the member's `credentialsVersion`, so a new password, a
     deactivation or a new email address given by someone else ends it on every device. Two changes within one second
     give two versions. Enforced: `security.yaml` `remember_me.signature_properties`, `Account::endRememberedLogins`.
@@ -319,7 +319,7 @@ legacy import.
   - I37 In `prod` a request over plain HTTP gets `https_required` before the router, the firewall or a handler;
     `X-Forwarded-Proto` counts only from `SYMFONY_TRUSTED_PROXIES`. `prod` is the default of a release. Enforced:
     `HttpsGuard`, `HttpsInProductionTest`, `ReleaseArchiveTest`.
-- sinks: the secrets in `shared/`, `var/sessions/`, the error log of PHP, which the host puts where it wants
+- sinks: the secrets in `shared/`, the sessions under `STATE_DIR`, the error log of PHP, which the host puts where it wants
 
 ### S12 Frontend
 - paths: `frontend/**`, `public/app`

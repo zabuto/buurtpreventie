@@ -248,7 +248,8 @@ time: three parts per engine.
 - **The app runs for real.** `serve.js` empties the database `buurtpreventie_browser`, runs the migrations, loads the
   sample data set `test`, and starts the app in `prod` on PHP's built-in server. `server.php` serves `frontend/` with
   the headers of `frontend/.htaccess`. HTTPS stands in front, with a certificate made for the run, because a browser
-  refuses the session cookie without it. The development database stays untouched.
+  refuses the session cookie without it. The development database stays untouched, and so do the sessions, locks and
+  uploads of the development app: those of the run stand in a temporary folder that goes with it.
 - **Mocked answers** (`mockApi()`) give a screen a state the sample data do not have, such as a failure of the API.
 - **A double click** goes through `clickTwice()`, which holds the answer of the API until both clicks are there. On a slow
   machine the second click would otherwise come after the answer, and count as a new action.
@@ -336,6 +337,8 @@ A test passes or fails for one reason only, every time:
 - **Random order.** PHPUnit runs the tests in a random order and prints the seed, so a test that
   depends on another one fails early. Repeat a failing order with `vendor/bin/phpunit --random-order-seed=<seed>`.
 - **No shared state.** Tests that write files use their own temporary folder and remove it.
+  What the app writes goes into a temporary folder of the run (`tests/Support/RunFolder.php`): sessions and locks under
+  `STATE_DIR`, the logo and icon under `UPLOAD_DIR`. It goes when the run ends, and the development app keeps its own.
   `tests/Architecture/PhpStanProcess.php` gives every PHPStan run a fresh cache folder, so an old
   result cache cannot hide a changed rule, and shows stdout and stderr when a run fails.
 - **No noise.** The test environment uses a null logger, so expected errors (such as a 405) do not

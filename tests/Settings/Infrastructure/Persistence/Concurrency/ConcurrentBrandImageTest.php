@@ -16,7 +16,7 @@ use Symfony\Component\Filesystem\Filesystem;
 
 /**
  * Two uploads of the logo at the same moment, in the order RoundRaceTestCase explains. Both processes keep their images
- * in a folder of the test.
+ * in the upload folder of the run, which this test starts without.
  */
 #[Group('database')]
 #[SkipDatabaseRollback]
@@ -27,17 +27,11 @@ final class ConcurrentBrandImageTest extends RoundRaceTestCase
     #[Override]
     protected function setUp(): void
     {
-        $this->uploads = \sys_get_temp_dir() . '/uploads-' . \bin2hex(\random_bytes(6));
-        \putenv('UPLOAD_DIR=' . $this->uploads);
         parent::setUp();
-    }
-
-    #[Override]
-    protected function tearDown(): void
-    {
-        parent::tearDown();
-        \putenv('UPLOAD_DIR');
-        new Filesystem()->remove($this->uploads);
+        $uploads = \getenv('UPLOAD_DIR');
+        $this->assertIsString($uploads);
+        new Filesystem()->remove($uploads);
+        $this->uploads = $uploads;
     }
 
     /**
