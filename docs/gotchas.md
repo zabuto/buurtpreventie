@@ -18,7 +18,7 @@ Things that are not obvious and cost time when you do not know them.
 - **The memory limit comes from `phpunit.dist.xml`.** The whole suite in one process needs more than PHP's default, so
   the file sets 512 MB, which also overrules a `-d memory_limit` on the command line.
 - **The test bundle hides its transaction from the ORM.** A locking read (`LockMode::PESSIMISTIC_WRITE`, such as the
-  lock on the head of the audit chain) then throws "An open transaction is required"; a test that locks opens a
+  lock on the head of an audit chain) then throws "An open transaction is required"; a test that locks opens a
   transaction on the connection first, which the test bundle rolls back with the rest.
 
 ## PHPStan
@@ -92,7 +92,8 @@ Things that are not obvious and cost time when you do not know them.
   `SELECT` in a transaction sees the data as it was at the first one. A count after an earlier read
   misses a row another transaction committed in the meantime, even after taking a lock. Count with a
   locking read (`FOR UPDATE`), which always sees the latest commit; see
-  [ADR 0005](adr/0005-database-approach.md).
+  [ADR 0005](adr/0005-database-approach.md). A missing row needs one too: the head of the audit chain `logins` is made
+  at the first login, and a plain read after the wait would make it twice.
 - **A locking read without an index locks every row it reads.** `FOR UPDATE` locks the rows InnoDB
   scans, not only the rows that match. The member roles have no index, so
   `MemberRepository::activeAdminsForUpdate()` locks every member row until the transaction ends.

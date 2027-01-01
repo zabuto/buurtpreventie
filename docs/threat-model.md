@@ -85,8 +85,8 @@ legacy import.
 
 ## Not wanted
 - N1 By whoever can write to the database (P3): removing the newest audit entries and setting the chain head back,
-  emptying the changed fields of an entry so it looks erased, or changing the actor's name in an entry. Reason:
-  accepted risk; the operator notes the last position elsewhere, and an entry keeps its time, actor id, action and
+  emptying the changed fields of an entry so it looks erased, or changing the actor's name in an entry. Reason: accepted
+  risk; the operator notes the last position of both chains elsewhere, and an entry keeps its time, actor id, action and
   subject checked. Source: `docs/adr/0007-audit-hash-chain.md`.
 - N2 Rebuilding a fitting audit chain by whoever can read `AUDIT_SECRET` from the files.
   Reason: the chain guards against a database-only attacker, not a server-wide one. Source: ADR 0007.
@@ -237,10 +237,12 @@ legacy import.
 - reached by: P3, P8 (own activity), P9 (round history), P10, P11
 - input: filter values of `/api/v1/admin/audit`, the `Accept` header, the database rows themselves
 - invariants:
-  - I24 Every entry is linked into an HMAC-SHA-256 chain keyed with `AUDIT_SECRET` as the last step of its
-    transaction. Enforced: `ChainedAuditTrail::record`, `HmacChainHasher`.
-  - I25 `app:audit:verify` reports the first entry that is missing, inserted, moved or changed in a hashed value; the
-    actor's name is not one (N1). Enforced: `ChainVerifier`.
+  - I24 Every entry is linked into one of two HMAC-SHA-256 chains keyed with `AUDIT_SECRET`, `logins` or `actions`, as
+    the last step of its transaction, under one lock for both. Enforced: `ChainedAuditTrail::record`, `HmacChainHasher`,
+    `DoctrineChainHeads::lock`.
+  - I25 `app:audit:verify` reports in each chain the first entry that is missing, inserted, moved or changed in a hashed
+    value, and fails on an entry in neither chain; the actor's name is not hashed (N1). Enforced: `ChainVerifier`,
+    `VerifyAuditChainHandler`.
   - I26 A CSV cell in which `=`, `+`, `-`, `@`, a tab or a carriage return starts a formula, at its start or after a
     semicolon or line break, also behind spaces or quotes, gets an apostrophe there. Enforced: `ListAuditEntriesOutput`.
   - I47 No entry holds an API token, an invitation secret or a field for a password: a field whose name contains `password`,

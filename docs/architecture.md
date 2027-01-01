@@ -518,27 +518,29 @@ as the log stores whole seconds. It holds at most 10,000 entries: more is the 42
 `count` (`AuditEntryRepository::countMatching()`), never a file cut short that would look complete. IP addresses are
 shortened when the entry is recorded, so the log never holds a full one.
 
-**Audit chain.** The reasons are in [ADR 0007](adr/0007-audit-hash-chain.md). Every entry takes the next position (`chain_position`) and a hash over what never changes: version,
-position, id, time in whole seconds (UTC), actor id, action, subject, channel, the hash of the changed fields and the
-hash of the entry before it (`AuditEntry::link()`). Both hashes are HMAC-SHA-256 with `AUDIT_SECRET`
+**Audit chain.** The reasons are in [ADR 0007](adr/0007-audit-hash-chain.md). The log holds two chains (`AuditChain`),
+as the two are kept for a different time: entries about logging in (`AuditKind::Login`) join `logins`, all others
+`actions`. Every entry takes the next position in its chain (`chain_position`) and a hash over what never changes:
+version, position, id, time in whole seconds (UTC), actor id, action, subject, channel, the hash of the changed fields
+and the hash of the entry before it (`AuditEntry::link()`). Both hashes are HMAC-SHA-256 with `AUDIT_SECRET`
 (`HmacChainHasher`), so whoever can change the database but not read that key cannot repair the chain after tampering,
 nor recover erased fields from their hash. The actor's name and the changed fields stay outside the chain hash, as
-erasing a member (`EraseActorName`) removes the name from the member's
-entries and the changed fields of every entry about
-the member or an API token of theirs, as those hold a display name or the name of a token.
-`ChainedAuditTrail` holds the entry until `Transaction::beforeCommit()`, then locks the head (`audit_chain`, row
-`head`) with `SELECT ... FOR UPDATE`, links the entry and moves the head; last, so a transaction never holds the head
-while it waits for another lock, such as that of a round. Erasing changes entries at that moment too, under the same
-lock, so an entry that joins knows whether the log has erased the member who acted or whom it is about
-(`AuditEntryRepository::isErased()`), and then joins without their name or changed fields.
-`app:audit:verify` (`VerifyAuditChain`, `audit.verify`, system only) walks the chain from its first entry in batches of
-500 inside one transaction. `ChainVerifier` reports the first position that does not hold: a changed value, a missing
-position, an entry inserted or moved (`AuditEntry` reads the channel as text, so an unknown one is a changed value too), or a head that does not point at the last entry; an entry whose hash does not fit is judged
-by whether the next entry or the head links to its stored hash. An entry before
-position 1 is a break too (`AuditEntryRepository::firstBeforeStart()`). Nothing prunes the log until the retention
-cleanup of phase 6b; ADR 0007 holds the rule for it. Whoever can change the database can
-still remove the newest entries and set the head back to an earlier one they know; the command shows the last
-position, so an admin can note it down elsewhere.
+erasing a member (`EraseActorName`) removes the name from the member's entries and the changed fields of every entry
+about the member or an API token of theirs, as those hold a display name or the name of a token. `ChainedAuditTrail`
+holds the entry until `Transaction::beforeCommit()`, then locks the head (`audit_chain`, a row per chain,
+`DoctrineChainHeads`) with `SELECT ... FOR UPDATE`, that of `actions` first whichever chain it writes, links the entry
+and moves the head; last, so a transaction never holds the head while it waits for another lock, such as that of a
+round. Erasing changes entries at that moment too, under the same lock, so an entry that joins knows whether the log has
+erased the member who acted or whom it is about (`AuditEntryRepository::isErased()`), and then joins without their name
+or changed fields. `app:audit:verify` (`VerifyAuditChain`, `audit.verify`, system only) walks each chain from its first
+entry in batches of 500 inside one transaction. `ChainVerifier` reports the first position that does not hold: a changed
+value, a missing position, an entry inserted or moved (`AuditEntry` reads the channel as text, so an unknown one is a
+changed value too), or a head that does not point at the last entry; an entry whose hash does not fit is judged by
+whether the next entry or the head links to its stored hash. An entry before position 1 is a break too
+(`AuditEntryRepository::firstBeforeStart()`), and so is an entry in neither chain (`countOutsideChains()`). Nothing
+prunes the log until the retention cleanup of phase 6b; ADR 0007 holds the rule for it. Whoever can change the database
+can still remove the newest entries and set the head back to an earlier one they know; the command shows the last
+position of each chain, so an admin can note both down elsewhere.
 
 **Settings.** `SettingName` is the one catalogue of what an association sets itself; `SettingValue` holds the rule of
 each value and `Settings` the defaults. A setting is a row of name and text (`Setting`), so a new one needs no

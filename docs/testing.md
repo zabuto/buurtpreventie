@@ -112,15 +112,16 @@ database tests with `symfony php vendor/bin/phpunit --group database`.
 - **The schema.** `UuidColumnTest` keeps every UUID column `BINARY(16)`, also on MariaDB, which has a
   type of its own; `UuidColumnIndexTest` requires an index on every UUID column that is not a primary
   key, since no foreign key between modules adds one ([ADR 0005](adr/0005-database-approach.md)).
-- **The audit chain.** The chain runs over the whole log, so a test that checks it empties the log and sets the head
-  to the start first, inside the rolled-back transaction. A test that locks the head opens a transaction of
+- **The audit chain.** The chains run over the whole log, so a test that checks them empties the log and the heads
+  first, inside the rolled-back transaction. A test that locks the head opens a transaction of
   its own: the test bundle keeps its transaction out of sight of the ORM, which refuses a locking read without one.
   `AuditChainMigrationTest` migrates back to the version before the chain, stores entries as they were, migrates up
-  and checks their positions and the head; it commits, so it leaves the schema at the latest version itself.
+  and checks their positions and the head. It also migrates back over the step to two chains and up, and checks that the
+  actions are intact after it. It commits, so it leaves the schema at the latest version itself.
 - **The sample data.** `LoadFixturesCommandTest` loads every set and checks what it holds: the same
   people and pattern on any day, the limits of the `demo` set, every hard case in `edge`, among them the start note
   and display name that try to instruct an AI client, for trying the plugin by hand.
-  `LoadedSettingsAndChainTest` checks the branding of `demo`, the names of `edge` and an intact audit chain after
+  `LoadedSettingsAndChainTest` checks the branding of `demo`, the names of `edge` and two intact audit chains after
   every set.
 
 ### Concurrency
@@ -162,8 +163,9 @@ from each, and proves that it waits.
 `ConcurrentAuditChainTest` uses the same order for the audit chain: two sign-ups for different rounds take
 consecutive positions in an intact chain, as the second waits for the lock on the head; a sign-up that waits for
 the round held by the first finishes without a deadlock, as the first takes the head only as its last step; and so does
-an erasure next to a writer that takes the head before it. It empties
-the log before and after itself.
+an erasure next to a writer that takes the head before it. A login next to a planned round waits for the same lock and
+joins its own chain, two first logins at once share one new chain, and a failed login that waits for an erasure keeps
+no address. The test empties the log before and after itself.
 
 `MakeUseCaseCommandTest` lets the generator create a use case in a temporary folder, checks that
 `mago format` would not change it, and runs PHPStan at level max with the architecture rules on it. A mistake in the templates thus breaks a test, not
@@ -300,7 +302,7 @@ change to the navigation or a form:
 
 The database jobs in `ci.yml` load every set with `app:fixtures:load <set> --no-interaction`, outside
 the test transaction, run `app:audit:verify` after each, and fail when a set leaves no members or no audit entries,
-or a chain that does not hold. Locally,
+or an audit chain that does not hold. Locally,
 `symfony console app:fixtures:load demo` empties the development database; see
 [getting-started.md](getting-started.md#sample-data).
 
