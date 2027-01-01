@@ -210,12 +210,13 @@ versions follow [Semantic Versioning](https://semver.org/).
   period of at most 93 days for analysts and coordinators, and `GET /api/v1/rounds/{id}/history` the history of a
   round for coordinators, with an erased member as a removed member. The note of a report and the comments of a
   round are for its walkers, analysts and coordinators only, also in `GET /api/v1/rounds/{id}`.
-- Members: `GET /api/v1/members` lists the active members, with phone number and address only for a member who
-  consents and never an email address. Name, phone number and address are always in the answer, null for what the
-  reader may not see, and so are name and phone number of the walkers in `GET /api/v1/rounds/{id}`. Under `/api/v1/admin/members` the admin lists, shows, adds and changes
-  members, sets roles, deactivates, reactivates and erases them, and has an invitation sent; adding a
-  member with a role, changing an email address, changing roles and erasing need a recent login. The secret of an
-  invitation is in the answer only for an admin with a recent login inviting a member who never logged in.
+- Members: `GET /api/v1/members` lists the active members, with phone number and address only for a member who consents
+  and never an email address. Name, phone number and address are always in the answer, null for what the reader may not
+  see, and so are name and phone number of the walkers in `GET /api/v1/rounds/{id}`. Under `/api/v1/admin/members` the
+  admin lists, shows, adds and changes members, sets roles, deactivates, reactivates and erases them, and has an
+  invitation sent; adding a member with a role or reactivating one, changing an email address, changing roles and
+  erasing need a recent login. The secret of an invitation is in the answer only for an admin with a recent login
+  inviting a member who never logged in.
 - Catalogues: `GET /api/v1/meeting-points` and `GET /api/v1/outcomes` list what a member can choose; under
   `/api/v1/admin/meeting-points` and `/api/v1/admin/outcomes` the admin lists them with the archived ones, adds,
   changes, archives and restores them. A name that is taken answers 409 with the id of the item that holds it and
@@ -564,3 +565,6 @@ versions follow [Semantic Versioning](https://semver.org/).
 - The instructions of the MCP server name every field with text that members type, the names in `walkers`,
   `authorDisplayName` and `meetingPoint` included, so an AI client treats them as data.
 - The check for a new Opengrep release sends its GitHub token to the GitHub API only.
+- Managing a member, and an action of a coordinator on a round of others, are refused when the admin or coordinator loses
+  the role or is deactivated at the same moment.
+- On MCP a walker of a round reports and comments only with the role walker, so `mcpRoles` without `walker` closes both.

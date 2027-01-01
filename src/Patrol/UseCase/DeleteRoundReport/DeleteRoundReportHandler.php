@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Patrol\UseCase\DeleteRoundReport;
 
 use App\Patrol\Domain\Round\RoundReportRepository;
+use App\Shared\Domain\ActingMember;
 use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\AuditTrail;
 use App\Shared\Domain\Authorization;
@@ -20,12 +21,14 @@ final readonly class DeleteRoundReportHandler
         private Authorization $authorization,
         private AuditTrail $auditTrail,
         private Transaction $transaction,
+        private ActingMember $actingMember,
     ) {
     }
 
     public function __invoke(DeleteRoundReport $input): void
     {
         $this->transaction->run(function () use ($input): void {
+            $this->actingMember->ensureKeepsRolesUntilCommit('report.delete');
             $report = $this->reports->getForUpdate(Uuid::fromString($input->reportId));
             $this->authorization->denyUnlessGranted('report.delete', $report);
 

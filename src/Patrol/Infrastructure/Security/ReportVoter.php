@@ -60,7 +60,7 @@ final readonly class ReportVoter implements CacheableVoterInterface
         }
 
         return match ($attribute) {
-            'report.submit' => $subject instanceof Round && $this->policy->mayReport($actor, $subject),
+            'report.submit' => $subject instanceof Round && $this->policy->mayReport($actor, $subject, TokenActor::channelOf($token)),
             'report.list', 'round.statistics' => $this->readingPolicy->mayListReports($actor),
             default => $subject instanceof RoundReport && $this->policy->mayDeleteReport($actor, $subject),
         };

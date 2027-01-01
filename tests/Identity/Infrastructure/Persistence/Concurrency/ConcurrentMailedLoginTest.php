@@ -7,6 +7,7 @@ namespace App\Tests\Identity\Infrastructure\Persistence\Concurrency;
 use App\Identity\UseCase\IssueInvitation\IssueInvitation;
 use App\Identity\UseCase\IssueInvitation\IssueInvitationOutput;
 use App\Membership\UseCase\ChangeMember\ChangeMember;
+use App\Shared\Domain\Role;
 use App\Tests\Patrol\Infrastructure\Persistence\Concurrency\RoundRaceTestCase;
 use DAMA\DoctrineTestBundle\PHPUnit\SkipDatabaseRollback;
 use PHPUnit\Framework\Attributes\Group;
@@ -68,9 +69,10 @@ final class ConcurrentMailedLoginTest extends RoundRaceTestCase
 
     private function changeTheAddressOf(Uuid $member): void
     {
+        $admin = $this->member(Role::Admin);
         $this->startAfresh();
         $this->connection->beginTransaction();
-        $this->asAdmin(Uuid::v7(), fn() => ($this->handlers->changeMember)(
+        $this->asAdmin($admin, fn() => ($this->handlers->changeMember)(
             new ChangeMember($member->toRfc4122(), email: 'new-' . $member->toString() . '@example.org'),
         ));
     }

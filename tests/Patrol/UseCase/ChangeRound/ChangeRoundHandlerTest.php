@@ -21,6 +21,7 @@ use App\Tests\Patrol\Domain\Round\RoundFixture;
 use App\Tests\Patrol\Fake\InMemoryMeetingPointRepository;
 use App\Tests\Patrol\Fake\InMemoryRoundRepository;
 use App\Tests\Settings\Fake\InMemorySettingRepository;
+use App\Tests\Shared\Fake\FakeActingMember;
 use App\Tests\Shared\Fake\FakeAuthorization;
 use App\Tests\Shared\Fake\FixedExecutionContext;
 use App\Tests\Shared\Fake\ImmediateTransaction;
@@ -46,6 +47,7 @@ final class ChangeRoundHandlerTest extends TestCase
     private InMemoryMeetingPointRepository $meetingPoints;
     private RecordingAuditTrail $auditTrail;
     private ImmediateTransaction $transaction;
+    private FakeActingMember $actingMember;
     private RecordingNotifier $notifier;
     private InMemorySettingRepository $settings;
     private Round $round;
@@ -56,6 +58,7 @@ final class ChangeRoundHandlerTest extends TestCase
         $this->rounds = new InMemoryRoundRepository();
         $this->meetingPoints = new InMemoryMeetingPointRepository();
         $this->transaction = new ImmediateTransaction();
+        $this->actingMember = FakeActingMember::keepingTheirRoles();
         $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->notifier = new RecordingNotifier();
         $this->settings = new InMemorySettingRepository();
@@ -176,6 +179,23 @@ final class ChangeRoundHandlerTest extends TestCase
 
         $this->assertInstanceOf(AccessDenied::class, $refusal);
         $this->assertSame([['round.change', $this->round]], $authorization->asked);
+        $this->assertSame([RoundFixture::STARTS_AT, []], [$this->round->startsAt()->format(\DATE_ATOM), $this->auditTrail->recorded]);
+    }
+
+    #[Test]
+    public function it_changes_nothing_once_the_acting_member_lost_a_role(): void
+    {
+        $this->actingMember = FakeActingMember::losingARole();
+
+        $refusal = null;
+        try {
+            $this->handler()(new ChangeRound($this->round->id()->toRfc4122(), '2026-11-21T22:00:00+01:00'));
+        } catch (AccessDenied $exception) {
+            $refusal = $exception;
+        }
+
+        $this->assertInstanceOf(AccessDenied::class, $refusal);
+        $this->assertSame([['round.change', null]], $this->actingMember->asked);
         $this->assertSame([RoundFixture::STARTS_AT, []], [$this->round->startsAt()->format(\DATE_ATOM), $this->auditTrail->recorded]);
     }
 
@@ -308,6 +328,7 @@ final class ChangeRoundHandlerTest extends TestCase
             new MockClock(self::NOW),
             new FixedExecutionContext(new Actor($actor ?? Uuid::v7(), [Role::Coordinator])),
             new GetReminderLeadTimeHandler($this->settings),
+            $this->actingMember,
         );
     }
 }

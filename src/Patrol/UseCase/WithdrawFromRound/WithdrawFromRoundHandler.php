@@ -9,6 +9,7 @@ use App\Patrol\Domain\Round\RoundRepository;
 use App\Patrol\Domain\Round\Withdrawal;
 use App\Patrol\Domain\Round\WithdrawalMails;
 use App\Shared\Domain\AccessDenied;
+use App\Shared\Domain\ActingMember;
 use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\AuditTrail;
 use App\Shared\Domain\Authorization;
@@ -37,6 +38,7 @@ final readonly class WithdrawFromRoundHandler
         private ClockInterface $clock,
         private ExecutionContext $executionContext,
         private WithdrawalMails $mails,
+        private ActingMember $actingMember,
     ) {
     }
 
@@ -51,6 +53,7 @@ final readonly class WithdrawFromRoundHandler
         $this->authorization->denyUnlessGranted('participation.withdraw', $memberId);
 
         $this->transaction->run(function () use ($input, $memberId, $actorId): void {
+            $this->actingMember->ensureKeepsRolesUntilCommit('participation.withdraw');
             $round = $this->rounds->getForUpdate(Uuid::fromString($input->roundId));
 
             $withdrawal = $round->withdraw($memberId, $this->clock->now());

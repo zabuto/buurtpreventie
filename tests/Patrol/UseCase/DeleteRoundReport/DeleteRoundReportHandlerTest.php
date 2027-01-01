@@ -16,6 +16,7 @@ use App\Shared\Domain\Channel;
 use App\Tests\Patrol\Domain\Round\RoundFixture;
 use App\Tests\Patrol\Fake\InMemoryRoundReportRepository;
 use App\Tests\Patrol\Fake\InMemoryRoundRepository;
+use App\Tests\Shared\Fake\FakeActingMember;
 use App\Tests\Shared\Fake\FakeAuthorization;
 use App\Tests\Shared\Fake\ImmediateTransaction;
 use App\Tests\Shared\Fake\RecordingAuditTrail;
@@ -30,6 +31,7 @@ final class DeleteRoundReportHandlerTest extends TestCase
     private InMemoryRoundRepository $rounds;
     private RecordingAuditTrail $auditTrail;
     private ImmediateTransaction $transaction;
+    private FakeActingMember $actingMember;
     private Round $round;
     private RoundReport $report;
 
@@ -38,6 +40,7 @@ final class DeleteRoundReportHandlerTest extends TestCase
     {
         $this->rounds = new InMemoryRoundRepository();
         $this->transaction = new ImmediateTransaction();
+        $this->actingMember = FakeActingMember::keepingTheirRoles();
         $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $jan = Uuid::v7();
         $this->round = RoundFixture::withWalkers($jan, 2);
@@ -90,6 +93,23 @@ final class DeleteRoundReportHandlerTest extends TestCase
         $this->assertSame([$this->report, []], [$this->round->report(), $this->auditTrail->recorded]);
     }
 
+    #[Test]
+    public function it_changes_nothing_once_the_acting_member_lost_a_role(): void
+    {
+        $this->actingMember = FakeActingMember::losingARole();
+
+        $refusal = null;
+        try {
+            $this->handler()(new DeleteRoundReport($this->report->id()->toRfc4122()));
+        } catch (AccessDenied $exception) {
+            $refusal = $exception;
+        }
+
+        $this->assertInstanceOf(AccessDenied::class, $refusal);
+        $this->assertSame([['report.delete', null]], $this->actingMember->asked);
+        $this->assertSame([$this->report, []], [$this->round->report(), $this->auditTrail->recorded]);
+    }
+
     private function handler(?FakeAuthorization $authorization = null): DeleteRoundReportHandler
     {
         return new DeleteRoundReportHandler(
@@ -97,6 +117,7 @@ final class DeleteRoundReportHandlerTest extends TestCase
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
             $this->transaction,
+            $this->actingMember,
         );
     }
 }

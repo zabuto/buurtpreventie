@@ -25,6 +25,7 @@ use App\Tests\Identity\Fake\InMemoryInvitationRepository;
 use App\Tests\Identity\Fake\InMemoryLoginChallengeRepository;
 use App\Tests\Membership\Fake\InMemoryMemberRepository;
 use App\Tests\Membership\Fake\MemberFixture;
+use App\Tests\Shared\Fake\FakeActingMember;
 use App\Tests\Shared\Fake\FakeAuthorization;
 use App\Tests\Shared\Fake\FixedExecutionContext;
 use App\Tests\Shared\Fake\FixedRecentAuthentication;
@@ -45,6 +46,7 @@ final class ChangeMemberHandlerTest extends TestCase
     private InMemoryInvitationRepository $invitations;
     private RecordingAuditTrail $auditTrail;
     private ImmediateTransaction $transaction;
+    private FakeActingMember $actingMember;
     private Member $jan;
 
     #[Override]
@@ -54,6 +56,7 @@ final class ChangeMemberHandlerTest extends TestCase
         $this->accounts = new InMemoryAccountRepository();
         $this->invitations = new InMemoryInvitationRepository();
         $this->transaction = new ImmediateTransaction();
+        $this->actingMember = FakeActingMember::keepingTheirRoles();
         $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->jan = MemberFixture::stored($this->members, 'jan@example.org', 'Jan Bakker', 'Jan B.');
     }
@@ -271,6 +274,23 @@ final class ChangeMemberHandlerTest extends TestCase
         $this->assertSame(['Jan B.', []], [$this->jan->displayName(), $this->auditTrail->recorded]);
     }
 
+    #[Test]
+    public function it_changes_nothing_once_the_acting_member_lost_a_role(): void
+    {
+        $this->actingMember = FakeActingMember::losingARole();
+
+        $refusal = null;
+        try {
+            $this->handler()($this->change(displayName: 'Jan Ba.'));
+        } catch (AccessDenied $exception) {
+            $refusal = $exception;
+        }
+
+        $this->assertInstanceOf(AccessDenied::class, $refusal);
+        $this->assertSame([['member.change', $this->jan->id()->toRfc4122()]], $this->actingMember->asked);
+        $this->assertSame(['Jan B.', []], [$this->jan->displayName(), $this->auditTrail->recorded]);
+    }
+
     private function change(string $email = 'jan@example.org', string $displayName = 'Jan B.', string $phone = '06 1234 5678'): ChangeMember
     {
         return new ChangeMember(
@@ -330,6 +350,7 @@ final class ChangeMemberHandlerTest extends TestCase
                 $clock,
             ),
             new FixedRecentAuthentication($recent),
+            $this->actingMember,
         );
     }
 }

@@ -13,6 +13,8 @@ use App\Shared\Domain\Actor;
 use App\Shared\Domain\Channel;
 use App\Shared\Domain\Role;
 use App\Shared\Infrastructure\Security\RunAs;
+use App\Tests\Membership\Fake\InMemoryMemberRepository;
+use App\Tests\Membership\Fake\MemberFixture;
 use App\Tests\Support\InMemoryKernel;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\Group;
@@ -20,7 +22,6 @@ use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpKernel\Kernel;
-use Symfony\Component\Uid\Uuid;
 
 /**
  * "Stay logged in": a signed cookie that starts a new session for 90 days, until the member sets a new password.
@@ -146,9 +147,9 @@ final class RememberMeTest extends PasswordLoginTestCase
         $jan = self::memberWithPassword();
         self::logIn($client, 'jan@example.org', self::PASSWORD, rememberMe: true);
         self::service(MockClock::class)->modify('+1 day');
-        $admin = new Actor(Uuid::v7(), [Role::Admin]);
+        $admin = MemberFixture::stored(self::service(InMemoryMemberRepository::class), 'anna@example.org', 'Anna Smith', 'Anna S.', [Role::Admin]);
 
-        self::service(RunAs::class)->member($admin, Channel::Web, static function () use ($jan): void {
+        self::service(RunAs::class)->member(new Actor($admin->id(), $admin->roles()), Channel::Web, static function () use ($jan): void {
             self::service(DeactivateMemberHandler::class)(new DeactivateMember($jan->id()->toRfc4122()));
             self::service(ReactivateMemberHandler::class)(new ReactivateMember($jan->id()->toRfc4122()));
         });

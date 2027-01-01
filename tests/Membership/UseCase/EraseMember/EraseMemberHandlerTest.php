@@ -31,6 +31,7 @@ use App\Tests\Membership\Fake\InMemoryMemberRepository;
 use App\Tests\Membership\Fake\MemberFixture;
 use App\Tests\Patrol\Domain\Round\RoundFixture;
 use App\Tests\Patrol\Fake\InMemoryRoundRepository;
+use App\Tests\Shared\Fake\FakeActingMember;
 use App\Tests\Shared\Fake\FakeAuthorization;
 use App\Tests\Shared\Fake\FixedRecentAuthentication;
 use App\Tests\Shared\Fake\ImmediateTransaction;
@@ -53,6 +54,7 @@ final class EraseMemberHandlerTest extends TestCase
     private RecordingAuditEntryRepository $auditEntries;
     private RecordingAuditTrail $auditTrail;
     private ImmediateTransaction $transaction;
+    private FakeActingMember $actingMember;
     private Member $jan;
 
     #[Override]
@@ -64,6 +66,7 @@ final class EraseMemberHandlerTest extends TestCase
         $this->accounts = new InMemoryAccountRepository();
         $this->auditEntries = new RecordingAuditEntryRepository();
         $this->transaction = new ImmediateTransaction();
+        $this->actingMember = FakeActingMember::keepingTheirRoles();
         $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->jan = MemberFixture::stored($this->members, 'jan@example.org', 'Jan Bakker', 'Jan B.');
     }
@@ -171,6 +174,7 @@ final class EraseMemberHandlerTest extends TestCase
             $this->auditTrail,
             $this->transaction,
             new FixedRecentAuthentication(recent: true),
+            $this->actingMember,
         );
 
         $addMember(new AddMember(email: 'jan@example.org', name: 'Jan Bakker', displayName: 'Jan B.'));
@@ -190,6 +194,23 @@ final class EraseMemberHandlerTest extends TestCase
         }
 
         $this->assertInstanceOf(AccessDenied::class, $refusal);
+        $this->assertSame([false, null, []], [$this->jan->isErased(), $token->revokedAt(), $this->auditTrail->recorded]);
+    }
+
+    #[Test]
+    public function it_erases_nothing_once_the_acting_member_lost_a_role(): void
+    {
+        $this->actingMember = FakeActingMember::losingARole();
+        $token = ApiTokenFixture::stored($this->tokens, $this->jan->id());
+        $refusal = null;
+        try {
+            $this->handler()(new EraseMember($this->jan->id()->toRfc4122()));
+        } catch (AccessDenied $exception) {
+            $refusal = $exception;
+        }
+
+        $this->assertInstanceOf(AccessDenied::class, $refusal);
+        $this->assertSame([['member.erase', $this->jan->id()->toRfc4122()]], $this->actingMember->asked);
         $this->assertSame([false, null, []], [$this->jan->isErased(), $token->revokedAt(), $this->auditTrail->recorded]);
     }
 
@@ -265,6 +286,7 @@ final class EraseMemberHandlerTest extends TestCase
             ),
             new EraseActorNameHandler($this->auditEntries, $authorization, $this->auditTrail, $this->transaction),
             new FixedRecentAuthentication($recent),
+            $this->actingMember,
         );
     }
 }

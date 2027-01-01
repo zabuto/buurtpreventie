@@ -58,7 +58,7 @@ final readonly class CommentVoter implements CacheableVoterInterface
         }
 
         return match ($attribute) {
-            'comment.add' => $subject instanceof Round && $this->policy->mayComment($actor, $subject),
+            'comment.add' => $subject instanceof Round && $this->policy->mayComment($actor, $subject, TokenActor::channelOf($token)),
             default => $subject instanceof RoundComment && $this->policy->mayDeleteComment($actor, $subject),
         };
     }
