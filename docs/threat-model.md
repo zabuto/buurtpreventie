@@ -151,11 +151,11 @@ legacy import.
     `DeactivateMemberHandler`, `EndOldAddressAccessHandler`, `TokenCurrentSession::countsUntilCommit`,
     `ConcurrentMailedLoginTest`.
   - I5 A changing request under `/api/` without an `Authorization` header is same-origin. Enforced: `SameOriginGuard`.
-  - I6 Setting a password, creating a token, adding a member with a role, changing a member's email address, changing
-    roles, erasing a member and seeing the secret of an invitation need a login from the last 15 minutes, never a
-    remember-me cookie or an API token. Enforced: `TokenRecentAuthentication::isRecent`, called in
+  - I6 Setting a password, creating a token, adding or reactivating a member with a role, changing a member's email
+    address, changing roles, erasing a member and seeing the secret of an invitation need a login from the last 15
+    minutes, never a remember-me cookie or an API token. Enforced: `TokenRecentAuthentication::isRecent`, called in
     `SetPasswordHandler`, `CreateApiTokenHandler`, `AddMemberHandler`, `ChangeMemberHandler`,
-    `ChangeMemberRolesHandler`, `EraseMemberHandler`, `IssueInvitationHandler`.
+    `ChangeMemberRolesHandler`, `EraseMemberHandler`, `ReactivateMemberHandler`, `IssueInvitationHandler`.
 - sinks: session creation, remember-me cookie, password hash update, login code mail
 
 ### S2 API tokens
@@ -186,6 +186,9 @@ legacy import.
   - I13 A note of a report and the comments of a round go only to its walkers, analysts, coordinators, the system and,
     in the own-data export, their author. Enforced: `ReportReadingPolicy`, `ExportOwnPatrolDataHandler`.
   - I14 The last admin cannot lose the `admin` role, be deactivated or be erased. Enforced: `LastAdminGuard`.
+  - I49 An admin or coordinator who loses a role or is deactivated while their request waits for a lock changes no member
+    and no round of others with it. Enforced: `RepositoryActingMember`, `WalkerCheck`, `ConcurrentMemberTest`,
+    `ConcurrentRoundTest`.
   - I15 An error answer carries no exception message. Enforced: `ProblemResponder`.
 - sinks: Doctrine repositories under `src/*/Infrastructure/Persistence/`, member data in outputs, role changes
 
@@ -196,7 +199,8 @@ legacy import.
 - invariants:
   - I16 With `mcpAccess` off every request to `/mcp` is 404 before a token is looked up. Enforced: `McpSwitch`.
   - I17 On `/mcp` a member without `mcpAllowed` keeps only the roles in `mcpRoles`, and is refused when none is left.
-    Enforced: `ApiTokenAuthenticator::rolesOnMcp`.
+    Walking a round lets them report and comment there only with the role walker. Enforced:
+    `ApiTokenAuthenticator::rolesOnMcp`, `RoundPolicy`, `McpRolesTest`.
   - I18 A tool call needs `read` for a tool with `readOnlyHint: true` and `write` for any other, and a write counts
     towards the write limit. Enforced: `ScopedReferenceHandler::handle`.
   - I19 No tool takes a member id, and no answer of a tool, resource or prompt holds a phone number, address, email

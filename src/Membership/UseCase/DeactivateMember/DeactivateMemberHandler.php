@@ -13,6 +13,7 @@ use App\Identity\UseCase\RevokeMemberApiTokens\RevokeMemberApiTokensHandler;
 use App\Membership\Domain\LastAdminGuard;
 use App\Patrol\UseCase\WithdrawMemberFromUpcomingRounds\WithdrawMemberFromUpcomingRounds;
 use App\Patrol\UseCase\WithdrawMemberFromUpcomingRounds\WithdrawMemberFromUpcomingRoundsHandler;
+use App\Shared\Domain\ActingMember;
 use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\AuditTrail;
 use App\Shared\Domain\Authorization;
@@ -36,6 +37,7 @@ final readonly class DeactivateMemberHandler
         private RevokeMemberApiTokensHandler $revokeApiTokens,
         private EndMailedLoginsHandler $endMailedLogins,
         private EndRememberedLoginsHandler $endRememberedLogins,
+        private ActingMember $actingMember,
     ) {
     }
 
@@ -43,6 +45,7 @@ final readonly class DeactivateMemberHandler
     {
         $this->transaction->run(function () use ($input): void {
             $member = $this->lastAdmin->memberForUpdate(Uuid::fromString($input->memberId));
+            $this->actingMember->ensureKeepsRolesUntilCommit('member.deactivate', $member->id());
             $this->authorization->denyUnlessGranted('member.deactivate', $member);
             $this->lastAdmin->refuseToLose($member);
 

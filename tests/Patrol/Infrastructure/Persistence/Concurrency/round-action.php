@@ -10,7 +10,8 @@ declare(strict_types=1);
  *        php round-action.php archive-meeting-point|restore-meeting-point|rename-meeting-point <meeting point id> <admin id>
  *        php round-action.php archive-outcome|restore-outcome|rename-outcome <outcome id> <admin id>
  *        php round-action.php delete-comment|delete-report <comment or report id> <coordinator id>
- *        php round-action.php deactivate|demote <member id> <admin id>
+ *        php round-action.php deactivate|reactivate|demote|make-admin <member id> <admin id>
+ *        php round-action.php sign-up-other|remove-other|change-other|delete-other <round id> <coordinator id> <member id>
  *        php round-action.php limit-walkers|reset-mcp|upload-logo <any id> <admin id>
  *        php round-action.php invite <member id> <admin id>
  *        php round-action.php change-phone|request-code|log-in|check-password|use-code|accept-invitation|set-password|create-token <member id> <member id>
@@ -27,6 +28,7 @@ use App\Identity\UseCase\SetPassword\SetPassword;
 use App\Membership\UseCase\ChangeMemberRoles\ChangeMemberRoles;
 use App\Membership\UseCase\ChangeOwnContactDetails\ChangeOwnContactDetails;
 use App\Membership\UseCase\DeactivateMember\DeactivateMember;
+use App\Membership\UseCase\ReactivateMember\ReactivateMember;
 use App\Membership\UseCase\ResetMcpAllowed\ResetMcpAllowed;
 use App\Patrol\UseCase\AddRoundComment\AddRoundComment;
 use App\Patrol\UseCase\ArchiveMeetingPoint\ArchiveMeetingPoint;
@@ -45,6 +47,7 @@ use App\Patrol\UseCase\RestoreMeetingPoint\RestoreMeetingPoint;
 use App\Patrol\UseCase\RestoreOutcome\RestoreOutcome;
 use App\Patrol\UseCase\SendReminders\SendReminders;
 use App\Patrol\UseCase\SignUpForRound\SignUpForRound;
+use App\Patrol\UseCase\WithdrawFromRound\WithdrawFromRound;
 use App\Settings\UseCase\ChangeBrandImage\ChangeBrandImage;
 use App\Settings\UseCase\ChangeSettings\ChangeSettings;
 use App\Shared\Domain\Actor;
@@ -73,7 +76,9 @@ $inASession = static function (callable $operation): mixed {
 };
 $adminActions = [
     'deactivate',
+    'reactivate',
     'demote',
+    'make-admin',
     'limit-walkers',
     'reset-mcp',
     'upload-logo',
@@ -87,7 +92,7 @@ $adminActions = [
 ];
 $role = match (true) {
     \in_array($action, $adminActions, strict: true) => Role::Admin,
-    \in_array($action, ['delete-comment', 'delete-report'], strict: true) => Role::Coordinator,
+    \in_array($action, ['delete-comment', 'delete-report', 'sign-up-other', 'remove-other', 'change-other', 'delete-other'], strict: true) => Role::Coordinator,
     default => Role::Walker,
 };
 
@@ -111,7 +116,13 @@ try {
             'rename-outcome' => ($handlers->changeOutcome)(new ChangeOutcome($subjectId, 'Second ' . $subjectId)),
             'delete-comment' => ($handlers->deleteComment)(new DeleteRoundComment($subjectId)),
             'delete-report' => ($handlers->deleteReport)(new DeleteRoundReport($subjectId)),
+            'sign-up-other' => ($handlers->signUp)(new SignUpForRound($subjectId, $outcomeId)),
+            'remove-other' => ($handlers->withdraw)(new WithdrawFromRound($subjectId, $outcomeId)),
+            'change-other' => ($handlers->change)(new ChangeRound($subjectId, startNote: 'At the entrance')),
+            'delete-other' => ($handlers->delete)(new DeleteRound($subjectId)),
             'deactivate' => ($handlers->deactivate)(new DeactivateMember($subjectId)),
+            'reactivate' => ($handlers->reactivate)(new ReactivateMember($subjectId)),
+            'make-admin' => ($handlers->changeRoles)(new ChangeMemberRoles($subjectId, ['admin'])),
             'demote' => ($handlers->changeRoles)(new ChangeMemberRoles($subjectId, ['walker'])),
             'limit-walkers' => ($handlers->changeSettings)(new ChangeSettings(maximumWalkers: 5)),
             'reset-mcp' => ($handlers->resetMcpAllowed)(new ResetMcpAllowed()),

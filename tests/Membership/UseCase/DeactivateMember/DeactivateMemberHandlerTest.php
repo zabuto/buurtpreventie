@@ -30,6 +30,7 @@ use App\Tests\Membership\Fake\InMemoryMemberRepository;
 use App\Tests\Membership\Fake\MemberFixture;
 use App\Tests\Patrol\Domain\Round\RoundFixture;
 use App\Tests\Patrol\Fake\InMemoryRoundRepository;
+use App\Tests\Shared\Fake\FakeActingMember;
 use App\Tests\Shared\Fake\FakeAuthorization;
 use App\Tests\Shared\Fake\ImmediateTransaction;
 use App\Tests\Shared\Fake\RecordingAuditTrail;
@@ -56,6 +57,7 @@ final class DeactivateMemberHandlerTest extends TestCase
     private InMemoryLoginChallengeRepository $challenges;
     private RecordingAuditTrail $auditTrail;
     private ImmediateTransaction $transaction;
+    private FakeActingMember $actingMember;
     private Member $jan;
 
     #[Override]
@@ -68,6 +70,7 @@ final class DeactivateMemberHandlerTest extends TestCase
         $this->invitations = new InMemoryInvitationRepository();
         $this->challenges = new InMemoryLoginChallengeRepository();
         $this->transaction = new ImmediateTransaction();
+        $this->actingMember = FakeActingMember::keepingTheirRoles();
         $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->jan = MemberFixture::stored($this->members, 'jan@example.org', 'Jan Bakker', 'Jan B.');
     }
@@ -175,6 +178,28 @@ final class DeactivateMemberHandlerTest extends TestCase
         );
     }
 
+    #[Test]
+    public function it_changes_nothing_once_the_acting_member_lost_a_role(): void
+    {
+        $this->actingMember = FakeActingMember::losingARole();
+        $round = $this->upcomingRoundWithJan();
+        $token = ApiTokenFixture::stored($this->tokens, $this->jan->id());
+
+        $refusal = null;
+        try {
+            $this->handler()(new DeactivateMember($this->jan->id()->toRfc4122()));
+        } catch (AccessDenied $exception) {
+            $refusal = $exception;
+        }
+
+        $this->assertInstanceOf(AccessDenied::class, $refusal);
+        $this->assertSame([['member.deactivate', $this->jan->id()->toRfc4122()]], $this->actingMember->asked);
+        $this->assertSame(
+            [true, true, null, []],
+            [$this->jan->isActive(), $round->isSignedUp($this->jan->id()), $token->revokedAt(), $this->auditTrail->recorded],
+        );
+    }
+
     private function upcomingRoundWithJan(): Round
     {
         $round = RoundFixture::withWalkers($this->jan->id(), 2);
@@ -231,6 +256,7 @@ final class DeactivateMemberHandlerTest extends TestCase
             new RevokeMemberApiTokensHandler($this->tokens, $authorization, $this->auditTrail, $this->transaction, $clock),
             new EndMailedLoginsHandler($this->invitations, $this->challenges, $authorization, $this->auditTrail, $this->transaction, $clock),
             new EndRememberedLoginsHandler($this->accounts, $authorization, $this->auditTrail, $this->transaction, $clock),
+            $this->actingMember,
         );
     }
 }

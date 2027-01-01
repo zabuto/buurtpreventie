@@ -17,6 +17,7 @@ use App\Membership\UseCase\ChangeMemberRoles\ChangeMemberRolesHandler;
 use App\Membership\UseCase\ChangeOwnContactDetails\ChangeOwnContactDetailsHandler;
 use App\Membership\UseCase\DeactivateMember\DeactivateMemberHandler;
 use App\Membership\UseCase\EraseMember\EraseMemberHandler;
+use App\Membership\UseCase\ReactivateMember\ReactivateMemberHandler;
 use App\Membership\UseCase\ResetMcpAllowed\ResetMcpAllowedHandler;
 use App\Patrol\Domain\Round\BuddyMailDays;
 use App\Patrol\UseCase\AddRoundComment\AddRoundCommentHandler;
@@ -67,6 +68,7 @@ final readonly class RoundHandlers
         public RestoreMeetingPointHandler $restoreMeetingPoint,
         public ChangeMeetingPointHandler $changeMeetingPoint,
         public DeactivateMemberHandler $deactivate,
+        public ReactivateMemberHandler $reactivate,
         public EraseMemberHandler $erase,
         public ChangeMemberRolesHandler $changeRoles,
         public ChangeOwnContactDetailsHandler $changeContactDetails,

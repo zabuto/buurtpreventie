@@ -20,6 +20,7 @@ use App\Shared\Domain\Role;
 use App\Tests\Membership\Fake\InMemoryMemberRepository;
 use App\Tests\Membership\Fake\MemberFixture;
 use App\Tests\Patrol\Fake\InMemoryRoundRepository;
+use App\Tests\Shared\Fake\FakeActingMember;
 use App\Tests\Shared\Fake\FakeAuthorization;
 use App\Tests\Shared\Fake\FixedRecentAuthentication;
 use App\Tests\Shared\Fake\ImmediateTransaction;
@@ -39,6 +40,7 @@ final class ChangeMemberRolesHandlerTest extends TestCase
     private InMemoryRoundRepository $rounds;
     private RecordingAuditTrail $auditTrail;
     private ImmediateTransaction $transaction;
+    private FakeActingMember $actingMember;
     private Member $jan;
 
     #[Override]
@@ -47,6 +49,7 @@ final class ChangeMemberRolesHandlerTest extends TestCase
         $this->members = new InMemoryMemberRepository();
         $this->rounds = new InMemoryRoundRepository();
         $this->transaction = new ImmediateTransaction();
+        $this->actingMember = FakeActingMember::keepingTheirRoles();
         $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->jan = MemberFixture::stored($this->members, 'jan@example.org', 'Jan Bakker', 'Jan B.', [Role::Walker]);
     }
@@ -83,6 +86,22 @@ final class ChangeMemberRolesHandlerTest extends TestCase
         }
 
         $this->assertInstanceOf(AccessDenied::class, $refusal);
+        $this->assertSame([[Role::Walker], []], [$this->jan->roles(), $this->auditTrail->recorded]);
+    }
+
+    #[Test]
+    public function it_changes_nothing_once_the_acting_member_lost_a_role(): void
+    {
+        $this->actingMember = FakeActingMember::losingARole();
+        $refusal = null;
+        try {
+            $this->handler()(new ChangeMemberRoles($this->jan->id()->toRfc4122(), ['admin']));
+        } catch (AccessDenied $exception) {
+            $refusal = $exception;
+        }
+
+        $this->assertInstanceOf(AccessDenied::class, $refusal);
+        $this->assertSame([['member.change_roles', $this->jan->id()->toRfc4122()]], $this->actingMember->asked);
         $this->assertSame([[Role::Walker], []], [$this->jan->roles(), $this->auditTrail->recorded]);
     }
 
@@ -231,6 +250,7 @@ final class ChangeMemberRolesHandlerTest extends TestCase
                 $this->transaction,
                 new MockClock('2026-11-15T12:00:00+00:00'),
             ),
+            $this->actingMember,
         );
     }
 }

@@ -18,6 +18,7 @@ use App\Membership\UseCase\ChangeMemberRoles\ChangeMemberRolesHandler;
 use App\Membership\UseCase\ChangeOwnContactDetails\ChangeOwnContactDetailsHandler;
 use App\Membership\UseCase\DeactivateMember\DeactivateMemberHandler;
 use App\Membership\UseCase\EraseMember\EraseMemberHandler;
+use App\Membership\UseCase\ReactivateMember\ReactivateMemberHandler;
 use App\Membership\UseCase\ResetMcpAllowed\ResetMcpAllowedHandler;
 use App\Patrol\Domain\Round\BuddyCaller;
 use App\Patrol\Domain\Round\BuddyMailDays;
@@ -131,6 +132,7 @@ abstract class RoundKernel extends KernelTestCase
             self::service(RestoreMeetingPointHandler::class),
             self::service(ChangeMeetingPointHandler::class),
             self::service(DeactivateMemberHandler::class),
+            self::service(ReactivateMemberHandler::class),
             self::service(EraseMemberHandler::class),
             self::service(ChangeMemberRolesHandler::class),
             self::service(ChangeOwnContactDetailsHandler::class),

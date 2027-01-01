@@ -12,6 +12,7 @@ use App\Membership\Domain\MemberErased;
 use App\Membership\Domain\MemberRepository;
 use App\Membership\Domain\MemberSnapshot;
 use App\Membership\Domain\UniqueMemberDetails;
+use App\Shared\Domain\ActingMember;
 use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\AuditTrail;
 use App\Shared\Domain\Authorization;
@@ -39,6 +40,7 @@ final readonly class ChangeMemberHandler
         private Transaction $transaction,
         private EndOldAddressAccessHandler $endOldAddressAccess,
         private RecentAuthentication $recentAuthentication,
+        private ActingMember $actingMember,
     ) {
     }
 
@@ -49,6 +51,7 @@ final readonly class ChangeMemberHandler
     public function __invoke(ChangeMember $input): void
     {
         $this->transaction->run(function () use ($input): void {
+            $this->actingMember->ensureKeepsRolesUntilCommit('member.change', Uuid::fromString($input->memberId));
             $member = $this->members->getForUpdate(Uuid::fromString($input->memberId));
             $this->authorization->denyUnlessGranted('member.change', $member);
             $details = self::details($member, $input);

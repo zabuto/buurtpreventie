@@ -158,6 +158,34 @@ final class RoundPolicyTest extends TestCase
     }
 
     /**
+     * @return iterable<string, array{list<Role>, bool}>
+     */
+    public static function rolesOfAWalkerOfTheRoundOnMcp(): iterable
+    {
+        yield 'with the role walker' => [[Role::Walker, Role::Analyst], true];
+        yield 'with the role coordinator' => [[Role::Coordinator], true];
+        yield 'without either' => [[Role::Analyst], false];
+    }
+
+    /**
+     * The association may close MCP to walkers; taking part in a round then grants nothing there.
+     *
+     * @param list<Role> $roles
+     */
+    #[DataProvider('rolesOfAWalkerOfTheRoundOnMcp')]
+    #[Test]
+    public function it_lets_a_walker_of_the_round_report_and_comment_on_mcp_only_as_a_walker(array $roles, bool $expected): void
+    {
+        $actor = new Actor(Uuid::v7(), $roles);
+        $round = RoundFixture::withWalkers($actor->memberId, 2);
+
+        $this->assertSame(
+            [$expected, $expected],
+            [new RoundPolicy()->mayReport($actor, $round, Channel::Mcp), new RoundPolicy()->mayComment($actor, $round, Channel::Mcp)],
+        );
+    }
+
+    /**
      * The walker left alone after a no-show records it straight away.
      *
      * @param list<Role> $roles

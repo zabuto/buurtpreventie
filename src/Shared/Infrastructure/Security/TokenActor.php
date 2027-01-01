@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Shared\Infrastructure\Security;
 
 use App\Shared\Domain\Actor;
+use App\Shared\Domain\Channel;
 use SensitiveParameter;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 
@@ -24,5 +25,15 @@ final readonly class TokenActor
     public static function isSystem(#[SensitiveParameter] ?TokenInterface $token): bool
     {
         return $token?->getUser() instanceof SystemUser;
+    }
+
+    /**
+     * @return Channel|null null for a token that no entry point gave a channel
+     */
+    public static function channelOf(#[SensitiveParameter] TokenInterface $token): ?Channel
+    {
+        $channel = $token->hasAttribute(TokenExecutionContext::CHANNEL) ? $token->getAttribute(TokenExecutionContext::CHANNEL) : null;
+
+        return $channel instanceof Channel ? $channel : null;
     }
 }
