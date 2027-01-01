@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Tests\Audit\Infrastructure\Persistence;
 
+use App\Audit\Domain\AuditChain;
 use App\Audit\Domain\AuditEntry;
 use App\Audit\Domain\ChainLink;
 use App\Audit\Domain\EntryCursor;
 use App\Audit\Infrastructure\HmacChainHasher;
 use App\Audit\Infrastructure\Persistence\DoctrineAuditEntryRepository;
+use App\Audit\Infrastructure\Persistence\DoctrineChainHeads;
 use App\Shared\Domain\AuditedAction;
+use App\Shared\Domain\AuditKind;
 use App\Shared\Domain\Channel;
 use App\Tests\Database\TestDatabase;
 use DateTimeImmutable;
@@ -47,7 +50,7 @@ final class DoctrineAuditEntryRepositoryTest extends KernelTestCase
         $other = $this->stored($piet, 'Piet J.');
         $this->entityManager->flush();
 
-        new DoctrineAuditEntryRepository($this->entityManager)->eraseActorName($jan);
+        $this->repository()->eraseActorName($jan);
 
         $this->entityManager->clear();
         $this->assertSame([[null, $jan->toRfc4122()], [null, $jan->toRfc4122()], ['Piet J.', $piet->toRfc4122()]], \array_map(
@@ -73,7 +76,7 @@ final class DoctrineAuditEntryRepositoryTest extends KernelTestCase
             new DateTimeImmutable('2026-11-15T12:00:00+00:00'),
         ));
         $this->entityManager->flush();
-        $entries = new DoctrineAuditEntryRepository($this->entityManager);
+        $entries = $this->repository();
 
         $this->assertSame([true, false], [$entries->isErased($jan), $entries->isErased($piet)]);
     }
@@ -89,7 +92,11 @@ final class DoctrineAuditEntryRepositoryTest extends KernelTestCase
         $this->entityManager->flush();
         $this->entityManager->clear();
 
-        $found = new DoctrineAuditEntryRepository($this->entityManager)->byActor($jan, EntryCursor::of($newest), limit: 5);
+        $found = $this->repository()->byActor(
+            $jan,
+            EntryCursor::of($newest),
+            limit: 5,
+        );
 
         $this->assertSame(
             [$middle->id()->toRfc4122(), $oldest->id()->toRfc4122()],
@@ -109,7 +116,7 @@ final class DoctrineAuditEntryRepositoryTest extends KernelTestCase
         $this->entityManager->flush();
         $this->entityManager->clear();
 
-        $found = new DoctrineAuditEntryRepository($this->entityManager)->byActor($jan, null, limit: 5);
+        $found = $this->repository()->byActor($jan, null, limit: 5);
 
         $this->assertSame([false], \array_map($this->entityManager->contains(...), $found));
     }
@@ -126,7 +133,11 @@ final class DoctrineAuditEntryRepositoryTest extends KernelTestCase
         $this->entityManager->flush();
         $this->entityManager->clear();
 
-        $found = new DoctrineAuditEntryRepository($this->entityManager)->byActor($jan, EntryCursor::of($newer), limit: 5);
+        $found = $this->repository()->byActor(
+            $jan,
+            EntryCursor::of($newer),
+            limit: 5,
+        );
 
         $this->assertSame(
             [$older->id()->toRfc4122()],
@@ -144,7 +155,12 @@ final class DoctrineAuditEntryRepositoryTest extends KernelTestCase
         $this->entityManager->flush();
         $this->entityManager->clear();
 
-        $found = new DoctrineAuditEntryRepository($this->entityManager)->byActor($jan, null, limit: 2, exceptSubjectType: 'api_token');
+        $found = $this->repository()->byActor(
+            $jan,
+            null,
+            limit: 2,
+            exceptSubjectType: 'api_token',
+        );
 
         $this->assertSame(
             [$newer->id()->toRfc4122(), $older->id()->toRfc4122()],
@@ -163,7 +179,7 @@ final class DoctrineAuditEntryRepositoryTest extends KernelTestCase
         $this->entityManager->flush();
         $this->entityManager->clear();
 
-        $found = new DoctrineAuditEntryRepository($this->entityManager)->bySubject('round', $round);
+        $found = $this->repository()->bySubject('round', $round);
 
         $this->assertSame(
             [$earlier->id()->toRfc4122(), $later->id()->toRfc4122()],
@@ -222,7 +238,7 @@ final class DoctrineAuditEntryRepositoryTest extends KernelTestCase
         $this->entityManager->flush();
         $this->entityManager->clear();
 
-        $head = $this->repository()->lockHead();
+        $head = $this->repository()->lockHead(AuditChain::Actions);
 
         $this->assertEquals($last->chainLink(), $head);
     }
@@ -234,13 +250,13 @@ final class DoctrineAuditEntryRepositoryTest extends KernelTestCase
     public function it_locks_the_head_as_stored_rather_than_as_read_before(): void
     {
         $repository = $this->repository();
-        $repository->head();
+        $repository->head(AuditChain::Actions);
         $this->entityManager->getConnection()->executeStatement(
-            "UPDATE audit_chain SET chain_position = 9000, chain_hash = ? WHERE name = 'head'",
+            "UPDATE audit_chain SET chain_position = 9000, chain_hash = ? WHERE name = 'actions'",
             [\str_repeat('n', 32)],
         );
 
-        $head = $repository->lockHead();
+        $head = $repository->lockHead(AuditChain::Actions);
 
         $this->assertEquals(new ChainLink(9000, \str_repeat('n', 32)), $head);
     }
@@ -255,26 +271,62 @@ final class DoctrineAuditEntryRepositoryTest extends KernelTestCase
         $connection->executeStatement('DELETE FROM audit_entry');
         $connection->executeStatement('DELETE FROM audit_chain');
 
-        $read = $this->repository()->head();
-        $locked = $this->repository()->lockHead();
+        $read = $this->repository()->head(AuditChain::Actions);
+        $locked = $this->repository()->lockHead(AuditChain::Actions);
 
         $this->assertEquals(
-            [ChainLink::start(), ChainLink::start(), ['head']],
+            [AuditChain::Actions->start(), AuditChain::Actions->start(), ['actions']],
             [$read, $locked, $connection->fetchFirstColumn('SELECT name FROM audit_chain')],
+        );
+    }
+
+    #[Test]
+    public function it_starts_and_moves_the_chain_of_logins_apart_from_the_chain_of_actions(): void
+    {
+        $connection = $this->entityManager->getConnection();
+        $connection->executeStatement('DELETE FROM audit_entry');
+        $connection->executeStatement('DELETE FROM audit_chain');
+        $repository = $this->repository();
+        $start = $repository->lockHead(AuditChain::Logins);
+        $login = AuditEntry::of(
+            new AuditedAction('account.logged_in', 'member', Uuid::v7(), kind: AuditKind::Login),
+            null,
+            null,
+            Channel::Web,
+            new DateTimeImmutable('2026-11-15T12:00:00+00:00'),
+        );
+        $login->link($start, new HmacChainHasher('audit-key'));
+
+        $repository->append($login);
+
+        $this->entityManager->clear();
+        $this->assertEquals(
+            [AuditChain::Logins->start(), $login->chainLink(), AuditChain::Actions->start()],
+            [$start, $repository->head(AuditChain::Logins), $repository->head(AuditChain::Actions)],
+        );
+        $this->assertSame(
+            [[], [$login->id()->toRfc4122()]],
+            \array_map(
+                static fn(AuditChain $chain): array => \array_map(
+                    static fn(AuditEntry $entry): string => $entry->id()->toRfc4122(),
+                    $repository->chainAfter($chain, 0, 10),
+                ),
+                [AuditChain::Actions, AuditChain::Logins],
+            ),
         );
     }
 
     #[Test]
     public function it_gives_the_entries_after_a_position_in_their_order_up_to_the_limit(): void
     {
-        $from = $this->repository()->lockHead()->position;
+        $from = $this->repository()->lockHead(AuditChain::Actions)->position;
         $first = $this->linked($this->entry('round.created', 'round', Uuid::v7()));
         $second = $this->linked($this->entry('round.changed', 'round', Uuid::v7()));
         $this->linked($this->entry('round.deleted', 'round', Uuid::v7()));
         $this->entityManager->flush();
         $this->entityManager->clear();
 
-        $found = $this->repository()->chainAfter($from, 2);
+        $found = $this->repository()->chainAfter(AuditChain::Actions, $from, 2);
 
         $this->assertSame(
             [$first->id()->toRfc4122(), $second->id()->toRfc4122()],
@@ -292,10 +344,10 @@ final class DoctrineAuditEntryRepositoryTest extends KernelTestCase
         $this->linked($this->entry('round.changed', 'round', Uuid::v7()));
         $this->linked($this->entry('round.deleted', 'round', Uuid::v7()));
         $this->entityManager->flush();
-        $none = $this->repository()->firstBeforeStart();
+        $none = $this->repository()->firstBeforeStart(AuditChain::Actions);
         $connection->executeStatement('UPDATE audit_entry SET chain_position = chain_position - 3 WHERE chain_position < 3 ORDER BY chain_position');
 
-        $lowest = $this->repository()->firstBeforeStart();
+        $lowest = $this->repository()->firstBeforeStart(AuditChain::Actions);
 
         $this->assertSame([null, -2], [$none, $lowest]);
     }
@@ -350,7 +402,7 @@ final class DoctrineAuditEntryRepositoryTest extends KernelTestCase
     private function linked(AuditEntry $entry): AuditEntry
     {
         $repository = $this->repository();
-        $entry->link($repository->lockHead(), new HmacChainHasher('audit-key'));
+        $entry->link($repository->lockHead(AuditChain::Actions), new HmacChainHasher('audit-key'));
         $repository->append($entry);
 
         return $entry;
@@ -358,6 +410,6 @@ final class DoctrineAuditEntryRepositoryTest extends KernelTestCase
 
     private function repository(): DoctrineAuditEntryRepository
     {
-        return new DoctrineAuditEntryRepository($this->entityManager);
+        return new DoctrineAuditEntryRepository($this->entityManager, new DoctrineChainHeads($this->entityManager));
     }
 }

@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Tests\Audit\Infrastructure\Persistence;
 
+use App\Audit\Domain\AuditChain;
 use App\Audit\Domain\AuditEntry;
 use App\Audit\Domain\AuditFilter;
 use App\Audit\Infrastructure\HmacChainHasher;
 use App\Audit\Infrastructure\Persistence\DoctrineAuditEntryRepository;
+use App\Audit\Infrastructure\Persistence\DoctrineChainHeads;
 use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\Channel;
 use App\Tests\Database\TestDatabase;
@@ -38,7 +40,7 @@ final class DoctrineAuditEntryMatchingTest extends KernelTestCase
         // @phpstan-ignore method.alreadyNarrowedType (PHPStan reads the type from the container, Mago does not)
         $this->assertInstanceOf(EntityManagerInterface::class, $entityManager);
         $this->entityManager = $entityManager;
-        $this->repository = new DoctrineAuditEntryRepository($entityManager);
+        $this->repository = new DoctrineAuditEntryRepository($entityManager, new DoctrineChainHeads($entityManager));
         $this->action = 'test.' . \bin2hex(\random_bytes(6));
         // The head is locked only inside a transaction, which the test bundle keeps out of sight of the ORM.
         $this->entityManager->getConnection()->beginTransaction();
@@ -165,7 +167,7 @@ final class DoctrineAuditEntryMatchingTest extends KernelTestCase
     private function stored(string $subjectType, Uuid $subjectId, Uuid $actorId, string $at): AuditEntry
     {
         $entry = AuditEntry::of(new AuditedAction($this->action, $subjectType, $subjectId), $actorId, 'Jan B.', Channel::Web, new DateTimeImmutable($at));
-        $entry->link($this->repository->lockHead(), new HmacChainHasher('audit-key'));
+        $entry->link($this->repository->lockHead(AuditChain::Actions), new HmacChainHasher('audit-key'));
         $this->repository->append($entry);
 
         return $entry;

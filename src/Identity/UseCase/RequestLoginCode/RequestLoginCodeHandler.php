@@ -10,6 +10,7 @@ use App\Identity\Domain\LoginCode;
 use App\Identity\Domain\LoginCodeGenerator;
 use App\Identity\Domain\LoginCodeHasher;
 use App\Shared\Domain\AuditedAction;
+use App\Shared\Domain\AuditKind;
 use App\Shared\Domain\AuditTrail;
 use App\Shared\Domain\Authorization;
 use App\Shared\Domain\Deferral;
@@ -75,7 +76,7 @@ final readonly class RequestLoginCodeHandler
             }
 
             $this->challenges->forUpdate($challengeId)?->bindTo($memberId);
-            $this->auditTrail->record(new AuditedAction('account.login_code_requested', 'member', $memberId));
+            $this->auditTrail->record(new AuditedAction('account.login_code_requested', 'member', $memberId, kind: AuditKind::Login));
             $this->notifier->send(new Notification($memberId, 'account.login_code', [
                 'code' => LoginCode::shown($code),
                 'minutes' => LoginChallenge::VALIDITY_IN_MINUTES,

@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Tests\Audit\Infrastructure\Persistence;
 
+use App\Audit\Domain\AuditChain;
 use App\Audit\Domain\AuditEntry;
 use App\Audit\Domain\ChainVerifier;
 use App\Audit\Infrastructure\ChainedAuditTrail;
 use App\Audit\Infrastructure\HmacChainHasher;
 use App\Audit\Infrastructure\Persistence\DoctrineAuditEntryRepository;
+use App\Audit\Infrastructure\Persistence\DoctrineChainHeads;
 use App\Shared\Domain\Actor;
 use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\Channel;
@@ -89,7 +91,7 @@ final class ChainedAuditTrailDatabaseTest extends KernelTestCase
     #[Test]
     public function it_stores_nothing_and_takes_no_position_when_the_transaction_rolls_back(): void
     {
-        $head = $this->repository()->head()->position;
+        $head = $this->repository()->head(AuditChain::Actions)->position;
         $round = Uuid::v7();
         $trail = $this->trail(null, Channel::Console);
 
@@ -111,7 +113,7 @@ final class ChainedAuditTrailDatabaseTest extends KernelTestCase
             [[], $head],
             [
                 $this->entityManager->getConnection()->fetchFirstColumn('SELECT id FROM audit_entry WHERE subject_id = ?', [$round->toBinary()]),
-                $this->repository()->head()->position,
+                $this->repository()->head(AuditChain::Actions)->position,
             ],
         );
     }
@@ -130,9 +132,9 @@ final class ChainedAuditTrailDatabaseTest extends KernelTestCase
         });
 
         $this->entityManager->clear();
-        $verifier = new ChainVerifier(new HmacChainHasher(self::KEY));
-        \array_map($verifier->add(...), $this->repository()->chainAfter(0, 10));
-        $report = $verifier->finish($this->repository()->head());
+        $verifier = new ChainVerifier(new HmacChainHasher(self::KEY), AuditChain::Actions);
+        \array_map($verifier->add(...), $this->repository()->chainAfter(AuditChain::Actions, 0, 10));
+        $report = $verifier->finish($this->repository()->head(AuditChain::Actions));
         $this->assertSame([null, 2], [$report->break, $report->intactThrough]);
     }
 
@@ -162,7 +164,7 @@ final class ChainedAuditTrailDatabaseTest extends KernelTestCase
 
     private function repository(): DoctrineAuditEntryRepository
     {
-        return new DoctrineAuditEntryRepository($this->entityManager);
+        return new DoctrineAuditEntryRepository($this->entityManager, new DoctrineChainHeads($this->entityManager));
     }
 
     private function transaction(): DoctrineTransaction

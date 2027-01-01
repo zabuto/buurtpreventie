@@ -63,23 +63,32 @@ interface AuditEntryRepository
     /**
      * Locks the head of the chain until the commit, so no other transaction links to the same entry, and returns it.
      * Called inside a transaction, as its last step.
+     *
+     * The head of the chain `actions` is locked first, whichever chain the caller writes: one lock for the whole log, so
+     * writers of different chains never wait for each other in a circle, and an erasure sees every entry.
      */
-    public function lockHead(): ChainLink;
+    public function lockHead(AuditChain $chain): ChainLink;
 
     /**
-     * Stores an entry that is linked after the locked head and makes it the head.
+     * Stores an entry that is linked after the locked head of its chain and makes it the head.
      */
     public function append(AuditEntry $entry): void;
 
-    public function head(): ChainLink;
+    public function head(AuditChain $chain): ChainLink;
 
     /**
-     * @return list<AuditEntry> at most $limit entries with a position above $position, in the order of their position
+     * @return list<AuditEntry> at most $limit entries of the chain with a position above $position, in the order of
+     *                          their position
      */
-    public function chainAfter(int $position, int $limit): array;
+    public function chainAfter(AuditChain $chain, int $position, int $limit): array;
 
     /**
      * The lowest position below 1 that holds an entry, where the chain has no place; null when there is none.
      */
-    public function firstBeforeStart(): ?int;
+    public function firstBeforeStart(AuditChain $chain): ?int;
+
+    /**
+     * The entries in a chain the app does not know. It writes none, and no check of a chain reads them.
+     */
+    public function countOutsideChains(): int;
 }

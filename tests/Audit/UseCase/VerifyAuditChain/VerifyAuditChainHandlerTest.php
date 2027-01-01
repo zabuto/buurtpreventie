@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Tests\Audit\UseCase\VerifyAuditChain;
 
+use App\Audit\Domain\AuditChain;
 use App\Audit\Domain\AuditEntry;
 use App\Audit\Infrastructure\HmacChainHasher;
 use App\Audit\UseCase\VerifyAuditChain\VerifyAuditChain;
 use App\Audit\UseCase\VerifyAuditChain\VerifyAuditChainHandler;
+use App\Audit\UseCase\VerifyAuditChain\VerifyAuditChainOutput;
 use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\AuditedAction;
+use App\Shared\Domain\AuditKind;
 use App\Shared\Domain\Channel;
 use App\Tests\Audit\Fake\RecordingAuditEntryRepository;
 use App\Tests\Audit\Fake\TamperedEntry;
@@ -22,6 +25,9 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 
+/**
+ * @phpstan-import-type VerifiedChain from VerifyAuditChainOutput
+ */
 final class VerifyAuditChainHandlerTest extends TestCase
 {
     private RecordingAuditEntryRepository $entries;
@@ -45,12 +51,12 @@ final class VerifyAuditChainHandlerTest extends TestCase
             [true, 3, '2026-11-15T13:03:00+01:00', 3, 3, null, null],
             [
                 $output->intact,
-                $output->intactThrough,
-                $output->intactThroughAt,
-                $output->checked,
-                $output->lastPosition,
-                $output->breakReason,
-                $output->breakPosition,
+                $output->actions['intactThrough'],
+                $output->actions['intactThroughAt'],
+                $output->actions['checked'],
+                $output->actions['lastPosition'],
+                $output->actions['breakReason'],
+                $output->actions['breakPosition'],
             ],
         );
     }
@@ -65,7 +71,7 @@ final class VerifyAuditChainHandlerTest extends TestCase
 
         $this->assertSame(
             [false, 1, 'changed_content', 2],
-            [$output->intact, $output->intactThrough, $output->breakReason, $output->breakPosition],
+            [$output->intact, $output->actions['intactThrough'], $output->actions['breakReason'], $output->actions['breakPosition']],
         );
     }
 
@@ -81,7 +87,7 @@ final class VerifyAuditChainHandlerTest extends TestCase
 
         $output = $this->handler()(new VerifyAuditChain());
 
-        $this->assertSame(['changed_content', 500], [$output->breakReason, $output->breakPosition]);
+        $this->assertSame(['changed_content', 500], [$output->actions['breakReason'], $output->actions['breakPosition']]);
     }
 
     #[Test]
@@ -91,7 +97,7 @@ final class VerifyAuditChainHandlerTest extends TestCase
 
         $output = $this->handler()(new VerifyAuditChain());
 
-        $this->assertSame([true, 1001, 1001], [$output->intact, $output->intactThrough, $output->checked]);
+        $this->assertSame([true, 1001, 1001], [$output->intact, $output->actions['intactThrough'], $output->actions['checked']]);
     }
 
     #[Test]
@@ -104,7 +110,13 @@ final class VerifyAuditChainHandlerTest extends TestCase
 
         $this->assertSame(
             [false, 0, 0, 'missing_entry', 1],
-            [$output->intact, $output->intactThrough, $output->checked, $output->breakReason, $output->breakPosition],
+            [
+                $output->intact,
+                $output->actions['intactThrough'],
+                $output->actions['checked'],
+                $output->actions['breakReason'],
+                $output->actions['breakPosition'],
+            ],
         );
     }
 
@@ -116,7 +128,7 @@ final class VerifyAuditChainHandlerTest extends TestCase
 
         $output = $this->handler()(new VerifyAuditChain());
 
-        $this->assertSame([false, 'inserted_or_relinked', 1], [$output->intact, $output->breakReason, $output->breakPosition]);
+        $this->assertSame([false, 'inserted_or_relinked', 1], [$output->intact, $output->actions['breakReason'], $output->actions['breakPosition']]);
     }
 
     #[Test]
@@ -124,7 +136,12 @@ final class VerifyAuditChainHandlerTest extends TestCase
     {
         $output = $this->handler()(new VerifyAuditChain());
 
-        $this->assertSame([true, 0, null, 0], [$output->intact, $output->intactThrough, $output->intactThroughAt, $output->checked]);
+        $this->assertSame([true, 0, null, 0], [
+            $output->intact,
+            $output->actions['intactThrough'],
+            $output->actions['intactThroughAt'],
+            $output->actions['checked'],
+        ]);
     }
 
     #[Test]
@@ -135,7 +152,7 @@ final class VerifyAuditChainHandlerTest extends TestCase
 
         $output = $this->handler()(new VerifyAuditChain());
 
-        $this->assertSame([true, 1], [$output->intact, $output->erased]);
+        $this->assertSame([true, 1], [$output->intact, $output->actions['erased']]);
     }
 
     /**
@@ -157,7 +174,67 @@ final class VerifyAuditChainHandlerTest extends TestCase
 
         $output = $this->handler()(new VerifyAuditChain());
 
-        $this->assertSame([false, 'inserted_or_relinked', $position], [$output->intact, $output->breakReason, $output->breakPosition]);
+        $this->assertSame([false, 'inserted_or_relinked', $position], [$output->intact, $output->actions['breakReason'], $output->actions['breakPosition']]);
+    }
+
+    #[Test]
+    public function it_reports_each_chain_on_its_own(): void
+    {
+        $this->appended(2);
+        $this->appended(3, AuditKind::Login);
+
+        $output = $this->handler()(new VerifyAuditChain());
+
+        $this->assertSame(
+            [true, [true, 2, 2, 2], [true, 3, 3, 3], 0],
+            [$output->intact, self::summary($output->actions), self::summary($output->logins), $output->outsideChains],
+        );
+    }
+
+    #[Test]
+    public function it_fails_on_a_login_that_changed_while_the_actions_hold(): void
+    {
+        $this->appended(2);
+        $logins = $this->appended(3, AuditKind::Login);
+        $this->entries->replace($logins[1], TamperedEntry::of($logins[1], ['action' => 'account.login_failed']));
+
+        $output = $this->handler()(new VerifyAuditChain());
+
+        $this->assertSame(
+            [false, true, 'changed_content', 2],
+            [$output->intact, $output->actions['intact'], $output->logins['breakReason'], $output->logins['breakPosition']],
+        );
+    }
+
+    #[Test]
+    public function it_reports_a_login_before_the_first_position(): void
+    {
+        $logins = $this->appended(1, AuditKind::Login);
+        $this->entries->add(TamperedEntry::of($logins[0], ['chainPosition' => 0]));
+
+        $output = $this->handler()(new VerifyAuditChain());
+
+        $this->assertSame(
+            [false, null, 0],
+            [$output->intact, $output->actions['breakPosition'], $output->logins['breakPosition']],
+        );
+    }
+
+    /**
+     * No walk along a chain meets such an entry, so without the count it would stand in the log unnoticed.
+     */
+    #[Test]
+    public function it_fails_on_an_entry_in_a_chain_the_app_does_not_know(): void
+    {
+        $entries = $this->appended(1);
+        $this->entries->add(TamperedEntry::of($entries[0], ['chain' => 'visits']));
+
+        $output = $this->handler()(new VerifyAuditChain());
+
+        $this->assertSame(
+            [false, true, true, 1],
+            [$output->intact, $output->actions['intact'], $output->logins['intact'], $output->outsideChains],
+        );
     }
 
     #[Test]
@@ -177,14 +254,24 @@ final class VerifyAuditChainHandlerTest extends TestCase
     }
 
     /**
-     * @return list<AuditEntry> entries linked after the head and appended, a minute apart
+     * @param VerifiedChain $chain
+     *
+     * @return array{bool, int, int, int} whether the chain holds, through which entry, how many hold and the last position
      */
-    private function appended(int $count): array
+    private static function summary(array $chain): array
+    {
+        return [$chain['intact'], $chain['intactThrough'], $chain['checked'], $chain['lastPosition']];
+    }
+
+    /**
+     * @return list<AuditEntry> entries linked after the head of their chain and appended, a minute apart
+     */
+    private function appended(int $count, AuditKind $kind = AuditKind::Action): array
     {
         $entries = [];
         for ($minute = 1; $minute <= $count; ++$minute) {
-            $entry = $this->entry($minute);
-            $entry->link($this->entries->lockHead(), $this->hasher);
+            $entry = $this->entry($minute, $kind);
+            $entry->link($this->entries->lockHead(AuditChain::of($kind)), $this->hasher);
             $this->entries->append($entry);
             $entries[] = $entry;
         }
@@ -192,10 +279,10 @@ final class VerifyAuditChainHandlerTest extends TestCase
         return $entries;
     }
 
-    private function entry(int $minute): AuditEntry
+    private function entry(int $minute, AuditKind $kind = AuditKind::Action): AuditEntry
     {
         return AuditEntry::of(
-            new AuditedAction('round.changed', 'round', Uuid::v7(), ['startsAt' => ['old' => '22:00', 'new' => '23:00']]),
+            new AuditedAction('round.changed', 'round', Uuid::v7(), ['startsAt' => ['old' => '22:00', 'new' => '23:00']], $kind),
             Uuid::v7(),
             'Anna H.',
             Channel::Web,

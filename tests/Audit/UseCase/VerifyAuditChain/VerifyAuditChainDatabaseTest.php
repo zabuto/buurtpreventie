@@ -11,6 +11,7 @@ use App\Audit\UseCase\VerifyAuditChain\VerifyAuditChainHandler;
 use App\Audit\UseCase\VerifyAuditChain\VerifyAuditChainOutput;
 use App\Shared\Domain\Actor;
 use App\Shared\Domain\AuditedAction;
+use App\Shared\Domain\AuditKind;
 use App\Shared\Domain\AuditTrail;
 use App\Shared\Domain\Channel;
 use App\Shared\Domain\Role;
@@ -40,7 +41,7 @@ final class VerifyAuditChainDatabaseTest extends KernelTestCase
         TestDatabase::require();
         $this->connection = self::service(EntityManagerInterface::class)->getConnection();
         $this->connection->executeStatement('DELETE FROM audit_entry');
-        $this->connection->executeStatement("UPDATE audit_chain SET chain_position = 0, chain_hash = UNHEX(REPEAT('00', 32))");
+        $this->connection->executeStatement('DELETE FROM audit_chain');
     }
 
     #[Test]
@@ -50,7 +51,7 @@ final class VerifyAuditChainDatabaseTest extends KernelTestCase
 
         $output = $this->verify();
 
-        $this->assertSame([true, 3, 3], [$output->intact, $output->intactThrough, $output->lastPosition]);
+        $this->assertSame([true, 3, 3], [$output->intact, $output->actions['intactThrough'], $output->actions['lastPosition']]);
     }
 
     #[Test]
@@ -61,7 +62,7 @@ final class VerifyAuditChainDatabaseTest extends KernelTestCase
 
         $output = $this->verify();
 
-        $this->assertSame([false, 'changed_content', 2], [$output->intact, $output->breakReason, $output->breakPosition]);
+        $this->assertSame([false, 'changed_content', 2], [$output->intact, $output->actions['breakReason'], $output->actions['breakPosition']]);
     }
 
     /**
@@ -75,7 +76,7 @@ final class VerifyAuditChainDatabaseTest extends KernelTestCase
 
         $output = $this->verify();
 
-        $this->assertSame([false, 'changed_content', 2], [$output->intact, $output->breakReason, $output->breakPosition]);
+        $this->assertSame([false, 'changed_content', 2], [$output->intact, $output->actions['breakReason'], $output->actions['breakPosition']]);
     }
 
     #[Test]
@@ -86,7 +87,7 @@ final class VerifyAuditChainDatabaseTest extends KernelTestCase
 
         $output = $this->verify();
 
-        $this->assertSame([false, 'missing_entry', 2], [$output->intact, $output->breakReason, $output->breakPosition]);
+        $this->assertSame([false, 'missing_entry', 2], [$output->intact, $output->actions['breakReason'], $output->actions['breakPosition']]);
     }
 
     /**
@@ -111,8 +112,8 @@ final class VerifyAuditChainDatabaseTest extends KernelTestCase
             [true, 2, 1, 0],
             [
                 $output->intact,
-                $output->intactThrough,
-                $output->erased,
+                $output->actions['intactThrough'],
+                $output->actions['erased'],
                 \is_numeric($left) ? (int) $left : $left,
             ],
         );
@@ -126,7 +127,7 @@ final class VerifyAuditChainDatabaseTest extends KernelTestCase
 
         $output = $this->verify();
 
-        $this->assertSame([false, 'missing_entry', 1], [$output->intact, $output->breakReason, $output->breakPosition]);
+        $this->assertSame([false, 'missing_entry', 1], [$output->intact, $output->actions['breakReason'], $output->actions['breakPosition']]);
     }
 
     #[Test]
@@ -138,7 +139,7 @@ final class VerifyAuditChainDatabaseTest extends KernelTestCase
 
         $output = $this->verify();
 
-        $this->assertSame([false, 'inserted_or_relinked', 1], [$output->intact, $output->breakReason, $output->breakPosition]);
+        $this->assertSame([false, 'inserted_or_relinked', 1], [$output->intact, $output->actions['breakReason'], $output->actions['breakPosition']]);
     }
 
     #[Test]
@@ -149,12 +150,101 @@ final class VerifyAuditChainDatabaseTest extends KernelTestCase
         $this->connection->executeStatement(<<<'SQL'
             UPDATE audit_chain
             SET chain_position = 1, chain_hash = (SELECT e.chain_hash FROM audit_entry e WHERE e.chain_position = 1)
-            WHERE name = 'head'
+            WHERE name = 'actions'
             SQL);
 
         $output = $this->verify();
 
-        $this->assertSame([false, 'inserted_or_relinked', -1], [$output->intact, $output->breakReason, $output->breakPosition]);
+        $this->assertSame([false, 'inserted_or_relinked', -1], [$output->intact, $output->actions['breakReason'], $output->actions['breakPosition']]);
+    }
+
+    #[Test]
+    public function it_reports_logins_and_actions_each_from_position_1(): void
+    {
+        $this->written(2);
+        $this->loggedIn(3);
+
+        $output = $this->verify();
+
+        $this->assertSame(
+            [true, 2, 3, 0],
+            [$output->intact, $output->actions['intactThrough'], $output->logins['intactThrough'], $output->outsideChains],
+        );
+    }
+
+    #[Test]
+    public function it_points_at_a_login_changed_in_the_database_while_the_actions_hold(): void
+    {
+        $this->written(2);
+        $this->loggedIn(3);
+        $this->connection->executeStatement("UPDATE audit_entry SET action = 'account.login_failed' WHERE chain = 'logins' AND chain_position = 2");
+
+        $output = $this->verify();
+
+        $this->assertSame(
+            [false, true, 'changed_content', 2],
+            [$output->intact, $output->actions['intact'], $output->logins['breakReason'], $output->logins['breakPosition']],
+        );
+    }
+
+    #[Test]
+    public function it_points_at_the_first_entry_of_both_chains_when_their_names_are_swapped(): void
+    {
+        $this->written(2);
+        $this->loggedIn(2);
+        foreach (['audit_entry' => 'chain', 'audit_chain' => 'name'] as $table => $column) {
+            foreach (['actions' => 'swap', 'logins' => 'actions', 'swap' => 'logins'] as $from => $to) {
+                $this->connection->update($table, [$column => $to], [$column => $from]);
+            }
+        }
+
+        $output = $this->verify();
+
+        $this->assertSame(
+            [false, 'changed_content', 1, 'changed_content', 1],
+            [
+                $output->intact,
+                $output->actions['breakReason'],
+                $output->actions['breakPosition'],
+                $output->logins['breakReason'],
+                $output->logins['breakPosition'],
+            ],
+        );
+    }
+
+    /**
+     * The chain is text in the database, which takes any name; both chains hold without the entry.
+     */
+    #[Test]
+    public function it_fails_on_an_entry_inserted_in_a_chain_the_app_does_not_know(): void
+    {
+        $this->written(1);
+        $this->connection->insert('audit_entry', [
+            'id' => Uuid::v7()->toBinary(),
+            'occurred_at' => '2026-11-15 12:00:00',
+            'action' => 'round.deleted',
+            'subject_type' => 'round',
+            'subject_id' => Uuid::v7()->toBinary(),
+            'channel' => 'web',
+            'chain' => 'visits',
+            'chain_position' => 1,
+        ]);
+
+        $output = $this->verify();
+
+        $this->assertSame(
+            [false, true, true, 1],
+            [$output->intact, $output->actions['intact'], $output->logins['intact'], $output->outsideChains],
+        );
+    }
+
+    private function loggedIn(int $count): void
+    {
+        for ($entry = 0; $entry < $count; ++$entry) {
+            $this->record(static fn(AuditTrail $trail) => $trail->record(
+                new AuditedAction('account.logged_in', 'member', Uuid::v7(), ['method' => ['old' => null, 'new' => 'code']], AuditKind::Login),
+            ));
+        }
     }
 
     private function written(int $count): void

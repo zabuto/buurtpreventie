@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Audit\Infrastructure\Persistence;
 
-use App\Audit\Domain\AuditChainMark;
+use App\Audit\Domain\AuditChain;
 use App\Audit\Domain\AuditEntry;
 use App\Audit\Domain\AuditEntryRepository;
 use App\Audit\Domain\AuditFilter;
@@ -21,6 +21,7 @@ final readonly class DoctrineAuditEntryRepository implements AuditEntryRepositor
 {
     public function __construct(
         private EntityManagerInterface $entityManager,
+        private DoctrineChainHeads $heads,
     ) {
     }
 
@@ -199,28 +200,10 @@ final readonly class DoctrineAuditEntryRepository implements AuditEntryRepositor
         return [] !== $erasures;
     }
 
-    /**
-     * A refresh with a lock reads the committed row with SELECT ... FOR UPDATE; the copy in the entity manager may
-     * be older, as another process may have moved the head since this one read it.
-     *
-     * A head that does not exist, after sample data emptied every table, starts at the start of the chain; the
-     * inserted row is locked until the commit like a read one.
-     */
     #[Override]
-    public function lockHead(): ChainLink
+    public function lockHead(AuditChain $chain): ChainLink
     {
-        $head = $this->entityManager->find(AuditChainMark::class, AuditChainMark::HEAD);
-        if (null === $head) {
-            $head = AuditChainMark::start();
-            $this->entityManager->persist($head);
-            $this->entityManager->flush();
-
-            return $head->link();
-        }
-
-        $this->entityManager->refresh($head, LockMode::PESSIMISTIC_WRITE);
-
-        return $head->link();
+        return $this->heads->lock($chain);
     }
 
     /**
@@ -235,44 +218,31 @@ final readonly class DoctrineAuditEntryRepository implements AuditEntryRepositor
             throw new LogicException(\sprintf('Audit entry %s is not linked to the chain.', $entry->id()));
         }
 
-        $head = $this->entityManager->find(AuditChainMark::class, AuditChainMark::HEAD);
-        if (null === $head) {
-            throw new LogicException('The head of the audit chain is not locked.');
-        }
-
         $this->entityManager->persist($entry);
-        $head->moveTo($link);
+        $this->heads->move($entry->chain(), $link);
         $this->entityManager->flush();
     }
 
-    /**
-     * A missing row, after sample data emptied every table, is the start of the chain.
-     */
     #[Override]
-    public function head(): ChainLink
+    public function head(AuditChain $chain): ChainLink
     {
-        $head = $this->entityManager->find(AuditChainMark::class, AuditChainMark::HEAD);
-        if (null === $head) {
-            return ChainLink::start();
-        }
-
-        $this->entityManager->refresh($head);
-
-        return $head->link();
+        return $this->heads->of($chain);
     }
 
     /**
      * Detached, so walking a long log does not keep every entry in memory.
      */
     #[Override]
-    public function chainAfter(int $position, int $limit): array
+    public function chainAfter(AuditChain $chain, int $position, int $limit): array
     {
         /** @var list<AuditEntry> $entries */
         $entries = $this->entityManager
             ->createQueryBuilder()
             ->select('e')
             ->from(AuditEntry::class, 'e')
-            ->where('e.chainPosition > :position')
+            ->where('e.chain = :chain')
+            ->andWhere('e.chainPosition > :position')
+            ->setParameter('chain', $chain->value)
             ->setParameter('position', $position)
             ->orderBy('e.chainPosition', 'ASC')
             ->setMaxResults($limit)
@@ -287,17 +257,33 @@ final readonly class DoctrineAuditEntryRepository implements AuditEntryRepositor
     }
 
     #[Override]
-    public function firstBeforeStart(): ?int
+    public function firstBeforeStart(AuditChain $chain): ?int
     {
         $position = $this->entityManager
             ->createQueryBuilder()
             ->select('MIN(e.chainPosition)')
             ->from(AuditEntry::class, 'e')
-            ->where('e.chainPosition < 1')
+            ->where('e.chain = :chain')
+            ->andWhere('e.chainPosition < 1')
+            ->setParameter('chain', $chain->value)
             ->getQuery()
             ->getSingleScalarResult()
         ;
 
         return null === $position ? null : (int) $position;
+    }
+
+    #[Override]
+    public function countOutsideChains(): int
+    {
+        return (int) $this->entityManager
+            ->createQueryBuilder()
+            ->select('COUNT(e.id)')
+            ->from(AuditEntry::class, 'e')
+            ->where('e.chain NOT IN (:chains)')
+            ->setParameter('chains', \array_column(AuditChain::cases(), 'value'))
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
     }
 }

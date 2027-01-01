@@ -123,18 +123,19 @@ Every new key (database, mail, tick, release signing) gets a row here.
 
 ## Audit chain
 
-`symfony console app:audit:verify` checks that no entry in the audit log was changed, removed or inserted
-([ADR 0007](adr/0007-audit-hash-chain.md)). It reports the chain intact through an entry, or the first entry that does
-not hold with the reason, and exits with 1 then, so a cron job can mail a failure. A Maintenance screen that shows the
-same on hosting without SSH is planned, not built.
+`symfony console app:audit:verify` checks that no entry in the audit log was changed, removed or inserted ([ADR
+0007](adr/0007-audit-hash-chain.md)). The log holds two chains: `logins` for entries about logging in and `actions` for
+all others. The command reports each chain intact through an entry, or the first entry that does not hold with the
+reason. It exits with 1 when either breaks or an entry stands in neither, so a cron job can mail a failure. A
+Maintenance screen that shows the same on hosting without SSH is planned, not built.
 
-- **Note the last position** the command prints, outside the server: someone who can change the database can remove
-  the newest entries and set the head back, which the chain itself cannot show.
+- **Note both last positions** the command prints, outside the server: someone who can change the database can remove
+  the newest entries of a chain and set its head back, which the chain itself cannot show.
 - **Keep `AUDIT_SECRET` in the backup**, apart from the database backup: without it the chain cannot be checked, and
   with both in one place, whoever takes the backup can rebuild a chain that fits.
 - **Replacing the key is not built.** After a leak of `shared/.env.local`, the chain detects changes by anyone who
   does not have the leaked key; replacing it needs a key id per entry.
-- Loading sample data empties the log and starts the chain afresh; that happens only in `dev` and `test`.
+- Loading sample data empties the log and starts both chains afresh; that happens only in `dev` and `test`.
 
 ## Mail
 

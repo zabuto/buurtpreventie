@@ -164,6 +164,9 @@ versions follow [Semantic Versioning](https://semver.org/).
   characters and a short name of two letters. CI checks the audit chain after loading each set.
 - Opengrep rules `client-file-metadata`, `twig-autoescape-disabled` and `mailer-outside-notifier`, each with a rule
   test.
+- Entries about logging in (a login, a failed login, the request for a login code) stand in an audit chain of their own,
+  so they can be pruned after 90 days and all others after 24 months. `app:audit:verify` checks both chains, fails on an
+  entry in neither and prints a last position for each.
 - ADR 0007 on the hash chain of the audit log, with what it does not cover; `docs/operations.md` on checking the chain
   and keeping `AUDIT_SECRET`.
 - `docs/patching.md` on what the maintainer does about a security problem in a package or in the app itself.

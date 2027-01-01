@@ -4,6 +4,15 @@ declare(strict_types=1);
 
 namespace App\Tests\Audit\Infrastructure\Persistence;
 
+use App\Audit\UseCase\VerifyAuditChain\VerifyAuditChain;
+use App\Audit\UseCase\VerifyAuditChain\VerifyAuditChainHandler;
+use App\Audit\UseCase\VerifyAuditChain\VerifyAuditChainOutput;
+use App\Shared\Domain\AuditedAction;
+use App\Shared\Domain\AuditKind;
+use App\Shared\Domain\AuditTrail;
+use App\Shared\Domain\Channel;
+use App\Shared\Domain\Transaction;
+use App\Shared\Infrastructure\Security\RunAs;
 use App\Tests\Database\SchemaPreparation;
 use App\Tests\Database\TestDatabase;
 use DAMA\DoctrineTestBundle\PHPUnit\SkipDatabaseRollback;
@@ -27,7 +36,9 @@ use Symfony\Component\Uid\Uuid;
 final class AuditChainMigrationTest extends KernelTestCase
 {
     private const string BEFORE_THE_CHAIN = 'DoctrineMigrations\Version20261116120000';
+    private const string BEFORE_THE_CHAIN_OF_LOGINS = 'DoctrineMigrations\Version20270101120000';
 
+    private EntityManagerInterface $entityManager;
     private Connection $connection;
 
     /** Without a database setUp skips before it connects, and tearDown has nothing to undo. */
@@ -40,6 +51,7 @@ final class AuditChainMigrationTest extends KernelTestCase
         $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         // @phpstan-ignore method.alreadyNarrowedType (PHPStan reads the type from the container, Mago does not)
         $this->assertInstanceOf(EntityManagerInterface::class, $entityManager);
+        $this->entityManager = $entityManager;
         $this->connection = $entityManager->getConnection();
         $this->connected = true;
         $this->connection->executeStatement('DELETE FROM audit_entry');
@@ -51,7 +63,10 @@ final class AuditChainMigrationTest extends KernelTestCase
         if ($this->connected) {
             $this->assertNull(SchemaPreparation::migrateTo('latest'));
             $this->connection->executeStatement('DELETE FROM audit_entry');
-            $this->connection->executeStatement("UPDATE audit_chain SET chain_position = 0, chain_hash = UNHEX(REPEAT('00', 32))");
+            $this->connection->executeStatement('DELETE FROM audit_chain');
+            $this->connection->executeStatement(
+                "INSERT INTO audit_chain (name, chain_position, chain_hash) VALUES ('actions', 0, UNHEX(REPEAT('00', 32)))",
+            );
         }
 
         parent::tearDown();
@@ -79,7 +94,7 @@ final class AuditChainMigrationTest extends KernelTestCase
             $this->connection->fetchAllNumeric('SELECT id, chain_position, changes_hash, chain_hash FROM audit_entry ORDER BY chain_position'),
         );
         $this->assertSame(
-            [['head', 3, \str_repeat("\0", 32)]],
+            [['actions', 3, \str_repeat("\0", 32)]],
             $this->connection->fetchAllNumeric('SELECT name, chain_position, chain_hash FROM audit_chain ORDER BY name'),
         );
     }
@@ -92,9 +107,70 @@ final class AuditChainMigrationTest extends KernelTestCase
         $this->assertNull(SchemaPreparation::migrateTo('latest'));
 
         $this->assertSame(
-            [['head', 0]],
+            [['actions', 0]],
             $this->connection->fetchAllNumeric('SELECT name, chain_position FROM audit_chain ORDER BY name'),
         );
+    }
+
+    /**
+     * Down leaves the log with one chain, without the logins, which have no place in it; up gives every entry of
+     * that chain its place in the chain of actions, hash and all.
+     */
+    #[Test]
+    public function the_migration_to_two_chains_keeps_the_entries_from_before_it_intact(): void
+    {
+        $this->connection->executeStatement('DELETE FROM audit_chain');
+        $this->recorded(new AuditedAction('round.created', 'round', Uuid::v7()));
+        $this->recorded(new AuditedAction('account.logged_in', 'member', Uuid::v7(), kind: AuditKind::Login));
+        $this->recorded(new AuditedAction('round.changed', 'round', Uuid::v7(), ['startsAt' => ['old' => '22:00', 'new' => '23:00']]));
+
+        $this->assertNull(SchemaPreparation::migrateTo(self::BEFORE_THE_CHAIN_OF_LOGINS));
+        $before = [
+            $this->connection->fetchAllNumeric('SELECT action, chain_position FROM audit_entry ORDER BY chain_position'),
+            $this->connection->fetchAllNumeric('SELECT name, chain_position FROM audit_chain'),
+        ];
+        $this->assertNull(SchemaPreparation::migrateTo('latest'));
+
+        $verified = $this->verified();
+        $this->assertSame([[['round.created', 1], ['round.changed', 2]], [['head', 2]]], $before);
+        $this->assertSame([true, 2, 2, 0], [
+            $verified->intact,
+            $verified->actions['intactThrough'],
+            $verified->actions['lastPosition'],
+            $verified->logins['lastPosition'],
+        ]);
+    }
+
+    private function recorded(AuditedAction $action): void
+    {
+        $trail = self::getContainer()->get(AuditTrail::class);
+        $transaction = self::getContainer()->get(Transaction::class);
+        // @phpstan-ignore method.alreadyNarrowedType (PHPStan reads the type from the container, Mago does not)
+        $this->assertInstanceOf(AuditTrail::class, $trail);
+        // @phpstan-ignore method.alreadyNarrowedType (PHPStan reads the type from the container, Mago does not)
+        $this->assertInstanceOf(Transaction::class, $transaction);
+
+        $this->runAs()->system(Channel::Console, static fn() => $transaction->run(static fn() => $trail->record($action)));
+    }
+
+    private function verified(): VerifyAuditChainOutput
+    {
+        $handler = self::getContainer()->get(VerifyAuditChainHandler::class);
+        // @phpstan-ignore method.alreadyNarrowedType (PHPStan reads the type from the container, Mago does not)
+        $this->assertInstanceOf(VerifyAuditChainHandler::class, $handler);
+        // The migrations changed the heads behind the back of the entity manager.
+        $this->entityManager->clear();
+
+        return $this->runAs()->system(Channel::Console, static fn(): VerifyAuditChainOutput => $handler(new VerifyAuditChain()));
+    }
+
+    private function runAs(): RunAs
+    {
+        $runAs = self::getContainer()->get(RunAs::class);
+        // @phpstan-ignore method.alreadyNarrowedType (PHPStan reads the type from the container, Mago does not)
+        $this->assertInstanceOf(RunAs::class, $runAs);
+
+        return $runAs;
     }
 
     private function storedBeforeTheChain(Uuid $id, string $occurredAt): void

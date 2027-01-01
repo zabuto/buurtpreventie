@@ -9,6 +9,7 @@ use App\Identity\Domain\LoginChallenge;
 use App\Identity\Domain\LoginCodeHasher;
 use App\Membership\Domain\Member;
 use App\Shared\Domain\AuditedAction;
+use App\Shared\Domain\AuditKind;
 use App\Tests\Identity\Fake\InMemoryAccountRepository;
 use App\Tests\Identity\Fake\InMemoryInvitationRepository;
 use App\Tests\Identity\Fake\InMemoryLoginChallengeRepository;
@@ -74,10 +75,16 @@ final class LoginCodeAuthenticatorTest extends ApiTestCase
         self::verify($client, self::CHALLENGE, '48291375', ip: '192.0.2.57');
 
         self::assertEquals(
-            [new AuditedAction('account.logged_in', 'member', $jan->id(), [
-                'ip' => ['old' => null, 'new' => '192.0.2.0'],
-                'method' => ['old' => null, 'new' => 'code'],
-            ])],
+            [new AuditedAction(
+                'account.logged_in',
+                'member',
+                $jan->id(),
+                [
+                    'ip' => ['old' => null, 'new' => '192.0.2.0'],
+                    'method' => ['old' => null, 'new' => 'code'],
+                ],
+                AuditKind::Login,
+            )],
             self::service(RecordingAuditTrail::class)->recorded,
         );
     }
@@ -139,10 +146,16 @@ final class LoginCodeAuthenticatorTest extends ApiTestCase
             self::json($client),
         );
         self::assertEquals(
-            [new AuditedAction('account.login_failed', 'member', $jan->id(), [
-                'ip' => ['old' => null, 'new' => '192.0.2.0'],
-                'method' => ['old' => null, 'new' => 'code'],
-            ])],
+            [new AuditedAction(
+                'account.login_failed',
+                'member',
+                $jan->id(),
+                [
+                    'ip' => ['old' => null, 'new' => '192.0.2.0'],
+                    'method' => ['old' => null, 'new' => 'code'],
+                ],
+                AuditKind::Login,
+            )],
             self::service(RecordingAuditTrail::class)->recorded,
         );
         self::assertContains('wrong_code', self::loggedReasons());

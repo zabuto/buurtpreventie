@@ -12,14 +12,6 @@ use PHPUnit\Framework\TestCase;
 final class ChainLinkTest extends TestCase
 {
     #[Test]
-    public function it_starts_an_empty_chain_at_position_zero_with_a_hash_of_zero_bytes(): void
-    {
-        $start = ChainLink::start();
-
-        $this->assertSame([0, \str_repeat("\0", 32)], [$start->position, $start->hash]);
-    }
-
-    #[Test]
     public function it_equals_a_link_with_the_same_position_and_hash_only(): void
     {
         $link = new ChainLink(3, \str_repeat('a', 32));

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Audit\Infrastructure;
 
+use App\Audit\Domain\AuditChain;
 use App\Audit\Domain\AuditEntry;
 use App\Audit\Domain\AuditEntryRepository;
 use App\Audit\Domain\ChainHasher;
@@ -16,7 +17,7 @@ use Override;
 use Psr\Clock\ClockInterface;
 
 /**
- * Links each entry to the chain as the last step of the running transaction: it locks the head, takes the next
+ * Links each entry to its chain as the last step of the running transaction: it locks the head, takes the next
  * position and stores the entry with the change it describes.
  *
  * Last, because a lock on the head taken any earlier would be held while the transaction waits for another lock,
@@ -49,8 +50,9 @@ final readonly class ChainedAuditTrail implements AuditTrail
             $this->clock->now(),
         );
 
-        $this->transaction->beforeCommit(function () use ($entry): void {
-            $entry->link($this->entries->lockHead(), $this->hasher);
+        $chain = AuditChain::of($action->kind);
+        $this->transaction->beforeCommit(function () use ($entry, $chain): void {
+            $entry->link($this->entries->lockHead($chain), $this->hasher);
             $this->forgetErasedMembers($entry);
             $this->entries->append($entry);
         });

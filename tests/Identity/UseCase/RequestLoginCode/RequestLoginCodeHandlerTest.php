@@ -14,6 +14,7 @@ use App\Membership\Domain\Member;
 use App\Membership\Infrastructure\RepositoryMemberDirectory;
 use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\AuditedAction;
+use App\Shared\Domain\AuditKind;
 use App\Shared\Domain\Deferral;
 use App\Shared\Domain\Notification;
 use App\Tests\Identity\Fake\FixedLoginCodeGenerator;
@@ -71,7 +72,10 @@ final class RequestLoginCodeHandlerTest extends TestCase
     {
         $this->handler()(new RequestLoginCode('jan@example.org'));
 
-        $this->assertEquals([new AuditedAction('account.login_code_requested', 'member', $this->jan->id())], $this->auditTrail->recorded);
+        $this->assertEquals(
+            [new AuditedAction('account.login_code_requested', 'member', $this->jan->id(), kind: AuditKind::Login)],
+            $this->auditTrail->recorded,
+        );
     }
 
     /**

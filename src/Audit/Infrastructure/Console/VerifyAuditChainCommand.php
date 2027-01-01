@@ -17,7 +17,9 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
- * Exits with 1 when the chain breaks, so a cron job or monitor can alert on it.
+ * Exits with 1 when a chain breaks or an entry stands outside both, so a cron job or monitor can alert on it.
+ *
+ * @phpstan-import-type VerifiedChain from VerifyAuditChainOutput
  */
 #[AsCommand(name: 'app:audit:verify', description: 'Checks that no entry in the audit log was changed, removed or inserted')]
 final class VerifyAuditChainCommand extends Command
@@ -42,32 +44,53 @@ final class VerifyAuditChainCommand extends Command
         $io = new SymfonyStyle($input, $output);
         $report = $this->runAs->system(Channel::Console, fn(): VerifyAuditChainOutput => ($this->handler)(new VerifyAuditChain()));
 
-        $intact = null === $report->intactThroughAt
-            ? 'No entry holds.'
-            : \sprintf('It is intact from the first entry through entry %d (%s).', $report->intactThrough, $report->intactThroughAt);
-        $notes = [\sprintf(
-            'Last position: %d. Note it down outside this server: the chain cannot show that the newest entries were removed and the head set back.',
-            $report->lastPosition,
-        )];
-        if ($report->erased > 0) {
-            $notes[] = \sprintf('Entries with changed fields erased with a member: %d. Their place in the chain holds.', $report->erased);
+        $this->show($io, 'actions', $report->actions);
+        $this->show($io, 'logins', $report->logins);
+        if ($report->outsideChains > 0) {
+            $io->error(\sprintf('Entries in no chain of the audit log: %d. The app writes none.', $report->outsideChains));
         }
 
-        if (null === $report->breakReason) {
-            $io->success(0 === $report->checked ? 'The audit log has no entries.' : 'The audit chain holds. ' . $intact);
-            $io->text($notes);
-
-            return Command::SUCCESS;
-        }
-
-        $io->error(\sprintf(
-            'The audit chain breaks at entry %d: %s. %s',
-            (int) $report->breakPosition,
-            self::REASONS[$report->breakReason] ?? $report->breakReason,
-            $intact,
+        $io->text(\sprintf(
+            'Last position: actions %d, logins %d. Note both down outside this server: a chain cannot show that the newest entries were removed and the head set back.',
+            $report->actions['lastPosition'],
+            $report->logins['lastPosition'],
         ));
-        $io->text($notes);
 
-        return Command::FAILURE;
+        return $report->intact ? Command::SUCCESS : Command::FAILURE;
+    }
+
+    /**
+     * @param VerifiedChain $chain
+     */
+    private function show(SymfonyStyle $io, string $name, array $chain): void
+    {
+        $verdict = self::verdict($name, $chain);
+        null === $chain['breakReason'] ? $io->success($verdict) : $io->error($verdict);
+
+        if ($chain['erased'] > 0) {
+            $io->text(\sprintf('Entries with changed fields erased with a member: %d. Their place in the chain holds.', $chain['erased']));
+        }
+    }
+
+    /**
+     * @param VerifiedChain $chain
+     */
+    private static function verdict(string $name, array $chain): string
+    {
+        $intact = null === $chain['intactThroughAt']
+            ? 'No entry holds.'
+            : \sprintf('It is intact from the first entry through entry %d (%s).', $chain['intactThrough'], $chain['intactThroughAt']);
+
+        return match (true) {
+            null !== $chain['breakReason'] => \sprintf(
+                'The audit chain "%s" breaks at entry %d: %s. %s',
+                $name,
+                (int) $chain['breakPosition'],
+                self::REASONS[$chain['breakReason']] ?? $chain['breakReason'],
+                $intact,
+            ),
+            0 === $chain['checked'] => \sprintf('The audit chain "%s" has no entries.', $name),
+            default => \sprintf('The audit chain "%s" holds. %s', $name, $intact),
+        };
     }
 }

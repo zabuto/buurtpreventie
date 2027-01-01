@@ -20,7 +20,7 @@ use Symfony\Component\Uid\Uuid;
  * changed fields only through a hash of their own, as erasing a member removes both.
  */
 #[ORM\Entity]
-#[ORM\UniqueConstraint(name: 'audit_entry_chain_position', columns: ['chain_position'])]
+#[ORM\UniqueConstraint(name: 'audit_entry_chain_position', columns: ['chain', 'chain_position'])]
 #[ORM\Index(name: 'audit_entry_actor', columns: ['actor_id'])]
 #[ORM\Index(name: 'audit_entry_subject', columns: ['subject_id'])]
 #[ORM\Index(name: 'audit_entry_occurred_at', columns: ['occurred_at'])]
@@ -71,6 +71,8 @@ final class AuditEntry
         private readonly Uuid $subjectId,
         #[ORM\Column(length: 10)]
         private readonly string $channel,
+        #[ORM\Column(length: 10, options: ['default' => AuditChain::Actions->value])]
+        private readonly string $chain,
         string $changes,
     ) {
         $this->id = Uuid::v7();
@@ -106,6 +108,7 @@ final class AuditEntry
             $action->subjectType,
             $action->subjectId,
             $channel->value,
+            AuditChain::of($action->kind)->value,
             AppSecret::cutToPrefixIn($changes),
         );
     }
@@ -217,6 +220,14 @@ final class AuditEntry
         $this->chainHash = $hash;
 
         return new ChainLink($position, $hash);
+    }
+
+    /**
+     * The value of an AuditChain, or whatever somebody with access to the database made of it, as channel() is.
+     */
+    public function chain(): string
+    {
+        return $this->chain;
     }
 
     public function chainPosition(): ?int

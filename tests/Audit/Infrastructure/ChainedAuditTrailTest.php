@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Tests\Audit\Infrastructure;
 
+use App\Audit\Domain\AuditChain;
 use App\Audit\Domain\AuditEntry;
-use App\Audit\Domain\ChainLink;
 use App\Audit\Domain\ChainVerifier;
 use App\Audit\Infrastructure\ChainedAuditTrail;
 use App\Audit\Infrastructure\HmacChainHasher;
 use App\Shared\Domain\Actor;
 use App\Shared\Domain\AuditedAction;
+use App\Shared\Domain\AuditKind;
 use App\Shared\Domain\Channel;
 use App\Shared\Domain\Role;
 use App\Tests\Audit\Fake\RecordingAuditEntryRepository;
@@ -102,13 +103,31 @@ final class ChainedAuditTrailTest extends TestCase
         });
         $this->transaction->run(static fn() => $trail->record(new AuditedAction('round.deleted', 'round', Uuid::v7())));
 
-        $verifier = new ChainVerifier($this->hasher);
+        $verifier = new ChainVerifier($this->hasher, AuditChain::Actions);
         \array_map($verifier->add(...), $this->entries->all());
-        $report = $verifier->finish($this->entries->head());
+        $report = $verifier->finish($this->entries->head(AuditChain::Actions));
         $this->assertSame(
             [[1, 2, 3], null],
             [\array_map(static fn(AuditEntry $entry): ?int => $entry->chainPosition(), $this->entries->all()), $report->break],
         );
+    }
+
+    #[Test]
+    public function it_links_a_login_in_the_chain_of_logins_and_any_other_action_in_the_chain_of_actions(): void
+    {
+        $trail = $this->trail(null, Channel::Web);
+
+        $this->transaction->run(static function () use ($trail): void {
+            $trail->record(new AuditedAction('round.created', 'round', Uuid::v7()));
+            $trail->record(new AuditedAction('account.logged_in', 'member', Uuid::v7(), kind: AuditKind::Login));
+            $trail->record(new AuditedAction('round.deleted', 'round', Uuid::v7()));
+        });
+
+        $this->assertSame(
+            [['actions', 1], ['logins', 1], ['actions', 2]],
+            \array_map(static fn(AuditEntry $entry): array => [$entry->chain(), $entry->chainPosition()], $this->entries->all()),
+        );
+        $this->assertTrue($this->entries->all()[1]->linksTo(AuditChain::Logins->start(), $this->hasher));
     }
 
     #[Test]
@@ -128,7 +147,7 @@ final class ChainedAuditTrailTest extends TestCase
             $caught = $exception;
         }
 
-        $this->assertSame([$refusal, [], 0], [$caught, $this->entries->all(), $this->entries->head()->position]);
+        $this->assertSame([$refusal, [], 0], [$caught, $this->entries->all(), $this->entries->head(AuditChain::Actions)->position]);
     }
 
     /**
@@ -157,7 +176,7 @@ final class ChainedAuditTrailTest extends TestCase
         $entry = $this->entries->all()[1] ?? null;
         $this->assertSame(
             [$name, $keepsChanges, true],
-            [$entry?->actorName(), [] !== $entry?->changes(), $entry?->linksTo(ChainLink::start(), $this->hasher)],
+            [$entry?->actorName(), [] !== $entry?->changes(), $entry?->linksTo(AuditChain::Actions->start(), $this->hasher)],
         );
     }
 

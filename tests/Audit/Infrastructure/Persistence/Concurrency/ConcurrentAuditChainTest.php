@@ -7,12 +7,15 @@ namespace App\Tests\Audit\Infrastructure\Persistence\Concurrency;
 use App\Audit\UseCase\VerifyAuditChain\VerifyAuditChain;
 use App\Audit\UseCase\VerifyAuditChain\VerifyAuditChainHandler;
 use App\Audit\UseCase\VerifyAuditChain\VerifyAuditChainOutput;
+use App\Identity\Infrastructure\Security\LoginMethod;
 use App\Membership\Domain\Member;
 use App\Membership\Domain\MemberDetails;
 use App\Membership\UseCase\EraseMember\EraseMember;
 use App\Patrol\Domain\Round\Round;
 use App\Patrol\Domain\Round\RoundStart;
 use App\Patrol\Domain\Round\StaffingRule;
+use App\Patrol\UseCase\CreateRound\CreateRound;
+use App\Patrol\UseCase\CreateRound\CreateRoundOutput;
 use App\Patrol\UseCase\SignUpForRound\SignUpForRound;
 use App\Shared\Domain\Actor;
 use App\Shared\Domain\Channel;
@@ -28,6 +31,7 @@ use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -104,12 +108,12 @@ final class ConcurrentAuditChainTest extends KernelTestCase
 
         $this->connection->beginTransaction();
         $this->signUp($oneRound, $first);
-        $outcome = $this->whileHoldingTheHead($otherRound, $second);
+        $outcome = $this->whileHoldingTheHead('sign-up', $otherRound, $second);
 
         $verified = $this->verify();
         $this->assertSame(
             ['done', [1, 2], true, 2],
-            [$outcome, $this->positions(), $verified->intact, $verified->intactThrough],
+            [$outcome, $this->positions(), $verified->intact, $verified->actions['intactThrough']],
         );
     }
 
@@ -127,42 +131,143 @@ final class ConcurrentAuditChainTest extends KernelTestCase
 
         $this->connection->beginTransaction();
         $this->signUp($round, $first);
-        $outcome = $this->whileHoldingTheHead($round, $second);
+        $outcome = $this->whileHoldingTheHead('sign-up', $round, $second);
 
         $verified = $this->verify();
         $this->assertSame(['done', [1, 2], true], [$outcome, $this->positions(), $verified->intact]);
     }
 
     /**
-     * A comment takes the head and adds its entry between the erasure and its commit. An erasure that holds locks on the
-     * entries by then makes that entry wait, and waits for the head itself. A comment, as an erasure locks every member
-     * and a comment locks none.
+     * The writer takes the head and adds its entry between the erasure and its commit. An erasure that holds locks on the
+     * entries by then makes that entry wait, and waits for the head itself. A comment and a failed login, as an erasure
+     * locks every member and these two lock none.
+     *
+     * @param list<string> $expected the actions in the log, those of the chain of actions first
      */
+    #[DataProvider('writersWithoutALockOnAMember')]
     #[Test]
-    public function an_erasure_does_not_deadlock_with_a_writer_that_takes_the_head_before_it(): void
+    public function an_erasure_does_not_deadlock_with_a_writer_that_takes_the_head_before_it(string $action, array $expected): void
     {
         $walker = $this->walker();
         $leaver = $this->walker();
         $admin = $this->member(Role::Admin);
         $round = $this->round($walker, startsAt: '-2 hours', plannedAt: '-1 day');
 
-        [$process, $pipes] = $this->transaction()->run(function () use ($admin, $leaver, $round, $walker): array {
+        [$process, $pipes] = $this->transaction()->run(function () use ($action, $admin, $leaver, $round, $walker): array {
             $this->handlers->runAs->member(
                 new Actor($admin, [Role::Admin]),
                 Channel::Console,
                 fn() => ($this->handlers->erase)(new EraseMember($leaver->toRfc4122())),
             );
-            $comment = $this->start('comment', $round, $walker);
-            $this->waitsIn(self::NEW_ENTRY, $comment[0]);
+            $writer = $this->start($action, 'comment' === $action ? $round : $walker, $walker);
+            $this->waitsIn(self::NEW_ENTRY, $writer[0]);
 
-            return $comment;
+            return $writer;
         });
         [$outcome, $errors] = $this->outcomeOf($process, $pipes);
 
         $this->assertSame(
-            ['done', '', true, ['comment.added', 'member.erased', 'account.erased', 'audit.actor_name_erased']],
-            [$outcome, $errors, $this->verify()->intact, $this->connection->fetchFirstColumn('SELECT action FROM audit_entry ORDER BY chain_position')],
+            ['done', '', true, $expected],
+            [$outcome, $errors, $this->verify()->intact, $this->connection->fetchFirstColumn('SELECT action FROM audit_entry ORDER BY chain, chain_position')],
         );
+    }
+
+    /**
+     * @return iterable<string, array{string, list<string>}>
+     */
+    public static function writersWithoutALockOnAMember(): iterable
+    {
+        yield 'a comment' => ['comment', ['comment.added', 'member.erased', 'account.erased', 'audit.actor_name_erased']];
+        yield 'a failed login' => ['fail-log-in', ['member.erased', 'account.erased', 'audit.actor_name_erased', 'account.login_failed']];
+    }
+
+    /**
+     * The login waits for the head of the chain of actions, although it joins the other chain: every writer of the log
+     * takes that lock first.
+     */
+    #[Test]
+    public function a_login_next_to_a_planned_round_waits_for_it_and_joins_its_own_chain(): void
+    {
+        $planner = $this->walker();
+        $other = $this->walker();
+
+        $this->connection->beginTransaction();
+        $this->plan($planner);
+        $outcome = $this->whileHoldingTheHead('log-in', $other, $other);
+
+        $verified = $this->verify();
+        $this->assertSame(
+            ['done', true, 1, 1],
+            [$outcome, $verified->intact, $verified->actions['intactThrough'], $verified->logins['intactThrough']],
+        );
+    }
+
+    /**
+     * The head of the chain of logins exists only once somebody logged in. The second login reads the log as it was
+     * before its wait, where that head is missing, unless it reads the head with a lock.
+     */
+    #[Test]
+    public function two_first_logins_at_once_share_one_new_chain(): void
+    {
+        $first = $this->walker();
+        $second = $this->walker();
+
+        $this->connection->beginTransaction();
+        $this->handlers->runAs->member(
+            new Actor($first, [Role::Walker]),
+            Channel::Console,
+            fn() => $this->handlers->logins->loggedIn($first, null, LoginMethod::Password),
+        );
+        $outcome = $this->whileHoldingTheHead('log-in', $second, $second);
+
+        $verified = $this->verify();
+        $this->assertSame(
+            ['done', true, 2, [['logins', 2]]],
+            [
+                $outcome,
+                $verified->intact,
+                $verified->logins['intactThrough'],
+                $this->connection->fetchAllNumeric("SELECT name, chain_position FROM audit_chain WHERE name <> 'actions'"),
+            ],
+        );
+    }
+
+    /**
+     * A failed login that joins the log after the erasure carries the address of the attempt; it drops it only
+     * when it sees the erasure.
+     */
+    #[Test]
+    public function a_failed_login_that_waits_for_an_erasure_names_nothing_of_the_erased_member(): void
+    {
+        $leaver = $this->walker();
+        $admin = $this->member(Role::Admin);
+
+        $this->connection->beginTransaction();
+        $this->handlers->runAs->member(
+            new Actor($admin, [Role::Admin]),
+            Channel::Console,
+            fn() => ($this->handlers->erase)(new EraseMember($leaver->toRfc4122())),
+        );
+        $outcome = $this->whileHoldingTheHead('fail-log-in', $leaver, $leaver);
+
+        $this->assertSame(
+            ['done', true, [['account.login_failed', null]]],
+            [
+                $outcome,
+                $this->verify()->intact,
+                $this->connection->fetchAllNumeric("SELECT action, changes FROM audit_entry WHERE chain = 'logins'"),
+            ],
+        );
+    }
+
+    private function plan(Uuid $walker): void
+    {
+        $planned = $this->handlers->runAs->member(
+            new Actor($walker, [Role::Walker]),
+            Channel::Console,
+            fn(): CreateRoundOutput => ($this->handlers->create)(new CreateRound(new DateTimeImmutable('+1 day')->format(\DATE_ATOM))),
+        );
+        $this->roundIds[] = Uuid::fromString($planned->id);
     }
 
     private function signUp(Uuid $round, Uuid $walker): void
@@ -175,12 +280,12 @@ final class ConcurrentAuditChainTest extends KernelTestCase
     }
 
     /**
-     * Starts the racing sign-up, commits the open transaction once that sign-up waits for a lock, and returns what the
+     * Starts the racing action, commits the open transaction once that action waits for a lock, and returns what the
      * racing process reports.
      */
-    private function whileHoldingTheHead(Uuid $round, Uuid $walker): string
+    private function whileHoldingTheHead(string $action, Uuid $subject, Uuid $actor): string
     {
-        [$process, $pipes] = $this->start('sign-up', $round, $walker);
+        [$process, $pipes] = $this->start($action, $subject, $actor);
 
         $waited = $this->waitsIn(self::LOCKING_READ, $process);
         $this->connection->commit();
@@ -189,7 +294,7 @@ final class ConcurrentAuditChainTest extends KernelTestCase
         $this->assertSame(
             [true, ''],
             [$waited, $errors],
-            \sprintf('The racing sign-up, which reported "%s", never waited for a lock.', $output),
+            \sprintf('The racing %s, which reported "%s", never waited for a lock.', $action, $output),
         );
 
         return $output;
@@ -198,15 +303,15 @@ final class ConcurrentAuditChainTest extends KernelTestCase
     /**
      * @return array{resource, array<int, resource>} the process and its pipes
      */
-    private function start(string $action, Uuid $round, Uuid $walker): array
+    private function start(string $action, Uuid $subject, Uuid $actor): array
     {
         $process = \proc_open(
             [
                 \PHP_BINARY,
                 __DIR__ . '/../../../../Patrol/Infrastructure/Persistence/Concurrency/round-action.php',
                 $action,
-                $round->toRfc4122(),
-                $walker->toRfc4122(),
+                $subject->toRfc4122(),
+                $actor->toRfc4122(),
             ],
             [1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
             $pipes,
@@ -287,7 +392,7 @@ final class ConcurrentAuditChainTest extends KernelTestCase
         $this->connection->executeStatement('DELETE FROM audit_entry');
         $this->connection->executeStatement('DELETE FROM audit_chain');
         $this->connection->executeStatement(
-            "INSERT INTO audit_chain (name, chain_position, chain_hash) VALUES ('head', 0, UNHEX(REPEAT('00', 32)))",
+            "INSERT INTO audit_chain (name, chain_position, chain_hash) VALUES ('actions', 0, UNHEX(REPEAT('00', 32)))",
         );
     }
 

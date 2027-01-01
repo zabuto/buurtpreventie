@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Audit\Fake;
 
+use App\Audit\Domain\AuditChain;
 use App\Audit\Domain\AuditEntry;
 use App\Audit\Domain\AuditEntryRepository;
 use App\Audit\Domain\AuditFilter;
@@ -14,7 +15,7 @@ use Override;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Holds the entries a test arranges, the head of the chain, and records whose name was erased; the bulk
+ * Holds the entries a test arranges, the head of each chain, and records whose name was erased; the bulk
  * updates and the lock on the head have their own database test.
  */
 final class RecordingAuditEntryRepository implements AuditEntryRepository
@@ -25,12 +26,11 @@ final class RecordingAuditEntryRepository implements AuditEntryRepository
     /** @var list<AuditEntry> */
     private array $entries = [];
 
-    private ChainLink $head;
-    private bool $headIsLocked = false;
+    private readonly ChainHeads $heads;
 
     public function __construct()
     {
-        $this->head = ChainLink::start();
+        $this->heads = new ChainHeads();
     }
 
     /**
@@ -159,16 +159,14 @@ final class RecordingAuditEntryRepository implements AuditEntryRepository
     }
 
     #[Override]
-    public function lockHead(): ChainLink
+    public function lockHead(AuditChain $chain): ChainLink
     {
-        $this->headIsLocked = true;
-
-        return $this->head;
+        return $this->heads->lock($chain);
     }
 
     private function refuseWithoutTheHead(): void
     {
-        if (!$this->headIsLocked) {
+        if (!$this->heads->areLocked()) {
             throw new LogicException('An erasure in the log is made and read under the lock on the head.');
         }
     }
@@ -182,35 +180,30 @@ final class RecordingAuditEntryRepository implements AuditEntryRepository
         }
 
         $this->entries[] = $entry;
-        $this->head = $link;
+        $this->heads->move($entry->chain(), $link);
     }
 
     #[Override]
-    public function head(): ChainLink
+    public function head(AuditChain $chain): ChainLink
     {
-        return $this->head;
+        return $this->heads->of($chain);
     }
 
     #[Override]
-    public function chainAfter(int $position, int $limit): array
+    public function chainAfter(AuditChain $chain, int $position, int $limit): array
     {
-        $entries = \array_values(\array_filter(
-            $this->entries,
-            static fn(AuditEntry $entry): bool => $entry->chainPosition() > $position,
-        ));
-        \usort($entries, static fn(AuditEntry $a, AuditEntry $b): int => $a->chainPosition() <=> $b->chainPosition());
-
-        return \array_slice($entries, 0, $limit);
+        return new ChainedEntries($this->entries)->after($chain, $position, $limit);
     }
 
     #[Override]
-    public function firstBeforeStart(): ?int
+    public function firstBeforeStart(AuditChain $chain): ?int
     {
-        $positions = \array_filter(
-            \array_map(static fn(AuditEntry $entry): int => (int) $entry->chainPosition(), $this->entries),
-            static fn(int $position): bool => $position < 1,
-        );
+        return new ChainedEntries($this->entries)->firstBeforeStart($chain);
+    }
 
-        return [] === $positions ? null : \min($positions);
+    #[Override]
+    public function countOutsideChains(): int
+    {
+        return new ChainedEntries($this->entries)->countOutsideChains();
     }
 }

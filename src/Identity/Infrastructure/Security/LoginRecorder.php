@@ -8,6 +8,7 @@ use App\Identity\Domain\Account;
 use App\Identity\Domain\AccountRepository;
 use App\Identity\Domain\InvitationRepository;
 use App\Shared\Domain\AuditedAction;
+use App\Shared\Domain\AuditKind;
 use App\Shared\Domain\AuditTrail;
 use App\Shared\Domain\Deferral;
 use App\Shared\Domain\MemberDirectory;
@@ -79,9 +80,15 @@ final readonly class LoginRecorder
 
     private static function action(string $action, Uuid $memberId, ?string $ip, LoginMethod $method): AuditedAction
     {
-        return new AuditedAction($action, 'member', $memberId, [
-            'ip' => ['old' => null, 'new' => null === $ip ? null : IpUtils::anonymize($ip, 1, 10)],
-            'method' => ['old' => null, 'new' => $method->value],
-        ]);
+        return new AuditedAction(
+            $action,
+            'member',
+            $memberId,
+            [
+                'ip' => ['old' => null, 'new' => null === $ip ? null : IpUtils::anonymize($ip, 1, 10)],
+                'method' => ['old' => null, 'new' => $method->value],
+            ],
+            AuditKind::Login,
+        );
     }
 }

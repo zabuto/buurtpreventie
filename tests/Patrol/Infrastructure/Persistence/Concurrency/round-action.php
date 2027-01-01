@@ -14,7 +14,7 @@ declare(strict_types=1);
  *        php round-action.php sign-up-other|remove-other|change-other|delete-other <round id> <coordinator id> <member id>
  *        php round-action.php limit-walkers|reset-mcp|upload-logo <any id> <admin id>
  *        php round-action.php invite <member id> <admin id>
- *        php round-action.php change-phone|request-code|log-in|check-password|use-code|accept-invitation|set-password|create-token <member id> <member id>
+ *        php round-action.php change-phone|request-code|log-in|fail-log-in|check-password|use-code|accept-invitation|set-password|create-token <member id> <member id>
  *        php round-action.php call-buddies|send-reminders <member id> <member id>
  *        php round-action.php claim-buddy-mail-day <any id> <any id>, which prints "claimed" or "taken"
  */
@@ -132,6 +132,7 @@ try {
                 new RequestLoginCode($handlers->members->emailOf(Uuid::fromString($subjectId))->value ?? ''),
             ),
             'log-in' => $handlers->logins->loggedIn(Uuid::fromString($subjectId), null, LoginMethod::Password),
+            'fail-log-in' => $handlers->logins->failed(Uuid::fromString($subjectId), '192.0.2.17', LoginMethod::Password),
             'use-code' => $handlers->loginCodes->member(RoundKernel::challengeId(Uuid::fromString($subjectId)), RoundKernel::LOGIN_CODE),
             'accept-invitation' => $handlers->invitations->member(RoundKernel::invitationSecret(Uuid::fromString($subjectId))),
             'set-password' => $inASession(static fn() => ($handlers->newCredentials)(new SetPassword('straat-klinker-77'))),
