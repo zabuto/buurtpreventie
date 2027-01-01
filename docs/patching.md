@@ -45,9 +45,8 @@ before anyone can update, so the fix stays private until its release.
 5. **Merge and release in one go.** Open one pull request to `main` in the private fork and merge it from the
    advisory. The fix is public from that moment, so tag the patch release `vX.Y.Z` right after it.
 6. **Publish the advisory** with the fixed version filled in, and request a CVE where needed. Publishing deletes the
-   private fork.
-   Its first line says what an association does. A volunteer may take days or weeks to update, so choose by the risk of
-   that delay:
+   private fork. The first line of the advisory says what an association has to do. A volunteer may take days or weeks
+   to update, so choose by the risk of that delay:
    - "Update this week": the default.
    - "Take the app offline in the hosting panel until you have updated": for a high or critical problem that can be
      exploited without logging in.

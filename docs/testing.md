@@ -10,7 +10,7 @@
 | `tests/Architecture/` | The PHPat rules, the test that proves they fire, the folder layout test, the camelCase test for the keys of the outputs, and the test that every linked section of `architecture.md` exists |
 | `tests/Architecture/Fixtures/` | Deliberate violations; outside the regular PHPStan run and the autoloader |
 | `tests/<Module>/Fake/` | In-memory repositories and other small fakes of the interfaces in `Domain`, for the handler tests |
-| `tests/Shared/Fake/` | Fakes of the interfaces in `Shared\Domain`: transaction, execution context, authorization, audit trail, notifier, member directory, member names, round directory, recent authentication, deferral |
+| `tests/Shared/Fake/` | Fakes of the interfaces in `Shared\Domain`: transaction, execution context, acting member, authorization, audit trail, notifier, member directory, member names, round directory, recent authentication, deferral |
 | `tests/Support/` | `ApiTestCase` and `InMemoryKernel` for endpoint tests without a database, and the probe controllers of the in-memory kernel |
 | `tests/Database/` | The PHPUnit extension that builds the test database before the database tests |
 | `tests/Dependencies/` | Every Symfony component in `composer.json` and `composer.lock` is on the release line in `extra.symfony.require` (7.4 LTS); the Dependabot and Composer cooldowns stay at their minimums without exemptions; the PHP requirement leaves out the releases with a known critical vulnerability on every release line |
@@ -100,15 +100,15 @@ database tests with `symfony php vendor/bin/phpunit --group database`.
 - **Every test rolls back.** `dama/doctrine-test-bundle` wraps each test in a transaction and rolls
   it back afterwards. A test that needs a table of its own creates a `TEMPORARY` table, which
   commits nothing.
-- **Skip or fail.** A database test calls `TestDatabase::require()` first in its `setUp()`. Without
-  a reachable database the test skips, with the reason; with `REQUIRE_DATABASE=1`, as in CI, it
-  fails instead. A failing migration, a database user without the right to create the test
-  database, or a test that lacks the group always fails.
+- **Skip or fail.** A database test calls `TestDatabase::require()` first in its `setUp()`. Without a reachable database
+  the test skips, with the reason; with `REQUIRE_DATABASE=1`, as in CI, it fails instead. A failing migration, a
+  database user without the right to create the test database, or a test without the group in a run where no other test
+  has it, always fails.
 - **Without the Symfony CLI**, `.env.test` points at a port that never answers, so the kernel boots
   and the database tests skip.
-- **Every query has a test.** Each repository method with a query (DQL, query builder or SQL) has an
-  integration test in `tests/<Module>/Infrastructure/Persistence/`, which CI runs on MariaDB and MySQL;
-  `find()` and `findBy()` need none. A test filters on the ids it made itself.
+- **Every query has a test.** Each repository method with a query (DQL, query builder or SQL) has a database test,
+  mostly in `tests/<Module>/Infrastructure/Persistence/`, which CI runs on MariaDB and MySQL; `find()` and `findBy()`
+  need none. A test filters on the ids it made itself.
 - **The schema.** `UuidColumnTest` keeps every UUID column `BINARY(16)`, also on MariaDB, which has a
   type of its own; `UuidColumnIndexTest` requires an index on every UUID column that is not a primary
   key, since no foreign key between modules adds one ([ADR 0005](adr/0005-database-approach.md)).
@@ -139,12 +139,12 @@ in `tearDown()`.
 
 One PHP process cannot wait on two connections. The test therefore runs the first action through the real handler in a
 transaction it keeps open, starts the second with `proc_open()` in a process of its own (`round-action.php`), waits
-until that process waits for the lock on the row, commits, and reads the outcome the process prints. It sees the wait
-in `information_schema.PROCESSLIST`: a `FOR UPDATE` or `ON DUPLICATE KEY UPDATE` query of another session on the same
+until that process waits for the lock on the row, commits, and reads the outcome the process prints. It sees the wait in
+`information_schema.PROCESSLIST`: a `FOR UPDATE` or `ON DUPLICATE KEY UPDATE` query of another session on the same
 database that stays there waits for a lock; a run next to this one has a database of its own. The process list needs no
-`PROCESS` privilege for the sessions of the own user, unlike the InnoDB lock tables. When the second process never waits
-within ten seconds, or succeeds next to the first action, the test fails: without the lock on the round, or with a count
-that does not lock, a second sign-up joins next to the first and a round ends both cancelled and reported.
+`PROCESS` privilege for the sessions of the same database user, unlike the InnoDB lock tables. When the second process
+never waits within ten seconds, or succeeds next to the first action, the test fails: without the lock on the round, or
+with a count that does not lock, a second sign-up joins next to the first and a round ends both cancelled and reported.
 
 `ConcurrentMailedLoginTest` covers a login code that its member can use, a login code or invitation sent while the
 address of its member changes, a login by code or invitation, a new password and a new API token during that change, and
@@ -217,12 +217,12 @@ for the DNS rebinding protection and counts the requests of a token in an `Array
 `tests/Identity/Infrastructure/Security/TokenScopeTest.php` sets every scope against a reading request, a changing
 request and one under `/api/v1/admin/`.
 
-`tests/Shared/HttpMatrixTest.php` runs every route against nobody logged in, a member without a role and a member
-with exactly one role, over HTTP on the in-memory kernel. Each request goes to data that exists, with a valid body,
-so only the rights can refuse it: a principal that may not act gets 401 (`unauthorized`) or 403 (`access_denied`),
-one that may gets anything else, the 403 `reauthentication_required` of a login that is not recent included. Where a
-right depends on a relation, the row takes the data of someone else. A guard test in the same class requires a row
-for every route of the app, and no row without a route.
+`tests/Shared/HttpMatrixTest.php` runs every route against nobody logged in, a member without a role and a member with
+exactly one role, over HTTP on the in-memory kernel. Each request goes to data that exists, with a valid body, so only
+the rights can refuse it: a principal that may not act gets 401 (`unauthorized`) or 403 (`access_denied`), one that may
+gets anything else, the 403 `reauthentication_required` of a login that is not recent included. Where a right depends on
+a relation, the row takes the data of someone else. A guard test in the same class requires a row for every route under
+`/api/v1/`, and no row without a route.
 
 - `tests/Shared/AuthorizationMatrixTest.php` runs every voter attribute against nobody signed in, the
   system, and a member with no role or exactly one role, with a row per relation where a right depends
@@ -240,11 +240,12 @@ time: three parts per engine.
 | Folder | Runs | For |
 | --- | --- | --- |
 | `specs/behaviour/` | once per engine, at 390 px | What a walker does, partly against the real API |
-| `specs/appearance/` | per engine at 320, 360 and 390 px, light and dark, and on a phone held sideways (568 by 320 px) in light | axe-core (WCAG 2.2 A and AA, contrast included), tap areas of 44 px, focus that stays in view, no movement for who asked for none, and no sideways scroll, also with text at twice its size |
+| `specs/appearance/` | per engine at 320, 360 and 390 px, light and dark, and on a phone held sideways (568 by 320 px) in light | axe-core (WCAG 2.2 A and AA, contrast included), tap areas of 44 px, focus that stays in view, no movement for anyone who asked for none, and no sideways scroll, also with text at twice its size |
 | `syntax.test.js` | in Node | Every script is ES2021, the notice for old browsers ES5 |
 
-- **A name in `specs/appearance/`** gives the state of the screen, such as `the login page with empty fields`. Each of
-  those tests checks the whole list in the table, through `expectGoodAppearance()`, and a failure names the check.
+- **A name in `specs/appearance/`** gives the state of the screen, such as `the login page with empty fields`. A test of
+  a whole screen checks the full list in the table, through `expectGoodAppearance()`, and a failure names the check. A
+  few check one property, such as the contrast of the focus ring.
 - **Every test fails** on an error in the console, an uncaught error and anything the Content-Security-Policy refuses
   (`support/test.js`).
 - **The app runs for real.** `serve.js` empties the database `buurtpreventie_browser`, runs the migrations, loads the
@@ -263,7 +264,7 @@ time: three parts per engine.
   start the WebKit of the machine itself.
 - **A failed test in CI** leaves its trace with the run for seven days, as `traces <engine> <part>` under Artifacts.
   `npx playwright show-trace <trace.zip>` shows each step and how long each request took.
-- **Members of its own per test.** `support/backend.js` makes a walker through the API, with an invitation and a
+- **Each test has members of its own.** `support/backend.js` makes a walker through the API, with an invitation and a
   password or with the invitation alone, and reads a login code from Mailpit.
 - **A fixed clock** (`page.clock`) decides what "Today" and the greeting are.
 - **An address per test.** The app counts failed logins per IP address, so each test sends its own in
@@ -326,7 +327,7 @@ or an audit chain that does not hold. Locally,
   `#[Depends]`: every test passes when it runs alone and in any order.
 - **Exact outcomes.** Assert the value the behaviour produces (an id, a status code, a count), not
   only that something exists: `assertNotEmpty()` or a count above zero also passes on a wrong result.
-- **`$this->assert…()`** for assertions; Mago enforces the style.
+- **`$this->assert…()`** for assertions. Endpoint and MCP tests also use `self::assert…()`; no tool checks the style.
 - **Real objects over test doubles.** Use the real class wherever it runs in memory. A mock or stub
   belongs only at a boundary the test cannot run, such as a third-party service.
 - **Descriptive over DRY.** A test may repeat a line of setup so it reads on its own; a helper is for
@@ -386,13 +387,13 @@ in by itself and no file needs another, so Hurl runs them in parallel by default
 | --- | --- |
 | `public.hurl` | Health, the OpenAPI description, `/config` of a visitor with the contact, contact links and version empty, the app icon it names, the web app manifest |
 | `refusals.hurl` | The 401 problems of the login endpoints |
-| `account.hurl` | A login with a code from Mailpit, the own profile and its 422, a password too short, an API token created, listed without its secret, used, refused under `/me/tokens` and revoked, the admin's token list and revoke of a member's tokens, activity, export, logout, and the same code once more |
-| `rounds.hurl` | The rounds of the coming week, one round with walkers, one with a report, the gaps, the own rounds to report, the 422 for an open or too long period, the 404s, and the 403s of the admin for signing up, reports and history |
-| `round-changes.hurl` | As the coordinator: a round planned, changed, joined, left, commented on and deleted, with its history; a report on a walked round and the lists and statistics that hold it; the 409s for a round that has not started and for a second report; the 403s for MCP of all members and for the logo |
+| `account.hurl` | A login with a code from Mailpit, the own profile and its 422, the language and its 422, a password too short, an API token created, listed without its secret, used, refused under `/me/tokens` and revoked, the admin's token list and revoke of a member's tokens, activity, export, a session confirmed with the password and the 401 for an unknown code, logout, and the same code once more |
+| `rounds.hurl` | The rounds of the coming week, one round with walkers, one with a report, the gaps, the own rounds to report, the 422s for an open or too long period and for gaps too many days ahead, the 404s, and the 403s of the admin for signing up, reports, statistics and history |
+| `round-changes.hurl` | As the coordinator: a round planned, changed, joined, left, commented on and deleted, with its history; a report on a walked round and the lists and statistics that hold it; the 422 for a start in the past; the 409s for a round that has not started and for a second report; the 403s for MCP of all members and for the logo |
 | `members.hurl` | The member list without email addresses, the admin list, one member, and the 422s and 404 |
 | `new-member.hurl` | A member added, changed, given roles and invited; their login with the invitation, their password and a login with it; then deactivated, reactivated and erased; the 401 for the invitation used twice |
 | `meeting-points-and-outcomes.hurl` | The lists for members and the admin, an outcome archived and restored, the 409 for a name that is taken and for a meeting point in use, the 422 for half a position, the 404 for archiving |
-| `settings.hurl` | The settings, a patch without fields, the 422 for a weak colour, an unknown MCP role and text as a logo, the 404 for an image no setting names |
+| `settings.hurl` | The settings, a patch without fields, the 422s for a weak colour, contact links outside their rules, an unknown MCP role and text as a logo, `/config` of a member with the contact links and version, the 404 for an image no setting names |
 | `audit-log.hurl` | The log as JSON and as CSV, and the 406 for another format |
 
 Nothing changes data that a later run needs: a file deletes the round, report and comment it made, revokes its tokens and

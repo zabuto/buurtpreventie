@@ -1,15 +1,16 @@
 # Using the app from an AI client (MCP)
 
-An AI client such as Claude Code can read rounds, find rounds that need a buddy, sign you up and report the result, through
-the MCP server of the app. It acts as you: it can do what you can do in the app, and nothing more. It never gets phone
-numbers, addresses or email addresses, also not of members who share theirs with you, and it never reads the notes and
-comments of a round: those can be about other people, so they stay in the app.
+An AI client such as Claude Code can read rounds, find rounds that need a buddy, sign you up and report the result,
+through the MCP server of the app. It acts as you: it can do what you can do in the app, and nothing more. It never gets
+phone numbers, addresses or email addresses, also not of members who share theirs with you, and it never reads the note
+of a result or the comments on a round: those can be about other people, so they stay in the app. It does read the start
+note of a round and the reason a round was cancelled.
 
 ## Privacy
 
 What the AI client reads goes to the company behind it, under that company's terms: rounds, the display names of the
-walkers, the results and the counts. Your association decides whether this is allowed at all, and says so
-in its privacy statement.
+walkers, the start note, the reason a round was cancelled, the results and the counts. Your association decides whether
+this is allowed at all, and says so in its privacy statement.
 
 The plugin only delivers files from the repository `zabuto/buurtpreventie`: the skill and the connection settings.
 Claude Code connects straight to the app of your association, with the address and token you give at install, which
@@ -135,7 +136,7 @@ Choose the transport "Streamable HTTP", the address `https://…/mcp` of your ap
 | Tool | What it does | Who |
 | --- | --- | --- |
 | `list_rounds` | Rounds in a period, with status, number of walkers, minimum and maximum, open spots, who walks and the kind of outcome | every member |
-| `get_round` | One round with its walkers (display names), its result and what you can do with it; notes and comments only in the app | every member |
+| `get_round` | One round with its walkers (display names), its start note, its result and what you can do with it; the note of the result and the comments only in the app | every member |
 | `my_rounds` | Your own upcoming rounds, walked ones that wait for your result, or all in a period, with who walks along | every member |
 | `staffing_gaps` | Upcoming rounds that need walkers, with who walks already | every member |
 | `list_meeting_points`, `list_outcomes` | The choices for a new round and a result | every member |
@@ -146,10 +147,11 @@ Choose the transport "Streamable HTTP", the address `https://…/mcp` of your ap
 | `report_summary` | The results of a period counted per outcome, and the incidents per month | analyst, coordinator |
 | `round_statistics` | How the rounds of a period went, per month, weekday or daypart | analyst, coordinator |
 
-The resource `buurtpreventie://config` gives the name of the association, the walkers of a new round and the
-choices. The prompt `monthly_report` asks for an overview of a month, from counts only. It comes back as a draft: it
-names the period and the tools behind its numbers, and holds no number of the AI client's own. You are responsible for
-what you do with it, so check it before you use it. `plan_week` asks which rounds of a week still need walkers.
+The resource `buurtpreventie://config` gives the name of the association, the minimum and maximum number of walkers of a
+new round and the choices. The prompt `monthly_report` asks for an overview of a month, from counts only. It comes back
+as a draft: it names the period and the tools behind its numbers, and holds no number of the AI client's own. You are
+responsible for what you do with it, so check it before you use it. `plan_week` asks which rounds of a week still need
+walkers.
 
 Deleting, managing members and changing settings stay in the app.
 

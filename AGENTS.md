@@ -1,6 +1,6 @@
 # Buurtpreventie
 
-The plan lives in docs/plans/plan.md and is leading. Read it before every phase.
+The plan lives in docs/plans/plan.md and takes precedence. Read it before every phase.
 
 ## Language and naming
 

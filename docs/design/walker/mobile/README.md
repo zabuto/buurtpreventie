@@ -35,7 +35,7 @@ access to the canvas. Only a screen with status "approved" is built. The two pag
   | Mark | After the name | Status here |
   | --- | --- | --- |
   | 🔴 | "· concept" | draft: not approved, not built |
-  | ✅ | "· goedgekeurd <date>" | approved <date>: built to this image |
+  | ✅ | "· goedgekeurd <date>" | approved <date>: to be built to this image |
   | 🟡 | "· later", with or without a phase | later: belongs to a later phase |
 
   The flow (`flow.dc.html`) has no status: it is an overview, not a screen to build. The status is about the design
@@ -70,10 +70,11 @@ deze app op het beginscherm van je telefoon zetten. Hoe dat werkt, lees je na he
 does not explain how to install: on an iPhone the app on the home screen does not share the login of Safari, and the
 invitation works once, so the walker logs in first.
 
-**A member who is logged in** has two states of their own, both with "Nu niet, ga naar de app". On `welcome-logged-in` it
-is the main button, above "Uitloggen en uitnodiging gebruiken", and the screen has no tip. On `login-code-member` it is a
-link, in the place of "Ander e-mailadres". A screen that waits for a tap on "Stuur een nieuwe code" has no "Geen code
-gekregen? Kijk ook in je spam.", as no mail is on its way.
+**A member who is logged in** has two states of their own, both with "Nu niet, ga naar de app". On `welcome-logged-in`
+it is the main button, above "Uitloggen en uitnodiging gebruiken", and the screen has no tip. On `login-code-member` it
+is a link, in the place of "Ander e-mailadres". A screen that waits for a tap on "Stuur een nieuwe code" has no "Geen
+code gekregen? Kijk ook in je spam.", as no mail is on its way. Where the app differs from these images, [the phase 5
+plan](../../../plans/phase-5.md#schermen) says how.
 
 ### Start
 

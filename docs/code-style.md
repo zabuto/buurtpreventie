@@ -6,7 +6,8 @@ messages) follow [writing.md](writing.md); tests follow [testing.md](testing.md)
 
 ## Enforced by tools
 
-`composer check` fails on any deviation; `composer fix` repairs what can be repaired automatically.
+`composer check` fails on any deviation, except from `.editorconfig`: editors apply that, and only its PHP layout is
+checked, through Mago format. `composer fix` repairs what can be repaired automatically.
 
 | Tool | Enforces |
 | --- | --- |
@@ -51,7 +52,7 @@ do not apply to them. Change them only through a recipe update.
 - **`match` over `switch`**, and over chains of `if` that map a value to a result.
 - **`\assert()` states its invariant** as its second argument, for a fact the type system cannot carry,
   never for input validation.
-- **`#[SensitiveParameter]`** on every parameter that carries a secret (password, API token, tick key),
+- **`#[SensitiveParameter]`** on every parameter that carries a secret (password, API token, login code),
   so it never shows up in a stack trace or log.
 - **Small, single-purpose classes.** A method that needs a comment to separate its steps becomes
   several methods or classes.

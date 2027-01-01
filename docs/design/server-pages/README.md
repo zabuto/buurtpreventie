@@ -20,10 +20,11 @@ The canvas "Buurtpreventie v4 — schermen" has them on the page "Serverpagina's
 ## HTML
 
 `maintenance.html` and `under-construction.html` are the same pages as one HTML file each, exported from the canvas. One
-file serves both sizes, and light and dark mode. They are the design, not the code; what the code does differently:
+file serves both sizes, and light and dark mode. They are the design; the pages themselves are planned, not built. What
+the code is to do differently:
 
-- The files are in Dutch. The server sends the page in Dutch or English, after the language of the browser.
-- The link "Opnieuw proberen" goes to `/` in the file. In the code it goes to `app/` in the folder of the app, or an app
-  in a folder of a website would send people to another site.
+- The files are in Dutch. The server is to send the page in Dutch or English, after the language of the browser.
+- The link "Opnieuw proberen" goes to `/` in the file. In the code it is to go to `app/` in the folder of the app, or an
+  app in a folder of a website would send people to another site.
 - The files have `style` attributes, which a content security policy with the hash of a `<style>` block refuses. In the
-  code those styles stand in the block.
+  code those styles are to stand in the block.

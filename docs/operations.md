@@ -48,8 +48,8 @@ The jobs of `ci.yml` start at the same time. Their names say how long they take:
 | `weekly.yml`, vendored libraries job | Same | Opens an issue for each newer Lit it sees, which starts the cooldown; another one once a newer Lit has waited 7 days or a new major 14, or when a check fails |
 | `dependabot-automerge.yml` | Dependabot pull requests into `develop` | Merges patch and minor updates once CI is green, except minor updates of packages below 1.0, updates that change a package in `composer.lock` they do not name, and updates of an action in this workflow. That action runs in a job that only reads. A push by a person turns automatic merging off until a maintainer turns it on. Branch protection requires the job "Automatic merging off": when it fails, nothing merges until it ran again and passed. GitHub skips it for other pull requests, which counts as passed |
 
-The weekly jobs open one issue per kind and add a comment to that issue on a later failure. Actions
-are pinned to a commit SHA; Dependabot keeps them up to date.
+The weekly jobs open one issue per kind and add a comment to that issue on a later failure; only a newer Lit gets an
+issue per release, which starts its cooldown. Actions are pinned to a commit SHA; Dependabot keeps them up to date.
 
 ## Dependabot
 
@@ -101,9 +101,9 @@ every version outside 7.4; otherwise an update of a bundle that allows Symfony 8
 `SymfonyReleaseLineTest` fails when a component in `composer.lock` is neither required on 7.4 nor in that list.
 
 No version that `composer.json` allows carries a known critical vulnerability, as with the PHP minimum. A direct
-dependency gets its floor in `require`, an indirect one in `conflict`: `symfony/psr-http-message-bridge` conflicts
-with `<7.4.27 || >=7.5`, `twig/twig` with `<3.26`. `composer audit` checks only the locked versions, so a new critical
-advisory takes a look at whether `composer.json` still allows an affected version.
+dependency gets its floor in `require`, an indirect one in `conflict`: `symfony/psr-http-message-bridge` conflicts with
+`<7.4.27 || >=7.5`, `twig/twig` with `<3.26`. `composer audit` checks only the locked versions, so after a new critical
+advisory, check whether `composer.json` still allows an affected version.
 
 Dependabot skips major updates of Symfony packages (`symfony/*`). The app stays on 7.4 LTS until the
 planned move to 8.4 LTS; a single Symfony 8 release such as 8.1 is maintained for only a few months,
@@ -114,12 +114,14 @@ shows what breaks on Symfony 8.
 
 Secrets never go into Git. Overview:
 
-| Secret | Where | Since |
-| --- | --- | --- |
-| `APP_SECRET` | `.env.local` locally, `shared/.env.local` on the server | phase 0 |
-| `AUDIT_SECRET` | `.env.local` locally, `shared/.env.local` on the server; in the backup, apart from the database backup, as without it the audit chain cannot be checked | phase 3 |
+| Secret | Where |
+| --- | --- |
+| `APP_SECRET` | `.env.local` locally, `shared/.env.local` on the server |
+| `AUDIT_SECRET` | `.env.local` locally, `shared/.env.local` on the server; in the backup, apart from the database backup, as without it the audit chain cannot be checked |
+| `DATABASE_URL`, with the password of the database user | From the container through the Symfony CLI locally, `shared/.env.local` on the server |
+| `MAILER_DSN`, with the password of the mail server | From the container through the Symfony CLI locally, `shared/.env.local` on the server |
 
-Every new key (database, mail, tick, release signing) gets a row here.
+Every new key (tick, release signing) gets a row here.
 
 ## Audit chain
 
@@ -155,7 +157,7 @@ What this does not tell, by design:
 - **A mail that fails is not sent a second time.** There is no queue, as a worker for Symfony Messenger does not run on
   every shared host. A member asks for a new login code, and an admin or coordinator sends a new invitation.
 - **No line means the mail never left**, such as when the host stopped the PHP process after the response. The audit
-  log shows that a reminder, a call for a buddy, an invitation or a login code was due.
+  log shows that an invitation or a login code was due.
 - `null://null`, the default of `MAILER_DSN`, accepts every mail and sends none.
 - The lines live as long as the host keeps the error log; the app shows them nowhere.
 
@@ -290,9 +292,10 @@ the date of its commit. Only issues of `github-actions[bot]` count, open or clos
 issue is gone, the job opens a new one and the cooldown starts there. A tag that moved stays refused; take a later
 version.
 
-The weekly job opens an issue for a newer release, or with the status of the answer when a source gives none. It sends the
-token of the workflow to the GitHub API only, as that limits requests without one per address, and runners share theirs. To update, run the tool on a branch and merge through a pull request.
-For a new major, first read its upgrade guide and the list of supported browsers, then change the major in
+The weekly job opens an issue for a newer release; when it cannot read a source, the issue holds the status of the
+answer. It sends the token of the workflow to the GitHub API only: that API limits requests without a token per IP
+address, and runners share one. To update, run the tool on a branch and merge through a pull request. For a new major,
+first read its upgrade guide and the list of supported browsers, then change the major in
 `tools/Lit/VendorLitCommand.php`.
 
 ## Common passwords

@@ -8,7 +8,7 @@ of the app before you install it; most hosting panels offer a free one.
 
 ## PHP version
 
-The app needs PHP 8.4.29, 8.5.14 or 8.6.1, or a later release of the same line. On an earlier release the
+The app needs PHP 8.4.29, 8.5.14 or 8.6.1, a later release of the same line, or a later line. On an earlier release the
 app does not work, and the error log of the hosting names the version to install. Choose the PHP version in the hosting
 panel. If the panel shows only the first two numbers, such as 8.5, ask the host which release that is.
 

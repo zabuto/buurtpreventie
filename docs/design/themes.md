@@ -9,7 +9,8 @@ so one choice covers both modes.
 
 1. **Offer five themes**: Blue, Taupe, Green, Purple and Grey, with Blue as the default.
 2. **Keep the manual colours** as a sixth choice, "Own colours", with the contrast check the API has.
-3. **Dark mode follows the device of the walker.** The association does not switch it on or off.
+3. **Dark mode follows the device of the walker**, unless the walker chooses on Weergave. The association does not
+   switch it on or off.
 4. **High contrast is a need of the walker, not a brand.** It follows the device too, in every theme.
 5. **No low-stimulation theme.** The themes share calm, neutral backgrounds instead.
 
@@ -86,8 +87,8 @@ donker."
 
 ## Dark mode
 
-- **The device decides**, through `prefers-color-scheme`, which the app follows. A walker outside at night with a
-  dark phone gets a dark app without a setting. The design also lets a walker choose light or dark, on the screen
+- **The device decides**, through `prefers-color-scheme`, which the app follows. A walker outside at night with a dark
+  phone gets a dark app without a setting. A walker can also choose light or dark, on the screen
   [Weergave](walker/mobile/README.md#account).
 - **One choice, two sets.** The admin picks "Groen" and sees a light and a dark example side by side.
 - **A colour cannot serve both modes.** Text on the light page needs a dark colour, text on a dark card a light one.

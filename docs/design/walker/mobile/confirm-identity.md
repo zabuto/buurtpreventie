@@ -33,7 +33,7 @@ minutes. After those the app shows `login-code.png` first, or `login-code-member
 | The password is shorter than 15 characters | an error at the password that names the length; a right code counts for 15 minutes here too |
 | The 15 minutes pass before the password is saved | a new code is asked for; the password that was typed stays |
 | No connection, or the server fails | the form stays with what was typed, with the error at the top |
-| Three codes asked for within an hour, logging in included | when a new code can be sent |
+| Three codes asked for within an hour while logged in; codes to log in do not count | when a new code can be sent |
 | The walker logged in or confirmed in the last 15 minutes | no code is sent or asked for, only the password |
 
 ## Behind it

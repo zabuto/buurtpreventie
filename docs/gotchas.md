@@ -36,7 +36,7 @@ Things that are not obvious and cost time when you do not know them.
   in place first ([ADR 0004](adr/0004-supply-chain-protection.md)).
 - **Recipe files stay as shipped**, and most tools skip them; see
   [code-style.md](code-style.md#symfony-recipe-files).
-- **`composer check` fails on every issue of `mago lint`, hints included**: an empty `catch` block, `?:`, a method with a high
+- **`composer check` fails on every issue of `mago lint`, notes included**: an empty `catch` block, `?:`, a method with a high
   Halstead difficulty or a class with too many branches or methods. Catch into a variable and assert on it, write
   `false === $x ? [] : $x`, and split a method or a test class rather than silence the rule.
 - **Global functions and constants are written fully qualified**: `\sprintf()`, `\PHP_BINARY`. Mago
