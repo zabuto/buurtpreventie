@@ -25,8 +25,9 @@ final class LoginChallenge
     /** \z, not $: $ also matches before a trailing newline. */
     private const string ID_FORMAT = '/^[0-9a-f]{32}\z/';
 
+    /** Not readonly, and neither is the moment it was made: the owner is set under a lock that refreshes it, and Doctrine refuses to refresh a readonly object value. */
     #[ORM\Column(type: 'utc_datetime_immutable')]
-    private readonly DateTimeImmutable $expiresAt;
+    private DateTimeImmutable $expiresAt;
 
     #[ORM\Column(type: 'smallint')]
     private int $attempts = 0;
@@ -43,7 +44,7 @@ final class LoginChallenge
         #[ORM\Column(type: 'binary', length: 32, options: ['fixed' => true])]
         private readonly string $codeHash,
         #[ORM\Column(type: 'utc_datetime_immutable')]
-        private readonly DateTimeImmutable $createdAt,
+        private DateTimeImmutable $createdAt,
     ) {
         $this->expiresAt = $createdAt->modify(\sprintf('+%d minutes', self::VALIDITY_IN_MINUTES));
     }
@@ -102,6 +103,14 @@ final class LoginChallenge
         $this->usedAt = $now;
 
         return CodeAttempt::Accepted;
+    }
+
+    /**
+     * Gives the challenge of an address to the member who has it; from then on its code opens it.
+     */
+    public function bindTo(Uuid $memberId): void
+    {
+        $this->memberId = $memberId;
     }
 
     /**

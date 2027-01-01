@@ -17,6 +17,7 @@ use Symfony\Component\Uid\Uuid;
 #[ORM\Entity]
 #[ORM\UniqueConstraint(name: 'invitation_secret_hash', columns: ['secret_hash'])]
 #[ORM\Index(name: 'invitation_member', columns: ['member_id'])]
+#[ORM\Index(name: 'invitation_shown_to', columns: ['shown_to'])]
 final class Invitation
 {
     public const int VALIDITY_IN_HOURS = 48;
@@ -45,6 +46,8 @@ final class Invitation
         // @mago-expect analysis:unused-property - a column for whoever reads the table, no code reads it
         #[ORM\Column(type: 'utc_datetime_immutable')]
         private readonly DateTimeImmutable $createdAt,
+        #[ORM\Column(type: 'uuid', nullable: true)]
+        private readonly ?Uuid $shownTo,
     ) {
         $this->id = Uuid::v7();
         $this->secretHash = self::hash($secret);
@@ -52,15 +55,17 @@ final class Invitation
     }
 
     /**
+     * @param Uuid|null $shownTo the admin who sees the link as well, null when it goes only to the member
+     *
      * @throws InvalidArgumentException for a secret that is not bpi_ followed by 64 lower-case hex digits
      */
-    public static function issue(Uuid $memberId, #[SensitiveParameter] string $secret, DateTimeImmutable $now): self
+    public static function issue(Uuid $memberId, #[SensitiveParameter] string $secret, DateTimeImmutable $now, ?Uuid $shownTo = null): self
     {
         if (1 !== \preg_match(self::SECRET_FORMAT, $secret)) {
             throw new InvalidArgumentException('An invitation secret is bpi_ followed by 64 lower-case hex digits.');
         }
 
-        return new self($memberId, $secret, $now);
+        return new self($memberId, $secret, $now, $shownTo);
     }
 
     /**
@@ -79,6 +84,14 @@ final class Invitation
     public function memberId(): Uuid
     {
         return $this->memberId;
+    }
+
+    /**
+     * The admin who saw the link: it opens nothing once they are no active admin.
+     */
+    public function shownTo(): ?Uuid
+    {
+        return $this->shownTo;
     }
 
     public function secretHash(): string

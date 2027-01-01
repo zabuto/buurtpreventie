@@ -73,21 +73,31 @@ final class Account
     }
 
     /**
-     * The moment keeps whole seconds, as its column does: the session that set the password compares it with the one
-     * the next request reads.
+     * What a session and a "stay logged in" cookie carry: they end once the account has another version.
      */
+    public function credentialsVersion(): string
+    {
+        return $this->credentialsChangedAt?->format('U.u') ?? '';
+    }
+
     public function changePassword(string $passwordHash, DateTimeImmutable $now): void
     {
         $this->passwordHash = $passwordHash;
-        $this->credentialsChangedAt = $now->setMicrosecond(0);
+        $this->endRememberedLogins($now);
     }
 
     /**
-     * Ends every session and "stay logged in" cookie; the password stays.
+     * Ends every session and "stay logged in" cookie; the password stays. The moment keeps whole seconds, as its column
+     * does: the session that set a password compares it with the one the next request reads. A second change within one
+     * second moves it on by a second, as an equal version would leave the logins in between in place.
      */
     public function endRememberedLogins(DateTimeImmutable $now): void
     {
-        $this->credentialsChangedAt = $now->setMicrosecond(0);
+        $moment = $now->setMicrosecond(0);
+        $this->credentialsChangedAt =
+            null !== $this->credentialsChangedAt && $moment <= $this->credentialsChangedAt
+                ? $this->credentialsChangedAt->modify('+1 second')
+                : $moment;
     }
 
     /**

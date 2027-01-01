@@ -127,9 +127,10 @@ database tests with `symfony php vendor/bin/phpunit --group database`.
 
 `ConcurrentRoundTest` covers two sign-ups for the last spot, the same member signing up twice at once, a sign-up while
 the last walker leaves, a cancellation and a report of one round at once, in both orders, a sign-up while the owner
-deletes or changes the round, a comment while the owner deletes it, a deactivation next to a sign-up or a withdrawal, a sign-up while the member loses the role walker,
-two runs of the reminders, the buddy mail or the buddy call at once, and a round deleted while its buddy call starts.
-`ConcurrentMeetingPointTest` covers a meeting point archived while a round is planned there or moves there.
+deletes or changes the round, a comment while the owner deletes it, a deactivation next to a sign-up or a withdrawal, a
+sign-up while the member loses the role walker, a coordinator who signs up, removes, changes or deletes while losing
+their role, two runs of the reminders, the buddy mail or the buddy call at once, and a round deleted while its buddy
+call starts. `ConcurrentMeetingPointTest` covers a meeting point archived while a round is planned there or moves there.
 `ConcurrentAuditTest` covers two people who delete one comment or report, archive or restore one outcome, restore one
 meeting point, or rename one of either at once: the audit log holds one entry for one change. Each switches the test
 bundle off for itself (`#[SkipDatabaseRollback]`), commits for real and removes its rows in `tearDown()`.
@@ -143,15 +144,17 @@ database that stays there waits for a lock; a run next to this one has a databas
 within ten seconds, or succeeds next to the first action, the test fails: without the lock on the round, or with a count
 that does not lock, a second sign-up joins next to the first and a round ends both cancelled and reported.
 
-`ConcurrentMailedLoginTest` covers a login code or invitation sent while the address of its member changes, and an
-invitation sent while its member logs in. `ConcurrentPasswordTest` covers a new password while a login renews the hash of
-the earlier one. `ConcurrentLoginTest` covers a login code or invitation presented twice at once, which logs in once.
+`ConcurrentMailedLoginTest` covers a login code that its member can use, a login code or invitation sent while the
+address of its member changes, a login by code or invitation, a new password and a new API token during that change, and
+an invitation sent while its member logs in. `ConcurrentPasswordTest` covers a new password while a login renews the
+hash of the earlier one. `ConcurrentLoginTest` covers a login code or invitation presented twice at once, which logs in
+once.
 
 `ConcurrentMemberTest` covers a member who is erased during a change of their contact details, a comment or a reset of
-`mcpAllowed`, a member deactivated while an invitation is issued, and two admins who take each other's role, which leaves
-one admin. `ConcurrentSettingsTest` covers two changes that
-together leave a minimum above the maximum, also as the first change ever. `ConcurrentBrandImageTest` covers two logos
-uploaded at once: the second replaces the first, files included.
+`mcpAllowed`, a member deactivated while an invitation is issued, two admins who take each other's role, which leaves
+one admin, and an admin who gives themselves the role or access that another admin is taking away.
+`ConcurrentSettingsTest` covers two changes that together leave a minimum above the maximum, also as the first change
+ever. `ConcurrentBrandImageTest` covers two logos uploaded at once: the second replaces the first, files included.
 
 `RateLimitLockTest` holds the lock of every rate limit while a second process (`consume-limits.php`) takes a request
 from each, and proves that it waits.

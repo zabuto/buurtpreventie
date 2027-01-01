@@ -15,6 +15,7 @@ use App\Shared\Domain\Role;
 use App\Tests\Patrol\Domain\Round\RoundFixture;
 use App\Tests\Patrol\Fake\FakeWithdrawalMails;
 use App\Tests\Patrol\Fake\InMemoryRoundRepository;
+use App\Tests\Shared\Fake\FakeActingMember;
 use App\Tests\Shared\Fake\FakeAuthorization;
 use App\Tests\Shared\Fake\FixedExecutionContext;
 use App\Tests\Shared\Fake\ImmediateTransaction;
@@ -34,6 +35,7 @@ final class WithdrawFromRoundHandlerTest extends TestCase
     private InMemoryRoundRepository $rounds;
     private RecordingAuditTrail $auditTrail;
     private ImmediateTransaction $transaction;
+    private FakeActingMember $actingMember;
     private RecordingNotifier $notifier;
     private Uuid $jan;
     private Uuid $piet;
@@ -44,6 +46,7 @@ final class WithdrawFromRoundHandlerTest extends TestCase
     {
         $this->rounds = new InMemoryRoundRepository();
         $this->transaction = new ImmediateTransaction();
+        $this->actingMember = FakeActingMember::keepingTheirRoles();
         $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->notifier = new RecordingNotifier();
         $this->jan = Uuid::v7();
@@ -193,6 +196,24 @@ final class WithdrawFromRoundHandlerTest extends TestCase
         $this->assertSame([true, [], []], [$round->isSignedUp($this->jan), $this->auditTrail->recorded, $this->notifier->sent]);
     }
 
+    #[Test]
+    public function it_changes_nothing_once_the_acting_member_lost_a_role(): void
+    {
+        $this->actingMember = FakeActingMember::losingARole();
+        $round = $this->round($this->piet, $this->jan);
+
+        $refusal = null;
+        try {
+            $this->handler()(new WithdrawFromRound($round->id()->toRfc4122()));
+        } catch (AccessDenied $exception) {
+            $refusal = $exception;
+        }
+
+        $this->assertInstanceOf(AccessDenied::class, $refusal);
+        $this->assertSame([['participation.withdraw', null]], $this->actingMember->asked);
+        $this->assertSame([true, [], []], [$round->isSignedUp($this->jan), $this->auditTrail->recorded, $this->notifier->sent]);
+    }
+
     private function round(Uuid $firstWalker, Uuid ...$others): Round
     {
         $round = RoundFixture::withWalkers($firstWalker, 1);
@@ -218,6 +239,7 @@ final class WithdrawFromRoundHandlerTest extends TestCase
             new MockClock(self::NOW),
             new FixedExecutionContext($actor ?? new Actor($this->jan, [Role::Walker])),
             $mails ?? new FakeWithdrawalMails(),
+            $this->actingMember,
         );
     }
 }

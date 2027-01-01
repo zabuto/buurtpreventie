@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Identity\Infrastructure\Security;
 
+use App\Identity\Domain\AccountRepository;
 use App\Identity\Domain\CurrentSession;
 use App\Shared\Infrastructure\Security\MemberUser;
 use Override;
@@ -23,10 +24,22 @@ final readonly class TokenCurrentSession implements CurrentSession
     public function __construct(
         private TokenStorageInterface $tokenStorage,
         private MemberUserProvider $users,
+        private AccountRepository $accounts,
         private RequestStack $requests,
         #[Autowire(service: 'security.authenticator.remember_me_handler.browser')]
         private RememberMeHandlerInterface $rememberMe,
     ) {
+    }
+
+    #[Override]
+    public function countsUntilCommit(): bool
+    {
+        $user = $this->tokenStorage->getToken()?->getUser();
+        if (!$user instanceof MemberUser || null === $user->credentialsVersion) {
+            return true;
+        }
+
+        return $user->credentialsVersion === ($this->accounts->ofMemberForUpdate($user->memberId)?->credentialsVersion() ?? '');
     }
 
     #[Override]

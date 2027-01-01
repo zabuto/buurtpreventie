@@ -57,6 +57,21 @@ final class DoctrineInvitationRepositoryTest extends KernelTestCase
     }
 
     #[Test]
+    public function it_tells_the_member_invited_with_a_secret_and_the_admin_who_saw_it(): void
+    {
+        $secret = 'bpi_' . \bin2hex(\random_bytes(32));
+        [$memberId, $adminId] = [Uuid::v7(), Uuid::v7()];
+        $this->repository->add(Invitation::issue($memberId, $secret, new DateTimeImmutable(self::NOW), $adminId));
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+
+        $shownTo = $this->entityManager->wrapInTransaction(fn(): ?Uuid => $this->repository->bySecretHashForUpdate(Invitation::hash($secret))?->shownTo());
+
+        $this->assertEquals([$memberId, $adminId], [$this->repository->memberInvitedWith(Invitation::hash($secret)), $shownTo]);
+        $this->assertNull($this->repository->memberInvitedWith(Invitation::hash('bpi_' . \bin2hex(\random_bytes(32)))));
+    }
+
+    #[Test]
     public function it_finds_only_the_invitations_of_the_member_that_can_still_be_accepted(): void
     {
         $memberId = Uuid::v7();

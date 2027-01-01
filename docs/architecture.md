@@ -168,6 +168,7 @@ messages through interfaces in `Shared\Domain`, so its tests run in memory with 
 | `ExecutionContext`, `Channel` | The member performing the action with their roles (an `Actor`), or none for the system, and the channel (`web`, `api`, `mcp`, `cron`, `console`) | `Shared\Infrastructure\Security\TokenExecutionContext`, which reads Symfony's token storage; `RunAs` fills it for console commands and fixtures, an authenticator for HTTP and MCP. A member run through `RunAs` counts as a recent login: whoever runs a console command proved who they are by reaching the server |
 | `AuditTrail`, `AuditedAction` | Records an action; time, actor and channel come from the clock and the execution context | `Audit\Infrastructure\ChainedAuditTrail`, which links the entry to the hash chain as the last step of the transaction |
 | `MemberNames` | The display name of a member, or none for an erased one, so another module can record or show who acted | `Membership\Infrastructure\RepositoryMemberNames` |
+| `ActingMember` | Refuses an action once the member who performs it lost a role they act with, or their access, while it waited for a lock | `Membership\Infrastructure\RepositoryActingMember` |
 | `MemberDirectory`, `MemberProfile`, `MemberIdentity` | Whether a member is active, who wants to hear about open rounds, a member's names and phone number (only with consent), the address mail goes to (none for an inactive member), the language they read it in, and the identity the login works with, by id or email address: id, current roles, whether the member may log in and `mcpAllowed` | `Membership\Infrastructure\RepositoryMemberDirectory` |
 | `RoundDirectory` | When rounds start, for a list of ids at once, so another module can date what it knows of a round; a deleted round is missing | `Patrol\Infrastructure\RepositoryRoundDirectory` |
 | `Authorization`, `AccessDenied` | `denyUnlessGranted()` asks the voters of every module and throws `AccessDenied` on a refusal | `Shared\Infrastructure\Security\SymfonyAuthorization` |
@@ -205,6 +206,11 @@ A voter per subject in `<Module>\Infrastructure\Security`
 reads the actor from the token with `TokenActor` and asks the policy, so handler and voters always see
 the same actor. Scheduled actions are granted only to `ROLE_SYSTEM`, the identity `RunAs::system()`
 sets; an action no voter decides on is refused.
+
+The voters decide on the roles the request came in with. A handler that manages a member or acts on a round of others also
+calls `ActingMember::ensureKeepsRolesUntilCommit()` inside its transaction, before it locks the round: that locks the
+acting member, together with the member the action is about, in the order of their ids, and refuses with `access_denied`
+once a role is gone or the member is inactive. Writing a report or comment does not ask it: both rest on walking the round.
 
 **Errors.** Under `/api/` and `/mcp`, `Shared\Infrastructure\Http\ProblemResponder` turns every failure into
 `application/problem+json` (RFC 9457): a `StateConflict` is 409, an `InvalidValue` 422, `NotFound` 404,
@@ -261,19 +267,24 @@ one address from one IP address within 15 minutes, or 30 from one IP address wit
 
 **Login code.** `POST /api/v1/auth/login-code` (`RequestLoginCode`) takes `{email}` and always answers 202 with a
 `challengeId`, which the browser keeps. An active member gets an eight-digit code by mail; any other address gets a
-challenge that no code opens, so neither answer nor attempts tell whether the address belongs to a member. The address is
-looked up once the answer has left (`Deferral`), so its time does not tell either; a failure there reaches the log only.
-`LoginCodeRequestThrottle` allows 3 requests per address and IP address, 6 per address from all IP addresses and 10 per IP
-address (per /64 network for IPv6) in an hour, then 429 with `Retry-After`. An earlier code of the member keeps working
-until one is used, which ends the others. `POST /api/v1/auth/login-code/verify` takes `{challengeId, code}`; spaces and
-hyphens in the code do not count. `LoginCodeCheck` stores the attempt before it answers: a wrong code is the 401
-problem `login_code_wrong` with `attemptsLeft`, a challenge that is unknown, used, older than 60 minutes, past 5
-attempts or of a member deactivated since is `login_code_ended`. Only an HMAC of challenge id and code is stored.
+challenge that no code opens, so neither answer nor attempts tell whether the address belongs to a member. Every request
+stores a challenge without a member before it is answered. The address is looked up once the answer has left
+(`Deferral`), and the challenge of a member gets its owner then, so neither the time of the answer nor an early attempt
+tells either; a failure there reaches the log only. `LoginCodeRequestThrottle` allows 3 requests per address and IP
+address, 6 per address from all IP addresses and 10 per IP address (per /64 network for IPv6) in an hour, then 429 with
+`Retry-After`. A logged-in member who asks for a code to their own address has 3 an hour that nobody else uses up. An
+earlier code of the member keeps working until one is used, which ends the others. `POST /api/v1/auth/login-code/verify`
+takes `{challengeId, code}`; spaces and hyphens in the code do not count. `LoginCodeCheck` stores the attempt before it
+answers: a wrong code is the 401 problem `login_code_wrong` with `attemptsLeft`, a challenge that is unknown, used,
+older than 60 minutes, past 5 attempts or of a member deactivated since is `login_code_ended`. A new password ends the
+open codes as well. Only an HMAC of challenge id and code is stored.
 
 **Invitation.** `POST /api/v1/auth/invitation` takes `{secret}`, which the frontend reads from behind the `#` of the
 link in the mail, so it reaches no access log. `InvitationCheck` accepts an invitation once, within 48 hours, for an
 active member; anything else is the 401 problem `invitation_ended`. `IssueInvitation` sends one and ends the earlier
-ones, and so do a login by any method and a new password: a member with a way in needs no invitation. Only an admin with a recent authentication who invites a member who never logged in gets the secret back.
+ones, and so do a login by any method and a new password: a member with a way in needs no invitation. Only an admin with
+a recent authentication who invites a member who never logged in gets the secret back; the invitation remembers that
+admin (`Invitation::shownTo`) and is accepted only while they are an active admin.
 
 **Every browser login** answers 204, records `account.logged_in` or `account.login_failed` with the method (`password`,
 `code`, `invitation`), and counts in Symfony's login throttling. `"rememberMe": true` in the body sets the cookie
@@ -295,11 +306,14 @@ refusal reaches the audit log. `BrowserTokenChannel` puts the channel `web` on e
 request without a token also runs on `web`, without an actor. The work of a request for a code has no actor either,
 whoever asks, and runs on the channel of that request.
 
-`MemberUserProvider` reloads the member of a session on every request: a deactivated or erased member drops out at
-once, and a changed role counts from the next request without a new login (`MemberUser` is the same user as long as
-the member is). Deactivating also ends every session, remembered device, invitation and login code
-(`EndRememberedLogins`, `EndMailedLogins`), so a reactivation brings back only the password.
-Creating a token and setting a password lock the member first, so neither is stored after a deactivation or erasure.
+`MemberUserProvider` reloads the member of a session on every request: a deactivated or erased member drops out at once,
+and a changed role counts from the next request without a new login (`MemberUser` is the same user as long as the member
+is). Deactivating also ends every session, remembered device, invitation and login code (`EndRememberedLogins`,
+`EndMailedLogins`), so a reactivation brings back only the password. Every login by code or invitation, creating a token
+and setting a password lock the member first, so none of them outlives a deactivation, an erasure or an end of all
+access at the same moment. Setting a password and creating a token also compare the version of the credentials with that
+of their session under the lock (`CurrentSession::countsUntilCommit`). The version moves on with every change, also
+within one second and for a member who never logged in (`Account::endRememberedLogins`).
 
 `HttpsGuard` runs right after `AcceptLanguageLocale`, before the router, every other guard and the firewalls: in
 `prod` it refuses every request over plain HTTP with the 403 problem `https_required`, so a password, login code or
@@ -396,29 +410,29 @@ otherwise the 422 problem `invalid_coordinates`.
 otherwise the 422 problem `invalid_period`; a `+` in an offset reads as a space in a query string, so a client sends
 `%2B` or `Z`. `GET /rounds/{id}` (`GetRound`) shows one round with its walkers, report and comments, and in `actions`
 what the member can do with it at that moment: `RoundActions` offers a `RoundAction` when the state of the round leaves
-it open and the voters of its handler grant it, so the frontend copies no rules. `GET
-/staffing-gaps?days=` (`FindStaffingGaps`) the rounds that have not started and seek a buddy, with `days` (1 to 31)
-only those that start within that many days; `GET
-/me/rounds?view=&from=&to=&order=&limit=` (`ListMyRounds`) the rounds of the member logged in, through
-`RoundRepository::forWalker()` with a `WalkerRoundQuery`: `upcoming` (the default) the ones that have not started,
-earliest first; `to_report` the walked ones without a report, latest first, where walked is what `RoundStatus` derives
-(started, staffed, not cancelled); `all` every round, `order=asc` (the default) or `desc`. A period (`from` and `to`
-together, at most 93 days by `ListingPeriod`) narrows any view and `all` needs one, otherwise the 422 problem
+it open and the voters of its handler grant it, so the frontend copies no rules. `GET /staffing-gaps?days=`
+(`FindStaffingGaps`) the rounds that have not started and seek a buddy, with `days` (1 to 31) only those that start
+within that many days; `GET /me/rounds?view=&from=&to=&order=&limit=` (`ListMyRounds`) the rounds of the member logged
+in, through `RoundRepository::forWalker()` with a `WalkerRoundQuery`: `upcoming` (the default) the ones that have not
+started, earliest first; `to_report` the walked ones without a report, latest first, where walked is what `RoundStatus`
+derives (started, staffed, not cancelled); `all` every round, `order=asc` (the default) or `desc`. A period (`from` and
+`to` together, at most 93 days by `ListingPeriod`) narrows any view and `all` needs one, otherwise the 422 problem
 `invalid_period`; `limit` is 50 by default and at most 200. Every round in these answers has `status`, `walkerCount`,
 `minimumWalkers`, `maximumWalkers`, `openSpots` and `daypart`; in `/rounds` and `/staffing-gaps` also `signedUp`,
 whether the member asking walks it, so a client tells a round of their own that seeks a buddy from one to join. The
 three lists also have `walkers`, the display names of the active walkers, earliest joined first (`WalkerNames`, one
 lookup per list); a client leaves out the member's own name, which `GET /me` gives as `displayName` and no other member
 has. `/rounds` and `/me/rounds` have `outcomeKind`, the kind of outcome of the report, null without one. `POST /rounds`
-(`CreateRound`) plans a round and answers 201 with its id; `PATCH /rounds/{id}` (`ChangeRound`) changes start, meeting point and start note; `DELETE
-/rounds/{id}` (`DeleteRound`) deletes a round that has not started; `POST /rounds/{id}/cancellation` (`CancelRound`)
-records that a started round was not walked, with an optional reason. A round id comes from the path only: the
-controllers fill the one in the input with `default_constructor_arguments` and replace it, and one in the body is
-refused as an unknown field. `PUT` and `DELETE /rounds/{id}/walkers/me` sign the member up and withdraw them, and
-`/walkers/{memberId}` does so on behalf of another member, which only a coordinator may; both answer 204 however
-often they are repeated, a repeated withdrawal also after the start, until the last walker leaves and the round goes,
-after which the round is not found. `WalkerCheck` reads once more, with the member locked, whether a member who plans a
-round or signs up is active and has the role walker, as an admin can change both after the voter answered.
+(`CreateRound`) plans a round and answers 201 with its id; `PATCH /rounds/{id}` (`ChangeRound`) changes start, meeting
+point and start note; `DELETE /rounds/{id}` (`DeleteRound`) deletes a round that has not started; `POST
+/rounds/{id}/cancellation` (`CancelRound`) records that a started round was not walked, with an optional reason. A round
+id comes from the path only: the controllers fill the one in the input with `default_constructor_arguments` and replace
+it, and one in the body is refused as an unknown field. `PUT` and `DELETE /rounds/{id}/walkers/me` sign the member up
+and withdraw them, and `/walkers/{memberId}` does so on behalf of another member, which only a coordinator may; both
+answer 204 however often they are repeated, a repeated withdrawal also after the start, until the last walker leaves and
+the round goes, after which the round is not found. `WalkerCheck` reads once more, with the member locked, whether a
+member who plans a round or signs up is active and has the role walker, as an admin can change both after the voter
+answered. For a coordinator who does so for somebody else it asks `ActingMember` as well.
 
 **After the round.** `POST /rounds/{id}/reports` (`ReportRoundResult`) takes the one report of a walked round, a
 second gets the 409 problem `round_already_reported`; `DELETE /reports/{id}` (`DeleteRoundReport`) removes it. `POST
@@ -444,32 +458,30 @@ rounds of the period, and never per walker. `GET /rounds/{id}/history` (`GetRoun
 not know is not found.
 
 **Members.** `GET /members` (`GetMemberSummaries`) lists the active members by display name for every member; a
-coordinator or admin sees the full name as well, and only their `search` matches on it. Phone number and address show only for a member who consents to share
-them, to everyone alike, and the email address never does. The shape stays the same for every reader: `name`,
-`phone` and `address` are always there, null for what the reader may not see or what the member left empty, and the
-walkers in `GET /rounds/{id}` always carry `name` and `phone` too;
-there only a walker of the round and a coordinator get
-the phone number. The OpenAPI description names these fields
-with `#[OA\Property]` on the output, because Nelmio does not read an array shape from a docblock. Everything else about a member is under `/admin/members`,
-for the admin (voter attribute `member.view` and the other `member.*` attributes): `GET` lists every member that is
-not erased, deactivated ones included, and `GET /admin/members/{id}` (`GetMember`) shows one, both with email
-address, contact details, roles and choices (`ListMembers`); `POST` (`AddMember`) adds a member, `PATCH
+coordinator or admin sees the full name as well, and only their `search` matches on it. Phone number and address show
+only for a member who consents to share them, to everyone alike, and the email address never does. The shape stays the
+same for every reader: `name`, `phone` and `address` are always there, null for what the reader may not see or what the
+member left empty, and the walkers in `GET /rounds/{id}` always carry `name` and `phone` too; there only a walker of the
+round and a coordinator get the phone number. The OpenAPI description names these fields with `#[OA\Property]` on the
+output, because Nelmio does not read an array shape from a docblock. Everything else about a member is under
+`/admin/members`, for the admin (voter attribute `member.view` and the other `member.*` attributes): `GET` lists every
+member that is not erased, deactivated ones included, and `GET /admin/members/{id}` (`GetMember`) shows one, both with
+email address, contact details, roles and choices (`ListMembers`); `POST` (`AddMember`) adds a member, `PATCH
 /admin/members/{id}` (`ChangeMember`) changes name, display name, email address, contact details, certificate and
-`mcpAllowed` (MCP with every role of the member, whatever `mcpRoles` holds; erasing switches it off); a changed
-address ends every way in from the old one: invitations, login codes, sessions, remembered devices, the password and the
-tokens (`EndOldAddressAccess`, `account.end_old_address_access`), while admins who change their own address keep all but
-the invitations and codes,
-`PUT /admin/members/{id}/roles` (`ChangeMemberRoles`) sets the roles and withdraws a member who loses the role walker
-from every round that has not started, as a deactivation does, `POST` and `DELETE
+`mcpAllowed` (MCP with every role of the member, whatever `mcpRoles` holds; erasing switches it off); a changed address
+ends every way in from the old one: invitations, login codes, sessions, remembered devices, the password and the tokens
+(`EndOldAddressAccess`, `account.end_old_address_access`), while admins who change their own address keep all but the
+invitations and codes, `PUT /admin/members/{id}/roles` (`ChangeMemberRoles`) sets the roles and withdraws a member who
+loses the role walker from every round that has not started, as a deactivation does, `POST` and `DELETE
 /admin/members/{id}/deactivation` (`DeactivateMember`, `ReactivateMember`) deactivate and reactivate, `DELETE
-/admin/members/{id}` (`EraseMember`) erases, and removes the account, API tokens, invitations and login codes with it
-(`EraseAccount`, `account.erase`). Adding a member with a role, changing an email address, changing roles and erasing
-need a recent login, otherwise the 403 problem
-`reauthentication_required`. `POST /admin/members/{id}/invitation` (`InviteMember`) sends an invitation, also for a
-coordinator; the answer holds the secret only for an admin with a recent login inviting a member who never logged in, and the frontend
-makes the link of it. `POST /admin/members/mcp-allowed/reset` (`ResetMcpAllowed`, `member.reset_mcp_allowed`, admin
-only) switches `mcpAllowed` off for every member that has it in one go, with a `member.changed` entry per member, and
-answers `membersReset`.
+/admin/members/{id}` (`EraseMember`) erases, and removes the account, API tokens, invitations and ended login codes with
+it (`EraseAccount`, `account.erase`); an open login code stays without its member until it expires, like that of an
+address without one. Adding or reactivating a member with a role, changing an email address, changing roles and erasing
+need a recent login, otherwise the 403 problem `reauthentication_required`. `POST /admin/members/{id}/invitation`
+(`InviteMember`) sends an invitation, also for a coordinator; the answer holds the secret only for an admin with a
+recent login inviting a member who never logged in, and the frontend makes the link of it. `POST
+/admin/members/mcp-allowed/reset` (`ResetMcpAllowed`, `member.reset_mcp_allowed`, admin only) switches `mcpAllowed` off
+for every member that has it in one go, with a `member.changed` entry per member, and answers `membersReset`.
 
 `GET /admin/api-tokens` (`ListAllApiTokens`, voter attribute `api_token.list_all`, admin only) lists every token that
 is neither revoked nor expired, of every member, newest first: the member's id and display name, the name, scopes,

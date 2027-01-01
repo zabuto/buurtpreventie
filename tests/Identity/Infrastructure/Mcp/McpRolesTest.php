@@ -8,6 +8,7 @@ use App\Settings\Domain\Setting;
 use App\Shared\Domain\Role;
 use App\Tests\Settings\Fake\InMemorySettingRepository;
 use App\Tests\Support\McpTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -36,6 +37,33 @@ final class McpRolesTest extends McpTestCase
         $refusal = self::failure($client, 'sign_up_for_round', ['roundId' => $roundId]);
 
         self::assertSame('month', $statistics['groupBy']);
+        self::assertSame([403, 'urn:buurtpreventie:problem:access_denied'], [$refusal['status'], $refusal['type']]);
+    }
+
+    /**
+     * @return iterable<string, array{string, array<string, string>}>
+     */
+    public static function writesOfAWalkerOfTheRound(): iterable
+    {
+        yield 'a report' => ['report_round_result', ['outcomeId' => '0193a3c0-0000-7000-8000-0000000000aa']];
+        yield 'a comment' => ['add_round_comment', ['text' => 'Lantern broken']];
+    }
+
+    /**
+     * @param array<string, string> $arguments
+     */
+    #[DataProvider('writesOfAWalkerOfTheRound')]
+    #[Test]
+    public function it_takes_no_report_or_comment_of_a_walker_of_the_round_while_mcp_is_closed_to_walkers(string $tool, array $arguments): void
+    {
+        $browser = self::mcpBrowser();
+        self::allowOnMcp('analyst');
+        $member = self::member(Role::Walker, Role::Analyst);
+        $roundId = self::round('2026-11-10T19:00:00+00:00', $member)->id()->toRfc4122();
+        self::token($member);
+
+        $refusal = self::failure(self::connect($browser), $tool, ['roundId' => $roundId] + $arguments);
+
         self::assertSame([403, 'urn:buurtpreventie:problem:access_denied'], [$refusal['status'], $refusal['type']]);
     }
 

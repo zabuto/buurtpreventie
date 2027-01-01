@@ -72,8 +72,8 @@ final readonly class MemberUserProvider implements UserProviderInterface
 
     public function userOf(MemberIdentity $identity): MemberUser
     {
-        $changedAt = $this->accounts->ofMember($identity->memberId)?->credentialsChangedAt();
+        $version = $this->accounts->ofMember($identity->memberId)?->credentialsVersion() ?? '';
 
-        return new MemberUser($identity->memberId, $identity->roles, $changedAt?->format('U.u') ?? '');
+        return new MemberUser($identity->memberId, $identity->roles, $version);
     }
 }

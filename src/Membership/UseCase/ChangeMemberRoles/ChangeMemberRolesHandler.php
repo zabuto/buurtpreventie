@@ -8,6 +8,7 @@ use App\Membership\Domain\LastAdminGuard;
 use App\Membership\Domain\Member;
 use App\Patrol\UseCase\WithdrawMemberFromUpcomingRounds\WithdrawMemberFromUpcomingRounds;
 use App\Patrol\UseCase\WithdrawMemberFromUpcomingRounds\WithdrawMemberFromUpcomingRoundsHandler;
+use App\Shared\Domain\ActingMember;
 use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\AuditTrail;
 use App\Shared\Domain\Authorization;
@@ -32,6 +33,7 @@ final readonly class ChangeMemberRolesHandler
         private LastAdminGuard $lastAdmin,
         private RecentAuthentication $recentAuthentication,
         private WithdrawMemberFromUpcomingRoundsHandler $withdrawFromUpcomingRounds,
+        private ActingMember $actingMember,
     ) {
     }
 
@@ -39,6 +41,7 @@ final readonly class ChangeMemberRolesHandler
     {
         $this->transaction->run(function () use ($input): void {
             $member = $this->lastAdmin->memberForUpdate(Uuid::fromString($input->memberId));
+            $this->actingMember->ensureKeepsRolesUntilCommit('member.change_roles', $member->id());
             $this->authorization->denyUnlessGranted('member.change_roles', $member);
             if (!$this->recentAuthentication->isRecent()) {
                 throw ReauthenticationRequired::forAction('member.change_roles');

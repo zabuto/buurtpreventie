@@ -13,6 +13,7 @@ use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\Channel;
 use App\Tests\Patrol\Domain\Round\RoundFixture;
 use App\Tests\Patrol\Fake\InMemoryRoundCommentRepository;
+use App\Tests\Shared\Fake\FakeActingMember;
 use App\Tests\Shared\Fake\FakeAuthorization;
 use App\Tests\Shared\Fake\ImmediateTransaction;
 use App\Tests\Shared\Fake\RecordingAuditTrail;
@@ -27,6 +28,7 @@ final class DeleteRoundCommentHandlerTest extends TestCase
     private InMemoryRoundCommentRepository $comments;
     private RecordingAuditTrail $auditTrail;
     private ImmediateTransaction $transaction;
+    private FakeActingMember $actingMember;
     private Round $round;
     private RoundComment $comment;
 
@@ -35,6 +37,7 @@ final class DeleteRoundCommentHandlerTest extends TestCase
     {
         $this->comments = new InMemoryRoundCommentRepository();
         $this->transaction = new ImmediateTransaction();
+        $this->actingMember = FakeActingMember::keepingTheirRoles();
         $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $jan = Uuid::v7();
         $this->round = RoundFixture::withWalkers($jan, 1);
@@ -78,6 +81,23 @@ final class DeleteRoundCommentHandlerTest extends TestCase
         $this->assertSame([[$this->comment], []], [$this->comments->forRound($this->round), $this->auditTrail->recorded]);
     }
 
+    #[Test]
+    public function it_changes_nothing_once_the_acting_member_lost_a_role(): void
+    {
+        $this->actingMember = FakeActingMember::losingARole();
+
+        $refusal = null;
+        try {
+            $this->handler()(new DeleteRoundComment($this->comment->id()->toRfc4122()));
+        } catch (AccessDenied $exception) {
+            $refusal = $exception;
+        }
+
+        $this->assertInstanceOf(AccessDenied::class, $refusal);
+        $this->assertSame([['comment.delete', null]], $this->actingMember->asked);
+        $this->assertSame([[$this->comment], []], [$this->comments->forRound($this->round), $this->auditTrail->recorded]);
+    }
+
     private function handler(?FakeAuthorization $authorization = null): DeleteRoundCommentHandler
     {
         return new DeleteRoundCommentHandler(
@@ -85,6 +105,7 @@ final class DeleteRoundCommentHandlerTest extends TestCase
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
             $this->transaction,
+            $this->actingMember,
         );
     }
 }

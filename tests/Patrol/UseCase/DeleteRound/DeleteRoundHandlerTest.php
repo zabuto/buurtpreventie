@@ -15,6 +15,7 @@ use App\Shared\Domain\Notification;
 use App\Shared\Domain\Role;
 use App\Tests\Patrol\Domain\Round\RoundFixture;
 use App\Tests\Patrol\Fake\InMemoryRoundRepository;
+use App\Tests\Shared\Fake\FakeActingMember;
 use App\Tests\Shared\Fake\FakeAuthorization;
 use App\Tests\Shared\Fake\FixedExecutionContext;
 use App\Tests\Shared\Fake\ImmediateTransaction;
@@ -32,6 +33,7 @@ final class DeleteRoundHandlerTest extends TestCase
     private InMemoryRoundRepository $rounds;
     private RecordingAuditTrail $auditTrail;
     private ImmediateTransaction $transaction;
+    private FakeActingMember $actingMember;
     private RecordingNotifier $notifier;
     private Uuid $ria;
 
@@ -40,6 +42,7 @@ final class DeleteRoundHandlerTest extends TestCase
     {
         $this->rounds = new InMemoryRoundRepository();
         $this->transaction = new ImmediateTransaction();
+        $this->actingMember = FakeActingMember::keepingTheirRoles();
         $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->notifier = new RecordingNotifier();
         $this->ria = Uuid::v7();
@@ -123,6 +126,24 @@ final class DeleteRoundHandlerTest extends TestCase
         $this->assertSame([true, [], []], [$this->rounds->has($round), $this->auditTrail->recorded, $this->notifier->sent]);
     }
 
+    #[Test]
+    public function it_changes_nothing_once_the_acting_member_lost_a_role(): void
+    {
+        $this->actingMember = FakeActingMember::losingARole();
+        $round = $this->round(Uuid::v7());
+
+        $refusal = null;
+        try {
+            $this->handler()(new DeleteRound($round->id()->toRfc4122()));
+        } catch (AccessDenied $exception) {
+            $refusal = $exception;
+        }
+
+        $this->assertInstanceOf(AccessDenied::class, $refusal);
+        $this->assertSame([['round.delete', null]], $this->actingMember->asked);
+        $this->assertSame([true, [], []], [$this->rounds->has($round), $this->auditTrail->recorded, $this->notifier->sent]);
+    }
+
     private function round(Uuid $firstWalker, Uuid ...$others): Round
     {
         $round = RoundFixture::withWalkers($firstWalker, 1);
@@ -144,6 +165,7 @@ final class DeleteRoundHandlerTest extends TestCase
             $this->transaction,
             new MockClock($now),
             new FixedExecutionContext(new Actor($this->ria, [Role::Coordinator])),
+            $this->actingMember,
         );
     }
 }
