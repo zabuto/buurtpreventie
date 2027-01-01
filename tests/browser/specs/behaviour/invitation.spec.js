@@ -14,6 +14,7 @@ const PETER = { ...MARY_LATER, id: '0193a000-0000-7000-8000-000000000002', email
 
 const heading = (page, name) => page.getByRole('heading', { level: 1, name });
 const logIn = (page) => page.getByRole('button', { name: 'Inloggen' });
+const switchMember = (page) => page.getByRole('button', { name: 'Uitloggen en uitnodiging gebruiken' });
 const start = (page) => page.getByRole('region', { name: 'Loopmaatje nodig' });
 const accepted = (calls) => calls.filter(({ key }) => key === 'POST /auth/invitation').map(({ body }) => body);
 
@@ -192,13 +193,27 @@ test('a login that worked while the app then failed goes on with "Try again"', a
     expect(accepted(calls)).toHaveLength(1);
 });
 
-test('an invitation opened on a phone where another member is logged in logs in the new member', async ({ page }) => {
-    await openInvitation(page, { member: PETER });
+test('an invitation tells who is logged in, and logs in the new member with the button that says so', async ({ page }) => {
+    const calls = await openInvitation(page, { member: PETER });
     await expect(page.getByRole('navigation')).toHaveCount(0);
+    await expect(page.getByText(`Je bent al ingelogd als ${PETER.displayName} (peter@example.org).`)).toBeVisible();
+    await expect(logIn(page)).toHaveCount(0);
 
-    await logIn(page).click();
+    await tabTo(page, switchMember(page));
+    await page.keyboard.press('Enter');
 
     await expect(page.getByLabel('E-mailadres')).toHaveValue('mary@example.org');
+    expect(accepted(calls)).toHaveLength(1);
+});
+
+test('a member who does not use the invitation goes to Start and stays logged in', async ({ page }) => {
+    const calls = await openInvitation(page, { member: PETER });
+
+    await page.getByRole('link', { name: 'Nu niet, ga naar de app' }).click();
+
+    await expect(start(page)).toBeVisible();
+    await expect(page.getByRole('link', { name: /Mijn account/ })).toBeVisible();
+    expect(accepted(calls)).toEqual([]);
 });
 
 test('nothing of the member before is left when the app fails after a login with an invitation', async ({ page }) => {
@@ -207,7 +222,7 @@ test('nothing of the member before is left when the app fails after a login with
         'GET /me': () => me,
         'POST /auth/invitation': () => { me = [500, {}]; return [204]; },
     });
-    await logIn(page).click();
+    await switchMember(page).click();
     await expect(heading(page, 'Hier liep iets mis')).toBeVisible();
 
     await page.goto('/app/#/account/details');
@@ -222,7 +237,7 @@ test('nothing of the member before is left when the app fails after a login with
 test('an ended invitation leads a member who is logged in to Start', async ({ page }) => {
     await openInvitation(page, { member: PETER, 'POST /auth/invitation': ENDED });
 
-    await logIn(page).click();
+    await switchMember(page).click();
 
     await expect(start(page)).toBeVisible();
     expect(await traces(page)).not.toContain(SECRET);

@@ -1,4 +1,5 @@
 import { html, nothing } from '../../vendor/lit-core.min.js';
+import { askForCode } from '../components/confirmation.js';
 import { Screen } from '../components/element.js';
 import { icon } from '../components/icons.js';
 import { errorMessage } from '../components/message.js';
@@ -17,11 +18,15 @@ class SetPassword extends Screen {
     constructor() {
         super();
         this.message = '';
-        // The login is the proof, so there is nothing to ask here; once it is too old, the app asks for a code.
+        // The login is the proof, so there is nothing to ask here; once it is too old, the app asks for a code, whose mail
+        // leaves with the tap on "Save password".
         this.saving = new PasswordSaving(this, '/', {
             isReady: true,
             confirm: async () => true,
-            require: async () => this.send('member-changed', { recentlyAuthenticated: false }),
+            require: async () => {
+                askForCode();
+                this.send('member-changed', { recentlyAuthenticated: false });
+            },
         });
     }
 

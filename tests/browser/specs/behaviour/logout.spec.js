@@ -218,3 +218,60 @@ test('only the account offers to log out', async ({ page }) => {
     await expect(heading(page, 'Kalender')).toBeVisible();
     await expect(logOut(page)).toHaveCount(0);
 });
+
+/** Two tabs of one browser, which share the session. */
+async function openTwoTabs(page, context) {
+    const other = await context.newPage();
+    let member = MARY;
+    const answers = {
+        ...startAnswers(),
+        'GET /me': () => member || NO_SESSION,
+        'PATCH /me': NO_SESSION,
+        'POST /auth/logout': () => { member = null; return [204]; },
+        'POST /auth/login': () => { member = { ...MARY, id: '019a8b3c-0000-7000-8000-0000000000aa', displayName: 'Peter', email: 'peter@example.org' }; return [204]; },
+    };
+    await mockApi(page, answers);
+    await mockApi(other, answers);
+    await other.goto('/app/#/account/details');
+    await expect(other.getByText('mary@example.org')).toBeVisible();
+    await page.goto('/app/#/account');
+    await expect(heading(page, 'Mijn account')).toBeVisible();
+
+    return other;
+}
+
+test('a logout leaves nothing of the walker in another tab, or on the device', async ({ page, context }) => {
+    const other = await openTwoTabs(page, context);
+
+    await logOut(page).click();
+
+    await expect(heading(other, 'Inloggen')).toBeVisible();
+    await expect(other).toHaveURL(/#\/login$/);
+    await expect(other.getByLabel('E-mailadres')).toHaveValue('');
+    await expect(other.locator('body')).not.toContainText('mary@example.org');
+    expect(await page.evaluate(() => localStorage.length)).toBe(0);
+});
+
+test('a logout empties the login page that another tab shows after the end of the session', async ({ page, context }) => {
+    const other = await openTwoTabs(page, context);
+    await other.getByLabel('Telefoonnummer').fill('099 123 45 67');
+    await other.getByRole('button', { name: /Opslaan/ }).click();
+    await expect(other.getByLabel('E-mailadres')).toHaveValue('mary@example.org');
+
+    await logOut(page).click();
+
+    await expect(other.getByLabel('E-mailadres')).toHaveValue('');
+    await expect(other.getByText('Je bent een tijd niet actief geweest.')).toHaveCount(0);
+});
+
+test('a tab that a logout emptied follows the next login', async ({ page, context }) => {
+    const other = await openTwoTabs(page, context);
+    await logOut(page).click();
+    await expect(heading(other, 'Inloggen')).toBeVisible();
+
+    await page.getByLabel('E-mailadres').fill('peter@example.org');
+    await page.getByLabel('Wachtwoord', { exact: true }).fill('lantern bicycle harbour');
+    await page.getByRole('button', { name: 'Inloggen' }).click();
+
+    await expect(heading(other, /Peter/)).toBeVisible();
+});

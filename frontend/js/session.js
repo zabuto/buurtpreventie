@@ -4,6 +4,7 @@ import { deviceLanguage, language, t } from './i18n.js';
 const CODE_REQUEST = 'buurtpreventie.code-request';
 const CODE_VALIDITY = 60 * 60 * 1000;
 const LOGIN = 'buurtpreventie.logged-in';
+const LOGOUT = 'buurtpreventie.logged-out';
 
 /** The member logged in, or null for a visitor. */
 export async function loadMember() {
@@ -84,13 +85,13 @@ export function forgetCodeRequest() {
 }
 
 /**
- * Tells the other tabs who logged in, as they share the session. The browser hands them the value although it is gone at
- * once, so the device keeps nothing of the member.
+ * Tells the other tabs that a member logged in or out, as they share the session. The browser hands them the value
+ * although it is gone at once, so the device keeps nothing of the member.
  */
-function announceLogin(member) {
+function announce(key, memberId) {
     try {
-        localStorage.setItem(LOGIN, member.id);
-        localStorage.removeItem(LOGIN);
+        localStorage.setItem(key, memberId);
+        localStorage.removeItem(key);
     } catch {
         // Without storage the other tabs find out when they are loaded.
     }
@@ -219,17 +220,26 @@ export class Session {
             this.app.applySettings(settings);
             this.member = member;
             this.app.requestUpdate();
-            announceLogin(member);
+            announce(LOGIN, member.id);
             keepLanguage(member);
         } catch (error) {
             this.app.showFailure(error);
         }
     }
 
-    /** Another member logged in elsewhere in this browser: every request is theirs from then on, so the page is too. */
+    /**
+     * Somebody logged in elsewhere in this browser: every request is theirs from then on, so the page is too. After a
+     * logout there, nothing of the member stays here either.
+     */
     followOtherTab({ key, newValue }) {
-        if (key === LOGIN && newValue && this.member && newValue !== this.member.id) {
+        if (!newValue) {
+            return;
+        }
+        if (key === LOGIN && newValue !== (this.member && this.member.id)) {
             location.reload();
+        } else if (key === LOGOUT && (this.member || this.expiredEmail)) {
+            this.app.announcements.clear();
+            this.leave();
         }
     }
 
@@ -284,20 +294,26 @@ export class Session {
     }
 
     /**
-     * Logs out at the walker's own request. The next person on this device may be another one, so the login page has no
-     * address filled in and leads to Start.
+     * The next person on this device may be another one, so the login page has no address filled in and leads to Start.
      */
+    leave() {
+        forgetCodeRequest();
+        this.expiredEmail = '';
+        this.showVisitor();
+        this.app.moveTo('/login');
+    }
+
+    /** Logs out at the walker's own request. */
     async logOut() {
         if (this.isLoggingOut) {
             return;
         }
         this.isLoggingOut = true;
         try {
+            const { id } = this.member;
             await logOut();
-            forgetCodeRequest();
-            this.expiredEmail = '';
-            this.showVisitor();
-            this.app.moveTo('/login');
+            announce(LOGOUT, id);
+            this.leave();
         } catch (error) {
             this.showLogoutFailure(error);
         } finally {

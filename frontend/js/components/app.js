@@ -390,7 +390,9 @@ class App extends Element {
             case 'help':
                 return html`<bp-help .config=${this.config} .member=${this.session.member} .failure=${this.failure}></bp-help>`;
             case 'welcome':
-                return html`<bp-welcome .config=${this.config} .secret=${this.route.parameter}></bp-welcome>`;
+                return html`
+                    <bp-welcome .config=${this.config} .member=${this.session.member} .secret=${this.route.parameter}></bp-welcome>
+                `;
             case 'set-password':
                 return this.needsCode
                     ? html`<bp-login-code .config=${this.config} .member=${this.session.member}></bp-login-code>`

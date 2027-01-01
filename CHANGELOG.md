@@ -586,3 +586,6 @@ versions follow [Semantic Versioning](https://semver.org/).
 - The CSV file of the audit log neutralises a formula behind spaces or quotes too.
 - `GET /api/v1/me/export` holds the newest 10,000 activity entries, with `activityComplete` false when there are more.
 - A JPEG for the logo or icon has one frame, no broken marker and at most 32 scans, otherwise it is refused as `format`.
+- The page Enter the code sends its mail after a tap only, also for a member who opens it from a link.
+- A logout shows the login page in the other tabs too, without the details or the email address of the member.
+- The page of an invitation tells a member who is logged in who they are, and asks whether to log out and use it.

@@ -14,7 +14,8 @@ const AFTER_LOGIN = '/welcome';
 
 /**
  * The page behind the link in an invitation. The `secret` works once, so it goes to the API with the button and not
- * when the page opens. Sends "signed-in", or "invitation-ended" with the reason.
+ * when the page opens. With a `member` the button ends their session, so the page says who is logged in and what the
+ * button does. Sends "signed-in", or "invitation-ended" with the reason.
  */
 class Welcome extends Screen {
     static get properties() {
@@ -40,9 +41,21 @@ class Welcome extends Screen {
                 <p class="tip">${icon('phone')}<span>${t('welcome.tip')}</span></p>
                 <div class="screen-actions">
                     ${this.message ? errorMessage('welcome-error', this.message) : nothing}
-                    <button class="button" type="button" @click=${this.logIn}>${t('login.submit')}</button>
+                    ${this.member ? this.renderSwitch() : html`
+                        <button class="button" type="button" @click=${this.logIn}>${t('login.submit')}</button>
+                    `}
                 </div>
             </div>
+        `;
+    }
+
+    renderSwitch() {
+        const { displayName: name, email } = this.member;
+
+        return html`
+            <p class="message">${t('welcome.logged_in', { name, email })}</p>
+            <a class="button" href="#/">${t('password.not_now')}</a>
+            <button class="button button-outline" type="button" @click=${this.logIn}>${t('welcome.switch')}</button>
         `;
     }
 

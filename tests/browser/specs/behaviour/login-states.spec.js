@@ -587,13 +587,13 @@ test('another tab shows the member who logged in last', async ({ page, context }
     const other = await context.newPage();
     const jan = { ...MARY, id: '019a8b3c-0000-7000-8000-0000000000aa', name: 'Jan de Boer', displayName: 'Jan B.', email: 'jan@example.org' };
     let member = MARY;
-    const answers = { ...startAnswers(), 'GET /me': () => member, 'POST /auth/logout': () => { member = VISITOR['GET /me']; return [204]; }, 'POST /auth/login': () => { member = jan; return [204]; } };
+    const answers = { ...startAnswers(), 'GET /me': () => member, 'POST /auth/login': () => { member = jan; return [204]; } };
     await mockApi(page, answers);
     await mockApi(other, answers);
     await other.goto('/app/#/account/details');
     await expect(other.getByRole('definition').first()).toHaveText('Mary Vermeer');
-    await page.goto('/app/#/account');
-    await page.getByRole('button', { name: 'Uitloggen' }).click();
+    member = VISITOR['GET /me'];
+    await page.goto('/app/');
 
     await email(page).fill('jan@example.org');
     await password(page).fill('lantern bicycle harbour');
@@ -607,13 +607,13 @@ test('another tab shows the member who logged in last', async ({ page, context }
 test('another tab keeps its page when the same member logs in', async ({ page, context }) => {
     const other = await context.newPage();
     let member = MARY;
-    const answers = { ...startAnswers(), 'GET /me': () => member, 'POST /auth/logout': () => { member = VISITOR['GET /me']; return [204]; }, 'POST /auth/login': () => { member = MARY; return [204]; } };
+    const answers = { ...startAnswers(), 'GET /me': () => member, 'POST /auth/login': () => { member = MARY; return [204]; } };
     await mockApi(page, answers);
     await mockApi(other, answers);
     await other.goto('/app/#/account/details');
     await other.getByLabel('Telefoonnummer').fill('099 123 45 67');
-    await page.goto('/app/#/account');
-    await page.getByRole('button', { name: 'Uitloggen' }).click();
+    member = VISITOR['GET /me'];
+    await page.goto('/app/');
 
     await email(page).fill('mary@example.org');
     await password(page).fill('lantern bicycle harbour');
