@@ -525,6 +525,9 @@ versions follow [Semantic Versioning](https://semver.org/).
 - A login by any method and a new password end the open invitations of the member, and a new password their open login
   codes.
 - A request to `/mcp` above 128 KiB is the 413 problem `content_too_large`.
+- A login by any method and a new password end the open invitations of the member.
+- A request to the API or `/mcp` above 128 KiB is the 413 problem `content_too_large`; an uploaded logo or icon takes 2
+  MB.
 - The default icon is drawn once per size and colour, and then comes from the cache.
 - The limits of an API token count every message of an MCP batch, and an MCP subscription ends at once.
 - `mcp:server` asks the scope `read` for resources and prompts, as `/mcp` does.
@@ -577,3 +580,9 @@ versions follow [Semantic Versioning](https://semver.org/).
 - A session nobody used for an hour does not open, also when no other session started in between.
 - A session that starts from "stay logged in" ends with the 90 days of that cookie, unless the member confirms it.
 - The answer with the logo or an icon never holds a session cookie, so a shared cache can store it.
+- A list in an input that is longer than it can be gives one field error, and an answer names at most fifty unknown
+  fields.
+- `GET /api/v1/admin/audit` leaves out the entries about API tokens for a request with an API token.
+- The CSV file of the audit log neutralises a formula behind spaces or quotes too.
+- `GET /api/v1/me/export` holds the newest 10,000 activity entries, with `activityComplete` false when there are more.
+- A JPEG for the logo or icon has one frame, no broken marker and at most 32 scans, otherwise it is refused as `format`.

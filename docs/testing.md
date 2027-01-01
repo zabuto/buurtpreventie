@@ -172,14 +172,15 @@ the next use case. What the templates contain is unit-tested in memory in `UseCa
 `CommittedDescriptionTest` builds the API description from the code and compares it with the committed `openapi.json`;
 it fails until `composer openapi` has run and the file is committed. An update of `nelmio/api-doc-bundle` or
 `zircote/swagger-php` that writes the description differently fails it too, so such a pull request waits for a new
-build. `OpenApiCoverageTest` reads `/api/v1/docs.json` on the regular test kernel: every route under `/api/v1` is in it with
-its method and nothing else is; every operation names its successful answer (204 without a body, any other with a
-schema for each media type) and the problem answers it can give (401 and 429 off the public
-paths, 403 there and for any write, 404 with an id in the path, 409 for a write off the public paths, 422 with a body or
-query parameters, 400 and 415 with a JSON body); and every request in `hurl/` to `{{baseUrl}}` matches a path and method of the spec, a `{parameter}` standing for one segment (`HurlRequests`). `OpenApiNamingTest`
-holds every property and query parameter of the spec to camelCase, and `OutputKeyNamingTest` the keys of
-the array shapes in the outputs. `OpenApiSummariesTest` wants a summary of one sentence for every operation, given in an
-attribute of the controller, or in `nelmio_api_doc.yaml` for a route the firewall answers.
+build. `OpenApiCoverageTest` reads `/api/v1/docs.json` on the regular test kernel: every route under `/api/v1` is in it
+with its method and nothing else is; every operation names its successful answer (204 without a body, any other with a
+schema for each media type) and the problem answers it can give (401 and 429 off the public paths, 403 there and for any
+write, 404 with an id in the path, 409 for a write off the public paths, 422 with a body or query parameters, 400, 413
+and 415 with a JSON body); and every request in `hurl/` to `{{baseUrl}}` matches a path and method of the spec, a
+`{parameter}` standing for one segment (`HurlRequests`). `OpenApiNamingTest` holds every property and query parameter of
+the spec to camelCase, and `OutputKeyNamingTest` the keys of the array shapes in the outputs. `OpenApiSummariesTest`
+wants a summary of one sentence for every operation, given in an attribute of the controller, or in
+`nelmio_api_doc.yaml` for a route the firewall answers.
 
 ## MCP tests
 

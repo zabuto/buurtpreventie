@@ -71,8 +71,10 @@ final readonly class ChangeSettings implements GroupSequenceProviderInterface
          * @var list<array<string, mixed>>|Unchanged|null
          */
         #[OA\Property(items: new OA\Items(ref: new Model(type: ContactLink::class)))]
-        #[Assert\Count(max: ContactLinks::MOST, groups: ['contactLinks'])]
-        #[Assert\All([new Assert\NotNull(), new Assert\Type('array')], groups: ['contactLinks'])]
+        #[Assert\Sequentially([
+            new Assert\Count(max: ContactLinks::MOST),
+            new Assert\All([new Assert\NotNull(), new Assert\Type('array')], groups: ['contactLinks']),
+        ], groups: ['contactLinks'])]
         public array|Unchanged|null $contactLinks = Unchanged::Field,
         /** The name mails come from; without it, the name of the association. */
         #[Assert\NotBlank(allowNull: true, groups: ['mailSenderName'])]
@@ -114,13 +116,15 @@ final readonly class ChangeSettings implements GroupSequenceProviderInterface
         /** Off answers every request to /mcp with 404; API tokens keep working on REST. */
         public bool|Unchanged|null $mcpAccess = Unchanged::Field,
         /**
-         * The roles a member keeps on /mcp; REST and the app keep every role. Empty: only the members the admin picks
-         * (mcpAllowed) use MCP.
+         * The roles a member keeps on /mcp, not on REST or in the app. Empty: only members with mcpAllowed use MCP.
          *
          * @var list<string>|Unchanged|null
          */
         #[OA\Property(items: new OA\Items(type: 'string', enum: ['admin', 'analyst', 'coordinator', 'walker']))]
-        #[Assert\All([new Assert\NotNull(), new Assert\Choice(callback: [Role::class, 'values'])], groups: ['mcpRoles'])]
+        #[Assert\Sequentially([
+            new Assert\Count(max: 4),
+            new Assert\All([new Assert\NotNull(), new Assert\Choice(callback: [Role::class, 'values'])], groups: ['mcpRoles']),
+        ], groups: ['mcpRoles'])]
         public array|Unchanged|null $mcpRoles = Unchanged::Field,
     ) {
     }

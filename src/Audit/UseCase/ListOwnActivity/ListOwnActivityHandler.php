@@ -47,10 +47,10 @@ final readonly class ListOwnActivityHandler
         $entries = $this->entries->byActor(
             $memberId,
             null === $input->before ? null : EntryCursor::fromString($input->before),
-            self::PAGE_SIZE + 1,
+            $input->pageSize + 1,
             $this->executionContext->channel()->usesToken() ? AuditEntry::TOKEN_SUBJECT : null,
         );
-        $onThisPage = \array_slice($entries, 0, self::PAGE_SIZE);
+        $onThisPage = \array_slice($entries, 0, $input->pageSize);
         $roundStarts = $this->roundStarts($onThisPage);
         $last = $onThisPage[\count($onThisPage) - 1] ?? null;
 
@@ -59,7 +59,7 @@ final readonly class ListOwnActivityHandler
                 static fn(AuditEntry $entry): array => self::line($entry, $memberId, $roundStarts),
                 $onThisPage,
             ),
-            null === $last || \count($entries) <= self::PAGE_SIZE ? null : EntryCursor::of($last)->toString(),
+            null === $last || \count($entries) <= $input->pageSize ? null : EntryCursor::of($last)->toString(),
         );
     }
 

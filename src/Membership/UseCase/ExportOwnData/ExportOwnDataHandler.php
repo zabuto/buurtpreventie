@@ -28,6 +28,11 @@ use Psr\Clock\ClockInterface;
 #[ReadAction]
 final readonly class ExportOwnDataHandler
 {
+    /** The newest entries the file holds, as many as the admin gets of the log in one file. */
+    private const int MOST_ENTRIES = 10_000;
+
+    private const int ENTRIES_AT_ONCE = 500;
+
     public function __construct(
         private GetOwnProfileHandler $profile,
         private GetOwnAccountHandler $account,
@@ -49,10 +54,12 @@ final readonly class ExportOwnDataHandler
         $activity = [];
         $next = null;
         do {
-            $output = ($this->activity)(new ListOwnActivity($next));
-            $activity = [...$activity, ...$output->entries];
+            $output = ($this->activity)(new ListOwnActivity($next, self::ENTRIES_AT_ONCE));
+            foreach ($output->entries as $entry) {
+                $activity[] = $entry;
+            }
             $next = $output->next;
-        } while (null !== $next);
+        } while (null !== $next && \count($activity) < self::MOST_ENTRIES);
 
         return new ExportOwnDataOutput(
             LocalTime::of($this->clock->now())->format(\DATE_ATOM),
@@ -74,6 +81,7 @@ final readonly class ExportOwnDataHandler
             ($this->patrol)(new ExportOwnPatrolData()),
             $this->executionContext->channel()->usesToken() ? null : ($this->tokens)(new ListApiTokens()),
             $activity,
+            null === $next,
         );
     }
 }

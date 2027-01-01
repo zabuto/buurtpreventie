@@ -12,9 +12,10 @@ final readonly class ListAuditEntriesOutput
 
     /**
      * Where a spreadsheet reads a formula: at the start of a cell, which for one that splits on semicolons is also after
-     * a semicolon or line break inside a cell of this file.
+     * a semicolon or line break inside a cell of this file. Spaces, also a non-breaking one, and quotes before the formula
+     * do not stop it.
      */
-    private const string FORMULA_START = '/(^|[;\n]|(?<!^)\r)(?=[=+\-@\t\r])/';
+    private const string FORMULA_START = '/(^|[;\n]|(?<!^)\r)(?=(?:[\s"]|\xC2\xA0)*+[=+\-@]|[\t\r])/';
 
     /**
      * @param list<array{

@@ -64,6 +64,16 @@
                             }
                         }
                     },
+                    "413": {
+                        "description": "The body is larger than 128 KiB.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
                     "415": {
                         "description": "The body is sent as something else than JSON; the login endpoints answer 400 to that.",
                         "content": {
@@ -138,6 +148,16 @@
                     },
                     "403": {
                         "description": "The request comes from another website.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "413": {
+                        "description": "The body is larger than 128 KiB.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -228,6 +248,16 @@
                             }
                         }
                     },
+                    "413": {
+                        "description": "The body is larger than 128 KiB.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
                     "415": {
                         "description": "The body is sent as something else than JSON; the login endpoints answer 400 to that.",
                         "content": {
@@ -309,6 +339,16 @@
                     },
                     "403": {
                         "description": "The request comes from another website.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "413": {
+                        "description": "The body is larger than 128 KiB.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -760,6 +800,16 @@
                             }
                         }
                     },
+                    "413": {
+                        "description": "The body is larger than 128 KiB.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
                     "415": {
                         "description": "The body is sent as something else than JSON; the login endpoints answer 400 to that.",
                         "content": {
@@ -898,6 +948,16 @@
                     },
                     "403": {
                         "description": "The request comes from another website.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "413": {
+                        "description": "The body is larger than 128 KiB.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1152,6 +1212,16 @@
                             }
                         }
                     },
+                    "413": {
+                        "description": "The body is larger than 128 KiB.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
                     "415": {
                         "description": "The body is sent as something else than JSON; the login endpoints answer 400 to that.",
                         "content": {
@@ -1327,6 +1397,16 @@
                     },
                     "409": {
                         "description": "The current state forbids it; type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "413": {
+                        "description": "The body is larger than 128 KiB.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1589,6 +1669,16 @@
                             }
                         }
                     },
+                    "413": {
+                        "description": "The body is larger than 128 KiB.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
                     "415": {
                         "description": "The body is sent as something else than JSON; the login endpoints answer 400 to that.",
                         "content": {
@@ -1693,6 +1783,16 @@
                     },
                     "409": {
                         "description": "The current state forbids it; type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "413": {
+                        "description": "The body is larger than 128 KiB.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -1835,6 +1935,16 @@
                     },
                     "409": {
                         "description": "The current state forbids it; type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "413": {
+                        "description": "The body is larger than 128 KiB.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -2362,6 +2472,16 @@
                             }
                         }
                     },
+                    "413": {
+                        "description": "The body is larger than 128 KiB.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
                     "415": {
                         "description": "The body is sent as something else than JSON; the login endpoints answer 400 to that.",
                         "content": {
@@ -2758,6 +2878,16 @@
                             }
                         }
                     },
+                    "413": {
+                        "description": "The body is larger than 128 KiB.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
                     "415": {
                         "description": "The body is sent as something else than JSON; the login endpoints answer 400 to that.",
                         "content": {
@@ -2870,6 +3000,16 @@
                             }
                         }
                     },
+                    "413": {
+                        "description": "The body is larger than 128 KiB.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
                     "415": {
                         "description": "The body is sent as something else than JSON; the login endpoints answer 400 to that.",
                         "content": {
@@ -2974,6 +3114,16 @@
                     },
                     "409": {
                         "description": "The current state forbids it; type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "413": {
+                        "description": "The body is larger than 128 KiB.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3231,6 +3381,16 @@
                             }
                         }
                     },
+                    "413": {
+                        "description": "The body is larger than 128 KiB.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
                     "415": {
                         "description": "The body is sent as something else than JSON; the login endpoints answer 400 to that.",
                         "content": {
@@ -3375,6 +3535,16 @@
                             }
                         }
                     },
+                    "413": {
+                        "description": "The body is larger than 128 KiB.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
                     "415": {
                         "description": "The body is sent as something else than JSON; the login endpoints answer 400 to that.",
                         "content": {
@@ -3511,6 +3681,16 @@
                     },
                     "409": {
                         "description": "The current state forbids it; type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "413": {
+                        "description": "The body is larger than 128 KiB.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -3713,6 +3893,16 @@
                     },
                     "409": {
                         "description": "The current state forbids it; type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "413": {
+                        "description": "The body is larger than 128 KiB.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -4356,6 +4546,16 @@
                     },
                     "409": {
                         "description": "The current state forbids it; type names the rule.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "413": {
+                        "description": "The body is larger than 128 KiB.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -5147,6 +5347,16 @@
                             }
                         }
                     },
+                    "413": {
+                        "description": "The body is larger than 128 KiB.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
                     "415": {
                         "description": "The body is sent as something else than JSON; the login endpoints answer 400 to that.",
                         "content": {
@@ -5456,6 +5666,7 @@
                                 "admin"
                             ]
                         },
+                        "maxItems": 3,
                         "minItems": 1
                     },
                     "expiresAt": {
@@ -5537,7 +5748,8 @@
                                 "walker"
                             ]
                         },
-                        "default": []
+                        "default": [],
+                        "maxItems": 4
                     }
                 },
                 "type": "object"
@@ -5623,7 +5835,8 @@
                                 "coordinator",
                                 "walker"
                             ]
-                        }
+                        },
+                        "maxItems": 4
                     }
                 },
                 "type": "object"
@@ -6386,7 +6599,7 @@
                         ]
                     },
                     "mcpRoles": {
-                        "title": "The roles a member keeps on /mcp; REST and the app keep every role. Empty: only the members the admin picks\n(mcpAllowed) use MCP.",
+                        "title": "The roles a member keeps on /mcp, not on REST or in the app. Empty: only members with mcpAllowed use MCP.",
                         "items": {
                             "type": "string",
                             "enum": [
@@ -6406,7 +6619,8 @@
                             {
                                 "type": "null"
                             }
-                        ]
+                        ],
+                        "maxItems": 4
                     }
                 },
                 "type": "object"
@@ -6977,7 +7191,8 @@
                     "profile",
                     "account",
                     "patrol",
-                    "activity"
+                    "activity",
+                    "activityComplete"
                 ],
                 "properties": {
                     "exportedAt": {
@@ -7120,6 +7335,9 @@
                                 ]
                             }
                         }
+                    },
+                    "activityComplete": {
+                        "type": "boolean"
                     }
                 },
                 "type": "object"

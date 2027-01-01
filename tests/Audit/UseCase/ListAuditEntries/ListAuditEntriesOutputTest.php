@@ -74,6 +74,31 @@ final class ListAuditEntriesOutputTest extends TestCase
     }
 
     /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function formulasBehindSpacesAndQuotes(): iterable
+    {
+        yield 'a space at the start' => [' =1+1', "' =1+1"];
+        yield 'a space after a semicolon' => ['x; =1+1', "x;' =1+1"];
+        yield 'a non-breaking space after a semicolon' => ["x;\u{A0}=1+1", "x;'\u{A0}=1+1"];
+        yield 'an empty quoted part after a semicolon' => ['x;"=1+1', "x;'\"\"=1+1"];
+        yield 'spaces and quotes after a line break' => ["x\n \" @SUM(A1)", "x\n' \"\" @SUM(A1)"];
+        yield 'a word between the space and the sign' => ['x; a=1', 'x; a=1'];
+    }
+
+    /**
+     * A spreadsheet skips spaces and an empty quoted part before it reads a formula.
+     */
+    #[DataProvider('formulasBehindSpacesAndQuotes')]
+    #[Test]
+    public function it_neutralises_a_formula_behind_spaces_and_quotes(string $name, string $written): void
+    {
+        $csv = self::csv(new ListAuditEntriesOutput([self::entry($name)], null));
+
+        $this->assertStringContainsString($written, $csv);
+    }
+
+    /**
      * @return array{
      *     occurredAt: string,
      *     action: string,
