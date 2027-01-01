@@ -99,9 +99,22 @@ final class OpenApiCoverageTest extends WebTestCase
         $operations = self::operations();
         $requests = HurlRequests::fromDirectory(self::HURL_FILES);
 
-        $unknown = \array_values(\array_filter($requests, static fn(string $request): bool => !$operations->has($request)));
+        $unknown = \array_values(\array_filter($requests, static fn(string $request): bool => null === $operations->matching($request)));
 
         self::assertSame([false, []], [[] === $requests, $unknown]);
+    }
+
+    /**
+     * The Hurl files check a running app from the outside, so an operation they never ask is one that only the tests
+     * inside the app have seen working.
+     */
+    #[Test]
+    public function every_operation_is_asked_by_a_hurl_file(): void
+    {
+        $operations = self::operations();
+        $asked = \array_map($operations->matching(...), HurlRequests::fromDirectory(self::HURL_FILES));
+
+        self::assertSame([], \array_values(\array_diff($operations->keys(), $asked)));
     }
 
     private static function operations(): OpenApiOperations

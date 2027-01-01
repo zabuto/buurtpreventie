@@ -59,18 +59,19 @@ final readonly class OpenApiOperations
     }
 
     /**
-     * Whether an operation takes this METHOD path, in which every {parameter} of the operation stands for one segment.
+     * The operation that takes this METHOD path, in which every {parameter} of the operation stands for one segment. A
+     * brace sorts after every letter, so `walkers/me` goes to the operation of that name before `walkers/{memberId}`.
      */
-    public function has(string $request): bool
+    public function matching(string $request): ?string
     {
         foreach ($this->keys() as $operation) {
             $pattern = \preg_replace('#\\\\\{[^/]+?\\\\\}#', '[^/]+', \preg_quote($operation, '#'));
             if (1 === \preg_match('#^' . $pattern . '$#', $request)) {
-                return true;
+                return $operation;
             }
         }
 
-        return false;
+        return null;
     }
 
     public static function isProblem(mixed $response): bool
