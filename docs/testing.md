@@ -177,10 +177,10 @@ with its method and nothing else is; every operation names its successful answer
 schema for each media type) and the problem answers it can give (401 and 429 off the public paths, 403 there and for any
 write, 404 with an id in the path, 409 for a write off the public paths, 422 with a body or query parameters, 400, 413
 and 415 with a JSON body); and every request in `hurl/` to `{{baseUrl}}` matches a path and method of the spec, a
-`{parameter}` standing for one segment (`HurlRequests`). `OpenApiNamingTest` holds every property and query parameter of
-the spec to camelCase, and `OutputKeyNamingTest` the keys of the array shapes in the outputs. `OpenApiSummariesTest`
-wants a summary of one sentence for every operation, given in an attribute of the controller, or in
-`nelmio_api_doc.yaml` for a route the firewall answers.
+`{parameter}` standing for one segment (`HurlRequests`), and every operation of the spec is asked by at least one of
+them. `OpenApiNamingTest` holds every property and query parameter of the spec to camelCase, and `OutputKeyNamingTest`
+the keys of the array shapes in the outputs. `OpenApiSummariesTest` wants a summary of one sentence for every operation,
+given in an attribute of the controller, or in `nelmio_api_doc.yaml` for a route the firewall answers.
 
 ## MCP tests
 
@@ -379,13 +379,18 @@ in by itself and no file needs another, so Hurl runs them in parallel by default
 | `refusals.hurl` | The 401 problems of the login endpoints |
 | `account.hurl` | A login with a code from Mailpit, the own profile and its 422, a password too short, an API token created, listed without its secret, used, refused under `/me/tokens` and revoked, the admin's token list and revoke of a member's tokens, activity, export, logout, and the same code once more |
 | `rounds.hurl` | The rounds of the coming week, one round with walkers, one with a report, the gaps, the own rounds to report, the 422 for an open or too long period, the 404s, and the 403s of the admin for signing up, reports and history |
+| `round-changes.hurl` | As the coordinator: a round planned, changed, joined, left, commented on and deleted, with its history; a report on a walked round and the lists and statistics that hold it; the 409s for a round that has not started and for a second report; the 403s for MCP of all members and for the logo |
 | `members.hurl` | The member list without email addresses, the admin list, one member, and the 422s and 404 |
-| `meeting-points-and-outcomes.hurl` | The lists for members and the admin, the 409 for a name that is taken, the 422 for half a position, the 404 for archiving |
+| `new-member.hurl` | A member added, changed, given roles and invited; their login with the invitation, their password and a login with it; then deactivated, reactivated and erased; the 401 for the invitation used twice |
+| `meeting-points-and-outcomes.hurl` | The lists for members and the admin, an outcome archived and restored, the 409 for a name that is taken and for a meeting point in use, the 422 for half a position, the 404 for archiving |
 | `settings.hurl` | The settings, a patch without fields, the 422 for a weak colour, an unknown MCP role and text as a logo, the 404 for an image no setting names |
 | `audit-log.hurl` | The log as JSON and as CSV, and the 406 for another format |
 
-Nothing changes data that a later run needs: no valid password is set, the refused patches change nothing, and the
-token made in `account.hurl` is revoked. Run them against the app under the Symfony CLI with sample data and Mailpit:
+Nothing changes data that a later run needs: a file deletes the round, report and comment it made, revokes its tokens and
+restores what it archived. What a request would change for good is checked by its refusal: a cancelled round, a removed
+logo, MCP switched off for every member. A run leaves entries in the audit log, mails in Mailpit and, from
+`new-member.hurl`, one erased member without a name. Run the files against the app under the Symfony CLI with the sample
+set `demo`, the only one with a coordinator who has a password, and Mailpit:
 
 ```sh
 hurl --test --variables-file hurl/local.variables --insecure --proxy http://127.0.0.1:7080 \
@@ -396,11 +401,11 @@ hurl --test --variables-file hurl/local.variables --insecure --proxy http://127.
   hurl/*.hurl
 ```
 
-- **Variables.** `hurl/local.variables` holds `baseUrl`, `email` and `password`: `https://buurtpreventie.wip` and
-  `beheer@example.org` with the sample password, the first admin of every sample set. `mailpitUrl` points at Mailpit;
-  `inAWeek` ends the period of the rounds and the life of the token, and `aMonthAgo` starts the period of the rounds
-  behind. Every variable is required: one that is missing
-  fails its file rather than skipping a step. Without Mailpit, run every file but `account.hurl`.
+- **Variables.** `hurl/local.variables` holds `baseUrl`, `email`, `coordinatorEmail` and `password`:
+  `https://buurtpreventie.wip`, the first admin and the coordinator of `demo`, and the sample password of both.
+  `mailpitUrl` points at Mailpit; `inAWeek` ends the period of the rounds and the life of the token, and `aMonthAgo`
+  starts the period of the rounds behind. Every variable is required: one that is missing fails its file rather than
+  skipping a step. Without Mailpit, run every file but `account.hurl`.
 - **Headers.** The app takes a changing request of the browser only from its own origin, which a browser states in
   `Sec-Fetch-Site`; without that header every changing request answers 403.
 - **Proxy.** `buurtpreventie.wip` is the domain of the Symfony CLI's local proxy (`symfony proxy:status`), which stays

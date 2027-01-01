@@ -1,6 +1,6 @@
 # Logging in with a code from the mail, the own account and API tokens. Needs mailpitUrl, as the code is read from
-# the newest mail in Mailpit, and inAWeek, the expiry of a token. The only file that asks for a code, so a run uses one
-# of the three codes an hour.
+# the newest mail to the member in Mailpit, and inAWeek, the expiry of a token. The only file that asks for a code, so a
+# run uses one of the three codes an hour.
 
 POST {{baseUrl}}/api/v1/auth/login-code
 {
@@ -23,10 +23,16 @@ header "Content-Type" contains "application/problem+json"
 jsonpath "$.type" == "urn:buurtpreventie:problem:login_code_wrong"
 jsonpath "$.attemptsLeft" == 4
 
-# The mail leaves after the response, so the newest one is not there at once.
-GET {{mailpitUrl}}/api/v1/message/latest
+# The mail leaves after the response, so the newest one is not there at once. Other files send mail to other members in
+# the meantime, so the search is for the address.
+GET {{mailpitUrl}}/api/v1/search?query=to:{{email}}&limit=1
 [Options]
 delay: 1s
+HTTP 200
+[Captures]
+mailId: jsonpath "$.messages[0].ID"
+
+GET {{mailpitUrl}}/api/v1/message/{{mailId}}
 HTTP 200
 [Captures]
 code: jsonpath "$.Text" regex /(\d{4} \d{4})/

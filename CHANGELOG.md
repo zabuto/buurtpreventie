@@ -173,6 +173,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   reads its version from there.
 - Hurl files in `hurl/`, one per subject, that check a running app from the outside; none needs another, so they
   run in parallel.
+- The Hurl files ask every operation of the API at least once, and a test keeps it so: a round from planning to
+  deletion, a report, and a member from joining to erasure among them.
 - Test coverage per class in the summary of the CI job `checks` (`composer test:coverage`), as information only.
 - CI jobs on MariaDB 10.11, MariaDB 11.8 and MySQL 8.4: migrations from an empty database, schema validation,
   every `down()`, the database tests and every sample data set.
