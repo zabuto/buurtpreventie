@@ -73,13 +73,14 @@ legacy import.
 - W3 A file outside `public/` is served, or a secret or credential is written outside `shared/`, such as to a log.
   Where: S1, S2, S11. Why: these secrets sign remember-me cookies, open the database or act as a member.
 - W4 A session, login code, invitation or token stays usable after it ended, expired or was revoked, or after its
-  member was deactivated or erased, beyond N7. Where: S1, S2, S11. Why: revocation is the answer to a leak.
+  member was deactivated or erased, beyond N4 and N7. Where: S1, S2, S11. Why: revocation is the answer to a leak.
 - W5 A change without its audit entry, or an audit log changed by P3 or P10 without `app:audit:verify` showing it,
   beyond N1. Where: S3, S6. Why: the log is how an association answers who did what.
 - W6 A denial of service as V4 defines it, such as through image decoding, CSV export or mail.
   Where: S2, S3, S5, S6, S7. Why: shared hosting has little headroom.
 - W7 An update reaches `main` unreviewed: `dependabot-automerge.yml` merges more than a patch or a minor update from 1.0
-  on, or a Composer package it does not name, or the cooldown of I31 stops holding. Where: S10. Why: what merges ships
+  on, or a Composer package it does not name, the cooldown of I31 stops holding, or `main` takes a change outside a pull
+  request with a green "CI passed" (its branch protection, in `docs/operations.md`). Where: S10. Why: what merges ships
   in `vendor/` to every installation.
 
 ## Not wanted
@@ -91,8 +92,10 @@ legacy import.
   Reason: the chain guards against a database-only attacker, not a server-wide one. Source: ADR 0007.
 - N3 What software on the same origin can do in a path installation: receive the `__Host-` cookies and pass
   `SameOriginGuard`. Reason: operator choice. Source: owner decision; `docs/admin-guide/installation.md` warns.
-- N4 A revoked or expired token that keeps working in a running `mcp:server` until it restarts. Reason: trusted
-  principal, as running it takes the files and `DATABASE_URL` (P11). Source: `docs/adr/0008-mcp-server.md`.
+- N4 What a running `mcp:server` keeps until it restarts: a token that was revoked or expired, the access and roles of a
+  member who was deactivated or erased or lost a role, outside the actions that check the member again (I49), and its
+  access after `apiAccess` or `mcpAccess` went off. Reason: trusted principal, as running it takes the files and
+  `DATABASE_URL` (P11). Source: `docs/adr/0008-mcp-server.md`.
 - N5 Other software in the hosting account (P4) reading the app's files, `shared/` included. Reason: only the hosting
   can prevent it (an account of its own, or `open_basedir`). Source: `docs/admin-guide/installation.md`.
 - N6 No HSTS while `HSTS_MAX_AGE` is 0, the default. Reason: operator choice, as a browser that has HSTS locks
@@ -287,8 +290,8 @@ legacy import.
     and it leaves the workflow that decides this alone; a later push by anyone turns automatic merging off first, and
     cannot merge while that failed. The action it uses runs in a job that only reads. Enforced:
     `tests/Workflows/DependabotAutomergeTest.php`, the branch protection in `docs/operations.md`.
-  - I45 The look-ahead job runs packages that did not go through a pull request with a token that only reads. Another job
-    writes the issue, from the report as text. Enforced: `tests/Workflows/LookaheadReportTest.php`.
+  - I45 The look-ahead job runs packages that did not go through a pull request with a token that only reads and without
+    access to the cache of GitHub Actions. Another job writes the issue, from the report as text. Enforced: `tests/Workflows/LookaheadReportTest.php`.
   - I46 The CI job `checks` runs Mago only from an archive whose attestation names its release workflow and the version and
     commit in `composer.lock`. Enforced: `ci.yml`, `tests/Workflows/VerifiedMagoTest.php`.
   - I54 A bundle of Lit comes in only seven days after the weekly job first saw its commit under that version, and never

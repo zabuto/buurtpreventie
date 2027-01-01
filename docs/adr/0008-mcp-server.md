@@ -75,7 +75,7 @@ hold anything, including text that reads as an instruction to the model.
 - A start note or cancellation reason reaches the client as typed: the server filters no free text.
 - The limits on reads hold over HTTP, on REST and MCP together. STDIO counts writes only: its process runs on the
   machine of a developer who has the database at hand too.
-- STDIO checks its token once, at start: after revoking a token, a running `mcp:server` stops only when its process
-  ends.
+- STDIO checks its token, the member and the switches once, at start: after revoking a token, deactivating the member,
+  taking a role away or switching MCP or API tokens off, a running `mcp:server` keeps its access until its process ends.
 - An update of the SDK or the bundle can break the server; the tests through the client of the SDK, per tool and per
   era, show where.

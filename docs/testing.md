@@ -19,7 +19,7 @@
 | `tests/browser/` | The browser tests, on Node and Playwright; see [Browser tests](#browser-tests) |
 | `tests/Hosting/` | The front controller in the project root, which `.htaccess` uses where the project sits in the web root; the rules of `.htaccess` and `public/.htaccess` in an Apache that the test starts on a free port and stops, skipped where Apache is not installed; and `robots.txt` |
 | `tests/Release/` | What `git archive` puts in the release: only the files the app runs on, without tests, tools or sample data |
-| `tests/Workflows/` | The job "CI passed" waits for every other job of `ci.yml` and passes only when all of them succeeded; the job `browser` starts Mailpit and the database line of `compose.yaml`, runs every engine and part, and starts WebKit in the version of the installed Playwright; an update of Dependabot merges by itself only when nothing else in `composer.lock` changes; the look-ahead job only reads, and its report reaches the issue as text; CI runs Mago only from an archive with a valid attestation |
+| `tests/Workflows/` | The job "CI passed" waits for every other job of `ci.yml` and passes only when all of them succeeded; the job `browser` starts Mailpit and the database line of `compose.yaml`, runs every engine and part, and starts WebKit in the version of the installed Playwright; an update of Dependabot merges by itself only when nothing else in `composer.lock` changes; the look-ahead job only reads and has no access to the cache, and its report reaches the issue as text; CI runs Mago only from an archive with a valid attestation |
 
 ## Kinds of tests
 

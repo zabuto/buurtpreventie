@@ -51,6 +51,16 @@ final class LookaheadReportTest extends TestCase
     }
 
     /**
+     * GitHub gives a scheduled job write access to the cache of the default branch unless the job says otherwise, and
+     * `ci.yml` installs from that cache.
+     */
+    #[Test]
+    public function the_job_that_runs_the_newest_packages_has_no_access_to_the_cache(): void
+    {
+        self::assertSame('none', CiWorkflow::jobs('weekly.yml')['lookahead']['cache-mode'] ?? null);
+    }
+
+    /**
      * @return iterable<string, array{report: string, fence: string}>
      */
     public static function reports(): iterable
