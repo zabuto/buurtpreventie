@@ -44,7 +44,8 @@ supported browser is Safari 15.0, so the scripts are ES2021. Why Lit, and why wi
 3. Import the file in `js/components/app.js` and add the screen to `renderScreen()`.
 4. Add its endpoints to `ENDPOINTS` in `js/api.js`, one per line: `FrontendApiContractTest` holds each row to the API
    description.
-5. Add its texts to both files in `i18n/`: `FrontendTextsTest` refuses a missing and an unused text.
+5. Add its texts to both files in `i18n/`: `FrontendTextsTest` refuses a missing and an unused text, and
+   `TranslationKeysTest` a text that one of the two lacks.
 6. Give a page below the tabs or My account a way back: the app on a home screen has no back button of a browser. With
    `back` in its row, `<bp-app>` renders a link to that page in the top bar. On a page that is under construction, the
    button "Back" is that way. `router.spec.js` checks each address. A page for one step, such as "Set a password",
@@ -112,12 +113,12 @@ association writes itself.
   it: a scanner or a preview that opens the page uses nothing up.
 - Once the API has accepted the secret, `#/welcome` takes the place of the address, before anything else can fail. That
   is the page to choose a password on. For fifteen minutes the login is proof enough. A reload keeps the page.
-- After those fifteen minutes the app shows the page Enter the code on that address first, as after "Send me a code by
-  email", and then the page to choose a password. The code goes to `POST /auth/confirm`: a wrong one at
-  `POST /auth/login-code/verify` would end "stay logged in". The mail leaves with the tap on "Save password" that came
-  too late, or else with "Send a new code" on the page itself, so a link on another site cannot use up the three codes
-  of an hour. Instead of the links to the login, a member gets "Not now, go to the app". A password typed when the
-  fifteen minutes pass is not kept.
+- After those fifteen minutes the app shows the page Enter the code on that address first, as after "Email me a code",
+  and then the page to choose a password. The code goes to `POST /auth/confirm`: a wrong one at `POST
+  /auth/login-code/verify` would end "stay logged in". The mail leaves with the tap on "Save password" that came too
+  late, or else with "Send a new code" on the page itself, so a link on another site cannot use up the three codes of an
+  hour. Instead of the links to the login, a member gets "Not now, go to the app". A password typed when the fifteen
+  minutes pass is not kept.
 - An ended invitation (used, expired or replaced) leads to the login page, with the reason of the API. There a new code
   is one tap away. Without a connection or with a failure of the app, the page and its address stay, to try it again.
 - A member who is logged in reads on the page Welcome who they are, and that the invitation logs them out: a phone may
@@ -201,10 +202,9 @@ member can switch. In the installed app, which iOS tells through `navigator.stan
 
 ## Logging out
 
-The button "Log out" is on `#/account`.
-`Session.logOut()` ends the session at the API and opens the login page without an address, and a login from there leads
-to Start. When the API does not answer, the walker stays logged in and the message says so. No address of the app logs
-out by itself: a link on another site could open it.
+The button "Log out" is on `#/account`. `Session.logOut()` ends the session at the API and opens the login page with no
+email address filled in, and a login from there leads to Start. When the API does not answer, the walker stays logged in
+and the message says so. No address of the app logs out by itself: a link on another site could open it.
 
 `logOut()` in `js/api.js` logs out while no other request of the page is under way. It waits for a change that is being
 saved, for ten seconds at most, and cancels every other request: a browser ignores the cookies of a cancelled request. A
@@ -233,9 +233,9 @@ reason) or `NoConnection`. `fetchFile(name)` does the same for a file and gives 
 |---|---|
 | 401, while fetching or on a change | The login page with the reason (`session-ended`); the address stays, so the login leads back to the page |
 | A failure while fetching, with nothing on the screen | A page of its own with "Try again" (`failure`); SOS and contact keeps its button for 112 |
-| A failure while fetching, with data on the screen | The data, with a message below the top bar (`problem`) |
+| A failure while fetching, with data on the screen | The data, with a message below the top bar (`problem`), always as an `alert` |
 | A change that fails | The same message. For a round, a logout and revoking an integration it also says what still holds: "You are not on the round yet." |
-| A change without a connection | The same message, as an `alert`, because it answers a tap |
+| A change without a connection | The same message, with the icon and text for no connection |
 | A change the API refuses (404, 409) | The message of the API, and fresh data. An integration that is gone gets a text of its own on the page |
 | A file of the app that does not arrive | "The app cannot load", from `index.html` |
 | A form that fails | The message in the form, with what was filled in. On "My details", "Set a password", "Notifications" and "Create a new integration", which can be longer than the screen, and on "Language", which has no button, it stands below the top bar (`problem`) |

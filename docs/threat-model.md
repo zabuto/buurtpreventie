@@ -52,8 +52,8 @@ legacy import.
 - P11 Operator. Controls: the files, the secrets in `shared/`, console commands. Trusted for: everything.
 
 ## Assets
-- A1 Personal data of members: names, email addresses, phone numbers and addresses; other members see a phone number
-  or address only with consent, and an email address never.
+- A1 Personal data of members: names, email addresses, phone numbers and addresses; other members see a phone number or
+  address only with consent, and an email address never; an admin sees them all.
 - A2 Notes of reports and comments: free text by residents, not officers, about places and addresses, possibly
   indirectly about a person. Readable only by the walkers of the round, analysts and coordinators.
 - A3 Accounts and credentials: sessions, remember-me cookies, login codes, invitations, password hashes, API tokens.
@@ -302,7 +302,7 @@ legacy import.
 - sinks: the shipped `vendor/`, CI secrets
 
 ### S11 Hosting and files
-- paths: `.htaccess`, `index.php`, `public/**`, `src/Shared/Infrastructure/Http/HttpsGuard.php`, `config/preload.php`, `config/packages/framework.yaml`, `config/packages/security.yaml`
+- paths: `.htaccess`, `index.php`, `public/**`, `src/Shared/Infrastructure/Http/HttpsGuard.php`, `src/Shared/Infrastructure/Session/**`, `config/preload.php`, `config/packages/framework.yaml`, `config/packages/security.yaml`
 - reached by: P1, P2, P4
 - input: requests for any path under the document root, `X-Forwarded-Proto`, parent-domain cookies, the account's files
 - invariants:
@@ -334,10 +334,11 @@ legacy import.
   - I40 The page to open after a login is a path behind the `#`, so a link never leads to another site. Enforced:
     `routeOf` and `replacePage` in `frontend/js/router.js`.
   - I41 `localStorage` holds no session, code, password or secret of an invitation or token: only the request for a
-    login code, also one to confirm a session, with its challenge id and the email address, until a login, a
-    confirmation, another address or the first start after an hour; the id of the member for the moment of a login or
-    logout, which tells the other tabs; and the choices on Display (light or dark, text size), which say
-    nothing about a member and stay after a logout. Enforced: `frontend/js/session.js`, `frontend/appearance.js`.
+    login code, also one to confirm a session, with its challenge id and the email address, until a login, a logout, a
+    confirmation, a code that ended, another address or the first start after an hour; the id of the member for the
+    moment of a login or logout, which tells the other tabs; and the choices on Display (light or dark, text size),
+    which say nothing about a member and stay after a logout. Enforced: `frontend/js/session.js`,
+    `frontend/appearance.js`.
   - I42 The secret of a new token is on the page that made it and nowhere else in the browser, until the member leaves
     that page; only the member copies it. Enforced: `frontend/js/screens/new-integration.js`, tested in `new-integration.spec.js`.
   - I43 A link that the page builds from a contact link or a phone number in a text of the settings opens only an

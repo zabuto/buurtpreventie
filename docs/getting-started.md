@@ -4,10 +4,9 @@ From a clean machine to a running local environment and a first change.
 
 ## Requirements
 
-- PHP 8.4.29, 8.5.14 or 8.6.1, a later release of the same line, or a later line. These minimums rise with every
-  critical PHP vulnerability, and the app and its tools do not start on an earlier release. See
-  [gotchas.md](gotchas.md). With the extensions
-  `ctype`, `iconv`, `intl`, `mbstring`, `gd` and `fileinfo`.
+- PHP with the extensions `ctype`, `iconv`, `intl`, `mbstring`, `gd` and `fileinfo`: release 8.4.29, 8.5.14 or 8.6.1, a
+  later release of the same line, or a later line. These minimums rise with every critical PHP vulnerability, and the
+  app and its tools do not start on an earlier release. See [gotchas.md](gotchas.md).
 - Composer 2.11 or later, which applies the 24-hour cooldown in `composer.json` to every update.
 - Git.
 - Docker with Compose, for the development database.
@@ -211,7 +210,7 @@ installation, is in [the user guide](user-guide/mcp.md).
 | `composer test` | All tests; the database tests skip, since only the Symfony CLI knows the database |
 | `symfony composer test` | All tests, the database tests included |
 | `composer test:unit` | Only the in-memory unit tests |
-| `composer check` | What the CI job `checks` runs: Composer, security advisories, container, deprecations, code style, Rector, PHPStan with the architecture rules, tests |
+| `composer check` | What the CI job `checks` runs: Composer, security advisories, container and YAML lint, deprecations, code style and static analysis with Mago, Rector, PHPStan with the architecture rules, tests |
 | `symfony run npm run test:chromium` in `tests/browser` | The browser tests in Chromium; needs Node and a one-time install, see [testing.md](testing.md#browser-tests) |
 | `composer openapi` | Builds the API description the app serves, after a change to a route, input or output |
 | `composer fix` | Applies Rector, Mago lint fixes and Mago formatting |

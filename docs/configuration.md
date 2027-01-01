@@ -57,16 +57,16 @@ admin sets it, also when it equals the default, and null removes it again.
 | `welcomeText`, `emergencyText` | Plain text in one or more languages, at most 2,000 characters; see [Welcome and emergency text](#welcome-and-emergency-text) | the standard text in `translations/settings.<locale>.yaml` |
 | `privacyUrl`, `accessibilityUrl` | An https address of a page of the association, at most 255 characters | none |
 | `minimumWalkers`, `maximumWalkers` | 2 to 20 and 2 to 50, the maximum at least the minimum; for new rounds only. Never 1, as nobody walks alone | 2 and 7 |
-| `reminderDaysAhead` | 1 to 7: the reminder covers the rounds of the local calendar day this many days ahead; a round signed up for later than that gets none | 1 |
-| `openRoundsMailHour` | 7 to 20: the hour (local clock) from which the one mail of the day about rounds that seek a buddy goes out | 9 |
+| `reminderDaysAhead` | Planned, not built: nothing starts the reminders. 1 to 7: the reminder covers the rounds of the local calendar day this many days ahead; a round signed up for later than that gets none | 1 |
+| `openRoundsMailHour` | Planned, not built: nothing starts the mail. 7 to 20: the hour (local clock) from which the one mail of the day about rounds that seek a buddy goes out | 9 |
 | `language` | `nl` or `en`: the language the association writes its texts in, and that of the mails to a member who has no language yet; the app itself follows the member, or the phone before a login | `nl` |
 | `apiAccess` | `true` or `false`: whether API tokens give access. `false` refuses every token from its next request (an empty 401, logged as `tokens_disabled`) and a new token (409 `api_tokens_disabled`); members still list and revoke their tokens | `true` |
 | `mcpAccess` | `true` or `false`: whether the MCP server at `/mcp` answers. With `true`, what the tools give (rounds, display names of walkers, outcomes, counts) reaches the provider of the AI client each member picks; name that in the privacy statement of the association (`privacyUrl`) before switching it on. `false` answers every request there with 404 from its next request, and `mcp:server` does not start; API tokens keep working on REST. With `apiAccess` `false` the MCP server refuses every token (401) | `false` |
-| `mcpRoles` | A list of `walker`, `coordinator`, `analyst` and `admin`: the roles a member keeps on the MCP server, unless the admin picked that member (see below). A member keeps only the roles both hold, so with only `analyst` a walker who is also an analyst gets the statistics but cannot sign up, report or comment there, also not for a round they walk. A member with none of them gets the 403 problem `mcp_not_for_role` on every MCP request, which counts toward no limit. An empty list leaves MCP to the picked members alone. REST and the app keep every role. Stored sorted, each role once | all four |
+| `mcpRoles` | A list of `walker`, `coordinator`, `analyst` and `admin`: the roles a member keeps on the MCP server, unless the admin picked that member (see below). A member keeps only the roles that are both their own and in this list, so with only `analyst` a walker who is also an analyst gets the statistics but cannot sign up, report or comment there, also not for a round they walk. A member with none of them gets the 403 problem `mcp_not_for_role` on every MCP request, which counts toward no limit. An empty list leaves MCP to the picked members alone. REST and the app keep every role. Stored sorted, each role once | all four |
 
-A colour is checked against the other colours and a minimum against the maximum as one set, so a refused value
-leaves every value of the patch unstored. The audit log names each setting that changed with its old and new value,
-except contact details, the contact links and texts, which it names without a value.
+Each colour is checked against its background and the minimum against the maximum, over the whole set, so a refused
+value leaves every value of the patch unstored. The audit log names each setting that changed with its old and new
+value, except contact details, the contact links and texts, which it names without a value.
 
 ### Contact links
 
@@ -119,7 +119,8 @@ decides which mode shows. The `GET` gives the four colours that count, whatever 
 - **Own colours**: a patch with one of the four colours makes the theme `custom`. A colour left open is that of `blue`.
 - **Back to a theme**: a patch with `colorTheme`, or with null for the default, removes the own colours. The audit log
   keeps their values.
-- A patch with a theme other than `custom` and a colour is refused: 422 `invalid_setting`, with the colour in `setting`.
+- A patch with a theme other than `custom` and a colour is refused: 422 `invalid_setting`, with the stored name
+  of the colour in `setting`, such as `brand.primary`.
 
 ### MCP per member and API tokens
 
@@ -175,7 +176,7 @@ Values in the code that no setting changes. A new limit gets a row here.
 | Statistics and summary of the reports | A period that ends after its start and lasts at most 366 days; whole local months compare with as many months before, any other period with one just as long right before | `StatisticsPeriod` |
 | Staffing gaps | `days` from 1 to 31; without it every upcoming round | `FindStaffingGaps` |
 | Own rounds | 50 by default, at most 200 per answer (`limit`) | `ListMyRounds` |
-| Buddy call | Once per round: in the first daily mail on 5, 3, 1 or 0 days before the start (local clock) that falls after the round was created and before it starts. A round without one gets no call; the app shows it | `BuddyCall::LEAD_DAYS` |
+| Buddy call | Planned, not built: nothing starts it. Once per round: in the first daily mail on 5, 3, 1 or 0 days before the start (local clock) that falls after the round was created and before it starts. A round without one gets no call; the app shows it | `BuddyCall::LEAD_DAYS` |
 | Buddy mail | Planned, not built: nothing starts it. At most one per member per local calendar day, from the hour in `openRoundsMailHour`, with every round called so far that seeks a buddy and that they do not walk, and only when one of them is new. A round that comes up later that day waits for the next one | `BuddyCaller`, `BuddyMailDays` |
 | Reminder | Planned, not built: nothing starts the reminders. One message per active walker per local calendar day, for all their rounds of that day | `Reminders` |
 
@@ -185,7 +186,7 @@ The input of a use case refuses a longer value; the column holds at least as muc
 
 | Field | Maximum (characters) |
 | --- | --- |
-| Email address | 180 |
+| Email address | 180; 255 in a request for a login code |
 | Full name, display name | 100 |
 | Phone number | 30, with at least 6 digits; digits, spaces, brackets, hyphens and a leading `+` only |
 | Address | 255 |
@@ -208,7 +209,7 @@ The input of a use case refuses a longer value; the column holds at least as muc
 | API token expiry | Always, after the moment of creation and at most 365 days later | `ApiToken::MAXIMUM_LIFETIME_IN_DAYS` |
 | Session | Cookie `__Host-buurtpreventie_session`: `Secure`, `HttpOnly`, `SameSite=Lax`, path `/`, no domain; files in `sessions/<env>/` under `STATE_DIR`; a new id at a login, a confirmation and a new password, which ends the one before it. A session nobody used for 60 minutes does not open, and its file is removed as soon as any session starts, whatever the `php.ini` of the host says. A session that starts from the stay-logged-in cookie ends with that cookie, unless the member confirms it | `config/packages/framework.yaml`, `ExpiringSessionFiles`, `MemberUser::$sessionEndsAt` |
 | Failed logins | 5 per address (or login challenge, or invitation) and IP address in 15 minutes, 30 per IP address in an hour, for IPv6 per /64 network, then 429; a successful login clears the first count | `config/packages/rate_limiter.yaml` |
-| Login code | Eight digits, 60 minutes, once, at most 5 attempts; a code that is used and a new password end the other open codes of the member | `LoginChallenge` |
+| Login code | Eight digits, 60 minutes, once, at most 5 attempts; a code that is used, a new password, a new email address, a deactivation and an erasure end the other open codes of the member | `LoginChallenge` |
 | Login code requests | 3 per address and IP address, 6 per address from all IP addresses and 10 per IP address in an hour, for IPv6 per /64 network, then 429; a logged-in member who asks for their own address has 3 an hour instead | `config/packages/rate_limiter.yaml` |
 | Requests with an API token | REST and MCP together, per token: 60 reads a minute, 2000 reads a day and 20 writes an hour, of which MCP over STDIO counts the writes only, then 429 with `Retry-After` (via MCP a tool error with `retryAfter` for a write); counted in files | `config/packages/rate_limiter.yaml` (`token_reads_per_minute`, `token_reads_per_day`, `token_writes_per_hour`) |
 | Mails about a withdrawal | 2 in 24 hours per walker and round, to the other walkers of a round that drops below its minimum; withdrawing itself has no limit | `config/packages/rate_limiter.yaml` (`withdrawal_mails`) |
@@ -216,7 +217,7 @@ The input of a use case refuses a longer value; the column holds at least as muc
 | Body of a request | At most 128 KiB, then 413; an uploaded logo or icon 2 MB | `RequestBodyLimit`, `McpBodyLimit`, `BrandImageKind` |
 | MCP sessions | Only for a client of the handshake era: the negotiated revision and what the client says about itself, one hour, in `var/cache/<env>/mcp-sessions/` | `config/packages/mcp.yaml` |
 | Invitation | `bpi_` and 64 hexadecimal characters, stored as SHA-256; 48 hours, once; a new invitation, a login by any method, a new password, a new email address and a deactivation end the open ones, and one whose link an admin saw works only while they are an active admin | `Invitation` |
-| Stay logged in | Cookie `__Host-buurtpreventie_remember` for 90 days from the login, however often it is used: `Secure`, `HttpOnly`, `SameSite=Lax`, path `/`, no domain; ends with a new password, a deactivation or a new email address given by someone else | `config/packages/security.yaml` |
+| Stay logged in | Cookie `__Host-buurtpreventie_remember` for 90 days from the login, however often it is used: `Secure`, `HttpOnly`, `SameSite=Lax`, path `/`, no domain; ends with a new password, a deactivation or a new email address given by someone else. The device that sets the new password gets a new cookie, for 90 days from then | `config/packages/security.yaml` |
 | Recent login | 15 minutes after a login or a confirmation with a code or password; needed for a new password, a new API token, adding or reactivating a member with a role, changing the email address of a member, changing roles, erasing a member and seeing the secret of an invitation. A console command run as a member counts as recent | `TokenRecentAuthentication`, `RunAs` |
 | Own activity | 50 entries per page, newest first | `ListOwnActivityHandler::PAGE_SIZE` |
 | Activity in the export of own data | The newest 10,000 entries | `ExportOwnDataHandler` |

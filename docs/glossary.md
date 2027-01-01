@@ -35,7 +35,7 @@ dezelfde naam.
 | Opmerking | `RoundComment` | Opmerking bij een ronde, met auteur |
 | Lid | `Member` | Profiel: naam, contactgegevens, rollen |
 | Eerste beheerder | `AddFirstAdmin` | Het systeem voegt de eerste beheerder toe, alleen zolang er geen actieve beheerder is |
-| Verwijderd lid | `erasedAt` | Gewist lid: geen naam, weergavenaam of contactgegevens; staat in historie en auditlog in beeld als "verwijderd lid" |
+| Verwijderd lid | `erasedAt` | Gewist lid: geen naam, weergavenaam of contactgegevens; staat in historie en auditlog zonder naam ("verwijderd lid" in beeld is gepland, niet gebouwd) |
 | Volledige naam | `name` | Naam van een lid; doorzoekbaar, niet uniek |
 | Weergavenaam | `displayName` | Unieke naam in rondes, lijsten en auditlog, zoals "Jan H." |
 | Zoeksleutel | `LookupKey` | Naam zonder hoofdletters, accenten, leestekens en dubbele spaties; zoeken en uniek zijn gaan hierop |
@@ -43,7 +43,7 @@ dezelfde naam.
 | Toestemming contactgegevens | `consentContactShare` | Andere leden zien telefoon en adres alleen hiermee; de beheerder ziet ze altijd |
 | Certificaat | `certified` | Lid heeft een certificaat (in de legacy-app: `credited`) |
 | Melding bij open ronde | `notifyOpenRounds`, `ChangeOpenRoundNotifications` | Lid wil bericht over een ronde die een loopmaatje zoekt; alleen het lid zelf zet dit aan of uit |
-| Taal van een lid | `language` op `Member`, `Language`, `ChangeLanguage` | De taal waarin het lid de app en de mails leest: `nl` of `en`; leeg tot de eerste keer inloggen, dan geldt voor de mails de taal van de vereniging |
+| Taal van een lid | `language` op `Member`, `Language`, `ChangeLanguage` | De taal waarin het lid de app en de mails leest: `nl` of `en`; leeg tot de eerste keer inloggen; tot die tijd geldt voor de mails de taal van de vereniging |
 | Oproep loopmaatje | `BuddyCall`, `NotifyBuddyNeeded` | Eén oproep per ronde die nog een loopmaatje zoekt, in de mail van 5, 3 of 1 dag vóór de start of van de dag zelf |
 | Mail over open rondes | `BuddyCaller`, `BuddyMailDay` | Eén mail per dag op het ingestelde uur (`openRoundsMailHour`), met alle rondes waarvoor de oproep is gedaan en die een loopmaatje zoeken |
 | Coördinator | `coordinator` | Rol: wijzigt rondes, handelt namens lopers |
@@ -69,11 +69,11 @@ dezelfde naam.
 | Contrast | `Color::contrastWith()`, `InsufficientContrast` | Verhouding tussen een kleur en de achtergrond (WCAG): 4,5 : 1 voor tekst, 3 : 1 voor randen en focus |
 | Contact en melden | `community.contact_links`, `ContactLinks`, `ContactLink` | De rijen op Spoed en contact die de beheerder instelt, hooguit vijf: een naam, een webadres of telefoonnummer en een toelichting, zoals de groep van de buurt of het meldpunt van de gemeente; alleen voor ingelogde leden |
 | Hashketen | `AuditChain`, `chain_position`, `chain_hash`, `ChainVerifier` | Elke auditregel draagt een HMAC over zijn vaste velden en de hash van de vorige regel, zodat geknoei in de database opvalt. Er zijn er twee: `logins` voor regels over inloggen en `actions` voor alle andere |
-| Kop | `AuditChainMark` | De laatste regel van een hashketen; wie een regel schrijft, vergrendelt als laatste stap eerst de kop van `actions` |
+| Kop | `AuditChainMark` | De laatste regel van een hashketen; wie een regel schrijft, vergrendelt aan het eind van de transactie eerst de kop van `actions` en daarna, voor een regel over inloggen, die van `logins` |
 | Keten controleren | `VerifyAuditChain`, `app:audit:verify` | Meldt per hashketen tot welke regel die klopt, of de eerste regel die niet klopt |
 | Inlogcode | `LoginChallenge`, `RequestLoginCode` | Code van acht cijfers per mail, 60 minuten geldig; werkt alleen samen met de aanvraag (`challengeId`) uit de browser die hem aanvroeg |
 | Uitnodiging | `Invitation`, `IssueInvitation`, `InviteMember` | Link per mail die een lid één keer inlogt, 48 uur geldig |
-| Ingelogd blijven | `remember_me`, cookie `__Host-buurtpreventie_remember` | 90 dagen ingelogd op een toestel, geteld vanaf het inloggen; vervalt bij een nieuw wachtwoord en bij deactiveren |
+| Ingelogd blijven | `remember_me`, cookie `__Host-buurtpreventie_remember` | 90 dagen ingelogd op een toestel, geteld vanaf het inloggen; vervalt bij een nieuw wachtwoord, bij deactiveren en als een beheerder het e-mailadres van het lid wijzigt |
 | Recent ingelogd | `RecentAuthentication` | In de laatste 15 minuten ingelogd of bevestigd; nodig voor gevoelige acties |
 | Scope | `TokenScope`: `read`, `write`, `admin` | Wat een API-token mag: lezen, wijzigen, of `/api/v1/admin/`; rol en scope moeten allebei kloppen |
 | Geschiedenis van een ronde | `GetRoundHistory` | De auditregels over één ronde, voor de coördinator |
