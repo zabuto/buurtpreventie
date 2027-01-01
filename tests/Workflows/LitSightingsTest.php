@@ -49,8 +49,8 @@ final class LitSightingsTest extends TestCase
 
         $exitCode = $this->record(\sprintf("printf '%%s' '%s'", $titles));
 
-        self::assertSame(0, $exitCode);
-        self::assertStringEqualsFile($this->folder . '/titles', $titles);
+        $this->assertSame(0, $exitCode);
+        $this->assertStringEqualsFile($this->folder . '/titles', $titles);
     }
 
     #[Test]
@@ -58,8 +58,8 @@ final class LitSightingsTest extends TestCase
     {
         $exitCode = $this->record('exit 0');
 
-        self::assertSame(0, $exitCode);
-        self::assertStringEqualsFile($this->folder . '/titles', '');
+        $this->assertSame(0, $exitCode);
+        $this->assertStringEqualsFile($this->folder . '/titles', '');
     }
 
     #[Test]
@@ -67,8 +67,8 @@ final class LitSightingsTest extends TestCase
     {
         $exitCode = $this->record('exit 1');
 
-        self::assertSame(1, $exitCode);
-        self::assertStringEqualsFile($this->folder . '/titles', '');
+        $this->assertSame(1, $exitCode);
+        $this->assertStringEqualsFile($this->folder . '/titles', '');
     }
 
     private function record(string $php): int

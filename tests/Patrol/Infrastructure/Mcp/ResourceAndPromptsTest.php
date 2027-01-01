@@ -34,22 +34,22 @@ final class ResourceAndPromptsTest extends McpTestCase
 
         $contents = self::connect($browser)->readResource('buurtpreventie://config')->contents;
 
-        self::assertCount(1, $contents);
-        self::assertInstanceOf(TextResourceContents::class, $contents[0]);
-        self::assertSame('application/json', $contents[0]->mimeType);
+        $this->assertCount(1, $contents);
+        $this->assertInstanceOf(TextResourceContents::class, $contents[0]);
+        $this->assertSame('application/json', $contents[0]->mimeType);
         $config = \json_decode($contents[0]->text, associative: true, flags: \JSON_THROW_ON_ERROR);
-        self::assertIsArray($config);
-        self::assertSame(
+        $this->assertIsArray($config);
+        $this->assertSame(
             ['associationName', 'language', 'minimumWalkers', 'maximumWalkers', 'meetingPoints', 'outcomes'],
             \array_keys($config),
         );
-        self::assertSame(['Buurtpreventie Voorbeeldwijk', 'nl', 2, 7], [
+        $this->assertSame(['Buurtpreventie Voorbeeldwijk', 'nl', 2, 7], [
             $config['associationName'],
             $config['language'],
             $config['minimumWalkers'],
             $config['maximumWalkers'],
         ]);
-        self::assertStringNotContainsString('9876', $contents[0]->text);
+        $this->assertStringNotContainsString('9876', $contents[0]->text);
     }
 
     #[Test]
@@ -60,9 +60,9 @@ final class ResourceAndPromptsTest extends McpTestCase
 
         $text = self::prompt(self::connect($browser), 'monthly_report', ['month' => '2026-10']);
 
-        self::assertStringContainsString('from 2026-10-01T00:00:00+02:00 and to 2026-11-01T00:00:00+01:00', $text);
-        self::assertStringContainsString('report_summary', $text);
-        self::assertStringContainsString('Write in Dutch.', $text);
+        $this->assertStringContainsString('from 2026-10-01T00:00:00+02:00 and to 2026-11-01T00:00:00+01:00', $text);
+        $this->assertStringContainsString('report_summary', $text);
+        $this->assertStringContainsString('Write in Dutch.', $text);
     }
 
     /**
@@ -77,13 +77,13 @@ final class ResourceAndPromptsTest extends McpTestCase
 
         $text = self::prompt(self::connect($browser), 'monthly_report', ['month' => '2026-10']);
 
-        self::assertStringContainsString(
+        $this->assertStringContainsString(
             'Start with one line saying that this is a draft, which the reader checks before using it.',
             $text,
         );
-        self::assertStringContainsString('Name the period, 1 to 31 October 2026, and the tools the counts come from.', $text);
-        self::assertStringContainsString('Give only numbers a tool returned; do not calculate any yourself.', $text);
-        self::assertStringContainsString('When a count is missing, say so instead of guessing it.', $text);
+        $this->assertStringContainsString('Name the period, 1 to 31 October 2026, and the tools the counts come from.', $text);
+        $this->assertStringContainsString('Give only numbers a tool returned; do not calculate any yourself.', $text);
+        $this->assertStringContainsString('When a count is missing, say so instead of guessing it.', $text);
     }
 
     #[Test]
@@ -106,8 +106,8 @@ final class ResourceAndPromptsTest extends McpTestCase
 
         $text = self::prompt(self::connect($browser), 'plan_week');
 
-        self::assertStringContainsString('from 2026-11-23T00:00:00+01:00 to 2026-11-30T00:00:00+01:00', $text);
-        self::assertStringContainsString('Write in English.', $text);
+        $this->assertStringContainsString('from 2026-11-23T00:00:00+01:00 to 2026-11-30T00:00:00+01:00', $text);
+        $this->assertStringContainsString('Write in English.', $text);
     }
 
     #[Test]
@@ -118,7 +118,7 @@ final class ResourceAndPromptsTest extends McpTestCase
 
         $text = self::prompt(self::connect($browser), 'plan_week', ['weekStart' => '2027-03-25']);
 
-        self::assertStringContainsString('from 2027-03-25T00:00:00+01:00 to 2027-04-01T00:00:00+02:00', $text);
+        $this->assertStringContainsString('from 2027-03-25T00:00:00+01:00 to 2027-04-01T00:00:00+02:00', $text);
     }
 
     /**

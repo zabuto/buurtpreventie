@@ -35,8 +35,8 @@ final class SummariseRoundReportsToolTest extends McpTestCase
 
         $summary = self::call(self::connect($browser), 'report_summary', self::PERIOD);
 
-        self::assertSame(1, $summary['incidents']);
-        self::assertSame(self::rest($browser, '/api/v1/reports/summary', self::PERIOD), $summary);
+        $this->assertSame(1, $summary['incidents']);
+        $this->assertSame(self::rest($browser, '/api/v1/reports/summary', self::PERIOD), $summary);
     }
 
     #[Test]
@@ -47,6 +47,6 @@ final class SummariseRoundReportsToolTest extends McpTestCase
 
         $problem = self::failure(self::connect($browser), 'report_summary', self::PERIOD);
 
-        self::assertSame('urn:buurtpreventie:problem:access_denied', $problem['type']);
+        $this->assertSame('urn:buurtpreventie:problem:access_denied', $problem['type']);
     }
 }

@@ -19,10 +19,10 @@ final class BrowserJobMatrixTest extends TestCase
     public function every_engine_of_the_browser_tests_has_a_job(): void
     {
         $config = (string) \file_get_contents(__DIR__ . '/../browser/playwright.config.js');
-        self::assertSame(1, \preg_match('/^const ENGINES = \[(.+)\];$/m', $config, $match));
+        $this->assertSame(1, \preg_match('/^const ENGINES = \[(.+)\];$/m', $config, $match));
         \preg_match_all("/'(\\w+)'/", $match[1], $engines);
 
-        self::assertEqualsCanonicalizing($engines[1], self::matrix('engine'));
+        $this->assertEqualsCanonicalizing($engines[1], self::matrix('engine'));
     }
 
     #[Test]
@@ -31,7 +31,7 @@ final class BrowserJobMatrixTest extends TestCase
         $parts = self::matrix('part');
         $count = \count($parts);
 
-        self::assertSame(\array_map(static fn(int $part): string => \sprintf('%d of %d', $part, $count), \range(1, $count)), $parts);
+        $this->assertSame(\array_map(static fn(int $part): string => \sprintf('%d of %d', $part, $count), \range(1, $count)), $parts);
     }
 
     /**

@@ -43,8 +43,8 @@ final class ProductionLogTest extends KernelTestCase
 
         $response = $kernel->handle(Request::create('https://buurtpreventie.example.org/api/v1/me'));
 
-        self::assertSame(401, $response->getStatusCode());
-        self::assertStringContainsString('[notice]', (string) \file_get_contents($this->log));
+        $this->assertSame(401, $response->getStatusCode());
+        $this->assertStringContainsString('[notice]', (string) \file_get_contents($this->log));
     }
 
     /**
@@ -58,8 +58,8 @@ final class ProductionLogTest extends KernelTestCase
 
         $response = $kernel->handle(Request::create('http://buurtpreventie.example.org/api/v1/me'));
 
-        self::assertSame(403, $response->getStatusCode());
-        self::assertSame('', (string) \file_get_contents($this->log));
+        $this->assertSame(403, $response->getStatusCode());
+        $this->assertSame('', (string) \file_get_contents($this->log));
     }
 
     /**
@@ -72,6 +72,6 @@ final class ProductionLogTest extends KernelTestCase
 
         $kernel->handle(Request::create('https://buurtpreventie.example.org/nothing-here', server: ['HTTP_REFERER' => "a\n[notice] b"]));
 
-        self::assertStringContainsString('a\n[notice] b', (string) \file_get_contents($this->log));
+        $this->assertStringContainsString('a\n[notice] b', (string) \file_get_contents($this->log));
     }
 }

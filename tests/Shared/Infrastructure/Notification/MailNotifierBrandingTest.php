@@ -36,6 +36,6 @@ final class MailNotifierBrandingTest extends ApiTestCase
 
         self::service(MailNotifier::class)->send(new Notification($member->id(), 'account.login_code', ['code' => '4829 1375', 'minutes' => 60]));
 
-        self::assertSame([1, 1], [$settings->allReads - $settingReads, $images->contentReads - $imageReads]);
+        $this->assertSame([1, 1], [$settings->allReads - $settingReads, $images->contentReads - $imageReads]);
     }
 }

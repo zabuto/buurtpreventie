@@ -26,13 +26,13 @@ final class ConfirmationAuthenticatorTest extends PasswordLoginTestCase
         $client = self::client();
         $member = self::actingAs($client);
         self::withPassword($member);
-        self::assertFalse(self::probe($client)['recent'] ?? null);
+        $this->assertFalse(self::probe($client)['recent'] ?? null);
 
         self::confirm($client, self::PASSWORD);
 
         self::assertResponseStatusCodeSame(204);
-        self::assertSame(['memberId' => $member->id()->toRfc4122(), 'roles' => ['walker'], 'channel' => 'web', 'recent' => true], self::probe($client));
-        self::assertSame([], self::service(RecordingAuditTrail::class)->recorded);
+        $this->assertSame(['memberId' => $member->id()->toRfc4122(), 'roles' => ['walker'], 'channel' => 'web', 'recent' => true], self::probe($client));
+        $this->assertSame([], self::service(RecordingAuditTrail::class)->recorded);
     }
 
     /**
@@ -52,7 +52,7 @@ final class ConfirmationAuthenticatorTest extends PasswordLoginTestCase
         $confirmed = self::probe($client)['recent'] ?? null;
         self::useCookies($client, $copy);
         $client->request('GET', '/api/v1/_probe-identity');
-        self::assertSame([true, 401], [$confirmed, $client->getResponse()->getStatusCode()]);
+        $this->assertSame([true, 401], [$confirmed, $client->getResponse()->getStatusCode()]);
     }
 
     #[Test]
@@ -65,8 +65,8 @@ final class ConfirmationAuthenticatorTest extends PasswordLoginTestCase
         self::confirm($client, 'lantaarn-paal-43', ip: '192.0.2.57');
 
         self::assertResponseStatusCodeSame(401);
-        self::assertSame('urn:buurtpreventie:problem:login_failed', self::json($client)['type'] ?? null);
-        self::assertEquals(
+        $this->assertSame('urn:buurtpreventie:problem:login_failed', self::json($client)['type'] ?? null);
+        $this->assertEquals(
             [new AuditedAction(
                 'account.login_failed',
                 'member',
@@ -79,7 +79,7 @@ final class ConfirmationAuthenticatorTest extends PasswordLoginTestCase
             )],
             self::service(RecordingAuditTrail::class)->recorded,
         );
-        self::assertSame([$member->id()->toRfc4122(), false], [self::probe($client)['memberId'] ?? null, self::probe($client)['recent'] ?? null]);
+        $this->assertSame([$member->id()->toRfc4122(), false], [self::probe($client)['memberId'] ?? null, self::probe($client)['recent'] ?? null]);
     }
 
     /**
@@ -95,7 +95,7 @@ final class ConfirmationAuthenticatorTest extends PasswordLoginTestCase
         self::confirm($client, 'lantaarn-paal-43');
 
         self::assertResponseStatusCodeSame(401);
-        self::assertNotNull(self::rememberMeCookie($client));
+        $this->assertNotNull(self::rememberMeCookie($client));
     }
 
     /**
@@ -114,7 +114,7 @@ final class ConfirmationAuthenticatorTest extends PasswordLoginTestCase
             $statuses[] = $client->getResponse()->getStatusCode();
         }
 
-        self::assertSame([401, 401, 401, 401, 401, 429], $statuses);
+        $this->assertSame([401, 401, 401, 401, 401, 429], $statuses);
     }
 
     #[Test]
@@ -126,7 +126,7 @@ final class ConfirmationAuthenticatorTest extends PasswordLoginTestCase
         self::confirm($client, self::PASSWORD);
 
         self::assertResponseStatusCodeSame(401);
-        self::assertSame('urn:buurtpreventie:problem:login_failed', self::json($client)['type'] ?? null);
+        $this->assertSame('urn:buurtpreventie:problem:login_failed', self::json($client)['type'] ?? null);
     }
 
     #[Test]
@@ -137,7 +137,7 @@ final class ConfirmationAuthenticatorTest extends PasswordLoginTestCase
         self::confirm($client, self::PASSWORD);
 
         self::assertResponseStatusCodeSame(401);
-        self::assertSame('urn:buurtpreventie:problem:unauthorized', self::json($client)['type'] ?? null);
+        $this->assertSame('urn:buurtpreventie:problem:unauthorized', self::json($client)['type'] ?? null);
     }
 
     #[Test]

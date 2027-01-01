@@ -23,8 +23,8 @@ final class RoundStatisticsToolTest extends McpTestCase
 
         $statistics = self::call(self::connect($browser), 'round_statistics', self::PERIOD);
 
-        self::assertSame(1, \is_array($statistics['total']) ? $statistics['total']['walked'] : null);
-        self::assertSame(self::rest($browser, '/api/v1/stats', self::PERIOD), $statistics);
+        $this->assertSame(1, \is_array($statistics['total']) ? $statistics['total']['walked'] : null);
+        $this->assertSame(self::rest($browser, '/api/v1/stats', self::PERIOD), $statistics);
     }
 
     #[Test]
@@ -35,7 +35,7 @@ final class RoundStatisticsToolTest extends McpTestCase
 
         $problem = self::failure(self::connect($browser), 'round_statistics', self::PERIOD);
 
-        self::assertSame('urn:buurtpreventie:problem:access_denied', $problem['type']);
+        $this->assertSame('urn:buurtpreventie:problem:access_denied', $problem['type']);
     }
 
     #[Test]
@@ -46,6 +46,6 @@ final class RoundStatisticsToolTest extends McpTestCase
 
         $problem = self::failure(self::connect($browser), 'round_statistics', ['from' => '2026-01-01T00:00:00+01:00', 'to' => '2027-03-01T00:00:00+01:00']);
 
-        self::assertSame('urn:buurtpreventie:problem:invalid_period', $problem['type']);
+        $this->assertSame('urn:buurtpreventie:problem:invalid_period', $problem['type']);
     }
 }

@@ -59,7 +59,7 @@ final class MemberListEndpointsTest extends ApiTestCase
         $client->request('GET', '/api/v1/members', ['search' => 'Piet']);
 
         self::assertResponseIsSuccessful();
-        self::assertSame(
+        $this->assertSame(
             [['displayName' => 'Piet V.', 'name' => null, 'phone' => '06 1234 5678', 'address' => 'Dorpsstraat 1']],
             \array_map(static fn(array $member): array => \array_diff_key($member, ['id' => true]), self::members($client)),
         );
@@ -77,7 +77,7 @@ final class MemberListEndpointsTest extends ApiTestCase
 
         $client->request('GET', '/api/v1/members');
 
-        self::assertSame(['Ingelogd L.'], \array_column(self::members($client), 'displayName'));
+        $this->assertSame(['Ingelogd L.'], \array_column(self::members($client), 'displayName'));
     }
 
     #[DataProvider('readers')]

@@ -43,8 +43,8 @@ final class ApiTokenEndpointsTest extends PasswordLoginTestCase
 
         self::assertResponseStatusCodeSame(201);
         $answer = self::json($client);
-        self::assertSame(self::NEW_SECRET, $answer['token'] ?? null);
-        self::assertIsString($answer['id'] ?? null);
+        $this->assertSame(self::NEW_SECRET, $answer['token'] ?? null);
+        $this->assertIsString($answer['id'] ?? null);
     }
 
     #[Test]
@@ -55,7 +55,7 @@ final class ApiTokenEndpointsTest extends PasswordLoginTestCase
 
         $client->request('GET', '/api/v1/_probe-identity', server: ['HTTP_AUTHORIZATION' => 'Bearer ' . self::NEW_SECRET]);
 
-        self::assertSame('api', self::json($client)['channel'] ?? null);
+        $this->assertSame('api', self::json($client)['channel'] ?? null);
     }
 
     /**
@@ -94,8 +94,8 @@ final class ApiTokenEndpointsTest extends PasswordLoginTestCase
         $client->request('GET', '/api/v1/me/tokens');
 
         self::assertResponseIsSuccessful();
-        self::assertSame(['Agenda'], self::listedNames($client));
-        self::assertStringNotContainsString(\substr(self::NEW_SECRET, 4), (string) $client->getResponse()->getContent());
+        $this->assertSame(['Agenda'], self::listedNames($client));
+        $this->assertStringNotContainsString(\substr(self::NEW_SECRET, 4), (string) $client->getResponse()->getContent());
     }
 
     #[Test]
@@ -107,7 +107,7 @@ final class ApiTokenEndpointsTest extends PasswordLoginTestCase
         $client->jsonRequest('POST', '/api/v1/me/tokens', self::NEW_TOKEN);
 
         self::assertResponseStatusCodeSame(403);
-        self::assertSame('urn:buurtpreventie:problem:reauthentication_required', self::json($client)['type'] ?? null);
+        $this->assertSame('urn:buurtpreventie:problem:reauthentication_required', self::json($client)['type'] ?? null);
     }
 
     #[Test]
@@ -119,7 +119,7 @@ final class ApiTokenEndpointsTest extends PasswordLoginTestCase
         $client->jsonRequest('POST', '/api/v1/me/tokens', self::NEW_TOKEN);
 
         self::assertResponseStatusCodeSame(409);
-        self::assertSame('urn:buurtpreventie:problem:api_tokens_disabled', self::json($client)['type'] ?? null);
+        $this->assertSame('urn:buurtpreventie:problem:api_tokens_disabled', self::json($client)['type'] ?? null);
     }
 
     /**
@@ -131,16 +131,16 @@ final class ApiTokenEndpointsTest extends PasswordLoginTestCase
         $client = self::loggedIn();
         $client->jsonRequest('POST', '/api/v1/me/tokens', self::NEW_TOKEN);
         $id = self::json($client)['id'] ?? null;
-        self::assertIsString($id);
+        $this->assertIsString($id);
         self::switchApiTokensOff();
 
         $client->request('GET', '/api/v1/me/tokens');
         $listed = self::listedNames($client);
         $client->request('DELETE', '/api/v1/me/tokens/' . $id);
 
-        self::assertSame(['Agenda'], $listed);
+        $this->assertSame(['Agenda'], $listed);
         self::assertResponseStatusCodeSame(204);
-        self::assertNotNull(self::service(InMemoryApiTokenRepository::class)->get(Uuid::fromString($id))->revokedAt());
+        $this->assertNotNull(self::service(InMemoryApiTokenRepository::class)->get(Uuid::fromString($id))->revokedAt());
     }
 
     #[Test]
@@ -151,8 +151,8 @@ final class ApiTokenEndpointsTest extends PasswordLoginTestCase
         $client->jsonRequest('POST', '/api/v1/me/tokens', [...self::NEW_TOKEN, 'expiresAt' => '2027-11-16T11:00:01+01:00']);
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSame('urn:buurtpreventie:problem:invalid_token_expiry', self::json($client)['type'] ?? null);
-        self::assertSame('Choose a date within a year.', self::json($client)['title'] ?? null);
+        $this->assertSame('urn:buurtpreventie:problem:invalid_token_expiry', self::json($client)['type'] ?? null);
+        $this->assertSame('Choose a date within a year.', self::json($client)['title'] ?? null);
     }
 
     /**
@@ -177,9 +177,9 @@ final class ApiTokenEndpointsTest extends PasswordLoginTestCase
         $client->jsonRequest('POST', '/api/v1/me/tokens', [...self::NEW_TOKEN, 'name' => $name]);
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSame('urn:buurtpreventie:problem:invalid_input', self::json($client)['type'] ?? null);
+        $this->assertSame('urn:buurtpreventie:problem:invalid_input', self::json($client)['type'] ?? null);
         $client->request('GET', '/api/v1/me/tokens');
-        self::assertSame([], self::listedNames($client));
+        $this->assertSame([], self::listedNames($client));
     }
 
     #[Test]
@@ -190,7 +190,7 @@ final class ApiTokenEndpointsTest extends PasswordLoginTestCase
         $client->jsonRequest('POST', '/api/v1/me/tokens', ['name' => 'Agenda', 'scopes' => ['read']]);
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSame('urn:buurtpreventie:problem:invalid_input', self::json($client)['type'] ?? null);
+        $this->assertSame('urn:buurtpreventie:problem:invalid_input', self::json($client)['type'] ?? null);
     }
 
     #[Test]
@@ -199,7 +199,7 @@ final class ApiTokenEndpointsTest extends PasswordLoginTestCase
         $client = self::loggedIn();
         $client->jsonRequest('POST', '/api/v1/me/tokens', self::NEW_TOKEN);
         $id = self::json($client)['id'] ?? null;
-        self::assertIsString($id);
+        $this->assertIsString($id);
 
         $client->request('DELETE', '/api/v1/me/tokens/' . $id);
 
@@ -218,7 +218,7 @@ final class ApiTokenEndpointsTest extends PasswordLoginTestCase
         $client->request('DELETE', '/api/v1/me/tokens/' . $token->id()->toRfc4122());
 
         self::assertResponseStatusCodeSame(403);
-        self::assertNull($token->revokedAt());
+        $this->assertNull($token->revokedAt());
     }
 
     /**
@@ -252,7 +252,7 @@ final class ApiTokenEndpointsTest extends PasswordLoginTestCase
         $client->jsonRequest($method, $path, self::NEW_TOKEN, ['HTTP_AUTHORIZATION' => 'Bearer ' . self::OTHER_SECRET]);
 
         self::assertResponseStatusCodeSame(403);
-        self::assertSame('urn:buurtpreventie:problem:browser_only', self::json($client)['type'] ?? null);
+        $this->assertSame('urn:buurtpreventie:problem:browser_only', self::json($client)['type'] ?? null);
     }
 
     private static function switchApiTokensOff(): void

@@ -47,7 +47,7 @@ final class LoginCodeAuthenticatorTest extends ApiTestCase
 
         self::assertResponseStatusCodeSame(204);
         $client->request('GET', '/api/v1/_probe-identity');
-        self::assertSame(['memberId' => $jan->id()->toRfc4122(), 'roles' => ['walker'], 'channel' => 'web', 'recent' => true], self::json($client));
+        $this->assertSame(['memberId' => $jan->id()->toRfc4122(), 'roles' => ['walker'], 'channel' => 'web', 'recent' => true], self::json($client));
     }
 
     #[Test]
@@ -62,7 +62,7 @@ final class LoginCodeAuthenticatorTest extends ApiTestCase
 
         self::verify($client, self::CHALLENGE, '48291375');
 
-        self::assertFalse($invitation->isOpenAt($now));
+        $this->assertFalse($invitation->isOpenAt($now));
     }
 
     #[Test]
@@ -74,7 +74,7 @@ final class LoginCodeAuthenticatorTest extends ApiTestCase
 
         self::verify($client, self::CHALLENGE, '48291375', ip: '192.0.2.57');
 
-        self::assertEquals(
+        $this->assertEquals(
             [new AuditedAction(
                 'account.logged_in',
                 'member',
@@ -98,7 +98,7 @@ final class LoginCodeAuthenticatorTest extends ApiTestCase
 
         self::verify($client, self::CHALLENGE, '48291375');
 
-        self::assertEquals(
+        $this->assertEquals(
             self::service(MockClock::class)->now(),
             self::service(InMemoryAccountRepository::class)->ofMember($jan->id())?->lastLoginAt(),
         );
@@ -136,7 +136,7 @@ final class LoginCodeAuthenticatorTest extends ApiTestCase
         self::verify($client, self::CHALLENGE, '48291376', ip: '192.0.2.57');
 
         self::assertResponseStatusCodeSame(401);
-        self::assertSame(
+        $this->assertSame(
             [
                 'type' => 'urn:buurtpreventie:problem:login_code_wrong',
                 'title' => 'This code is not correct.',
@@ -145,7 +145,7 @@ final class LoginCodeAuthenticatorTest extends ApiTestCase
             ],
             self::json($client),
         );
-        self::assertEquals(
+        $this->assertEquals(
             [new AuditedAction(
                 'account.login_failed',
                 'member',
@@ -158,7 +158,7 @@ final class LoginCodeAuthenticatorTest extends ApiTestCase
             )],
             self::service(RecordingAuditTrail::class)->recorded,
         );
-        self::assertContains('wrong_code', self::loggedReasons());
+        $this->assertContains('wrong_code', self::loggedReasons());
     }
 
     #[Test]
@@ -172,7 +172,7 @@ final class LoginCodeAuthenticatorTest extends ApiTestCase
         self::verify($client, self::OTHER_CHALLENGE, '48291375');
 
         self::assertResponseStatusCodeSame(401);
-        self::assertSame('urn:buurtpreventie:problem:login_code_wrong', self::json($client)['type'] ?? null);
+        $this->assertSame('urn:buurtpreventie:problem:login_code_wrong', self::json($client)['type'] ?? null);
     }
 
     /**
@@ -186,13 +186,13 @@ final class LoginCodeAuthenticatorTest extends ApiTestCase
         for ($attempt = 1; $attempt <= 4; ++$attempt) {
             self::verify($client, self::CHALLENGE, '00000000');
         }
-        self::assertSame(1, self::json($client)['attemptsLeft'] ?? null);
+        $this->assertSame(1, self::json($client)['attemptsLeft'] ?? null);
         self::verify($client, self::CHALLENGE, '00000000');
 
         self::verify($client, self::CHALLENGE, '48291375', ip: '192.0.2.58');
 
         self::assertResponseStatusCodeSame(401);
-        self::assertSame(self::CODE_ENDED, self::json($client));
+        $this->assertSame(self::CODE_ENDED, self::json($client));
     }
 
     #[Test]
@@ -205,7 +205,7 @@ final class LoginCodeAuthenticatorTest extends ApiTestCase
         self::verify($client, self::CHALLENGE, '48291375');
 
         self::assertResponseStatusCodeSame(401);
-        self::assertSame(self::CODE_ENDED, self::json($client));
+        $this->assertSame(self::CODE_ENDED, self::json($client));
     }
 
     /**
@@ -223,7 +223,7 @@ final class LoginCodeAuthenticatorTest extends ApiTestCase
         self::verify($client, self::OTHER_CHALLENGE, '10572946');
 
         self::assertResponseStatusCodeSame(401);
-        self::assertSame('urn:buurtpreventie:problem:login_code_wrong', self::json($client)['type'] ?? null);
+        $this->assertSame('urn:buurtpreventie:problem:login_code_wrong', self::json($client)['type'] ?? null);
     }
 
     #[Test]
@@ -294,7 +294,7 @@ final class LoginCodeAuthenticatorTest extends ApiTestCase
         self::verify($client, $challengeId, '48291375');
 
         self::assertResponseStatusCodeSame(401);
-        self::assertSame(self::CODE_ENDED, self::json($client));
+        $this->assertSame(self::CODE_ENDED, self::json($client));
     }
 
     /**
@@ -310,8 +310,8 @@ final class LoginCodeAuthenticatorTest extends ApiTestCase
         self::verify($client, self::CHALLENGE, '48291375');
 
         self::assertResponseStatusCodeSame(401);
-        self::assertSame('urn:buurtpreventie:problem:login_code_wrong', self::json($client)['type'] ?? null);
-        self::assertSame([], self::service(RecordingAuditTrail::class)->recorded);
+        $this->assertSame('urn:buurtpreventie:problem:login_code_wrong', self::json($client)['type'] ?? null);
+        $this->assertSame([], self::service(RecordingAuditTrail::class)->recorded);
     }
 
     #[Test]
@@ -325,7 +325,7 @@ final class LoginCodeAuthenticatorTest extends ApiTestCase
         self::verify($client, self::CHALLENGE, '48291375');
 
         self::assertResponseStatusCodeSame(401);
-        self::assertSame(self::CODE_ENDED, self::json($client));
+        $this->assertSame(self::CODE_ENDED, self::json($client));
         $client->request('GET', '/api/v1/_probe-identity');
         self::assertResponseStatusCodeSame(401);
     }

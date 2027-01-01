@@ -39,8 +39,8 @@ final class RememberMeTest extends PasswordLoginTestCase
         self::logIn($client, 'jan@example.org', self::PASSWORD, rememberMe: true);
 
         $cookie = self::rememberMeCookie($client);
-        self::assertNotNull($cookie);
-        self::assertSame([true, true, 'lax', '/'], [
+        $this->assertNotNull($cookie);
+        $this->assertSame([true, true, 'lax', '/'], [
             $cookie->isSecure(),
             $cookie->isHttpOnly(),
             \strtolower((string) $cookie->getSameSite()),
@@ -49,7 +49,7 @@ final class RememberMeTest extends PasswordLoginTestCase
         // @upgrade-8.4 Measure from NOW alone: Symfony 8.2 dates the cookie from the clock of the app, 7.4 from time().
         $issuedAt = Kernel::VERSION_ID >= 80_200 ? new DateTimeImmutable(InMemoryKernel::NOW)->getTimestamp() : \time();
         $days = ((int) $cookie->getExpiresTime() - $issuedAt) / 86_400;
-        self::assertTrue($days > 89.9 && $days <= 90, \sprintf('The cookie lasts %.2f days', $days));
+        $this->assertTrue($days > 89.9 && $days <= 90, \sprintf('The cookie lasts %.2f days', $days));
     }
 
     /**
@@ -68,9 +68,9 @@ final class RememberMeTest extends PasswordLoginTestCase
             $client->getResponse()->headers->all('set-cookie'),
             static fn(?string $cookie): bool => \str_starts_with((string) $cookie, '__Host-buurtpreventie_remember='),
         ));
-        self::assertCount(1, $set);
+        $this->assertCount(1, $set);
         $set = (string) $set[0];
-        self::assertSame([true, true, false], [
+        $this->assertSame([true, true, false], [
             \str_contains($set, '; path=/;'),
             \str_contains($set, '; secure'),
             \str_contains($set, '; domain='),
@@ -86,7 +86,7 @@ final class RememberMeTest extends PasswordLoginTestCase
         self::logIn($client, 'jan@example.org', self::PASSWORD, rememberMe: false);
 
         self::assertResponseStatusCodeSame(204);
-        self::assertNull(self::rememberMeCookie($client));
+        $this->assertNull(self::rememberMeCookie($client));
     }
 
     #[Test]
@@ -100,7 +100,7 @@ final class RememberMeTest extends PasswordLoginTestCase
         $client->request('GET', '/api/v1/_probe-identity');
 
         self::assertResponseIsSuccessful();
-        self::assertSame(['memberId' => $jan->id()->toRfc4122(), 'roles' => ['walker'], 'channel' => 'web', 'recent' => false], self::json($client));
+        $this->assertSame(['memberId' => $jan->id()->toRfc4122(), 'roles' => ['walker'], 'channel' => 'web', 'recent' => false], self::json($client));
     }
 
     /**
@@ -118,12 +118,12 @@ final class RememberMeTest extends PasswordLoginTestCase
         $client->request('GET', '/api/v1/_probe-identity');
 
         self::assertResponseIsSuccessful();
-        self::assertSame([], \array_filter(
+        $this->assertSame([], \array_filter(
             $client->getResponse()->headers->all('set-cookie'),
             static fn(?string $cookie): bool => \str_starts_with((string) $cookie, '__Host-buurtpreventie_remember='),
         ));
-        self::assertNotNull($atLogin);
-        self::assertSame($atLogin, self::rememberMeCookie($client)?->getValue());
+        $this->assertNotNull($atLogin);
+        $this->assertSame($atLogin, self::rememberMeCookie($client)?->getValue());
     }
 
     /**
@@ -222,7 +222,7 @@ final class RememberMeTest extends PasswordLoginTestCase
         $client->request('POST', '/api/v1/auth/logout');
 
         self::assertResponseStatusCodeSame(204);
-        self::assertNull(self::rememberMeCookie($client));
+        $this->assertNull(self::rememberMeCookie($client));
     }
 
     /**

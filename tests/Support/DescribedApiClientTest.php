@@ -23,8 +23,8 @@ final class DescribedApiClientTest extends ApiTestCase
     {
         $client = self::createClient();
         $dispatcher = self::getContainer()->get('event_dispatcher');
-        // @phpstan-ignore staticMethod.alreadyNarrowedType (PHPStan reads the type from the container, Mago does not)
-        self::assertInstanceOf(EventDispatcherInterface::class, $dispatcher);
+        // @phpstan-ignore method.alreadyNarrowedType (PHPStan reads the type from the container, Mago does not)
+        $this->assertInstanceOf(EventDispatcherInterface::class, $dispatcher);
         $dispatcher->addListener(KernelEvents::RESPONSE, static function (ResponseEvent $event): void {
             $event->setResponse(new JsonResponse(['mood' => 'fine']));
         });
@@ -42,6 +42,6 @@ final class DescribedApiClientTest extends ApiTestCase
 
         $client->request('GET', '/api/v1/rounds', server: ['HTTP_AUTHORIZATION' => 'Bearer refused']);
 
-        self::assertSame([401, ''], [$client->getResponse()->getStatusCode(), $client->getResponse()->getContent()]);
+        $this->assertSame([401, ''], [$client->getResponse()->getStatusCode(), $client->getResponse()->getContent()]);
     }
 }

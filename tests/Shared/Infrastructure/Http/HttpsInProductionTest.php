@@ -40,8 +40,8 @@ final class HttpsInProductionTest extends KernelTestCase
     {
         $response = self::handle($method, 'http://buurtpreventie.example.org' . $path);
 
-        self::assertSame(403, $response->getStatusCode());
-        self::assertSame(
+        $this->assertSame(403, $response->getStatusCode());
+        $this->assertSame(
             [
                 'type' => 'urn:buurtpreventie:problem:https_required',
                 'title' =>
@@ -62,7 +62,7 @@ final class HttpsInProductionTest extends KernelTestCase
     {
         $response = self::handle('POST', 'http://buurtpreventie.example.org/nothing-here');
 
-        self::assertSame(403, $response->getStatusCode());
+        $this->assertSame(403, $response->getStatusCode());
     }
 
     #[Test]
@@ -70,7 +70,7 @@ final class HttpsInProductionTest extends KernelTestCase
     {
         $response = self::handle('GET', 'https://buurtpreventie.example.org/api/v1/health');
 
-        self::assertSame(200, $response->getStatusCode());
+        $this->assertSame(200, $response->getStatusCode());
     }
 
     /**
@@ -81,7 +81,7 @@ final class HttpsInProductionTest extends KernelTestCase
     {
         $response = self::handle('GET', 'http://buurtpreventie.example.org/api/v1/health', ['HTTP_X_FORWARDED_PROTO' => 'https']);
 
-        self::assertSame(403, $response->getStatusCode());
+        $this->assertSame(403, $response->getStatusCode());
     }
 
     /**

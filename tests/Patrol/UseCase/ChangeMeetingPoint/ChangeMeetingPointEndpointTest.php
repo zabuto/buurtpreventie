@@ -31,7 +31,7 @@ final class ChangeMeetingPointEndpointTest extends ApiTestCase
         $client->jsonRequest('PATCH', self::path($meetingPoint), []);
 
         self::assertResponseStatusCodeSame(204);
-        self::assertEquals(
+        $this->assertEquals(
             ['Kerk', new Coordinates(52.1, 5.1), []],
             [$meetingPoint->name(), $meetingPoint->coordinates(), self::service(RecordingAuditTrail::class)->recorded],
         );
@@ -47,7 +47,7 @@ final class ChangeMeetingPointEndpointTest extends ApiTestCase
         $client->jsonRequest('PATCH', self::path($meetingPoint), ['latitude' => null, 'longitude' => null]);
 
         self::assertResponseStatusCodeSame(204);
-        self::assertSame(['Kerk', null], [$meetingPoint->name(), $meetingPoint->coordinates()]);
+        $this->assertSame(['Kerk', null], [$meetingPoint->name(), $meetingPoint->coordinates()]);
     }
 
     #[Test]
@@ -60,7 +60,7 @@ final class ChangeMeetingPointEndpointTest extends ApiTestCase
         $client->jsonRequest('PATCH', self::path($meetingPoint), ['name' => null]);
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSame('Kerk', $meetingPoint->name());
+        $this->assertSame('Kerk', $meetingPoint->name());
     }
 
     #[Test]
@@ -73,7 +73,7 @@ final class ChangeMeetingPointEndpointTest extends ApiTestCase
         $client->jsonRequest('PATCH', self::path($meetingPoint), ['latitude' => 52, 'longitude' => 5.2]);
 
         self::assertResponseStatusCodeSame(204);
-        self::assertEquals(['Kerk', new Coordinates(52.0, 5.2)], [$meetingPoint->name(), $meetingPoint->coordinates()]);
+        $this->assertEquals(['Kerk', new Coordinates(52.0, 5.2)], [$meetingPoint->name(), $meetingPoint->coordinates()]);
     }
 
     #[Test]
@@ -86,7 +86,7 @@ final class ChangeMeetingPointEndpointTest extends ApiTestCase
         $client->jsonRequest('PATCH', self::path($meetingPoint), ['latitude' => 52.2]);
 
         self::assertResponseStatusCodeSame(422);
-        self::assertEquals(new Coordinates(52.1, 5.1), $meetingPoint->coordinates());
+        $this->assertEquals(new Coordinates(52.1, 5.1), $meetingPoint->coordinates());
     }
 
     #[Test]
@@ -101,7 +101,7 @@ final class ChangeMeetingPointEndpointTest extends ApiTestCase
         self::assertResponseStatusCodeSame(422);
         /** @var array{violations: list<array{field: string}>} $problem */
         $problem = self::json($client);
-        self::assertSame(['latitude'], \array_column($problem['violations'], 'field'));
+        $this->assertSame(['latitude'], \array_column($problem['violations'], 'field'));
     }
 
     #[DataProvider('valuesOfAnotherType')]
@@ -114,7 +114,7 @@ final class ChangeMeetingPointEndpointTest extends ApiTestCase
         $client->jsonRequest('PATCH', self::path(self::meetingPoint()), ['latitude' => $latitude], ['HTTP_ACCEPT_LANGUAGE' => 'en']);
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSame(
+        $this->assertSame(
             [['field' => 'latitude', 'message' => 'This value should be of type float|null.']],
             self::json($client)['violations'] ?? null,
         );

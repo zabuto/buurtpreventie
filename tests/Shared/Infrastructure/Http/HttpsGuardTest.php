@@ -25,10 +25,10 @@ final class HttpsGuardTest extends TestCase
     {
         try {
             self::handle(new HttpsGuard(environment: 'prod'), 'http://buurtpreventie.example.org/api/v1/auth/login');
-            self::fail('A request over plain HTTP passed.');
+            $this->fail('A request over plain HTTP passed.');
         } catch (HttpsRequired $refusal) {
-            self::assertSame(403, $refusal->getStatusCode());
-            self::assertSame('https_required', $refusal->problemCode());
+            $this->assertSame(403, $refusal->getStatusCode());
+            $this->assertSame('https_required', $refusal->problemCode());
         }
     }
 
@@ -37,7 +37,7 @@ final class HttpsGuardTest extends TestCase
     {
         $event = self::handle(new HttpsGuard(environment: 'prod'), 'https://buurtpreventie.example.org/api/v1/auth/login');
 
-        self::assertFalse($event->hasResponse());
+        $this->assertFalse($event->hasResponse());
     }
 
     /**
@@ -55,7 +55,7 @@ final class HttpsGuardTest extends TestCase
     {
         $event = self::handle(new HttpsGuard($environment), 'http://localhost/api/v1/auth/login');
 
-        self::assertFalse($event->hasResponse());
+        $this->assertFalse($event->hasResponse());
     }
 
     private static function handle(HttpsGuard $guard, string $uri): RequestEvent

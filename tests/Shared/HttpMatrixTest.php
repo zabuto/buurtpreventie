@@ -258,7 +258,7 @@ final class HttpMatrixTest extends ApiTestCase
             'nobody' === $principal => 'unauthenticated',
             default => 'forbidden',
         };
-        self::assertSame($expected, self::outcome($client), (string) $client->getResponse()->getContent());
+        $this->assertSame($expected, self::outcome($client), (string) $client->getResponse()->getContent());
     }
 
     /**
@@ -270,8 +270,8 @@ final class HttpMatrixTest extends ApiTestCase
     {
         self::createClient();
         $router = self::getContainer()->get('router');
-        // @phpstan-ignore staticMethod.alreadyNarrowedType (PHPStan reads the type from the container, Mago does not)
-        self::assertInstanceOf(RouterInterface::class, $router);
+        // @phpstan-ignore method.alreadyNarrowedType (PHPStan reads the type from the container, Mago does not)
+        $this->assertInstanceOf(RouterInterface::class, $router);
         $routes = [];
         foreach ($router->getRouteCollection()->all() as $name => $route) {
             if (!\str_starts_with($route->getPath(), '/api/v1/') || \str_starts_with($name, 'test_probe_')) {
@@ -284,7 +284,7 @@ final class HttpMatrixTest extends ApiTestCase
         $rows = \array_keys(self::rows());
         \sort($routes);
         \sort($rows);
-        self::assertSame($routes, $rows);
+        $this->assertSame($routes, $rows);
     }
 
     private static function loggedIn(KernelBrowser $client, string $principal): ?Member

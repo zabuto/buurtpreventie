@@ -22,7 +22,7 @@ final class OpenApiDocumentTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertResponseHeaderSame('Content-Type', 'application/json');
-        self::assertSame('3.1.0', self::stringAt(self::document($client), 'openapi'));
+        $this->assertSame('3.1.0', self::stringAt(self::document($client), 'openapi'));
     }
 
     #[Test]
@@ -32,7 +32,7 @@ final class OpenApiDocumentTest extends WebTestCase
 
         $client->request('GET', '/api/v1/docs.json');
 
-        self::assertArrayHasKey('/api/v1/health', self::paths(self::document($client)));
+        $this->assertArrayHasKey('/api/v1/health', self::paths(self::document($client)));
     }
 
     #[Test]
@@ -42,7 +42,7 @@ final class OpenApiDocumentTest extends WebTestCase
 
         $client->request('GET', '/api/v1/docs.json');
 
-        self::assertArrayNotHasKey('/api/v1/docs.json', self::paths(self::document($client)));
+        $this->assertArrayNotHasKey('/api/v1/docs.json', self::paths(self::document($client)));
     }
 
     /**
@@ -58,7 +58,7 @@ final class OpenApiDocumentTest extends WebTestCase
             'SCRIPT_FILENAME' => '/srv/buurt/index.php',
         ]);
 
-        self::assertSame([['url' => 'http://localhost/buurt/index.php']], self::document($client)['servers'] ?? null);
+        $this->assertSame([['url' => 'http://localhost/buurt/index.php']], self::document($client)['servers'] ?? null);
     }
 
     /**
@@ -86,9 +86,9 @@ final class OpenApiDocumentTest extends WebTestCase
         /** @var array{components: array{schemas: array<string, array{properties: array<string, array{items?: array{required?: list<string>, properties?: array<string, array{type?: string|list<string>}>}}>}>}} $document */
         $document = self::document($client);
         $items = $document['components']['schemas'][$schema]['properties'][$list]['items'] ?? [];
-        self::assertSame([], \array_diff($nullable, $items['required'] ?? []));
+        $this->assertSame([], \array_diff($nullable, $items['required'] ?? []));
         foreach ($nullable as $field) {
-            self::assertContains('null', (array) ($items['properties'][$field]['type'] ?? []), $field);
+            $this->assertContains('null', (array) ($items['properties'][$field]['type'] ?? []), $field);
         }
     }
 

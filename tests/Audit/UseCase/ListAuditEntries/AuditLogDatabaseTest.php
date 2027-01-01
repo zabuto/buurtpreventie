@@ -72,8 +72,8 @@ final class AuditLogDatabaseTest extends ApiTestCase
 
         self::assertResponseIsSuccessful();
         $body = (string) $client->getResponse()->getContent();
-        self::assertStringContainsString('192.0.2.0', $body);
-        self::assertStringNotContainsString('192.0.2.57', $body);
+        $this->assertStringContainsString('192.0.2.0', $body);
+        $this->assertStringNotContainsString('192.0.2.57', $body);
     }
 
     /**

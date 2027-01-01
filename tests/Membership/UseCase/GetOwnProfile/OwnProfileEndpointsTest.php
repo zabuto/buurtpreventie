@@ -26,7 +26,7 @@ final class OwnProfileEndpointsTest extends ApiTestCase
         $client->request('GET', '/api/v1/me');
 
         self::assertResponseIsSuccessful();
-        self::assertSame(
+        $this->assertSame(
             [
                 'id' => $member->id()->toRfc4122(),
                 'email' => 'ingelogd@example.org',
@@ -65,7 +65,7 @@ final class OwnProfileEndpointsTest extends ApiTestCase
         $client->jsonRequest('PATCH', '/api/v1/me', ['phone' => '020 123 4567', 'consentContactShare' => true, 'notifyOpenRounds' => true, 'language' => 'en']);
 
         self::assertResponseStatusCodeSame(204);
-        self::assertSame(['020 123 4567', 'Dorpsstraat 1', true, true, Language::English], [
+        $this->assertSame(['020 123 4567', 'Dorpsstraat 1', true, true, Language::English], [
             $member->phone()?->value,
             $member->address(),
             $member->consentsToContactShare(),
@@ -83,7 +83,7 @@ final class OwnProfileEndpointsTest extends ApiTestCase
         $client->jsonRequest('PATCH', '/api/v1/me', ['notifyOpenRounds' => true]);
 
         self::assertResponseStatusCodeSame(204);
-        self::assertSame(['06 1234 5678', 'Dorpsstraat 1', false, true], [
+        $this->assertSame(['06 1234 5678', 'Dorpsstraat 1', false, true], [
             $member->phone()?->value,
             $member->address(),
             $member->consentsToContactShare(),
@@ -100,7 +100,7 @@ final class OwnProfileEndpointsTest extends ApiTestCase
         $client->jsonRequest('PATCH', '/api/v1/me', ['phone' => null, 'address' => null]);
 
         self::assertResponseStatusCodeSame(204);
-        self::assertSame([null, null], [$member->phone(), $member->address()]);
+        $this->assertSame([null, null], [$member->phone(), $member->address()]);
     }
 
     #[Test]
@@ -114,8 +114,8 @@ final class OwnProfileEndpointsTest extends ApiTestCase
         self::assertResponseStatusCodeSame(422);
         /** @var array{violations: list<array{field: string}>} $problem */
         $problem = self::json($client);
-        self::assertSame(['phone', 'address'], \array_column($problem['violations'], 'field'));
-        self::assertSame(['06 1234 5678', 'Dorpsstraat 1'], [$member->phone()?->value, $member->address()]);
+        $this->assertSame(['phone', 'address'], \array_column($problem['violations'], 'field'));
+        $this->assertSame(['06 1234 5678', 'Dorpsstraat 1'], [$member->phone()?->value, $member->address()]);
     }
 
     #[Test]
@@ -154,7 +154,7 @@ final class OwnProfileEndpointsTest extends ApiTestCase
         self::assertResponseStatusCodeSame(422);
         /** @var array{violations: list<array{field: string}>} $problem */
         $problem = self::json($client);
-        self::assertSame([['language'], Language::Dutch], [\array_column($problem['violations'], 'field'), $member->language()]);
+        $this->assertSame([['language'], Language::Dutch], [\array_column($problem['violations'], 'field'), $member->language()]);
     }
 
     /**
@@ -169,7 +169,7 @@ final class OwnProfileEndpointsTest extends ApiTestCase
         $client->jsonRequest('PATCH', '/api/v1/me', ['email' => 'kaper@example.org', 'name' => 'Iemand Anders']);
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSame(['ingelogd@example.org', 'Ingelogd Lid', []], [
+        $this->assertSame(['ingelogd@example.org', 'Ingelogd Lid', []], [
             $member->email()?->value,
             $member->name(),
             self::service(RecordingAuditTrail::class)->recorded,
@@ -185,6 +185,6 @@ final class OwnProfileEndpointsTest extends ApiTestCase
         $client->jsonRequest('PATCH', '/api/v1/me', ['phone' => 'bel me maar']);
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSame('urn:buurtpreventie:problem:invalid_phone_number', self::json($client)['type'] ?? null);
+        $this->assertSame('urn:buurtpreventie:problem:invalid_phone_number', self::json($client)['type'] ?? null);
     }
 }

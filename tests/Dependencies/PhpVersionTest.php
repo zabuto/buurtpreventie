@@ -68,15 +68,15 @@ final class PhpVersionTest extends TestCase
 
         $output = $this->composerUpdate();
 
-        self::assertSame($accepted, !\str_contains($output, 'Your requirements could not be resolved'), $output);
-        self::assertSame($accepted, \str_contains($output, 'Nothing to modify in lock file'), $output);
+        $this->assertSame($accepted, !\str_contains($output, 'Your requirements could not be resolved'), $output);
+        $this->assertSame($accepted, \str_contains($output, 'Nothing to modify in lock file'), $output);
     }
 
     #[DataProvider('versions')]
     #[Test]
     public function the_app_starts_on_the_versions_the_requirement_accepts(string $version, bool $accepted): void
     {
-        self::assertSame($accepted, PhpRequirement::isMetBy($version));
+        $this->assertSame($accepted, PhpRequirement::isMetBy($version));
     }
 
     private function composerUpdate(): string
@@ -87,7 +87,7 @@ final class PhpVersionTest extends TestCase
             [1 => ['file', $this->folder . '/output', 'a'], 2 => ['file', $this->folder . '/output', 'a']],
             $pipes,
         );
-        self::assertIsResource($process, 'composer could not be started.');
+        $this->assertIsResource($process, 'composer could not be started.');
         \proc_close($process);
 
         return (string) \file_get_contents($this->folder . '/output');

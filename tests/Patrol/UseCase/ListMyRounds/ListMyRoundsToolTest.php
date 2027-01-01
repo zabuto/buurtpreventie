@@ -22,8 +22,8 @@ final class ListMyRoundsToolTest extends McpTestCase
 
         $rounds = self::call(self::connect($browser), 'my_rounds');
 
-        self::assertCount(1, (array) ($rounds['rounds'] ?? []));
-        self::assertSame(self::rest($browser, '/api/v1/me/rounds'), $rounds);
+        $this->assertCount(1, (array) ($rounds['rounds'] ?? []));
+        $this->assertSame(self::rest($browser, '/api/v1/me/rounds'), $rounds);
     }
 
     #[Test]
@@ -37,8 +37,8 @@ final class ListMyRoundsToolTest extends McpTestCase
 
         $rounds = self::call(self::connect($browser), 'my_rounds', ['view' => 'to_report']);
 
-        self::assertSame([$walked->id()->toRfc4122()], self::column($rounds['rounds'] ?? [], 'id'));
-        self::assertSame(self::rest($browser, '/api/v1/me/rounds', ['view' => 'to_report']), $rounds);
+        $this->assertSame([$walked->id()->toRfc4122()], self::column($rounds['rounds'] ?? [], 'id'));
+        $this->assertSame(self::rest($browser, '/api/v1/me/rounds', ['view' => 'to_report']), $rounds);
     }
 
     #[Test]
@@ -49,6 +49,6 @@ final class ListMyRoundsToolTest extends McpTestCase
 
         $problem = self::failure(self::connect($browser), 'my_rounds', ['view' => 'everything']);
 
-        self::assertSame(['view'], self::column($problem['violations'] ?? [], 'field'));
+        $this->assertSame(['view'], self::column($problem['violations'] ?? [], 'field'));
     }
 }

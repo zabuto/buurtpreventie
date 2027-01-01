@@ -28,7 +28,7 @@ final class PhpRequirementTest extends TestCase
             PhpRequirement::class,
         ));
 
-        self::assertSame('500 The app needs PHP 8.5.14 or later, and this is PHP 8.5.13.', $output);
+        $this->assertSame('500 The app needs PHP 8.5.14 or later, and this is PHP 8.5.13.', $output);
     }
 
     #[Test]
@@ -36,7 +36,7 @@ final class PhpRequirementTest extends TestCase
     {
         $output = self::outputOf(\sprintf('%s::check("8.5.14"); echo "started";', PhpRequirement::class));
 
-        self::assertSame('started', $output);
+        $this->assertSame('started', $output);
     }
 
     /**
@@ -45,7 +45,7 @@ final class PhpRequirementTest extends TestCase
     #[Test]
     public function it_accepts_a_version_with_the_suffix_of_a_distribution(): void
     {
-        self::assertSame(
+        $this->assertSame(
             [true, false],
             [PhpRequirement::isMetBy('8.5.14-1ubuntu1'), PhpRequirement::isMetBy('8.5.13-1ubuntu1')],
         );
@@ -59,7 +59,7 @@ final class PhpRequirementTest extends TestCase
     {
         $output = self::outputOf('echo implode("\n", get_included_files());');
 
-        self::assertStringContainsString('/config/php_requirement.php', $output);
+        $this->assertStringContainsString('/config/php_requirement.php', $output);
     }
 
     private static function outputOf(string $code): string

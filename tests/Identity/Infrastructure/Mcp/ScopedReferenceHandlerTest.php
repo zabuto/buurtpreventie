@@ -58,7 +58,7 @@ final class ScopedReferenceHandlerTest extends McpTestCase
 
         $answer = self::references()->handle($element, ['_session' => new Session(new InMemorySessionStore())]);
 
-        self::assertSame('read', $answer);
+        $this->assertSame('read', $answer);
     }
 
     private static function holdToken(TokenScope $scope): void

@@ -33,13 +33,13 @@ final class GetRoundToolTest extends McpTestCase
         $described = self::call(self::connect($browser), 'get_round', ['roundId' => $round->id()->toRfc4122()]);
 
         $rest = self::rest($browser, '/api/v1/rounds/' . $round->id()->toRfc4122());
-        self::assertIsArray($rest['walkers']);
-        self::assertContains('Piet K. Fullname', self::column($rest['walkers'], 'name'));
+        $this->assertIsArray($rest['walkers']);
+        $this->assertContains('Piet K. Fullname', self::column($rest['walkers'], 'name'));
         $rest['walkers'] = \array_map(
             static fn(mixed $walker): array => \is_array($walker) ? ['id' => $walker['id'], 'displayName' => $walker['displayName']] : [],
             $rest['walkers'],
         );
-        self::assertSame($rest, $described);
+        $this->assertSame($rest, $described);
     }
 
     /**
@@ -70,11 +70,11 @@ final class GetRoundToolTest extends McpTestCase
         $described = self::call(self::connect($browser), 'get_round', ['roundId' => $round->id()->toRfc4122()]);
 
         $rest = self::rest($browser, '/api/v1/rounds/' . $round->id()->toRfc4122());
-        self::assertIsArray($rest['report']);
-        self::assertSame('Iemand bij nummer 4 keek in auto\'s.', $rest['report']['note']);
-        self::assertCount(1, (array) $rest['comments']);
-        self::assertSame([...$rest['report'], 'note' => null], $described['report']);
-        self::assertSame([], $described['comments']);
+        $this->assertIsArray($rest['report']);
+        $this->assertSame('Iemand bij nummer 4 keek in auto\'s.', $rest['report']['note']);
+        $this->assertCount(1, (array) $rest['comments']);
+        $this->assertSame([...$rest['report'], 'note' => null], $described['report']);
+        $this->assertSame([], $described['comments']);
     }
 
     #[Test]
@@ -85,6 +85,6 @@ final class GetRoundToolTest extends McpTestCase
 
         $problem = self::failure(self::connect($browser), 'get_round', ['roundId' => '0196b0a0-0000-7000-8000-000000000000']);
 
-        self::assertSame('urn:buurtpreventie:problem:not_found', $problem['type']);
+        $this->assertSame('urn:buurtpreventie:problem:not_found', $problem['type']);
     }
 }

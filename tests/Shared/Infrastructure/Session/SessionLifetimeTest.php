@@ -53,8 +53,8 @@ final class SessionLifetimeTest extends KernelTestCase
 
         $this->storage()->start();
 
-        self::assertFileDoesNotExist($this->folder . '/sess_unusedforanhour');
-        self::assertFileExists($this->folder . '/sess_usedwithinthehour');
+        $this->assertFileDoesNotExist($this->folder . '/sess_unusedforanhour');
+        $this->assertFileExists($this->folder . '/sess_usedwithinthehour');
     }
 
     /**
@@ -68,8 +68,8 @@ final class SessionLifetimeTest extends KernelTestCase
 
         $session = $this->sessionOfTheBrowser();
 
-        self::assertNull($session->get('member'));
-        self::assertNotSame(self::SESSION, $session->getId());
+        $this->assertNull($session->get('member'));
+        $this->assertNotSame(self::SESSION, $session->getId());
     }
 
     #[RunInSeparateProcess]
@@ -80,19 +80,19 @@ final class SessionLifetimeTest extends KernelTestCase
 
         $session = $this->sessionOfTheBrowser();
 
-        self::assertSame(['Jan B.', self::SESSION], [$session->get('member'), $session->getId()]);
+        $this->assertSame(['Jan B.', self::SESSION], [$session->get('member'), $session->getId()]);
     }
 
     #[Test]
     public function the_app_keeps_its_sessions_in_files_that_end(): void
     {
         $folder = self::getContainer()->getParameter('session.save_path');
-        // @phpstan-ignore staticMethod.alreadyNarrowedType (PHPStan reads the type from the container, Mago does not)
-        self::assertIsString($folder);
+        // @phpstan-ignore method.alreadyNarrowedType (PHPStan reads the type from the container, Mago does not)
+        $this->assertIsString($folder);
 
         $handler = self::getContainer()->get('session.handler');
 
-        self::assertEquals(new StrictSessionHandler(new ExpiringSessionFiles($folder)), $handler);
+        $this->assertEquals(new StrictSessionHandler(new ExpiringSessionFiles($folder)), $handler);
     }
 
     private function sessionLastUsed(string $id, int $secondsAgo): void
@@ -115,8 +115,8 @@ final class SessionLifetimeTest extends KernelTestCase
     private function storage(): NativeSessionStorage
     {
         $options = self::bootKernel()->getContainer()->getParameter('session.storage.options');
-        // @phpstan-ignore staticMethod.alreadyNarrowedType (PHPStan reads the type from the container, Mago does not)
-        self::assertIsArray($options);
+        // @phpstan-ignore method.alreadyNarrowedType (PHPStan reads the type from the container, Mago does not)
+        $this->assertIsArray($options);
 
         return new NativeSessionStorage($options, new StrictSessionHandler(new ExpiringSessionFiles($this->folder)));
     }

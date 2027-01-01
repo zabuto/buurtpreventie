@@ -27,8 +27,8 @@ final class OpenApiNamingTest extends WebTestCase
 
         $names = self::propertyNames($document);
 
-        self::assertNotEmpty($names);
-        self::assertSame([], \array_values(\array_filter($names, static fn(string $name): bool => 1 !== \preg_match(self::CAMEL_CASE, $name))));
+        $this->assertNotEmpty($names);
+        $this->assertSame([], \array_values(\array_filter($names, static fn(string $name): bool => 1 !== \preg_match(self::CAMEL_CASE, $name))));
     }
 
     #[Test]
@@ -49,7 +49,7 @@ final class OpenApiNamingTest extends WebTestCase
             }
         }
 
-        self::assertSame([], \array_values(\array_filter(\array_unique($names), static fn(string $name): bool => 1 !== \preg_match(self::CAMEL_CASE, $name))));
+        $this->assertSame([], \array_values(\array_filter(\array_unique($names), static fn(string $name): bool => 1 !== \preg_match(self::CAMEL_CASE, $name))));
     }
 
     /**

@@ -75,7 +75,7 @@ final class SameOriginGuardTest extends ApiTestCase
         self::change($client);
 
         self::assertResponseStatusCodeSame(403);
-        self::assertSame(
+        $this->assertSame(
             [
                 'type' => 'urn:buurtpreventie:problem:csrf_check_failed',
                 'title' => 'The app could not check that this request comes from this site. Reload the page and try again.',
@@ -105,7 +105,7 @@ final class SameOriginGuardTest extends ApiTestCase
         $client->jsonRequest($method, $path);
 
         self::assertResponseStatusCodeSame(403);
-        self::assertSame('urn:buurtpreventie:problem:csrf_check_failed', self::json($client)['type'] ?? null);
+        $this->assertSame('urn:buurtpreventie:problem:csrf_check_failed', self::json($client)['type'] ?? null);
     }
 
     #[Test]
@@ -117,7 +117,7 @@ final class SameOriginGuardTest extends ApiTestCase
         $client->jsonRequest('POST', '/%61pi/v1/_probe', ['name' => 'Sam']);
 
         self::assertResponseStatusCodeSame(403);
-        self::assertSame('urn:buurtpreventie:problem:csrf_check_failed', self::json($client)['type'] ?? null);
+        $this->assertSame('urn:buurtpreventie:problem:csrf_check_failed', self::json($client)['type'] ?? null);
     }
 
     /**
@@ -139,7 +139,7 @@ final class SameOriginGuardTest extends ApiTestCase
         $client->jsonRequest('POST', $path, ['email' => 'jan@example.org', 'password' => 'lantaarn-paal-42']);
 
         self::assertResponseStatusCodeSame(403);
-        self::assertSame('urn:buurtpreventie:problem:csrf_check_failed', self::json($client)['type'] ?? null);
+        $this->assertSame('urn:buurtpreventie:problem:csrf_check_failed', self::json($client)['type'] ?? null);
     }
 
     #[Test]
@@ -167,7 +167,7 @@ final class SameOriginGuardTest extends ApiTestCase
 
         $client->request('POST', '/api/v1/_probe-identity', server: ['HTTP_AUTHORIZATION' => 'Bearer ' . $secret]);
 
-        self::assertSame('api', self::json($client)['channel'] ?? null);
+        $this->assertSame('api', self::json($client)['channel'] ?? null);
     }
 
     /**
@@ -187,7 +187,7 @@ final class SameOriginGuardTest extends ApiTestCase
 
         $client->request('GET', '/%61pi/v1/_probe-identity', server: ['HTTP_AUTHORIZATION' => 'Bearer ' . $secret]);
 
-        self::assertSame('api', self::json($client)['channel'] ?? null);
+        $this->assertSame('api', self::json($client)['channel'] ?? null);
     }
 
     private static function change(KernelBrowser $client): void

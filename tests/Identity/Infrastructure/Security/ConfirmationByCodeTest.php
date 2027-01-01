@@ -30,13 +30,13 @@ final class ConfirmationByCodeTest extends PasswordLoginTestCase
         $client = self::client();
         $member = self::actingAs($client);
         self::challenge($member);
-        self::assertFalse(self::probe($client)['recent'] ?? null);
+        $this->assertFalse(self::probe($client)['recent'] ?? null);
 
         self::confirmWithCode($client, self::CHALLENGE, '48291375');
 
         self::assertResponseStatusCodeSame(204);
-        self::assertSame(['memberId' => $member->id()->toRfc4122(), 'roles' => ['walker'], 'channel' => 'web', 'recent' => true], self::probe($client));
-        self::assertSame([], self::service(RecordingAuditTrail::class)->recorded);
+        $this->assertSame(['memberId' => $member->id()->toRfc4122(), 'roles' => ['walker'], 'channel' => 'web', 'recent' => true], self::probe($client));
+        $this->assertSame([], self::service(RecordingAuditTrail::class)->recorded);
     }
 
     #[Test]
@@ -49,11 +49,11 @@ final class ConfirmationByCodeTest extends PasswordLoginTestCase
         self::confirmWithCode($client, self::CHALLENGE, '48291376', ip: '192.0.2.57');
 
         self::assertResponseStatusCodeSame(401);
-        self::assertSame(
+        $this->assertSame(
             ['type' => 'urn:buurtpreventie:problem:login_code_wrong', 'title' => 'This code is not correct.', 'status' => 401, 'attemptsLeft' => 4],
             self::json($client),
         );
-        self::assertEquals(
+        $this->assertEquals(
             [new AuditedAction(
                 'account.login_failed',
                 'member',
@@ -66,7 +66,7 @@ final class ConfirmationByCodeTest extends PasswordLoginTestCase
             )],
             self::service(RecordingAuditTrail::class)->recorded,
         );
-        self::assertSame([$member->id()->toRfc4122(), false], [self::probe($client)['memberId'] ?? null, self::probe($client)['recent'] ?? null]);
+        $this->assertSame([$member->id()->toRfc4122(), false], [self::probe($client)['memberId'] ?? null, self::probe($client)['recent'] ?? null]);
     }
 
     /**
@@ -90,8 +90,8 @@ final class ConfirmationByCodeTest extends PasswordLoginTestCase
         self::confirmWithCode($client, self::CHALLENGE, $code);
 
         self::assertResponseStatusCodeSame($status);
-        self::assertNotNull($cookie);
-        self::assertSame($cookie, self::rememberMeCookie($client)?->getValue());
+        $this->assertNotNull($cookie);
+        $this->assertSame($cookie, self::rememberMeCookie($client)?->getValue());
     }
 
     /**
@@ -106,7 +106,7 @@ final class ConfirmationByCodeTest extends PasswordLoginTestCase
         for ($attempt = 1; $attempt <= 5; ++$attempt) {
             self::confirmWithCode($client, self::CHALLENGE, '00000000');
         }
-        self::assertSame(0, self::json($client)['attemptsLeft'] ?? null);
+        $this->assertSame(0, self::json($client)['attemptsLeft'] ?? null);
         self::challenge($member, self::NEXT_CHALLENGE);
 
         self::confirmWithCode($client, self::NEXT_CHALLENGE, '48291375');
@@ -163,11 +163,11 @@ final class ConfirmationByCodeTest extends PasswordLoginTestCase
         self::confirmWithCode($client, $challengeId, '48291375');
 
         self::assertResponseStatusCodeSame(401);
-        self::assertSame(
+        $this->assertSame(
             ['type' => 'urn:buurtpreventie:problem:login_code_ended', 'title' => 'This code no longer works. Ask for a new code.', 'status' => 401],
             self::json($client),
         );
-        self::assertSame([$member->id()->toRfc4122(), false], [self::probe($client)['memberId'] ?? null, self::probe($client)['recent'] ?? null]);
+        $this->assertSame([$member->id()->toRfc4122(), false], [self::probe($client)['memberId'] ?? null, self::probe($client)['recent'] ?? null]);
     }
 
     #[Test]
@@ -179,9 +179,9 @@ final class ConfirmationByCodeTest extends PasswordLoginTestCase
 
         self::confirmWithCode($client, self::CHALLENGE, '48291375');
 
-        self::assertTrue($challenge->isOpenAt(self::service(MockClock::class)->now()));
-        self::assertSame(LoginChallenge::MAXIMUM_ATTEMPTS, $challenge->attemptsLeft());
-        self::assertEquals([$member->id()], \array_column(self::service(RecordingAuditTrail::class)->recorded, 'subjectId'));
+        $this->assertTrue($challenge->isOpenAt(self::service(MockClock::class)->now()));
+        $this->assertSame(LoginChallenge::MAXIMUM_ATTEMPTS, $challenge->attemptsLeft());
+        $this->assertEquals([$member->id()], \array_column(self::service(RecordingAuditTrail::class)->recorded, 'subjectId'));
     }
 
     /**
@@ -198,7 +198,7 @@ final class ConfirmationByCodeTest extends PasswordLoginTestCase
         $client->jsonRequest('POST', '/api/v1/auth/confirm', ['challengeId' => self::CHALLENGE, 'code' => '48291376', 'password' => self::PASSWORD]);
 
         self::assertResponseStatusCodeSame(401);
-        self::assertSame('urn:buurtpreventie:problem:login_code_wrong', self::json($client)['type'] ?? null);
+        $this->assertSame('urn:buurtpreventie:problem:login_code_wrong', self::json($client)['type'] ?? null);
     }
 
     #[Test]
@@ -210,8 +210,8 @@ final class ConfirmationByCodeTest extends PasswordLoginTestCase
         self::confirmWithCode($client, self::CHALLENGE, '48291375');
 
         self::assertResponseStatusCodeSame(401);
-        self::assertSame('urn:buurtpreventie:problem:unauthorized', self::json($client)['type'] ?? null);
-        self::assertTrue($challenge->isOpenAt(self::service(MockClock::class)->now()));
+        $this->assertSame('urn:buurtpreventie:problem:unauthorized', self::json($client)['type'] ?? null);
+        $this->assertTrue($challenge->isOpenAt(self::service(MockClock::class)->now()));
     }
 
     private static function confirmWithCode(KernelBrowser $client, string $challengeId, string $code, string $ip = '127.0.0.1'): void

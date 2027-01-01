@@ -39,7 +39,7 @@ final class ApiTokenAuthenticatorTest extends ApiTestCase
         $client->request('GET', '/api/v1/_probe-identity', server: self::bearer(self::SECRET));
 
         self::assertResponseIsSuccessful();
-        self::assertSame(['memberId' => $jan->id()->toRfc4122(), 'roles' => ['walker'], 'channel' => 'api', 'recent' => false], self::json($client));
+        $this->assertSame(['memberId' => $jan->id()->toRfc4122(), 'roles' => ['walker'], 'channel' => 'api', 'recent' => false], self::json($client));
     }
 
     #[Test]
@@ -50,7 +50,7 @@ final class ApiTokenAuthenticatorTest extends ApiTestCase
 
         $client->request('GET', '/api/v1/_probe-identity', server: self::bearer(self::SECRET));
 
-        self::assertEquals(new DateTimeImmutable(InMemoryKernel::NOW), $token->lastUsedAt());
+        $this->assertEquals(new DateTimeImmutable(InMemoryKernel::NOW), $token->lastUsedAt());
     }
 
     #[Test]
@@ -62,7 +62,7 @@ final class ApiTokenAuthenticatorTest extends ApiTestCase
         $client->request('GET', '/api/v1/_probe-identity', server: self::bearer(self::SECRET));
 
         self::assertResponseNotHasCookie('MOCKSESSID');
-        self::assertFalse($client->getResponse()->headers->has('Set-Cookie'));
+        $this->assertFalse($client->getResponse()->headers->has('Set-Cookie'));
     }
 
     /**
@@ -162,7 +162,7 @@ final class ApiTokenAuthenticatorTest extends ApiTestCase
         $client->request('GET', '/api/v1/_probe-identity', server: self::bearer(self::SECRET));
 
         self::assertRefusedFor($client, 'tokens_disabled');
-        self::assertNull($token->lastUsedAt());
+        $this->assertNull($token->lastUsedAt());
     }
 
     /**

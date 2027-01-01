@@ -47,7 +47,7 @@ final class LookaheadReportTest extends TestCase
     #[Test]
     public function the_job_that_runs_the_newest_packages_can_only_read(): void
     {
-        self::assertSame(['contents' => 'read'], CiWorkflow::jobs('weekly.yml')['lookahead']['permissions'] ?? null);
+        $this->assertSame(['contents' => 'read'], CiWorkflow::jobs('weekly.yml')['lookahead']['permissions'] ?? null);
     }
 
     /**
@@ -57,7 +57,7 @@ final class LookaheadReportTest extends TestCase
     #[Test]
     public function the_job_that_runs_the_newest_packages_has_no_access_to_the_cache(): void
     {
-        self::assertSame('none', CiWorkflow::jobs('weekly.yml')['lookahead']['cache-mode'] ?? null);
+        $this->assertSame('none', CiWorkflow::jobs('weekly.yml')['lookahead']['cache-mode'] ?? null);
     }
 
     /**
@@ -79,8 +79,8 @@ final class LookaheadReportTest extends TestCase
 
         $issue = $this->issue($this->reportOutput());
 
-        self::assertSame("Run: https://example.org/acme/app/actions/runs/7\n\n{$fence}text\n{$report}\n{$fence}", \rtrim($issue));
-        self::assertFileDoesNotExist($this->folder . '/ran');
+        $this->assertSame("Run: https://example.org/acme/app/actions/runs/7\n\n{$fence}text\n{$report}\n{$fence}", \rtrim($issue));
+        $this->assertFileDoesNotExist($this->folder . '/ran');
     }
 
     /**
@@ -93,8 +93,8 @@ final class LookaheadReportTest extends TestCase
 
         $issue = $this->issue($this->reportOutput());
 
-        self::assertStringEndsWith("x\nthe end\n```", \rtrim($issue));
-        self::assertLessThan(65_536, \strlen($issue));
+        $this->assertStringEndsWith("x\nthe end\n```", \rtrim($issue));
+        $this->assertLessThan(65_536, \strlen($issue));
     }
 
     /**
@@ -104,10 +104,10 @@ final class LookaheadReportTest extends TestCase
     {
         $output = $this->folder . '/output';
         $steps = CiWorkflow::steps(CiWorkflow::jobs('weekly.yml')['lookahead'] ?? []);
-        self::assertSame(0, CiWorkflow::run($steps[\count($steps) - 1] ?? [], ['GITHUB_OUTPUT' => $output], $this->folder));
+        $this->assertSame(0, CiWorkflow::run($steps[\count($steps) - 1] ?? [], ['GITHUB_OUTPUT' => $output], $this->folder));
 
         $matches = [];
-        self::assertSame(1, \preg_match('/\Areport<<(\S+)\n(.*?)\n\1\n\z/s', (string) \file_get_contents($output), $matches));
+        $this->assertSame(1, \preg_match('/\Areport<<(\S+)\n(.*?)\n\1\n\z/s', (string) \file_get_contents($output), $matches));
 
         return $matches[2];
     }
@@ -115,7 +115,7 @@ final class LookaheadReportTest extends TestCase
     private function issue(string $report): string
     {
         $steps = CiWorkflow::steps(CiWorkflow::jobs('weekly.yml')['lookahead-report'] ?? []);
-        self::assertSame(0, CiWorkflow::run(
+        $this->assertSame(0, CiWorkflow::run(
             $steps[\count($steps) - 1] ?? [],
             [
                 'PATH' => $this->folder . ':' . \getenv('PATH'),

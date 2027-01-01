@@ -25,9 +25,9 @@ final class WithdrawFromRoundToolTest extends McpTestCase
         $result = self::call(self::connect($browser), 'withdraw_from_round', ['roundId' => $overMcp->id()->toRfc4122()]);
         self::restWrite($browser, 'DELETE', '/api/v1/rounds/' . $overRest->id()->toRfc4122() . '/walkers/me');
 
-        self::assertSame(['roundId' => $overMcp->id()->toRfc4122(), 'withdrawn' => true], $result);
-        self::assertFalse($overMcp->isSignedUp($jan->id()));
-        self::assertSame(
+        $this->assertSame(['roundId' => $overMcp->id()->toRfc4122(), 'withdrawn' => true], $result);
+        $this->assertFalse($overMcp->isSignedUp($jan->id()));
+        $this->assertSame(
             [
                 ['participation.withdrawn', 'mcp'],
                 ['participation.withdrawn', 'api'],
@@ -46,8 +46,8 @@ final class WithdrawFromRoundToolTest extends McpTestCase
 
         $problem = self::failure(self::connect($browser), 'withdraw_from_round', ['roundId' => $round->id()->toRfc4122()]);
 
-        self::assertSame('urn:buurtpreventie:problem:insufficient_scope', $problem['type']);
-        self::assertTrue($round->isSignedUp($jan->id()));
+        $this->assertSame('urn:buurtpreventie:problem:insufficient_scope', $problem['type']);
+        $this->assertTrue($round->isSignedUp($jan->id()));
     }
 
     #[Test]
@@ -59,6 +59,6 @@ final class WithdrawFromRoundToolTest extends McpTestCase
 
         $problem = self::failure(self::connect($browser), 'withdraw_from_round', ['roundId' => $round->id()->toRfc4122()]);
 
-        self::assertSame('urn:buurtpreventie:problem:access_denied', $problem['type']);
+        $this->assertSame('urn:buurtpreventie:problem:access_denied', $problem['type']);
     }
 }

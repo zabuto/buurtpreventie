@@ -25,15 +25,15 @@ final class AddRoundCommentToolTest extends McpTestCase
         $added = self::call(self::connect($browser), 'add_round_comment', ['roundId' => $round->id()->toRfc4122(), 'text' => 'Ik neem een zaklamp mee.']);
         self::restWrite($browser, 'POST', '/api/v1/rounds/' . $round->id()->toRfc4122() . '/comments', ['text' => 'Tot dan.']);
 
-        self::assertSame(['id'], \array_keys($added));
-        self::assertSame(
+        $this->assertSame(['id'], \array_keys($added));
+        $this->assertSame(
             ['Ik neem een zaklamp mee.', 'Tot dan.'],
             \array_map(
                 static fn(RoundComment $comment): string => $comment->text(),
                 self::service(InMemoryRoundCommentRepository::class)->forRound($round),
             ),
         );
-        self::assertSame(
+        $this->assertSame(
             [
                 ['comment.added', 'mcp'],
                 ['comment.added', 'api'],
@@ -52,7 +52,7 @@ final class AddRoundCommentToolTest extends McpTestCase
 
         $problem = self::failure(self::connect($browser), 'add_round_comment', ['roundId' => $round->id()->toRfc4122(), 'text' => 'Hallo']);
 
-        self::assertSame('urn:buurtpreventie:problem:insufficient_scope', $problem['type']);
+        $this->assertSame('urn:buurtpreventie:problem:insufficient_scope', $problem['type']);
     }
 
     #[Test]
@@ -64,7 +64,7 @@ final class AddRoundCommentToolTest extends McpTestCase
 
         $problem = self::failure(self::connect($browser), 'add_round_comment', ['roundId' => $round->id()->toRfc4122(), 'text' => 'Hallo']);
 
-        self::assertSame('urn:buurtpreventie:problem:access_denied', $problem['type']);
-        self::assertSame([], self::audited());
+        $this->assertSame('urn:buurtpreventie:problem:access_denied', $problem['type']);
+        $this->assertSame([], self::audited());
     }
 }

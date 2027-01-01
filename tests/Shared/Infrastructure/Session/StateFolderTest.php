@@ -27,7 +27,7 @@ final class StateFolderTest extends ApiTestCase
         $client->jsonRequest('POST', '/api/v1/auth/login-code', ['email' => 'sam@example.org']);
 
         self::assertResponseIsSuccessful();
-        self::assertSame(
+        $this->assertSame(
             ['sessions' => true, 'locks' => true],
             ['sessions' => self::hasFiles($folder . '/sessions/test'), 'locks' => self::hasFiles($folder . '/lock/test')],
         );
@@ -40,7 +40,7 @@ final class StateFolderTest extends ApiTestCase
 
         $default = $container->getParameter('env(STATE_DIR)');
 
-        self::assertSame(\dirname(__DIR__, 4) . '/var', $default);
+        $this->assertSame(\dirname(__DIR__, 4) . '/var', $default);
     }
 
     private static function hasFiles(string $folder): bool

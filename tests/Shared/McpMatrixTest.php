@@ -39,7 +39,7 @@ final class McpMatrixTest extends McpTestCase
         \sort($names);
         $expected = [...self::MEMBER_TOOLS, ...self::ANALYSIS_TOOLS, ...self::WRITE_TOOLS];
         \sort($expected);
-        self::assertSame($expected, $names);
+        $this->assertSame($expected, $names);
     }
 
     /**
@@ -60,8 +60,8 @@ final class McpMatrixTest extends McpTestCase
             }
         }
 
-        self::assertNotSame([], $listed);
-        self::assertSame([], \array_keys(\array_filter($listed, static fn(mixed $type): bool => !\is_string($type))));
+        $this->assertNotSame([], $listed);
+        $this->assertSame([], \array_keys(\array_filter($listed, static fn(mixed $type): bool => !\is_string($type))));
     }
 
     /**
@@ -98,7 +98,7 @@ final class McpMatrixTest extends McpTestCase
 
         $result = self::connect($browser)->callTool($tool, $arguments);
 
-        self::assertSame($writes, \str_contains(self::text($result), 'insufficient_scope'), self::text($result));
+        $this->assertSame($writes, \str_contains(self::text($result), 'insufficient_scope'), self::text($result));
     }
 
     /**
@@ -115,6 +115,6 @@ final class McpMatrixTest extends McpTestCase
 
         $result = self::connect($browser)->callTool($tool, $arguments);
 
-        self::assertSame(!\in_array($tool, self::MEMBER_TOOLS, strict: true), \str_contains(self::text($result), 'access_denied'), self::text($result));
+        $this->assertSame(!\in_array($tool, self::MEMBER_TOOLS, strict: true), \str_contains(self::text($result), 'access_denied'), self::text($result));
     }
 }

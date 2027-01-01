@@ -46,7 +46,7 @@ final class PasswordSessionTest extends PasswordLoginTestCase
         $client->request('GET', '/api/v1/_probe-identity');
 
         self::assertResponseIsSuccessful();
-        self::assertSame($recent, self::json($client)['recent'] ?? null);
+        $this->assertSame($recent, self::json($client)['recent'] ?? null);
     }
 
     /**
@@ -79,7 +79,7 @@ final class PasswordSessionTest extends PasswordLoginTestCase
         $current = $client->getResponse()->getStatusCode();
         self::useCookies($client, $copy);
         $client->request('GET', '/api/v1/_probe-identity');
-        self::assertSame([200, 401], [$current, $client->getResponse()->getStatusCode()]);
+        $this->assertSame([200, 401], [$current, $client->getResponse()->getStatusCode()]);
     }
 
     #[Test]
@@ -118,7 +118,7 @@ final class PasswordSessionTest extends PasswordLoginTestCase
         $jan->changeRoles([Role::Walker, Role::Coordinator]);
         $client->request('GET', '/api/v1/_probe-identity');
 
-        self::assertSame(['walker', 'coordinator'], self::json($client)['roles'] ?? null);
+        $this->assertSame(['walker', 'coordinator'], self::json($client)['roles'] ?? null);
     }
 
     /**
@@ -135,8 +135,8 @@ final class PasswordSessionTest extends PasswordLoginTestCase
 
         self::assertResponseStatusCodeSame(204);
         $cleared = (string) $client->getResponse()->headers->get('Set-Cookie');
-        self::assertStringStartsWith('__Host-buurtpreventie_session=deleted;', $cleared);
-        self::assertSame([true, true], [\str_contains($cleared, '; path=/;'), \str_contains($cleared, '; secure')]);
+        $this->assertStringStartsWith('__Host-buurtpreventie_session=deleted;', $cleared);
+        $this->assertSame([true, true], [\str_contains($cleared, '; path=/;'), \str_contains($cleared, '; secure')]);
         $client->request('GET', '/api/v1/_probe-identity');
         self::assertResponseStatusCodeSame(401);
     }
@@ -152,7 +152,7 @@ final class PasswordSessionTest extends PasswordLoginTestCase
 
         // @mago-expect analysis:possibly-null-argument - PHPStan knows this parameter is an array, Mago does not
         // @mago-expect analysis:possibly-invalid-argument - PHPStan knows this parameter is an array, Mago does not
-        self::assertArrayIsIdenticalToArrayOnlyConsideringListOfKeys(
+        $this->assertArrayIsIdenticalToArrayOnlyConsideringListOfKeys(
             ['name' => '__Host-buurtpreventie_session', 'cookie_secure' => true],
             $options,
             ['name', 'cookie_secure'],

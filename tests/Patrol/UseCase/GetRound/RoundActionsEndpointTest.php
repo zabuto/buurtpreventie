@@ -91,7 +91,7 @@ final class RoundActionsEndpointTest extends ApiTestCase
         $client->request('GET', self::path($round));
 
         self::assertResponseIsSuccessful();
-        self::assertSame($expected, self::json($client)['actions'] ?? null);
+        $this->assertSame($expected, self::json($client)['actions'] ?? null);
     }
 
     /**
@@ -124,7 +124,7 @@ final class RoundActionsEndpointTest extends ApiTestCase
             }
         }
 
-        self::assertSame($offered, $effective);
+        $this->assertSame($offered, $effective);
     }
 
     private static function client(): KernelBrowser

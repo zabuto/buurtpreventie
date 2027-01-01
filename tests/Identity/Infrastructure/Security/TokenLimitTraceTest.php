@@ -60,11 +60,11 @@ final class TokenLimitTraceTest extends TestCase
 
         $this->trace->dailyLimitReached($token->id()->toRfc4122());
 
-        self::assertEquals(
+        $this->assertEquals(
             [new AuditedAction('api_token.limit_reached', 'api_token', $token->id(), ['name' => ['old' => null, 'new' => 'Script']])],
             $this->auditTrail->recorded,
         );
-        self::assertEquals(
+        $this->assertEquals(
             [new Notification($token->memberId(), 'account.token_limit_reached', ['tokenName' => 'Script', 'reachedAt' => '2026-11-16T10:00:00+00:00'])],
             $this->notifier->sent,
         );
@@ -79,7 +79,7 @@ final class TokenLimitTraceTest extends TestCase
 
         $this->trace->dailyLimitReached($token->id()->toRfc4122());
 
-        self::assertSame([1, 1], [\count($this->auditTrail->recorded), \count($this->notifier->sent)]);
+        $this->assertSame([1, 1], [\count($this->auditTrail->recorded), \count($this->notifier->sent)]);
     }
 
     /**
@@ -94,7 +94,7 @@ final class TokenLimitTraceTest extends TestCase
 
         $this->trace->dailyLimitReached($token->id()->toRfc4122());
 
-        self::assertSame([2, 2], [\count($this->auditTrail->recorded), \count($this->notifier->sent)]);
+        $this->assertSame([2, 2], [\count($this->auditTrail->recorded), \count($this->notifier->sent)]);
     }
 
     #[Test]
@@ -104,7 +104,7 @@ final class TokenLimitTraceTest extends TestCase
 
         $this->trace->dailyLimitReached($this->token()->id()->toRfc4122());
 
-        self::assertSame([2, 2], [\count($this->auditTrail->recorded), \count($this->notifier->sent)]);
+        $this->assertSame([2, 2], [\count($this->auditTrail->recorded), \count($this->notifier->sent)]);
     }
 
     /**
@@ -119,7 +119,7 @@ final class TokenLimitTraceTest extends TestCase
 
         $this->trace($store)->dailyLimitReached($tokenId);
 
-        self::assertSame([[], []], [$this->auditTrail->recorded, $this->notifier->sent]);
+        $this->assertSame([[], []], [$this->auditTrail->recorded, $this->notifier->sent]);
     }
 
     /**
@@ -138,7 +138,7 @@ final class TokenLimitTraceTest extends TestCase
 
         $this->trace($store)->dailyLimitReached($tokenId);
 
-        self::assertSame([1, 1], [\count($this->auditTrail->recorded), \count($this->notifier->sent)]);
+        $this->assertSame([1, 1], [\count($this->auditTrail->recorded), \count($this->notifier->sent)]);
     }
 
     private function trace(PersistingStoreInterface $locks): TokenLimitTrace

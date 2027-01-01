@@ -35,7 +35,7 @@ final class ParticipationEndpointsTest extends ApiTestCase
         $client->request('PUT', self::walkersPath($round, 'me'));
 
         self::assertResponseStatusCodeSame(204);
-        self::assertTrue($round->isSignedUp($member->id()));
+        $this->assertTrue($round->isSignedUp($member->id()));
     }
 
     /**
@@ -52,8 +52,8 @@ final class ParticipationEndpointsTest extends ApiTestCase
         $client->request('PUT', self::walkersPath($round, 'me'));
 
         self::assertResponseStatusCodeSame(204);
-        self::assertSame(2, $round->walkerCount());
-        self::assertSame(['participation.signed_up'], self::recordedActions());
+        $this->assertSame(2, $round->walkerCount());
+        $this->assertSame(['participation.signed_up'], self::recordedActions());
     }
 
     #[Test]
@@ -68,8 +68,8 @@ final class ParticipationEndpointsTest extends ApiTestCase
         $client->request('DELETE', self::walkersPath($round, 'me'));
 
         self::assertResponseStatusCodeSame(204);
-        self::assertFalse($round->isSignedUp($member->id()));
-        self::assertSame(1, $round->walkerCount());
+        $this->assertFalse($round->isSignedUp($member->id()));
+        $this->assertSame(1, $round->walkerCount());
     }
 
     #[Test]
@@ -82,7 +82,7 @@ final class ParticipationEndpointsTest extends ApiTestCase
         $client->request('PUT', self::walkersPath($round, 'me'));
 
         self::assertResponseStatusCodeSame(409);
-        self::assertSame('urn:buurtpreventie:problem:round_is_full', self::json($client)['type'] ?? null);
+        $this->assertSame('urn:buurtpreventie:problem:round_is_full', self::json($client)['type'] ?? null);
     }
 
     #[Test]
@@ -96,7 +96,7 @@ final class ParticipationEndpointsTest extends ApiTestCase
         $client->request('PUT', self::walkersPath($round, $piet->toRfc4122()));
 
         self::assertResponseStatusCodeSame(204);
-        self::assertNotNull($round->participationOf($piet)?->onBehalfOf());
+        $this->assertNotNull($round->participationOf($piet)?->onBehalfOf());
     }
 
     #[Test]
@@ -110,7 +110,7 @@ final class ParticipationEndpointsTest extends ApiTestCase
         $client->request('PUT', self::walkersPath($round, $piet->toRfc4122()));
 
         self::assertResponseStatusCodeSame(403);
-        self::assertFalse($round->isSignedUp($piet));
+        $this->assertFalse($round->isSignedUp($piet));
     }
 
     #[Test]
@@ -125,8 +125,8 @@ final class ParticipationEndpointsTest extends ApiTestCase
         $client->request('DELETE', self::walkersPath($round, $piet->toRfc4122()));
 
         self::assertResponseStatusCodeSame(204);
-        self::assertFalse($round->isSignedUp($piet));
-        self::assertSame(['participation.walker_removed'], self::recordedActions());
+        $this->assertFalse($round->isSignedUp($piet));
+        $this->assertSame(['participation.walker_removed'], self::recordedActions());
     }
 
     #[Test]
@@ -140,7 +140,7 @@ final class ParticipationEndpointsTest extends ApiTestCase
         $client->request('DELETE', self::walkersPath($round, $walkerId->toRfc4122()));
 
         self::assertResponseStatusCodeSame(403);
-        self::assertTrue($round->isSignedUp($walkerId));
+        $this->assertTrue($round->isSignedUp($walkerId));
     }
 
     #[Test]

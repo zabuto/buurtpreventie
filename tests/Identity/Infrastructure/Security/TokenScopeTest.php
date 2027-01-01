@@ -80,6 +80,6 @@ final class TokenScopeTest extends ApiTestCase
         $client->request('POST', '/api/v1/_probe-identity', server: ['HTTP_AUTHORIZATION' => 'Bearer ' . self::SECRET]);
 
         self::assertResponseHeaderSame('Content-Type', 'application/problem+json');
-        self::assertSame('urn:buurtpreventie:problem:insufficient_scope', self::json($client)['type'] ?? null);
+        $this->assertSame('urn:buurtpreventie:problem:insufficient_scope', self::json($client)['type'] ?? null);
     }
 }

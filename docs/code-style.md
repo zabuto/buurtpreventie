@@ -15,7 +15,7 @@ checked, through Mago format. `composer fix` repairs what can be repaired automa
 | Mago format (`mago.toml`) | The layout of the PHP files in `src/`, `tests/`, `tools/`, `config/` and `public/` and of `index.php`, matching the PhpStorm settings in `.editorconfig`, so a PhpStorm reformat and `mago format` agree |
 | Mago lint | Strict types, PHPUnit and Symfony rules, `#[Test]` instead of a `test` prefix, fully qualified global functions and constants (`\sprintf()`), yoda conditions, no shorthand ternary (`?:`), complexity limits. Every issue fails the check, notes included |
 | Mago analyze | Type errors, unused code and parameters, missing type hints. Errors and warnings fail the check; the codes it leaves out are in `mago.toml`, with the reason |
-| Rector | PHP 8.4 syntax, Symfony and PHPUnit sets for the installed versions, dead code removal, type declarations |
+| Rector | PHP 8.4 syntax, Symfony and PHPUnit sets for the installed versions, `$this->assert…()` in tests, dead code removal, type declarations |
 | PHPStan | Level max, no deprecated API, PHPUnit and Symfony rules, the architecture rules (PHPat) |
 
 ## Symfony recipe files

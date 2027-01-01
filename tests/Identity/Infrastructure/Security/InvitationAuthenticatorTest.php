@@ -44,7 +44,7 @@ final class InvitationAuthenticatorTest extends ApiTestCase
 
         self::assertResponseStatusCodeSame(204);
         $client->request('GET', '/api/v1/_probe-identity');
-        self::assertSame(['memberId' => $jan->id()->toRfc4122(), 'roles' => ['walker'], 'channel' => 'web', 'recent' => true], self::json($client));
+        $this->assertSame(['memberId' => $jan->id()->toRfc4122(), 'roles' => ['walker'], 'channel' => 'web', 'recent' => true], self::json($client));
     }
 
     #[Test]
@@ -55,7 +55,7 @@ final class InvitationAuthenticatorTest extends ApiTestCase
 
         self::accept($client, self::SECRET, ip: '192.0.2.57');
 
-        self::assertEquals(
+        $this->assertEquals(
             [new AuditedAction(
                 'account.logged_in',
                 'member',
@@ -78,7 +78,7 @@ final class InvitationAuthenticatorTest extends ApiTestCase
 
         self::accept($client, self::SECRET);
 
-        self::assertEquals(
+        $this->assertEquals(
             self::service(MockClock::class)->now(),
             self::service(InMemoryAccountRepository::class)->ofMember($jan->id())?->lastLoginAt(),
         );
@@ -95,7 +95,7 @@ final class InvitationAuthenticatorTest extends ApiTestCase
         self::accept($client, self::SECRET);
 
         self::assertResponseStatusCodeSame(401);
-        self::assertSame(self::INVITATION_ENDED, self::json($client));
+        $this->assertSame(self::INVITATION_ENDED, self::json($client));
     }
 
     /**
@@ -140,8 +140,8 @@ final class InvitationAuthenticatorTest extends ApiTestCase
         self::accept($client, $secret);
 
         self::assertResponseStatusCodeSame(401);
-        self::assertSame(self::INVITATION_ENDED, self::json($client));
-        self::assertSame([], self::service(RecordingAuditTrail::class)->recorded);
+        $this->assertSame(self::INVITATION_ENDED, self::json($client));
+        $this->assertSame([], self::service(RecordingAuditTrail::class)->recorded);
     }
 
     #[Test]
@@ -154,8 +154,8 @@ final class InvitationAuthenticatorTest extends ApiTestCase
         self::accept($client, self::SECRET);
 
         self::assertResponseStatusCodeSame(401);
-        self::assertSame(self::INVITATION_ENDED, self::json($client));
-        self::assertTrue(self::service(InMemoryInvitationRepository::class)->all()[0]->isOpenAt(self::service(MockClock::class)->now()));
+        $this->assertSame(self::INVITATION_ENDED, self::json($client));
+        $this->assertTrue(self::service(InMemoryInvitationRepository::class)->all()[0]->isOpenAt(self::service(MockClock::class)->now()));
     }
 
     /**

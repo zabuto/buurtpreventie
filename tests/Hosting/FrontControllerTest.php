@@ -28,7 +28,7 @@ final class FrontControllerTest extends WebTestCase
 
         $kernel = $app(['APP_ENV' => 'test', 'APP_DEBUG' => false]);
 
-        self::assertSame('test', $kernel->getEnvironment());
+        $this->assertSame('test', $kernel->getEnvironment());
     }
 
     #[Test]
@@ -42,6 +42,6 @@ final class FrontControllerTest extends WebTestCase
         ]);
 
         self::assertResponseIsSuccessful();
-        self::assertSame('{"status":"ok"}', $client->getResponse()->getContent());
+        $this->assertSame('{"status":"ok"}', $client->getResponse()->getContent());
     }
 }

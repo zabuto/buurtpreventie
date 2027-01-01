@@ -50,7 +50,7 @@ final class MailNotifierTest extends ApiTestCase
         self::service(MailNotifier::class)->send(new Notification(self::member()->id(), 'account.login_code', ['code' => '4829 1375', 'minutes' => 60]));
 
         $mail = self::sentMail();
-        self::assertSame(['Je inlogcode', true, true], [
+        $this->assertSame(['Je inlogcode', true, true], [
             $mail->getSubject(),
             \str_contains((string) $mail->getTextBody(), '4829 1375'),
             \str_contains((string) $mail->getHtmlBody(), '4829 1375'),
@@ -92,7 +92,7 @@ final class MailNotifierTest extends ApiTestCase
 
         $link = 'https://example.org/buurtpreventie/app/#/welcome/' . self::SECRET;
         $mail = self::sentMail();
-        self::assertSame(
+        $this->assertSame(
             ['Je bent uitgenodigd voor de app van Buurtpreventie', true, true],
             [$mail->getSubject(), \str_contains((string) $mail->getTextBody(), $link), \str_contains((string) $mail->getHtmlBody(), 'href="' . $link . '"')],
         );
@@ -132,7 +132,7 @@ final class MailNotifierTest extends ApiTestCase
         ]));
 
         $mail = self::sentMail();
-        self::assertSame('Nieuw token op jouw naam', $mail->getSubject());
+        $this->assertSame('Nieuw token op jouw naam', $mail->getSubject());
         self::assertBothBodiesHold($mail, [
             'Er staat een nieuw token op jouw naam: "Claude Code".',
             'Dit token mag lezen, wijzigen en beheren.',
@@ -180,7 +180,7 @@ final class MailNotifierTest extends ApiTestCase
         self::service(MailNotifier::class)->send(new Notification(self::member()->id(), $type, $parameters));
 
         $mail = self::sentMail();
-        self::assertSame(
+        $this->assertSame(
             [false, false],
             [\str_contains((string) $mail->getTextBody(), '://'), \str_contains((string) $mail->getHtmlBody(), '<a ')],
         );
@@ -198,7 +198,7 @@ final class MailNotifierTest extends ApiTestCase
             'expiresAt' => '2027-02-13T12:00:00+00:00',
         ]));
 
-        self::assertStringContainsString('This token can read.', (string) self::sentMail()->getTextBody());
+        $this->assertStringContainsString('This token can read.', (string) self::sentMail()->getTextBody());
     }
 
     /**
@@ -213,7 +213,7 @@ final class MailNotifierTest extends ApiTestCase
         self::service(MailNotifier::class)->send(new Notification(self::member()->id(), 'account.login_code', ['code' => '4829 1375', 'minutes' => 60]));
 
         $from = self::sentMail()->getFrom()[0] ?? null;
-        self::assertSame(['noreply@example.org', 'Eastside Watch'], [$from?->getAddress(), $from?->getName()]);
+        $this->assertSame(['noreply@example.org', 'Eastside Watch'], [$from?->getAddress(), $from?->getName()]);
     }
 
     #[Test]
@@ -224,7 +224,7 @@ final class MailNotifierTest extends ApiTestCase
 
         self::service(MailNotifier::class)->send(new Notification(self::member()->id(), 'account.login_code', ['code' => '4829 1375', 'minutes' => 60]));
 
-        self::assertSame(['contact@example.org'], self::addresses(self::sentMail()->getReplyTo()));
+        $this->assertSame(['contact@example.org'], self::addresses(self::sentMail()->getReplyTo()));
     }
 
     #[Test]
@@ -234,7 +234,7 @@ final class MailNotifierTest extends ApiTestCase
 
         self::service(MailNotifier::class)->send(new Notification(self::member()->id(), 'account.login_code', ['code' => '4829 1375', 'minutes' => 60]));
 
-        self::assertSame([], self::sentMail()->getReplyTo());
+        $this->assertSame([], self::sentMail()->getReplyTo());
     }
 
     #[Test]
@@ -246,7 +246,7 @@ final class MailNotifierTest extends ApiTestCase
         self::service(MailNotifier::class)->send(new Notification(self::member()->id(), 'account.login_code', ['code' => '4829 1375', 'minutes' => 60]));
 
         $mail = self::sentMail();
-        self::assertSame([true, false, []], [
+        $this->assertSame([true, false, []], [
             \str_contains((string) $mail->getHtmlBody(), 'Eastside Watch'),
             \str_contains((string) $mail->getHtmlBody(), 'cid:'),
             $mail->getAttachments(),
@@ -267,8 +267,8 @@ final class MailNotifierTest extends ApiTestCase
 
         $mail = self::sentMail();
         $logo = $mail->getAttachments()[0] ?? null;
-        self::assertInstanceOf(DataPart::class, $logo);
-        self::assertSame(
+        $this->assertInstanceOf(DataPart::class, $logo);
+        $this->assertSame(
             ['inline', 'image/png', true],
             [
                 $logo->getDisposition(),
@@ -291,7 +291,7 @@ final class MailNotifierTest extends ApiTestCase
         self::service(MailNotifier::class)->send(new Notification(self::member()->id(), 'account.login_code', ['code' => '4829 1375', 'minutes' => 60]));
 
         $html = (string) self::sentMail()->getHtmlBody();
-        self::assertSame(
+        $this->assertSame(
             [true, true, true],
             [
                 \str_contains($html, '@media (prefers-color-scheme: dark)'),
@@ -331,7 +331,7 @@ final class MailNotifierTest extends ApiTestCase
         }
 
         self::assertEmailCount(0);
-        self::assertSame(\array_fill_keys(\array_keys($refused), LogicException::class), $refused);
+        $this->assertSame(\array_fill_keys(\array_keys($refused), LogicException::class), $refused);
     }
 
     /**
@@ -353,7 +353,7 @@ final class MailNotifierTest extends ApiTestCase
 
         $sent = \array_values(\array_unique($sent));
         \sort($sent);
-        self::assertSame($sent, self::service(MailComposers::class)->types());
+        $this->assertSame($sent, self::service(MailComposers::class)->types());
     }
 
     /**

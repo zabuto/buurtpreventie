@@ -72,7 +72,7 @@ final class MailLanguageTest extends ApiTestCase
         self::service(MailNotifier::class)->send(new Notification($member->id(), $type, $parameters));
 
         $mail = self::sentMail();
-        self::assertSame([$subject, true, true, true], [
+        $this->assertSame([$subject, true, true, true], [
             $mail->getSubject(),
             \str_contains((string) $mail->getTextBody(), $line),
             \str_contains((string) $mail->getHtmlBody(), $line),
@@ -88,7 +88,7 @@ final class MailLanguageTest extends ApiTestCase
 
         self::service(MailNotifier::class)->send(new Notification(self::member()->id(), 'account.login_code', ['code' => '4829 1375', 'minutes' => 60]));
 
-        self::assertSame('Your login code', self::sentMail()->getSubject());
+        $this->assertSame('Your login code', self::sentMail()->getSubject());
     }
 
     private static function associationLanguage(string $language): void

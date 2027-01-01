@@ -31,7 +31,7 @@ final class McpContactDetailsTest extends McpTestCase
     public function it_gives_no_contact_details_in_any_answer(): void
     {
         foreach (self::answers() as $source => $answer) {
-            self::assertDoesNotMatchRegularExpression(
+            $this->assertDoesNotMatchRegularExpression(
                 '/06 1234 5678|0612345678|06 9876 5432|Dorpsstraat|@example\.org/',
                 $answer,
                 \sprintf('%s gives a contact detail.', $source),
@@ -52,7 +52,7 @@ final class McpContactDetailsTest extends McpTestCase
             $fields = [...$fields, ...McpFields::forContactDetails($answer, $source)];
         }
 
-        self::assertSame([], $fields);
+        $this->assertSame([], $fields);
     }
 
     /**

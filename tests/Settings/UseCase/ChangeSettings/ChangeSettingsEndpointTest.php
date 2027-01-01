@@ -49,7 +49,7 @@ final class ChangeSettingsEndpointTest extends ApiTestCase
         self::assertResponseIsSuccessful();
         /** @var array<string, mixed> $settings */
         $settings = self::json($client);
-        self::assertSame(
+        $this->assertSame(
             ['Buurtpreventie Oost', '#0b4f6c', null, 2, 18, false, true, ['analyst', 'walker'], 'Buurtpreventie'],
             [
                 $settings['associationName'],
@@ -63,16 +63,16 @@ final class ChangeSettingsEndpointTest extends ApiTestCase
                 $settings['associationShortName'],
             ],
         );
-        self::assertSame(
+        $this->assertSame(
             [
                 ['name' => 'Neighbourhood group', 'link' => 'https://example.org/group', 'explanation' => 'Share what you see.'],
                 ['name' => 'Call the council', 'link' => '14 0123', 'explanation' => null],
             ],
             $settings['contactLinks'] ?? null,
         );
-        self::assertSame("Welkom.\n\n[en]\nWelcome.", $settings['welcomeText'] ?? null);
-        self::assertIsString($settings['emergencyText'] ?? null);
-        self::assertStringStartsWith('Is er gevaar,', $settings['emergencyText']);
+        $this->assertSame("Welkom.\n\n[en]\nWelcome.", $settings['welcomeText'] ?? null);
+        $this->assertIsString($settings['emergencyText'] ?? null);
+        $this->assertStringStartsWith('Is er gevaar,', $settings['emergencyText']);
     }
 
     #[Test]
@@ -100,7 +100,7 @@ final class ChangeSettingsEndpointTest extends ApiTestCase
         $client->jsonRequest('GET', '/api/v1/config');
         $config = self::json($client);
 
-        self::assertSame(['purple', '#6e2c82', '#cfa6dc'], [$settings['colorTheme'] ?? null, $config['primaryColor'], $config['primaryDarkColor']]);
+        $this->assertSame(['purple', '#6e2c82', '#cfa6dc'], [$settings['colorTheme'] ?? null, $config['primaryColor'], $config['primaryDarkColor']]);
     }
 
     #[Test]
@@ -113,8 +113,8 @@ final class ChangeSettingsEndpointTest extends ApiTestCase
 
         self::assertResponseStatusCodeSame(422);
         $problem = self::json($client);
-        self::assertSame(['urn:buurtpreventie:problem:invalid_setting', 'brand.accent'], [$problem['type'], $problem['setting'] ?? null]);
-        self::assertSame([], self::service(InMemorySettingRepository::class)->all());
+        $this->assertSame(['urn:buurtpreventie:problem:invalid_setting', 'brand.accent'], [$problem['type'], $problem['setting'] ?? null]);
+        $this->assertSame([], self::service(InMemorySettingRepository::class)->all());
     }
 
     /**
@@ -131,7 +131,7 @@ final class ChangeSettingsEndpointTest extends ApiTestCase
         self::assertResponseStatusCodeSame(204);
         $client->jsonRequest('GET', '/api/v1/admin/settings');
 
-        self::assertSame([], self::json($client)['mcpRoles'] ?? null);
+        $this->assertSame([], self::json($client)['mcpRoles'] ?? null);
     }
 
     /**
@@ -177,8 +177,8 @@ final class ChangeSettingsEndpointTest extends ApiTestCase
         self::assertResponseStatusCodeSame(422);
         /** @var array{violations: list<array{field: string}>} $problem */
         $problem = self::json($client);
-        self::assertSame([$field], \array_column($problem['violations'], 'field'));
-        self::assertSame([], self::service(InMemorySettingRepository::class)->all());
+        $this->assertSame([$field], \array_column($problem['violations'], 'field'));
+        $this->assertSame([], self::service(InMemorySettingRepository::class)->all());
     }
 
     #[Test]
@@ -192,11 +192,11 @@ final class ChangeSettingsEndpointTest extends ApiTestCase
         self::assertResponseStatusCodeSame(422);
         /** @var array<string, mixed> $problem */
         $problem = self::json($client);
-        self::assertSame(
+        $this->assertSame(
             ['urn:buurtpreventie:problem:insufficient_contrast', 'brand.primary_dark', 4.49, 4.5],
             [$problem['type'], $problem['setting'], $problem['ratio'], $problem['required']],
         );
-        self::assertSame([], self::service(InMemorySettingRepository::class)->all());
+        $this->assertSame([], self::service(InMemorySettingRepository::class)->all());
     }
 
     /**
@@ -226,8 +226,8 @@ final class ChangeSettingsEndpointTest extends ApiTestCase
 
         self::assertResponseStatusCodeSame(422);
         $problem = self::json($client);
-        self::assertSame(['urn:buurtpreventie:problem:' . $code, $field], [$problem['type'], $problem['field'] ?? null]);
-        self::assertSame([], self::service(InMemorySettingRepository::class)->all());
+        $this->assertSame(['urn:buurtpreventie:problem:' . $code, $field], [$problem['type'], $problem['field'] ?? null]);
+        $this->assertSame([], self::service(InMemorySettingRepository::class)->all());
     }
 
     private static function stored(string $name, string $value): void

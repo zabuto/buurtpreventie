@@ -56,8 +56,8 @@ final class OpenApiSecurityTest extends WebTestCase
             $byLogin[\implode(' or ', $operations->operations[$operation]['security'])][] = $operation;
         }
 
-        self::assertNotSame([], $byLogin['session or apiToken']);
+        $this->assertNotSame([], $byLogin['session or apiToken']);
         unset($byLogin['session or apiToken']);
-        self::assertSame(['session' => self::SESSION_ONLY, '' => self::WITHOUT_LOGIN], $byLogin);
+        $this->assertSame(['session' => self::SESSION_ONLY, '' => self::WITHOUT_LOGIN], $byLogin);
     }
 }

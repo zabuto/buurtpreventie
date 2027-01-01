@@ -75,22 +75,22 @@ final class ClockChangeDatabaseTest extends ApiTestCase
             $client->jsonRequest('POST', '/api/v1/rounds', ['startsAt' => $evening[$notations[$index]]]);
             self::assertResponseStatusCodeSame(201);
             $id = self::json($client)['id'] ?? null;
-            self::assertIsString($id);
+            $this->assertIsString($id);
             $expected[$id] = $evening[0];
         }
 
         self::service(EntityManagerInterface::class)->clear();
 
         $client->request('GET', '/api/v1/me/rounds', ['view' => 'upcoming']);
-        self::assertSame(self::asEvenings($expected), self::listed($client));
+        $this->assertSame(self::asEvenings($expected), self::listed($client));
         foreach ($expected as $id => $startsAt) {
             $client->request('GET', '/api/v1/rounds/' . $id);
             /** @var array{id: string, startsAt: string, daypart: string} $round */
             $round = self::json($client);
-            self::assertSame([$id, $startsAt, 'evening'], [$round['id'], $round['startsAt'], $round['daypart']]);
+            $this->assertSame([$id, $startsAt, 'evening'], [$round['id'], $round['startsAt'], $round['daypart']]);
 
             $client->request('GET', '/api/v1/rounds', ClockChangeEvenings::dayAround($startsAt));
-            self::assertContains([$id, $startsAt, 'evening'], self::listed($client));
+            $this->assertContains([$id, $startsAt, 'evening'], self::listed($client));
         }
     }
 

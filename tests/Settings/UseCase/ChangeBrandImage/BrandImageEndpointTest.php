@@ -44,7 +44,7 @@ final class BrandImageEndpointTest extends ApiTestCase
         self::assertResponseIsSuccessful();
         $response = $client->getResponse();
         $size = \getimagesizefromstring((string) $response->getContent());
-        self::assertSame(
+        $this->assertSame(
             ['image/png', 'immutable, max-age=31536000, public', 'nosniff', [384, 128]],
             [
                 $response->headers->get('Content-Type'),
@@ -64,7 +64,7 @@ final class BrandImageEndpointTest extends ApiTestCase
         $client->request('PUT', '/api/v1/admin/settings/images/icon', server: ['CONTENT_TYPE' => 'image/png'], content: TestImages::gif(512, 512));
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSame(
+        $this->assertSame(
             ['urn:buurtpreventie:problem:unsupported_image', 'format'],
             [self::json($client)['type'] ?? null, self::json($client)['condition'] ?? null],
         );
@@ -79,7 +79,7 @@ final class BrandImageEndpointTest extends ApiTestCase
         $client->request('PUT', '/api/v1/admin/settings/images/logo', content: TestImages::png(10, 10) . \str_repeat("\0", 3 * 1024 * 1024));
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSame('file_size', self::json($client)['condition'] ?? null);
+        $this->assertSame('file_size', self::json($client)['condition'] ?? null);
     }
 
     #[Test]
@@ -134,7 +134,7 @@ final class BrandImageEndpointTest extends ApiTestCase
 
         $client->request('GET', '/api/v1/media/brand/logo-512-' . $version . '.png');
 
-        self::assertSame(
+        $this->assertSame(
             [200, 'immutable, max-age=31536000, public', []],
             [
                 $client->getResponse()->getStatusCode(),

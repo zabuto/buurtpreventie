@@ -23,8 +23,8 @@ final class FindStaffingGapsToolTest extends McpTestCase
 
         $gaps = self::call(self::connect($browser), 'staffing_gaps', ['days' => 3]);
 
-        self::assertCount(1, (array) ($gaps['gaps'] ?? []));
-        self::assertSame(self::rest($browser, '/api/v1/staffing-gaps', ['days' => 3]), $gaps);
+        $this->assertCount(1, (array) ($gaps['gaps'] ?? []));
+        $this->assertSame(self::rest($browser, '/api/v1/staffing-gaps', ['days' => 3]), $gaps);
     }
 
     #[Test]
@@ -35,8 +35,8 @@ final class FindStaffingGapsToolTest extends McpTestCase
 
         $problem = self::failure(self::connect($browser), 'staffing_gaps', ['days' => 32]);
 
-        self::assertSame('urn:buurtpreventie:problem:invalid_input', $problem['type']);
-        self::assertSame([['field' => 'days', 'message' => 'This value should be between 1 and 31.']], $problem['violations'] ?? null);
+        $this->assertSame('urn:buurtpreventie:problem:invalid_input', $problem['type']);
+        $this->assertSame([['field' => 'days', 'message' => 'This value should be between 1 and 31.']], $problem['violations'] ?? null);
     }
 
     /**
@@ -55,8 +55,8 @@ final class FindStaffingGapsToolTest extends McpTestCase
             $refusal = $exception;
         }
 
-        self::assertNotNull($refusal);
+        $this->assertNotNull($refusal);
         self::assertResponseStatusCodeSame(403);
-        self::assertSame('urn:buurtpreventie:problem:insufficient_scope', self::json($browser)['type']);
+        $this->assertSame('urn:buurtpreventie:problem:insufficient_scope', self::json($browser)['type']);
     }
 }

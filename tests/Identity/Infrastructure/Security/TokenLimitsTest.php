@@ -64,7 +64,7 @@ final class TokenLimitsTest extends TestCase
 
         self::refused(fn() => $limits->read($this->tokenId));
 
-        self::assertSame(['api_token.limit_reached'], \array_map(static fn(AuditedAction $action): string => $action->action, $this->auditTrail->recorded));
+        $this->assertSame(['api_token.limit_reached'], \array_map(static fn(AuditedAction $action): string => $action->action, $this->auditTrail->recorded));
     }
 
     #[Test]
@@ -75,7 +75,7 @@ final class TokenLimitsTest extends TestCase
 
         self::refused(fn() => $limits->read($this->tokenId));
 
-        self::assertSame([], $this->auditTrail->recorded);
+        $this->assertSame([], $this->auditTrail->recorded);
     }
 
     #[Test]

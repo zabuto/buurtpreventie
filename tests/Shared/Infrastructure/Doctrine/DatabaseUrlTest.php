@@ -46,8 +46,8 @@ final class DatabaseUrlTest extends KernelTestCase
 
         $connection = self::getContainer()->get(Connection::class);
 
-        // @phpstan-ignore staticMethod.alreadyNarrowedType (PHPStan reads the type from the container, Mago does not)
-        self::assertInstanceOf(Connection::class, $connection);
-        self::assertSame('p@ss/w#rd%', $connection->getParams()['password'] ?? null);
+        // @phpstan-ignore method.alreadyNarrowedType (PHPStan reads the type from the container, Mago does not)
+        $this->assertInstanceOf(Connection::class, $connection);
+        $this->assertSame('p@ss/w#rd%', $connection->getParams()['password'] ?? null);
     }
 }

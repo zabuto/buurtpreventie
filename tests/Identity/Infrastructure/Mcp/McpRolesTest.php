@@ -36,8 +36,8 @@ final class McpRolesTest extends McpTestCase
         $statistics = self::call($client, 'round_statistics', ['from' => '2026-11-01T00:00:00+01:00', 'to' => '2026-12-01T00:00:00+01:00']);
         $refusal = self::failure($client, 'sign_up_for_round', ['roundId' => $roundId]);
 
-        self::assertSame('month', $statistics['groupBy']);
-        self::assertSame([403, 'urn:buurtpreventie:problem:access_denied'], [$refusal['status'], $refusal['type']]);
+        $this->assertSame('month', $statistics['groupBy']);
+        $this->assertSame([403, 'urn:buurtpreventie:problem:access_denied'], [$refusal['status'], $refusal['type']]);
     }
 
     /**
@@ -64,7 +64,7 @@ final class McpRolesTest extends McpTestCase
 
         $refusal = self::failure(self::connect($browser), $tool, ['roundId' => $roundId] + $arguments);
 
-        self::assertSame([403, 'urn:buurtpreventie:problem:access_denied'], [$refusal['status'], $refusal['type']]);
+        $this->assertSame([403, 'urn:buurtpreventie:problem:access_denied'], [$refusal['status'], $refusal['type']]);
     }
 
     /**
@@ -80,7 +80,7 @@ final class McpRolesTest extends McpTestCase
         self::listTools($browser);
 
         self::assertResponseStatusCodeSame(403);
-        self::assertSame('urn:buurtpreventie:problem:mcp_not_for_role', self::json($browser)['type']);
+        $this->assertSame('urn:buurtpreventie:problem:mcp_not_for_role', self::json($browser)['type']);
     }
 
     /**
@@ -96,7 +96,7 @@ final class McpRolesTest extends McpTestCase
         self::listTools($browser, '/%6Dcp');
 
         self::assertResponseStatusCodeSame(403);
-        self::assertSame('urn:buurtpreventie:problem:mcp_not_for_role', self::json($browser)['type']);
+        $this->assertSame('urn:buurtpreventie:problem:mcp_not_for_role', self::json($browser)['type']);
     }
 
     /**
@@ -132,7 +132,7 @@ final class McpRolesTest extends McpTestCase
 
         $answer = self::call(self::connect($browser), 'sign_up_for_round', ['roundId' => $roundId]);
 
-        self::assertTrue($answer['signedUp'] ?? null);
+        $this->assertTrue($answer['signedUp'] ?? null);
     }
 
     #[Test]

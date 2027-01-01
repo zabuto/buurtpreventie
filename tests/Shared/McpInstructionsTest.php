@@ -54,7 +54,7 @@ final class McpInstructionsTest extends McpTestCase
         }
         foreach ($client->listResources()->resources as $resource) {
             $content = $client->readResource($resource->uri)->contents[0] ?? null;
-            self::assertInstanceOf(TextResourceContents::class, $content);
+            $this->assertInstanceOf(TextResourceContents::class, $content);
             $fields = [...$fields, ...McpFields::holding(self::TYPED, (array) \json_decode($content->text, associative: true))];
         }
 
@@ -63,9 +63,9 @@ final class McpInstructionsTest extends McpTestCase
             \array_unique($fields),
             static fn(string $field): bool => !\str_contains($instructions, \sprintf('`%s`', $field)),
         );
-        self::assertContains('authorDisplayName', $fields);
-        self::assertContains('cancelReason', $fields);
-        self::assertSame([], \array_values($leftOut));
+        $this->assertContains('authorDisplayName', $fields);
+        $this->assertContains('cancelReason', $fields);
+        $this->assertSame([], \array_values($leftOut));
     }
 
     /**
@@ -80,7 +80,7 @@ final class McpInstructionsTest extends McpTestCase
 
         $instructions = (string) self::connect($browser)->getInstructions();
 
-        self::assertStringContainsString('Before every tool that changes something, ask the member to confirm', $instructions);
+        $this->assertStringContainsString('Before every tool that changes something, ask the member to confirm', $instructions);
     }
 
     /**

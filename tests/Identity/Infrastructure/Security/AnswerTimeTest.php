@@ -46,7 +46,7 @@ final class AnswerTimeTest extends PasswordLoginTestCase
         $recordedBefore = self::recordedActions();
         $finish();
 
-        self::assertSame([[], ['account.login_failed']], [$recordedBefore, self::recordedActions()]);
+        $this->assertSame([[], ['account.login_failed']], [$recordedBefore, self::recordedActions()]);
     }
 
     #[Test]
@@ -59,7 +59,7 @@ final class AnswerTimeTest extends PasswordLoginTestCase
         $before = self::traces();
         $finish();
 
-        self::assertSame([[[false], [], 0], [[true], ['account.login_code_requested'], 1]], [$before, self::traces()]);
+        $this->assertSame([[[false], [], 0], [[true], ['account.login_code_requested'], 1]], [$before, self::traces()]);
     }
 
     /**

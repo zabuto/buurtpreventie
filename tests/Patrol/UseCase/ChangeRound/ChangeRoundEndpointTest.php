@@ -36,7 +36,7 @@ final class ChangeRoundEndpointTest extends ApiTestCase
         $client->jsonRequest('PATCH', self::path($round), []);
 
         self::assertResponseStatusCodeSame(204);
-        self::assertSame(
+        $this->assertSame(
             [self::STARTS_AT, 'Kerk', 'Bij het hek', []],
             [
                 $round->startsAt()->format(\DATE_ATOM),
@@ -57,7 +57,7 @@ final class ChangeRoundEndpointTest extends ApiTestCase
         $client->jsonRequest('PATCH', self::path($round), ['meetingPointId' => null, 'startNote' => null]);
 
         self::assertResponseStatusCodeSame(204);
-        self::assertSame([self::STARTS_AT, null, null], [$round->startsAt()->format(\DATE_ATOM), $round->meetingPoint(), $round->startNote()]);
+        $this->assertSame([self::STARTS_AT, null, null], [$round->startsAt()->format(\DATE_ATOM), $round->meetingPoint(), $round->startNote()]);
     }
 
     #[Test]
@@ -72,7 +72,7 @@ final class ChangeRoundEndpointTest extends ApiTestCase
         self::assertResponseStatusCodeSame(422);
         /** @var array{violations: list<array{field: string}>} $problem */
         $problem = self::json($client);
-        self::assertSame(['startsAt'], \array_column($problem['violations'], 'field'));
+        $this->assertSame(['startsAt'], \array_column($problem['violations'], 'field'));
     }
 
     #[Test]
@@ -85,7 +85,7 @@ final class ChangeRoundEndpointTest extends ApiTestCase
         $client->jsonRequest('PATCH', self::path($round), ['startNote' => 'Bij de kerk']);
 
         self::assertResponseStatusCodeSame(204);
-        self::assertSame(
+        $this->assertSame(
             [self::STARTS_AT, 'Kerk', 'Bij de kerk'],
             [$round->startsAt()->format(\DATE_ATOM), $round->meetingPoint()?->name(), $round->startNote()],
         );
@@ -104,7 +104,7 @@ final class ChangeRoundEndpointTest extends ApiTestCase
         $client->jsonRequest('PATCH', self::path($round), ['startsAt' => '9999-12-31T23:00:00-05:00']);
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSame(self::STARTS_AT, $round->startsAt()->format(\DATE_ATOM));
+        $this->assertSame(self::STARTS_AT, $round->startsAt()->format(\DATE_ATOM));
     }
 
     #[Test]
@@ -117,7 +117,7 @@ final class ChangeRoundEndpointTest extends ApiTestCase
         $client->jsonRequest('PATCH', self::path($round), ['startsAt' => 'morgen']);
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSame(self::STARTS_AT, $round->startsAt()->format(\DATE_ATOM));
+        $this->assertSame(self::STARTS_AT, $round->startsAt()->format(\DATE_ATOM));
     }
 
     private static function round(): Round

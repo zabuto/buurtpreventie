@@ -25,8 +25,8 @@ final class RequestLoginCodeControllerTest extends ApiTestCase
         self::requestCode($client, 'jan@example.org');
 
         self::assertResponseStatusCodeSame(202);
-        self::assertSame(['challengeId' => '0123456789abcdef0123456789abcdef'], self::json($client));
-        self::assertEquals(
+        $this->assertSame(['challengeId' => '0123456789abcdef0123456789abcdef'], self::json($client));
+        $this->assertEquals(
             [new Notification($jan->id(), 'account.login_code', ['code' => '4829 1375', 'minutes' => 60])],
             self::service(RecordingNotifier::class)->sent,
         );
@@ -40,8 +40,8 @@ final class RequestLoginCodeControllerTest extends ApiTestCase
         self::requestCode($client, 'onbekend@example.org');
 
         self::assertResponseStatusCodeSame(202);
-        self::assertSame(['challengeId' => '0123456789abcdef0123456789abcdef'], self::json($client));
-        self::assertSame([], self::service(RecordingNotifier::class)->sent);
+        $this->assertSame(['challengeId' => '0123456789abcdef0123456789abcdef'], self::json($client));
+        $this->assertSame([], self::service(RecordingNotifier::class)->sent);
     }
 
     #[Test]
@@ -52,7 +52,7 @@ final class RequestLoginCodeControllerTest extends ApiTestCase
         $client->jsonRequest('POST', '/api/v1/auth/login-code', ['email' => '']);
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSame('urn:buurtpreventie:problem:invalid_input', self::json($client)['type'] ?? null);
+        $this->assertSame('urn:buurtpreventie:problem:invalid_input', self::json($client)['type'] ?? null);
     }
 
     #[Test]
@@ -67,10 +67,10 @@ final class RequestLoginCodeControllerTest extends ApiTestCase
         self::requestCode($client, ' Jan@Example.org');
 
         self::assertResponseStatusCodeSame(429);
-        self::assertSame('urn:buurtpreventie:problem:too_many_requests', self::json($client)['type'] ?? null);
+        $this->assertSame('urn:buurtpreventie:problem:too_many_requests', self::json($client)['type'] ?? null);
         $retryAfter = (int) $client->getResponse()->headers->get('Retry-After');
         // Rounded up to whole seconds, so the hour can show as 3601.
-        self::assertTrue($retryAfter > 0 && $retryAfter <= 3601, \sprintf('Retry-After %d is not seconds within the hour', $retryAfter));
+        $this->assertTrue($retryAfter > 0 && $retryAfter <= 3601, \sprintf('Retry-After %d is not seconds within the hour', $retryAfter));
     }
 
     /**
@@ -158,7 +158,7 @@ final class RequestLoginCodeControllerTest extends ApiTestCase
             $statuses[] = $client->getResponse()->getStatusCode();
         }
 
-        self::assertSame([202, 202, 202, 429], $statuses);
+        $this->assertSame([202, 202, 202, 429], $statuses);
     }
 
     #[Test]
@@ -189,7 +189,7 @@ final class RequestLoginCodeControllerTest extends ApiTestCase
         $client->request('POST', '/api/v1/auth/login-code', ['email' => 'jan@example.org']);
 
         self::assertResponseStatusCodeSame(415);
-        self::assertSame([], self::service(RecordingNotifier::class)->sent);
+        $this->assertSame([], self::service(RecordingNotifier::class)->sent);
     }
 
     /**

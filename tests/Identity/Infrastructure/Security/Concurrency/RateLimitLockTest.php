@@ -84,8 +84,8 @@ final class RateLimitLockTest extends ApiTestCase
 
         $client->jsonRequest('POST', '/api/v1/auth/login-code', ['email' => 'jan@example.org']);
 
-        self::assertNotSame([], self::lockFiles('*login_code_per_ip*'));
-        self::assertSame([], self::lockFiles('*203.0.113*'));
+        $this->assertNotSame([], self::lockFiles('*login_code_per_ip*'));
+        $this->assertSame([], self::lockFiles('*203.0.113*'));
     }
 
     /**

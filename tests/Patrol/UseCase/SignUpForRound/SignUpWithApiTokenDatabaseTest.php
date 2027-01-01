@@ -82,7 +82,7 @@ final class SignUpWithApiTokenDatabaseTest extends ApiTestCase
 
         self::assertResponseStatusCodeSame(204);
         self::service(EntityManagerInterface::class)->clear();
-        self::assertTrue(self::service(RoundRepository::class)->get($round->id())->isSignedUp($member->id()));
+        $this->assertTrue(self::service(RoundRepository::class)->get($round->id())->isSignedUp($member->id()));
     }
 
     #[Test]
@@ -95,9 +95,9 @@ final class SignUpWithApiTokenDatabaseTest extends ApiTestCase
         $client->request('PUT', self::path($round), server: ['HTTP_AUTHORIZATION' => 'Bearer ' . $token]);
 
         self::assertResponseStatusCodeSame(403);
-        self::assertSame('urn:buurtpreventie:problem:insufficient_scope', self::json($client)['type'] ?? null);
+        $this->assertSame('urn:buurtpreventie:problem:insufficient_scope', self::json($client)['type'] ?? null);
         self::service(EntityManagerInterface::class)->clear();
-        self::assertFalse(self::service(RoundRepository::class)->get($round->id())->isSignedUp($member->id()));
+        $this->assertFalse(self::service(RoundRepository::class)->get($round->id())->isSignedUp($member->id()));
     }
 
     /**

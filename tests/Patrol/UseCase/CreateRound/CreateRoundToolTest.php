@@ -25,12 +25,12 @@ final class CreateRoundToolTest extends McpTestCase
         $created = self::call(self::connect($browser), 'create_round', ['startsAt' => '2026-11-20T21:00:00+01:00', 'startNote' => 'Bij de speeltuin']);
         self::restWrite($browser, 'POST', '/api/v1/rounds', ['startsAt' => '2026-11-21T21:00:00+01:00']);
 
-        self::assertSame(['id'], \array_keys($created));
-        self::assertIsString($created['id']);
+        $this->assertSame(['id'], \array_keys($created));
+        $this->assertIsString($created['id']);
         $round = self::service(InMemoryRoundRepository::class)->get(Uuid::fromString($created['id']));
-        self::assertTrue($round->isSignedUp($jan->id()));
-        self::assertSame('Bij de speeltuin', $round->startNote());
-        self::assertSame(
+        $this->assertTrue($round->isSignedUp($jan->id()));
+        $this->assertSame('Bij de speeltuin', $round->startNote());
+        $this->assertSame(
             [
                 ['round.created', 'mcp'],
                 ['round.created', 'api'],
@@ -47,8 +47,8 @@ final class CreateRoundToolTest extends McpTestCase
 
         $problem = self::failure(self::connect($browser), 'create_round', ['startsAt' => '2026-11-20T21:00:00+01:00']);
 
-        self::assertSame('urn:buurtpreventie:problem:insufficient_scope', $problem['type']);
-        self::assertSame([], self::audited());
+        $this->assertSame('urn:buurtpreventie:problem:insufficient_scope', $problem['type']);
+        $this->assertSame([], self::audited());
     }
 
     #[Test]
@@ -59,7 +59,7 @@ final class CreateRoundToolTest extends McpTestCase
 
         $problem = self::failure(self::connect($browser), 'create_round', ['startsAt' => '2026-11-20T21:00:00+01:00']);
 
-        self::assertSame('urn:buurtpreventie:problem:access_denied', $problem['type']);
+        $this->assertSame('urn:buurtpreventie:problem:access_denied', $problem['type']);
     }
 
     #[Test]
@@ -70,6 +70,6 @@ final class CreateRoundToolTest extends McpTestCase
 
         $problem = self::failure(self::connect($browser), 'create_round', ['startsAt' => '2026-11-20T21:00:00+01:00', 'startNote' => \str_repeat('a', 501)]);
 
-        self::assertSame(['startNote'], self::column($problem['violations'] ?? [], 'field'));
+        $this->assertSame(['startNote'], self::column($problem['violations'] ?? [], 'field'));
     }
 }

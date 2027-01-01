@@ -64,7 +64,7 @@ final class OpenApiAnswersTest extends TestCase
 
         $mismatches = $answers->mismatches($method, $path, $status, $mediaType, $body);
 
-        self::assertSame([], $mismatches);
+        $this->assertSame([], $mismatches);
     }
 
     /**
@@ -94,8 +94,8 @@ final class OpenApiAnswersTest extends TestCase
 
         $mismatches = $answers->mismatches($method, '/api/v1/rounds/' . self::ID, $status, $mediaType, $body);
 
-        self::assertCount(1, $mismatches);
-        self::assertStringContainsString($mismatch, $mismatches[0]);
+        $this->assertCount(1, $mismatches);
+        $this->assertStringContainsString($mismatch, $mismatches[0]);
     }
 
     /**

@@ -17,7 +17,7 @@ final class UseCaseTemplatesTest extends TestCase
 
         $files = $templates->render('Patrol', 'SignUpForRound');
 
-        self::assertSame(
+        $this->assertSame(
             ['SignUpForRound.php', 'SignUpForRoundHandler.php', 'SignUpForRoundOutput.php', 'SignUpForRoundController.php', 'SignUpForRoundTool.php'],
             \array_keys($files),
         );
@@ -31,8 +31,8 @@ final class UseCaseTemplatesTest extends TestCase
         $files = $templates->render('Patrol', 'SignUpForRound');
 
         foreach ($files as $file => $code) {
-            self::assertStringContainsString("namespace App\\Patrol\\UseCase\\SignUpForRound;\n", $code, $file);
-            self::assertStringContainsString('final readonly class ' . \basename($file, '.php') . "\n", $code, $file);
+            $this->assertStringContainsString("namespace App\\Patrol\\UseCase\\SignUpForRound;\n", $code, $file);
+            $this->assertStringContainsString('final readonly class ' . \basename($file, '.php') . "\n", $code, $file);
         }
     }
 
@@ -46,9 +46,9 @@ final class UseCaseTemplatesTest extends TestCase
 
         $tool = $templates->render('Patrol', 'SignUpForRound')['SignUpForRoundTool.php'];
 
-        self::assertStringContainsString("name: 'sign_up_for_round',", $tool);
-        self::assertStringContainsString('annotations: new ToolAnnotations(readOnlyHint: true, openWorldHint: false),', $tool);
-        self::assertStringContainsString('$this->input->validated(new SignUpForRound())', $tool);
+        $this->assertStringContainsString("name: 'sign_up_for_round',", $tool);
+        $this->assertStringContainsString('annotations: new ToolAnnotations(readOnlyHint: true, openWorldHint: false),', $tool);
+        $this->assertStringContainsString('$this->input->validated(new SignUpForRound())', $tool);
     }
 
     #[Test]
@@ -58,7 +58,7 @@ final class UseCaseTemplatesTest extends TestCase
 
         $handler = $templates->render('Patrol', 'SignUpForRound')['SignUpForRoundHandler.php'];
 
-        self::assertStringContainsString('public function __invoke(SignUpForRound $input): SignUpForRoundOutput', $handler);
+        $this->assertStringContainsString('public function __invoke(SignUpForRound $input): SignUpForRoundOutput', $handler);
     }
 
     /**
@@ -71,7 +71,7 @@ final class UseCaseTemplatesTest extends TestCase
 
         $controller = $templates->render('Patrol', 'SignUpForRound')['SignUpForRoundController.php'];
 
-        self::assertStringContainsString('content: new OA\\JsonContent(ref: new Model(type: SignUpForRoundOutput::class)),', $controller);
+        $this->assertStringContainsString('content: new OA\\JsonContent(ref: new Model(type: SignUpForRoundOutput::class)),', $controller);
     }
 
     /**
@@ -84,7 +84,7 @@ final class UseCaseTemplatesTest extends TestCase
 
         $controller = $templates->render('Patrol', 'SignUpForRound')['SignUpForRoundController.php'];
 
-        self::assertStringContainsString("#[OA\\Post(summary: '", $controller);
+        $this->assertStringContainsString("#[OA\\Post(summary: '", $controller);
     }
 
     #[Test]
@@ -94,7 +94,7 @@ final class UseCaseTemplatesTest extends TestCase
 
         $controller = $templates->render('Patrol', 'SignUpForRound')['SignUpForRoundController.php'];
 
-        self::assertStringContainsString(
+        $this->assertStringContainsString(
             "#[Route('/sign-up-for-round', name: 'patrol_sign_up_for_round', methods: ['POST'])]",
             $controller,
         );
@@ -107,7 +107,7 @@ final class UseCaseTemplatesTest extends TestCase
 
         $controller = $templates->render('Membership', 'ExportCSVFile')['ExportCSVFileController.php'];
 
-        self::assertStringContainsString(
+        $this->assertStringContainsString(
             "#[Route('/export-csv-file', name: 'membership_export_csv_file', methods: ['POST'])]",
             $controller,
         );
