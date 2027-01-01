@@ -32,9 +32,9 @@ final class ReportRoundResultToolTest extends McpTestCase
         ]);
         self::restWrite($browser, 'POST', '/api/v1/rounds/' . $overRest->id()->toRfc4122() . '/reports', ['outcomeId' => $outcome->id()->toRfc4122()]);
 
-        self::assertSame($overMcp->report()?->id()->toRfc4122(), $reported['id'] ?? null);
-        self::assertSame('Rustig.', $overMcp->report()?->note());
-        self::assertSame(
+        $this->assertSame($overMcp->report()?->id()->toRfc4122(), $reported['id'] ?? null);
+        $this->assertSame('Rustig.', $overMcp->report()?->note());
+        $this->assertSame(
             [
                 ['report.submitted', 'mcp'],
                 ['report.submitted', 'api'],
@@ -56,8 +56,8 @@ final class ReportRoundResultToolTest extends McpTestCase
             'outcomeId' => self::outcome()->id()->toRfc4122(),
         ]);
 
-        self::assertSame('urn:buurtpreventie:problem:insufficient_scope', $problem['type']);
-        self::assertNull($round->report());
+        $this->assertSame('urn:buurtpreventie:problem:insufficient_scope', $problem['type']);
+        $this->assertNull($round->report());
     }
 
     #[Test]
@@ -72,8 +72,8 @@ final class ReportRoundResultToolTest extends McpTestCase
             'outcomeId' => self::outcome()->id()->toRfc4122(),
         ]);
 
-        self::assertSame('urn:buurtpreventie:problem:access_denied', $problem['type']);
-        self::assertNull($round->report());
+        $this->assertSame('urn:buurtpreventie:problem:access_denied', $problem['type']);
+        $this->assertNull($round->report());
     }
 
     private static function outcome(): Outcome

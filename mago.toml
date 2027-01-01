@@ -55,7 +55,7 @@ prefer-explode-over-preg-split = { enabled = true }
 prefer-first-class-callable = { enabled = true }
 prefer-test-attribute = { enabled = true }
 yoda-conditions = { enabled = true }
-assertion-style = { style = "this" }
+assertion-style = { enabled = false }
 literal-named-argument = { enabled = false }
 no-boolean-flag-parameter = { enabled = false }
 too-many-methods = { threshold = 25 }

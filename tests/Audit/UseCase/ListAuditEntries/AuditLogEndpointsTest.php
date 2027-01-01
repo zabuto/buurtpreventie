@@ -38,7 +38,7 @@ final class AuditLogEndpointsTest extends ApiTestCase
         self::assertResponseIsSuccessful();
         /** @var array{entries: list<array{actorId: string|null}>, nextPage: int|null} $answer */
         $answer = self::json($client);
-        self::assertSame([[$jan->toRfc4122()], null], [\array_column($answer['entries'], 'actorId'), $answer['nextPage']]);
+        $this->assertSame([[$jan->toRfc4122()], null], [\array_column($answer['entries'], 'actorId'), $answer['nextPage']]);
     }
 
     #[Test]
@@ -54,8 +54,8 @@ final class AuditLogEndpointsTest extends ApiTestCase
         self::assertResponseHeaderSame('Content-Type', 'text/csv; charset=utf-8');
         self::assertResponseHeaderSame('Content-Disposition', 'attachment; filename="audit.csv"');
         $lines = \explode("\n", $client->getInternalResponse()->getContent());
-        self::assertSame('occurredAt,action,actor,actorId,actorName,subjectType,subjectId,channel,changes', $lines[0]);
-        self::assertStringContainsString(",'=1+1,", $lines[1] ?? '');
+        $this->assertSame('occurredAt,action,actor,actorId,actorName,subjectType,subjectId,channel,changes', $lines[0]);
+        $this->assertStringContainsString(",'=1+1,", $lines[1] ?? '');
     }
 
     /**
@@ -83,7 +83,7 @@ final class AuditLogEndpointsTest extends ApiTestCase
         self::assertResponseHeaderSame('Content-Type', 'application/json');
         /** @var array{entries: list<mixed>} $answer */
         $answer = self::json($client);
-        self::assertCount(1, $answer['entries']);
+        $this->assertCount(1, $answer['entries']);
     }
 
     /**
@@ -101,7 +101,7 @@ final class AuditLogEndpointsTest extends ApiTestCase
         $client->request('GET', '/api/v1/admin/audit?format=csv&allEntries=1', server: ['HTTP_ACCEPT' => 'application/json']);
 
         self::assertResponseHeaderSame('Content-Type', 'application/json');
-        self::assertSame(2, self::json($client)['nextPage'] ?? null);
+        $this->assertSame(2, self::json($client)['nextPage'] ?? null);
     }
 
     #[Test]
@@ -113,7 +113,7 @@ final class AuditLogEndpointsTest extends ApiTestCase
         $client->request('GET', '/api/v1/admin/audit', server: ['HTTP_ACCEPT' => 'application/xml, application/json;q=0']);
 
         self::assertResponseStatusCodeSame(406);
-        self::assertSame('urn:buurtpreventie:problem:not_acceptable', self::json($client)['type'] ?? null);
+        $this->assertSame('urn:buurtpreventie:problem:not_acceptable', self::json($client)['type'] ?? null);
     }
 
     #[Test]
@@ -129,7 +129,7 @@ final class AuditLogEndpointsTest extends ApiTestCase
 
         self::assertResponseStatusCodeSame(422);
         $problem = self::json($client);
-        self::assertSame(
+        $this->assertSame(
             ['urn:buurtpreventie:problem:too_many_entries', ListAuditEntriesHandler::MOST_ENTRIES_AT_ONCE + 1],
             [$problem['type'] ?? null, $problem['count'] ?? null],
         );
@@ -173,7 +173,7 @@ final class AuditLogEndpointsTest extends ApiTestCase
         self::assertResponseIsSuccessful();
         /** @var array{entries: list<array{action: string}>} $answer */
         $answer = self::json($client);
-        self::assertSame(['round.created'], \array_column($answer['entries'], 'action'));
+        $this->assertSame(['round.created'], \array_column($answer['entries'], 'action'));
     }
 
     #[Test]

@@ -35,7 +35,7 @@ final class AdminMemberEndpointsTest extends PasswordLoginTestCase
         self::assertResponseIsSuccessful();
         /** @var array{members: list<array{email: string|null, active: bool}>} $answer */
         $answer = self::json($client);
-        self::assertSame([['piet@example.org', false]], \array_map(
+        $this->assertSame([['piet@example.org', false]], \array_map(
             static fn(array $member): array => [$member['email'], $member['active']],
             $answer['members'],
         ));
@@ -61,7 +61,7 @@ final class AdminMemberEndpointsTest extends PasswordLoginTestCase
         $client->request('GET', '/api/v1/admin/members/' . $piet->id()->toRfc4122());
 
         self::assertResponseIsSuccessful();
-        self::assertSame('piet@example.org', self::json($client)['email'] ?? null);
+        $this->assertSame('piet@example.org', self::json($client)['email'] ?? null);
     }
 
     #[Test]
@@ -78,8 +78,8 @@ final class AdminMemberEndpointsTest extends PasswordLoginTestCase
 
         self::assertResponseStatusCodeSame(201);
         $id = self::json($client)['id'] ?? null;
-        self::assertIsString($id);
-        self::assertSame('Kees W.', self::service(InMemoryMemberRepository::class)->get(Uuid::fromString($id))->displayName());
+        $this->assertIsString($id);
+        $this->assertSame('Kees W.', self::service(InMemoryMemberRepository::class)->get(Uuid::fromString($id))->displayName());
     }
 
     #[Test]
@@ -98,7 +98,7 @@ final class AdminMemberEndpointsTest extends PasswordLoginTestCase
         ]);
 
         self::assertResponseStatusCodeSame(204);
-        self::assertSame(['Piet dV.', true], [$piet->displayName(), $piet->isCertified()]);
+        $this->assertSame(['Piet dV.', true], [$piet->displayName(), $piet->isCertified()]);
     }
 
     #[Test]
@@ -110,7 +110,7 @@ final class AdminMemberEndpointsTest extends PasswordLoginTestCase
         $client->jsonRequest('PUT', self::path($piet, '/roles'), ['roles' => ['walker', 'coordinator']]);
 
         self::assertResponseStatusCodeSame(204);
-        self::assertSame([Role::Walker, Role::Coordinator], $piet->roles());
+        $this->assertSame([Role::Walker, Role::Coordinator], $piet->roles());
     }
 
     #[Test]
@@ -123,8 +123,8 @@ final class AdminMemberEndpointsTest extends PasswordLoginTestCase
         $client->jsonRequest('PUT', self::path($piet, '/roles'), ['roles' => ['admin']]);
 
         self::assertResponseStatusCodeSame(403);
-        self::assertSame('urn:buurtpreventie:problem:reauthentication_required', self::json($client)['type'] ?? null);
-        self::assertSame([Role::Walker], $piet->roles());
+        $this->assertSame('urn:buurtpreventie:problem:reauthentication_required', self::json($client)['type'] ?? null);
+        $this->assertSame([Role::Walker], $piet->roles());
     }
 
     #[Test]
@@ -137,8 +137,8 @@ final class AdminMemberEndpointsTest extends PasswordLoginTestCase
         $client->jsonRequest('PATCH', self::path($piet, ''), ['email' => 'piet.j@example.org']);
 
         self::assertResponseStatusCodeSame(403);
-        self::assertSame('urn:buurtpreventie:problem:reauthentication_required', self::json($client)['type'] ?? null);
-        self::assertSame('piet@example.org', $piet->email()?->value);
+        $this->assertSame('urn:buurtpreventie:problem:reauthentication_required', self::json($client)['type'] ?? null);
+        $this->assertSame('piet@example.org', $piet->email()?->value);
     }
 
     #[Test]
@@ -149,11 +149,11 @@ final class AdminMemberEndpointsTest extends PasswordLoginTestCase
 
         $client->request('POST', self::path($piet, '/deactivation'));
         self::assertResponseStatusCodeSame(204);
-        self::assertFalse($piet->isActive());
+        $this->assertFalse($piet->isActive());
         $client->request('DELETE', self::path($piet, '/deactivation'));
 
         self::assertResponseStatusCodeSame(204);
-        self::assertTrue($piet->isActive());
+        $this->assertTrue($piet->isActive());
     }
 
     #[Test]
@@ -165,7 +165,7 @@ final class AdminMemberEndpointsTest extends PasswordLoginTestCase
         $client->request('DELETE', self::path($piet, ''));
 
         self::assertResponseStatusCodeSame(204);
-        self::assertTrue($piet->isErased());
+        $this->assertTrue($piet->isErased());
     }
 
     #[Test]
@@ -178,7 +178,7 @@ final class AdminMemberEndpointsTest extends PasswordLoginTestCase
         $client->request('DELETE', self::path($piet, ''));
 
         self::assertResponseStatusCodeSame(403);
-        self::assertFalse($piet->isErased());
+        $this->assertFalse($piet->isErased());
     }
 
     #[Test]
@@ -191,8 +191,8 @@ final class AdminMemberEndpointsTest extends PasswordLoginTestCase
 
         self::assertResponseStatusCodeSame(201);
         $secret = self::json($client)['secret'] ?? null;
-        self::assertIsString($secret);
-        self::assertStringStartsWith('bpi_', $secret);
+        $this->assertIsString($secret);
+        $this->assertStringStartsWith('bpi_', $secret);
     }
 
     #[Test]
@@ -207,7 +207,7 @@ final class AdminMemberEndpointsTest extends PasswordLoginTestCase
         $client->request('POST', self::path($piet, '/invitation'));
 
         self::assertResponseStatusCodeSame(201);
-        self::assertSame(['secret' => null], self::json($client));
+        $this->assertSame(['secret' => null], self::json($client));
     }
 
     #[Test]
@@ -220,7 +220,7 @@ final class AdminMemberEndpointsTest extends PasswordLoginTestCase
         $client->request('POST', self::path($piet, '/invitation'));
 
         self::assertResponseStatusCodeSame(201);
-        self::assertSame(['secret' => null], self::json($client));
+        $this->assertSame(['secret' => null], self::json($client));
     }
 
     /**

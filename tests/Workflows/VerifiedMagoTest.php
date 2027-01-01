@@ -59,9 +59,9 @@ final class VerifiedMagoTest extends TestCase
     {
         $exitCode = $this->runStep();
 
-        self::assertSame(0, $exitCode);
-        self::assertFileExists($this->folder . self::BINARY);
-        self::assertStringContainsString(
+        $this->assertSame(0, $exitCode);
+        $this->assertFileExists($this->folder . self::BINARY);
+        $this->assertStringContainsString(
             '--repo carthage-software/mago'
                 . ' --cert-identity https://github.com/carthage-software/mago/.github/workflows/cd.yml@refs/tags/1.2.3'
                 . ' --source-digest c0ffee --deny-self-hosted-runners',
@@ -74,8 +74,8 @@ final class VerifiedMagoTest extends TestCase
     {
         $exitCode = $this->runStep(verified: '1');
 
-        self::assertNotSame(0, $exitCode);
-        self::assertFileDoesNotExist($this->folder . self::BINARY);
+        $this->assertNotSame(0, $exitCode);
+        $this->assertFileDoesNotExist($this->folder . self::BINARY);
     }
 
     /**
@@ -84,7 +84,7 @@ final class VerifiedMagoTest extends TestCase
     #[Test]
     public function a_binary_in_another_place_than_mago_looks_fails_the_job(): void
     {
-        self::assertNotSame(0, $this->runStep(archivedAs: 'mago-linux'));
+        $this->assertNotSame(0, $this->runStep(archivedAs: 'mago-linux'));
     }
 
     /**
@@ -104,8 +104,8 @@ final class VerifiedMagoTest extends TestCase
 
         $exitCode = $this->runStep();
 
-        self::assertNotSame(0, $exitCode);
-        self::assertFileDoesNotExist($this->folder . '/called');
+        $this->assertNotSame(0, $exitCode);
+        $this->assertFileDoesNotExist($this->folder . '/called');
     }
 
     #[Test]
@@ -115,7 +115,7 @@ final class VerifiedMagoTest extends TestCase
 
         $order = \array_values(\array_intersect($names, ['Install dependencies', 'Download and verify Mago', 'Run all checks']));
 
-        self::assertSame(['Install dependencies', 'Download and verify Mago', 'Run all checks'], $order);
+        $this->assertSame(['Install dependencies', 'Download and verify Mago', 'Run all checks'], $order);
     }
 
     private function runStep(string $verified = '0', string $archivedAs = 'mago-1.2.3-x86_64-unknown-linux-gnu'): int

@@ -23,7 +23,7 @@ final class NginxConfigurationTest extends TestCase
     {
         \preg_match_all('/^\s*add_header (\S+) "([^"]*)" always;$/m', self::example(), $matches);
 
-        self::assertSame(FrontendHeaders::all(), \array_combine($matches[1], $matches[2]));
+        $this->assertSame(FrontendHeaders::all(), \array_combine($matches[1], $matches[2]));
     }
 
     /**
@@ -34,7 +34,7 @@ final class NginxConfigurationTest extends TestCase
     {
         $htaccess = (string) \file_get_contents(self::PROJECT_ROOT . '/frontend/.htaccess');
 
-        self::assertSame(
+        $this->assertSame(
             self::types('/AddOutputFilterByType DEFLATE text\/html (.+)$/m', $htaccess),
             self::types('/gzip_types (.+);$/m', self::example()),
         );

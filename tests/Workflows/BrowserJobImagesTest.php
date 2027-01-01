@@ -55,7 +55,7 @@ final class BrowserJobImagesTest extends TestCase
     {
         $containers = $this->startedContainers();
 
-        self::assertMatchesRegularExpression('/ --name mailer .*\bimage-of-mailer$/m', $containers);
+        $this->assertMatchesRegularExpression('/ --name mailer .*\bimage-of-mailer$/m', $containers);
     }
 
     /**
@@ -66,17 +66,17 @@ final class BrowserJobImagesTest extends TestCase
     {
         $containers = $this->startedContainers();
 
-        self::assertSame(1, \preg_match('/ --name database .* mariadb:(\d+\.\d+) /', $containers, $match));
+        $this->assertSame(1, \preg_match('/ --name database .* mariadb:(\d+\.\d+) /', $containers, $match));
         $line = $match[1];
-        self::assertStringContainsString(
+        $this->assertStringContainsString(
             \sprintf('image: mariadb:${MARIADB_VERSION:-%s}', $line),
             (string) \file_get_contents(__DIR__ . '/../../compose.yaml'),
         );
         $environment = self::browserJob()['env'] ?? null;
-        self::assertIsArray($environment);
+        $this->assertIsArray($environment);
         $databaseUrl = $environment['DATABASE_URL'] ?? null;
-        self::assertIsString($databaseUrl);
-        self::assertStringEndsWith(\sprintf('serverVersion=%s.0-MariaDB', $line), $databaseUrl);
+        $this->assertIsString($databaseUrl);
+        $this->assertStringEndsWith(\sprintf('serverVersion=%s.0-MariaDB', $line), $databaseUrl);
     }
 
     /**
@@ -88,7 +88,7 @@ final class BrowserJobImagesTest extends TestCase
     {
         $containers = $this->startedContainers();
 
-        self::assertMatchesRegularExpression('~ --name database .*--tmpfs /var/lib/mysql\b.* mariadb:~', $containers);
+        $this->assertMatchesRegularExpression('~ --name database .*--tmpfs /var/lib/mysql\b.* mariadb:~', $containers);
     }
 
     /**
@@ -98,15 +98,15 @@ final class BrowserJobImagesTest extends TestCase
     public function it_starts_webkit_in_the_version_of_the_installed_playwright(): void
     {
         $lock = \json_decode((string) \file_get_contents(__DIR__ . '/../browser/package-lock.json'), true, flags: \JSON_THROW_ON_ERROR);
-        self::assertIsArray($lock);
-        self::assertIsArray($lock['packages']);
+        $this->assertIsArray($lock);
+        $this->assertIsArray($lock['packages']);
         $package = $lock['packages']['node_modules/@playwright/test'] ?? null;
-        self::assertIsArray($package);
-        self::assertIsString($package['version']);
+        $this->assertIsArray($package);
+        $this->assertIsString($package['version']);
 
         $containers = $this->startedContainers('Start WebKit');
 
-        self::assertStringContainsString(\sprintf(' mcr.microsoft.com/playwright:v%s-noble ', $package['version']), $containers);
+        $this->assertStringContainsString(\sprintf(' mcr.microsoft.com/playwright:v%s-noble ', $package['version']), $containers);
     }
 
     /**
@@ -118,13 +118,13 @@ final class BrowserJobImagesTest extends TestCase
             CiWorkflow::steps(self::browserJob()),
             static fn(array $step): bool => $name === ($step['name'] ?? null),
         );
-        self::assertNotNull($step);
+        $this->assertNotNull($step);
 
         $exitCode = CiWorkflow::run($step, [
             'PATH' => $this->folder . ':' . \getenv('PATH'),
             'DOCKER_LOG' => $this->folder . '/log',
         ]);
-        self::assertSame(0, $exitCode);
+        $this->assertSame(0, $exitCode);
 
         return (string) \file_get_contents($this->folder . '/log');
     }

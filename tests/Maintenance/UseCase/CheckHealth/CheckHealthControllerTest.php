@@ -20,7 +20,7 @@ final class CheckHealthControllerTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertResponseHeaderSame('Content-Type', 'application/json');
-        self::assertSame('{"status":"ok"}', $client->getResponse()->getContent());
+        $this->assertSame('{"status":"ok"}', $client->getResponse()->getContent());
     }
 
     #[Test]

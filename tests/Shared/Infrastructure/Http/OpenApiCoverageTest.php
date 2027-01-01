@@ -29,7 +29,7 @@ final class OpenApiCoverageTest extends WebTestCase
     {
         $operations = self::operations()->keys();
 
-        self::assertSame(self::routes(), $operations);
+        $this->assertSame(self::routes(), $operations);
     }
 
     #[Test]
@@ -59,7 +59,7 @@ final class OpenApiCoverageTest extends WebTestCase
             }
         }
 
-        self::assertSame([], $missing);
+        $this->assertSame([], $missing);
     }
 
     /**
@@ -70,7 +70,7 @@ final class OpenApiCoverageTest extends WebTestCase
     {
         $missing = OpenApiSuccessAnswers::undescribedIn(self::operations());
 
-        self::assertSame([], $missing);
+        $this->assertSame([], $missing);
     }
 
     /**
@@ -84,7 +84,7 @@ final class OpenApiCoverageTest extends WebTestCase
         foreach (['DELETE /api/v1/rounds/{roundId}/walkers/me', 'DELETE /api/v1/rounds/{roundId}/walkers/{memberId}'] as $operation) {
             /** @var array{description?: string} $notFound */
             $notFound = $operations[$operation]['responses'][404] ?? [];
-            self::assertStringContainsString('last walker', $notFound['description'] ?? '', $operation);
+            $this->assertStringContainsString('last walker', $notFound['description'] ?? '', $operation);
         }
     }
 
@@ -101,7 +101,7 @@ final class OpenApiCoverageTest extends WebTestCase
 
         $unknown = \array_values(\array_filter($requests, static fn(string $request): bool => null === $operations->matching($request)));
 
-        self::assertSame([false, []], [[] === $requests, $unknown]);
+        $this->assertSame([false, []], [[] === $requests, $unknown]);
     }
 
     /**
@@ -114,7 +114,7 @@ final class OpenApiCoverageTest extends WebTestCase
         $operations = self::operations();
         $asked = \array_map($operations->matching(...), HurlRequests::fromDirectory(self::HURL_FILES));
 
-        self::assertSame([], \array_values(\array_diff($operations->keys(), $asked)));
+        $this->assertSame([], \array_values(\array_diff($operations->keys(), $asked)));
     }
 
     private static function operations(): OpenApiOperations

@@ -24,7 +24,7 @@ final class ListOutcomesToolTest extends McpTestCase
 
         $listed = self::call(self::connect($browser), 'list_outcomes');
 
-        self::assertCount(2, (array) ($listed['outcomes'] ?? []));
-        self::assertSame(self::rest($browser, '/api/v1/outcomes'), $listed);
+        $this->assertCount(2, (array) ($listed['outcomes'] ?? []));
+        $this->assertSame(self::rest($browser, '/api/v1/outcomes'), $listed);
     }
 }

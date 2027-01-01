@@ -102,7 +102,7 @@ final class DependabotAutomergeTest extends TestCase
 
         $calls = $this->calls($updateType, $dependencies);
 
-        self::assertSame($merges ? ['pr merge --auto --squash --match-head-commit head https://example.org/pull/1'] : [], $calls);
+        $this->assertSame($merges ? ['pr merge --auto --squash --match-head-commit head https://example.org/pull/1'] : [], $calls);
     }
 
     /**
@@ -167,7 +167,7 @@ final class DependabotAutomergeTest extends TestCase
 
         $calls = $this->calls(self::PATCH, self::NAMED);
 
-        self::assertSame($merges ? ['pr merge --auto --squash --match-head-commit head https://example.org/pull/1'] : [], $calls);
+        $this->assertSame($merges ? ['pr merge --auto --squash --match-head-commit head https://example.org/pull/1'] : [], $calls);
     }
 
     #[Test]
@@ -175,7 +175,7 @@ final class DependabotAutomergeTest extends TestCase
     {
         new Filesystem()->dumpFile($this->folder . '/after.json', self::lock(self::AFTER));
 
-        self::assertSame([], $this->calls(self::PATCH, self::NAMED));
+        $this->assertSame([], $this->calls(self::PATCH, self::NAMED));
     }
 
     /**
@@ -186,8 +186,8 @@ final class DependabotAutomergeTest extends TestCase
     {
         $exitCode = $this->start(files: 'composer.lock', disables: true);
 
-        self::assertSame([0, ['pr merge --disable-auto https://example.org/pull/1']], [$exitCode, $this->called()]);
-        self::assertSame("may-merge=true\n", $this->stepOutput());
+        $this->assertSame([0, ['pr merge --disable-auto https://example.org/pull/1']], [$exitCode, $this->called()]);
+        $this->assertSame("may-merge=true\n", $this->stepOutput());
     }
 
     /**
@@ -198,7 +198,7 @@ final class DependabotAutomergeTest extends TestCase
     {
         $exitCode = $this->start(files: 'composer.lock', disables: false, mergesAlready: false);
 
-        self::assertSame([0, "may-merge=true\n"], [$exitCode, $this->stepOutput()]);
+        $this->assertSame([0, "may-merge=true\n"], [$exitCode, $this->stepOutput()]);
     }
 
     #[Test]
@@ -206,7 +206,7 @@ final class DependabotAutomergeTest extends TestCase
     {
         $exitCode = $this->start(files: 'composer.lock', disables: false, mergesAlready: true);
 
-        self::assertSame([1, ''], [$exitCode, $this->stepOutput()]);
+        $this->assertSame([1, ''], [$exitCode, $this->stepOutput()]);
     }
 
     #[Test]
@@ -214,7 +214,7 @@ final class DependabotAutomergeTest extends TestCase
     {
         $exitCode = $this->start(files: ".github/workflows/ci.yml\n.github/workflows/dependabot-automerge.yml", disables: true);
 
-        self::assertSame([0, ''], [$exitCode, $this->stepOutput()]);
+        $this->assertSame([0, ''], [$exitCode, $this->stepOutput()]);
     }
 
     /**
@@ -226,9 +226,9 @@ final class DependabotAutomergeTest extends TestCase
     {
         $job = CiWorkflow::jobs('dependabot-automerge.yml')['start'] ?? [];
 
-        self::assertSame('Automatic merging off', $job['name'] ?? null);
-        self::assertArrayNotHasKey('continue-on-error', $job);
-        self::assertStringContainsString('"Automatic merging off"', (string) \file_get_contents(\dirname(__DIR__, 2) . '/docs/operations.md'));
+        $this->assertSame('Automatic merging off', $job['name'] ?? null);
+        $this->assertArrayNotHasKey('continue-on-error', $job);
+        $this->assertStringContainsString('"Automatic merging off"', (string) \file_get_contents(\dirname(__DIR__, 2) . '/docs/operations.md'));
     }
 
     /**
@@ -240,7 +240,7 @@ final class DependabotAutomergeTest extends TestCase
     {
         $jobs = CiWorkflow::jobs('dependabot-automerge.yml');
 
-        self::assertSame(
+        $this->assertSame(
             [
                 'start' => [null, "github.event.pull_request.user.login == 'dependabot[bot]' && github.base_ref == 'develop'"],
                 'metadata' => ['start', "github.actor == 'dependabot[bot]' && needs.start.outputs.may-merge == 'true'"],
@@ -266,7 +266,7 @@ final class DependabotAutomergeTest extends TestCase
             static fn(array $job): bool => [] !== \array_filter(CiWorkflow::steps($job), static fn(array $step): bool => \array_key_exists('uses', $step)),
         );
 
-        self::assertSame(
+        $this->assertSame(
             ['metadata' => ['pull-requests' => 'read']],
             \array_map(static fn(array $job): mixed => $job['permissions'] ?? null, $withAction),
         );
@@ -316,7 +316,7 @@ final class DependabotAutomergeTest extends TestCase
             'HEAD_SHA' => 'head',
             'GITHUB_REPOSITORY' => 'acme/app',
         ]);
-        self::assertSame(0, $exitCode);
+        $this->assertSame(0, $exitCode);
 
         return $this->called();
     }

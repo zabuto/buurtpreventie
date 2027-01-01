@@ -38,10 +38,10 @@ final class StdioAuthenticationTest extends McpTestCase
         self::authentication($storage, self::SECRET)(self::start('mcp:server'));
 
         $token = $storage->getToken();
-        self::assertNotNull($token);
-        self::assertSame($jan->id()->toRfc4122(), $token->getUserIdentifier());
-        self::assertSame(Channel::Mcp, $token->getAttribute(TokenExecutionContext::CHANNEL));
-        self::assertNotSame([], ApiTokenAuthenticator::scopesOf($token));
+        $this->assertNotNull($token);
+        $this->assertSame($jan->id()->toRfc4122(), $token->getUserIdentifier());
+        $this->assertSame(Channel::Mcp, $token->getAttribute(TokenExecutionContext::CHANNEL));
+        $this->assertNotSame([], ApiTokenAuthenticator::scopesOf($token));
     }
 
     #[Test]
@@ -80,8 +80,8 @@ final class StdioAuthenticationTest extends McpTestCase
             $refusal = $exception;
         }
 
-        self::assertNotNull($refusal);
-        self::assertNull($storage->getToken());
+        $this->assertNotNull($refusal);
+        $this->assertNull($storage->getToken());
     }
 
     #[Test]
@@ -106,7 +106,7 @@ final class StdioAuthenticationTest extends McpTestCase
 
         self::authentication($storage, null)(self::start('cache:clear'));
 
-        self::assertNull($storage->getToken());
+        $this->assertNull($storage->getToken());
     }
 
     private static function authentication(TokenStorage $storage, #[SensitiveParameter] ?string $secret): StdioAuthentication

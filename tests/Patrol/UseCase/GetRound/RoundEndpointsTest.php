@@ -41,7 +41,7 @@ final class RoundEndpointsTest extends ApiTestCase
         self::assertResponseIsSuccessful();
         /** @var array{rounds: list<array{id: string, startsAt: string}>} $answer */
         $answer = self::json($client);
-        self::assertSame([[$round->id()->toRfc4122(), '2026-11-20T22:00:00+01:00']], \array_map(
+        $this->assertSame([[$round->id()->toRfc4122(), '2026-11-20T22:00:00+01:00']], \array_map(
             static fn(array $listed): array => [$listed['id'], $listed['startsAt']],
             $answer['rounds'],
         ));
@@ -56,7 +56,7 @@ final class RoundEndpointsTest extends ApiTestCase
         $client->request('GET', '/api/v1/rounds', ['from' => '2026-11-01T00:00:00+01:00', 'to' => '2027-02-03T00:00:00+01:00']);
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSame('urn:buurtpreventie:problem:invalid_period', self::json($client)['type'] ?? null);
+        $this->assertSame('urn:buurtpreventie:problem:invalid_period', self::json($client)['type'] ?? null);
     }
 
     #[Test]
@@ -68,7 +68,7 @@ final class RoundEndpointsTest extends ApiTestCase
         $client->request('GET', '/api/v1/rounds');
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSame('urn:buurtpreventie:problem:invalid_input', self::json($client)['type'] ?? null);
+        $this->assertSame('urn:buurtpreventie:problem:invalid_input', self::json($client)['type'] ?? null);
     }
 
     /**
@@ -96,12 +96,12 @@ final class RoundEndpointsTest extends ApiTestCase
         $described = self::json($client);
         if (null !== $listKey) {
             $list = $described[$listKey] ?? null;
-            self::assertIsArray($list);
+            $this->assertIsArray($list);
             $described = $list[0] ?? null;
         }
 
-        self::assertIsArray($described);
-        self::assertSame(self::STAFFING_FIELDS, \array_values(\array_intersect(self::STAFFING_FIELDS, \array_keys($described))));
+        $this->assertIsArray($described);
+        $this->assertSame(self::STAFFING_FIELDS, \array_values(\array_intersect(self::STAFFING_FIELDS, \array_keys($described))));
     }
 
     #[Test]
@@ -116,7 +116,7 @@ final class RoundEndpointsTest extends ApiTestCase
         self::assertResponseIsSuccessful();
         /** @var array{walkers: list<array{displayName: string}>} $answer */
         $answer = self::json($client);
-        self::assertSame(['Ingelogd L.'], \array_column($answer['walkers'], 'displayName'));
+        $this->assertSame(['Ingelogd L.'], \array_column($answer['walkers'], 'displayName'));
     }
 
     #[Test]
@@ -152,7 +152,7 @@ final class RoundEndpointsTest extends ApiTestCase
         self::assertResponseStatusCodeSame(422);
         /** @var array{type: string, violations: list<array{field: string}>} $problem */
         $problem = self::json($client);
-        self::assertSame(
+        $this->assertSame(
             ['urn:buurtpreventie:problem:invalid_input', ['startsAt']],
             [$problem['type'], \array_column($problem['violations'], 'field')],
         );
@@ -168,8 +168,8 @@ final class RoundEndpointsTest extends ApiTestCase
 
         self::assertResponseStatusCodeSame(201);
         $id = self::json($client)['id'] ?? null;
-        self::assertIsString($id);
-        self::assertSame([$member->id()->toRfc4122()], \array_map(
+        $this->assertIsString($id);
+        $this->assertSame([$member->id()->toRfc4122()], \array_map(
             static fn(Uuid $walker): string => $walker->toRfc4122(),
             self::service(InMemoryRoundRepository::class)->get(Uuid::fromString($id))->walkerIds(),
         ));
@@ -188,8 +188,8 @@ final class RoundEndpointsTest extends ApiTestCase
         ]);
 
         self::assertResponseStatusCodeSame(204);
-        self::assertEquals(new DateTimeImmutable('2026-11-21T19:00:00+00:00'), $round->startsAt());
-        self::assertSame('Bij de kerk', $round->startNote());
+        $this->assertEquals(new DateTimeImmutable('2026-11-21T19:00:00+00:00'), $round->startsAt());
+        $this->assertSame('Bij de kerk', $round->startNote());
     }
 
     #[Test]
@@ -214,7 +214,7 @@ final class RoundEndpointsTest extends ApiTestCase
         $client->request('DELETE', '/api/v1/rounds/' . $round->id()->toRfc4122());
 
         self::assertResponseStatusCodeSame(204);
-        self::assertFalse(self::service(InMemoryRoundRepository::class)->has($round));
+        $this->assertFalse(self::service(InMemoryRoundRepository::class)->has($round));
     }
 
     #[Test]
@@ -227,7 +227,7 @@ final class RoundEndpointsTest extends ApiTestCase
         $client->jsonRequest('POST', \sprintf('/api/v1/rounds/%s/cancellation', $round->id()->toRfc4122()), ['reason' => 'Onweer']);
 
         self::assertResponseStatusCodeSame(204);
-        self::assertSame('Onweer', $round->cancellation()->reason());
+        $this->assertSame('Onweer', $round->cancellation()->reason());
     }
 
     #[Test]
@@ -240,7 +240,7 @@ final class RoundEndpointsTest extends ApiTestCase
         $client->request('POST', \sprintf('/api/v1/rounds/%s/cancellation', $round->id()->toRfc4122()));
 
         self::assertResponseStatusCodeSame(204);
-        self::assertSame('cancelled', $round->status(new DateTimeImmutable(self::UPCOMING))->value);
+        $this->assertSame('cancelled', $round->status(new DateTimeImmutable(self::UPCOMING))->value);
     }
 
     #[Test]
@@ -257,7 +257,7 @@ final class RoundEndpointsTest extends ApiTestCase
         self::assertResponseIsSuccessful();
         /** @var array{rounds: list<array{id: string}>} $answer */
         $answer = self::json($client);
-        self::assertSame([$walked->id()->toRfc4122()], \array_column($answer['rounds'], 'id'));
+        $this->assertSame([$walked->id()->toRfc4122()], \array_column($answer['rounds'], 'id'));
     }
 
     /**
@@ -308,8 +308,8 @@ final class RoundEndpointsTest extends ApiTestCase
 
         self::assertResponseIsSuccessful();
         $list = self::json($client)[$listKey];
-        self::assertIsArray($list);
-        self::assertSame([true, false], \array_map(static fn(mixed $round): mixed => \is_array($round) ? $round['signedUp'] ?? null : null, $list));
+        $this->assertIsArray($list);
+        $this->assertSame([true, false], \array_map(static fn(mixed $round): mixed => \is_array($round) ? $round['signedUp'] ?? null : null, $list));
     }
 
     #[Test]
@@ -324,9 +324,9 @@ final class RoundEndpointsTest extends ApiTestCase
 
         self::assertResponseIsSuccessful();
         $gaps = self::json($client)['gaps'];
-        self::assertIsArray($gaps);
-        self::assertCount(1, $gaps);
-        self::assertSame($soon->id()->toRfc4122(), \is_array($gaps[0]) ? $gaps[0]['id'] : null);
+        $this->assertIsArray($gaps);
+        $this->assertCount(1, $gaps);
+        $this->assertSame($soon->id()->toRfc4122(), \is_array($gaps[0]) ? $gaps[0]['id'] : null);
     }
 
     #[Test]

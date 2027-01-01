@@ -37,7 +37,7 @@ final class ListOwnActivityControllerTest extends ApiTestCase
         self::assertResponseIsSuccessful();
         /** @var array{entries: list<array{action: string}>} $activity */
         $activity = self::json($client);
-        self::assertSame(['member.consent_changed'], \array_column($activity['entries'], 'action'));
+        $this->assertSame(['member.consent_changed'], \array_column($activity['entries'], 'action'));
     }
 
     #[Test]
@@ -59,7 +59,7 @@ final class ListOwnActivityControllerTest extends ApiTestCase
 
         /** @var array{entries: list<array{roundStartsAt: string|null}>} $activity */
         $activity = self::json($client);
-        self::assertSame(['2026-11-20T22:00:00+01:00'], \array_column($activity['entries'], 'roundStartsAt'));
+        $this->assertSame(['2026-11-20T22:00:00+01:00'], \array_column($activity['entries'], 'roundStartsAt'));
     }
 
     /**

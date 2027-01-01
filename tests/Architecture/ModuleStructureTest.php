@@ -50,7 +50,7 @@ final class ModuleStructureTest extends TestCase
     public function source_root_holds_only_modules_shared_and_the_kernel(): void
     {
         foreach (self::entries(self::SOURCE_ROOT) as $entry) {
-            self::assertTrue(
+            $this->assertTrue(
                 \is_dir(self::SOURCE_ROOT . '/' . $entry) || 'Kernel.php' === $entry,
                 \sprintf('src/%s is neither a module folder nor Kernel.php. %s', $entry, self::EXPLANATION),
             );
@@ -61,7 +61,7 @@ final class ModuleStructureTest extends TestCase
     #[Test]
     public function every_module_has_exactly_domain_use_case_and_infrastructure(string $module): void
     {
-        self::assertSame(
+        $this->assertSame(
             self::MODULE_FOLDERS,
             self::folders(self::SOURCE_ROOT . '/' . $module),
             \sprintf('Module %s must contain exactly Domain/, UseCase/ and Infrastructure/. %s', $module, self::EXPLANATION),
@@ -71,7 +71,7 @@ final class ModuleStructureTest extends TestCase
     #[Test]
     public function shared_has_only_domain_and_infrastructure(): void
     {
-        self::assertSame(
+        $this->assertSame(
             self::SHARED_FOLDERS,
             self::folders(self::SOURCE_ROOT . '/Shared'),
             'Shared is not a module: it holds Domain/ and Infrastructure/ only, no use cases. ' . self::EXPLANATION,
@@ -83,7 +83,7 @@ final class ModuleStructureTest extends TestCase
     public function every_use_case_folder_holds_only_its_fixed_files(string $module, string $useCase): void
     {
         $folder = self::SOURCE_ROOT . '/' . $module . '/UseCase/' . $useCase;
-        self::assertDirectoryExists($folder, \sprintf('%s/UseCase/%s must be a folder. %s', $module, $useCase, self::EXPLANATION));
+        $this->assertDirectoryExists($folder, \sprintf('%s/UseCase/%s must be a folder. %s', $module, $useCase, self::EXPLANATION));
 
         $allowed = \array_map(
             static fn(string $suffix): string => $useCase . $suffix . '.php',
@@ -91,7 +91,7 @@ final class ModuleStructureTest extends TestCase
         );
         $files = self::entries($folder);
 
-        self::assertSame(
+        $this->assertSame(
             [],
             \array_values(\array_diff($files, $allowed)),
             \sprintf(
@@ -102,8 +102,8 @@ final class ModuleStructureTest extends TestCase
                 self::EXPLANATION,
             ),
         );
-        self::assertContains($useCase . '.php', $files, \sprintf('Use case %s lacks its input class. %s', $useCase, self::EXPLANATION));
-        self::assertContains($useCase . 'Handler.php', $files, \sprintf('Use case %s lacks its handler. %s', $useCase, self::EXPLANATION));
+        $this->assertContains($useCase . '.php', $files, \sprintf('Use case %s lacks its input class. %s', $useCase, self::EXPLANATION));
+        $this->assertContains($useCase . 'Handler.php', $files, \sprintf('Use case %s lacks its handler. %s', $useCase, self::EXPLANATION));
     }
 
     /**

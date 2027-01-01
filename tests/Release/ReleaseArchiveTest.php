@@ -39,7 +39,7 @@ final class ReleaseArchiveTest extends TestCase
         )));
         \sort($topLevel);
 
-        self::assertSame(
+        $this->assertSame(
             [
                 '.env',
                 '.htaccess',
@@ -71,7 +71,7 @@ final class ReleaseArchiveTest extends TestCase
             static fn(string $path): bool => \str_starts_with($path, 'src/SampleData/') || 'bin/phpunit' === $path,
         ));
 
-        self::assertSame([], $shipped);
+        $this->assertSame([], $shipped);
     }
 
     /**
@@ -82,8 +82,8 @@ final class ReleaseArchiveTest extends TestCase
     {
         $paths = self::archivedPaths();
 
-        self::assertContains('src/Maintenance/Infrastructure/ApiDescription/openapi.json', $paths);
-        self::assertNotContains('config/packages/nelmio_api_doc.yaml', $paths);
+        $this->assertContains('src/Maintenance/Infrastructure/ApiDescription/openapi.json', $paths);
+        $this->assertNotContains('config/packages/nelmio_api_doc.yaml', $paths);
     }
 
     /**
@@ -95,9 +95,9 @@ final class ReleaseArchiveTest extends TestCase
     {
         $paths = self::archivedPaths();
 
-        self::assertContains('frontend/index.html', $paths);
-        self::assertContains('frontend/.htaccess', $paths);
-        self::assertNotContains('public/app', $paths);
+        $this->assertContains('frontend/index.html', $paths);
+        $this->assertContains('frontend/.htaccess', $paths);
+        $this->assertNotContains('public/app', $paths);
     }
 
     #[Test]
@@ -106,7 +106,7 @@ final class ReleaseArchiveTest extends TestCase
         $paths = self::archivedPaths();
 
         foreach (['bin/console', 'index.php', '.htaccess', 'public/index.php', 'public/.htaccess', 'src/Kernel.php', 'config/bundles.php'] as $entryPoint) {
-            self::assertContains($entryPoint, $paths, \sprintf('The release lacks %s.', $entryPoint));
+            $this->assertContains($entryPoint, $paths, \sprintf('The release lacks %s.', $entryPoint));
         }
     }
 
@@ -122,7 +122,7 @@ final class ReleaseArchiveTest extends TestCase
         $release = $dotenv->parse(self::fromArchive(static fn(PharData $tar): string => (string) \file_get_contents('phar://' . $tar->getPath() . '/.env')));
         $checkout = $dotenv->parse((string) \file_get_contents(self::PROJECT_ROOT . '/.env'));
 
-        self::assertSame(['prod', null], [$release['APP_ENV'] ?? null, $checkout['APP_ENV'] ?? null]);
+        $this->assertSame(['prod', null], [$release['APP_ENV'] ?? null, $checkout['APP_ENV'] ?? null]);
     }
 
     /**

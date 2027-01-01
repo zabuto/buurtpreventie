@@ -26,6 +26,6 @@ final class CommittedDescriptionTest extends KernelTestCase
 
         $dump->execute([]);
 
-        self::assertJsonStringEqualsJsonFile(self::FILE, $dump->getDisplay(), 'Run "composer openapi" and commit openapi.json.');
+        $this->assertJsonStringEqualsJsonFile(self::FILE, $dump->getDisplay(), 'Run "composer openapi" and commit openapi.json.');
     }
 }

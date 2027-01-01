@@ -48,7 +48,7 @@ final class DocumentationLinksTest extends TestCase
     #[Test]
     public function linked_section_exists_in_the_architecture_document(string $anchor): void
     {
-        self::assertContains($anchor, self::headingAnchors(), \sprintf('docs/architecture.md has no heading for #%s.', $anchor));
+        $this->assertContains($anchor, self::headingAnchors(), \sprintf('docs/architecture.md has no heading for #%s.', $anchor));
     }
 
     /**

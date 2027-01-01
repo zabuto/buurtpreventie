@@ -70,7 +70,7 @@ final class RoundMailsTest extends ApiTestCase
 
         $mail = self::sentMail();
         $time = 'nl' === $language ? 'vrijdag 20 november om 22:00' : 'Friday 20 November at 22:00';
-        self::assertSame(
+        $this->assertSame(
             [$subject, true, true],
             [$mail->getSubject(), \str_contains((string) $mail->getTextBody(), $time), \str_contains(self::visibleText($mail), $time)],
         );
@@ -101,7 +101,7 @@ final class RoundMailsTest extends ApiTestCase
 
         $link = 'https://example.org/buurtpreventie/app/#/rounds/' . $round->id()->toRfc4122();
         $mail = self::sentMail();
-        self::assertSame([true, true], [
+        $this->assertSame([true, true], [
             \str_contains((string) $mail->getTextBody(), $link),
             \str_contains((string) $mail->getHtmlBody(), 'href="' . $link . '"'),
         ]);
@@ -137,7 +137,7 @@ final class RoundMailsTest extends ApiTestCase
             ['Anna Hughes', 'Anna H.', 'Piet de Vries', 'Piet V.', 'anna@example.org', 'piet@example.org', '06 1234 5678', 'Dorpsstraat 1', self::NOTE],
             static fn(string $personal): bool => \str_contains($content, $personal),
         );
-        self::assertSame([], \array_values($found));
+        $this->assertSame([], \array_values($found));
     }
 
     #[Test]
@@ -160,7 +160,7 @@ final class RoundMailsTest extends ApiTestCase
 
         self::service(MailNotifier::class)->send(self::notification('round.reminder', $anna, $round));
 
-        self::assertStringContainsString("22:00, avondronde, startpunt Kerkplein.\nEr loopt 1 ander mee.", (string) self::sentMail()->getTextBody());
+        $this->assertStringContainsString("22:00, avondronde, startpunt Kerkplein.\nEr loopt 1 ander mee.", (string) self::sentMail()->getTextBody());
     }
 
     /**
@@ -179,8 +179,8 @@ final class RoundMailsTest extends ApiTestCase
         ]));
 
         $mail = self::sentMail();
-        self::assertSame('Je ronde van vrijdag 20 november is gewijzigd', $mail->getSubject());
-        self::assertStringContainsString('zaterdag 21 november om 20:30, avondronde.', (string) $mail->getTextBody());
+        $this->assertSame('Je ronde van vrijdag 20 november is gewijzigd', $mail->getSubject());
+        $this->assertStringContainsString('zaterdag 21 november om 20:30, avondronde.', (string) $mail->getTextBody());
     }
 
     #[Test]
@@ -195,7 +195,7 @@ final class RoundMailsTest extends ApiTestCase
             'seekingBuddyRoundIds' => $round->id()->toRfc4122(),
         ]));
 
-        self::assertStringContainsString('Je loopt nog alleen. Deze ronde zoekt een loopmaatje.', (string) self::sentMail()->getTextBody());
+        $this->assertStringContainsString('Je loopt nog alleen. Deze ronde zoekt een loopmaatje.', (string) self::sentMail()->getTextBody());
     }
 
     /**
@@ -216,7 +216,7 @@ final class RoundMailsTest extends ApiTestCase
 
         self::service(MailNotifier::class)->send(self::notification('round.reminder', $anna, $round));
 
-        self::assertStringContainsString('zondag 28 maart om 22:00, avondronde.', (string) self::sentMail()->getTextBody());
+        $this->assertStringContainsString('zondag 28 maart om 22:00, avondronde.', (string) self::sentMail()->getTextBody());
     }
 
     #[Test]
@@ -237,10 +237,10 @@ final class RoundMailsTest extends ApiTestCase
         ]));
 
         $mail = self::sentMail();
-        self::assertSame('2 rondes zoeken een loopmaatje', $mail->getSubject());
+        $this->assertSame('2 rondes zoeken een loopmaatje', $mail->getSubject());
         foreach (['vrijdag 20 november om 22:00', 'zaterdag 21 november om 10:00'] as $time) {
-            self::assertStringContainsString($time, (string) $mail->getTextBody());
-            self::assertStringContainsString($time, self::visibleText($mail));
+            $this->assertStringContainsString($time, (string) $mail->getTextBody());
+            $this->assertStringContainsString($time, self::visibleText($mail));
         }
     }
 
@@ -268,9 +268,9 @@ final class RoundMailsTest extends ApiTestCase
 
         $link = 'https://example.org/buurtpreventie/app/#/account/notifications';
         $mail = self::sentMail();
-        self::assertStringContainsString("{$advice}\n{$linkText}: {$link}\n", (string) $mail->getTextBody());
-        self::assertStringContainsString("{$advice} {$linkText}", self::visibleText($mail));
-        self::assertStringContainsString('href="' . $link . '"', (string) $mail->getHtmlBody());
+        $this->assertStringContainsString("{$advice}\n{$linkText}: {$link}\n", (string) $mail->getTextBody());
+        $this->assertStringContainsString("{$advice} {$linkText}", self::visibleText($mail));
+        $this->assertStringContainsString('href="' . $link . '"', (string) $mail->getHtmlBody());
     }
 
     /**

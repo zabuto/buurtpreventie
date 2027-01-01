@@ -29,7 +29,7 @@ final class ChangeMemberEndpointTest extends ApiTestCase
         $client->jsonRequest('PATCH', self::path($piet), []);
 
         self::assertResponseStatusCodeSame(204);
-        self::assertSame(
+        $this->assertSame(
             ['piet@example.org', 'Piet de Vries', 'Piet V.', '06 1234 5678', 'Dorpsstraat 1', false, []],
             [
                 $piet->email()?->value,
@@ -53,7 +53,7 @@ final class ChangeMemberEndpointTest extends ApiTestCase
         $client->jsonRequest('PATCH', self::path($piet), ['phone' => null, 'address' => null]);
 
         self::assertResponseStatusCodeSame(204);
-        self::assertSame(['Piet V.', null, null], [$piet->displayName(), $piet->phone(), $piet->address()]);
+        $this->assertSame(['Piet V.', null, null], [$piet->displayName(), $piet->phone(), $piet->address()]);
     }
 
     #[Test]
@@ -68,7 +68,7 @@ final class ChangeMemberEndpointTest extends ApiTestCase
         self::assertResponseStatusCodeSame(422);
         /** @var array{violations: list<array{field: string}>} $problem */
         $problem = self::json($client);
-        self::assertEqualsCanonicalizing(['email', 'certified', 'mcpAllowed'], \array_column($problem['violations'], 'field'));
+        $this->assertEqualsCanonicalizing(['email', 'certified', 'mcpAllowed'], \array_column($problem['violations'], 'field'));
     }
 
     #[Test]
@@ -81,7 +81,7 @@ final class ChangeMemberEndpointTest extends ApiTestCase
         $client->jsonRequest('PATCH', self::path($piet), ['displayName' => 'Piet dV.', 'certified' => true, 'mcpAllowed' => true]);
 
         self::assertResponseStatusCodeSame(204);
-        self::assertSame(['Piet de Vries', 'Piet dV.', '06 1234 5678', true, true], [
+        $this->assertSame(['Piet de Vries', 'Piet dV.', '06 1234 5678', true, true], [
             $piet->name(),
             $piet->displayName(),
             $piet->phone()?->value,
@@ -100,7 +100,7 @@ final class ChangeMemberEndpointTest extends ApiTestCase
         $client->jsonRequest('PATCH', self::path($piet), ['address' => '']);
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSame('Dorpsstraat 1', $piet->address());
+        $this->assertSame('Dorpsstraat 1', $piet->address());
     }
 
     private static function piet(): Member

@@ -114,7 +114,7 @@ final class SetPasswordControllerTest extends PasswordLoginTestCase
         $current = $client->getResponse()->getStatusCode();
         self::useCookies($client, $copy);
         $client->request('GET', '/api/v1/_probe-identity');
-        self::assertSame([200, 401], [$current, $client->getResponse()->getStatusCode()]);
+        $this->assertSame([200, 401], [$current, $client->getResponse()->getStatusCode()]);
     }
 
     #[Test]
@@ -126,7 +126,7 @@ final class SetPasswordControllerTest extends PasswordLoginTestCase
         $client->jsonRequest('PUT', '/api/v1/me/password', ['password' => self::NEW_PASSWORD]);
 
         self::assertResponseStatusCodeSame(403);
-        self::assertSame('urn:buurtpreventie:problem:reauthentication_required', self::json($client)['type'] ?? null);
+        $this->assertSame('urn:buurtpreventie:problem:reauthentication_required', self::json($client)['type'] ?? null);
     }
 
     /**
@@ -162,7 +162,7 @@ final class SetPasswordControllerTest extends PasswordLoginTestCase
         self::assertResponseStatusCodeSame(422);
         /** @var array{violations: list<array{field: string}>} $problem */
         $problem = self::json($client);
-        self::assertSame(['password'], \array_column($problem['violations'], 'field'));
+        $this->assertSame(['password'], \array_column($problem['violations'], 'field'));
     }
 
     #[Test]
@@ -175,7 +175,7 @@ final class SetPasswordControllerTest extends PasswordLoginTestCase
         $client->jsonRequest('PUT', '/api/v1/me/password', ['password' => 'Dit wachtwoord is geheim'], ['HTTP_ACCEPT_LANGUAGE' => 'nl-NL']);
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSame(
+        $this->assertSame(
             ['urn:buurtpreventie:problem:password_too_weak', 'Dit wachtwoord is te makkelijk te raden. Kies andere woorden.'],
             [self::json($client)['type'] ?? null, self::json($client)['title'] ?? null],
         );
@@ -190,7 +190,7 @@ final class SetPasswordControllerTest extends PasswordLoginTestCase
         // @mago-expect lint:no-literal-password - a made-up password holding the member's surname
         $client->jsonRequest('PUT', '/api/v1/me/password', ['password' => 'Bakker fietst elke avond']);
 
-        self::assertSame('urn:buurtpreventie:problem:password_too_weak', self::json($client)['type'] ?? null);
+        $this->assertSame('urn:buurtpreventie:problem:password_too_weak', self::json($client)['type'] ?? null);
     }
 
     #[Test]

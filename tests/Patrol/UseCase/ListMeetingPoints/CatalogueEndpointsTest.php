@@ -37,7 +37,7 @@ final class CatalogueEndpointsTest extends ApiTestCase
 
         $client->request('GET', '/api/v1/meeting-points');
 
-        self::assertSame(['Kerk'], self::names($client, 'meetingPoints'));
+        $this->assertSame(['Kerk'], self::names($client, 'meetingPoints'));
     }
 
     #[Test]
@@ -50,7 +50,7 @@ final class CatalogueEndpointsTest extends ApiTestCase
 
         $client->request('GET', '/api/v1/outcomes');
 
-        self::assertSame(['Rustig'], self::names($client, 'outcomes'));
+        $this->assertSame(['Rustig'], self::names($client, 'outcomes'));
     }
 
     #[Test]
@@ -63,7 +63,7 @@ final class CatalogueEndpointsTest extends ApiTestCase
 
         $client->request('GET', '/api/v1/admin/meeting-points');
 
-        self::assertSame(['Kerk', 'Oude school'], self::names($client, 'meetingPoints'));
+        $this->assertSame(['Kerk', 'Oude school'], self::names($client, 'meetingPoints'));
     }
 
     #[Test]
@@ -87,8 +87,8 @@ final class CatalogueEndpointsTest extends ApiTestCase
 
         self::assertResponseStatusCodeSame(201);
         $id = self::json($client)['id'] ?? null;
-        self::assertIsString($id);
-        self::assertSame('Kerk', self::service(InMemoryMeetingPointRepository::class)->getForUpdate(Uuid::fromString($id))->name());
+        $this->assertIsString($id);
+        $this->assertSame('Kerk', self::service(InMemoryMeetingPointRepository::class)->getForUpdate(Uuid::fromString($id))->name());
     }
 
     /**
@@ -106,7 +106,7 @@ final class CatalogueEndpointsTest extends ApiTestCase
 
         self::assertResponseStatusCodeSame(409);
         $problem = self::json($client);
-        self::assertSame(
+        $this->assertSame(
             ['urn:buurtpreventie:problem:meeting_point_name_taken', $existing->id()->toRfc4122(), true],
             [$problem['type'] ?? null, $problem['existingId'] ?? null, $problem['existingArchived'] ?? null],
         );
@@ -123,7 +123,7 @@ final class CatalogueEndpointsTest extends ApiTestCase
 
         self::assertResponseStatusCodeSame(409);
         $problem = self::json($client);
-        self::assertSame([$existing->id()->toRfc4122(), false], [$problem['existingId'] ?? null, $problem['existingArchived'] ?? null]);
+        $this->assertSame([$existing->id()->toRfc4122(), false], [$problem['existingId'] ?? null, $problem['existingArchived'] ?? null]);
     }
 
     #[Test]
@@ -136,7 +136,7 @@ final class CatalogueEndpointsTest extends ApiTestCase
         $client->jsonRequest('PATCH', '/api/v1/admin/outcomes/' . $outcome->id()->toRfc4122(), ['name' => 'Niets bijzonders']);
 
         self::assertResponseStatusCodeSame(204);
-        self::assertSame('Niets bijzonders', $outcome->name());
+        $this->assertSame('Niets bijzonders', $outcome->name());
     }
 
     #[Test]
@@ -153,7 +153,7 @@ final class CatalogueEndpointsTest extends ApiTestCase
         ]);
 
         self::assertResponseStatusCodeSame(204);
-        self::assertSame(52.2, $meetingPoint->coordinates()?->latitude);
+        $this->assertSame(52.2, $meetingPoint->coordinates()?->latitude);
     }
 
     #[Test]
@@ -166,11 +166,11 @@ final class CatalogueEndpointsTest extends ApiTestCase
 
         $client->request('POST', $path);
         self::assertResponseStatusCodeSame(204);
-        self::assertTrue($outcome->isArchived());
+        $this->assertTrue($outcome->isArchived());
         $client->request('DELETE', $path);
 
         self::assertResponseStatusCodeSame(204);
-        self::assertFalse($outcome->isArchived());
+        $this->assertFalse($outcome->isArchived());
     }
 
     #[Test]
@@ -189,8 +189,8 @@ final class CatalogueEndpointsTest extends ApiTestCase
         $client->request('POST', \sprintf('/api/v1/admin/meeting-points/%s/archive', $meetingPoint->id()->toRfc4122()));
 
         self::assertResponseStatusCodeSame(409);
-        self::assertSame('urn:buurtpreventie:problem:meeting_point_in_use', self::json($client)['type'] ?? null);
-        self::assertFalse($meetingPoint->isArchived());
+        $this->assertSame('urn:buurtpreventie:problem:meeting_point_in_use', self::json($client)['type'] ?? null);
+        $this->assertFalse($meetingPoint->isArchived());
     }
 
     #[Test]

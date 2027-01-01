@@ -16,6 +16,6 @@ final class CheckHealthHandlerTest extends TestCase
     {
         $output = new CheckHealthHandler()(new CheckHealth());
 
-        self::assertSame('ok', $output->status);
+        $this->assertSame('ok', $output->status);
     }
 }

@@ -55,7 +55,7 @@ final class ExportOwnDataControllerTest extends ApiTestCase
         self::assertResponseIsSuccessful();
         /** @var array{profile: array{email: string}, patrol: array{rounds: list<mixed>, comments: list<mixed>}, tokens: array{tokens: list<array{name: string}>}, activity: list<array{action: string}>} $export */
         $export = self::json($client);
-        self::assertSame(
+        $this->assertSame(
             ['ingelogd@example.org', 1, 1, ['Script'], ['member.changed']],
             [
                 $export['profile']['email'],
@@ -81,7 +81,7 @@ final class ExportOwnDataControllerTest extends ApiTestCase
         $client->request('GET', '/api/v1/me/export');
 
         self::assertResponseHeaderSame('Content-Disposition', 'attachment; filename=buurtpreventie-gegevens-2026-12-26-0047.json');
-        self::assertSame('2026-12-26T00:47:59+01:00', self::json($client)['exportedAt'] ?? null);
+        $this->assertSame('2026-12-26T00:47:59+01:00', self::json($client)['exportedAt'] ?? null);
     }
 
     #[Test]
@@ -98,7 +98,7 @@ final class ExportOwnDataControllerTest extends ApiTestCase
 
         /** @var array{profile: array{mcpAllowed: bool}, account: array{lastLoginAt: string|null}} $export */
         $export = self::json($client);
-        self::assertSame([true, '2026-11-10T09:30:00+01:00'], [$export['profile']['mcpAllowed'], $export['account']['lastLoginAt']]);
+        $this->assertSame([true, '2026-11-10T09:30:00+01:00'], [$export['profile']['mcpAllowed'], $export['account']['lastLoginAt']]);
     }
 
     /**
@@ -113,12 +113,12 @@ final class ExportOwnDataControllerTest extends ApiTestCase
         self::actingAs($client);
         $client->request('GET', '/api/v1/me');
         $profile = self::json($client);
-        self::assertArrayHasKey('recentlyAuthenticated', $profile);
+        $this->assertArrayHasKey('recentlyAuthenticated', $profile);
         unset($profile['recentlyAuthenticated']);
 
         $client->request('GET', '/api/v1/me/export');
 
-        self::assertSame($profile, self::json($client)['profile'] ?? null);
+        $this->assertSame($profile, self::json($client)['profile'] ?? null);
     }
 
     #[Test]
@@ -132,9 +132,9 @@ final class ExportOwnDataControllerTest extends ApiTestCase
         $client->request('GET', '/api/v1/me/export');
 
         $body = (string) $client->getResponse()->getContent();
-        self::assertStringContainsString('Piet V.', $body);
+        $this->assertStringContainsString('Piet V.', $body);
         foreach (['piet@example.org', 'Piet de Vries', '020 999 8888', 'Kerkstraat 9', $piet->id()->toRfc4122(), 'Tot de volgende keer.'] as $ofPiet) {
-            self::assertStringNotContainsString($ofPiet, $body);
+            $this->assertStringNotContainsString($ofPiet, $body);
         }
     }
 
@@ -147,7 +147,7 @@ final class ExportOwnDataControllerTest extends ApiTestCase
 
         $client->request('GET', '/api/v1/me/export');
 
-        self::assertStringNotContainsString(\substr(self::SECRET, 4), (string) $client->getResponse()->getContent());
+        $this->assertStringNotContainsString(\substr(self::SECRET, 4), (string) $client->getResponse()->getContent());
     }
 
     /**
@@ -173,7 +173,7 @@ final class ExportOwnDataControllerTest extends ApiTestCase
         self::assertResponseIsSuccessful();
         /** @var array{profile: array{email: string}, patrol: array{rounds: list<mixed>}, tokens: mixed, activity: list<array{action: string}>} $export */
         $export = self::json($client);
-        self::assertSame(
+        $this->assertSame(
             ['jan@example.org', 1, null, ['member.changed']],
             [
                 $export['profile']['email'],
@@ -221,8 +221,8 @@ final class ExportOwnDataControllerTest extends ApiTestCase
         ;
 
         $newest = $oldest->modify(\sprintf('+%d minutes', $taken - 1));
-        self::assertSame([$held, $complete], [\count($export->activity), $export->activityComplete]);
-        self::assertEquals($newest, new DateTimeImmutable($export->activity[0]['occurredAt'] ?? ''));
+        $this->assertSame([$held, $complete], [\count($export->activity), $export->activityComplete]);
+        $this->assertEquals($newest, new DateTimeImmutable($export->activity[0]['occurredAt'] ?? ''));
     }
 
     #[Test]

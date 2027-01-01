@@ -327,7 +327,9 @@ or an audit chain that does not hold. Locally,
   `#[Depends]`: every test passes when it runs alone and in any order.
 - **Exact outcomes.** Assert the value the behaviour produces (an id, a status code, a count), not
   only that something exists: `assertNotEmpty()` or a count above zero also passes on a wrong result.
-- **`$this->assert…()`** for assertions. Endpoint and MCP tests also use `self::assert…()`; no tool checks the style.
+- **`$this->assert…()`** for the assertions of PHPUnit; Rector changes `self::` to it. Static methods and closures have
+  no `$this` and use `self::`, and so do the assertions of Symfony, such as `self::assertResponseIsSuccessful()`, which
+  no tool checks.
 - **Real objects over test doubles.** Use the real class wherever it runs in memory. A mock or stub
   belongs only at a boundary the test cannot run, such as a third-party service.
 - **Descriptive over DRY.** A test may repeat a line of setup so it reads on its own; a helper is for
@@ -363,7 +365,7 @@ are CI jobs of their own.
 | `lint:yaml config` | Invalid YAML |
 | `composer deprecations` | A deprecation while building the container |
 | Mago format, lint, analyze | Deviating layout, any issue of the linter, warnings and errors of the analyzer; see [code-style.md](code-style.md) |
-| Rector (dry run) | Code a rule of `rector.php` would change: PHP 8.4, Symfony, PHPUnit, attributes, dead code, type declarations |
+| Rector (dry run) | Code a rule of `rector.php` would change: PHP 8.4, Symfony, PHPUnit, the style of assertions, attributes, dead code, type declarations |
 | PHPStan | Errors at level max, deprecations, PHPUnit and Symfony rules, architecture rules |
 | PHPUnit | A failing test, and also any deprecation, notice, warning or risky test |
 

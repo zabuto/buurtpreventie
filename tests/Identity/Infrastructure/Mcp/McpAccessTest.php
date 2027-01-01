@@ -39,9 +39,9 @@ final class McpAccessTest extends McpTestCase
 
         $client = self::connect($browser, $version);
 
-        self::assertSame($version, $client->getProtocolVersion());
-        self::assertContains('staffing_gaps', \array_map(static fn(Tool $tool): string => $tool->name, $client->listTools()->tools));
-        self::assertSame(['gaps' => []], self::call($client, 'staffing_gaps'));
+        $this->assertSame($version, $client->getProtocolVersion());
+        $this->assertContains('staffing_gaps', \array_map(static fn(Tool $tool): string => $tool->name, $client->listTools()->tools));
+        $this->assertSame(['gaps' => []], self::call($client, 'staffing_gaps'));
     }
 
     #[Test]

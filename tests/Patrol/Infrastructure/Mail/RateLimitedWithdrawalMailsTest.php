@@ -32,7 +32,7 @@ final class RateLimitedWithdrawalMailsTest extends ApiTestCase
     {
         $turns = \array_map(fn(): bool => $this->mails->claim($this->round, $this->walker), [1, 2, 3]);
 
-        self::assertSame([true, true, false], $turns);
+        $this->assertSame([true, true, false], $turns);
     }
 
     #[Test]
@@ -43,6 +43,6 @@ final class RateLimitedWithdrawalMailsTest extends ApiTestCase
 
         $turns = [$this->mails->claim($this->round, Uuid::v7()), $this->mails->claim(Uuid::v7(), $this->walker)];
 
-        self::assertSame([true, true], $turns);
+        $this->assertSame([true, true], $turns);
     }
 }

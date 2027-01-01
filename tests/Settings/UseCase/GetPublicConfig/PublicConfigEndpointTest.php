@@ -39,18 +39,18 @@ final class PublicConfigEndpointTest extends ApiTestCase
 
         self::assertResponseIsSuccessful();
         $config = self::json($client);
-        self::assertSame(
+        $this->assertSame(
             [
                 'Eastside Watch',
                 ['name' => null, 'email' => null, 'phone' => null],
             ],
             [$config['associationName'] ?? null, $config['contact'] ?? null],
         );
-        self::assertArrayHasKey('contactLinks', $config);
-        self::assertNull($config['contactLinks']);
-        self::assertArrayHasKey('version', $config);
-        self::assertNull($config['version']);
-        self::assertFalse($config['loggedIn'] ?? null);
+        $this->assertArrayHasKey('contactLinks', $config);
+        $this->assertNull($config['contactLinks']);
+        $this->assertArrayHasKey('version', $config);
+        $this->assertNull($config['version']);
+        $this->assertFalse($config['loggedIn'] ?? null);
     }
 
     /**
@@ -78,8 +78,8 @@ final class PublicConfigEndpointTest extends ApiTestCase
 
         /** @var array{welcomeText: list<array{language: string, text: string}>} $config */
         $config = self::json($client);
-        self::assertSame([$language], \array_column($config['welcomeText'], 'language'));
-        self::assertStringStartsWith($start, $config['welcomeText'][0]['text'] ?? '');
+        $this->assertSame([$language], \array_column($config['welcomeText'], 'language'));
+        $this->assertStringStartsWith($start, $config['welcomeText'][0]['text'] ?? '');
     }
 
     #[Test]
@@ -98,7 +98,7 @@ final class PublicConfigEndpointTest extends ApiTestCase
             'version' => 'v4.0.0+74466b0',
             'loggedIn' => true,
         ];
-        self::assertSame($forMembers, \array_intersect_key(self::json($client), $forMembers));
+        $this->assertSame($forMembers, \array_intersect_key(self::json($client), $forMembers));
     }
 
     #[Test]
@@ -118,9 +118,9 @@ final class PublicConfigEndpointTest extends ApiTestCase
 
         $config = self::json($client);
         $contact = $config['contact'] ?? null;
-        self::assertIsArray($contact);
-        self::assertSame('Anna Hughes', $contact['name'] ?? null);
-        self::assertSame([['name' => 'Group', 'link' => 'https://example.org/group', 'explanation' => null]], $config['contactLinks'] ?? null);
+        $this->assertIsArray($contact);
+        $this->assertSame('Anna Hughes', $contact['name'] ?? null);
+        $this->assertSame([['name' => 'Group', 'link' => 'https://example.org/group', 'explanation' => null]], $config['contactLinks'] ?? null);
     }
 
     /**
@@ -137,7 +137,7 @@ final class PublicConfigEndpointTest extends ApiTestCase
         self::assertResponseIsSuccessful();
         self::assertResponseHeaderSame('Content-Type', 'application/manifest+json');
         $manifest = self::json($client);
-        self::assertSame(
+        $this->assertSame(
             [
                 'Eastside Watch',
                 '/buurtpreventie/app/',
@@ -149,7 +149,7 @@ final class PublicConfigEndpointTest extends ApiTestCase
             ],
             [$manifest['name'] ?? null, $manifest['start_url'] ?? null, $manifest['scope'] ?? null, $manifest['icons'] ?? null],
         );
-        self::assertStringNotContainsString('/public/', (string) $client->getResponse()->getContent());
+        $this->assertStringNotContainsString('/public/', (string) $client->getResponse()->getContent());
     }
 
     /**
@@ -163,7 +163,7 @@ final class PublicConfigEndpointTest extends ApiTestCase
 
         $client->request('GET', '/api/v1/manifest.webmanifest');
 
-        self::assertArrayNotHasKey('orientation', self::json($client));
+        $this->assertArrayNotHasKey('orientation', self::json($client));
     }
 
     /**
@@ -185,7 +185,7 @@ final class PublicConfigEndpointTest extends ApiTestCase
             $types[] = [$client->getResponse()->getStatusCode(), $client->getResponse()->headers->get('Content-Type')];
         }
 
-        self::assertSame([[200, 'image/png'], [200, 'image/png']], $types);
+        $this->assertSame([[200, 'image/png'], [200, 'image/png']], $types);
     }
 
     private static function configured(): void

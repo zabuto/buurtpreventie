@@ -39,9 +39,9 @@ final class RequestLimitsTest extends ApiTestCase
         $atTheLimit = $client->getResponse()->getStatusCode();
         self::post($client, $path, \str_pad($json, self::MOST_BYTES + 1));
 
-        self::assertNotSame(413, $atTheLimit);
+        $this->assertNotSame(413, $atTheLimit);
         self::assertResponseStatusCodeSame(413);
-        self::assertSame('urn:buurtpreventie:problem:content_too_large', self::json($client)['type']);
+        $this->assertSame('urn:buurtpreventie:problem:content_too_large', self::json($client)['type']);
     }
 
     #[Test]
@@ -69,7 +69,7 @@ final class RequestLimitsTest extends ApiTestCase
         self::assertResponseStatusCodeSame(422);
         /** @var list<array{field: string}> $violations */
         $violations = self::json($client)['violations'] ?? [];
-        self::assertSame([50, 'field0', 'field49'], [\count($violations), $violations[0]['field'] ?? null, $violations[49]['field'] ?? null]);
+        $this->assertSame([50, 'field0', 'field49'], [\count($violations), $violations[0]['field'] ?? null, $violations[49]['field'] ?? null]);
     }
 
     /**
@@ -111,7 +111,7 @@ final class RequestLimitsTest extends ApiTestCase
         }
 
         $items = \array_map(static fn(int $item): string => \sprintf('%s[%d]', $field, $item), \range(0, $most - 1));
-        self::assertSame([$items, [$field]], $fields);
+        $this->assertSame([$items, [$field]], $fields);
     }
 
     private static function post(KernelBrowser $client, string $path, string $content): void

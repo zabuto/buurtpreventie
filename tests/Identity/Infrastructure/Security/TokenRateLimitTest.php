@@ -24,14 +24,14 @@ final class TokenRateLimitTest extends McpTestCase
         self::token(self::member());
         for ($request = 1; $request <= 60; ++$request) {
             self::restRead($browser);
-            self::assertNotSame(429, $browser->getResponse()->getStatusCode(), \sprintf('Read %d was refused.', $request));
+            $this->assertNotSame(429, $browser->getResponse()->getStatusCode(), \sprintf('Read %d was refused.', $request));
         }
 
         self::restRead($browser);
 
         self::assertResponseStatusCodeSame(429);
-        self::assertSame('urn:buurtpreventie:problem:too_many_requests', self::json($browser)['type']);
-        self::assertGreaterThan(0, (int) $browser->getResponse()->headers->get('Retry-After'));
+        $this->assertSame('urn:buurtpreventie:problem:too_many_requests', self::json($browser)['type']);
+        $this->assertGreaterThan(0, (int) $browser->getResponse()->headers->get('Retry-After'));
     }
 
     #[Test]
@@ -78,7 +78,7 @@ final class TokenRateLimitTest extends McpTestCase
         self::restSignUp($browser, $round->id()->toRfc4122());
 
         self::assertResponseStatusCodeSame(429);
-        self::assertGreaterThan(0, (int) $browser->getResponse()->headers->get('Retry-After'));
+        $this->assertGreaterThan(0, (int) $browser->getResponse()->headers->get('Retry-After'));
     }
 
     #[Test]
@@ -113,10 +113,10 @@ final class TokenRateLimitTest extends McpTestCase
 
         $problem = self::failure(self::connect($browser), 'sign_up_for_round', ['roundId' => $roundId]);
 
-        self::assertSame(429, $problem['status']);
-        self::assertSame('urn:buurtpreventie:problem:too_many_requests', $problem['type']);
-        self::assertIsInt($problem['retryAfter'] ?? null);
-        self::assertGreaterThan(0, $problem['retryAfter']);
+        $this->assertSame(429, $problem['status']);
+        $this->assertSame('urn:buurtpreventie:problem:too_many_requests', $problem['type']);
+        $this->assertIsInt($problem['retryAfter'] ?? null);
+        $this->assertGreaterThan(0, $problem['retryAfter']);
     }
 
     private static function restSignUp(KernelBrowser $browser, string $roundId): void

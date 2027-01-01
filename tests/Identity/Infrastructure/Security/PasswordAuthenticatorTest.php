@@ -40,7 +40,7 @@ final class PasswordAuthenticatorTest extends PasswordLoginTestCase
         self::assertResponseStatusCodeSame(204);
         $client->request('GET', '/api/v1/_probe-identity');
 
-        self::assertSame(['memberId' => $jan->id()->toRfc4122(), 'roles' => ['walker'], 'channel' => 'web', 'recent' => true], self::json($client));
+        $this->assertSame(['memberId' => $jan->id()->toRfc4122(), 'roles' => ['walker'], 'channel' => 'web', 'recent' => true], self::json($client));
     }
 
     #[Test]
@@ -62,7 +62,7 @@ final class PasswordAuthenticatorTest extends PasswordLoginTestCase
 
         self::logIn($client, 'jan@example.org', self::PASSWORD, ip: '192.0.2.57');
 
-        self::assertEquals(
+        $this->assertEquals(
             [new AuditedAction(
                 'account.logged_in',
                 'member',
@@ -75,7 +75,7 @@ final class PasswordAuthenticatorTest extends PasswordLoginTestCase
             )],
             self::service(RecordingAuditTrail::class)->recorded,
         );
-        self::assertEquals(new DateTimeImmutable(InMemoryKernel::NOW), self::account($jan)->lastLoginAt());
+        $this->assertEquals(new DateTimeImmutable(InMemoryKernel::NOW), self::account($jan)->lastLoginAt());
     }
 
     /**
@@ -94,7 +94,7 @@ final class PasswordAuthenticatorTest extends PasswordLoginTestCase
 
         self::logIn($client, 'jan@example.org', self::PASSWORD);
 
-        self::assertSame([false, true], [$ofJan->isOpenAt($now), $ofPiet->isOpenAt($now)]);
+        $this->assertSame([false, true], [$ofJan->isOpenAt($now), $ofPiet->isOpenAt($now)]);
     }
 
     #[Test]
@@ -107,7 +107,7 @@ final class PasswordAuthenticatorTest extends PasswordLoginTestCase
 
         self::logIn($client, 'jan@example.org', 'lantaarn-paal-43');
 
-        self::assertTrue($invitation->isOpenAt($now));
+        $this->assertTrue($invitation->isOpenAt($now));
     }
 
     /**
@@ -148,7 +148,7 @@ final class PasswordAuthenticatorTest extends PasswordLoginTestCase
         $client->jsonRequest('POST', '/api/v1/auth/login', $body);
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSame(
+        $this->assertSame(
             [
                 'type' => 'urn:buurtpreventie:problem:invalid_input',
                 'title' => 'Not all details are valid.',
@@ -157,7 +157,7 @@ final class PasswordAuthenticatorTest extends PasswordLoginTestCase
             ],
             self::json($client),
         );
-        self::assertSame([], self::service(RecordingAuditTrail::class)->recorded);
+        $this->assertSame([], self::service(RecordingAuditTrail::class)->recorded);
     }
 
     /**
@@ -188,9 +188,9 @@ final class PasswordAuthenticatorTest extends PasswordLoginTestCase
         $client->jsonRequest('POST', '/api/v1/auth/login', $body);
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSame([['field' => 'password', 'message' => 'This value should not be blank.']], self::json($client)['violations'] ?? null);
-        self::assertSame(['no_password_given'], self::loggedReasons());
-        self::assertSame([], self::service(RecordingAuditTrail::class)->recorded);
+        $this->assertSame([['field' => 'password', 'message' => 'This value should not be blank.']], self::json($client)['violations'] ?? null);
+        $this->assertSame(['no_password_given'], self::loggedReasons());
+        $this->assertSame([], self::service(RecordingAuditTrail::class)->recorded);
     }
 
     #[DataProvider('attemptsThatFail')]
@@ -205,8 +205,8 @@ final class PasswordAuthenticatorTest extends PasswordLoginTestCase
         self::logIn($client, $email, $password);
 
         self::assertResponseStatusCodeSame(401);
-        self::assertSame(self::LOGIN_FAILED, self::json($client));
-        self::assertContains($reason, self::loggedReasons());
+        $this->assertSame(self::LOGIN_FAILED, self::json($client));
+        $this->assertContains($reason, self::loggedReasons());
         $client->request('GET', '/api/v1/_probe-identity');
         self::assertResponseStatusCodeSame(401);
     }
@@ -219,7 +219,7 @@ final class PasswordAuthenticatorTest extends PasswordLoginTestCase
 
         self::logIn($client, 'jan@example.org', 'lantaarn-paal-43', ip: '2001:db8:85a3:8d3:1319:8a2e:370:7348');
 
-        self::assertEquals(
+        $this->assertEquals(
             [new AuditedAction(
                 'account.login_failed',
                 'member',
@@ -232,7 +232,7 @@ final class PasswordAuthenticatorTest extends PasswordLoginTestCase
             )],
             self::service(RecordingAuditTrail::class)->recorded,
         );
-        self::assertNull(self::account($jan)->lastLoginAt());
+        $this->assertNull(self::account($jan)->lastLoginAt());
     }
 
     #[Test]
@@ -242,8 +242,8 @@ final class PasswordAuthenticatorTest extends PasswordLoginTestCase
 
         self::logIn($client, 'onbekend@example.org', self::PASSWORD);
 
-        self::assertSame([], self::service(RecordingAuditTrail::class)->recorded);
-        self::assertStringNotContainsString('onbekend', \json_encode(self::service(RecordingLogger::class)->records, \JSON_THROW_ON_ERROR));
+        $this->assertSame([], self::service(RecordingAuditTrail::class)->recorded);
+        $this->assertStringNotContainsString('onbekend', \json_encode(self::service(RecordingLogger::class)->records, \JSON_THROW_ON_ERROR));
     }
 
     #[Test]
@@ -261,9 +261,9 @@ final class PasswordAuthenticatorTest extends PasswordLoginTestCase
         self::assertResponseStatusCodeSame(429);
         $retryAfter = (int) $client->getResponse()->headers->get('Retry-After');
         // Symfony rounds the wait up to whole minutes, so the 15-minute window can show as 16.
-        self::assertTrue($retryAfter >= 60 && $retryAfter <= 960, \sprintf('Retry-After %d is not seconds within the window', $retryAfter));
-        self::assertSame('urn:buurtpreventie:problem:too_many_requests', self::json($client)['type'] ?? null);
-        self::assertContains('throttled', self::loggedReasons());
+        $this->assertTrue($retryAfter >= 60 && $retryAfter <= 960, \sprintf('Retry-After %d is not seconds within the window', $retryAfter));
+        $this->assertSame('urn:buurtpreventie:problem:too_many_requests', self::json($client)['type'] ?? null);
+        $this->assertContains('throttled', self::loggedReasons());
     }
 
     #[Test]
@@ -321,8 +321,8 @@ final class PasswordAuthenticatorTest extends PasswordLoginTestCase
 
         $hash = (string) self::account($jan)->passwordHash();
         $hasher = self::service(PasswordHasher::class);
-        self::assertTrue($hasher->verify($hash, self::PASSWORD));
-        self::assertFalse($hasher->needsRehash($hash));
+        $this->assertTrue($hasher->verify($hash, self::PASSWORD));
+        $this->assertFalse($hasher->needsRehash($hash));
     }
 
     /**

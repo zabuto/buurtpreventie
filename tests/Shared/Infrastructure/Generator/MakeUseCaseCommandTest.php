@@ -48,9 +48,9 @@ final class MakeUseCaseCommandTest extends TestCase
 
         $tester = $this->generate('Patrol', 'SignUpForRound');
 
-        self::assertSame(Command::SUCCESS, $tester->getStatusCode());
+        $this->assertSame(Command::SUCCESS, $tester->getStatusCode());
         foreach ($expected as $file => $code) {
-            self::assertStringEqualsFile($this->sourceRoot . '/Patrol/UseCase/SignUpForRound/' . $file, $code);
+            $this->assertStringEqualsFile($this->sourceRoot . '/Patrol/UseCase/SignUpForRound/' . $file, $code);
         }
     }
 
@@ -73,9 +73,9 @@ final class MakeUseCaseCommandTest extends TestCase
     {
         $tester = $this->generate('Patrol', $name);
 
-        self::assertSame(Command::INVALID, $tester->getStatusCode());
-        self::assertSame(['Domain', 'Infrastructure', 'UseCase'], $this->visibleEntries($this->sourceRoot . '/Patrol'));
-        self::assertSame([], $this->visibleEntries($this->sourceRoot . '/Patrol/UseCase'));
+        $this->assertSame(Command::INVALID, $tester->getStatusCode());
+        $this->assertSame(['Domain', 'Infrastructure', 'UseCase'], $this->visibleEntries($this->sourceRoot . '/Patrol'));
+        $this->assertSame([], $this->visibleEntries($this->sourceRoot . '/Patrol/UseCase'));
     }
 
     #[Test]
@@ -83,8 +83,8 @@ final class MakeUseCaseCommandTest extends TestCase
     {
         $tester = $this->generate('Rounds', 'SignUpForRound');
 
-        self::assertSame(Command::INVALID, $tester->getStatusCode());
-        self::assertDirectoryDoesNotExist($this->sourceRoot . '/Rounds');
+        $this->assertSame(Command::INVALID, $tester->getStatusCode());
+        $this->assertDirectoryDoesNotExist($this->sourceRoot . '/Rounds');
     }
 
     #[Test]
@@ -92,8 +92,8 @@ final class MakeUseCaseCommandTest extends TestCase
     {
         $tester = $this->generate('Shared', 'Clock');
 
-        self::assertSame(Command::INVALID, $tester->getStatusCode());
-        self::assertDirectoryDoesNotExist($this->sourceRoot . '/Shared/UseCase');
+        $this->assertSame(Command::INVALID, $tester->getStatusCode());
+        $this->assertDirectoryDoesNotExist($this->sourceRoot . '/Shared/UseCase');
     }
 
     #[Test]
@@ -105,9 +105,9 @@ final class MakeUseCaseCommandTest extends TestCase
 
         $tester = $this->generate('Patrol', 'SignUpForRound');
 
-        self::assertSame(Command::FAILURE, $tester->getStatusCode());
-        self::assertSame('existing', \file_get_contents($folder . '/SignUpForRound.php'));
-        self::assertSame(['SignUpForRound.php'], $this->visibleEntries($folder));
+        $this->assertSame(Command::FAILURE, $tester->getStatusCode());
+        $this->assertSame('existing', \file_get_contents($folder . '/SignUpForRound.php'));
+        $this->assertSame(['SignUpForRound.php'], $this->visibleEntries($folder));
     }
 
     /**
@@ -156,10 +156,10 @@ final class MakeUseCaseCommandTest extends TestCase
 
         $phpstan = PhpStanProcess::analyse($config);
 
-        self::assertSame(0, $phpstan->exitCode, $phpstan->describe());
+        $this->assertSame(0, $phpstan->exitCode, $phpstan->describe());
         $totals = $phpstan->report()['totals'] ?? null;
-        self::assertIsArray($totals, $phpstan->describe());
-        self::assertSame(0, $totals['file_errors'] ?? null, $phpstan->describe());
+        $this->assertIsArray($totals, $phpstan->describe());
+        $this->assertSame(0, $totals['file_errors'] ?? null, $phpstan->describe());
     }
 
     private function generate(string $module, string $name): CommandTester

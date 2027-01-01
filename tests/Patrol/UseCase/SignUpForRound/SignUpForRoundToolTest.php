@@ -25,9 +25,9 @@ final class SignUpForRoundToolTest extends McpTestCase
         $result = self::call(self::connect($browser), 'sign_up_for_round', ['roundId' => $overMcp->id()->toRfc4122()]);
         self::restWrite($browser, 'PUT', '/api/v1/rounds/' . $overRest->id()->toRfc4122() . '/walkers/me');
 
-        self::assertSame(['roundId' => $overMcp->id()->toRfc4122(), 'signedUp' => true], $result);
-        self::assertTrue($overMcp->isSignedUp($jan->id()));
-        self::assertSame(
+        $this->assertSame(['roundId' => $overMcp->id()->toRfc4122(), 'signedUp' => true], $result);
+        $this->assertTrue($overMcp->isSignedUp($jan->id()));
+        $this->assertSame(
             [
                 ['participation.signed_up', 'mcp'],
                 ['participation.signed_up', 'api'],
@@ -47,8 +47,8 @@ final class SignUpForRoundToolTest extends McpTestCase
         self::call($client, 'sign_up_for_round', ['roundId' => $round->id()->toRfc4122()]);
         self::call($client, 'sign_up_for_round', ['roundId' => $round->id()->toRfc4122()]);
 
-        self::assertSame(2, $round->walkerCount());
-        self::assertCount(1, self::audited());
+        $this->assertSame(2, $round->walkerCount());
+        $this->assertCount(1, self::audited());
     }
 
     #[Test]
@@ -61,8 +61,8 @@ final class SignUpForRoundToolTest extends McpTestCase
 
         $problem = self::failure(self::connect($browser), 'sign_up_for_round', ['roundId' => $round->id()->toRfc4122()]);
 
-        self::assertSame('urn:buurtpreventie:problem:insufficient_scope', $problem['type']);
-        self::assertFalse($round->isSignedUp($jan->id()));
+        $this->assertSame('urn:buurtpreventie:problem:insufficient_scope', $problem['type']);
+        $this->assertFalse($round->isSignedUp($jan->id()));
     }
 
     #[Test]
@@ -75,8 +75,8 @@ final class SignUpForRoundToolTest extends McpTestCase
 
         $problem = self::failure(self::connect($browser), 'sign_up_for_round', ['roundId' => $round->id()->toRfc4122()]);
 
-        self::assertSame('urn:buurtpreventie:problem:access_denied', $problem['type']);
-        self::assertSame([], self::audited());
+        $this->assertSame('urn:buurtpreventie:problem:access_denied', $problem['type']);
+        $this->assertSame([], self::audited());
     }
 
     #[Test]
@@ -88,6 +88,6 @@ final class SignUpForRoundToolTest extends McpTestCase
 
         $problem = self::failure(self::connect($browser), 'sign_up_for_round', ['roundId' => $round->id()->toRfc4122()]);
 
-        self::assertSame('urn:buurtpreventie:problem:round_is_full', $problem['type']);
+        $this->assertSame('urn:buurtpreventie:problem:round_is_full', $problem['type']);
     }
 }

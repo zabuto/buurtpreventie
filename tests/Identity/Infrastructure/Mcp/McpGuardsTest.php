@@ -28,14 +28,14 @@ final class McpGuardsTest extends McpTestCase
         self::token(self::member());
         for ($request = 1; $request <= 60; ++$request) {
             self::post($browser);
-            self::assertNotSame(429, $browser->getResponse()->getStatusCode(), \sprintf('Request %d was refused.', $request));
+            $this->assertNotSame(429, $browser->getResponse()->getStatusCode(), \sprintf('Request %d was refused.', $request));
         }
 
         self::post($browser);
 
         self::assertResponseStatusCodeSame(429);
-        self::assertSame('urn:buurtpreventie:problem:too_many_requests', self::json($browser)['type']);
-        self::assertGreaterThan(0, (int) $browser->getResponse()->headers->get('Retry-After'));
+        $this->assertSame('urn:buurtpreventie:problem:too_many_requests', self::json($browser)['type']);
+        $this->assertGreaterThan(0, (int) $browser->getResponse()->headers->get('Retry-After'));
     }
 
     #[Test]
@@ -56,7 +56,7 @@ final class McpGuardsTest extends McpTestCase
 
         self::post($browser, self::OTHER_SECRET);
 
-        self::assertNotSame(429, $browser->getResponse()->getStatusCode());
+        $this->assertNotSame(429, $browser->getResponse()->getStatusCode());
     }
 
     /**
@@ -68,7 +68,7 @@ final class McpGuardsTest extends McpTestCase
         $browser = self::mcpBrowser();
         self::token(self::member());
         self::post($browser, content: '[' . \implode(',', \array_fill(0, 60, self::LIST_TOOLS)) . ']');
-        self::assertNotSame(429, $browser->getResponse()->getStatusCode(), 'The list of 60 messages was refused.');
+        $this->assertNotSame(429, $browser->getResponse()->getStatusCode(), 'The list of 60 messages was refused.');
 
         self::post($browser);
 
@@ -100,7 +100,7 @@ final class McpGuardsTest extends McpTestCase
         self::openSession($browser, \str_repeat('a', 128 * 1024));
 
         self::assertResponseStatusCodeSame(413);
-        self::assertSame('urn:buurtpreventie:problem:content_too_large', self::json($browser)['type']);
+        $this->assertSame('urn:buurtpreventie:problem:content_too_large', self::json($browser)['type']);
     }
 
     /**
@@ -131,8 +131,8 @@ final class McpGuardsTest extends McpTestCase
         self::post($browser, content: self::SUBSCRIBE, method: 'subscriptions/listen');
 
         self::assertResponseIsSuccessful();
-        self::assertStringContainsString('"resultType":"complete"', $browser->getInternalResponse()->getContent());
-        self::assertLessThan(5.0, (\hrtime(true) - $start) / 1e9);
+        $this->assertStringContainsString('"resultType":"complete"', $browser->getInternalResponse()->getContent());
+        $this->assertLessThan(5.0, (\hrtime(true) - $start) / 1e9);
     }
 
     /**

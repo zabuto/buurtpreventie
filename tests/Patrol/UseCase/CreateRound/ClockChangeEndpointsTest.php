@@ -35,7 +35,7 @@ final class ClockChangeEndpointsTest extends ApiTestCase
 
         /** @var array{startsAt: string, daypart: string} $round */
         $round = self::json($client);
-        self::assertSame([$expected, 'evening'], [$round['startsAt'], $round['daypart']]);
+        $this->assertSame([$expected, 'evening'], [$round['startsAt'], $round['daypart']]);
     }
 
     #[DataProvider('starts')]
@@ -46,7 +46,7 @@ final class ClockChangeEndpointsTest extends ApiTestCase
 
         $client->request('GET', '/api/v1/rounds', ClockChangeEvenings::dayAround($expected));
 
-        self::assertSame([[$id, $expected, 'evening']], self::listed($client));
+        $this->assertSame([[$id, $expected, 'evening']], self::listed($client));
     }
 
     #[DataProvider('starts')]
@@ -57,7 +57,7 @@ final class ClockChangeEndpointsTest extends ApiTestCase
 
         $client->request('GET', '/api/v1/me/rounds', ['view' => 'upcoming']);
 
-        self::assertSame([[$id, $expected, 'evening']], self::listed($client));
+        $this->assertSame([[$id, $expected, 'evening']], self::listed($client));
     }
 
     #[DataProvider('starts')]
@@ -68,7 +68,7 @@ final class ClockChangeEndpointsTest extends ApiTestCase
 
         $client->request('GET', '/api/v1/me/rounds', ['view' => 'all', ...ClockChangeEvenings::dayAround($expected)]);
 
-        self::assertSame([[$id, $expected, 'evening']], self::listed($client));
+        $this->assertSame([[$id, $expected, 'evening']], self::listed($client));
     }
 
     /**

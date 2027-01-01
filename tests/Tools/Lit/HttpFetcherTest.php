@@ -26,8 +26,8 @@ final class HttpFetcherTest extends TestCase
     {
         $options = new HttpFetcher(timeoutSeconds: 1.0, token: self::TOKEN)->optionsFor('https://api.github.com/repos/lit/dist/tags?per_page=100');
 
-        self::assertContains(self::AUTHORIZATION, $options['header']);
-        self::assertSame(0, $options['follow_location']);
+        $this->assertContains(self::AUTHORIZATION, $options['header']);
+        $this->assertSame(0, $options['follow_location']);
     }
 
     /**
@@ -49,7 +49,7 @@ final class HttpFetcherTest extends TestCase
     {
         $options = new HttpFetcher(timeoutSeconds: 1.0, token: self::TOKEN)->optionsFor($url);
 
-        self::assertNotContains(self::AUTHORIZATION, $options['header']);
+        $this->assertNotContains(self::AUTHORIZATION, $options['header']);
     }
 
     /**
@@ -60,7 +60,7 @@ final class HttpFetcherTest extends TestCase
     {
         $options = new HttpFetcher(timeoutSeconds: 1.0, token: '')->optionsFor('https://api.github.com/repos/lit/dist/tags');
 
-        self::assertSame(['User-Agent: vendor-lit'], $options['header']);
+        $this->assertSame(['User-Agent: vendor-lit'], $options['header']);
     }
 
     #[Test]
@@ -77,7 +77,7 @@ final class HttpFetcherTest extends TestCase
             [1 => ['pipe', 'w']],
             $pipes,
         );
-        self::assertIsResource($server, 'PHP could not be started.');
+        $this->assertIsResource($server, 'PHP could not be started.');
         $url = \sprintf('http://%s/', \trim((string) \fgets($pipes[1])));
 
         try {

@@ -23,8 +23,8 @@ final class ListRoundsToolTest extends McpTestCase
 
         $rounds = self::call(self::connect($browser), 'list_rounds', $period);
 
-        self::assertCount(2, (array) ($rounds['rounds'] ?? []));
-        self::assertSame(self::rest($browser, '/api/v1/rounds', $period), $rounds);
+        $this->assertCount(2, (array) ($rounds['rounds'] ?? []));
+        $this->assertSame(self::rest($browser, '/api/v1/rounds', $period), $rounds);
     }
 
     #[Test]
@@ -35,7 +35,7 @@ final class ListRoundsToolTest extends McpTestCase
 
         $problem = self::failure(self::connect($browser), 'list_rounds', ['from' => 'next week', 'to' => '2026-11-23T00:00:00+01:00']);
 
-        self::assertSame('urn:buurtpreventie:problem:invalid_input', $problem['type']);
-        self::assertSame(['from'], self::column($problem['violations'] ?? [], 'field'));
+        $this->assertSame('urn:buurtpreventie:problem:invalid_input', $problem['type']);
+        $this->assertSame(['from'], self::column($problem['violations'] ?? [], 'field'));
     }
 }

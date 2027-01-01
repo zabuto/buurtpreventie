@@ -25,8 +25,8 @@ final class CiPassedJobTest extends TestCase
 
         $needs = self::ciPassed()['needs'] ?? null;
 
-        self::assertIsArray($needs);
-        self::assertEqualsCanonicalizing($others, $needs, 'Add every job of ci.yml to the needs of "CI passed".');
+        $this->assertIsArray($needs);
+        $this->assertEqualsCanonicalizing($others, $needs, 'Add every job of ci.yml to the needs of "CI passed".');
     }
 
     /**
@@ -36,7 +36,7 @@ final class CiPassedJobTest extends TestCase
     #[Test]
     public function it_runs_whatever_the_other_jobs_gave(): void
     {
-        self::assertSame('always()', self::ciPassed()['if'] ?? null);
+        $this->assertSame('always()', self::ciPassed()['if'] ?? null);
     }
 
     /**
@@ -47,7 +47,7 @@ final class CiPassedJobTest extends TestCase
     {
         $hiding = \array_keys(\array_filter(CiWorkflow::jobs(), static fn(array $job): bool => \array_key_exists('continue-on-error', $job)));
 
-        self::assertSame([], $hiding);
+        $this->assertSame([], $hiding);
     }
 
     #[Test]
@@ -56,7 +56,7 @@ final class CiPassedJobTest extends TestCase
     {
         $exitCode = self::runScript($results);
 
-        self::assertSame($passes, 0 === $exitCode);
+        $this->assertSame($passes, 0 === $exitCode);
     }
 
     /**

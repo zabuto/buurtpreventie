@@ -47,7 +47,7 @@ final class AfterRoundEndpointsTest extends ApiTestCase
         $client->jsonRequest('POST', self::path($round, 'reports'), ['outcomeId' => $outcome->id()->toRfc4122(), 'note' => 'Rustig']);
 
         self::assertResponseStatusCodeSame(201);
-        self::assertSame(self::json($client)['id'] ?? null, $round->report()?->id()->toRfc4122());
+        $this->assertSame(self::json($client)['id'] ?? null, $round->report()?->id()->toRfc4122());
     }
 
     #[Test]
@@ -62,7 +62,7 @@ final class AfterRoundEndpointsTest extends ApiTestCase
         $client->jsonRequest('POST', self::path($round, 'reports'), ['outcomeId' => $outcome->id()->toRfc4122()]);
 
         self::assertResponseStatusCodeSame(409);
-        self::assertSame('urn:buurtpreventie:problem:round_already_reported', self::json($client)['type'] ?? null);
+        $this->assertSame('urn:buurtpreventie:problem:round_already_reported', self::json($client)['type'] ?? null);
     }
 
     #[Test]
@@ -76,7 +76,7 @@ final class AfterRoundEndpointsTest extends ApiTestCase
         $client->request('DELETE', '/api/v1/reports/' . $report->id()->toRfc4122());
 
         self::assertResponseStatusCodeSame(204);
-        self::assertNull($round->report());
+        $this->assertNull($round->report());
     }
 
     #[Test]
@@ -89,11 +89,11 @@ final class AfterRoundEndpointsTest extends ApiTestCase
         $client->jsonRequest('POST', self::path($round, 'comments'), ['text' => 'Mooie avond.']);
         self::assertResponseStatusCodeSame(201);
         $id = self::json($client)['id'] ?? null;
-        self::assertIsString($id);
+        $this->assertIsString($id);
         $client->request('DELETE', '/api/v1/comments/' . $id);
 
         self::assertResponseStatusCodeSame(204);
-        self::assertSame([], self::service(InMemoryRoundCommentRepository::class)->forRound($round));
+        $this->assertSame([], self::service(InMemoryRoundCommentRepository::class)->forRound($round));
     }
 
     #[Test]
@@ -117,7 +117,7 @@ final class AfterRoundEndpointsTest extends ApiTestCase
 
         $client->request('GET', '/api/v1/rounds/' . $round->id()->toRfc4122());
 
-        self::assertSame(['Raam open', ['Politie gebeld.']], self::noteAndComments($client));
+        $this->assertSame(['Raam open', ['Politie gebeld.']], self::noteAndComments($client));
     }
 
     #[Test]
@@ -129,7 +129,7 @@ final class AfterRoundEndpointsTest extends ApiTestCase
 
         $client->request('GET', '/api/v1/rounds/' . $round->id()->toRfc4122());
 
-        self::assertSame(['Raam open', ['Politie gebeld.']], self::noteAndComments($client));
+        $this->assertSame(['Raam open', ['Politie gebeld.']], self::noteAndComments($client));
     }
 
     #[Test]
@@ -141,7 +141,7 @@ final class AfterRoundEndpointsTest extends ApiTestCase
 
         $client->request('GET', '/api/v1/rounds/' . $round->id()->toRfc4122());
 
-        self::assertSame([null, []], self::noteAndComments($client));
+        $this->assertSame([null, []], self::noteAndComments($client));
     }
 
     #[Test]
@@ -156,7 +156,7 @@ final class AfterRoundEndpointsTest extends ApiTestCase
         self::assertResponseIsSuccessful();
         /** @var array{reports: list<array{roundId: string, note: string|null}>} $answer */
         $answer = self::json($client);
-        self::assertSame([[$round->id()->toRfc4122(), 'Raam open']], \array_map(
+        $this->assertSame([[$round->id()->toRfc4122(), 'Raam open']], \array_map(
             static fn(array $report): array => [$report['roundId'], $report['note']],
             $answer['reports'],
         ));
@@ -182,7 +182,7 @@ final class AfterRoundEndpointsTest extends ApiTestCase
         $client->request('GET', '/api/v1/reports', ['from' => '2026-08-01T00:00:00Z', 'to' => '2026-12-01T00:00:00Z']);
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSame('urn:buurtpreventie:problem:invalid_period', self::json($client)['type'] ?? null);
+        $this->assertSame('urn:buurtpreventie:problem:invalid_period', self::json($client)['type'] ?? null);
     }
 
     #[Test]
@@ -206,7 +206,7 @@ final class AfterRoundEndpointsTest extends ApiTestCase
         self::assertResponseIsSuccessful();
         /** @var array{entries: list<array{action: string, actor: string, actorName: string|null}>} $history */
         $history = self::json($client);
-        self::assertSame(
+        $this->assertSame(
             [['participation.withdrawn', 'removed_member', null]],
             \array_map(static fn(array $line): array => [$line['action'], $line['actor'], $line['actorName']], $history['entries']),
         );
