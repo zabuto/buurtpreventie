@@ -98,6 +98,23 @@ final class DoctrineAuditEntryRepositoryTest extends KernelTestCase
     }
 
     /**
+     * The export of own data reads up to 10,000 entries: an entry the entity manager keeps stays in memory until the
+     * request ends.
+     */
+    #[Test]
+    public function it_leaves_the_entries_of_an_actor_out_of_the_entity_manager(): void
+    {
+        $jan = Uuid::v7();
+        $this->stored($jan, 'Jan B.', '2026-11-13T12:00:00+00:00');
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+
+        $found = new DoctrineAuditEntryRepository($this->entityManager)->byActor($jan, null, limit: 5);
+
+        $this->assertSame([false], \array_map($this->entityManager->contains(...), $found));
+    }
+
+    /**
      * The database stores whole seconds, so the id decides between two entries of one second.
      */
     #[Test]

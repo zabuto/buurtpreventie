@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Identity\Infrastructure\Security;
 
-use App\Identity\Infrastructure\Mcp\McpBodyLimit;
 use App\Identity\Infrastructure\Mcp\McpSwitch;
+use App\Shared\Infrastructure\Http\RequestBody;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
@@ -60,7 +60,7 @@ final readonly class TokenRateLimit
             return 0;
         }
 
-        $messages = \json_decode(McpBodyLimit::bodyWithin($request) ?? '', associative: true);
+        $messages = \json_decode(RequestBody::within($request) ?? '', associative: true);
 
         return \is_array($messages) && \array_is_list($messages) ? \max(0, \count($messages) - 1) : 0;
     }

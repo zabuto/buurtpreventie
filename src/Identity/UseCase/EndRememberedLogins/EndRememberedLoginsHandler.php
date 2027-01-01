@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Identity\UseCase\EndRememberedLogins;
 
+use App\Identity\Domain\Account;
 use App\Identity\Domain\AccountRepository;
 use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\AuditTrail;
@@ -36,7 +37,9 @@ final readonly class EndRememberedLoginsHandler
         $this->transaction->run(function () use ($memberId): void {
             $account = $this->accounts->ofMember($memberId);
             if (null === $account) {
-                return;
+                // Without a version on the account, a first login accepted at the same moment would stay.
+                $account = Account::open($memberId);
+                $this->accounts->add($account);
             }
 
             $account->endRememberedLogins($this->clock->now());

@@ -7,13 +7,13 @@ namespace App\Tests\Membership\Infrastructure\Persistence\Concurrency;
 use App\Identity\UseCase\IssueInvitation\IssueInvitation;
 use App\Identity\UseCase\IssueInvitation\IssueInvitationOutput;
 use App\Membership\UseCase\ChangeMemberRoles\ChangeMemberRoles;
+use App\Membership\UseCase\DeactivateMember\DeactivateMember;
 use App\Membership\UseCase\EraseMember\EraseMember;
 use App\Shared\Domain\Role;
 use App\Tests\Patrol\Infrastructure\Persistence\Concurrency\RoundRaceTestCase;
 use DAMA\DoctrineTestBundle\PHPUnit\SkipDatabaseRollback;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
-use Symfony\Component\Uid\Uuid;
 
 /**
  * Two changes to members at the same moment, in the order RoundRaceTestCase explains.
@@ -25,10 +25,11 @@ final class ConcurrentMemberTest extends RoundRaceTestCase
     #[Test]
     public function a_change_of_contact_details_while_the_member_is_erased_leaves_nothing_on_the_member(): void
     {
+        $admin = $this->member(Role::Admin);
         $member = $this->walker();
 
         $this->connection->beginTransaction();
-        $this->asAdmin(Uuid::v7(), fn() => ($this->handlers->erase)(new EraseMember($member->toRfc4122())));
+        $this->asAdmin($admin, fn() => ($this->handlers->erase)(new EraseMember($member->toRfc4122())));
         $outcome = $this->whileHoldingTheLock('change-phone', $member, $member);
 
         $this->assertSame(
@@ -43,11 +44,12 @@ final class ConcurrentMemberTest extends RoundRaceTestCase
     #[Test]
     public function a_comment_of_a_member_who_is_erased_joins_the_log_without_their_name(): void
     {
+        $admin = $this->member(Role::Admin);
         $member = $this->walker();
         $round = $this->walkedRound($member);
 
         $this->connection->beginTransaction();
-        $this->asAdmin(Uuid::v7(), fn() => ($this->handlers->erase)(new EraseMember($member->toRfc4122())));
+        $this->asAdmin($admin, fn() => ($this->handlers->erase)(new EraseMember($member->toRfc4122())));
         $outcome = $this->whileHoldingTheLock('comment', $round, $member);
 
         $this->assertSame(
@@ -63,13 +65,14 @@ final class ConcurrentMemberTest extends RoundRaceTestCase
     #[Test]
     public function a_reset_of_mcp_while_a_picked_member_is_erased_records_no_change_of_that_member(): void
     {
+        $admin = $this->member(Role::Admin);
         $member = $this->walker();
         $this->connection->executeStatement('UPDATE member SET mcp_allowed = 1 WHERE id = ?', [$member->toBinary()]);
         $this->startAfresh();
 
         $this->connection->beginTransaction();
-        $this->asAdmin(Uuid::v7(), fn() => ($this->handlers->erase)(new EraseMember($member->toRfc4122())));
-        $outcome = $this->whileHoldingTheLock('reset-mcp', $member, Uuid::v7());
+        $this->asAdmin($admin, fn() => ($this->handlers->erase)(new EraseMember($member->toRfc4122())));
+        $outcome = $this->whileHoldingTheLock('reset-mcp', $member, $admin);
 
         $this->assertSame(
             ['done', 0],
@@ -88,9 +91,38 @@ final class ConcurrentMemberTest extends RoundRaceTestCase
         $outcome = $this->whileHoldingTheLock('demote', $first, $second);
 
         $this->assertSame(
-            ['LastAdmin', 1],
+            ['AccessDenied', 1],
             [$outcome, $this->numberOf("SELECT COUNT(*) FROM member WHERE id IN (?, ?) AND roles = 'admin'", $first, $second)],
         );
+    }
+
+    #[Test]
+    public function an_admin_who_is_losing_the_role_cannot_give_it_to_themselves(): void
+    {
+        $admin = $this->member(Role::Admin);
+        $other = $this->member(Role::Admin);
+
+        $this->connection->beginTransaction();
+        $this->asAdmin($admin, fn() => ($this->handlers->changeRoles)(new ChangeMemberRoles($other->toRfc4122(), ['walker'])));
+        $outcome = $this->whileHoldingTheLock('make-admin', $other, $other);
+
+        $this->assertSame(
+            ['AccessDenied', 1],
+            [$outcome, $this->numberOf("SELECT COUNT(*) FROM member WHERE id = ? AND roles = 'walker'", $other)],
+        );
+    }
+
+    #[Test]
+    public function an_admin_who_is_being_deactivated_cannot_reactivate_themselves(): void
+    {
+        $admin = $this->member(Role::Admin);
+        $other = $this->member(Role::Admin);
+
+        $this->connection->beginTransaction();
+        $this->asAdmin($admin, fn() => ($this->handlers->deactivate)(new DeactivateMember($other->toRfc4122())));
+        $outcome = $this->whileHoldingTheLock('reactivate', $other, $other);
+
+        $this->assertSame(['AccessDenied', 0], [$outcome, $this->numberOf('SELECT COUNT(*) FROM member WHERE id = ? AND active = 1', $other)]);
     }
 
     #[Test]

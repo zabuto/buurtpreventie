@@ -20,6 +20,7 @@ use DateTimeImmutable;
 use Override;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
@@ -84,6 +85,30 @@ final class TokenCurrentSessionTest extends TestCase
         $this->assertSame([$other, []], [$token->getUser(), $this->rememberMe->cookiesFor]);
     }
 
+    #[Test]
+    public function it_counts_until_the_credentials_of_the_member_change(): void
+    {
+        $this->sessionOf(new MemberUser($this->jan->id(), $this->jan->roles(), ''));
+        $session = $this->session(new Request());
+        $before = $session->countsUntilCommit();
+
+        $this->newPassword();
+
+        $this->assertSame([true, false], [$before, $session->countsUntilCommit()]);
+    }
+
+    /**
+     * The sample data and a console command act for a member without a login that could have ended.
+     */
+    #[Test]
+    public function it_counts_for_a_member_acting_without_a_login(): void
+    {
+        $this->newPassword();
+        $this->sessionOf(new MemberUser($this->jan->id(), $this->jan->roles()));
+
+        $this->assertTrue($this->session(new Request())->countsUntilCommit());
+    }
+
     private function sessionOf(MemberUser $user): UsernamePasswordToken
     {
         $token = new UsernamePasswordToken($user, 'browser', $user->getRoles());
@@ -104,7 +129,8 @@ final class TokenCurrentSessionTest extends TestCase
 
         return new TokenCurrentSession(
             $this->tokenStorage,
-            new MemberUserProvider(new RepositoryMemberDirectory($this->members), $this->accounts),
+            new MemberUserProvider(new RepositoryMemberDirectory($this->members), $this->accounts, new MockClock('2026-11-16 12:00:00')),
+            $this->accounts,
             $requests,
             $this->rememberMe,
         );

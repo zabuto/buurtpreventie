@@ -39,12 +39,11 @@ final readonly class TokenExecutionContext implements ExecutionContext
             return Channel::Web;
         }
 
-        $channel = null !== $token && $token->hasAttribute(self::CHANNEL) ? $token->getAttribute(self::CHANNEL) : null;
-        if (!$channel instanceof Channel) {
-            throw new LogicException('No entry point set the channel; use RunAs or an authenticator that sets it.');
-        }
-
-        return $channel;
+        return (
+            (null === $token ? null : TokenActor::channelOf($token)) ?? throw new LogicException(
+                'No entry point set the channel; use RunAs or an authenticator that sets it.',
+            )
+        );
     }
 
     #[Override]

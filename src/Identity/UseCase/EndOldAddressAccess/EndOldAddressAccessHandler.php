@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Identity\UseCase\EndOldAddressAccess;
 
+use App\Identity\Domain\Account;
 use App\Identity\Domain\AccountRepository;
 use App\Identity\UseCase\EndMailedLogins\EndMailedLogins;
 use App\Identity\UseCase\EndMailedLogins\EndMailedLoginsHandler;
@@ -53,7 +54,9 @@ final readonly class EndOldAddressAccessHandler
             ($this->revokeApiTokens)(new RevokeMemberApiTokens($input->memberId));
             $account = $this->accounts->ofMember($memberId);
             if (null === $account) {
-                return;
+                // Without a version on the account, a first login accepted at the same moment would stay.
+                $account = Account::open($memberId);
+                $this->accounts->add($account);
             }
 
             $account->endAccess($this->clock->now());

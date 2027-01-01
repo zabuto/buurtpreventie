@@ -13,10 +13,13 @@ use App\Shared\Domain\AuditTrail;
 use App\Shared\Domain\Authorization;
 use App\Shared\Domain\Transaction;
 use App\Shared\Domain\WriteAction;
+use Psr\Clock\ClockInterface;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Removes everything a member logged in with: password, API tokens with their names, invitations and login codes.
+ * Removes everything a member logged in with: password, API tokens with their names, invitations and login codes. A
+ * login code that is open stays, without the member, until it expires: whoever asked for it would otherwise see that
+ * the address belonged to one.
  */
 #[WriteAction(authorization: 'account.erase', audit: 'account.erased')]
 final readonly class EraseAccountHandler
@@ -29,6 +32,7 @@ final readonly class EraseAccountHandler
         private Authorization $authorization,
         private AuditTrail $auditTrail,
         private Transaction $transaction,
+        private ClockInterface $clock,
     ) {
     }
 
@@ -41,7 +45,12 @@ final readonly class EraseAccountHandler
             $this->accounts->removeOf($memberId);
             $this->tokens->removeAllOf($memberId);
             $this->invitations->removeAllOf($memberId);
-            $this->challenges->removeAllOf($memberId);
+            $now = $this->clock->now();
+            $this->challenges->removeEndedOf($memberId, $now);
+            foreach ($this->challenges->openOfMember($memberId, $now) as $challenge) {
+                $challenge->disarm();
+            }
+
             $this->auditTrail->record(new AuditedAction('account.erased', 'member', $memberId));
         });
     }

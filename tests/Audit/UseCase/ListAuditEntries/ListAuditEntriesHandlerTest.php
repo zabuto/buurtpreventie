@@ -13,10 +13,12 @@ use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\Channel;
 use App\Tests\Audit\Fake\RecordingAuditEntryRepository;
 use App\Tests\Shared\Fake\FakeAuthorization;
+use App\Tests\Shared\Fake\FixedExecutionContext;
 use App\Tests\Shared\Fake\ImmediateTransaction;
 use ArrayObject;
 use DateTimeImmutable;
 use Override;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
@@ -259,8 +261,50 @@ final class ListAuditEntriesHandlerTest extends TestCase
         }
     }
 
-    private function handler(?FakeAuthorization $authorization = null): ListAuditEntriesHandler
+    /**
+     * @return iterable<string, array{Channel, bool, list<string>}>
+     */
+    public static function channelsAndFormats(): iterable
     {
-        return new ListAuditEntriesHandler($this->entries, $authorization ?? FakeAuthorization::granting(), $this->transaction, new MockClock(self::NOW));
+        yield 'a page in the browser' => [Channel::Web, false, ['member.changed', 'api_token.created']];
+        yield 'a file in the browser' => [Channel::Web, true, ['member.changed', 'api_token.created']];
+        yield 'a page with a token' => [Channel::Api, false, ['member.changed']];
+        yield 'a file with a token' => [Channel::Api, true, ['member.changed']];
+    }
+
+    /**
+     * Tokens are managed in the browser only, and an entry about one tells its name, scopes and end.
+     *
+     * @param list<string> $actions
+     */
+    #[DataProvider('channelsAndFormats')]
+    #[Test]
+    public function it_leaves_out_every_entry_about_a_token_for_a_request_with_an_api_token(Channel $channel, bool $allEntries, array $actions): void
+    {
+        $actor = Uuid::v7();
+        foreach (['api_token.created' => 'api_token', 'member.changed' => 'member'] as $action => $subject) {
+            $this->entries->add(AuditEntry::of(
+                new AuditedAction($action, $subject, Uuid::v7(), []),
+                $actor,
+                'Anna S.',
+                Channel::Web,
+                new DateTimeImmutable('member' === $subject ? '2026-11-14T10:00:00+00:00' : '2026-11-14T09:00:00+00:00'),
+            ));
+        }
+
+        $output = $this->handler(channel: $channel)(new ListAuditEntries(allEntries: $allEntries));
+
+        $this->assertSame($actions, \array_column($output->entries, 'action'));
+    }
+
+    private function handler(?FakeAuthorization $authorization = null, Channel $channel = Channel::Web): ListAuditEntriesHandler
+    {
+        return new ListAuditEntriesHandler(
+            $this->entries,
+            $authorization ?? FakeAuthorization::granting(),
+            $this->transaction,
+            new MockClock(self::NOW),
+            new FixedExecutionContext(null, $channel),
+        );
     }
 }

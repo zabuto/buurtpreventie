@@ -9,6 +9,7 @@ use App\Identity\Domain\AccountRepository;
 use App\Identity\Domain\CurrentSession;
 use App\Identity\Domain\GuessablePasswords;
 use App\Identity\Domain\InvitationRepository;
+use App\Identity\Domain\LoginChallengeRepository;
 use App\Identity\Domain\PasswordHasher;
 use App\Identity\Domain\PasswordTooWeak;
 use App\Shared\Domain\AccessDenied;
@@ -25,10 +26,11 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Sets a member's password, opening the account on first use. Every other session and every device that stays
- * logged in is logged out, and every open invitation ends; the session that set it stays. It takes a recent login instead of the current password:
- * POST /auth/confirm takes a code or the password behind the login throttling, and a login with a code counts too,
- * which is how a member replaces a forgotten password. A password that is easy to guess is refused, also on a change.
+ * Sets a member's password, opening the account on first use. Every other session and every device that stays logged in
+ * is logged out, and every open invitation and login code ends; the session that set it stays. It takes a recent login
+ * instead of the current password: POST /auth/confirm takes a code or the password behind the login throttling, and a
+ * login with a code counts too, which is how a member replaces a forgotten password. A password that is easy to guess
+ * is refused, also on a change.
  */
 #[WriteAction(authorization: 'account.set_password', audit: 'account.password_changed')]
 final readonly class SetPasswordHandler
@@ -36,6 +38,7 @@ final readonly class SetPasswordHandler
     public function __construct(
         private AccountRepository $accounts,
         private InvitationRepository $invitations,
+        private LoginChallengeRepository $challenges,
         private PasswordHasher $passwordHasher,
         private Authorization $authorization,
         private ExecutionContext $executionContext,
@@ -50,7 +53,7 @@ final readonly class SetPasswordHandler
     }
 
     /**
-     * @throws AccessDenied for another member, nobody acting, or a member deactivated or erased in the meantime
+     * @throws AccessDenied for another member, nobody acting, or a member or session that ended in the meantime
      * @throws ReauthenticationRequired without a recent login
      * @throws PasswordTooWeak for a common password, one with the member's name or email address, or a too simple one
      */
@@ -71,7 +74,7 @@ final readonly class SetPasswordHandler
         $hash = $this->passwordHasher->hash($input->password);
 
         $this->transaction->run(function () use ($memberId, $hash): void {
-            if (!$this->members->isActiveUntilCommit($memberId)) {
+            if (!$this->members->isActiveUntilCommit($memberId) || !$this->currentSession->countsUntilCommit()) {
                 throw AccessDenied::forAction('account.set_password');
             }
 
@@ -85,6 +88,10 @@ final readonly class SetPasswordHandler
             $account->changePassword($hash, $now);
             foreach ($this->invitations->openOfMember($memberId, $now) as $invitation) {
                 $invitation->end($now);
+            }
+
+            foreach ($this->challenges->openOfMember($memberId, $now) as $challenge) {
+                $challenge->disarm();
             }
 
             $this->auditTrail->record(new AuditedAction('account.password_changed', 'member', $memberId));

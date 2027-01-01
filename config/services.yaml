@@ -30,6 +30,12 @@ services:
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
 
+    # The strict handler of Symfony, which refuses an id the app did not hand out, on session files that end.
+    app.session_handler:
+        class: Symfony\Component\HttpFoundation\Session\Storage\Handler\StrictSessionHandler
+        arguments: ['@App\Shared\Infrastructure\Session\ExpiringSessionFiles']
+        autoconfigure: false
+
     # Every absolute link outside a request, such as in a mail, starts at DEFAULT_URI.
     App\Shared\Domain\AppUrl:
         factory: ['App\Shared\Domain\AppUrl', 'fromString']

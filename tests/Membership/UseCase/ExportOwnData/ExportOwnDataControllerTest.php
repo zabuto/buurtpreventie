@@ -10,13 +10,18 @@ use App\Identity\Domain\ApiToken;
 use App\Identity\Domain\TokenScope;
 use App\Identity\Domain\TokenTerms;
 use App\Membership\Domain\Member;
+use App\Membership\UseCase\ExportOwnData\ExportOwnData;
+use App\Membership\UseCase\ExportOwnData\ExportOwnDataHandler;
+use App\Membership\UseCase\ExportOwnData\ExportOwnDataOutput;
 use App\Patrol\Domain\Round\Round;
 use App\Patrol\Domain\Round\RoundComment;
 use App\Patrol\Domain\Round\RoundStart;
 use App\Patrol\Domain\Round\StaffingRule;
+use App\Shared\Domain\Actor;
 use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\Channel;
 use App\Shared\Domain\PhoneNumber;
+use App\Shared\Infrastructure\Security\RunAs;
 use App\Tests\Audit\Fake\RecordingAuditEntryRepository;
 use App\Tests\Identity\Fake\InMemoryAccountRepository;
 use App\Tests\Identity\Fake\InMemoryApiTokenRepository;
@@ -26,6 +31,7 @@ use App\Tests\Patrol\Fake\InMemoryRoundCommentRepository;
 use App\Tests\Patrol\Fake\InMemoryRoundRepository;
 use App\Tests\Support\ApiTestCase;
 use DateTimeImmutable;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Clock\MockClock;
@@ -176,6 +182,47 @@ final class ExportOwnDataControllerTest extends ApiTestCase
                 \array_column($export['activity'], 'action'),
             ],
         );
+    }
+
+    /**
+     * @return iterable<string, array{int, int, bool}>
+     */
+    public static function lengthsOfAnActivity(): iterable
+    {
+        yield 'as many as the file holds' => [10_000, 10_000, true];
+        yield 'one more' => [10_001, 10_000, false];
+    }
+
+    /**
+     * Without an end to the list a member with a very long activity would take the memory of the server.
+     */
+    #[DataProvider('lengthsOfAnActivity')]
+    #[Test]
+    public function it_holds_the_newest_ten_thousand_actions_and_says_whether_those_are_all(int $taken, int $held, bool $complete): void
+    {
+        $jan = MemberFixture::stored(self::service(InMemoryMemberRepository::class), 'jan@example.org', 'Jan Bakker', 'Jan B.');
+        $oldest = new DateTimeImmutable('2026-01-01T00:00:00+00:00');
+        for ($i = 0; $i < $taken; ++$i) {
+            self::service(RecordingAuditEntryRepository::class)->add(AuditEntry::of(
+                new AuditedAction('member.changed', 'member', $jan->id(), []),
+                $jan->id(),
+                'Jan B.',
+                Channel::Web,
+                $oldest->modify(\sprintf('+%d minutes', $i)),
+            ));
+        }
+
+        $export = self::service(RunAs::class)
+            ->member(
+                new Actor($jan->id(), $jan->roles()),
+                Channel::Web,
+                static fn(): ExportOwnDataOutput => self::service(ExportOwnDataHandler::class)(new ExportOwnData()),
+            )
+        ;
+
+        $newest = $oldest->modify(\sprintf('+%d minutes', $taken - 1));
+        self::assertSame([$held, $complete], [\count($export->activity), $export->activityComplete]);
+        self::assertEquals($newest, new DateTimeImmutable($export->activity[0]['occurredAt'] ?? ''));
     }
 
     #[Test]

@@ -7,7 +7,9 @@ namespace App\Tests\Patrol\Infrastructure\Persistence\Concurrency;
 use App\Identity\Infrastructure\Security\InvitationCheck;
 use App\Identity\Infrastructure\Security\LoginCodeCheck;
 use App\Identity\Infrastructure\Security\LoginRecorder;
+use App\Identity\Infrastructure\Security\MemberUserProvider;
 use App\Identity\Infrastructure\Security\PasswordCheck;
+use App\Identity\UseCase\CreateApiToken\CreateApiTokenHandler;
 use App\Identity\UseCase\IssueInvitation\IssueInvitationHandler;
 use App\Identity\UseCase\RequestLoginCode\RequestLoginCodeHandler;
 use App\Identity\UseCase\SetPassword\SetPasswordHandler;
@@ -16,6 +18,7 @@ use App\Membership\UseCase\ChangeMemberRoles\ChangeMemberRolesHandler;
 use App\Membership\UseCase\ChangeOwnContactDetails\ChangeOwnContactDetailsHandler;
 use App\Membership\UseCase\DeactivateMember\DeactivateMemberHandler;
 use App\Membership\UseCase\EraseMember\EraseMemberHandler;
+use App\Membership\UseCase\ReactivateMember\ReactivateMemberHandler;
 use App\Membership\UseCase\ResetMcpAllowed\ResetMcpAllowedHandler;
 use App\Patrol\Domain\Round\BuddyCaller;
 use App\Patrol\Domain\Round\BuddyMailDays;
@@ -51,12 +54,15 @@ use App\Shared\Domain\Deferral;
 use App\Shared\Domain\MemberDirectory;
 use App\Shared\Domain\Notifier;
 use App\Shared\Domain\Transaction;
+use App\Shared\Infrastructure\Security\MemberUser;
 use App\Shared\Infrastructure\Security\RunAs;
 use App\Tests\Shared\Fake\ImmediateDeferral;
 use Doctrine\ORM\EntityManagerInterface;
+use LogicException;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Mime\Email;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -89,6 +95,20 @@ abstract class RoundKernel extends KernelTestCase
         return 'bpi_' . \hash('sha256', $member->toRfc4122());
     }
 
+    /**
+     * Acts from a browser session that began before the race: with the version of the credentials read at this moment.
+     */
+    public static function inASession(): void
+    {
+        $token = self::service(TokenStorageInterface::class)->getToken();
+        $user = $token?->getUser();
+        if (null === $token || !$user instanceof MemberUser) {
+            throw new LogicException('Nobody acts.');
+        }
+
+        $token->setUser(self::service(MemberUserProvider::class)->loadUserByIdentifier($user->getUserIdentifier()));
+    }
+
     public static function handlers(): RoundHandlers
     {
         // The one of the app logs a failure, which the test would never hear of.
@@ -112,6 +132,7 @@ abstract class RoundKernel extends KernelTestCase
             self::service(RestoreMeetingPointHandler::class),
             self::service(ChangeMeetingPointHandler::class),
             self::service(DeactivateMemberHandler::class),
+            self::service(ReactivateMemberHandler::class),
             self::service(EraseMemberHandler::class),
             self::service(ChangeMemberRolesHandler::class),
             self::service(ChangeOwnContactDetailsHandler::class),
@@ -126,6 +147,7 @@ abstract class RoundKernel extends KernelTestCase
             self::service(LoginCodeCheck::class),
             self::service(InvitationCheck::class),
             self::service(SetPasswordHandler::class),
+            self::service(CreateApiTokenHandler::class),
             self::service(MemberDirectory::class),
             self::buddyMailDays(),
             self::notifyBuddyNeeded(),

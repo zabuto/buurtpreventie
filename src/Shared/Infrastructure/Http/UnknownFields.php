@@ -23,6 +23,9 @@ final readonly class UnknownFields
 {
     private const string MESSAGE = 'This field was not expected.';
 
+    /** As many as Symfony reports of its own about the type of a value: an answer needs no more to show what is wrong. */
+    private const int MOST_REPORTED = 50;
+
     public function __construct(
         private TranslatorInterface $translator,
     ) {
@@ -37,7 +40,7 @@ final readonly class UnknownFields
 
         $message = $this->translator->trans(self::MESSAGE, domain: 'validators');
         $violations = new ConstraintViolationList();
-        foreach ($failure->getExtraAttributes() as $field) {
+        foreach (\array_slice($failure->getExtraAttributes(), 0, self::MOST_REPORTED) as $field) {
             $violations->add(new ConstraintViolation($message, self::MESSAGE, [], null, (string) $field, null));
         }
 

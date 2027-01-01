@@ -129,6 +129,23 @@ final class DoctrineAuditEntryMatchingTest extends KernelTestCase
         $this->assertSame([self::ids($second), self::ids($first, $oldest)], [self::ids(...$batch), self::ids(...$next)]);
     }
 
+    #[Test]
+    public function it_leaves_out_the_entries_about_one_type_of_subject(): void
+    {
+        $this->stored('api_token', Uuid::v7(), Uuid::v7(), '2026-11-15T12:00:00+00:00');
+        $round = $this->stored('round', Uuid::v7(), Uuid::v7(), '2026-11-14T12:00:00+00:00');
+        $this->flushAndForget();
+        $filter = new AuditFilter(action: $this->action, exceptSubjectType: 'api_token');
+
+        $found = $this->repository->matching($filter, 0, 10);
+        $batch = $this->repository->matchingOlderThan(null, $filter, 10);
+
+        $this->assertSame(
+            [self::ids($round), self::ids($round), 1],
+            [self::ids(...$found), self::ids(...$batch), $this->repository->countMatching($filter)],
+        );
+    }
+
     /**
      * The CSV file reads up to 10,000 entries through this repository: an entry the entity manager keeps stays in
      * memory until the request ends.

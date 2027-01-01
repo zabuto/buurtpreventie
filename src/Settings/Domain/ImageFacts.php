@@ -13,6 +13,7 @@ final readonly class ImageFacts
     /**
      * @param ?string $imageType the media type of the image header, null when there is none
      * @param string  $fileType  the media type the content shows by its magic bytes
+     * @param int     $scans     how often a decoder passes over the whole image: more than once for some JPEGs
      */
     public function __construct(
         public int $bytes,
@@ -20,6 +21,7 @@ final readonly class ImageFacts
         public string $fileType,
         public int $width,
         public int $height,
+        public int $scans = 1,
     ) {
     }
 }

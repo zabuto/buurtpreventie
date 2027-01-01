@@ -9,6 +9,7 @@ use App\Audit\Domain\AuditEntryRepository;
 use App\Audit\Domain\AuditFilter;
 use App\Audit\Domain\TooManyEntries;
 use App\Shared\Domain\Authorization;
+use App\Shared\Domain\ExecutionContext;
 use App\Shared\Domain\LocalTime;
 use App\Shared\Domain\ReadAction;
 use App\Shared\Domain\Transaction;
@@ -19,7 +20,8 @@ use Symfony\Component\Uid\Uuid;
 
 /**
  * The whole audit log for the admin, newest first, narrowed to a member, an action and a period: a page at a time,
- * or every matching entry at once for a CSV file. IP addresses in it are shortened when recorded.
+ * or every matching entry at once for a CSV file. IP addresses in it are shortened when recorded. A request with an API
+ * token gets no entry about tokens, as those are managed in the browser only.
  */
 #[ReadAction]
 final readonly class ListAuditEntriesHandler
@@ -38,6 +40,7 @@ final readonly class ListAuditEntriesHandler
         private Authorization $authorization,
         private Transaction $transaction,
         private ClockInterface $clock,
+        private ExecutionContext $executionContext,
     ) {
     }
 
@@ -53,6 +56,7 @@ final readonly class ListAuditEntriesHandler
             self::isEmpty($input->action) ? null : $input->action,
             self::isEmpty($input->from) ? null : new DateTimeImmutable($input->from),
             self::isEmpty($input->to) ? null : new DateTimeImmutable($input->to),
+            $this->executionContext->channel()->usesToken() ? AuditEntry::TOKEN_SUBJECT : null,
         );
 
         if ($input->allEntries) {
@@ -80,7 +84,7 @@ final readonly class ListAuditEntriesHandler
             return $filter;
         }
 
-        return new AuditFilter($filter->member, $filter->action, $filter->from, $end);
+        return new AuditFilter($filter->member, $filter->action, $filter->from, $end, $filter->exceptSubjectType);
     }
 
     /**

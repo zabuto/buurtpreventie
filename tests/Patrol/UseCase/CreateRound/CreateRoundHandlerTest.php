@@ -24,6 +24,7 @@ use App\Tests\Patrol\Fake\InMemoryMeetingPointRepository;
 use App\Tests\Patrol\Fake\InMemoryRoundCommentRepository;
 use App\Tests\Patrol\Fake\InMemoryRoundRepository;
 use App\Tests\Settings\Fake\InMemorySettingRepository;
+use App\Tests\Shared\Fake\FakeActingMember;
 use App\Tests\Shared\Fake\FakeAuthorization;
 use App\Tests\Shared\Fake\FixedExecutionContext;
 use App\Tests\Shared\Fake\FixedMemberDirectory;
@@ -48,6 +49,7 @@ final class CreateRoundHandlerTest extends TestCase
     private InMemoryRoundCommentRepository $comments;
     private RecordingAuditTrail $auditTrail;
     private ImmediateTransaction $transaction;
+    private FakeActingMember $actingMember;
     private Uuid $jan;
     private Uuid $ria;
 
@@ -58,6 +60,7 @@ final class CreateRoundHandlerTest extends TestCase
         $this->meetingPoints = new InMemoryMeetingPointRepository();
         $this->comments = new InMemoryRoundCommentRepository();
         $this->transaction = new ImmediateTransaction();
+        $this->actingMember = FakeActingMember::keepingTheirRoles();
         $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->jan = Uuid::fromString('0193a3c0-0000-7000-8000-00000000000a');
         $this->ria = Uuid::fromString('0193a3c0-0000-7000-8000-00000000000b');
@@ -209,6 +212,24 @@ final class CreateRoundHandlerTest extends TestCase
         $this->assertSame([[], []], [$this->rounds->all(), $this->auditTrail->recorded]);
     }
 
+    #[Test]
+    public function it_plans_no_round_for_another_once_the_coordinator_lost_a_role(): void
+    {
+        $this->actingMember = FakeActingMember::losingARole();
+        $coordinator = new Actor(Uuid::v7(), [Role::Coordinator]);
+
+        $refusal = null;
+        try {
+            $this->handler(actor: $coordinator)(new CreateRound(self::STARTS_AT, firstWalkerId: $this->jan->toRfc4122()));
+        } catch (AccessDenied $exception) {
+            $refusal = $exception;
+        }
+
+        $this->assertInstanceOf(AccessDenied::class, $refusal);
+        $this->assertSame([['participation.sign_up', $this->jan->toRfc4122()]], $this->actingMember->asked);
+        $this->assertSame([[], []], [$this->rounds->all(), $this->auditTrail->recorded]);
+    }
+
     /**
      * A round needs someone to credit its comment to; without an actor the first walker would seem to have written it.
      */
@@ -251,6 +272,7 @@ final class CreateRoundHandlerTest extends TestCase
                     FixedMemberDirectory::activeProfile($this->ria, 'Ria S.'),
                 ]),
                 new RoundPolicy(),
+                $this->actingMember,
             ),
             new GetStaffingDefaultsHandler(new InMemorySettingRepository()),
         );

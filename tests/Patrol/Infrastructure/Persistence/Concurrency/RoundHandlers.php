@@ -8,6 +8,7 @@ use App\Identity\Infrastructure\Security\InvitationCheck;
 use App\Identity\Infrastructure\Security\LoginCodeCheck;
 use App\Identity\Infrastructure\Security\LoginRecorder;
 use App\Identity\Infrastructure\Security\PasswordCheck;
+use App\Identity\UseCase\CreateApiToken\CreateApiTokenHandler;
 use App\Identity\UseCase\IssueInvitation\IssueInvitationHandler;
 use App\Identity\UseCase\RequestLoginCode\RequestLoginCodeHandler;
 use App\Identity\UseCase\SetPassword\SetPasswordHandler;
@@ -16,6 +17,7 @@ use App\Membership\UseCase\ChangeMemberRoles\ChangeMemberRolesHandler;
 use App\Membership\UseCase\ChangeOwnContactDetails\ChangeOwnContactDetailsHandler;
 use App\Membership\UseCase\DeactivateMember\DeactivateMemberHandler;
 use App\Membership\UseCase\EraseMember\EraseMemberHandler;
+use App\Membership\UseCase\ReactivateMember\ReactivateMemberHandler;
 use App\Membership\UseCase\ResetMcpAllowed\ResetMcpAllowedHandler;
 use App\Patrol\Domain\Round\BuddyMailDays;
 use App\Patrol\UseCase\AddRoundComment\AddRoundCommentHandler;
@@ -66,6 +68,7 @@ final readonly class RoundHandlers
         public RestoreMeetingPointHandler $restoreMeetingPoint,
         public ChangeMeetingPointHandler $changeMeetingPoint,
         public DeactivateMemberHandler $deactivate,
+        public ReactivateMemberHandler $reactivate,
         public EraseMemberHandler $erase,
         public ChangeMemberRolesHandler $changeRoles,
         public ChangeOwnContactDetailsHandler $changeContactDetails,
@@ -80,6 +83,7 @@ final readonly class RoundHandlers
         public LoginCodeCheck $loginCodes,
         public InvitationCheck $invitations,
         public SetPasswordHandler $newCredentials,
+        public CreateApiTokenHandler $apiAccess,
         public MemberDirectory $members,
         public BuddyMailDays $buddyMailDays,
         public NotifyBuddyNeededHandler $notifyBuddyNeeded,

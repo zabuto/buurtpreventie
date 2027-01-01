@@ -19,6 +19,7 @@ use App\Shared\Domain\LocalDay;
 use App\Shared\Domain\Role;
 use DAMA\DoctrineTestBundle\PHPUnit\SkipDatabaseRollback;
 use DateTimeImmutable;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Uid\Uuid;
@@ -168,13 +169,14 @@ final class ConcurrentRoundTest extends RoundRaceTestCase
     #[Test]
     public function a_member_deactivated_while_a_buddy_signs_up_leaves_the_round_to_the_buddy(): void
     {
+        $admin = $this->member(Role::Admin);
         $leaver = $this->walker();
         $buddy = $this->walker();
         $round = $this->round($leaver, maximumWalkers: 7);
 
         $this->connection->beginTransaction();
         $this->signUp($round, $buddy);
-        $outcome = $this->whileHoldingTheLock('deactivate', $leaver, Uuid::v7());
+        $outcome = $this->whileHoldingTheLock('deactivate', $leaver, $admin);
 
         $this->assertSame(
             ['done', 1, 1],
@@ -189,6 +191,7 @@ final class ConcurrentRoundTest extends RoundRaceTestCase
     #[Test]
     public function a_member_deactivated_while_the_other_walker_leaves_takes_the_round_along(): void
     {
+        $admin = $this->member(Role::Admin);
         $leaver = $this->walker();
         $other = $this->walker();
         $round = $this->round($leaver, maximumWalkers: 7);
@@ -197,7 +200,7 @@ final class ConcurrentRoundTest extends RoundRaceTestCase
 
         $this->connection->beginTransaction();
         $this->asWalker($other, fn() => ($this->handlers->withdraw)(new WithdrawFromRound($round->toRfc4122())));
-        $outcome = $this->whileHoldingTheLock('deactivate', $leaver, Uuid::v7());
+        $outcome = $this->whileHoldingTheLock('deactivate', $leaver, $admin);
 
         $this->assertSame(['done', 0], [$outcome, $this->numberOf('SELECT COUNT(*) FROM round WHERE id = ?', $round)]);
     }
@@ -205,12 +208,13 @@ final class ConcurrentRoundTest extends RoundRaceTestCase
     #[Test]
     public function a_member_signing_up_while_being_deactivated_is_refused(): void
     {
+        $admin = $this->member(Role::Admin);
         $owner = $this->walker();
         $leaver = $this->walker();
         $round = $this->round($owner, maximumWalkers: 7);
 
         $this->connection->beginTransaction();
-        $this->asAdmin(Uuid::v7(), fn() => ($this->handlers->deactivate)(new DeactivateMember($leaver->toRfc4122())));
+        $this->asAdmin($admin, fn() => ($this->handlers->deactivate)(new DeactivateMember($leaver->toRfc4122())));
         $outcome = $this->whileHoldingTheLock('sign-up', $round, $leaver);
 
         $this->assertSame(['MemberInactive', 1], [$outcome, $this->walkerCount($round)]);
@@ -219,12 +223,13 @@ final class ConcurrentRoundTest extends RoundRaceTestCase
     #[Test]
     public function a_member_signing_up_while_losing_the_role_walker_is_refused(): void
     {
+        $admin = $this->member(Role::Admin);
         $owner = $this->walker();
         $leaver = $this->walker();
         $round = $this->round($owner, maximumWalkers: 7);
 
         $this->connection->beginTransaction();
-        $this->asAdmin(Uuid::v7(), fn() => ($this->handlers->changeRoles)(new ChangeMemberRoles($leaver->toRfc4122(), ['analyst'])));
+        $this->asAdmin($admin, fn() => ($this->handlers->changeRoles)(new ChangeMemberRoles($leaver->toRfc4122(), ['analyst'])));
         $outcome = $this->whileHoldingTheLock('sign-up', $round, $leaver);
 
         $this->assertSame(['AccessDenied', 1], [$outcome, $this->walkerCount($round)]);
@@ -237,6 +242,7 @@ final class ConcurrentRoundTest extends RoundRaceTestCase
     #[Test]
     public function a_member_deactivated_while_a_round_of_theirs_is_locked_waits_without_holding_its_walkers(): void
     {
+        $admin = $this->member(Role::Admin);
         $walker = $this->walker();
         $owner = $this->walker();
         // On a table of a few rows the database reads the rounds first, whatever the query leaves open.
@@ -253,11 +259,41 @@ final class ConcurrentRoundTest extends RoundRaceTestCase
         $outcome = $this->whileHoldingTheLock(
             'deactivate',
             $walker,
-            Uuid::v7(),
+            $admin,
             beforeCommit: fn(): int => $this->numberOf('SELECT COUNT(*) FROM participation WHERE round_id = ? FOR UPDATE', $round),
         );
 
         $this->assertSame(['done', 1], [$outcome, $this->walkerCount($round)]);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function actionsOfACoordinatorOnARoundOfOthers(): iterable
+    {
+        yield 'signing a member up' => ['sign-up-other'];
+        yield 'removing a walker' => ['remove-other'];
+        yield 'changing it' => ['change-other'];
+        yield 'deleting it' => ['delete-other'];
+    }
+
+    #[DataProvider('actionsOfACoordinatorOnARoundOfOthers')]
+    #[Test]
+    public function a_coordinator_who_is_losing_the_role_leaves_a_round_of_others_as_it_is(string $action): void
+    {
+        $admin = $this->member(Role::Admin);
+        $coordinator = $this->member(Role::Coordinator);
+        $walker = $this->walker();
+        $round = $this->round($walker, maximumWalkers: 4);
+
+        $this->connection->beginTransaction();
+        $this->asAdmin($admin, fn() => ($this->handlers->changeRoles)(new ChangeMemberRoles($coordinator->toRfc4122(), ['walker'])));
+        $outcome = $this->whileHoldingTheLock($action, $round, $coordinator, 'sign-up-other' === $action ? $admin : $walker);
+
+        $this->assertSame(
+            ['AccessDenied', 1, 0],
+            [$outcome, $this->walkerCount($round), $this->numberOf('SELECT COUNT(*) FROM round WHERE id = ? AND start_note IS NOT NULL', $round)],
+        );
     }
 
     #[Test]

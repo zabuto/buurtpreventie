@@ -48,7 +48,7 @@ final class MailLanguageTest extends ApiTestCase
         yield 'daily limit' => [
             'account.token_limit_reached',
             ['tokenName' => 'Script', 'reachedAt' => '2026-11-16T22:30:00+00:00'],
-            'Your token Script went over the limit for one day',
+            'Your token "Script" went over the limit for one day',
             'On Monday 16 November at 23:30',
         ];
     }

@@ -130,9 +130,15 @@ final readonly class CheckHealthController
 
 A use case with input receives it through `#[JsonBody]`; the generator sets that up. It is the `#[MapRequestPayload]` of
 Symfony that takes JSON only (415 for another format) and refuses a field the input lacks (422 with the name of the
-field, through `UnknownFields`); `JsonBodyTest` fails on a controller that maps its body another way. Nelmio cannot read the
-output from a `JsonResponse`, so `#[OA\Response]` names the successful answer: the status with the `…Output` class
-as its schema, or a 204 without a body.
+first fifty fields, through `UnknownFields`); `JsonBodyTest` fails on a controller that maps its body another way.
+Nelmio cannot read the output from a `JsonResponse`, so `#[OA\Response]` names the successful answer: the status with
+the `…Output` class as its schema, or a 204 without a body.
+
+`RequestBodyLimit` refuses a body above 128 KiB under `/api/` with the 413 problem `content_too_large`, before the
+firewall or a controller decodes it. A route that takes a file has the default `_own_body_limit: true` and reads no more
+than it needs itself. The body is validated before the handler asks a voter, so an input with a list caps its length
+with `Assert\Count` in an `Assert\Sequentially` before `Assert\All` looks at the items: a list that is too long gives
+one violation, not one per item.
 
 **Tool.** CheckHealth has none: an AI client has no use for the health check. A use case with a tool is in
 [MCP server](#mcp-server).
@@ -168,6 +174,7 @@ messages through interfaces in `Shared\Domain`, so its tests run in memory with 
 | `ExecutionContext`, `Channel` | The member performing the action with their roles (an `Actor`), or none for the system, and the channel (`web`, `api`, `mcp`, `cron`, `console`) | `Shared\Infrastructure\Security\TokenExecutionContext`, which reads Symfony's token storage; `RunAs` fills it for console commands and fixtures, an authenticator for HTTP and MCP. A member run through `RunAs` counts as a recent login: whoever runs a console command proved who they are by reaching the server |
 | `AuditTrail`, `AuditedAction` | Records an action; time, actor and channel come from the clock and the execution context | `Audit\Infrastructure\ChainedAuditTrail`, which links the entry to the hash chain as the last step of the transaction |
 | `MemberNames` | The display name of a member, or none for an erased one, so another module can record or show who acted | `Membership\Infrastructure\RepositoryMemberNames` |
+| `ActingMember` | Refuses an action once the member who performs it lost a role they act with, or their access, while it waited for a lock | `Membership\Infrastructure\RepositoryActingMember` |
 | `MemberDirectory`, `MemberProfile`, `MemberIdentity` | Whether a member is active, who wants to hear about open rounds, a member's names and phone number (only with consent), the address mail goes to (none for an inactive member), the language they read it in, and the identity the login works with, by id or email address: id, current roles, whether the member may log in and `mcpAllowed` | `Membership\Infrastructure\RepositoryMemberDirectory` |
 | `RoundDirectory` | When rounds start, for a list of ids at once, so another module can date what it knows of a round; a deleted round is missing | `Patrol\Infrastructure\RepositoryRoundDirectory` |
 | `Authorization`, `AccessDenied` | `denyUnlessGranted()` asks the voters of every module and throws `AccessDenied` on a refusal | `Shared\Infrastructure\Security\SymfonyAuthorization` |
@@ -206,6 +213,11 @@ reads the actor from the token with `TokenActor` and asks the policy, so handler
 the same actor. Scheduled actions are granted only to `ROLE_SYSTEM`, the identity `RunAs::system()`
 sets; an action no voter decides on is refused.
 
+The voters decide on the roles the request came in with. A handler that manages a member or acts on a round of others also
+calls `ActingMember::ensureKeepsRolesUntilCommit()` inside its transaction, before it locks the round: that locks the
+acting member, together with the member the action is about, in the order of their ids, and refuses with `access_denied`
+once a role is gone or the member is inactive. Writing a report or comment does not ask it: both rest on walking the round.
+
 **Errors.** Under `/api/` and `/mcp`, `Shared\Infrastructure\Http\ProblemResponder` turns every failure into
 `application/problem+json` (RFC 9457): a `StateConflict` is 409, an `InvalidValue` 422, `NotFound` 404,
 `AccessDenied` 403, `ReauthenticationRequired` 403 with the code `reauthentication_required`, invalid input 422 with a `violations` list per field, and anything unexpected 500. The `type`
@@ -226,6 +238,7 @@ the request, and a third the MCP server at `/mcp`:
 
 | Firewall | Takes | Authenticator | Channel |
 | --- | --- | --- | --- |
+| `brand_images` | The logo and icons under `/api/v1/media/brand/` | None | none |
 | `mcp` | Every request to `/mcp`, with or without a header | `Identity\Infrastructure\Security\ApiTokenAuthenticator` | `mcp` |
 | `api_token` | Every API request with an `Authorization` header, whatever its scheme | `Identity\Infrastructure\Security\ApiTokenAuthenticator` | `api` |
 | `browser` | Every other request, with a session | `PasswordAuthenticator`, `LoginCodeAuthenticator`, `InvitationAuthenticator`, `ConfirmationAuthenticator` and Symfony's `remember_me`, all in `Identity\Infrastructure\Security` except the last | `web` |
@@ -260,19 +273,24 @@ one address from one IP address within 15 minutes, or 30 from one IP address wit
 
 **Login code.** `POST /api/v1/auth/login-code` (`RequestLoginCode`) takes `{email}` and always answers 202 with a
 `challengeId`, which the browser keeps. An active member gets an eight-digit code by mail; any other address gets a
-challenge that no code opens, so neither answer nor attempts tell whether the address belongs to a member. The address is
-looked up once the answer has left (`Deferral`), so its time does not tell either; a failure there reaches the log only.
-`LoginCodeRequestThrottle` allows 3 requests per address and IP address, 6 per address from all IP addresses and 10 per IP
-address (per /64 network for IPv6) in an hour, then 429 with `Retry-After`. An earlier code of the member keeps working
-until one is used, which ends the others. `POST /api/v1/auth/login-code/verify` takes `{challengeId, code}`; spaces and
-hyphens in the code do not count. `LoginCodeCheck` stores the attempt before it answers: a wrong code is the 401
-problem `login_code_wrong` with `attemptsLeft`, a challenge that is unknown, used, older than 60 minutes, past 5
-attempts or of a member deactivated since is `login_code_ended`. Only an HMAC of challenge id and code is stored.
+challenge that no code opens, so neither answer nor attempts tell whether the address belongs to a member. Every request
+stores a challenge without a member before it is answered. The address is looked up once the answer has left
+(`Deferral`), and the challenge of a member gets its owner then, so neither the time of the answer nor an early attempt
+tells either; a failure there reaches the log only. `LoginCodeRequestThrottle` allows 3 requests per address and IP
+address, 6 per address from all IP addresses and 10 per IP address (per /64 network for IPv6) in an hour, then 429 with
+`Retry-After`. A logged-in member who asks for a code to their own address has 3 an hour that nobody else uses up. An
+earlier code of the member keeps working until one is used, which ends the others. `POST /api/v1/auth/login-code/verify`
+takes `{challengeId, code}`; spaces and hyphens in the code do not count. `LoginCodeCheck` stores the attempt before it
+answers: a wrong code is the 401 problem `login_code_wrong` with `attemptsLeft`, a challenge that is unknown, used,
+older than 60 minutes, past 5 attempts or of a member deactivated since is `login_code_ended`. A new password ends the
+open codes as well. Only an HMAC of challenge id and code is stored.
 
 **Invitation.** `POST /api/v1/auth/invitation` takes `{secret}`, which the frontend reads from behind the `#` of the
 link in the mail, so it reaches no access log. `InvitationCheck` accepts an invitation once, within 48 hours, for an
 active member; anything else is the 401 problem `invitation_ended`. `IssueInvitation` sends one and ends the earlier
-ones, and so do a login by any method and a new password: a member with a way in needs no invitation. Only an admin with a recent authentication who invites a member who never logged in gets the secret back.
+ones, and so do a login by any method and a new password: a member with a way in needs no invitation. Only an admin with
+a recent authentication who invites a member who never logged in gets the secret back; the invitation remembers that
+admin (`Invitation::shownTo`) and is accepted only while they are an active admin.
 
 **Every browser login** answers 204, records `account.logged_in` or `account.login_failed` with the method (`password`,
 `code`, `invitation`), and counts in Symfony's login throttling. `"rememberMe": true` in the body sets the cookie
@@ -294,11 +312,14 @@ refusal reaches the audit log. `BrowserTokenChannel` puts the channel `web` on e
 request without a token also runs on `web`, without an actor. The work of a request for a code has no actor either,
 whoever asks, and runs on the channel of that request.
 
-`MemberUserProvider` reloads the member of a session on every request: a deactivated or erased member drops out at
-once, and a changed role counts from the next request without a new login (`MemberUser` is the same user as long as
-the member is). Deactivating also ends every session, remembered device, invitation and login code
-(`EndRememberedLogins`, `EndMailedLogins`), so a reactivation brings back only the password.
-Creating a token and setting a password lock the member first, so neither is stored after a deactivation or erasure.
+`MemberUserProvider` reloads the member of a session on every request: a deactivated or erased member drops out at once,
+and a changed role counts from the next request without a new login (`MemberUser` is the same user as long as the member
+is). Deactivating also ends every session, remembered device, invitation and login code (`EndRememberedLogins`,
+`EndMailedLogins`), so a reactivation brings back only the password. Every login by code or invitation, creating a token
+and setting a password lock the member first, so none of them outlives a deactivation, an erasure or an end of all
+access at the same moment. Setting a password and creating a token also compare the version of the credentials with that
+of their session under the lock (`CurrentSession::countsUntilCommit`). The version moves on with every change, also
+within one second and for a member who never logged in (`Account::endRememberedLogins`).
 
 `HttpsGuard` runs right after `AcceptLanguageLocale`, before the router, every other guard and the firewalls: in
 `prod` it refuses every request over plain HTTP with the 403 problem `https_required`, so a password, login code or
@@ -336,38 +357,35 @@ that day leave no trace. Reading itself stays out of the audit log, which would 
 every member.
 
 **Own account.** Everything under `/api/v1/me` is about the member logged in, and the controllers there pass no member
-id: one in a JSON body is refused as an unknown field, with 422. `GET /me` (`GetOwnProfile`) shows the whole profile, and in
-`recentlyAuthenticated` whether the session is recent, so the frontend asks for a code only when one is needed; it is
-always false with an API token. `PATCH /me` (`ChangeOwnContactDetails`) takes phone number, address,
-consent, notifications about open rounds and the language, `nl` or `en`; null removes a phone number or address, empty
-text is refused. Consent, notifications and language go through `ChangeContactConsent`,
-`ChangeOpenRoundNotifications` and `ChangeLanguage`, so they are the same audit actions wherever they change. The
-language is null for a member who has none, such as before the first login, and nobody goes back to none. Name, display
-name and email address stay with the admin, so a hijacked session cannot move the address a login code goes to. `PUT /me/password`
-(`SetPassword`) and `POST /me/tokens` (`CreateApiToken`) need a recent login, otherwise the 403 problem
-`reauthentication_required`; a login or confirmation with a code counts, which is how a member replaces a forgotten password.
-`GuessablePasswords` refuses a password that is easy to guess with 422 `password_too_weak`, one code for every rule so
-the answer does not tell which one a guess broke; the list of common passwords ships with the code, so no password
-leaves the server. A new
-token expires within 365 days and its secret is only in the answer to `POST`. The member gets a mail
-(`account.token_created`) with its name, scopes and expiry, never the secret, so a token they did not make stands out.
-`GET /me/tokens` (`ListApiTokens`) lists the tokens not revoked, with `apiAccess` for whether the admin has tokens
-switched on, and `DELETE /me/tokens/{id}` (`RevokeApiToken`) revokes
-one. `GET /me/activity` (`ListOwnActivity`) gives the member's own audit entries, 50 at a time, and in `next`
-what to send as `before` for the ones after them (`EntryCursor`, the time and id of the last entry), so an entry recorded
-in between repeats none; of an entry about another
-member, such as a role an admin gave, it keeps the action but not who it was about or what changed, and of an entry
-about a round it leaves out which other member joined or left (`ReadableChanges`). An entry about a
-round has the start of that round in `roundStartsAt`, read through `RoundDirectory` once per page; it is null for a
-deleted round and for any other entry. A request with an API token gets no entry about tokens, and its export has neither
-those entries nor the list of tokens, as tokens are managed in the browser only. `GET /me/export`
-(`ExportOwnData`) gathers profile (without `recentlyAuthenticated`, which is about the session), last login
-(`GetOwnAccount`), rounds, reports and comments
-(`ExportOwnPatrolData`), the tokens not revoked and every activity entry through the use cases of each module, and of
-another member it holds a buddy's display name only. What another member or the system did to the member's data stays
-out; a revoked token is in the activity, where its creation and the member's own revocation stand. Its
-`Content-Disposition` names the file after `exportedAt`, on the clock of the Netherlands:
-`buurtpreventie-gegevens-2026-12-25-2047.json`.
+id: one in a JSON body is refused as an unknown field, with 422. `GET /me` (`GetOwnProfile`) shows the whole profile,
+and in `recentlyAuthenticated` whether the session is recent, so the frontend asks for a code only when one is needed;
+it is always false with an API token. `PATCH /me` (`ChangeOwnContactDetails`) takes phone number, address, consent,
+notifications about open rounds and the language, `nl` or `en`; null removes a phone number or address, empty text is
+refused. Consent, notifications and language go through `ChangeContactConsent`, `ChangeOpenRoundNotifications` and
+`ChangeLanguage`, so they are the same audit actions wherever they change. The language is null for a member who has
+none, such as before the first login, and nobody goes back to none. Name, display name and email address stay with the
+admin, so a hijacked session cannot move the address a login code goes to. `PUT /me/password` (`SetPassword`) and `POST
+/me/tokens` (`CreateApiToken`) need a recent login, otherwise the 403 problem `reauthentication_required`; a login or
+confirmation with a code counts, which is how a member replaces a forgotten password. `GuessablePasswords` refuses a
+password that is easy to guess with 422 `password_too_weak`, one code for every rule so the answer does not tell which
+one a guess broke; the list of common passwords ships with the code, so no password leaves the server. A new token
+expires within 365 days and its secret is only in the answer to `POST`. The member gets a mail (`account.token_created`)
+with its name, scopes and expiry, never the secret, so a token they did not make stands out. `GET /me/tokens`
+(`ListApiTokens`) lists the tokens not revoked, with `apiAccess` for whether the admin has tokens switched on, and
+`DELETE /me/tokens/{id}` (`RevokeApiToken`) revokes one. `GET /me/activity` (`ListOwnActivity`) gives the member's own
+audit entries, 50 at a time, and in `next` what to send as `before` for the ones after them (`EntryCursor`, the time and
+id of the last entry), so an entry recorded in between repeats none; of an entry about another member, such as a role an
+admin gave, it keeps the action but not who it was about or what changed, and of an entry about a round it leaves out
+which other member joined or left (`ReadableChanges`). An entry about a round has the start of that round in
+`roundStartsAt`, read through `RoundDirectory` once per page; it is null for a deleted round and for any other entry. A
+request with an API token gets no entry about tokens, and its export has neither those entries nor the list of tokens,
+as tokens are managed in the browser only. `GET /me/export` (`ExportOwnData`) gathers profile (without
+`recentlyAuthenticated`, which is about the session), last login (`GetOwnAccount`), rounds, reports and comments
+(`ExportOwnPatrolData`), the tokens not revoked and the newest 10,000 activity entries through the use cases of each
+module (`activityComplete` is false when there are more, which `GET /me/activity` gives), and of another member it holds
+a buddy's display name only. What another member or the system did to the member's data stays out; a revoked token is in
+the activity, where its creation and the member's own revocation stand. Its `Content-Disposition` names the file after
+`exportedAt`, on the clock of the Netherlands: `buurtpreventie-gegevens-2026-12-25-2047.json`.
 
 **Naming.** Every JSON key, in a body, an answer or a problem, and every query parameter is camelCase
 (`walkerCount`, `existingId`, `groupBy`). Codes and enum values are snake_case (`round_is_full`, `seeking_buddy`,
@@ -395,29 +413,29 @@ otherwise the 422 problem `invalid_coordinates`.
 otherwise the 422 problem `invalid_period`; a `+` in an offset reads as a space in a query string, so a client sends
 `%2B` or `Z`. `GET /rounds/{id}` (`GetRound`) shows one round with its walkers, report and comments, and in `actions`
 what the member can do with it at that moment: `RoundActions` offers a `RoundAction` when the state of the round leaves
-it open and the voters of its handler grant it, so the frontend copies no rules. `GET
-/staffing-gaps?days=` (`FindStaffingGaps`) the rounds that have not started and seek a buddy, with `days` (1 to 31)
-only those that start within that many days; `GET
-/me/rounds?view=&from=&to=&order=&limit=` (`ListMyRounds`) the rounds of the member logged in, through
-`RoundRepository::forWalker()` with a `WalkerRoundQuery`: `upcoming` (the default) the ones that have not started,
-earliest first; `to_report` the walked ones without a report, latest first, where walked is what `RoundStatus` derives
-(started, staffed, not cancelled); `all` every round, `order=asc` (the default) or `desc`. A period (`from` and `to`
-together, at most 93 days by `ListingPeriod`) narrows any view and `all` needs one, otherwise the 422 problem
+it open and the voters of its handler grant it, so the frontend copies no rules. `GET /staffing-gaps?days=`
+(`FindStaffingGaps`) the rounds that have not started and seek a buddy, with `days` (1 to 31) only those that start
+within that many days; `GET /me/rounds?view=&from=&to=&order=&limit=` (`ListMyRounds`) the rounds of the member logged
+in, through `RoundRepository::forWalker()` with a `WalkerRoundQuery`: `upcoming` (the default) the ones that have not
+started, earliest first; `to_report` the walked ones without a report, latest first, where walked is what `RoundStatus`
+derives (started, staffed, not cancelled); `all` every round, `order=asc` (the default) or `desc`. A period (`from` and
+`to` together, at most 93 days by `ListingPeriod`) narrows any view and `all` needs one, otherwise the 422 problem
 `invalid_period`; `limit` is 50 by default and at most 200. Every round in these answers has `status`, `walkerCount`,
 `minimumWalkers`, `maximumWalkers`, `openSpots` and `daypart`; in `/rounds` and `/staffing-gaps` also `signedUp`,
 whether the member asking walks it, so a client tells a round of their own that seeks a buddy from one to join. The
 three lists also have `walkers`, the display names of the active walkers, earliest joined first (`WalkerNames`, one
 lookup per list); a client leaves out the member's own name, which `GET /me` gives as `displayName` and no other member
 has. `/rounds` and `/me/rounds` have `outcomeKind`, the kind of outcome of the report, null without one. `POST /rounds`
-(`CreateRound`) plans a round and answers 201 with its id; `PATCH /rounds/{id}` (`ChangeRound`) changes start, meeting point and start note; `DELETE
-/rounds/{id}` (`DeleteRound`) deletes a round that has not started; `POST /rounds/{id}/cancellation` (`CancelRound`)
-records that a started round was not walked, with an optional reason. A round id comes from the path only: the
-controllers fill the one in the input with `default_constructor_arguments` and replace it, and one in the body is
-refused as an unknown field. `PUT` and `DELETE /rounds/{id}/walkers/me` sign the member up and withdraw them, and
-`/walkers/{memberId}` does so on behalf of another member, which only a coordinator may; both answer 204 however
-often they are repeated, a repeated withdrawal also after the start, until the last walker leaves and the round goes,
-after which the round is not found. `WalkerCheck` reads once more, with the member locked, whether a member who plans a
-round or signs up is active and has the role walker, as an admin can change both after the voter answered.
+(`CreateRound`) plans a round and answers 201 with its id; `PATCH /rounds/{id}` (`ChangeRound`) changes start, meeting
+point and start note; `DELETE /rounds/{id}` (`DeleteRound`) deletes a round that has not started; `POST
+/rounds/{id}/cancellation` (`CancelRound`) records that a started round was not walked, with an optional reason. A round
+id comes from the path only: the controllers fill the one in the input with `default_constructor_arguments` and replace
+it, and one in the body is refused as an unknown field. `PUT` and `DELETE /rounds/{id}/walkers/me` sign the member up
+and withdraw them, and `/walkers/{memberId}` does so on behalf of another member, which only a coordinator may; both
+answer 204 however often they are repeated, a repeated withdrawal also after the start, until the last walker leaves and
+the round goes, after which the round is not found. `WalkerCheck` reads once more, with the member locked, whether a
+member who plans a round or signs up is active and has the role walker, as an admin can change both after the voter
+answered. For a coordinator who does so for somebody else it asks `ActingMember` as well.
 
 **After the round.** `POST /rounds/{id}/reports` (`ReportRoundResult`) takes the one report of a walked round, a
 second gets the 409 problem `round_already_reported`; `DELETE /reports/{id}` (`DeleteRoundReport`) removes it. `POST
@@ -443,32 +461,30 @@ rounds of the period, and never per walker. `GET /rounds/{id}/history` (`GetRoun
 not know is not found.
 
 **Members.** `GET /members` (`GetMemberSummaries`) lists the active members by display name for every member; a
-coordinator or admin sees the full name as well, and only their `search` matches on it. Phone number and address show only for a member who consents to share
-them, to everyone alike, and the email address never does. The shape stays the same for every reader: `name`,
-`phone` and `address` are always there, null for what the reader may not see or what the member left empty, and the
-walkers in `GET /rounds/{id}` always carry `name` and `phone` too;
-there only a walker of the round and a coordinator get
-the phone number. The OpenAPI description names these fields
-with `#[OA\Property]` on the output, because Nelmio does not read an array shape from a docblock. Everything else about a member is under `/admin/members`,
-for the admin (voter attribute `member.view` and the other `member.*` attributes): `GET` lists every member that is
-not erased, deactivated ones included, and `GET /admin/members/{id}` (`GetMember`) shows one, both with email
-address, contact details, roles and choices (`ListMembers`); `POST` (`AddMember`) adds a member, `PATCH
+coordinator or admin sees the full name as well, and only their `search` matches on it. Phone number and address show
+only for a member who consents to share them, to everyone alike, and the email address never does. The shape stays the
+same for every reader: `name`, `phone` and `address` are always there, null for what the reader may not see or what the
+member left empty, and the walkers in `GET /rounds/{id}` always carry `name` and `phone` too; there only a walker of the
+round and a coordinator get the phone number. The OpenAPI description names these fields with `#[OA\Property]` on the
+output, because Nelmio does not read an array shape from a docblock. Everything else about a member is under
+`/admin/members`, for the admin (voter attribute `member.view` and the other `member.*` attributes): `GET` lists every
+member that is not erased, deactivated ones included, and `GET /admin/members/{id}` (`GetMember`) shows one, both with
+email address, contact details, roles and choices (`ListMembers`); `POST` (`AddMember`) adds a member, `PATCH
 /admin/members/{id}` (`ChangeMember`) changes name, display name, email address, contact details, certificate and
-`mcpAllowed` (MCP with every role of the member, whatever `mcpRoles` holds; erasing switches it off); a changed
-address ends every way in from the old one: invitations, login codes, sessions, remembered devices, the password and the
-tokens (`EndOldAddressAccess`, `account.end_old_address_access`), while admins who change their own address keep all but
-the invitations and codes,
-`PUT /admin/members/{id}/roles` (`ChangeMemberRoles`) sets the roles and withdraws a member who loses the role walker
-from every round that has not started, as a deactivation does, `POST` and `DELETE
+`mcpAllowed` (MCP with every role of the member, whatever `mcpRoles` holds; erasing switches it off); a changed address
+ends every way in from the old one: invitations, login codes, sessions, remembered devices, the password and the tokens
+(`EndOldAddressAccess`, `account.end_old_address_access`), while admins who change their own address keep all but the
+invitations and codes, `PUT /admin/members/{id}/roles` (`ChangeMemberRoles`) sets the roles and withdraws a member who
+loses the role walker from every round that has not started, as a deactivation does, `POST` and `DELETE
 /admin/members/{id}/deactivation` (`DeactivateMember`, `ReactivateMember`) deactivate and reactivate, `DELETE
-/admin/members/{id}` (`EraseMember`) erases, and removes the account, API tokens, invitations and login codes with it
-(`EraseAccount`, `account.erase`). Adding a member with a role, changing an email address, changing roles and erasing
-need a recent login, otherwise the 403 problem
-`reauthentication_required`. `POST /admin/members/{id}/invitation` (`InviteMember`) sends an invitation, also for a
-coordinator; the answer holds the secret only for an admin with a recent login inviting a member who never logged in, and the frontend
-makes the link of it. `POST /admin/members/mcp-allowed/reset` (`ResetMcpAllowed`, `member.reset_mcp_allowed`, admin
-only) switches `mcpAllowed` off for every member that has it in one go, with a `member.changed` entry per member, and
-answers `membersReset`.
+/admin/members/{id}` (`EraseMember`) erases, and removes the account, API tokens, invitations and ended login codes with
+it (`EraseAccount`, `account.erase`); an open login code stays without its member until it expires, like that of an
+address without one. Adding or reactivating a member with a role, changing an email address, changing roles and erasing
+need a recent login, otherwise the 403 problem `reauthentication_required`. `POST /admin/members/{id}/invitation`
+(`InviteMember`) sends an invitation, also for a coordinator; the answer holds the secret only for an admin with a
+recent login inviting a member who never logged in, and the frontend makes the link of it. `POST
+/admin/members/mcp-allowed/reset` (`ResetMcpAllowed`, `member.reset_mcp_allowed`, admin only) switches `mcpAllowed` off
+for every member that has it in one go, with a `member.changed` entry per member, and answers `membersReset`.
 
 `GET /admin/api-tokens` (`ListAllApiTokens`, voter attribute `api_token.list_all`, admin only) lists every token that
 is neither revoked nor expired, of every member, newest first: the member's id and display name, the name, scopes,
@@ -486,23 +502,21 @@ with `PATCH /{id}` (`ChangeMeetingPoint`: name and coordinates; `ChangeOutcome`:
 can restore that item instead of adding a look-alike. A domain error adds such members by implementing
 `Shared\Domain\RuleViolationDetails`, which `ProblemResponder` reads.
 
-**Audit log.** `GET /admin/audit` (`ListAuditEntries`, voter attribute `audit.view`, for the admin) gives the whole
-log newest first, 50 entries a page with `nextPage`, narrowed by `member` (what the member did and what was done to
-the member), `action`, `from` and `to` (`AuditFilter`, through `AuditEntryRepository::matching()`); an empty value
-filters nothing, as a form sends a field it leaves empty. Each entry names
-its actor as `member`, `removed_member` or `system`. The Accept header
-picks the format: `application/json`, `application/*`, `*/*`
-or none gives the page as JSON, `text/csv` or `text/*` every matching
-entry at once as a file, and anything else the 406 problem
-`not_acceptable`; the query string cannot ask for a format (`allEntries` is `#[Ignore]`d). The file is read
-in one transaction before the answer starts, in batches of 500, so it holds the entries that were counted and a failure
-halfway is an error, never a shorter file. It has a fixed column order, the changes as JSON and every cell that starts with `=`, `+`, `-`, `@`,
-a tab or a carriage return prefixed with an apostrophe, also after a semicolon or line break, so a spreadsheet never
-runs it as a formula. The file ends before the second of the request (`to` is the start
-of that second, or stays when it is earlier), as the log stores whole seconds. It holds at most
-10,000 entries: more is the 422 problem `too_many_entries` with their `count` (`AuditEntryRepository::countMatching()`),
-never a file cut short that would look complete. IP addresses
-are shortened when the entry is recorded, so the log never holds a full one.
+**Audit log.** `GET /admin/audit` (`ListAuditEntries`, voter attribute `audit.view`, for the admin) gives the whole log
+newest first, 50 entries a page with `nextPage`, narrowed by `member` (what the member did and what was done to the
+member), `action`, `from` and `to` (`AuditFilter`, through `AuditEntryRepository::matching()`); an empty value filters
+nothing, as a form sends a field it leaves empty. A request with an API token gets no entry about tokens, in neither
+format. Each entry names its actor as `member`, `removed_member` or `system`. The Accept header picks the format:
+`application/json`, `application/*`, `*/*` or none gives the page as JSON, `text/csv` or `text/*` every matching entry
+at once as a file, and anything else the 406 problem `not_acceptable`; the query string cannot ask for a format
+(`allEntries` is `#[Ignore]`d). The file is read in one transaction before the answer starts, in batches of 500, so it
+holds the entries that were counted and a failure halfway is an error, never a shorter file. It has a fixed column
+order, the changes as JSON and every cell that starts with `=`, `+`, `-`, `@`, a tab or a carriage return prefixed with
+an apostrophe, also after a semicolon or line break and behind spaces or quotes, so a spreadsheet never runs it as a
+formula. The file ends before the second of the request (`to` is the start of that second, or stays when it is earlier),
+as the log stores whole seconds. It holds at most 10,000 entries: more is the 422 problem `too_many_entries` with their
+`count` (`AuditEntryRepository::countMatching()`), never a file cut short that would look complete. IP addresses are
+shortened when the entry is recorded, so the log never holds a full one.
 
 **Audit chain.** The reasons are in [ADR 0007](adr/0007-audit-hash-chain.md). Every entry takes the next position (`chain_position`) and a hash over what never changes: version,
 position, id, time in whole seconds (UTC), actor id, action, subject, channel, the hash of the changed fields and the
@@ -542,17 +556,19 @@ of Settings: `GetReminderLeadTime` for `SendReminders` and `ChangeRound`, `GetOp
 `GetStaffingDefaults` for `CreateRound`, `GetApiTokenAccess` for the token authenticator, `CreateApiToken` and
 `ListApiTokens`, `GetMcpAccess` for the MCP server, `GetPublicConfig` for its resource and prompts.
 
-`GET` and `PATCH /admin/settings` (`GetSettings`, `ChangeSettings`) read and change every setting but
-the images, `PUT` and `DELETE /admin/settings/images/{logo|icon}` (`ChangeBrandImage`, `RemoveBrandImage`) the
-images, all for the admin (`settings.view`, `settings.change`). `BrandImages` stores every size of an upload before
-the setting names its version, and `UnusedBrandImages` removes the previous files through `Transaction::afterCommit()`, unless the
-setting names them once more by then, so a reader always finds the files the setting names; a file it cannot remove then is logged and left, as the change is stored. A
-stored file it cannot read is an error, never an empty image under a name that browsers keep for a year; a mail goes out without that logo, with an error in the log. `GET /media/brand/{file}` (`GetBrandImage`) is public: `BrandImageFile`
-reads kind, size and version from the name, and anything outside that pattern, or a version no setting names, is not
-found before a path is made; while no icon is uploaded, the version `BrandImageKind::defaultVersion()` names the icon
-of `DefaultBrandIcon`: the logo of the app (`HouseLogo`) on the primary colour, which that version ends in.
-`CachedDefaultBrandIcon` has each size drawn once per colour. The answer keeps `Cache-Control: public` for a logged-in member too, through the header Symfony reads to leave the cache headers
-of a session alone.
+`GET` and `PATCH /admin/settings` (`GetSettings`, `ChangeSettings`) read and change every setting but the images, `PUT`
+and `DELETE /admin/settings/images/{logo|icon}` (`ChangeBrandImage`, `RemoveBrandImage`) the images, all for the admin
+(`settings.view`, `settings.change`). `BrandImages` stores every size of an upload before the setting names its version,
+and `UnusedBrandImages` removes the previous files through `Transaction::afterCommit()`, unless the setting names them
+once more by then, so a reader always finds the files the setting names; a file it cannot remove then is logged and
+left, as the change is stored. A stored file it cannot read is an error, never an empty image under a name that browsers
+keep for a year; a mail goes out without that logo, with an error in the log. `GET /media/brand/{file}`
+(`GetBrandImage`) is public: `BrandImageFile` reads kind, size and version from the name, and anything outside that
+pattern, or a version no setting names, is not found before a path is made; while no icon is uploaded, the version
+`BrandImageKind::defaultVersion()` names the icon of `DefaultBrandIcon`: the logo of the app (`HouseLogo`) on the
+primary colour, which that version ends in. `CachedDefaultBrandIcon` has each size drawn once per colour. The path has a
+stateless firewall of its own (`brand_images`), so the answer never holds a session cookie and keeps
+`Cache-Control: public` for a logged-in member too: a shared cache may store it.
 
 `GET /config` (`GetPublicConfig`) gives the frontend name, colours, logo and icons, the welcome and emergency text and
 the staffing defaults, to anyone; `contact`, `contactLinks` and `version` keep their keys with
@@ -890,23 +906,20 @@ NelmioApiDocBundle, a development dependency: an installation has neither the bu
 attribute whose class is missing, so controllers and outputs carry theirs in production without harm; any other use of
 the library in `src/` breaks this rule. An app in a folder of its host adds that folder as the server.
 
-The build reads paths, path parameters, request bodies
-(`#[JsonBody]`) and query parameters (`#[MapQueryString]`) from the controllers. The routes the firewall
-answers (`/auth/login`, `/auth/login-code/verify`, `/auth/invitation`, `/auth/confirm`, `/auth/logout`) and the
-`Problem` schema are written out in
-`config/packages/nelmio_api_doc.yaml`. Every controller in the spec
-says in one sentence what it does, as the `summary` of `#[OA\Get]` or the attribute of its other method
-(`OpenApiSummariesTest`): without it, the spec shows the docblock of the method, which is written for developers. It
-names its successful
-answer with `#[OA\Response]`: 200, 201 or 202 with the `…Output` class as a Nelmio `Model`, 204 without a body, or the
-media type of a file such as a brand image.
-`SecurityRequirementsProcessor` in `tools/OpenApi/` names the operations that need no login or refuse an API token; every
-other one takes a session or a token (`securitySchemes`), and `OpenApiSecurityTest` lists the exceptions.
-`ProblemResponsesProcessor` in `tools/OpenApi/` gives every operation its problem answers: 401 and 429 off the
-public paths, 403 there and for any change, 404 with a parameter in the path, 409 for a change off the public paths, 422
-with a body or query parameters, 400 and 415 with a JSON body. It is a swagger-php
-processor rather than a describer, because Nelmio adds bodies and query parameters in processors of its own, after
-every describer. An answer a controller documents itself, such as the 404 of a repeated withdrawal, stays.
+The build reads paths, path parameters, request bodies (`#[JsonBody]`) and query parameters (`#[MapQueryString]`) from
+the controllers. The routes the firewall answers (`/auth/login`, `/auth/login-code/verify`, `/auth/invitation`,
+`/auth/confirm`, `/auth/logout`) and the `Problem` schema are written out in `config/packages/nelmio_api_doc.yaml`.
+Every controller in the spec says in one sentence what it does, as the `summary` of `#[OA\Get]` or the attribute of its
+other method (`OpenApiSummariesTest`): without it, the spec shows the docblock of the method, which is written for
+developers. It names its successful answer with `#[OA\Response]`: 200, 201 or 202 with the `…Output` class as a Nelmio
+`Model`, 204 without a body, or the media type of a file such as a brand image. `SecurityRequirementsProcessor` in
+`tools/OpenApi/` names the operations that need no login or refuse an API token; every other one takes a session or a
+token (`securitySchemes`), and `OpenApiSecurityTest` lists the exceptions. `ProblemResponsesProcessor` in
+`tools/OpenApi/` gives every operation its problem answers: 401 and 429 off the public paths, 403 there and for any
+change, 404 with a parameter in the path, 409 for a change off the public paths, 422 with a body or query parameters,
+400, 413 and 415 with a JSON body. It is a swagger-php processor rather than a describer, because Nelmio adds bodies and
+query parameters in processors of its own, after every describer. An answer a controller documents itself, such as the
+404 of a repeated withdrawal, stays.
 
 **Why.** `CommittedDescriptionTest` fails when the built file differs from what the code gives, so a change to a route,
 input or output reaches the spec. `DescribedApiClient` holds every answer in the endpoint tests to the spec
