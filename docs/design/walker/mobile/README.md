@@ -47,18 +47,20 @@ gets a row here with status "draft" and its height in the same change. Canvas ti
 without the mark in front and the status after the "·".
 
 As of 29 December 2026, version `1798502230-b8ce` of the canvas. The group Round follows the exports approved later that
-day.
+day, and a screen approved on 1 January 2027 follows its export of that day.
 
 ### Sign-in
 
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
 | `login.png` | Inloggen | approved 2026-12-25 | 844 |
-| `login-error.png` | Inloggen — fout | approved 2026-12-25 | 844 |
-| `login-code.png` | Code invullen (the app has eight boxes, the image six) | approved 2026-12-27 | 844 |
-| `login-code-error.png` | Code invullen — fout | approved 2026-12-27 | 844 |
+| `login-error.png` | Inloggen — fout | approved 2027-01-01 | 844 |
+| `login-code.png` | Code invullen | approved 2027-01-01 | 844 |
+| `login-code-member.png` | Code invullen — ingelogd, nog geen code | approved 2027-01-01 | 844 |
+| `login-code-error.png` | Code invullen — fout | approved 2027-01-01 | 844 |
 | `session-expired.png` | Opnieuw inloggen | approved 2026-12-27 | 851 (scrolls) |
 | `welcome.png` | Welkom (uitnodiging) | approved 2026-12-26 | 844 |
+| `welcome-logged-in.png` | Welkom (uitnodiging) — al ingelogd | approved 2027-01-01 | 844 |
 | `set-password.png` | Wachtwoord instellen (mag) | approved 2026-12-26 | 911 (scrolls) |
 | `set-password-error.png` | Wachtwoord instellen — fout | approved 2026-12-26 | 963 (scrolls) |
 
@@ -66,6 +68,11 @@ day.
 deze app op het beginscherm van je telefoon zetten. Hoe dat werkt, lees je na het inloggen bij Mijn account." The screen
 does not explain how to install: on an iPhone the app on the home screen does not share the login of Safari, and the
 invitation works once, so the walker logs in first.
+
+**A member who is logged in** has two states of their own, both with "Nu niet, ga naar de app". On `welcome-logged-in` it
+is the main button, above "Uitloggen en uitnodiging gebruiken", and the screen has no tip. On `login-code-member` it is a
+link, in the place of "Ander e-mailadres". A screen that waits for a tap on "Stuur een nieuwe code" has no "Geen code
+gekregen? Kijk ook in je spam.", as no mail is on its way.
 
 ### Start
 
@@ -137,9 +144,9 @@ What Start does and which rules it follows: [start.md](start.md).
 
 | Image | Canvas title | Status | Height (CSS px) |
 | --- | --- | --- | --- |
-| `my-rounds.png` | Mijn rondes | approved 2026-12-28 | 844 |
+| `my-rounds.png` | Mijn rondes | approved 2027-01-01 | 844 |
 | `my-rounds-past.png` | Mijn rondes — eerder | approved 2026-12-29 | 1217 (scrolls) |
-| `my-rounds-offline.png` | Mijn rondes — offline | approved 2026-12-28 | 844 |
+| `my-rounds-offline.png` | Mijn rondes — offline | approved 2027-01-01 | 844 |
 | `my-rounds-offline-past.png` | Mijn rondes — offline, eerder | approved 2026-12-29 | 1387 (scrolls) |
 | `my-rounds-empty.png` | Mijn rondes — leeg | approved 2026-12-28 | 844 |
 
@@ -163,9 +170,9 @@ The order is that of the menu on Mijn account: first the settings, then the info
 | --- | --- | --- | --- |
 | `my-account.png` | Mijn account | approved 2026-12-26 | 1079 (scrolls) |
 | `my-details.png` | Mijn gegevens | approved 2026-12-25 | 1215 (scrolls) |
-| `download-data.png` | Mijn gegevens downloaden | approved 2026-12-25 | 844 |
-| `confirm-identity.png` | Wachtwoord instellen (via Mijn gegevens) | approved 2026-12-27 | 844 |
-| `confirm-identity-no-code.png` | Wachtwoord instellen (via Mijn gegevens) — nog geen code | approved 2026-12-27 | 844 |
+| `download-data.png` | Mijn gegevens downloaden | approved 2027-01-01 | 844 |
+| `confirm-identity.png` | Wachtwoord instellen (via Mijn gegevens) | approved 2027-01-01 | 844 |
+| `confirm-identity-no-code.png` | Wachtwoord instellen (via Mijn gegevens) — nog geen code | approved 2027-01-01 | 844 |
 | `notifications.png` | Meldingen | approved 2026-12-27 | 866 (scrolls) |
 | `display.png` | Weergave | approved 2026-12-27 | 915 (scrolls) |
 | `language.png` | Taal | approved 2026-12-27 | 844 |
@@ -235,9 +242,9 @@ in the look of the status "good". The image shows the steps for the iPhone.
 | `integrations-off.png` | Koppelingen — uitgezet | approved 2026-12-27 | 844 |
 | `integrations-expired.png` | Koppelingen — verlopen | approved 2026-12-27 | 850 (scrolls) |
 | `revoke-integration.png` | Koppeling intrekken | approved 2026-12-27 | 844 |
-| `confirm-identity-integration.png` | Nieuwe koppeling — bevestigen | approved 2026-12-25 | 844 |
+| `confirm-identity-integration.png` | Nieuwe koppeling — bevestigen | approved 2027-01-01 | 844 |
 | `new-integration.png` | Nieuwe koppeling | approved 2026-12-27 | 844 |
-| `integration-created.png` | Koppeling gemaakt | approved 2026-12-25 | 844 |
+| `integration-created.png` | Koppeling gemaakt | approved 2027-01-01 | 844 |
 
 ### General
 

@@ -80,7 +80,7 @@ De README zegt wat goedgekeurd is, deze tabel wat gebouwd is:
 | 1 | T5 | `browser-unsupported` | ja |
 | 1 | T6 | `login`, `login-error`, `session-expired`, `login-code`, `login-code-error`, `start`, `start-empty`, `no-connection`, `error`, `error-offline`, `page-not-found`, `under-construction` | ja |
 | 1 | T9 | `start-during-round` | ja |
-| 2 | T11 | `welcome`, `set-password`, `set-password-error`, `help`, `error-no-member`, de schermen onder Account (behalve `handbook`, dat later komt) en Integrations | ja |
+| 2 | T11 | `welcome`, `welcome-logged-in`, `login-code-member`, `set-password`, `set-password-error`, `help`, `error-no-member`, de schermen onder Account (behalve `handbook`, dat later komt) en Integrations | ja |
 | 3a | T9 | `buddy-needed-list`, `round-past`, `round-past-unreported`, en de schermen onder Round, My rounds (behalve `my-rounds-offline` en `my-rounds-offline-past`) en Errors with a round | nee |
 | 3a | T10 | de schermen onder Calendar (behalve `calendar-offline`) | nee |
 | 3b | T9 | de schermen onder Comment and withdrawal, en `report-result` en `round-not-walked` | nee |
@@ -90,6 +90,11 @@ De README zegt wat goedgekeurd is, deze tabel wat gebouwd is:
 `start`, `start-during-round`, `start-empty` en `no-connection` zijn gebouwd naar het ontwerp van 25 en 26 december
 2026. Het ontwerp van 28 december 2026, met een link naar `buddy-needed-list` en een grijze rand om de
 kaarten, bouwt deel 3a (`docs/plans/phase-5-rounds.md`, fase 2).
+
+Drie schermen van 1 januari 2027 wijken in de app af van hun afbeelding. `welcome-logged-in` toont in de app ook de tip
+over het beginscherm, en zegt "dan log je daar uit" in plaats van "dan log je als Mila uit". Op `login-code-member` heet
+de knop in de app "Inloggen" in plaats van "Bevestigen". `confirm-identity-no-code` toont in de app ook "Geen code
+gekregen? Kijk ook in je spam."
 
 De schermen op de pagina "Desktop" (in het canvas "🟡 … · later (fase 5c)") horen bij fase 5c en hebben in die README de
 status "later"; `flow` en `kleuren` zijn overzichten, geen schermen.

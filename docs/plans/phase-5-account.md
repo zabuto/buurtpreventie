@@ -574,6 +574,11 @@ Goedgekeurd op 27 december 2026, met een afbeelding in de repo: `error`, `error-
 `display`, `language`, `install-app`, `new-integration`, `revoke-integration`, `integrations-off` en
 `integrations-expired`. Geen gebouwd scherm van dit deel staat op concept.
 
+Goedgekeurd op 1 januari 2027, met een nieuwe afbeelding: `login-error`, `login-code`, `login-code-error`,
+`download-data`, `confirm-identity`, `confirm-identity-no-code`, `confirm-identity-integration` en
+`integration-created`, en nieuw `login-code-member` en `welcome-logged-in`. Waar de app afwijkt, staat in
+[phase-5.md](phase-5.md#schermen).
+
 - [x] Elke afwijking en elke toestand zonder afbeelding staat in het canvas.
 - [x] De gebruiker heeft de schermen goedgekeurd en opnieuw geëxporteerd, licht en donker.
 - [x] De afbeeldingen, statussen en hoogtes staan in `docs/design/walker/mobile/`.
