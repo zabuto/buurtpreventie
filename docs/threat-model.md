@@ -106,6 +106,9 @@ legacy import.
 - N9 A request that another tab sent before a logout and that the API handles after it, so its answer opens a session on
   that device, without "stay logged in". Reason: accepted risk; the tab in which the member logs out cancels its own requests only, and ending the
   cookie at the API takes a table of devices. Source: ADR 0006.
+- N10 Somebody on two or more networks who uses up the six login code requests an hour of an address, so a member who is
+  logged out gets no code for that time. Reason: accepted risk; the password keeps working and a logged-in member has
+  requests of their own, while a higher limit gives more guesses at the codes of an address. Source: ADR 0006.
 
 ## Validation
 - V1 A finding names the principal, the request, tool call or command it sends, and the path from the entry point to
