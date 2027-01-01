@@ -6,6 +6,8 @@ namespace App\Tests\Identity\Infrastructure\Persistence\Concurrency;
 
 use App\Identity\UseCase\IssueInvitation\IssueInvitation;
 use App\Identity\UseCase\IssueInvitation\IssueInvitationOutput;
+use App\Identity\UseCase\RequestLoginCode\RequestLoginCode;
+use App\Identity\UseCase\RequestLoginCode\RequestLoginCodeOutput;
 use App\Membership\UseCase\ChangeMember\ChangeMember;
 use App\Tests\Patrol\Infrastructure\Persistence\Concurrency\RoundRaceTestCase;
 use DAMA\DoctrineTestBundle\PHPUnit\SkipDatabaseRollback;
@@ -34,6 +36,20 @@ final class ConcurrentMailedLoginTest extends RoundRaceTestCase
             ['done', 0],
             [$outcome, $this->numberOf('SELECT COUNT(*) FROM login_challenge WHERE member_id = ?', $member)],
         );
+    }
+
+    /**
+     * The database gives the challenge back, which the request stored before it looked the address up.
+     */
+    #[Test]
+    public function a_login_code_asked_for_opens_once_the_member_has_it(): void
+    {
+        $member = $this->walker();
+        $address = $this->handlers->members->emailOf($member)->value ?? '';
+
+        $this->asWalker($member, fn(): RequestLoginCodeOutput => ($this->handlers->requestLoginCode)(new RequestLoginCode($address)));
+
+        $this->assertSame(1, $this->numberOf('SELECT COUNT(*) FROM login_challenge WHERE member_id = ?', $member));
     }
 
     #[Test]
