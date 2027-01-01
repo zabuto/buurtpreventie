@@ -60,7 +60,7 @@ final readonly class KnownArgumentsReferenceHandler implements ReferenceHandlerI
     private static function refuseMissing(PromptReference $reference, array $arguments): void
     {
         foreach ($reference->prompt->arguments ?? [] as $argument) {
-            if (true === $argument->required && !isset($arguments[$argument->name])) {
+            if (true === $argument->required && null === ($arguments[$argument->name] ?? null)) {
                 throw new PromptGetException(\sprintf('The argument "%s" is missing.', $argument->name));
             }
         }
