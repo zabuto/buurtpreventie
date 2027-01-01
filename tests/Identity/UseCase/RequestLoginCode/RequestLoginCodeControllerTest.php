@@ -27,7 +27,7 @@ final class RequestLoginCodeControllerTest extends ApiTestCase
         self::assertResponseStatusCodeSame(202);
         self::assertSame(['challengeId' => '0123456789abcdef0123456789abcdef'], self::json($client));
         self::assertEquals(
-            [new Notification($jan->id(), 'account.login_code', ['code' => '482 913', 'minutes' => 60])],
+            [new Notification($jan->id(), 'account.login_code', ['code' => '4829 1375', 'minutes' => 60])],
             self::service(RecordingNotifier::class)->sent,
         );
     }

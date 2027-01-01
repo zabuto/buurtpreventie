@@ -71,7 +71,7 @@ abstract class RoundKernel extends KernelTestCase
     // @mago-expect lint:no-literal-password - a made-up password the racing process logs in with
     public const string PASSWORD = 'lantaarn-paal-42';
 
-    public const string LOGIN_CODE = '123456';
+    public const string LOGIN_CODE = '12345678';
 
     /**
      * The login code request of a member that both processes know.

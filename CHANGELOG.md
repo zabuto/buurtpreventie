@@ -103,7 +103,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Mail through Symfony Mailer (`MAILER_DSN`, sender `MAILER_FROM`); in development Mailpit in `compose.yaml` catches
   every mail. The log never holds message parameters.
 - Login with a code by mail: `POST /api/v1/auth/login-code` answers the same for any address and mails an active
-  member a six-digit code for 60 minutes, at most 3 requests per address and IP address, 6 per address and 10 per IP
+  member an eight-digit code for 60 minutes, at most 3 requests per address and IP address, 6 per address and 10 per IP
   address in an hour;
   `POST /api/v1/auth/login-code/verify` logs in with the code and the id of the request, at most 5 attempts. Without
   `APP_SECRET` the app refuses to hash a login code.
@@ -114,7 +114,7 @@ versions follow [Semantic Versioning](https://semver.org/).
   the member's name or the part of the email address before the @, or one below medium on Symfony's
   `PasswordStrength`.
 - Stay logged in for 90 days with `"rememberMe": true`, counted from the login however often the app is used. A new password ends every other session and every
-  remembered device. A login without an email address gets a field error instead of a failed login.
+  remembered device. A login without an email address or password gets a field error instead of a failed login.
 - `POST /api/v1/auth/confirm` makes a session recent with a code from `POST /api/v1/auth/login-code`, which also works
   for a member without a password, or with the password; `recentlyAuthenticated` in `GET /api/v1/me` tells whether it is
   needed. A new password needs a login or confirmation
@@ -445,6 +445,7 @@ versions follow [Semantic Versioning](https://semver.org/).
   decides on the walkers and the member as they are at that moment.
 - The app runs on MariaDB 11.6.2 and later, where a locking read refuses a row that changed since the transaction
   began; CI tests MariaDB 11.8 too.
+- A login, a confirmation and a new password give the session a new id and end the one before it.
 - A session stays logged in after its member sets a password, and "stay logged in" survives a mistyped confirmation.
 - An email address the mailer cannot use is refused with a field error, for a member and as contact address.
 - An empty id, date or choice, a null in a list of choices and a page number out of range get a field error (422).

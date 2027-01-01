@@ -98,6 +98,25 @@ final class SetPasswordControllerTest extends PasswordLoginTestCase
         self::assertResponseStatusCodeSame(401);
     }
 
+    /**
+     * A new password is what a member reaches for when somebody else may be using their session.
+     */
+    #[Test]
+    public function it_gives_the_session_that_set_the_password_a_new_id_and_ends_the_earlier_one(): void
+    {
+        $client = self::client(['HTTPS' => 'on']);
+        self::logInWithCode($client, self::memberWithPassword());
+        $copy = \array_values($client->getCookieJar()->all());
+
+        $client->jsonRequest('PUT', '/api/v1/me/password', ['password' => self::NEW_PASSWORD]);
+
+        $client->request('GET', '/api/v1/_probe-identity');
+        $current = $client->getResponse()->getStatusCode();
+        self::useCookies($client, $copy);
+        $client->request('GET', '/api/v1/_probe-identity');
+        self::assertSame([200, 401], [$current, $client->getResponse()->getStatusCode()]);
+    }
+
     #[Test]
     public function it_refuses_a_new_password_in_a_session_that_is_not_recent(): void
     {
@@ -119,7 +138,7 @@ final class SetPasswordControllerTest extends PasswordLoginTestCase
         $client = self::client();
         $member = self::actingAs($client);
         self::challenge($member);
-        $client->jsonRequest('POST', '/api/v1/auth/confirm', ['challengeId' => self::CHALLENGE, 'code' => '482913']);
+        $client->jsonRequest('POST', '/api/v1/auth/confirm', ['challengeId' => self::CHALLENGE, 'code' => '48291375']);
         // @mago-expect lint:no-literal-password - a password on the list of common passwords
         $client->jsonRequest('PUT', '/api/v1/me/password', ['password' => 'Dit wachtwoord is geheim']);
         self::assertResponseStatusCodeSame(422);
@@ -191,7 +210,7 @@ final class SetPasswordControllerTest extends PasswordLoginTestCase
     private static function logInWithCode(KernelBrowser $client, Member $member, bool $rememberMe = false): void
     {
         self::challenge($member);
-        $client->jsonRequest('POST', '/api/v1/auth/login-code/verify', ['challengeId' => self::CHALLENGE, 'code' => '482913', 'rememberMe' => $rememberMe]);
+        $client->jsonRequest('POST', '/api/v1/auth/login-code/verify', ['challengeId' => self::CHALLENGE, 'code' => '48291375', 'rememberMe' => $rememberMe]);
         self::assertResponseStatusCodeSame(204);
     }
 

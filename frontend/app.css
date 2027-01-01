@@ -519,12 +519,12 @@ button {
     content: '';
 }
 
-/* One real field lies over six boxes that show its digits, so pasting and filling in from the mail keep working. */
+/* One real field lies over eight boxes that show its digits, so pasting and filling in from the mail keep working. */
 .code {
     position: relative;
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 0.4444rem;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 0.2222rem;
     border-radius: 0.6667rem;
 }
 
@@ -545,7 +545,8 @@ button {
     border: 1px solid var(--field-border);
     border-radius: 0.6667rem;
     background: var(--surface);
-    font-size: 1.4444rem;
+    /* With large text the boxes stop growing at the width of the screen, and so do their digits. */
+    font-size: min(1.4444rem, 10vw);
     font-weight: 700;
 }
 

@@ -47,13 +47,13 @@ final class MailNotifierTest extends ApiTestCase
     {
         self::bootKernel();
 
-        self::service(MailNotifier::class)->send(new Notification(self::member()->id(), 'account.login_code', ['code' => '482 913', 'minutes' => 60]));
+        self::service(MailNotifier::class)->send(new Notification(self::member()->id(), 'account.login_code', ['code' => '4829 1375', 'minutes' => 60]));
 
         $mail = self::sentMail();
         self::assertSame(['Je inlogcode', true, true], [
             $mail->getSubject(),
-            \str_contains((string) $mail->getTextBody(), '482 913'),
-            \str_contains((string) $mail->getHtmlBody(), '482 913'),
+            \str_contains((string) $mail->getTextBody(), '4829 1375'),
+            \str_contains((string) $mail->getHtmlBody(), '4829 1375'),
         ]);
     }
 
@@ -62,7 +62,7 @@ final class MailNotifierTest extends ApiTestCase
      */
     public static function accountMails(): iterable
     {
-        yield 'login code' => ['account.login_code', ['code' => '482 913', 'minutes' => 60]];
+        yield 'login code' => ['account.login_code', ['code' => '4829 1375', 'minutes' => 60]];
         yield 'invitation' => ['account.invitation', ['secret' => self::SECRET, 'hours' => 48]];
         yield 'new token' => ['account.token_created', ['tokenName' => 'Script', 'scopes' => 'read', 'expiresAt' => '2027-02-13T12:00:00+00:00']];
         yield 'daily limit' => ['account.token_limit_reached', ['tokenName' => 'Script', 'reachedAt' => '2026-11-16T22:30:00+00:00']];
@@ -210,7 +210,7 @@ final class MailNotifierTest extends ApiTestCase
         self::bootKernel();
         self::setting('mail.sender_name', 'Eastside Watch');
 
-        self::service(MailNotifier::class)->send(new Notification(self::member()->id(), 'account.login_code', ['code' => '482 913', 'minutes' => 60]));
+        self::service(MailNotifier::class)->send(new Notification(self::member()->id(), 'account.login_code', ['code' => '4829 1375', 'minutes' => 60]));
 
         $from = self::sentMail()->getFrom()[0] ?? null;
         self::assertSame(['noreply@example.org', 'Eastside Watch'], [$from?->getAddress(), $from?->getName()]);
@@ -222,7 +222,7 @@ final class MailNotifierTest extends ApiTestCase
         self::bootKernel();
         self::setting('contact.email', 'contact@example.org');
 
-        self::service(MailNotifier::class)->send(new Notification(self::member()->id(), 'account.login_code', ['code' => '482 913', 'minutes' => 60]));
+        self::service(MailNotifier::class)->send(new Notification(self::member()->id(), 'account.login_code', ['code' => '4829 1375', 'minutes' => 60]));
 
         self::assertSame(['contact@example.org'], self::addresses(self::sentMail()->getReplyTo()));
     }
@@ -232,7 +232,7 @@ final class MailNotifierTest extends ApiTestCase
     {
         self::bootKernel();
 
-        self::service(MailNotifier::class)->send(new Notification(self::member()->id(), 'account.login_code', ['code' => '482 913', 'minutes' => 60]));
+        self::service(MailNotifier::class)->send(new Notification(self::member()->id(), 'account.login_code', ['code' => '4829 1375', 'minutes' => 60]));
 
         self::assertSame([], self::sentMail()->getReplyTo());
     }
@@ -243,7 +243,7 @@ final class MailNotifierTest extends ApiTestCase
         self::bootKernel();
         self::setting('association.name', 'Eastside Watch');
 
-        self::service(MailNotifier::class)->send(new Notification(self::member()->id(), 'account.login_code', ['code' => '482 913', 'minutes' => 60]));
+        self::service(MailNotifier::class)->send(new Notification(self::member()->id(), 'account.login_code', ['code' => '4829 1375', 'minutes' => 60]));
 
         $mail = self::sentMail();
         self::assertSame([true, false, []], [
@@ -263,7 +263,7 @@ final class MailNotifierTest extends ApiTestCase
         self::setting('association.name', 'Eastside Watch');
         self::setting('brand.logo', self::service(InMemoryBrandImages::class)->store(BrandImageKind::Logo, TestImages::png(600, 200)));
 
-        self::service(MailNotifier::class)->send(new Notification(self::member()->id(), 'account.login_code', ['code' => '482 913', 'minutes' => 60]));
+        self::service(MailNotifier::class)->send(new Notification(self::member()->id(), 'account.login_code', ['code' => '4829 1375', 'minutes' => 60]));
 
         $mail = self::sentMail();
         $logo = $mail->getAttachments()[0] ?? null;
@@ -288,7 +288,7 @@ final class MailNotifierTest extends ApiTestCase
         self::bootKernel();
         self::setting('brand.primary_dark', '#9ad3a5');
 
-        self::service(MailNotifier::class)->send(new Notification(self::member()->id(), 'account.login_code', ['code' => '482 913', 'minutes' => 60]));
+        self::service(MailNotifier::class)->send(new Notification(self::member()->id(), 'account.login_code', ['code' => '4829 1375', 'minutes' => 60]));
 
         $html = (string) self::sentMail()->getHtmlBody();
         self::assertSame(

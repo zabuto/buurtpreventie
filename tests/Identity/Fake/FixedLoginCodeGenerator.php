@@ -12,7 +12,7 @@ use Override;
  */
 final class FixedLoginCodeGenerator implements LoginCodeGenerator
 {
-    public const string CODE = '482913';
+    public const string CODE = '48291375';
     public const string FIRST_CHALLENGE = '0123456789abcdef0123456789abcdef';
     public const string SECOND_CHALLENGE = 'fedcba9876543210fedcba9876543210';
 

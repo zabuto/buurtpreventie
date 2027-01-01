@@ -163,7 +163,7 @@ test('a password saved after the fifteen minutes asks for the code first, and is
     await expect(page.getByRole('alert')).toHaveCount(0);
     next = [204];
 
-    await code(page).fill('482913');
+    await code(page).fill('48291375');
     await logIn(page).click();
     await expect(heading(page)).toBeFocused();
     await password(page).fill(FIFTEEN);
@@ -171,7 +171,7 @@ test('a password saved after the fifteen minutes asks for the code first, and is
 
     await expect(start(page)).toBeVisible();
     expect(asked(calls)).toHaveLength(1);
-    expect(confirmed(calls)).toEqual([{ challengeId: CHALLENGE, code: '482913' }]);
+    expect(confirmed(calls)).toEqual([{ challengeId: CHALLENGE, code: '48291375' }]);
     expect(saved(calls)).toHaveLength(2);
 });
 
@@ -181,7 +181,7 @@ test('a page opened after the fifteen minutes asks for the code first, and then 
     await expect(page.getByText('mary@example.org')).toBeVisible();
     await expect(password(page)).toHaveCount(0);
 
-    await code(page).fill('482913');
+    await code(page).fill('48291375');
     await logIn(page).click();
 
     await expect(heading(page)).toBeFocused();
@@ -192,7 +192,7 @@ test('a page opened after the fifteen minutes asks for the code first, and then 
     await expect(start(page)).toBeVisible();
     await expect(page.getByRole('status')).toHaveText('Je wachtwoord is opgeslagen.');
     expect(asked(calls)).toEqual([{ email: 'mary@example.org' }]);
-    expect(confirmed(calls)).toEqual([{ challengeId: CHALLENGE, code: '482913' }]);
+    expect(confirmed(calls)).toEqual([{ challengeId: CHALLENGE, code: '48291375' }]);
     expect(saved(calls)).toEqual([{ password: FIFTEEN }]);
 });
 
@@ -205,24 +205,24 @@ test('a code that is on its way is asked for without a second mail', async ({ pa
     const calls = await openTooLate(page);
     await expect(newCode(page)).toHaveText(/over \d:\d\d/);
 
-    await code(page).fill('482913');
+    await code(page).fill('48291375');
     await logIn(page).click();
 
     await expect(heading(page)).toBeVisible();
     expect(asked(calls)).toEqual([]);
-    expect(confirmed(calls)).toEqual([{ challengeId: 'fedcba9876543210fedcba9876543210', code: '482913' }]);
+    expect(confirmed(calls)).toEqual([{ challengeId: 'fedcba9876543210fedcba9876543210', code: '48291375' }]);
 });
 
 test('a code of somebody else on this device is not the one asked for', async ({ page }) => {
     await keepRequest(page, { email: 'peter@example.org' });
     const calls = await openTooLate(page);
 
-    await code(page).fill('482913');
+    await code(page).fill('48291375');
     await logIn(page).click();
 
     await expect(heading(page)).toBeVisible();
     expect(asked(calls)).toEqual([{ email: 'mary@example.org' }]);
-    expect(confirmed(calls)).toEqual([{ challengeId: CHALLENGE, code: '482913' }]);
+    expect(confirmed(calls)).toEqual([{ challengeId: CHALLENGE, code: '48291375' }]);
 });
 
 for (const returnTo of ['https://example.org/', '//example.org/', 'javascript:alert(1)']) {
@@ -231,7 +231,7 @@ for (const returnTo of ['https://example.org/', '//example.org/', 'javascript:al
         await openTooLate(page);
         const app = page.url().split('#')[0];
 
-        await code(page).fill('482913');
+        await code(page).fill('48291375');
         await logIn(page).click();
 
         await expect(heading(page)).toBeVisible();
@@ -241,7 +241,7 @@ for (const returnTo of ['https://example.org/', '//example.org/', 'javascript:al
 
 test('a wrong code keeps the member on the page for the code, with the tries left', async ({ page }) => {
     const calls = await openTooLate(page, { 'POST /auth/confirm': refused('login_code_wrong', { attemptsLeft: 4 }, 401) });
-    await code(page).fill('000000');
+    await code(page).fill('00000000');
 
     await logIn(page).click();
 
@@ -254,7 +254,7 @@ test('a code that cannot be sent is told, and a new try sends one', async ({ pag
     let next = [500, {}];
     const calls = await openTooLate(page, { 'POST /auth/login-code': () => next });
     await expect(page.getByRole('alert')).toHaveText('Er ging iets mis. Probeer het opnieuw.');
-    await code(page).fill('482913');
+    await code(page).fill('48291375');
     await logIn(page).click();
     await expect(page.getByRole('alert')).toContainText('Deze code werkt niet meer.');
     expect(confirmed(calls)).toEqual([]);
@@ -262,7 +262,7 @@ test('a code that cannot be sent is told, and a new try sends one', async ({ pag
 
     await newCode(page).click();
     await expect(code(page)).toBeFocused();
-    await code(page).fill('482913');
+    await code(page).fill('48291375');
     await logIn(page).click();
 
     await expect(heading(page)).toBeVisible();
@@ -292,7 +292,7 @@ test('a member who asked for too many codes reads when a new one can be sent, an
 
 test('a member whose code is used up can ask for a new one or go on to the app', async ({ page }) => {
     await openTooLate(page, { 'POST /auth/confirm': refused('login_code_wrong', { attemptsLeft: 0 }, 401) });
-    await code(page).fill('000000');
+    await code(page).fill('00000000');
     await logIn(page).click();
     await expect(newCode(page)).toBeFocused();
     await expect(page.getByRole('main')).not.toContainText('met je wachtwoord');
@@ -305,7 +305,7 @@ test('a member whose code is used up can ask for a new one or go on to the app',
 
 test('a session that ended while a code is asked for asks to log in', async ({ page }) => {
     await openTooLate(page, { 'POST /auth/confirm': refused('unauthorized', {}, 401) });
-    await code(page).fill('482913');
+    await code(page).fill('48291375');
 
     await logIn(page).click();
 

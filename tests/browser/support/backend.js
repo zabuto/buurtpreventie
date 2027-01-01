@@ -68,7 +68,7 @@ export async function mailedCode(email) {
             if (messages.length > 0) {
                 const { Text: text } = await (await mailpit.get(`/api/v1/message/${messages[0].ID}`)).json();
 
-                return /\d{3} \d{3}/.exec(text)[0];
+                return /\d{4} \d{4}/.exec(text)[0];
             }
             await new Promise((resolve) => setTimeout(resolve, 200));
         }

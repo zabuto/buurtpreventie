@@ -128,12 +128,16 @@ legacy import.
   - I1 A login refuses an unknown address, an inactive member, a member without a password and a wrong password alike:
     one password hash, then `login_failed`. What only the address of a member needs, such as the audit entry or a login
     code, happens once the answer has left and without an actor, so the activity of whoever asks does not show it.
-    Enforced: `PasswordCheck::activeMember`, `PasswordCheck::password`,
+    A login without a password is refused before the address is looked up, as the hasher does not hash an empty one.
+    Enforced: `PasswordCheck::activeMember`, `PasswordCheck::password`, `LoginCredentials::of`,
     `LoginRecorder::failed`, `RequestLoginCodeHandler`, `AnswerTimeTest`.
   - I2 A login code is accepted only for a known, unused, unexpired challenge within its attempts, of an active
     member, and the attempt is stored before the answer. To confirm a session it is accepted only for the member of
     that session; a challenge of anyone else ends alike and stays unused. Enforced: `LoginCodeCheck::member`,
     `LoginCodeCheck::confirms`.
+  - I48 A login, a confirmation and a new password give the session a new id and end the one before it, so a copy of the
+    earlier cookie is never recent along with the member and ends with a new password. Enforced:
+    `LoginResponses::succeeded`, `TokenCurrentSession`.
   - I3 An invitation of an active member is accepted once, until it expires, is replaced, or the member logs in by any
     method or sets a password. Enforced: `InvitationCheck`, `LoginRecorder::loggedIn`, `SetPasswordHandler`.
   - I4 A session of a deactivated or erased member ends on its next request, and no session, remember-me cookie,

@@ -46,6 +46,23 @@ final class PasswordSessionTest extends PasswordLoginTestCase
     }
 
     #[Test]
+    public function it_gives_a_repeated_login_of_the_same_member_a_new_session_and_ends_the_earlier_one(): void
+    {
+        $client = self::client();
+        self::memberWithPassword();
+        self::logIn($client, 'jan@example.org', self::PASSWORD);
+        $copy = \array_values($client->getCookieJar()->all());
+
+        self::logIn($client, 'jan@example.org', self::PASSWORD);
+
+        $client->request('GET', '/api/v1/_probe-identity');
+        $current = $client->getResponse()->getStatusCode();
+        self::useCookies($client, $copy);
+        $client->request('GET', '/api/v1/_probe-identity');
+        self::assertSame([200, 401], [$current, $client->getResponse()->getStatusCode()]);
+    }
+
+    #[Test]
     public function it_logs_out_a_member_who_was_deactivated_on_the_next_request(): void
     {
         $client = self::client();

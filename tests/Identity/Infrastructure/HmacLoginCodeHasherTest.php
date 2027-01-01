@@ -18,7 +18,7 @@ final class HmacLoginCodeHasherTest extends TestCase
     {
         $hasher = new HmacLoginCodeHasher('key-one');
 
-        $this->assertSame($hasher->hash(self::CHALLENGE, '482913'), $hasher->hash(self::CHALLENGE, '482913'));
+        $this->assertSame($hasher->hash(self::CHALLENGE, '48291375'), $hasher->hash(self::CHALLENGE, '48291375'));
     }
 
     /**
@@ -28,11 +28,11 @@ final class HmacLoginCodeHasherTest extends TestCase
     #[Test]
     public function it_gives_another_hash_for_another_key_challenge_or_code(): void
     {
-        $hash = new HmacLoginCodeHasher('key-one')->hash(self::CHALLENGE, '482913');
+        $hash = new HmacLoginCodeHasher('key-one')->hash(self::CHALLENGE, '48291375');
 
-        $this->assertNotSame($hash, new HmacLoginCodeHasher('key-two')->hash(self::CHALLENGE, '482913'));
-        $this->assertNotSame($hash, new HmacLoginCodeHasher('key-one')->hash('fedcba9876543210fedcba9876543210', '482913'));
-        $this->assertNotSame($hash, new HmacLoginCodeHasher('key-one')->hash(self::CHALLENGE, '482914'));
+        $this->assertNotSame($hash, new HmacLoginCodeHasher('key-two')->hash(self::CHALLENGE, '48291375'));
+        $this->assertNotSame($hash, new HmacLoginCodeHasher('key-one')->hash('fedcba9876543210fedcba9876543210', '48291375'));
+        $this->assertNotSame($hash, new HmacLoginCodeHasher('key-one')->hash(self::CHALLENGE, '48291376'));
     }
 
     /**
@@ -49,9 +49,9 @@ final class HmacLoginCodeHasherTest extends TestCase
     #[Test]
     public function it_is_no_plain_sha_256_of_the_code(): void
     {
-        $hash = new HmacLoginCodeHasher('key-one')->hash(self::CHALLENGE, '482913');
+        $hash = new HmacLoginCodeHasher('key-one')->hash(self::CHALLENGE, '48291375');
 
-        $this->assertNotContains($hash, [\hash('sha256', '482913', binary: true), \hash('sha256', self::CHALLENGE . '482913', binary: true)]);
+        $this->assertNotContains($hash, [\hash('sha256', '48291375', binary: true), \hash('sha256', self::CHALLENGE . '48291375', binary: true)]);
         $this->assertSame(32, \strlen($hash));
     }
 }

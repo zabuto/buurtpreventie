@@ -42,7 +42,7 @@ async function openNewPassword(page, answers) {
 }
 
 async function fillIn(page, values = {}) {
-    await code(page).fill(values.code || '482913');
+    await code(page).fill(values.code || '48291375');
     await password(page).fill(values.password || FIFTEEN);
 }
 
@@ -51,7 +51,7 @@ test('a tap sends one code and opens a page without tabs, which says where the c
 
     await expect(heading(page)).toBeFocused();
     await expect(page).toHaveTitle('Wachtwoord instellen - Neighbourhood Watch Example');
-    await expect(page.getByText('Je krijgt een mail op mary@example.org met een code van 6 cijfers. Zo weten we zeker dat jij het bent.')).toBeVisible();
+    await expect(page.getByText('Je krijgt een mail op mary@example.org met een code van 8 cijfers. Zo weten we zeker dat jij het bent.')).toBeVisible();
     await expect(page.getByRole('navigation')).toHaveCount(0);
     await expect(code(page)).toHaveAttribute('autocomplete', 'one-time-code');
     await expect(password(page)).toHaveAttribute('autocomplete', 'new-password');
@@ -98,13 +98,13 @@ test('a page cancelled before the app knows whether it needs a code sends none',
 
 test('the right code and a good password lead to My details, which says so, and the back button does not lead back', async ({ page }) => {
     const calls = await openNewPassword(page);
-    await fillIn(page, { code: '482 913' });
+    await fillIn(page, { code: '4829 1375' });
 
     await clickTwice(page, save(page));
 
     await expect(heading(page, 'Mijn gegevens')).toBeFocused();
     await expect(page.getByRole('status')).toHaveText('Je wachtwoord is opgeslagen.');
-    expect(confirmed(calls)).toEqual([{ challengeId: CHALLENGE, code: '482913' }]);
+    expect(confirmed(calls)).toEqual([{ challengeId: CHALLENGE, code: '48291375' }]);
     expect(saved(calls)).toEqual([{ password: FIFTEEN }]);
     expect(await page.evaluate(() => localStorage.length)).toBe(0);
     await page.goBack();
@@ -124,7 +124,7 @@ test('a wrong code is told at the code with the tries left, and saves no passwor
     await expect(password(page)).toHaveValue(FIFTEEN);
     expect(saved(calls)).toEqual([]);
     answer = [204];
-    await code(page).fill('482914');
+    await code(page).fill('48291376');
     await expect(code(page)).toHaveAccessibleDescription('De code plakken mag ook.');
     await save(page).click();
     await expect(heading(page, 'Mijn gegevens')).toBeVisible();
@@ -137,7 +137,7 @@ test('an incomplete code is told at the code without a request', async ({ page }
     await save(page).click();
 
     await expect(code(page)).toBeFocused();
-    await expect(code(page)).toHaveAccessibleDescription('Vul alle 6 cijfers van de code in.');
+    await expect(code(page)).toHaveAccessibleDescription('Vul alle 8 cijfers van de code in.');
     expect([...confirmed(calls), ...saved(calls)]).toEqual([]);
 });
 
@@ -164,7 +164,7 @@ for (const [state, answer] of [
         await expect(code(page)).toBeFocused();
         await expect(code(page)).toHaveValue('');
         await expect(code(page)).toHaveAccessibleDescription('De code plakken mag ook.');
-        await page.keyboard.type('482913');
+        await page.keyboard.type('48291375');
         await save(page).click();
         await expect(heading(page, 'Mijn gegevens')).toBeVisible();
         expect(asked(calls)).toHaveLength(2);
@@ -226,7 +226,7 @@ test('a password saved after the fifteen minutes asks for a code, and the passwo
     await expect(password(page)).toHaveValue(FIFTEEN);
     expect(asked(calls)).toEqual([{ email: 'mary@example.org' }]);
     answer = [204];
-    await page.keyboard.type('482913');
+    await page.keyboard.type('48291375');
     await page.keyboard.press('Enter');
     await expect(heading(page, 'Mijn gegevens')).toBeVisible();
     await expect(page.getByRole('alert')).toHaveCount(0);
@@ -304,7 +304,7 @@ test('an earlier code still works after too many requests', async ({ page }) => 
     await save(page).click();
 
     await expect(heading(page, 'Mijn gegevens')).toBeVisible();
-    expect(confirmed(calls)).toEqual([{ challengeId: CHALLENGE, code: '482913' }]);
+    expect(confirmed(calls)).toEqual([{ challengeId: CHALLENGE, code: '48291375' }]);
 });
 
 test('too many wrong codes say how long to wait', async ({ page }) => {
@@ -342,7 +342,7 @@ test('a page that was closed takes the code from the mail and sends no second on
 
     await expect(heading(page, 'Mijn gegevens')).toBeVisible();
     expect(asked(calls)).toHaveLength(1);
-    expect(confirmed(calls)).toEqual([{ challengeId: CHALLENGE, code: '482913' }]);
+    expect(confirmed(calls)).toEqual([{ challengeId: CHALLENGE, code: '48291375' }]);
 });
 
 test('a tap that opens the page in a new tab leaves no code to send in this one', async ({ page, context }) => {
@@ -361,7 +361,7 @@ test('the address of the page alone sends no code', async ({ page }) => {
     const calls = await mockApi(page, { ...startAnswers(), 'POST /auth/login-code': CODE_SENT });
     await page.goto('/app/#/account/details/password');
     await expect(password(page)).toBeVisible();
-    await expect(page.getByText('Tik op "Stuur een nieuwe code". Je krijgt dan een mail op mary@example.org met een code van 6 cijfers. '
+    await expect(page.getByText('Tik op "Stuur een nieuwe code". Je krijgt dan een mail op mary@example.org met een code van 8 cijfers. '
         + 'Zo weten we zeker dat jij het bent.')).toBeVisible();
     await expect(page.getByRole('main').locator('strong')).toHaveText('mary@example.org');
     await expect(newCode(page)).toHaveText('Stuur een nieuwe code');
@@ -371,7 +371,7 @@ test('the address of the page alone sends no code', async ({ page }) => {
 
     await expect(newCode(page)).toHaveText(/^Stuur een nieuwe code \(over (1:00|0:5\d)\)$/);
     await expect(newCode(page)).toBeDisabled();
-    await expect(page.getByText('Je krijgt een mail op mary@example.org met een code van 6 cijfers.')).toBeVisible();
+    await expect(page.getByText('Je krijgt een mail op mary@example.org met een code van 8 cijfers.')).toBeVisible();
     expect(asked(calls)).toHaveLength(1);
 });
 
@@ -418,7 +418,7 @@ test('a walker who stayed logged in sets a password with the keyboard and the co
     await page.keyboard.press('Enter');
     await expect(code(page)).toBeVisible();
     await tabTo(page, code(page));
-    await page.keyboard.type('000000');
+    await page.keyboard.type('00000000');
     await page.keyboard.press('Enter');
     await expect(code(page)).toHaveAccessibleDescription('Deze code klopt niet. Je kunt het nog 4 keer proberen.');
     await page.keyboard.press('ControlOrMeta+A');

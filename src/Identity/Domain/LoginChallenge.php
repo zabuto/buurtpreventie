@@ -12,7 +12,7 @@ use Symfony\Component\Uid\Uuid;
 /**
  * A request for a login code by mail. The code works only together with the id of this challenge, which stays in
  * the browser that asked for it, so a forwarded mail or someone who only sees the mail does not log in. Only a keyed
- * hash of id and code is stored: six digits are a million options, which a plain hash would give away in a second.
+ * hash of id and code is stored: eight digits are few enough options to try them all against a plain hash.
  * An address without a member gets a challenge too, so the answer never tells whether an address belongs to one.
  */
 #[ORM\Entity]

@@ -33,7 +33,7 @@ final class RandomLoginCodeGeneratorTest extends TestCase
      * length shows up.
      */
     #[Test]
-    public function it_makes_codes_of_six_digits_leading_zeros_included(): void
+    public function it_makes_codes_of_eight_digits_leading_zeros_included(): void
     {
         $generator = new RandomLoginCodeGenerator();
         $codes = [];
@@ -41,7 +41,25 @@ final class RandomLoginCodeGeneratorTest extends TestCase
             $codes[] = $generator->newCode();
         }
 
-        $this->assertSame([], \array_values(\array_filter($codes, static fn(string $code): bool => 1 !== \preg_match('/^\d{6}\z/', $code))));
+        $this->assertSame([], \array_values(\array_filter($codes, static fn(string $code): bool => 1 !== \preg_match('/^\d{8}\z/', $code))));
         $this->assertGreaterThan(900, \count(\array_unique($codes)));
+    }
+
+    /**
+     * A smaller range would leave the first digits at zero, and with it fewer codes to guess. A thousand codes miss a
+     * digit at some place less than once in 10^43 runs.
+     */
+    #[Test]
+    public function it_uses_every_digit_at_every_place_of_the_code(): void
+    {
+        $generator = new RandomLoginCodeGenerator();
+        $digits = \array_fill(0, 8, []);
+        for ($code = 1; $code <= 1000; ++$code) {
+            foreach (\str_split($generator->newCode()) as $place => $digit) {
+                $digits[$place][$digit] = true;
+            }
+        }
+
+        $this->assertSame(\array_fill(0, 8, 10), \array_map(\count(...), $digits));
     }
 }

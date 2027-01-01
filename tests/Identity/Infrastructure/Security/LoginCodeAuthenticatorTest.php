@@ -40,9 +40,9 @@ final class LoginCodeAuthenticatorTest extends ApiTestCase
     {
         $client = self::client();
         $jan = self::member();
-        self::challenge($jan, self::CHALLENGE, '482913');
+        self::challenge($jan, self::CHALLENGE, '48291375');
 
-        self::verify($client, self::CHALLENGE, '482913');
+        self::verify($client, self::CHALLENGE, '48291375');
 
         self::assertResponseStatusCodeSame(204);
         $client->request('GET', '/api/v1/_probe-identity');
@@ -54,12 +54,12 @@ final class LoginCodeAuthenticatorTest extends ApiTestCase
     {
         $client = self::client();
         $jan = self::member();
-        self::challenge($jan, self::CHALLENGE, '482913');
+        self::challenge($jan, self::CHALLENGE, '48291375');
         $now = self::service(MockClock::class)->now();
         $invitation = Invitation::issue($jan->id(), 'bpi_' . \str_repeat('a', 64), $now);
         self::service(InMemoryInvitationRepository::class)->add($invitation);
 
-        self::verify($client, self::CHALLENGE, '482913');
+        self::verify($client, self::CHALLENGE, '48291375');
 
         self::assertFalse($invitation->isOpenAt($now));
     }
@@ -69,9 +69,9 @@ final class LoginCodeAuthenticatorTest extends ApiTestCase
     {
         $client = self::client();
         $jan = self::member();
-        self::challenge($jan, self::CHALLENGE, '482913');
+        self::challenge($jan, self::CHALLENGE, '48291375');
 
-        self::verify($client, self::CHALLENGE, '482913', ip: '192.0.2.57');
+        self::verify($client, self::CHALLENGE, '48291375', ip: '192.0.2.57');
 
         self::assertEquals(
             [new AuditedAction('account.logged_in', 'member', $jan->id(), [
@@ -87,9 +87,9 @@ final class LoginCodeAuthenticatorTest extends ApiTestCase
     {
         $client = self::client();
         $jan = self::member();
-        self::challenge($jan, self::CHALLENGE, '482913');
+        self::challenge($jan, self::CHALLENGE, '48291375');
 
-        self::verify($client, self::CHALLENGE, '482913');
+        self::verify($client, self::CHALLENGE, '48291375');
 
         self::assertEquals(
             self::service(MockClock::class)->now(),
@@ -102,9 +102,9 @@ final class LoginCodeAuthenticatorTest extends ApiTestCase
      */
     public static function codesAsTyped(): iterable
     {
-        yield 'in two groups' => ['482 913'];
-        yield 'with a hyphen' => ['482-913'];
-        yield 'with spaces around it' => [' 482913 '];
+        yield 'in two groups' => ['4829 1375'];
+        yield 'with a hyphen' => ['4829-1375'];
+        yield 'with spaces around it' => [' 48291375 '];
     }
 
     #[DataProvider('codesAsTyped')]
@@ -112,7 +112,7 @@ final class LoginCodeAuthenticatorTest extends ApiTestCase
     public function it_takes_the_code_with_the_spaces_and_hyphens_a_member_types_or_pastes(string $typed): void
     {
         $client = self::client();
-        self::challenge(self::member(), self::CHALLENGE, '482913');
+        self::challenge(self::member(), self::CHALLENGE, '48291375');
 
         self::verify($client, self::CHALLENGE, $typed);
 
@@ -124,9 +124,9 @@ final class LoginCodeAuthenticatorTest extends ApiTestCase
     {
         $client = self::client();
         $jan = self::member();
-        self::challenge($jan, self::CHALLENGE, '482913');
+        self::challenge($jan, self::CHALLENGE, '48291375');
 
-        self::verify($client, self::CHALLENGE, '482914', ip: '192.0.2.57');
+        self::verify($client, self::CHALLENGE, '48291376', ip: '192.0.2.57');
 
         self::assertResponseStatusCodeSame(401);
         self::assertSame(
@@ -153,10 +153,10 @@ final class LoginCodeAuthenticatorTest extends ApiTestCase
     {
         $client = self::client();
         $jan = self::member();
-        self::challenge($jan, self::CHALLENGE, '482913');
-        self::challenge(self::member('piet@example.org', 'Piet de Vries', 'Piet V.'), self::OTHER_CHALLENGE, '105729');
+        self::challenge($jan, self::CHALLENGE, '48291375');
+        self::challenge(self::member('piet@example.org', 'Piet de Vries', 'Piet V.'), self::OTHER_CHALLENGE, '10572946');
 
-        self::verify($client, self::OTHER_CHALLENGE, '482913');
+        self::verify($client, self::OTHER_CHALLENGE, '48291375');
 
         self::assertResponseStatusCodeSame(401);
         self::assertSame('urn:buurtpreventie:problem:login_code_wrong', self::json($client)['type'] ?? null);
@@ -169,14 +169,14 @@ final class LoginCodeAuthenticatorTest extends ApiTestCase
     public function it_refuses_even_the_right_code_after_five_wrong_ones(): void
     {
         $client = self::client();
-        self::challenge(self::member(), self::CHALLENGE, '482913');
+        self::challenge(self::member(), self::CHALLENGE, '48291375');
         for ($attempt = 1; $attempt <= 4; ++$attempt) {
-            self::verify($client, self::CHALLENGE, '000000');
+            self::verify($client, self::CHALLENGE, '00000000');
         }
         self::assertSame(1, self::json($client)['attemptsLeft'] ?? null);
-        self::verify($client, self::CHALLENGE, '000000');
+        self::verify($client, self::CHALLENGE, '00000000');
 
-        self::verify($client, self::CHALLENGE, '482913', ip: '192.0.2.58');
+        self::verify($client, self::CHALLENGE, '48291375', ip: '192.0.2.58');
 
         self::assertResponseStatusCodeSame(401);
         self::assertSame(self::CODE_ENDED, self::json($client));
@@ -186,10 +186,10 @@ final class LoginCodeAuthenticatorTest extends ApiTestCase
     public function it_takes_a_code_once(): void
     {
         $client = self::client();
-        self::challenge(self::member(), self::CHALLENGE, '482913');
-        self::verify($client, self::CHALLENGE, '482913');
+        self::challenge(self::member(), self::CHALLENGE, '48291375');
+        self::verify($client, self::CHALLENGE, '48291375');
 
-        self::verify($client, self::CHALLENGE, '482913');
+        self::verify($client, self::CHALLENGE, '48291375');
 
         self::assertResponseStatusCodeSame(401);
         self::assertSame(self::CODE_ENDED, self::json($client));
@@ -203,11 +203,11 @@ final class LoginCodeAuthenticatorTest extends ApiTestCase
     {
         $client = self::client();
         $jan = self::member();
-        self::challenge($jan, self::CHALLENGE, '482913');
-        self::challenge($jan, self::OTHER_CHALLENGE, '105729');
-        self::verify($client, self::CHALLENGE, '482913');
+        self::challenge($jan, self::CHALLENGE, '48291375');
+        self::challenge($jan, self::OTHER_CHALLENGE, '10572946');
+        self::verify($client, self::CHALLENGE, '48291375');
 
-        self::verify($client, self::OTHER_CHALLENGE, '105729');
+        self::verify($client, self::OTHER_CHALLENGE, '10572946');
 
         self::assertResponseStatusCodeSame(401);
         self::assertSame('urn:buurtpreventie:problem:login_code_wrong', self::json($client)['type'] ?? null);
@@ -218,11 +218,11 @@ final class LoginCodeAuthenticatorTest extends ApiTestCase
     {
         $client = self::client();
         $jan = self::member();
-        self::challenge($jan, self::CHALLENGE, '482913');
-        self::challenge($jan, self::OTHER_CHALLENGE, '105729');
-        self::verify($client, self::CHALLENGE, '000000');
+        self::challenge($jan, self::CHALLENGE, '48291375');
+        self::challenge($jan, self::OTHER_CHALLENGE, '10572946');
+        self::verify($client, self::CHALLENGE, '00000000');
 
-        self::verify($client, self::OTHER_CHALLENGE, '105729');
+        self::verify($client, self::OTHER_CHALLENGE, '10572946');
 
         self::assertResponseStatusCodeSame(204);
     }
@@ -231,11 +231,11 @@ final class LoginCodeAuthenticatorTest extends ApiTestCase
     public function it_leaves_the_code_of_another_member_open_when_one_is_used(): void
     {
         $client = self::client();
-        self::challenge(self::member(), self::CHALLENGE, '482913');
-        self::challenge(self::member('piet@example.org', 'Piet de Vries', 'Piet V.'), self::OTHER_CHALLENGE, '105729');
-        self::verify($client, self::CHALLENGE, '482913');
+        self::challenge(self::member(), self::CHALLENGE, '48291375');
+        self::challenge(self::member('piet@example.org', 'Piet de Vries', 'Piet V.'), self::OTHER_CHALLENGE, '10572946');
+        self::verify($client, self::CHALLENGE, '48291375');
 
-        self::verify($client, self::OTHER_CHALLENGE, '105729');
+        self::verify($client, self::OTHER_CHALLENGE, '10572946');
 
         self::assertResponseStatusCodeSame(204);
     }
@@ -254,10 +254,10 @@ final class LoginCodeAuthenticatorTest extends ApiTestCase
     public function it_takes_a_code_for_60_minutes(string $later, int $status): void
     {
         $client = self::client();
-        self::challenge(self::member(), self::CHALLENGE, '482913');
+        self::challenge(self::member(), self::CHALLENGE, '48291375');
 
         self::service(MockClock::class)->modify($later);
-        self::verify($client, self::CHALLENGE, '482913');
+        self::verify($client, self::CHALLENGE, '48291375');
 
         self::assertResponseStatusCodeSame($status);
     }
@@ -276,9 +276,9 @@ final class LoginCodeAuthenticatorTest extends ApiTestCase
     public function it_refuses_an_unknown_challenge_like_one_that_ended(string $challengeId): void
     {
         $client = self::client();
-        self::challenge(self::member(), self::CHALLENGE, '482913');
+        self::challenge(self::member(), self::CHALLENGE, '48291375');
 
-        self::verify($client, $challengeId, '482913');
+        self::verify($client, $challengeId, '48291375');
 
         self::assertResponseStatusCodeSame(401);
         self::assertSame(self::CODE_ENDED, self::json($client));
@@ -292,9 +292,9 @@ final class LoginCodeAuthenticatorTest extends ApiTestCase
     public function it_refuses_every_code_for_an_address_without_a_member_like_a_wrong_code(): void
     {
         $client = self::client();
-        self::challenge(null, self::CHALLENGE, '482913');
+        self::challenge(null, self::CHALLENGE, '48291375');
 
-        self::verify($client, self::CHALLENGE, '482913');
+        self::verify($client, self::CHALLENGE, '48291375');
 
         self::assertResponseStatusCodeSame(401);
         self::assertSame('urn:buurtpreventie:problem:login_code_wrong', self::json($client)['type'] ?? null);
@@ -306,10 +306,10 @@ final class LoginCodeAuthenticatorTest extends ApiTestCase
     {
         $client = self::client();
         $jan = self::member();
-        self::challenge($jan, self::CHALLENGE, '482913');
+        self::challenge($jan, self::CHALLENGE, '48291375');
 
         $jan->deactivate();
-        self::verify($client, self::CHALLENGE, '482913');
+        self::verify($client, self::CHALLENGE, '48291375');
 
         self::assertResponseStatusCodeSame(401);
         self::assertSame(self::CODE_ENDED, self::json($client));

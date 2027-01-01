@@ -7,8 +7,9 @@ namespace App\Identity\Domain;
 use SensitiveParameter;
 
 /**
- * A one-time login code of six digits. Digits only, so 0 and O or 1 and l never get mixed up and a phone offers
- * its number pad.
+ * A one-time login code of eight digits: with the 30 guesses an hour that the limits leave at one address, a year of
+ * guessing has a chance of about 1 in 400. Digits only, so 0 and O or 1 and l never get mixed up and a phone offers its
+ * number pad.
  */
 final readonly class LoginCode
 {
@@ -21,10 +22,10 @@ final readonly class LoginCode
     }
 
     /**
-     * The code in two groups of three, as the mail shows it.
+     * The code in two groups of four, as the mail shows it.
      */
     public static function shown(#[SensitiveParameter] string $code): string
     {
-        return \substr($code, 0, 3) . ' ' . \substr($code, 3);
+        return \substr($code, 0, 4) . ' ' . \substr($code, 4);
     }
 }

@@ -109,7 +109,7 @@ final class AfterCommitDeliveryTest extends KernelTestCase
 
     private function loginCode(): Notification
     {
-        return new Notification($this->jan->id(), 'account.login_code', ['code' => '482 913', 'minutes' => 60]);
+        return new Notification($this->jan->id(), 'account.login_code', ['code' => '4829 1375', 'minutes' => 60]);
     }
 
     /**

@@ -15,7 +15,8 @@ use Symfony\Component\Uid\Uuid;
 
 /**
  * Puts the member with the new credentials version in the token, which the session stores at the end of the
- * request, so the next request finds the same user. A "stay logged in" cookie the request came with is signed anew.
+ * request, so the next request finds the same user. The session gets a new id, so a copy of the earlier one ends like
+ * every other session. A "stay logged in" cookie the request came with is signed anew.
  */
 final readonly class TokenCurrentSession implements CurrentSession
 {
@@ -40,7 +41,12 @@ final readonly class TokenCurrentSession implements CurrentSession
         $renewed = $this->users->loadUserByIdentifier($user->getUserIdentifier());
         $token->setUser($renewed);
 
-        if (true === $this->requests->getMainRequest()?->cookies->has('__Host-buurtpreventie_remember')) {
+        $request = $this->requests->getMainRequest();
+        if (true === $request?->hasPreviousSession()) {
+            $request->getSession()->migrate(destroy: true);
+        }
+
+        if (true === $request?->cookies->has('__Host-buurtpreventie_remember')) {
             $this->rememberMe->createRememberMeCookie($renewed);
         }
     }
