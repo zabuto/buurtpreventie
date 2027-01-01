@@ -492,8 +492,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   its release line, and a floor in `conflict` for `symfony/psr-http-message-bridge` (7.4.27) and `twig/twig` (3.26).
 - An update of Dependabot merges by itself only into `develop`, and only when `composer.lock` changes no package besides
   the ones it names and the update leaves the workflow that decides this alone; any other update waits for a review. A
-  later push to its pull request turns automatic merging off first. The action that reads the update runs in a job of its
-  own that only reads.
+  later push to its pull request turns automatic merging off first, and a required check keeps it from merging when that
+  fails. The action that reads the update runs in a job of its own that only reads.
 - The installation guide asks for PHP-FPM or LiteSpeed, with a way to check it.
 - The weekly look-ahead runs with a token that only reads; a job of its own opens the issue. The issue shows the whole
   report as text, also when the report holds a fence of its own.

@@ -218,6 +218,20 @@ final class DependabotAutomergeTest extends TestCase
     }
 
     /**
+     * Branch protection on develop requires the job by this name. Under another name the required check never reports, and
+     * nothing merges.
+     */
+    #[Test]
+    public function the_job_that_turns_automatic_merging_off_has_the_name_that_branch_protection_requires(): void
+    {
+        $job = CiWorkflow::jobs('dependabot-automerge.yml')['start'] ?? [];
+
+        self::assertSame('Automatic merging off', $job['name'] ?? null);
+        self::assertArrayNotHasKey('continue-on-error', $job);
+        self::assertStringContainsString('"Automatic merging off"', (string) \file_get_contents(\dirname(__DIR__, 2) . '/docs/operations.md'));
+    }
+
+    /**
      * GitHub decides these before any script runs. A pull request into another branch would merge without the checks that
      * develop requires. A job that is skipped skips the jobs that need it.
      */
