@@ -20,8 +20,10 @@ final readonly class CreateApiToken
         #[Assert\Length(max: 100)]
         public string $name,
         #[OA\Property(items: new OA\Items(type: 'string', enum: ['read', 'write', 'admin']))]
-        #[Assert\Count(min: 1)]
-        #[Assert\All([new Assert\NotNull(), new Assert\Choice(callback: [TokenScope::class, 'values'])])]
+        #[Assert\Sequentially([
+            new Assert\Count(min: 1, max: 3),
+            new Assert\All([new Assert\NotNull(), new Assert\Choice(callback: [TokenScope::class, 'values'])]),
+        ])]
         public array $scopes,
         /** At most 365 days ahead. */
         #[Assert\NotBlank]

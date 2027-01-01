@@ -130,9 +130,15 @@ final readonly class CheckHealthController
 
 A use case with input receives it through `#[JsonBody]`; the generator sets that up. It is the `#[MapRequestPayload]` of
 Symfony that takes JSON only (415 for another format) and refuses a field the input lacks (422 with the name of the
-field, through `UnknownFields`); `JsonBodyTest` fails on a controller that maps its body another way. Nelmio cannot read the
-output from a `JsonResponse`, so `#[OA\Response]` names the successful answer: the status with the `…Output` class
-as its schema, or a 204 without a body.
+first fifty fields, through `UnknownFields`); `JsonBodyTest` fails on a controller that maps its body another way.
+Nelmio cannot read the output from a `JsonResponse`, so `#[OA\Response]` names the successful answer: the status with
+the `…Output` class as its schema, or a 204 without a body.
+
+`RequestBodyLimit` refuses a body above 128 KiB under `/api/` with the 413 problem `content_too_large`, before the
+firewall or a controller decodes it. A route that takes a file has the default `_own_body_limit: true` and reads no more
+than it needs itself. The body is validated before the handler asks a voter, so an input with a list caps its length
+with `Assert\Count` in an `Assert\Sequentially` before `Assert\All` looks at the items: a list that is too long gives
+one violation, not one per item.
 
 **Tool.** CheckHealth has none: an AI client has no use for the health check. A use case with a tool is in
 [MCP server](#mcp-server).
@@ -336,38 +342,35 @@ that day leave no trace. Reading itself stays out of the audit log, which would 
 every member.
 
 **Own account.** Everything under `/api/v1/me` is about the member logged in, and the controllers there pass no member
-id: one in a JSON body is refused as an unknown field, with 422. `GET /me` (`GetOwnProfile`) shows the whole profile, and in
-`recentlyAuthenticated` whether the session is recent, so the frontend asks for a code only when one is needed; it is
-always false with an API token. `PATCH /me` (`ChangeOwnContactDetails`) takes phone number, address,
-consent, notifications about open rounds and the language, `nl` or `en`; null removes a phone number or address, empty
-text is refused. Consent, notifications and language go through `ChangeContactConsent`,
-`ChangeOpenRoundNotifications` and `ChangeLanguage`, so they are the same audit actions wherever they change. The
-language is null for a member who has none, such as before the first login, and nobody goes back to none. Name, display
-name and email address stay with the admin, so a hijacked session cannot move the address a login code goes to. `PUT /me/password`
-(`SetPassword`) and `POST /me/tokens` (`CreateApiToken`) need a recent login, otherwise the 403 problem
-`reauthentication_required`; a login or confirmation with a code counts, which is how a member replaces a forgotten password.
-`GuessablePasswords` refuses a password that is easy to guess with 422 `password_too_weak`, one code for every rule so
-the answer does not tell which one a guess broke; the list of common passwords ships with the code, so no password
-leaves the server. A new
-token expires within 365 days and its secret is only in the answer to `POST`. The member gets a mail
-(`account.token_created`) with its name, scopes and expiry, never the secret, so a token they did not make stands out.
-`GET /me/tokens` (`ListApiTokens`) lists the tokens not revoked, with `apiAccess` for whether the admin has tokens
-switched on, and `DELETE /me/tokens/{id}` (`RevokeApiToken`) revokes
-one. `GET /me/activity` (`ListOwnActivity`) gives the member's own audit entries, 50 at a time, and in `next`
-what to send as `before` for the ones after them (`EntryCursor`, the time and id of the last entry), so an entry recorded
-in between repeats none; of an entry about another
-member, such as a role an admin gave, it keeps the action but not who it was about or what changed, and of an entry
-about a round it leaves out which other member joined or left (`ReadableChanges`). An entry about a
-round has the start of that round in `roundStartsAt`, read through `RoundDirectory` once per page; it is null for a
-deleted round and for any other entry. A request with an API token gets no entry about tokens, and its export has neither
-those entries nor the list of tokens, as tokens are managed in the browser only. `GET /me/export`
-(`ExportOwnData`) gathers profile (without `recentlyAuthenticated`, which is about the session), last login
-(`GetOwnAccount`), rounds, reports and comments
-(`ExportOwnPatrolData`), the tokens not revoked and every activity entry through the use cases of each module, and of
-another member it holds a buddy's display name only. What another member or the system did to the member's data stays
-out; a revoked token is in the activity, where its creation and the member's own revocation stand. Its
-`Content-Disposition` names the file after `exportedAt`, on the clock of the Netherlands:
-`buurtpreventie-gegevens-2026-12-25-2047.json`.
+id: one in a JSON body is refused as an unknown field, with 422. `GET /me` (`GetOwnProfile`) shows the whole profile,
+and in `recentlyAuthenticated` whether the session is recent, so the frontend asks for a code only when one is needed;
+it is always false with an API token. `PATCH /me` (`ChangeOwnContactDetails`) takes phone number, address, consent,
+notifications about open rounds and the language, `nl` or `en`; null removes a phone number or address, empty text is
+refused. Consent, notifications and language go through `ChangeContactConsent`, `ChangeOpenRoundNotifications` and
+`ChangeLanguage`, so they are the same audit actions wherever they change. The language is null for a member who has
+none, such as before the first login, and nobody goes back to none. Name, display name and email address stay with the
+admin, so a hijacked session cannot move the address a login code goes to. `PUT /me/password` (`SetPassword`) and `POST
+/me/tokens` (`CreateApiToken`) need a recent login, otherwise the 403 problem `reauthentication_required`; a login or
+confirmation with a code counts, which is how a member replaces a forgotten password. `GuessablePasswords` refuses a
+password that is easy to guess with 422 `password_too_weak`, one code for every rule so the answer does not tell which
+one a guess broke; the list of common passwords ships with the code, so no password leaves the server. A new token
+expires within 365 days and its secret is only in the answer to `POST`. The member gets a mail (`account.token_created`)
+with its name, scopes and expiry, never the secret, so a token they did not make stands out. `GET /me/tokens`
+(`ListApiTokens`) lists the tokens not revoked, with `apiAccess` for whether the admin has tokens switched on, and
+`DELETE /me/tokens/{id}` (`RevokeApiToken`) revokes one. `GET /me/activity` (`ListOwnActivity`) gives the member's own
+audit entries, 50 at a time, and in `next` what to send as `before` for the ones after them (`EntryCursor`, the time and
+id of the last entry), so an entry recorded in between repeats none; of an entry about another member, such as a role an
+admin gave, it keeps the action but not who it was about or what changed, and of an entry about a round it leaves out
+which other member joined or left (`ReadableChanges`). An entry about a round has the start of that round in
+`roundStartsAt`, read through `RoundDirectory` once per page; it is null for a deleted round and for any other entry. A
+request with an API token gets no entry about tokens, and its export has neither those entries nor the list of tokens,
+as tokens are managed in the browser only. `GET /me/export` (`ExportOwnData`) gathers profile (without
+`recentlyAuthenticated`, which is about the session), last login (`GetOwnAccount`), rounds, reports and comments
+(`ExportOwnPatrolData`), the tokens not revoked and the newest 10,000 activity entries through the use cases of each
+module (`activityComplete` is false when there are more, which `GET /me/activity` gives), and of another member it holds
+a buddy's display name only. What another member or the system did to the member's data stays out; a revoked token is in
+the activity, where its creation and the member's own revocation stand. Its `Content-Disposition` names the file after
+`exportedAt`, on the clock of the Netherlands: `buurtpreventie-gegevens-2026-12-25-2047.json`.
 
 **Naming.** Every JSON key, in a body, an answer or a problem, and every query parameter is camelCase
 (`walkerCount`, `existingId`, `groupBy`). Codes and enum values are snake_case (`round_is_full`, `seeking_buddy`,
@@ -486,23 +489,21 @@ with `PATCH /{id}` (`ChangeMeetingPoint`: name and coordinates; `ChangeOutcome`:
 can restore that item instead of adding a look-alike. A domain error adds such members by implementing
 `Shared\Domain\RuleViolationDetails`, which `ProblemResponder` reads.
 
-**Audit log.** `GET /admin/audit` (`ListAuditEntries`, voter attribute `audit.view`, for the admin) gives the whole
-log newest first, 50 entries a page with `nextPage`, narrowed by `member` (what the member did and what was done to
-the member), `action`, `from` and `to` (`AuditFilter`, through `AuditEntryRepository::matching()`); an empty value
-filters nothing, as a form sends a field it leaves empty. Each entry names
-its actor as `member`, `removed_member` or `system`. The Accept header
-picks the format: `application/json`, `application/*`, `*/*`
-or none gives the page as JSON, `text/csv` or `text/*` every matching
-entry at once as a file, and anything else the 406 problem
-`not_acceptable`; the query string cannot ask for a format (`allEntries` is `#[Ignore]`d). The file is read
-in one transaction before the answer starts, in batches of 500, so it holds the entries that were counted and a failure
-halfway is an error, never a shorter file. It has a fixed column order, the changes as JSON and every cell that starts with `=`, `+`, `-`, `@`,
-a tab or a carriage return prefixed with an apostrophe, also after a semicolon or line break, so a spreadsheet never
-runs it as a formula. The file ends before the second of the request (`to` is the start
-of that second, or stays when it is earlier), as the log stores whole seconds. It holds at most
-10,000 entries: more is the 422 problem `too_many_entries` with their `count` (`AuditEntryRepository::countMatching()`),
-never a file cut short that would look complete. IP addresses
-are shortened when the entry is recorded, so the log never holds a full one.
+**Audit log.** `GET /admin/audit` (`ListAuditEntries`, voter attribute `audit.view`, for the admin) gives the whole log
+newest first, 50 entries a page with `nextPage`, narrowed by `member` (what the member did and what was done to the
+member), `action`, `from` and `to` (`AuditFilter`, through `AuditEntryRepository::matching()`); an empty value filters
+nothing, as a form sends a field it leaves empty. A request with an API token gets no entry about tokens, in neither
+format. Each entry names its actor as `member`, `removed_member` or `system`. The Accept header picks the format:
+`application/json`, `application/*`, `*/*` or none gives the page as JSON, `text/csv` or `text/*` every matching entry
+at once as a file, and anything else the 406 problem `not_acceptable`; the query string cannot ask for a format
+(`allEntries` is `#[Ignore]`d). The file is read in one transaction before the answer starts, in batches of 500, so it
+holds the entries that were counted and a failure halfway is an error, never a shorter file. It has a fixed column
+order, the changes as JSON and every cell that starts with `=`, `+`, `-`, `@`, a tab or a carriage return prefixed with
+an apostrophe, also after a semicolon or line break and behind spaces or quotes, so a spreadsheet never runs it as a
+formula. The file ends before the second of the request (`to` is the start of that second, or stays when it is earlier),
+as the log stores whole seconds. It holds at most 10,000 entries: more is the 422 problem `too_many_entries` with their
+`count` (`AuditEntryRepository::countMatching()`), never a file cut short that would look complete. IP addresses are
+shortened when the entry is recorded, so the log never holds a full one.
 
 **Audit chain.** The reasons are in [ADR 0007](adr/0007-audit-hash-chain.md). Every entry takes the next position (`chain_position`) and a hash over what never changes: version,
 position, id, time in whole seconds (UTC), actor id, action, subject, channel, the hash of the changed fields and the
@@ -890,23 +891,20 @@ NelmioApiDocBundle, a development dependency: an installation has neither the bu
 attribute whose class is missing, so controllers and outputs carry theirs in production without harm; any other use of
 the library in `src/` breaks this rule. An app in a folder of its host adds that folder as the server.
 
-The build reads paths, path parameters, request bodies
-(`#[JsonBody]`) and query parameters (`#[MapQueryString]`) from the controllers. The routes the firewall
-answers (`/auth/login`, `/auth/login-code/verify`, `/auth/invitation`, `/auth/confirm`, `/auth/logout`) and the
-`Problem` schema are written out in
-`config/packages/nelmio_api_doc.yaml`. Every controller in the spec
-says in one sentence what it does, as the `summary` of `#[OA\Get]` or the attribute of its other method
-(`OpenApiSummariesTest`): without it, the spec shows the docblock of the method, which is written for developers. It
-names its successful
-answer with `#[OA\Response]`: 200, 201 or 202 with the `…Output` class as a Nelmio `Model`, 204 without a body, or the
-media type of a file such as a brand image.
-`SecurityRequirementsProcessor` in `tools/OpenApi/` names the operations that need no login or refuse an API token; every
-other one takes a session or a token (`securitySchemes`), and `OpenApiSecurityTest` lists the exceptions.
-`ProblemResponsesProcessor` in `tools/OpenApi/` gives every operation its problem answers: 401 and 429 off the
-public paths, 403 there and for any change, 404 with a parameter in the path, 409 for a change off the public paths, 422
-with a body or query parameters, 400 and 415 with a JSON body. It is a swagger-php
-processor rather than a describer, because Nelmio adds bodies and query parameters in processors of its own, after
-every describer. An answer a controller documents itself, such as the 404 of a repeated withdrawal, stays.
+The build reads paths, path parameters, request bodies (`#[JsonBody]`) and query parameters (`#[MapQueryString]`) from
+the controllers. The routes the firewall answers (`/auth/login`, `/auth/login-code/verify`, `/auth/invitation`,
+`/auth/confirm`, `/auth/logout`) and the `Problem` schema are written out in `config/packages/nelmio_api_doc.yaml`.
+Every controller in the spec says in one sentence what it does, as the `summary` of `#[OA\Get]` or the attribute of its
+other method (`OpenApiSummariesTest`): without it, the spec shows the docblock of the method, which is written for
+developers. It names its successful answer with `#[OA\Response]`: 200, 201 or 202 with the `…Output` class as a Nelmio
+`Model`, 204 without a body, or the media type of a file such as a brand image. `SecurityRequirementsProcessor` in
+`tools/OpenApi/` names the operations that need no login or refuse an API token; every other one takes a session or a
+token (`securitySchemes`), and `OpenApiSecurityTest` lists the exceptions. `ProblemResponsesProcessor` in
+`tools/OpenApi/` gives every operation its problem answers: 401 and 429 off the public paths, 403 there and for any
+change, 404 with a parameter in the path, 409 for a change off the public paths, 422 with a body or query parameters,
+400, 413 and 415 with a JSON body. It is a swagger-php processor rather than a describer, because Nelmio adds bodies and
+query parameters in processors of its own, after every describer. An answer a controller documents itself, such as the
+404 of a repeated withdrawal, stays.
 
 **Why.** `CommittedDescriptionTest` fails when the built file differs from what the code gives, so a change to a route,
 input or output reaches the spec. `DescribedApiClient` holds every answer in the endpoint tests to the spec

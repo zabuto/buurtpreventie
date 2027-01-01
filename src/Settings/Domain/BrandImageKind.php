@@ -21,6 +21,9 @@ enum BrandImageKind: string
     private const int MOST_PIXELS = 2048;
     private const int LEAST_ICON_PIXELS = 512;
 
+    /** A progressive JPEG has about ten; each costs a pass over every pixel, whatever it takes in bytes. */
+    private const int MOST_SCANS = 32;
+
     /** Raise its last digit when the drawing of the default icon changes, so browsers that cached the old one fetch it anew. */
     private const string DEFAULT_ICON_VERSION = 'defa017003';
 
@@ -69,6 +72,10 @@ enum BrandImageKind: string
         }
 
         if (!\in_array($image->imageType, self::TYPES, strict: true) || $image->imageType !== $image->fileType) {
+            throw UnsupportedImage::format();
+        }
+
+        if ($image->scans > self::MOST_SCANS) {
             throw UnsupportedImage::format();
         }
 

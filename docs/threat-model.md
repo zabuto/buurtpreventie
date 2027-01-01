@@ -161,9 +161,10 @@ legacy import.
     inactive member, on every request. Enforced: `ApiTokenAuthenticator::authenticate`, `ApiToken::refusalAt`.
   - I8 A token request needs `admin` under `/api/v1/admin/`, `write` for an unsafe method outside `/mcp`, `read`
     otherwise. Enforced: `TokenScopeGuard::requiredScope`.
-  - I9 A token never lists, creates or revokes tokens, of its member or of others; deactivating or erasing a member
-    with an `admin` token revokes theirs. For a token the own-data export leaves its list of tokens out, and the own
-    activity its entries about tokens. Enforced: `TokenManagementGuard`, `ExportOwnDataHandler`, `ListOwnActivityHandler`.
+  - I9 A token never lists, creates or revokes tokens, of its member or of others; deactivating or erasing a member with
+    an `admin` token revokes theirs. For a token the own-data export leaves its list of tokens out, and the own activity
+    and the audit log their entries about tokens. Enforced: `TokenManagementGuard`, `ExportOwnDataHandler`,
+    `ListOwnActivityHandler`, `ListAuditEntriesHandler`.
   - I10 Every token request that passes the scope checks counts towards its token's limits, a list of MCP messages once
     per message. Enforced: `TokenRateLimit`.
 - sinks: `ApiToken::markUsed`, every handler a token reaches
@@ -179,6 +180,9 @@ legacy import.
     tool, or reads only the actor's own data or public data. Enforced: `SymfonyAuthorization`, the voters, policies.
   - I13 A note of a report and the comments of a round go only to its walkers, analysts, coordinators, the system and,
     in the own-data export, their author. Enforced: `ReportReadingPolicy`, `ExportOwnPatrolDataHandler`.
+  - I51 A body above 128 KiB is refused before it is decoded, a list in an input is counted before its items are checked,
+    an answer names at most fifty unknown fields, and the export of own data holds at most 10,000 activity entries.
+    Enforced: `RequestBodyLimit`, `UnknownFields`, `RequestLimitsTest`, `ExportOwnDataHandler`.
   - I14 The last admin cannot lose the `admin` role, be deactivated or be erased. Enforced: `LastAdminGuard`.
   - I15 An error answer carries no exception message. Enforced: `ProblemResponder`.
 - sinks: Doctrine repositories under `src/*/Infrastructure/Persistence/`, member data in outputs, role changes
@@ -207,7 +211,8 @@ legacy import.
     version a setting names, or that of the default icon while none is
     uploaded. Enforced: `BrandImageFile::fromName`, `GetBrandImageHandler`.
   - I22 An upload is taken only as PNG or JPEG by its content, at most 2 MB and 2048 by 2048 pixels, and redrawn as PNG.
-    Enforced: `BrandImageKind`, `GdBrandImageConverter`.
+    A JPEG has one frame, no broken marker and at most 32 scans. Enforced: `BrandImageKind`, `GdBrandImageConverter`,
+    `JpegHeader`.
   - I23 `GET /api/v1/config` gives the contact, the contact links, which can hold an invitation to a group, and the
     version of the app to members only. Enforced: `GetPublicConfigHandler`.
 - sinks: GD decoding, files under the brand image folder, settings that reach mail and the frontend
@@ -222,7 +227,7 @@ legacy import.
   - I25 `app:audit:verify` reports the first entry that is missing, inserted, moved or changed in a hashed value; the
     actor's name is not one (N1). Enforced: `ChainVerifier`.
   - I26 A CSV cell in which `=`, `+`, `-`, `@`, a tab or a carriage return starts a formula, at its start or after a
-    semicolon or line break, gets an apostrophe there. Enforced: `ListAuditEntriesOutput`.
+    semicolon or line break, also behind spaces or quotes, gets an apostrophe there. Enforced: `ListAuditEntriesOutput`.
   - I47 No entry holds an API token, an invitation secret or a field for a password: a field whose name contains `password`,
     `secret`, `token` or `hash` is refused, and a token or invitation secret in a text is cut to its prefix. Enforced: `AuditEntry::of`.
 - sinks: CSV export, erasure of actor names (`EraseActorName`)

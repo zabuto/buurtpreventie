@@ -25,6 +25,7 @@ final readonly class AuditFilterMatch
                 && (null === $this->filter->action || $entry->action() === $this->filter->action)
                 && (null === $this->filter->from || $entry->occurredAt() >= $this->filter->from)
                 && (null === $this->filter->to || $entry->occurredAt() < $this->filter->to)
+                && $entry->subjectType() !== $this->filter->exceptSubjectType
         );
     }
 

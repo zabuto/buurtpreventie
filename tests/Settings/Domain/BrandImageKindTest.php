@@ -28,6 +28,7 @@ final class BrandImageKindTest extends TestCase
         yield 'a tiny JPEG logo' => [BrandImageKind::Logo, new ImageFacts(900, 'image/jpeg', 'image/jpeg', 16, 16)];
         yield 'a logo of exactly 2 MB' => [BrandImageKind::Logo, new ImageFacts(self::TWO_MEGABYTES, 'image/png', 'image/png', 600, 200)];
         yield 'the smallest icon' => [BrandImageKind::Icon, new ImageFacts(20_000, 'image/png', 'image/png', 512, 512)];
+        yield 'a JPEG with 32 scans' => [BrandImageKind::Logo, new ImageFacts(900, 'image/jpeg', 'image/jpeg', 40, 40, scans: 32)];
         yield 'the largest icon' => [BrandImageKind::Icon, new ImageFacts(20_000, 'image/jpeg', 'image/jpeg', 2048, 2048)];
     }
 
@@ -50,6 +51,7 @@ final class BrandImageKindTest extends TestCase
         yield 'a WebP' => [BrandImageKind::Icon, new ImageFacts(500, 'image/webp', 'image/webp', 512, 512), 'format'];
         yield 'an SVG' => [BrandImageKind::Logo, new ImageFacts(500, null, 'image/svg+xml', 0, 0), 'format'];
         yield 'a PNG header on other content' => [BrandImageKind::Logo, new ImageFacts(500, 'image/png', 'application/zip', 100, 100), 'format'];
+        yield 'a JPEG with 33 scans' => [BrandImageKind::Logo, new ImageFacts(900, 'image/jpeg', 'image/jpeg', 40, 40, scans: 33), 'format'];
         yield 'a logo wider than 2048' => [BrandImageKind::Logo, new ImageFacts(500, 'image/png', 'image/png', 2049, 10), 'too_large'];
         yield 'a logo higher than 2048' => [BrandImageKind::Logo, new ImageFacts(500, 'image/png', 'image/png', 10, 2049), 'too_large'];
         yield 'an icon larger than 2048' => [BrandImageKind::Icon, new ImageFacts(500, 'image/png', 'image/png', 2049, 2049), 'too_large'];

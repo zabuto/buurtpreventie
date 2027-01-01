@@ -24,6 +24,14 @@ final class GdBrandImageConverterTest extends TestCase
     }
 
     #[Test]
+    public function it_takes_a_progressive_jpeg_with_as_many_scans_as_allowed(): void
+    {
+        $renditions = new GdBrandImageConverter()->convert(BrandImageKind::Logo, TestImages::jpegWithScans(1200, 400, 32));
+
+        $this->assertSame([512 => [512, 171, 'image/png'], 128 => [384, 128, 'image/png']], self::shapes($renditions));
+    }
+
+    #[Test]
     public function it_turns_an_icon_into_square_pngs_of_every_size(): void
     {
         $renditions = new GdBrandImageConverter()->convert(BrandImageKind::Icon, TestImages::png(1024, 1024));
@@ -101,6 +109,9 @@ final class GdBrandImageConverterTest extends TestCase
         yield 'a GIF' => [BrandImageKind::Logo, TestImages::gif(100, 100), 'format'];
         yield 'a WebP' => [BrandImageKind::Icon, TestImages::webp(512, 512), 'format'];
         yield 'a PNG cut short' => [BrandImageKind::Logo, \substr(TestImages::png(600, 600), 0, 200), 'format'];
+        yield 'a JPEG with a broken marker' => [BrandImageKind::Logo, TestImages::jpegWithLooseBytes(100, 100), 'format'];
+        yield 'a JPEG with 33 scans' => [BrandImageKind::Logo, TestImages::jpegWithScans(40, 40, 33), 'format'];
+        yield 'a JPEG wider than 2048 pixels' => [BrandImageKind::Logo, TestImages::jpeg(2049, 1), 'too_large'];
         yield 'more than 2 MB' => [BrandImageKind::Logo, TestImages::png(10, 10) . \str_repeat("\0", 2 * 1024 * 1024), 'file_size'];
         yield 'more than 2048 pixels wide' => [BrandImageKind::Logo, TestImages::png(2049, 1), 'too_large'];
         yield 'an icon that is not square' => [BrandImageKind::Icon, TestImages::png(600, 500), 'not_square'];

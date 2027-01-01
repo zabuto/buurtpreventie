@@ -17,7 +17,8 @@ final readonly class ExportOwnDataOutput
      *     as GetOwnProfileOutput gives it, without the state of the session
      * @param ListApiTokensOutput|null $tokens the tokens that are not revoked; null for a request with an API token
      * @param list<array{occurredAt: string, action: string, subjectType: string, subjectId: string|null, roundStartsAt: string|null, channel: string, changes: ArrayObject<string, array{old: scalar|null, new: scalar|null}>}> $activity
-     *     every entry, newest first, as ListOwnActivityOutput gives them
+     *     the newest 10,000 entries, newest first, as ListOwnActivityOutput gives them
+     * @param bool $activityComplete false when the member has more entries, which GET /me/activity gives
      */
     public function __construct(
         public string $exportedAt,
@@ -58,6 +59,7 @@ final readonly class ExportOwnDataOutput
         public ExportOwnPatrolDataOutput $patrol,
         public ?ListApiTokensOutput $tokens,
         public array $activity,
+        public bool $activityComplete,
     ) {
     }
 }

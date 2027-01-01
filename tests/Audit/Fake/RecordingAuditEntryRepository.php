@@ -56,6 +56,13 @@ final class RecordingAuditEntryRepository implements AuditEntryRepository
         $this->entries[] = $entry;
     }
 
+    private static function newestFirst(AuditEntry $a, AuditEntry $b): int
+    {
+        $byMoment = $b->occurredAt() <=> $a->occurredAt();
+
+        return 0 === $byMoment ? $b->id()->compare($a->id()) : $byMoment;
+    }
+
     #[Override]
     public function byActor(Uuid $memberId, ?EntryCursor $before, int $limit, ?string $exceptSubjectType = null): array
     {
@@ -66,7 +73,7 @@ final class RecordingAuditEntryRepository implements AuditEntryRepository
         $entries = \array_values(\array_filter($entries, static fn(AuditEntry $entry): bool => $entry->subjectType() !== $exceptSubjectType));
         \usort(
             $entries,
-            static fn(AuditEntry $a, AuditEntry $b): int => [$b->occurredAt(), $b->id()->toRfc4122()] <=> [$a->occurredAt(), $a->id()->toRfc4122()],
+            self::newestFirst(...),
         );
 
         $ids = \array_map(static fn(AuditEntry $entry): string => $entry->id()->toRfc4122(), $entries);
@@ -97,7 +104,7 @@ final class RecordingAuditEntryRepository implements AuditEntryRepository
         $entries = \array_values(\array_filter($this->entries, new AuditFilterMatch($filter)));
         \usort(
             $entries,
-            static fn(AuditEntry $a, AuditEntry $b): int => [$b->occurredAt(), $b->id()->toRfc4122()] <=> [$a->occurredAt(), $a->id()->toRfc4122()],
+            self::newestFirst(...),
         );
 
         return \array_slice($entries, $offset, $limit);

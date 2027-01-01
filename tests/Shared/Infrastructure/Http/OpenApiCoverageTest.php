@@ -45,6 +45,7 @@ final class OpenApiCoverageTest extends WebTestCase
                 403 => $protected || $changes,
                 404 => \str_contains($described['path'], '{'),
                 409 => $protected && $changes,
+                413 => $described['takesJson'],
                 415 => $described['takesJson'],
                 422 => $described['takesInput'],
                 429 => $protected,

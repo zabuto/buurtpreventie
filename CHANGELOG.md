@@ -521,7 +521,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 - The app cleans up sessions itself, whatever the `php.ini` of the host says: each session that starts removes those
   unused for 60 minutes.
 - A login by any method and a new password end the open invitations of the member.
-- A request to `/mcp` above 128 KiB is the 413 problem `content_too_large`.
+- A request to the API or `/mcp` above 128 KiB is the 413 problem `content_too_large`; an uploaded logo or icon takes 2
+  MB.
 - The default icon is drawn once per size and colour, and then comes from the cache.
 - The limits of an API token count every message of an MCP batch, and an MCP subscription ends at once.
 - `mcp:server` asks the scope `read` for resources and prompts, as `/mcp` does.
@@ -564,3 +565,9 @@ versions follow [Semantic Versioning](https://semver.org/).
 - The instructions of the MCP server name every field with text that members type, the names in `walkers`,
   `authorDisplayName` and `meetingPoint` included, so an AI client treats them as data.
 - The check for a new Opengrep release sends its GitHub token to the GitHub API only.
+- A list in an input that is longer than it can be gives one field error, and an answer names at most fifty unknown
+  fields.
+- `GET /api/v1/admin/audit` leaves out the entries about API tokens for a request with an API token.
+- The CSV file of the audit log neutralises a formula behind spaces or quotes too.
+- `GET /api/v1/me/export` holds the newest 10,000 activity entries, with `activityComplete` false when there are more.
+- A JPEG for the logo or icon has one frame, no broken marker and at most 32 scans, otherwise it is refused as `format`.

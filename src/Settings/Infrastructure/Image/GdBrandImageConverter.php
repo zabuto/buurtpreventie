@@ -78,12 +78,16 @@ final readonly class GdBrandImageConverter
     {
         $size = self::quietly(static fn(): array|false => \getimagesizefromstring($content));
 
+        $type = false === $size ? null : $size['mime'];
+        $jpeg = 'image/jpeg' === $type ? JpegHeader::of($content) : null;
+
         return new ImageFacts(
             bytes: \strlen($content),
-            imageType: false === $size ? null : $size['mime'],
+            imageType: 'image/jpeg' === $type && null === $jpeg ? null : $type,
             fileType: (string) new finfo(\FILEINFO_MIME_TYPE)->buffer($content),
-            width: false === $size ? 0 : $size[0],
-            height: false === $size ? 0 : $size[1],
+            width: $jpeg->width ?? (false === $size ? 0 : $size[0]),
+            height: $jpeg->height ?? (false === $size ? 0 : $size[1]),
+            scans: $jpeg->scans ?? 1,
         );
     }
 

@@ -141,7 +141,7 @@ puts the default back with `DELETE`. What a file is follows from its content alo
 
 | Condition | Logo | Icon |
 | --- | --- | --- |
-| `format` | PNG or JPEG | PNG or JPEG |
+| `format` | PNG, or JPEG with one frame, at most 32 scans and no broken marker | the same |
 | `file_size` | at most 2 MB | at most 2 MB |
 | `too_large`, `not_square`, `too_small` | at most 2048 × 2048 pixels, any proportion | square, from 512 × 512 to 2048 × 2048 pixels |
 | Stored as | PNG within 512 × 512 (screen) and within 512 × 128 (mail) | PNG of 512, 192, 180 (Apple) and 32 (favicon) pixels |
@@ -211,11 +211,12 @@ The input of a use case refuses a longer value; the column holds at least as muc
 | Requests with an API token | REST and MCP together, per token: 60 reads a minute, 2000 reads a day and 20 writes an hour, of which MCP over STDIO counts the writes only, then 429 with `Retry-After` (via MCP a tool error with `retryAfter` for a write); counted in files | `config/packages/rate_limiter.yaml` (`token_reads_per_minute`, `token_reads_per_day`, `token_writes_per_hour`) |
 | Mails about a withdrawal | 2 in 24 hours per walker and round, to the other walkers of a round that drops below its minimum; withdrawing itself has no limit | `config/packages/rate_limiter.yaml` (`withdrawal_mails`) |
 | Locks of the limits above | One file per limit and key in `var/lock/<env>/`, so requests at the same moment each count. The PHP user writes there, on a disk that supports `flock()`; the files stay behind, empty and without an address in their name | `config/packages/lock.yaml` |
-| Body of a request to the MCP server | At most 128 KiB, then 413 | `McpBodyLimit` |
+| Body of a request | At most 128 KiB, then 413; an uploaded logo or icon 2 MB | `RequestBodyLimit`, `McpBodyLimit`, `BrandImageKind` |
 | MCP sessions | Only for a client of the handshake era: the negotiated revision and what the client says about itself, one hour, in `var/cache/<env>/mcp-sessions/` | `config/packages/mcp.yaml` |
 | Invitation | `bpi_` and 64 hexadecimal characters, stored as SHA-256; 48 hours, once; a new invitation, a login by any method, a new password, a new email address and a deactivation end the open ones | `Invitation` |
 | Stay logged in | Cookie `__Host-buurtpreventie_remember` for 90 days from the login, however often it is used: `Secure`, `HttpOnly`, `SameSite=Lax`, path `/`, no domain; ends with a new password, a deactivation or a new email address given by someone else | `config/packages/security.yaml` |
 | Recent login | 15 minutes after a login or a confirmation with a code or password; needed for a new password, a new API token, adding a member with a role, changing the email address of a member, changing roles, erasing a member and seeing the secret of an invitation. A console command run as a member counts as recent | `TokenRecentAuthentication`, `RunAs` |
 | Own activity | 50 entries per page, newest first | `ListOwnActivityHandler::PAGE_SIZE` |
-| Audit log of the admin | 50 entries per page, newest first; as CSV every matching entry, at most 10,000, read 500 at a time | `ListAuditEntriesHandler` |
+| Activity in the export of own data | The newest 10,000 entries | `ExportOwnDataHandler` |
+| Audit log of the admin | 50 entries per page, newest first; as CSV every matching entry, at most 10,000, read 500 at a time; without the entries about tokens for a request with an API token | `ListAuditEntriesHandler` |
 | Audit fields | A field name containing `password`, `secret`, `token` or `hash` is refused | `AuditEntry` |
