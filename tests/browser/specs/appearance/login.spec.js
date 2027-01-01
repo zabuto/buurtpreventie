@@ -96,7 +96,7 @@ test('the digits of the code fit their boxes with text at double size', async ({
     await page.getByRole('button', { name: 'Stuur me een code per mail' }).click();
     await page.getByLabel('Code uit de e-mail').fill('48291375');
 
-    await page.evaluate(() => document.documentElement.style.setProperty('font-size', '200%'));
+    await page.evaluate(() => document.documentElement.style.setProperty('font-size', '225%'));
 
     const tooWide = await page.locator('.code span').evaluateAll((boxes) => boxes
         .filter((box) => box.scrollWidth > box.clientWidth)

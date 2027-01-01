@@ -546,7 +546,7 @@ button {
     border-radius: 0.6667rem;
     background: var(--surface);
     /* With large text the boxes stop growing at the width of the screen, and so do their digits. */
-    font-size: min(1.4444rem, 10vw);
+    font-size: min(1.4444rem, 8vw);
     font-weight: 700;
 }
 
