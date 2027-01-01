@@ -49,7 +49,12 @@ final readonly class DeactivateMemberHandler
             $this->authorization->denyUnlessGranted('member.deactivate', $member);
             $this->lastAdminGuard->refuseToLose($member);
 
+            $wasActive = $member->isActive();
             $member->deactivate();
+            if (!$wasActive) {
+                return;
+            }
+
             $this->auditTrail->record(new AuditedAction('member.deactivated', 'member', $member->id()));
 
             ($this->withdrawFromUpcomingRounds)(new WithdrawMemberFromUpcomingRounds($input->memberId));

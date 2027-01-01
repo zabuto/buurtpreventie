@@ -28,7 +28,7 @@ final readonly class RevokeApiTokenHandler
     public function __invoke(RevokeApiToken $input): void
     {
         $this->transaction->run(function () use ($input): void {
-            $token = $this->tokens->get(Uuid::fromString($input->tokenId));
+            $token = $this->tokens->getForUpdate(Uuid::fromString($input->tokenId));
             $this->authorization->denyUnlessGranted('api_token.revoke', $token);
 
             if ($token->revoke($this->clock->now())) {

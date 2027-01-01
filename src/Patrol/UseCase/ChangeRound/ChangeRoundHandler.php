@@ -53,6 +53,8 @@ final readonly class ChangeRoundHandler
     {
         $this->transaction->run(function () use ($input): void {
             $this->actingMember->ensureKeepsRolesUntilCommit('round.change');
+            // Before the round, the order of planning one: the other way round, each could wait for the other.
+            $newMeetingPoint = $input->meetingPointId instanceof Unchanged ? null : $this->meetingPoint($input->meetingPointId);
             $round = $this->rounds->getForUpdate(Uuid::fromString($input->roundId));
             $this->authorization->denyUnlessGranted('round.change', $round);
 
@@ -61,7 +63,7 @@ final readonly class ChangeRoundHandler
             $round->change(
                 new RoundStart(
                     $input->startsAt instanceof Unchanged ? $round->startsAt() : new DateTimeImmutable($input->startsAt),
-                    $input->meetingPointId instanceof Unchanged ? $round->meetingPoint() : $this->meetingPoint($input->meetingPointId),
+                    $input->meetingPointId instanceof Unchanged ? $round->meetingPoint() : $newMeetingPoint,
                     $input->startNote instanceof Unchanged ? $round->startNote() : $input->startNote,
                 ),
                 $this->clock->now(),

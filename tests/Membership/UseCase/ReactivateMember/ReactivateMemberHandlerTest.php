@@ -117,6 +117,16 @@ final class ReactivateMemberHandlerTest extends TestCase
         $this->assertTrue($this->jan->isActive());
     }
 
+    #[Test]
+    public function it_records_nothing_for_a_member_who_is_active(): void
+    {
+        $this->jan->reactivate();
+
+        $this->handler()(new ReactivateMember($this->jan->id()->toRfc4122()));
+
+        $this->assertSame([true, []], [$this->jan->isActive(), $this->auditTrail->recorded]);
+    }
+
     private function handler(?FakeAuthorization $authorization = null, bool $recent = true): ReactivateMemberHandler
     {
         return new ReactivateMemberHandler(

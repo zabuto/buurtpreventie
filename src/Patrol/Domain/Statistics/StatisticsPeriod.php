@@ -36,7 +36,8 @@ final readonly class StatisticsPeriod
 
     /**
      * The period to compare with: whole local months compare with as many months before, so October compares with
-     * all of September; any other period with one just as long right before it.
+     * all of September; any other period with one of as many days right before it. Days count on the local clock, so the
+     * week in which the clocks change compares with the whole week before.
      */
     public function previous(): self
     {
@@ -45,7 +46,13 @@ final readonly class StatisticsPeriod
             return new self(LocalTime::of($this->from)->modify(\sprintf('-%d months', $months)), $this->from);
         }
 
-        return new self($this->from->modify(\sprintf('-%d seconds', $this->to->getTimestamp() - $this->from->getTimestamp())), $this->from);
+        $from = LocalTime::of($this->from);
+        $length = $from->diff(LocalTime::of($this->to));
+
+        return new self(
+            $from->modify(\sprintf('-%d days -%d hours -%d minutes -%d seconds', (int) $length->days, $length->h, $length->i, $length->s)),
+            $this->from,
+        );
     }
 
     private static function wholeMonths(DateTimeImmutable $from, DateTimeImmutable $to): ?int

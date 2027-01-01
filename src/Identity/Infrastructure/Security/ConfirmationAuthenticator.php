@@ -22,7 +22,7 @@ use Symfony\Component\Security\Http\Authenticator\Passport\Passport;
 /**
  * Makes the session of the member recent on POST /api/v1/auth/confirm, before a sensitive action, with a code from
  * POST /api/v1/auth/login-code or with the password. Only the member of the session confirms. A refusal leaves the
- * session and the "stay logged in" cookie (RefusedConfirmation) alone, and only a failure reaches the audit log, as a
+ * session and the "stay logged in" cookie (RefusalThatKeepsCookie) alone, and only a failure reaches the audit log, as a
  * confirmation is no login.
  */
 final class ConfirmationAuthenticator extends AbstractAuthenticator

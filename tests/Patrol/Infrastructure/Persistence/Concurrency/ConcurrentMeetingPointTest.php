@@ -63,6 +63,29 @@ final class ConcurrentMeetingPointTest extends RoundRaceTestCase
         $this->assertSame(['MeetingPointInUse', 1], [$outcome, $this->roundsAt($meetingPoint)]);
     }
 
+    /**
+     * The round that moves is the newest, so its lock covers the place where the walker of a new round is stored.
+     */
+    #[Test]
+    public function a_round_that_moves_to_a_meeting_point_while_another_is_planned_there_succeeds_with_it(): void
+    {
+        $walker = $this->walker();
+        $planner = $this->walker();
+        $meetingPoint = $this->meetingPoint();
+        $round = $this->round($walker, maximumWalkers: 3);
+
+        $this->connection->beginTransaction();
+        $this->connection->fetchOne('SELECT id FROM meeting_point WHERE id = ? FOR UPDATE', [$meetingPoint->toBinary()]);
+        $outcome = $this->whileHoldingTheLock('move', $round, $walker, $meetingPoint, fn() => $this->asWalker(
+            $planner,
+            fn(): CreateRoundOutput => ($this->handlers->create)(
+                new CreateRound(new DateTimeImmutable('+1 day')->format(\DATE_ATOM), meetingPointId: $meetingPoint->toRfc4122()),
+            ),
+        ));
+
+        $this->assertSame(['done', 2], [$outcome, $this->roundsAt($meetingPoint)]);
+    }
+
     private function roundsAt(Uuid $meetingPoint): int
     {
         return $this->numberOf('SELECT COUNT(*) FROM round WHERE meeting_point_id = ?', $meetingPoint);

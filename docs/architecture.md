@@ -273,6 +273,8 @@ an address belongs to a member. `LoginRecorder` writes `account.logged_in` with 
 address without its last byte (IPv4) or last 80 bits (IPv6). A failed attempt is recorded once the answer has left
 (`Deferral`). An attempt on an unknown address goes to the log only, without the address. Five failed attempts on
 one address from one IP address within 15 minutes, or 30 from one IP address within an hour, give 429 with `Retry-After`; a successful login clears the first count only.
+A "stay logged in" cookie that comes in above the limit is refused too, but stays for when the limit has passed
+(`RefusalThatKeepsCookie`).
 `POST /api/v1/auth/logout` ends the session and clears its cookie. Login and logout take `POST` only.
 
 **Login code.** `POST /api/v1/auth/login-code` (`RequestLoginCode`) takes `{email}` and always answers 202 with a
@@ -282,7 +284,8 @@ stores a challenge without a member before it is answered. The address is looked
 (`Deferral`), and the challenge of a member gets its owner then, so neither the time of the answer nor an early attempt
 tells either; a failure there reaches the log only. `LoginCodeRequestThrottle` allows 3 requests per address and IP
 address, 6 per address from all IP addresses and 10 per IP address (per /64 network for IPv6) in an hour, then 429 with
-`Retry-After`. A logged-in member who asks for a code to their own address has 3 an hour that nobody else uses up. An
+`Retry-After`. A logged-in member who asks for a code to their own address has 3 an hour that nobody else uses up; a
+request with an API token counts like one of nobody logged in. An
 earlier code of the member keeps working until one is used, which ends the others. `POST /api/v1/auth/login-code/verify`
 takes `{challengeId, code}`; spaces and hyphens in the code do not count. `LoginCodeCheck` stores the attempt before it
 answers: a wrong code is the 401 problem `login_code_wrong` with `attemptsLeft`, a challenge that is unknown, used,
@@ -456,7 +459,7 @@ incidents per local month, without notes or authors, over a period of at most 36
 /stats?from=&to=&groupBy=` (`RoundStatistics`, voter attribute `round.statistics`, for analysts and coordinators) counts
 per local month, weekday or daypart (`StatisticsGrouping`) how the rounds of such a period went: planned, walked, not
 walked, cancelled, still to come and incidents, with percentages over the rounds that are over (`RoundTally`), next to
-the period before (`StatisticsPeriod::previous()`: as many whole months before, or one just as long). Every group of the
+the period before (`StatisticsPeriod::previous()`: as many whole months before, or as many days on the local clock). Every group of the
 period is in the answer, also without rounds. The status of a round is derived, so the handler counts in PHP over the
 rounds of the period, and never per walker. `GET /rounds/{id}/history` (`GetRoundHistory`, Audit,
 `audit.view_round_history`) gives a coordinator the audit entries about the round, oldest first, through
@@ -663,7 +666,8 @@ withdraws makes the round lapse.
 
 **Scope and failures.** `McpServerFactory` builds the server of the bundle with a reference handler of this app around
 the one of the SDK (`config/services.yaml`). `ScopedReferenceHandler` asks `read` for a tool with `readOnlyHint: true`
-and `write` for any other, before the tool runs. `ProblemReferenceHandler` turns a failed tool call into a result with
+and `write` for any other, before the tool runs. `KnownArgumentsReferenceHandler` refuses an argument the tool does not
+have, which the SDK would drop in silence, with the field errors REST gives an unknown field. `ProblemReferenceHandler` turns a failed tool call into a result with
 `isError: true` and the problem REST would answer (`Problem`, `ProblemResponses::body()`): code, translated title,
 field errors and details; an unexpected failure is `internal_error` without details, logged. The bundle keeps its
 lookup of tools private, so `McpElements` gives the SDK the tools, prompts and resources by class.

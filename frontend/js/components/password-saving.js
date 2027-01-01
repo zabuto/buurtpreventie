@@ -1,6 +1,6 @@
 import { call, NoConnection } from '../api.js';
 import { t } from '../i18n.js';
-import { failureText } from './message.js';
+import { failureText, focusOnError } from './message.js';
 import { isTooShort, refusedPassword } from './password-field.js';
 
 /**
@@ -53,7 +53,7 @@ export class PasswordSaving {
         this.fieldError = text;
         this.host.requestUpdate();
         await this.host.updateComplete;
-        this.host.querySelector('#password').focus();
+        focusOnError(this.host.querySelector('#password'));
     }
 
     async showFailure(error) {

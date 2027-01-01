@@ -84,6 +84,16 @@ final class DeactivateMemberHandlerTest extends TestCase
     }
 
     #[Test]
+    public function it_records_nothing_for_a_member_who_is_inactive(): void
+    {
+        $this->jan->deactivate();
+
+        $this->handler()(new DeactivateMember($this->jan->id()->toRfc4122()));
+
+        $this->assertSame([false, []], [$this->jan->isActive(), $this->auditTrail->recorded]);
+    }
+
+    #[Test]
     public function it_withdraws_the_member_from_rounds_that_have_not_started(): void
     {
         $round = $this->upcomingRoundWithJan();

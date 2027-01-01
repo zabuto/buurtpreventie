@@ -155,6 +155,7 @@ final class ContactLinksTest extends TestCase
     {
         yield 'no name' => [['link' => 'https://example.org/report'], 'contactLinks[0][name]'];
         yield 'no link' => [['name' => 'Report'], 'contactLinks[0][link]'];
+        yield 'misspelled explanation' => [[...self::report(), 'explaination' => 'Share what you see.'], 'contactLinks[0][explaination]'];
         yield 'number as name' => [[...self::report(), 'name' => 5], 'contactLinks[0][name]'];
         yield 'list as link' => [[...self::report(), 'link' => []], 'contactLinks[0][link]'];
         yield 'switch as explanation' => [[...self::report(), 'explanation' => false], 'contactLinks[0][explanation]'];
@@ -169,7 +170,7 @@ final class ContactLinksTest extends TestCase
      */
     #[Test]
     #[DataProvider('refusedTexts')]
-    public function it_names_the_field_that_is_empty_too_long_or_no_text(array $row, string $field): void
+    public function it_names_the_field_that_is_unknown_empty_too_long_or_no_text(array $row, string $field): void
     {
         $refusal = $this->refusalOf([$row]);
 

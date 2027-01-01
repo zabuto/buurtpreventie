@@ -62,7 +62,8 @@ services:
             $secret: '%kernel.secret%'
 
     # The MCP server of the bundle, with reference handlers of this app around the SDK's own: the outer one reports a
-    # failed tool call as a problem, the next one checks the scope of the token, the inner one reads fresh data.
+    # failed tool call as a problem, the next ones check the scope of the token and the names of the arguments, the inner
+    # one reads fresh data.
     mcp.server.buurtpreventie:
         class: Mcp\Server
         factory: ['App\Shared\Infrastructure\Mcp\McpServerFactory', 'build']
@@ -75,6 +76,11 @@ services:
     App\Shared\Infrastructure\Mcp\FreshDataReferenceHandler:
         decorates: app.mcp.references
         decoration_priority: 20
+        arguments: { $inner: '@.inner' }
+
+    App\Shared\Infrastructure\Mcp\KnownArgumentsReferenceHandler:
+        decorates: app.mcp.references
+        decoration_priority: 15
         arguments: { $inner: '@.inner' }
 
     App\Identity\Infrastructure\Mcp\ScopedReferenceHandler:

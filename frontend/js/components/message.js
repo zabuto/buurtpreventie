@@ -13,13 +13,24 @@ export function fieldError(id, text) {
     return html`<p class="field-error" id=${id}>${icon('alert')}<span>${text}</span></p>`;
 }
 
+/**
+ * Moves the focus to a field that got an error. A screen reader reads the error with the field once it gets the focus.
+ * After Enter in that field it has the focus already, and focus() alone would leave the error unread.
+ */
+export function focusOnError(field) {
+    if (field === document.activeElement) {
+        field.blur();
+    }
+    field.focus();
+}
+
 /** Shows the `errors` of a form at the fields with those ids, and moves the focus to the first of them. */
 export async function showFieldErrors(form, errors) {
     form.fieldErrors = errors;
     await form.updateComplete;
     const first = Array.from(form.querySelectorAll('input')).find(({ id }) => errors[id]);
     if (first) {
-        first.focus();
+        focusOnError(first);
     }
 }
 

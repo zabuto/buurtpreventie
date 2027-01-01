@@ -131,6 +131,17 @@ export async function clickTwice(page, target) {
     release();
 }
 
+/** Presses Enter in a field that has the focus, and gives how often the field gets the focus after that. */
+export async function enterAndCountFocus(field) {
+    await field.evaluate((element) => {
+        element.dataset.timesFocused = '0';
+        element.addEventListener('focus', () => { element.dataset.timesFocused = String(Number(element.dataset.timesFocused) + 1); });
+    });
+    await field.page().keyboard.press('Enter');
+
+    return () => field.evaluate((element) => Number(element.dataset.timesFocused));
+}
+
 /** Every tap area is at least 44 by 44 pixels, except a link within a sentence. */
 async function expectTapAreas(page) {
     const small = await page.locator('a, button, input').evaluateAll((elements) => elements

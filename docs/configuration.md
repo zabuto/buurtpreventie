@@ -79,7 +79,7 @@ the municipality takes reports, or a phone number. Each row holds plain text:
 | `link` | An https address with a host and no user name, or a phone number of at least five digits; at most 255 characters | `https://example.org/melden`, `14 0123` |
 | `explanation` | Text, at most 100 characters; empty, null or left out for none | `Deel hier wat je in de buurt ziet.` |
 
-- A field outside its rule is refused with 422 `invalid_contact_link`, and `112` as a link with 422
+- A field outside its rule, or one a row does not have, is refused with 422 `invalid_contact_link`, and `112` as a link with 422
   `emergency_number_as_contact_link`: the app has one button for that number, which no setting changes. Both name the row,
   counted from 0, and the field in `field`, such as `contactLinks[1][link]`.
 - Without rows, members read nowhere in the app how to report something to the municipality.
@@ -208,9 +208,9 @@ The input of a use case refuses a longer value; the column holds at least as muc
 | API token name | One line of at most 100 characters, without a web address or a sign that turns the reading direction | `CreateApiToken` |
 | API token expiry | Always, after the moment of creation and at most 365 days later | `ApiToken::MAXIMUM_LIFETIME_IN_DAYS` |
 | Session | Cookie `__Host-buurtpreventie_session`: `Secure`, `HttpOnly`, `SameSite=Lax`, path `/`, no domain; files in `sessions/<env>/` under `STATE_DIR`; a new id at a login, a confirmation and a new password, which ends the one before it. A session nobody used for 60 minutes does not open, and its file is removed as soon as any session starts, whatever the `php.ini` of the host says. A session that starts from the stay-logged-in cookie ends with that cookie, unless the member confirms it | `config/packages/framework.yaml`, `ExpiringSessionFiles`, `MemberUser::$sessionEndsAt` |
-| Failed logins | 5 per address (or login challenge, or invitation) and IP address in 15 minutes, 30 per IP address in an hour, for IPv6 per /64 network, then 429; a successful login clears the first count | `config/packages/rate_limiter.yaml` |
+| Failed logins | 5 per address (or login challenge, or invitation) and IP address in 15 minutes, 30 per IP address in an hour, for IPv6 per /64 network, then 429; a successful login clears the first count, and a "stay logged in" cookie refused by the limit stays | `config/packages/rate_limiter.yaml` |
 | Login code | Eight digits, 60 minutes, once, at most 5 attempts; a code that is used, a new password, a new email address, a deactivation and an erasure end the other open codes of the member | `LoginChallenge` |
-| Login code requests | 3 per address and IP address, 6 per address from all IP addresses and 10 per IP address in an hour, for IPv6 per /64 network, then 429; a logged-in member who asks for their own address has 3 an hour instead | `config/packages/rate_limiter.yaml` |
+| Login code requests | 3 per address and IP address, 6 per address from all IP addresses and 10 per IP address in an hour, for IPv6 per /64 network, then 429; a logged-in member who asks for their own address has 3 an hour instead, which a request with an API token never uses | `config/packages/rate_limiter.yaml` |
 | Requests with an API token | REST and MCP together, per token: 60 reads a minute, 2000 reads a day and 20 writes an hour, of which MCP over STDIO counts the writes only, then 429 with `Retry-After` (via MCP a tool error with `retryAfter` for a write); counted in files | `config/packages/rate_limiter.yaml` (`token_reads_per_minute`, `token_reads_per_day`, `token_writes_per_hour`) |
 | Mails about a withdrawal | 2 in 24 hours per walker and round, to the other walkers of a round that drops below its minimum; withdrawing itself has no limit | `config/packages/rate_limiter.yaml` (`withdrawal_mails`) |
 | Locks of the limits above | One file per limit and key in `lock/<env>/` under `STATE_DIR`, so requests at the same moment each count. The PHP user writes there, on a disk that supports `flock()`; the files stay behind, empty and without an address in their name | `config/packages/lock.yaml` |
