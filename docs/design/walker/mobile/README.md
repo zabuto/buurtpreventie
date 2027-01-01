@@ -2,7 +2,8 @@
 
 Approved screens for the **walker** role on a **phone** (390 × 844 CSS pixels). The canvas "Buurtpreventie v4 —
 schermen" (page Mobile) is the workshop; this folder is the recorded version, so the frontend can be checked without
-access to the canvas. Only a screen with status "approved" is built.
+access to the canvas. Only a screen with status "approved" is built. The two pages that the server gives itself are in
+[server-pages](../../server-pages/README.md).
 
 ## Conventions
 

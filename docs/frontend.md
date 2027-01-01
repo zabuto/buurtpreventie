@@ -150,10 +150,10 @@ A sensitive action needs a login or a confirmation of at most fifteen minutes ag
 `Confirmation`, renders its parts once `isReady`, and goes on when `confirm()` gives true. The rules a walker sees are
 in [confirm-identity.md](design/walker/mobile/confirm-identity.md).
 
-- The link to the page has `@click=${askForCode}`: that tap asks `GET /me` whether a code is needed and sends the mail.
-  Opening the address in another way sends none, because an address gets three codes an hour and a link on another site
-  could use them up. Without a request for a code on the device the page tells how to get one, instead of promising a
-  mail.
+- The link to the page has `@click=${markCodeWanted}`: that tap asks `GET /me` whether a code is needed and sends the
+  mail. Opening the address in another way sends none, because an address gets three codes an hour and a link on another
+  site could use them up. Without a request for a code on the device the page tells how to get one, instead of promising
+  a mail.
 - The code is checked before the rest of the form. It works once, so after it the page asks for no code, also when the
   password or another field is refused.
 - When the API answers `reauthentication_required`, the page calls `require()`: it sends a code, says why and keeps what

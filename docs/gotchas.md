@@ -133,8 +133,8 @@ Things that are not obvious and cost time when you do not know them.
 - **A `+` in a query string reads as a space**, so `?from=2026-11-16T00:00:00+01:00` fails validation. A client sends
   `%2B` or an offset `Z`.
 - **A route parameter does not reach `#[JsonBody]`.** For an id in the path, the controller fills the id of
-  the input with the serializer context `default_constructor_arguments` and replaces it with the one from the path.
-  The property carries `#[Ignore]`, so a body that names the id gets 422.
+  the input with the serializer context `default_constructor_arguments` (`JsonBody::ID_FROM_PATH`) and replaces it with
+  the one from the path. The property carries `#[Ignore]`, so a body that names the id gets 422.
 - **`allow_extra_attributes => false` alone answers an unknown field with 500**: the framework does not turn the
   `ExtraAttributesException` of the serializer into an answer. `UnknownFields` makes it a 422 with violations.
 
