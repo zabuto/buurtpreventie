@@ -421,7 +421,7 @@ for (const [state, answer, message] of [
     ['an expired code', refused('login_code_ended'), 'Deze code werkt niet meer. Een code werkt een uur. Vraag een nieuwe code aan.'],
     ['the last wrong code', refused('login_code_wrong', { attemptsLeft: 0 }), 'Je hebt 5 keer een verkeerde code ingevuld. Deze code werkt daarom niet meer.'],
 ]) {
-    test(`${state} makes way for a new one`, async ({ page }) => {
+    test(`after ${state} the walker asks for a new one on the same page`, async ({ page }) => {
         const calls = await askForCode(page, { 'POST /auth/login-code/verify': answer });
         await code(page).fill('12345678');
         await logIn(page).click();

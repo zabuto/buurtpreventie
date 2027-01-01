@@ -93,7 +93,7 @@ test('a choice holds after a reload and after logging out', async ({ page }) => 
 });
 
 // A choice that waits for the app would show the other colours and size for a moment.
-test('a choice is there before the app is', async ({ page }) => {
+test('a choice shows before the app has loaded', async ({ page }) => {
     await openDisplay(page);
     await choice(scheme(page), 'Donker').check();
     await choice(size(page), 'Extra groot').check();

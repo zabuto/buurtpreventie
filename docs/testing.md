@@ -241,6 +241,8 @@ time: three parts per engine.
 | `specs/appearance/` | per engine at 320, 360 and 390 px, light and dark, and on a phone held sideways (568 by 320 px) in light | axe-core (WCAG 2.2 A and AA, contrast included), tap areas of 44 px, focus that stays in view, no movement for who asked for none, and no sideways scroll, also with text at twice its size |
 | `syntax.test.js` | in Node | Every script is ES2021, the notice for old browsers ES5 |
 
+- **A name in `specs/appearance/`** gives the state of the screen, such as `the login page with empty fields`. Each of
+  those tests checks the whole list in the table, through `expectGoodAppearance()`, and a failure names the check.
 - **Every test fails** on an error in the console, an uncaught error and anything the Content-Security-Policy refuses
   (`support/test.js`).
 - **The app runs for real.** `serve.js` empties the database `buurtpreventie_browser`, runs the migrations, loads the

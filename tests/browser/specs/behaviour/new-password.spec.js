@@ -145,7 +145,7 @@ for (const [state, answer] of [
     ['wrong five times', refused('login_code_wrong', { attemptsLeft: 0 })],
     ['too old or used', refused('login_code_ended')],
 ]) {
-    test(`a code that is ${state} makes way for a new one, and the password stays`, async ({ page }) => {
+    test(`after a code that is ${state} the member asks for a new one, and the password stays`, async ({ page }) => {
         let next = answer;
         const calls = await openNewPassword(page, { 'POST /auth/confirm': () => next });
         await fillIn(page);

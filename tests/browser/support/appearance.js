@@ -1,24 +1,24 @@
 import { expect, expectAccessible, expectReflow, tabKey } from './test.js';
 
-/** What the focus is on, when it is in the screen itself, and whether its first and last line can be seen. */
-function focusInScreen() {
-    const element = document.activeElement;
-    if (!element.closest('main')) {
-        return { isVisible: true };
+/** The name of the element with the focus when a bar or the edge of the screen covers its top or bottom, otherwise null. */
+function nameOfCoveredFocus() {
+    const focused = document.activeElement;
+    if (!focused.closest('main')) {
+        return null;
     }
-    const box = element.getBoundingClientRect();
+    const box = focused.getBoundingClientRect();
     const middle = box.left + box.width / 2;
-    const barTop = document.querySelector('.bottom')?.getBoundingClientRect().top ?? window.innerHeight;
-    const insideTheLine = 6;
-    // An element higher than the room between the bars shows its start.
-    const lines = box.height < Math.min(barTop, window.innerHeight) / 2 ? [box.top + insideTheLine, box.bottom - insideTheLine] : [box.top + insideTheLine];
-    const isVisible = lines.every((line) => {
-        const found = document.elementFromPoint(middle, line);
+    const justInside = 6;
+    const isInSight = (height) => {
+        const found = document.elementFromPoint(middle, height);
 
-        return found !== null && (element.contains(found) || found.contains(element));
-    });
+        return found !== null && (focused.contains(found) || found.contains(focused));
+    };
+    if (isInSight(box.top + justInside) && isInSight(box.bottom - justInside)) {
+        return null;
+    }
 
-    return { isVisible, name: element.textContent.trim().replace(/\s+/g, ' ') || element.id };
+    return focused.textContent.trim().replace(/\s+/g, ' ') || focused.id;
 }
 
 /** WCAG 2.4.11: who walks through the page with Tab, forward and back, always sees where the focus is. */
@@ -27,7 +27,7 @@ async function expectFocusInView(page) {
     for (const key of ['Tab', 'Shift+Tab']) {
         for (let presses = 0; presses < count; presses++) {
             await page.keyboard.press(tabKey(page, key));
-            await expect.poll(() => page.evaluate(focusInScreen), `the focus after ${key}`).toMatchObject({ isVisible: true });
+            await expect.poll(() => page.evaluate(nameOfCoveredFocus), `the element with the focus after ${key} is covered`).toBeNull();
         }
     }
 }
