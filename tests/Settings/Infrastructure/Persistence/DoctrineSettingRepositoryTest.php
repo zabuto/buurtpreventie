@@ -54,4 +54,25 @@ final class DoctrineSettingRepositoryTest extends KernelTestCase
 
         $this->assertNull($read);
     }
+
+    /**
+     * Reading the settings for a change adds the row, so it is there for every read after that.
+     */
+    #[Test]
+    public function it_gives_every_setting_without_the_row_that_a_change_locks(): void
+    {
+        $name = 'test.' . Uuid::v7()->toRfc4122();
+        $this->repository->add(Setting::of($name, '2'));
+        $this->entityManager->flush();
+
+        $forUpdate = $this->entityManager->wrapInTransaction($this->repository->allForUpdate(...));
+        $read = $this->repository->all();
+
+        $this->assertSame('', $this->entityManager->getConnection()->fetchOne("SELECT value FROM setting WHERE name = 'lock'"));
+        foreach (['all' => $read, 'for update' => $forUpdate] as $kind => $settings) {
+            $names = \array_map(static fn(Setting $setting): string => $setting->name(), $settings);
+            $this->assertContains($name, $names, $kind);
+            $this->assertNotContains('lock', $names, $kind);
+        }
+    }
 }
