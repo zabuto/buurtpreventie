@@ -226,6 +226,7 @@ the request, and a third the MCP server at `/mcp`:
 
 | Firewall | Takes | Authenticator | Channel |
 | --- | --- | --- | --- |
+| `brand_images` | The logo and icons under `/api/v1/media/brand/` | None, so no session is read or started | none |
 | `mcp` | Every request to `/mcp`, with or without a header | `Identity\Infrastructure\Security\ApiTokenAuthenticator` | `mcp` |
 | `api_token` | Every API request with an `Authorization` header, whatever its scheme | `Identity\Infrastructure\Security\ApiTokenAuthenticator` | `api` |
 | `browser` | Every other request, with a session | `PasswordAuthenticator`, `LoginCodeAuthenticator`, `InvitationAuthenticator`, `ConfirmationAuthenticator` and Symfony's `remember_me`, all in `Identity\Infrastructure\Security` except the last | `web` |
@@ -542,17 +543,19 @@ of Settings: `GetReminderLeadTime` for `SendReminders` and `ChangeRound`, `GetOp
 `GetStaffingDefaults` for `CreateRound`, `GetApiTokenAccess` for the token authenticator, `CreateApiToken` and
 `ListApiTokens`, `GetMcpAccess` for the MCP server, `GetPublicConfig` for its resource and prompts.
 
-`GET` and `PATCH /admin/settings` (`GetSettings`, `ChangeSettings`) read and change every setting but
-the images, `PUT` and `DELETE /admin/settings/images/{logo|icon}` (`ChangeBrandImage`, `RemoveBrandImage`) the
-images, all for the admin (`settings.view`, `settings.change`). `BrandImages` stores every size of an upload before
-the setting names its version, and `UnusedBrandImages` removes the previous files through `Transaction::afterCommit()`, unless the
-setting names them once more by then, so a reader always finds the files the setting names; a file it cannot remove then is logged and left, as the change is stored. A
-stored file it cannot read is an error, never an empty image under a name that browsers keep for a year; a mail goes out without that logo, with an error in the log. `GET /media/brand/{file}` (`GetBrandImage`) is public: `BrandImageFile`
-reads kind, size and version from the name, and anything outside that pattern, or a version no setting names, is not
-found before a path is made; while no icon is uploaded, the version `BrandImageKind::defaultVersion()` names the icon
-of `DefaultBrandIcon`: the logo of the app (`HouseLogo`) on the primary colour, which that version ends in.
-`CachedDefaultBrandIcon` has each size drawn once per colour. The answer keeps `Cache-Control: public` for a logged-in member too, through the header Symfony reads to leave the cache headers
-of a session alone.
+`GET` and `PATCH /admin/settings` (`GetSettings`, `ChangeSettings`) read and change every setting but the images, `PUT`
+and `DELETE /admin/settings/images/{logo|icon}` (`ChangeBrandImage`, `RemoveBrandImage`) the images, all for the admin
+(`settings.view`, `settings.change`). `BrandImages` stores every size of an upload before the setting names its version,
+and `UnusedBrandImages` removes the previous files through `Transaction::afterCommit()`, unless the setting names them
+once more by then, so a reader always finds the files the setting names; a file it cannot remove then is logged and
+left, as the change is stored. A stored file it cannot read is an error, never an empty image under a name that browsers
+keep for a year; a mail goes out without that logo, with an error in the log. `GET /media/brand/{file}`
+(`GetBrandImage`) is public: `BrandImageFile` reads kind, size and version from the name, and anything outside that
+pattern, or a version no setting names, is not found before a path is made; while no icon is uploaded, the version
+`BrandImageKind::defaultVersion()` names the icon of `DefaultBrandIcon`: the logo of the app (`HouseLogo`) on the
+primary colour, which that version ends in. `CachedDefaultBrandIcon` has each size drawn once per colour. The path has a
+firewall of its own without security (`brand_images`), so the answer never holds a session cookie and keeps
+`Cache-Control: public` for a logged-in member too: a shared cache may store it.
 
 `GET /config` (`GetPublicConfig`) gives the frontend name, colours, logo and icons, the welcome and emergency text and
 the staffing defaults, to anyone; `contact`, `contactLinks` and `version` keep their keys with

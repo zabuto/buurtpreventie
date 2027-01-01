@@ -15,6 +15,7 @@ use App\Shared\Domain\Role;
 use App\Shared\Infrastructure\Security\RunAs;
 use App\Tests\Support\InMemoryKernel;
 use DateTimeImmutable;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -122,6 +123,58 @@ final class RememberMeTest extends PasswordLoginTestCase
         ));
         self::assertNotNull($atLogin);
         self::assertSame($atLogin, self::rememberMeCookie($client)?->getValue());
+    }
+
+    /**
+     * A session lasts as long as somebody uses it, so one that outlives the cookie would let a copy of the cookie work
+     * past its 90 days. The browser drops the cookie at its end, which the test does by hand.
+     *
+     * @return iterable<string, array{string, int}>
+     */
+    public static function momentsAroundTheEnd(): iterable
+    {
+        yield 'a minute before the end' => ['-1 minute', 200];
+        yield 'at the end' => ['+0 seconds', 401];
+    }
+
+    #[DataProvider('momentsAroundTheEnd')]
+    #[Test]
+    public function it_ends_a_session_from_the_cookie_together_with_the_cookie(string $fromTheEnd, int $status): void
+    {
+        $client = self::client(['HTTPS' => 'on']);
+        self::memberWithPassword();
+        self::logIn($client, 'jan@example.org', self::PASSWORD, rememberMe: true);
+        $end = new DateTimeImmutable('@' . self::rememberMeCookie($client)?->getExpiresTime());
+        self::endSession($client);
+        $client->request('GET', '/api/v1/_probe-identity');
+        self::assertResponseIsSuccessful();
+        $client->getCookieJar()->expire('__Host-buurtpreventie_remember');
+        $client->request('GET', '/api/v1/_probe-identity');
+
+        self::service(MockClock::class)->modify($end->modify($fromTheEnd)->format(\DATE_ATOM));
+        $client->request('GET', '/api/v1/_probe-identity');
+        $client->request('GET', '/api/v1/_probe-identity');
+
+        self::assertResponseStatusCodeSame($status);
+    }
+
+    #[Test]
+    public function it_keeps_a_session_past_the_cookie_once_the_member_confirms_it(): void
+    {
+        $client = self::client(['HTTPS' => 'on']);
+        self::memberWithPassword();
+        self::logIn($client, 'jan@example.org', self::PASSWORD, rememberMe: true);
+        $end = new DateTimeImmutable('@' . self::rememberMeCookie($client)?->getExpiresTime());
+        self::endSession($client);
+        $client->request('GET', '/api/v1/_probe-identity');
+        $client->jsonRequest('POST', '/api/v1/auth/confirm', ['password' => self::PASSWORD]);
+        self::assertResponseStatusCodeSame(204);
+        $client->getCookieJar()->expire('__Host-buurtpreventie_remember');
+
+        self::service(MockClock::class)->modify($end->modify('+1 minute')->format(\DATE_ATOM));
+        $client->request('GET', '/api/v1/_probe-identity');
+
+        self::assertResponseIsSuccessful();
     }
 
     #[Test]

@@ -564,3 +564,6 @@ versions follow [Semantic Versioning](https://semver.org/).
 - The instructions of the MCP server name every field with text that members type, the names in `walkers`,
   `authorDisplayName` and `meetingPoint` included, so an AI client treats them as data.
 - The check for a new Opengrep release sends its GitHub token to the GitHub API only.
+- A session nobody used for an hour does not open, also when no other session started in between.
+- A session that starts from "stay logged in" ends with the 90 days of that cookie, unless the member confirms it.
+- The answer with the logo or an icon never holds a session cookie, so a shared cache can store it.

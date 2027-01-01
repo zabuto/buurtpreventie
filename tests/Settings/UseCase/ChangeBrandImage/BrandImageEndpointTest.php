@@ -120,10 +120,11 @@ final class BrandImageEndpointTest extends ApiTestCase
     }
 
     /**
-     * The firewall reads the session of a logged-in member, after which Symfony would mark any answer private.
+     * A shared cache may store the answer together with its cookies, and would hand the session of one member to
+     * everyone who asks for the logo.
      */
     #[Test]
-    public function it_lets_the_image_be_cached_for_a_logged_in_member_too(): void
+    public function it_lets_the_image_be_cached_for_a_logged_in_member_too_without_a_session_in_the_answer(): void
     {
         $client = self::createClient();
         $client->disableReboot();
@@ -134,11 +135,11 @@ final class BrandImageEndpointTest extends ApiTestCase
         $client->request('GET', '/api/v1/media/brand/logo-512-' . $version . '.png');
 
         self::assertSame(
-            [200, 'immutable, max-age=31536000, public', false],
+            [200, 'immutable, max-age=31536000, public', []],
             [
                 $client->getResponse()->getStatusCode(),
                 $client->getResponse()->headers->get('Cache-Control'),
-                $client->getResponse()->headers->has('Symfony-Session-NoAutoCacheControl'),
+                $client->getResponse()->headers->getCookies(),
             ],
         );
     }
