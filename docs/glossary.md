@@ -71,7 +71,7 @@ dezelfde naam.
 | Hashketen | `chain_position`, `chain_hash`, `ChainVerifier` | Elke auditregel draagt een HMAC over zijn vaste velden en de hash van de vorige regel, zodat geknoei in de database opvalt |
 | Kop | `AuditChainMark::HEAD` | De laatste regel van de hashketen; wie een regel schrijft, vergrendelt de kop als laatste stap |
 | Keten controleren | `VerifyAuditChain`, `app:audit:verify` | Meldt tot welke regel de hashketen klopt, of de eerste regel die niet klopt |
-| Inlogcode | `LoginChallenge`, `RequestLoginCode` | Code van zes cijfers per mail, 60 minuten geldig; werkt alleen samen met de aanvraag (`challengeId`) uit de browser die hem aanvroeg |
+| Inlogcode | `LoginChallenge`, `RequestLoginCode` | Code van acht cijfers per mail, 60 minuten geldig; werkt alleen samen met de aanvraag (`challengeId`) uit de browser die hem aanvroeg |
 | Uitnodiging | `Invitation`, `IssueInvitation`, `InviteMember` | Link per mail die een lid één keer inlogt, 48 uur geldig |
 | Ingelogd blijven | `remember_me`, cookie `__Host-buurtpreventie_remember` | 90 dagen ingelogd op een toestel, geteld vanaf het inloggen; vervalt bij een nieuw wachtwoord en bij deactiveren |
 | Recent ingelogd | `RecentAuthentication` | In de laatste 15 minuten ingelogd of bevestigd; nodig voor gevoelige acties |

@@ -85,14 +85,14 @@ abstract class PasswordLoginTestCase extends ApiTestCase
     }
 
     /**
-     * A request for a login code of this member, or of an address without one, whose code is 482913.
+     * A request for a login code of this member, or of an address without one, whose code is 48291375.
      */
     protected static function challenge(?Member $member, string $challengeId = self::CHALLENGE): LoginChallenge
     {
         $challenge = LoginChallenge::open(
             $challengeId,
             $member?->id(),
-            self::service(LoginCodeHasher::class)->hash($challengeId, '482913'),
+            self::service(LoginCodeHasher::class)->hash($challengeId, '48291375'),
             self::service(MockClock::class)->now(),
         );
         self::service(InMemoryLoginChallengeRepository::class)->add($challenge);
@@ -106,6 +106,19 @@ abstract class PasswordLoginTestCase extends ApiTestCase
         self::assertNotNull($account);
 
         return $account;
+    }
+
+    /**
+     * Sends the cookies of an earlier moment, as somebody with a copy of them would.
+     *
+     * @param list<Cookie> $cookies
+     */
+    protected static function useCookies(KernelBrowser $client, array $cookies): void
+    {
+        $client->getCookieJar()->clear();
+        foreach ($cookies as $cookie) {
+            $client->getCookieJar()->set($cookie);
+        }
     }
 
     protected static function rememberMeCookie(KernelBrowser $client): ?Cookie

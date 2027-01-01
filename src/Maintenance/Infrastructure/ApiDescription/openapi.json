@@ -5327,7 +5327,7 @@
                         "type": "string"
                     },
                     "code": {
-                        "description": "Six digits; spaces and dashes do not count.",
+                        "description": "Eight digits; spaces and dashes do not count.",
                         "type": "string"
                     },
                     "rememberMe": {
@@ -5364,7 +5364,7 @@
                         "type": "string"
                     },
                     "code": {
-                        "description": "Six digits; spaces and dashes do not count.",
+                        "description": "Eight digits; spaces and dashes do not count.",
                         "type": "string"
                     }
                 },

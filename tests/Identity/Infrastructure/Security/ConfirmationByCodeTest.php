@@ -31,7 +31,7 @@ final class ConfirmationByCodeTest extends PasswordLoginTestCase
         self::challenge($member);
         self::assertFalse(self::probe($client)['recent'] ?? null);
 
-        self::confirmWithCode($client, self::CHALLENGE, '482913');
+        self::confirmWithCode($client, self::CHALLENGE, '48291375');
 
         self::assertResponseStatusCodeSame(204);
         self::assertSame(['memberId' => $member->id()->toRfc4122(), 'roles' => ['walker'], 'channel' => 'web', 'recent' => true], self::probe($client));
@@ -45,7 +45,7 @@ final class ConfirmationByCodeTest extends PasswordLoginTestCase
         $member = self::actingAs($client);
         self::challenge($member);
 
-        self::confirmWithCode($client, self::CHALLENGE, '482914', ip: '192.0.2.57');
+        self::confirmWithCode($client, self::CHALLENGE, '48291376', ip: '192.0.2.57');
 
         self::assertResponseStatusCodeSame(401);
         self::assertSame(
@@ -67,8 +67,8 @@ final class ConfirmationByCodeTest extends PasswordLoginTestCase
      */
     public static function codes(): iterable
     {
-        yield 'the right code' => ['482913', 204];
-        yield 'a wrong code' => ['482914', 401];
+        yield 'the right code' => ['48291375', 204];
+        yield 'a wrong code' => ['48291376', 401];
     }
 
     #[DataProvider('codes')]
@@ -97,12 +97,12 @@ final class ConfirmationByCodeTest extends PasswordLoginTestCase
         $member = self::actingAs($client);
         self::challenge($member);
         for ($attempt = 1; $attempt <= 5; ++$attempt) {
-            self::confirmWithCode($client, self::CHALLENGE, '000000');
+            self::confirmWithCode($client, self::CHALLENGE, '00000000');
         }
         self::assertSame(0, self::json($client)['attemptsLeft'] ?? null);
         self::challenge($member, self::NEXT_CHALLENGE);
 
-        self::confirmWithCode($client, self::NEXT_CHALLENGE, '482913');
+        self::confirmWithCode($client, self::NEXT_CHALLENGE, '48291375');
 
         self::assertResponseStatusCodeSame(204);
     }
@@ -120,7 +120,7 @@ final class ConfirmationByCodeTest extends PasswordLoginTestCase
         }];
         yield 'a code that was used' => [static function (KernelBrowser $client, Member $member): string {
             self::challenge($member);
-            self::confirmWithCode($client, self::CHALLENGE, '482913');
+            self::confirmWithCode($client, self::CHALLENGE, '48291375');
             self::service(MockClock::class)->modify('+16 minutes');
 
             return self::CHALLENGE;
@@ -153,7 +153,7 @@ final class ConfirmationByCodeTest extends PasswordLoginTestCase
         $member = self::actingAs($client);
         $challengeId = $arrange($client, $member);
 
-        self::confirmWithCode($client, $challengeId, '482913');
+        self::confirmWithCode($client, $challengeId, '48291375');
 
         self::assertResponseStatusCodeSame(401);
         self::assertSame(
@@ -170,7 +170,7 @@ final class ConfirmationByCodeTest extends PasswordLoginTestCase
         $member = self::actingAs($client);
         $challenge = self::challenge(self::memberWithPassword());
 
-        self::confirmWithCode($client, self::CHALLENGE, '482913');
+        self::confirmWithCode($client, self::CHALLENGE, '48291375');
 
         self::assertTrue($challenge->isOpenAt(self::service(MockClock::class)->now()));
         self::assertSame(LoginChallenge::MAXIMUM_ATTEMPTS, $challenge->attemptsLeft());
@@ -188,7 +188,7 @@ final class ConfirmationByCodeTest extends PasswordLoginTestCase
         self::withPassword($member);
         self::challenge($member);
 
-        $client->jsonRequest('POST', '/api/v1/auth/confirm', ['challengeId' => self::CHALLENGE, 'code' => '482914', 'password' => self::PASSWORD]);
+        $client->jsonRequest('POST', '/api/v1/auth/confirm', ['challengeId' => self::CHALLENGE, 'code' => '48291376', 'password' => self::PASSWORD]);
 
         self::assertResponseStatusCodeSame(401);
         self::assertSame('urn:buurtpreventie:problem:login_code_wrong', self::json($client)['type'] ?? null);
@@ -200,7 +200,7 @@ final class ConfirmationByCodeTest extends PasswordLoginTestCase
         $client = self::client();
         $challenge = self::challenge(self::memberWithPassword());
 
-        self::confirmWithCode($client, self::CHALLENGE, '482913');
+        self::confirmWithCode($client, self::CHALLENGE, '48291375');
 
         self::assertResponseStatusCodeSame(401);
         self::assertSame('urn:buurtpreventie:problem:unauthorized', self::json($client)['type'] ?? null);

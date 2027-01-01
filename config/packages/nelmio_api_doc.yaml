@@ -134,7 +134,7 @@ when@dev: &describe
                         required: [challengeId, code]
                         properties:
                             challengeId: { type: string }
-                            code: { type: string, description: Six digits; spaces and dashes do not count. }
+                            code: { type: string, description: Eight digits; spaces and dashes do not count. }
                             rememberMe: { type: boolean, default: false }
                     InvitationLogin:
                         type: object
@@ -147,7 +147,7 @@ when@dev: &describe
                         required: [challengeId, code]
                         properties:
                             challengeId: { type: string, description: From POST /api/v1/auth/login-code for the address of this member. }
-                            code: { type: string, description: Six digits; spaces and dashes do not count. }
+                            code: { type: string, description: Eight digits; spaces and dashes do not count. }
                     PasswordConfirmation:
                         type: object
                         required: [password]

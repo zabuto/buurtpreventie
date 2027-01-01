@@ -59,8 +59,8 @@ final class RequestLoginCodeHandlerTest extends TestCase
         $output = $this->handler()(new RequestLoginCode(' Jan@Example.org '));
 
         $this->assertEquals(new RequestLoginCodeOutput('0123456789abcdef0123456789abcdef'), $output);
-        $this->assertEquals([new Notification($this->jan->id(), 'account.login_code', ['code' => '482 913', 'minutes' => 60])], $this->notifier->sent);
-        $this->assertSame(CodeAttempt::Accepted, $this->tryCode('0123456789abcdef0123456789abcdef', '482913'));
+        $this->assertEquals([new Notification($this->jan->id(), 'account.login_code', ['code' => '4829 1375', 'minutes' => 60])], $this->notifier->sent);
+        $this->assertSame(CodeAttempt::Accepted, $this->tryCode('0123456789abcdef0123456789abcdef', '48291375'));
     }
 
     #[Test]
@@ -82,7 +82,7 @@ final class RequestLoginCodeHandlerTest extends TestCase
 
         $this->assertEquals(new RequestLoginCodeOutput('0123456789abcdef0123456789abcdef'), $output);
         $this->assertSame([[], []], [$this->notifier->sent, $this->auditTrail->recorded]);
-        $this->assertSame(CodeAttempt::Wrong, $this->tryCode('0123456789abcdef0123456789abcdef', '482913'));
+        $this->assertSame(CodeAttempt::Wrong, $this->tryCode('0123456789abcdef0123456789abcdef', '48291375'));
     }
 
     #[Test]
@@ -94,7 +94,7 @@ final class RequestLoginCodeHandlerTest extends TestCase
 
         $this->assertEquals(new RequestLoginCodeOutput('0123456789abcdef0123456789abcdef'), $output);
         $this->assertSame([[], []], [$this->notifier->sent, $this->auditTrail->recorded]);
-        $this->assertSame(CodeAttempt::Wrong, $this->tryCode('0123456789abcdef0123456789abcdef', '482913'));
+        $this->assertSame(CodeAttempt::Wrong, $this->tryCode('0123456789abcdef0123456789abcdef', '48291375'));
     }
 
     /**
@@ -111,7 +111,7 @@ final class RequestLoginCodeHandlerTest extends TestCase
 
         $this->assertSame(
             [CodeAttempt::Accepted, CodeAttempt::Accepted],
-            [$this->tryCode('0123456789abcdef0123456789abcdef', '482913'), $this->tryCode('fedcba9876543210fedcba9876543210', '482913')],
+            [$this->tryCode('0123456789abcdef0123456789abcdef', '48291375'), $this->tryCode('fedcba9876543210fedcba9876543210', '48291375')],
         );
     }
 

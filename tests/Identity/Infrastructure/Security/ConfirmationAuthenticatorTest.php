@@ -10,6 +10,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use SensitiveParameter;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Component\Clock\MockClock;
 
 /**
  * A session that is not recent, such as one kept by "stay logged in", proves the member with the password before a
@@ -31,6 +32,26 @@ final class ConfirmationAuthenticatorTest extends PasswordLoginTestCase
         self::assertResponseStatusCodeSame(204);
         self::assertSame(['memberId' => $member->id()->toRfc4122(), 'roles' => ['walker'], 'channel' => 'web', 'recent' => true], self::probe($client));
         self::assertSame([], self::service(RecordingAuditTrail::class)->recorded);
+    }
+
+    /**
+     * A copy of the session from before the confirmation would otherwise be recent along with it.
+     */
+    #[Test]
+    public function it_gives_the_confirmed_session_a_new_id_and_ends_the_earlier_one(): void
+    {
+        $client = self::client();
+        self::memberWithPassword();
+        self::logIn($client, 'jan@example.org', self::PASSWORD);
+        self::service(MockClock::class)->modify('+16 minutes');
+        $copy = \array_values($client->getCookieJar()->all());
+
+        self::confirm($client, self::PASSWORD);
+
+        $confirmed = self::probe($client)['recent'] ?? null;
+        self::useCookies($client, $copy);
+        $client->request('GET', '/api/v1/_probe-identity');
+        self::assertSame([true, 401], [$confirmed, $client->getResponse()->getStatusCode()]);
     }
 
     #[Test]
@@ -117,7 +138,7 @@ final class ConfirmationAuthenticatorTest extends PasswordLoginTestCase
     {
         $client = self::client();
 
-        $client->request('POST', '/api/v1/auth/confirm', content: 'code=482913');
+        $client->request('POST', '/api/v1/auth/confirm', content: 'code=48291375');
 
         self::assertResponseStatusCodeSame(400);
     }

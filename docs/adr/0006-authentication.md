@@ -52,8 +52,8 @@ the token storage, with the member and the channel.
 
 - An API token (`bpt_`) and an invitation (`bpi_`) are 32 random bytes, stored as SHA-256; nobody types or chooses
   one, and any other format is refused.
-- A login code has six digits, so plain SHA-256 is reversed in a second from a copy of the database. It is stored as
-  HMAC-SHA-256 with `APP_SECRET` over the id of the request and the code, and compared with `hash_equals()`.
+- A login code has eight digits, few enough to try them all against a plain SHA-256 from a copy of the database. It is
+  stored as HMAC-SHA-256 with `APP_SECRET` over the id of the request and the code, and compared with `hash_equals()`.
 - A login code works only with the request it belongs to, which the browser keeps: a forwarded mail, a link a virus
   scanner opens, or someone who sees only the mail logs in nobody. It is valid for 60 minutes, once, for at most 5
   attempts. An earlier code stays valid after a new request, because anyone can ask for a code for an address and would
@@ -68,9 +68,10 @@ the token storage, with the member and the channel.
 - **CSRF with `SameOriginCsrfTokenManager`** on every changing request of the browser firewall, the login included:
   `Sec-Fetch-Site` and `Origin`, and for a browser that sends neither (Safari on iOS 15) a header the frontend
   sets. A check on `Origin` alone would either lock those devices out or leave them unprotected.
-- **Session cookie `__Host-buurtpreventie_session`**: `Secure`, `HttpOnly`, `SameSite=Lax`, a new id at login. The
-  `__Host-` prefix makes the browser refuse the cookie from any other host, a sibling subdomain included. The app sets the
-  clean-up itself, as hosts differ in it: every session that starts removes those unused for 60 minutes.
+- **Session cookie `__Host-buurtpreventie_session`**: `Secure`, `HttpOnly`, `SameSite=Lax`. A login, a confirmation and
+  a new password give the session a new id and end the one before it, so a copy of the earlier cookie gains nothing from
+  them. The `__Host-` prefix makes the browser refuse the cookie from any other host, a sibling subdomain included. The
+  app sets the clean-up itself, as hosts differ in it: every session that starts removes those unused for 60 minutes.
 - **Stay logged in for 90 days** with Symfony's `remember_me`, signed over the member and the moment of the last
   new password, deactivation or new email address given by someone else: each of them ends every remembered device, and
   every session but the one that set the password. The 90 days count from the login: a session that starts from the cookie leaves its end as it is
@@ -82,10 +83,11 @@ the token storage, with the member and the channel.
   address in an hour, 3 code requests per address and IP address, 6 per address and 10 per IP address in an hour (for
   IPv6 per /64 network); then 429 with `Retry-After`. The total per address lies above the limit of one client, so a
   member gets a code while somebody else keeps asking for one, and bounds the guesses at codes for one address to 30 an
-  hour. No limit counts the failed logins on one address over all IP addresses: a password of at least 15 characters
-  that is not easy to guess withstands them, and such a limit would let anyone keep a member from logging in with it.
-  `symfony/lock` makes requests at the same moment each count; it locks a file, so it needs no
-  service a shared host may lack.
+  hour: with eight digits that is a chance of about 1 in 400 after a year without a pause, while the member gets up to
+  six mails an hour. A limit over a longer time would let anyone keep a member from getting a code. No limit counts the
+  failed logins on one address over all IP addresses: a password of at least 15 characters that is not easy to guess
+  withstands them, and such a limit would let anyone keep a member from logging in with it. `symfony/lock` makes
+  requests at the same moment each count; it locks a file, so it needs no service a shared host may lack.
 - **Login entries** in the audit log, with the IP address shortened.
 
 ### Recent login

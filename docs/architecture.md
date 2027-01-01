@@ -259,7 +259,7 @@ one address from one IP address within 15 minutes, or 30 from one IP address wit
 `POST /api/v1/auth/logout` ends the session and clears its cookie. Login and logout take `POST` only.
 
 **Login code.** `POST /api/v1/auth/login-code` (`RequestLoginCode`) takes `{email}` and always answers 202 with a
-`challengeId`, which the browser keeps. An active member gets a six-digit code by mail; any other address gets a
+`challengeId`, which the browser keeps. An active member gets an eight-digit code by mail; any other address gets a
 challenge that no code opens, so neither answer nor attempts tell whether the address belongs to a member. The address is
 looked up once the answer has left (`Deferral`), so its time does not tell either; a failure there reaches the log only.
 `LoginCodeRequestThrottle` allows 3 requests per address and IP address, 6 per address from all IP addresses and 10 per IP
@@ -274,15 +274,17 @@ link in the mail, so it reaches no access log. `InvitationCheck` accepts an invi
 active member; anything else is the 401 problem `invitation_ended`. `IssueInvitation` sends one and ends the earlier
 ones, and so do a login by any method and a new password: a member with a way in needs no invitation. Only an admin with a recent authentication who invites a member who never logged in gets the secret back.
 
-**Every browser login** answers 204, records `account.logged_in` or `account.login_failed` with the method
-(`password`, `code`, `invitation`), and counts in Symfony's login throttling. `"rememberMe": true` in the body sets
-the cookie `__Host-buurtpreventie_remember` for 90 days from the login (`RememberedLogin`), signed with `MemberUser::$credentialsVersion`, the moment of
-the member's last new password, deactivation or new email address given by someone else. Each of them ends every
-remembered device and every session, because `MemberUser` is
-the same user
-only while that version is; the session that set it stays (`CurrentSession`), and so does its cookie. A login without
-an email address is the 422 problem `invalid_input` with a field error. A login stamps the token with `authenticated_at`, which makes
-it recent for 15 minutes (`RecentAuthentication`); a session from the cookie and an API token never are.
+**Every browser login** answers 204, records `account.logged_in` or `account.login_failed` with the method (`password`,
+`code`, `invitation`), and counts in Symfony's login throttling. `"rememberMe": true` in the body sets the cookie
+`__Host-buurtpreventie_remember` for 90 days from the login (`RememberedLogin`), signed with
+`MemberUser::$credentialsVersion`, the moment of the member's last new password, deactivation or new email address given
+by someone else. Each of them ends every remembered device and every session, because `MemberUser` is the same user only
+while that version is; the session that set it goes on under a new id (`CurrentSession`), and its cookie is renewed. A
+login without an email address or password is the 422 problem `invalid_input` with a field error, given before the
+address is looked up. A login stamps the token with `authenticated_at`, which makes it recent for 15 minutes
+(`RecentAuthentication`); a session from the cookie and an API token never are. Every login and confirmation gives the
+session a new id and ends the one before it (`LoginResponses`), so only the browser that gave the proof holds the recent
+session.
 `POST /api/v1/auth/confirm` makes an existing session recent. It takes `{challengeId, code}` from
 `POST /api/v1/auth/login-code`, which the frontend uses, so it works for a member without a password too, or
 `{password}`, for a script that reads no mail. A code counts only for the member of the session

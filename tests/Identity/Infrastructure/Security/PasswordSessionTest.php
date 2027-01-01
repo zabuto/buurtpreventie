@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tests\Identity\Infrastructure\Security;
 
+use App\Identity\Domain\Invitation;
 use App\Identity\Domain\PasswordHasher;
 use App\Shared\Domain\Role;
+use App\Tests\Identity\Fake\InMemoryInvitationRepository;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -18,6 +20,8 @@ use Symfony\Component\Clock\MockClock;
 #[Group('functional')]
 final class PasswordSessionTest extends PasswordLoginTestCase
 {
+    private const string INVITATION = 'bpi_0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
+
     /**
      * @return iterable<string, array{string, bool}>
      */
@@ -43,6 +47,39 @@ final class PasswordSessionTest extends PasswordLoginTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSame($recent, self::json($client)['recent'] ?? null);
+    }
+
+    /**
+     * @return iterable<string, array{string, array<string, string>}>
+     */
+    public static function waysToLogInOnceMore(): iterable
+    {
+        yield 'password' => ['/api/v1/auth/login', ['email' => 'jan@example.org', 'password' => self::PASSWORD]];
+        yield 'code by mail' => ['/api/v1/auth/login-code/verify', ['challengeId' => self::CHALLENGE, 'code' => '48291375']];
+        yield 'invitation' => ['/api/v1/auth/invitation', ['secret' => self::INVITATION]];
+    }
+
+    /**
+     * @param array<string, string> $proof
+     */
+    #[DataProvider('waysToLogInOnceMore')]
+    #[Test]
+    public function it_gives_a_repeated_login_of_the_same_member_a_new_session_and_ends_the_earlier_one(string $path, array $proof): void
+    {
+        $client = self::client();
+        $jan = self::memberWithPassword();
+        self::logIn($client, 'jan@example.org', self::PASSWORD);
+        $copy = \array_values($client->getCookieJar()->all());
+        self::challenge($jan);
+        self::service(InMemoryInvitationRepository::class)->add(Invitation::issue($jan->id(), self::INVITATION, self::service(MockClock::class)->now()));
+
+        $client->jsonRequest('POST', $path, $proof);
+
+        $client->request('GET', '/api/v1/_probe-identity');
+        $current = $client->getResponse()->getStatusCode();
+        self::useCookies($client, $copy);
+        $client->request('GET', '/api/v1/_probe-identity');
+        self::assertSame([200, 401], [$current, $client->getResponse()->getStatusCode()]);
     }
 
     #[Test]

@@ -81,7 +81,7 @@ test('a tap sends one code and asks for it alone, on a page without tabs', async
     await expect(code(page)).toBeVisible();
     await expect(heading(page)).toBeFocused();
     await expect(page).toHaveTitle('Nieuwe koppeling maken - Neighbourhood Watch Example');
-    await expect(page.getByText('Je krijgt een mail op mary@example.org met een code van 6 cijfers. Zo weten we zeker dat jij het bent.')).toBeVisible();
+    await expect(page.getByText('Je krijgt een mail op mary@example.org met een code van 8 cijfers. Zo weten we zeker dat jij het bent.')).toBeVisible();
     await expect(tabs(page)).toHaveCount(0);
     await expect(back(page, 'Annuleren')).toHaveAttribute('href', '#/account/integrations');
     await expect(name(page)).toHaveCount(0);
@@ -99,7 +99,7 @@ test('"Cancel" returns to Integrations', async ({ page }) => {
 
 test('the right code opens the form, on a page with tabs', async ({ page }) => {
     const calls = await openNewIntegration(page);
-    await code(page).fill('482 913');
+    await code(page).fill('4829 1375');
 
     await confirm(page).click();
 
@@ -108,13 +108,13 @@ test('the right code opens the form, on a page with tabs', async ({ page }) => {
     await expect(code(page)).toHaveCount(0);
     await expect(tabs(page)).toBeVisible();
     await expect(back(page)).toHaveAttribute('href', '#/account/integrations');
-    expect(bodies(calls, 'POST /auth/confirm')).toEqual([{ challengeId: CHALLENGE, code: '482913' }]);
+    expect(bodies(calls, 'POST /auth/confirm')).toEqual([{ challengeId: CHALLENGE, code: '48291375' }]);
     expect(asked(calls)).toHaveLength(1);
 });
 
 test('a wrong code keeps the form closed', async ({ page }) => {
     await openNewIntegration(page, { 'POST /auth/confirm': refused('login_code_wrong', { attemptsLeft: 4 }, 401) });
-    await code(page).fill('482913');
+    await code(page).fill('48291375');
 
     await confirm(page).click();
 
@@ -273,7 +273,7 @@ test('a form sent after the fifteen minutes asks for a code, and keeps what was 
     await expect(tabs(page)).toHaveCount(0);
     expect(asked(calls)).toHaveLength(1);
     answer = CREATED;
-    await page.keyboard.type('482913');
+    await page.keyboard.type('48291375');
     await page.keyboard.press('Enter');
     await expect(name(page)).toHaveValue('Weekly script');
     await expect(readAndChange(page)).toBeChecked();

@@ -28,7 +28,7 @@ final class AnswerTimeTest extends PasswordLoginTestCase
     {
         // @mago-expect lint:no-literal-password - a made-up password that no account has
         yield 'a wrong password' => ['/api/v1/auth/login', ['email' => 'jan@example.org', 'password' => 'lantaarn-paal-43']];
-        yield 'a wrong code' => ['/api/v1/auth/login-code/verify', ['challengeId' => self::CHALLENGE, 'code' => '000000']];
+        yield 'a wrong code' => ['/api/v1/auth/login-code/verify', ['challengeId' => self::CHALLENGE, 'code' => '00000000']];
     }
 
     /**

@@ -14,7 +14,7 @@ minutes. After those the app shows `login-code.png` first.
 
 - **Heading:** "Wachtwoord instellen". The screen is modal, so it has no tab bar.
 - **"Annuleren"**, top left, goes back to Mijn gegevens and changes nothing.
-- **Code uit de e-mail:** six boxes for one number of six digits. Pasting it works too.
+- **Code uit de e-mail:** eight boxes for one number of eight digits; the image shows six. Pasting it works too.
 - **Nieuw wachtwoord:** with a button that shows what is typed, and this hint below the field:
   "Minstens 15 tekens. Kies vier losse woorden die niet bij elkaar horen. Geen bekende zin, niet je naam en niet je
   e-mailadres." It asks for four words, because the strength check refuses many passwords of three short words.

@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 /**
- * The address and password of a login request. A missing or non-text field is empty, so it fails like a wrong one.
+ * The address and password of a login request. A missing or non-text field is empty.
  */
 final readonly class LoginCredentials
 {
@@ -27,8 +27,8 @@ final readonly class LoginCredentials
 
     /**
      * @throws BadRequestHttpException for a body that is no JSON object
-     * @throws LoginRefused for a password too long to hash, or without an address: Symfony takes no empty user
-     *                      identifier
+     * @throws LoginRefused for a password too long to hash, without an address: Symfony takes no empty user identifier,
+     *                      or without a password: the hasher refuses an empty one unhashed, sooner than any other
      */
     public static function of(Request $request): self
     {
@@ -42,6 +42,10 @@ final readonly class LoginCredentials
         $email = \trim($payload->text('email'));
         if ('' === $email) {
             throw new LoginRefused('no_address', blankField: 'email');
+        }
+
+        if ('' === $password) {
+            throw new LoginRefused('no_password_given', blankField: 'password');
         }
 
         return new self($email, $password, $payload->rememberMe());

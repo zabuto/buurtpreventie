@@ -31,7 +31,7 @@ final class MailLanguageTest extends ApiTestCase
      */
     public static function accountMailsInEnglish(): iterable
     {
-        yield 'login code' => ['account.login_code', ['code' => '482 913', 'minutes' => 60], 'Your login code', 'Your login code is:'];
+        yield 'login code' => ['account.login_code', ['code' => '4829 1375', 'minutes' => 60], 'Your login code', 'Your login code is:'];
         yield 'invitation' => [
             'account.invitation',
             // @mago-expect lint:no-literal-password - a made-up secret for the link
@@ -86,7 +86,7 @@ final class MailLanguageTest extends ApiTestCase
         self::bootKernel();
         self::associationLanguage('en');
 
-        self::service(MailNotifier::class)->send(new Notification(self::member()->id(), 'account.login_code', ['code' => '482 913', 'minutes' => 60]));
+        self::service(MailNotifier::class)->send(new Notification(self::member()->id(), 'account.login_code', ['code' => '4829 1375', 'minutes' => 60]));
 
         self::assertSame('Your login code', self::sentMail()->getSubject());
     }

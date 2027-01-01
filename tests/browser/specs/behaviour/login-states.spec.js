@@ -42,7 +42,7 @@ for (const [returnTo, shown] of [['https://example.org/', 'Loopmaatje nodig'], [
         await page.goto('/app/#/login/code');
         const app = page.url().split('#')[0];
 
-        await code(page).fill('482913');
+        await code(page).fill('48291375');
         await logIn(page).click();
 
         await expect(page.getByRole('heading', { name: shown })).toBeVisible();
@@ -208,7 +208,7 @@ test('after too many codes on the code page the login page does not send anyone 
         'POST /auth/login-code/verify': refused('login_code_ended'),
         'POST /auth/login': [429, {}, { 'Retry-After': '3000' }],
     });
-    await code(page).fill('123456');
+    await code(page).fill('12345678');
     await logIn(page).click();
     answer = [429, {}, { 'Retry-After': '2520' }];
     await page.getByRole('button', { name: 'Stuur een nieuwe code' }).click();
@@ -260,7 +260,7 @@ test('after too many wrong passwords the code page offers the password only once
     await logIn(page).click();
     await expect(logIn(page)).toHaveCount(0);
     await page.getByRole('button', { name: 'Stuur me een code per mail' }).click();
-    await code(page).fill('123456');
+    await code(page).fill('12345678');
     await logIn(page).click();
     await expect(page.getByRole('alert')).toContainText('Deze code werkt daarom niet meer.');
     await expect(advice).toHaveCount(0);
@@ -350,7 +350,7 @@ for (const [privacyUrl, links] of [['https://example.org/privacy', 1], [null, 0]
         await expect(page.getByRole('heading', { level: 1, name: 'Vul de code in' })).toBeVisible();
         await expect(link).toHaveCount(links);
 
-        await page.getByLabel('Code uit de e-mail').fill('123456');
+        await page.getByLabel('Code uit de e-mail').fill('12345678');
         await page.getByRole('button', { name: 'Inloggen' }).click();
 
         await expect(page.getByRole('alert')).toBeVisible();
@@ -387,11 +387,11 @@ test('"Forgotten your password?" sends a code, and asks for the address when it 
 });
 
 test('the code page speaks of the address with an "if", also after a wrong code', async ({ page }) => {
-    const sentence = page.getByText('Is dit adres bij ons bekend? Dan krijg je een mail met een code van 6 cijfers.');
+    const sentence = page.getByText('Is dit adres bij ons bekend? Dan krijg je een mail met een code van 8 cijfers.');
     await askForCode(page, { 'POST /auth/login-code/verify': refused('login_code_wrong', { attemptsLeft: 4 }) });
     await expect(sentence).toBeVisible();
 
-    await code(page).fill('123456');
+    await code(page).fill('12345678');
     await logIn(page).click();
 
     await expect(page.getByRole('alert')).toHaveText(
@@ -406,14 +406,14 @@ test('a code counts without the spaces of the mail, and an incomplete one is not
 
     await code(page).fill('48');
     await logIn(page).click();
-    await expect(page.getByRole('alert')).toHaveText('Vul alle 6 cijfers van de code in.');
-    await code(page).fill('482 913');
-    await expect(code(page)).toHaveValue('482913');
+    await expect(page.getByRole('alert')).toHaveText('Vul alle 8 cijfers van de code in.');
+    await code(page).fill('4829 1375');
+    await expect(code(page)).toHaveValue('48291375');
     await logIn(page).click();
     await expect(page.getByRole('alert')).toContainText('klopt niet');
 
     expect(calls.filter((call) => call.key === 'POST /auth/login-code/verify').map((call) => call.body)).toEqual([
-        { challengeId: '0123456789abcdef0123456789abcdef', code: '482913', rememberMe: true },
+        { challengeId: '0123456789abcdef0123456789abcdef', code: '48291375', rememberMe: true },
     ]);
 });
 
@@ -423,7 +423,7 @@ for (const [state, answer, message] of [
 ]) {
     test(`${state} makes way for a new one`, async ({ page }) => {
         const calls = await askForCode(page, { 'POST /auth/login-code/verify': answer });
-        await code(page).fill('123456');
+        await code(page).fill('12345678');
         await logIn(page).click();
         await expect(page.getByRole('alert')).toHaveText(message);
         await expect(logIn(page)).toHaveCount(0);
@@ -457,7 +457,7 @@ test('who asked for too many codes reads until when to wait', async ({ page }) =
     await page.clock.install({ time: '2026-11-16T18:00:00Z' });
     let answer = CHALLENGE['POST /auth/login-code'];
     await askForCode(page, { 'POST /auth/login-code': () => answer, 'POST /auth/login-code/verify': refused('login_code_ended') });
-    await code(page).fill('123456');
+    await code(page).fill('12345678');
     await logIn(page).click();
     answer = [429, {}, { 'Retry-After': '2520' }];
 
@@ -481,10 +481,10 @@ test('a code still works after a refused request for a new one', async ({ page }
     await expect(page.getByRole('link', { name: 'Inloggen met wachtwoord' })).toBeVisible();
     await expect(code(page)).toBeFocused();
 
-    await code(page).fill('123456');
+    await code(page).fill('12345678');
     await logIn(page).click();
 
-    await expect.poll(() => calls.filter((call) => call.key === 'POST /auth/login-code/verify').map((call) => call.body.code)).toEqual(['123456']);
+    await expect.poll(() => calls.filter((call) => call.key === 'POST /auth/login-code/verify').map((call) => call.body.code)).toEqual(['12345678']);
 });
 
 test('a new code can be asked for once the wait is over', async ({ page }) => {
@@ -532,7 +532,7 @@ for (const way of ['the code', 'the password']) {
         await expect(page.getByRole('heading', { level: 1, name: 'Vul de code in' })).toBeVisible();
 
         if (way === 'the code') {
-            await code(page).fill('482913');
+            await code(page).fill('48291375');
         } else {
             await page.goto('/app/#/login');
             await password(page).fill('lantern bicycle harbour');
@@ -553,7 +553,7 @@ test('a login with a code shows no other page on the way', async ({ page }) => {
         new MutationObserver(() => window.titles.push(document.title)).observe(document.head, { childList: true, subtree: true, characterData: true });
     });
 
-    await code(page).fill('482913');
+    await code(page).fill('48291375');
     await logIn(page).click();
 
     await expect(page.getByRole('region', { name: 'Loopmaatje nodig' })).toBeVisible();
@@ -637,7 +637,7 @@ test('too many tries with a code say how long to wait', async ({ page }) => {
     await page.clock.setFixedTime('2026-11-16T18:00:00Z');
     await askForCode(page, { 'POST /auth/login-code/verify': [429, {}, { 'Retry-After': '1800' }] });
 
-    await code(page).fill('123456');
+    await code(page).fill('12345678');
     await logIn(page).click();
 
     await expect(page.getByRole('alert')).toHaveText('Te vaak een verkeerde code. Wacht tot 19:30 en probeer het opnieuw.');
@@ -647,12 +647,12 @@ test('a code that meets no connection stays filled in, and works on a second try
     let member = VISITOR['GET /me'];
     let answer = 'no connection';
     await askForCode(page, { ...startAnswers(), 'GET /me': () => member, 'POST /auth/login-code/verify': () => answer });
-    await code(page).fill('482913');
+    await code(page).fill('48291375');
 
     await logIn(page).click();
 
     await expect(page.getByRole('alert')).toHaveText('Geen internet. Probeer het opnieuw als je weer internet hebt.');
-    await expect(code(page)).toHaveValue('482913');
+    await expect(code(page)).toHaveValue('48291375');
     [member, answer] = [MARY, [204]];
     await logIn(page).click();
     await expect(page.getByRole('region', { name: 'Loopmaatje nodig' })).toBeVisible();
@@ -668,7 +668,7 @@ test('tapping "Log in" twice sends a code once', async ({ page }) => {
     let release;
     const held = new Promise((resolve) => { release = resolve; });
     await page.route('**/api/v1/me', async (route) => { await held; await route.fallback(); });
-    await code(page).fill('482913');
+    await code(page).fill('48291375');
 
     const verified = page.waitForRequest('**/api/v1/me');
     await logIn(page).click();
@@ -683,7 +683,7 @@ test('tapping "Log in" twice sends a code once', async ({ page }) => {
 test('the focus moves to what is left to do when the button that had it goes', async ({ page }) => {
     let answer = CHALLENGE['POST /auth/login-code'];
     await askForCode(page, { 'POST /auth/login-code': () => answer, 'POST /auth/login-code/verify': refused('login_code_ended') });
-    await code(page).fill('123456');
+    await code(page).fill('12345678');
 
     await logIn(page).click();
     const again = page.getByRole('button', { name: 'Stuur een nieuwe code' });
@@ -712,7 +712,7 @@ test('a visitor logs in with the keyboard alone, with a password and with a code
     await page.keyboard.press('Space');
     await expect(page.getByRole('heading', { level: 1, name: 'Vul de code in' })).toBeFocused();
     await tabTo(page, code(page));
-    await page.keyboard.type('482913');
+    await page.keyboard.type('48291375');
     await page.keyboard.press('Enter');
     await expect(page.getByRole('alert')).toContainText('klopt niet');
 

@@ -153,6 +153,39 @@ final class PasswordAuthenticatorTest extends PasswordLoginTestCase
         self::assertSame([], self::service(RecordingAuditTrail::class)->recorded);
     }
 
+    /**
+     * @return iterable<string, array{array<string, mixed>}>
+     */
+    public static function bodiesWithoutAPassword(): iterable
+    {
+        foreach (['a known address' => 'jan@example.org', 'an unknown address' => 'onbekend@example.org'] as $whose => $email) {
+            yield 'empty password for ' . $whose => [['email' => $email, 'password' => '']];
+            yield 'no password field for ' . $whose => [['email' => $email]];
+            yield 'password not a text for ' . $whose => [['email' => $email, 'password' => [self::PASSWORD]]];
+        }
+    }
+
+    /**
+     * The hasher refuses an empty password without any hashing, so an answer after the member is looked up would come
+     * sooner for an address with a password.
+     *
+     * @param array<string, mixed> $body
+     */
+    #[DataProvider('bodiesWithoutAPassword')]
+    #[Test]
+    public function it_refuses_a_login_without_a_password_with_a_field_error_before_it_looks_up_the_address(array $body): void
+    {
+        $client = self::client();
+        self::memberWithPassword();
+
+        $client->jsonRequest('POST', '/api/v1/auth/login', $body);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame([['field' => 'password', 'message' => 'This value should not be blank.']], self::json($client)['violations'] ?? null);
+        self::assertSame(['no_password_given'], self::loggedReasons());
+        self::assertSame([], self::service(RecordingAuditTrail::class)->recorded);
+    }
+
     #[DataProvider('attemptsThatFail')]
     #[Test]
     public function it_refuses_every_failed_attempt_with_the_same_401_and_logs_why(string $email, #[SensitiveParameter] string $password, string $reason): void

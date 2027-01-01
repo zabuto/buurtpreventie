@@ -75,7 +75,7 @@ test('the page that asks for a code before a new integration', async ({ page }) 
 test('the page that asks for a code after a wrong one', async ({ page }) => {
     await openIntegrations(page, { 'POST /auth/confirm': refused('login_code_wrong', { attemptsLeft: 4 }) });
     await page.getByRole('link', { name: 'Nieuwe koppeling maken' }).click();
-    await page.getByLabel('Code uit de e-mail').fill('482913');
+    await page.getByLabel('Code uit de e-mail').fill('48291375');
     await page.getByRole('button', { name: 'Bevestigen' }).click();
     await expect(page.locator('.field-error')).toBeVisible();
 

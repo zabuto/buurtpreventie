@@ -101,7 +101,12 @@ final class HttpMatrixTest extends ApiTestCase
             'auth_login' => ['POST', '/api/v1/auth/login', ['email' => 'niemand@example.org', 'password' => self::WRONG_PASSWORD], self::EVERYONE],
             'auth_logout' => ['POST', '/api/v1/auth/logout', null, self::EVERYONE],
             'identity_request_login_code' => ['POST', '/api/v1/auth/login-code', ['email' => 'niemand@example.org'], self::EVERYONE],
-            'auth_login_code_verify' => ['POST', '/api/v1/auth/login-code/verify', ['challengeId' => \str_repeat('0', 32), 'code' => '123456'], self::EVERYONE],
+            'auth_login_code_verify' => [
+                'POST',
+                '/api/v1/auth/login-code/verify',
+                ['challengeId' => \str_repeat('0', 32), 'code' => '12345678'],
+                self::EVERYONE,
+            ],
             'auth_invitation' => ['POST', '/api/v1/auth/invitation', ['secret' => 'bpi_' . \str_repeat('0', 64)], self::EVERYONE],
             'auth_confirm' => ['POST', '/api/v1/auth/confirm', ['password' => self::WRONG_PASSWORD], self::MEMBERS],
             'settings_get_brand_image' => ['GET', '/api/v1/media/brand/{logo}', null, self::EVERYONE],

@@ -1,7 +1,7 @@
 import { html, nothing } from '../../vendor/lit-core.min.js';
 import { t } from '../i18n.js';
 
-export const CODE_LENGTH = 6;
+export const CODE_LENGTH = 8;
 
 /** How long the last mail gets to arrive before the walker can ask for another. */
 const WAIT_FOR_MAIL_IN_MS = 60 * 1000;

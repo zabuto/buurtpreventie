@@ -29,7 +29,7 @@ GET {{mailpitUrl}}/api/v1/message/latest
 delay: 1s
 HTTP 200
 [Captures]
-code: jsonpath "$.Text" regex /(\d{3} \d{3})/
+code: jsonpath "$.Text" regex /(\d{4} \d{4})/
 [Asserts]
 jsonpath "$.To[0].Address" == "{{email}}"
 

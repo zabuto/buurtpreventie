@@ -55,7 +55,7 @@ day.
 | --- | --- | --- | --- |
 | `login.png` | Inloggen | approved 2026-12-25 | 844 |
 | `login-error.png` | Inloggen — fout | approved 2026-12-25 | 844 |
-| `login-code.png` | Code invullen | approved 2026-12-27 | 844 |
+| `login-code.png` | Code invullen (the app has eight boxes, the image six) | approved 2026-12-27 | 844 |
 | `login-code-error.png` | Code invullen — fout | approved 2026-12-27 | 844 |
 | `session-expired.png` | Opnieuw inloggen | approved 2026-12-27 | 851 (scrolls) |
 | `welcome.png` | Welkom (uitnodiging) | approved 2026-12-26 | 844 |

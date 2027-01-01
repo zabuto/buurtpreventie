@@ -60,7 +60,7 @@ test('the code page after too many requests', async ({ page }) => {
     await openLogin(page, { 'POST /auth/login-code': () => answer, 'POST /auth/login-code/verify': refused('login_code_ended') });
     await page.getByLabel('E-mailadres').fill('mary@example.org');
     await page.getByRole('button', { name: 'Stuur me een code per mail' }).click();
-    await page.getByLabel('Code uit de e-mail').fill('123456');
+    await page.getByLabel('Code uit de e-mail').fill('12345678');
     await page.getByRole('button', { name: 'Inloggen' }).click();
     answer = [429, {}, { 'Retry-After': '2520' }];
     await page.getByRole('button', { name: 'Stuur een nieuwe code' }).click();
@@ -81,7 +81,7 @@ for (const [state, answer] of [
         await page.getByRole('button', { name: 'Stuur me een code per mail' }).click();
         await expect(page.getByRole('heading', { level: 1, name: 'Vul de code in' })).toBeVisible();
         if (answer) {
-            await page.getByLabel('Code uit de e-mail').fill('123456');
+            await page.getByLabel('Code uit de e-mail').fill('12345678');
             await page.getByRole('button', { name: 'Inloggen' }).click();
             await expect(page.getByRole('alert')).toBeVisible();
         }
@@ -89,3 +89,17 @@ for (const [state, answer] of [
         await expectGoodAppearance(page);
     });
 }
+
+test('the digits of the code fit their boxes with text at double size', async ({ page }) => {
+    await openLogin(page);
+    await page.getByLabel('E-mailadres').fill('mary@example.org');
+    await page.getByRole('button', { name: 'Stuur me een code per mail' }).click();
+    await page.getByLabel('Code uit de e-mail').fill('48291375');
+
+    await page.evaluate(() => document.documentElement.style.setProperty('font-size', '225%'));
+
+    const tooWide = await page.locator('.code span').evaluateAll((boxes) => boxes
+        .filter((box) => box.scrollWidth > box.clientWidth)
+        .map((box) => box.textContent));
+    expect(tooWide).toEqual([]);
+});

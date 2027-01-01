@@ -431,7 +431,7 @@ Eenvoud in gebruik:
 - **Startscherm met drie dingen:** Je volgende ronde, Nog te doen, Loopmaatje nodig.
 - **Grote basistekst (18 px)** die meeschaalt met de lettergrootte van de telefoon. Een loper kan de tekst op het scherm Weergave nog groter zetten, en daar licht of donker kiezen (`docs/plans/phase-5.md`, beslissing 72).
 - **Bevestiging in woorden na elke actie**, met ongedaan maken waar het kan ("Afgemeld. Ongedaan maken").
-- **Inloggen zonder gedoe:** "ingelogd blijven" voor 90 dagen, op een telefoon altijd aan en zonder vinkje (een telefoon is persoonlijk), op een breed scherm vanaf 768 px met een vinkje dat standaard uit staat; uitloggen staat altijd onder Mijn account. Inloggen kan ook met een code van zes cijfers per mail; "wachtwoord vergeten" is inloggen met een code. Een wachtwoord kan, maar is nooit verplicht. Een nieuw lid krijgt een uitnodiging: een link die één keer werkt. E-mails hebben een directe knop naar de ronde.
+- **Inloggen zonder gedoe:** "ingelogd blijven" voor 90 dagen, op een telefoon altijd aan en zonder vinkje (een telefoon is persoonlijk), op een breed scherm vanaf 768 px met een vinkje dat standaard uit staat; uitloggen staat altijd onder Mijn account. Inloggen kan ook met een code van acht cijfers per mail; "wachtwoord vergeten" is inloggen met een code. Een wachtwoord kan, maar is nooit verplicht. Een nieuw lid krijgt een uitnodiging: een link die één keer werkt. E-mails hebben een directe knop naar de ronde.
 - **Hulp van de coördinator:** een nieuwe uitnodiging laten sturen, zonder de link zelf te zien, en een loper die het zelf niet lukt namens die loper aan- of afmelden; dat staat als "namens" in het auditlog.
 - **Handleiding voor lopers:** één A4 met schermafbeeldingen in `docs/user-guide/`, en dezelfde uitleg in de app onder "Handleiding voor lopers".
 
@@ -530,7 +530,7 @@ Regels die daaruit volgen:
 | Analyse | `GET /reports?from=&to=&outcome=`, `GET /reports/summary?from=&to=`, `GET /stats?from=&to=&groupBy=` | analist, coördinator |
 | Beheer | `/admin/members` (CRUD, zoeken met `?search=`, rollen, (de)activeren, uitnodiging), `/admin/meeting-points`, `/admin/outcomes` (met archiveren en terugzetten), `GET/PATCH /admin/settings`, `PUT/DELETE /admin/settings/images/{logo\|icon}`, `GET /admin/api-tokens`, `POST /admin/members/{id}/api-tokens/revoke`, `POST /admin/members/mcp-allowed/reset` | beheerder; uitnodigen ook coördinator |
 | Systeem (gepland, fase 6b) | `POST /system/tick` (geheime sleutel; draait herinneringen, mails over open rondes en opruimen) | cron |
-| Inloggen per e-mail | `POST /auth/login-code`, `POST /auth/login-code/verify` (code van zes cijfers), `POST /auth/invitation` (uitnodiging) | iedereen |
+| Inloggen per e-mail | `POST /auth/login-code`, `POST /auth/login-code/verify` (code van acht cijfers), `POST /auth/invitation` (uitnodiging) | iedereen |
 | Namens een loper | `PUT /rounds/{id}/walkers/{memberId}`, `DELETE /rounds/{id}/walkers/{memberId}` | coördinator |
 | Auditlog | `GET /me/activity?before=`, `GET /rounds/{id}/history`, `GET /admin/audit?member=&action=&from=&to=&page=` (met `Accept: text/csv` alle regels als bestand) | lid, coördinator, beheerder (zie Auditlog) |
 | Onderhoud (gepland, fase 6c) | `GET /admin/maintenance`, `POST /admin/maintenance/update`, `POST /admin/maintenance/rollback`, `POST /admin/maintenance/backup`, `POST /admin/maintenance/offline` | beheerder |

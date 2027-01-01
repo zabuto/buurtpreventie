@@ -18,6 +18,6 @@ final readonly class RandomLoginCodeGenerator implements LoginCodeGenerator
     #[Override]
     public function newCode(): string
     {
-        return \sprintf('%06d', \random_int(0, 999_999));
+        return \sprintf('%08d', \random_int(0, 99_999_999));
     }
 }

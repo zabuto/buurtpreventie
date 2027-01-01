@@ -29,7 +29,7 @@ final class MailLogTest extends ApiTestCase
         self::bootKernel();
         $member = self::member()->id();
 
-        self::service(MailNotifier::class)->send(new Notification($member, 'account.login_code', ['code' => '482 913', 'minutes' => 60]));
+        self::service(MailNotifier::class)->send(new Notification($member, 'account.login_code', ['code' => '4829 1375', 'minutes' => 60]));
 
         self::assertSame(
             [[
@@ -51,10 +51,10 @@ final class MailLogTest extends ApiTestCase
         $member = self::member();
         $member->deactivate();
 
-        self::service(MailNotifier::class)->send(new Notification($member->id(), 'account.login_code', ['code' => '482 913', 'minutes' => 60]));
+        self::service(MailNotifier::class)->send(new Notification($member->id(), 'account.login_code', ['code' => '4829 1375', 'minutes' => 60]));
 
         self::assertEmailCount(0);
-        self::assertStringNotContainsString('482 913', \json_encode(self::service(RecordingLogger::class)->records, \JSON_THROW_ON_ERROR));
+        self::assertStringNotContainsString('4829 1375', \json_encode(self::service(RecordingLogger::class)->records, \JSON_THROW_ON_ERROR));
         self::assertContains('No address for notification {type} for member {recipient}', \array_column(
             self::service(RecordingLogger::class)->records,
             'message',

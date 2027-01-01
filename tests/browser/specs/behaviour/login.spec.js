@@ -61,7 +61,7 @@ test('a walker logs in with the code from the mail, also after closing the page'
     await page.goto('about:blank');
     await page.goto('/app/');
     await expect(page.getByText(walker.email)).toBeVisible();
-    await page.getByLabel('Code uit de e-mail').fill('000000');
+    await page.getByLabel('Code uit de e-mail').fill('00000000');
     await page.getByRole('button', { name: 'Inloggen' }).click();
     await expect(page.getByRole('alert')).toContainText('Deze code klopt niet. Je kunt het nog 4 keer proberen.');
     await page.getByLabel('Code uit de e-mail').fill(code);
@@ -78,7 +78,7 @@ test('the code page looks the same for an address without a member', async ({ pa
         await page.goto('/app/#/login');
         await page.getByLabel('E-mailadres').fill(address);
         await page.getByRole('button', { name: 'Stuur me een code per mail' }).click();
-        await page.getByLabel('Code uit de e-mail').fill('000000');
+        await page.getByLabel('Code uit de e-mail').fill('00000000');
         await page.getByRole('button', { name: 'Inloggen' }).click();
         await expect(page.getByRole('alert')).toBeVisible();
 

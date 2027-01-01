@@ -77,7 +77,7 @@ for (const [state, answers, error] of [
     test(`the page to set a password after ${state}`, async ({ page }) => {
         await openDetails(page, answers);
         await page.getByRole('link', { name: 'Wachtwoord instellen' }).click();
-        await page.getByLabel('Code uit de e-mail').fill('482913');
+        await page.getByLabel('Code uit de e-mail').fill('48291375');
         await page.getByLabel('Nieuw wachtwoord').fill('lantern bicycle harbour');
         await page.getByRole('button', { name: 'Wachtwoord opslaan' }).click();
         await expect(page.getByText(error)).toBeVisible();

@@ -41,6 +41,9 @@ final readonly class LoginResponses
     }
 
     /**
+     * Symfony keeps the session id when the member of a session proves who they are once more. The id is renewed here, so
+     * only the browser that gave the proof holds the recent session.
+     *
      * @param LoginMethod|null $method null for a confirmation, which is no login
      */
     public function succeeded(Request $request, #[SensitiveParameter] TokenInterface $token, ?LoginMethod $method): Response
@@ -50,6 +53,10 @@ final readonly class LoginResponses
 
         if (null !== $method) {
             $this->recorder->loggedIn($user->memberId, $request->getClientIp(), $method);
+        }
+
+        if ($request->hasPreviousSession()) {
+            $request->getSession()->migrate(destroy: true);
         }
 
         return new Response(status: Response::HTTP_NO_CONTENT);
