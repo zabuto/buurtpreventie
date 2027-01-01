@@ -17,7 +17,7 @@ use Symfony\Component\HttpFoundation\Session\Storage\NativeSessionStorage;
 
 /**
  * PHP removes old session files by the settings of the host, and a host that cleans up with a cron job of its own does
- * so in its own folder only, not in var/sessions/. The test starts a real session with the options of the app, on a
+ * so in its own folder only. The test starts a real session with the options of the app, on a
  * folder of its own; the kernel of the tests keeps its sessions elsewhere.
  */
 #[Group('integration')]

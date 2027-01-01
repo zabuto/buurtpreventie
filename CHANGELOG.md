@@ -24,6 +24,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   because the squash merge makes it the commit message; Dependabot titles start with `chore(deps)`.
 - Every Symfony component the app gets through another package conflicts with versions outside 7.4, so an update
   without Symfony Flex, as Dependabot runs it, keeps the components on one release line.
+- `STATE_DIR` names the folder for session and lock files, `var` by default; a test run keeps them, and its uploads, in
+  a temporary folder that it removes.
 - Development database: MariaDB 10.11 in `compose.yaml` on a free port, handed to the app by the
   Symfony CLI.
 - Test suite in unit, integration and functional groups; `composer test:unit` runs the unit tests.

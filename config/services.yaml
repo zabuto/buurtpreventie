@@ -13,6 +13,8 @@ parameters:
     env(MAILER_FROM): 'noreply@localhost'
     # Uploaded logo and icon, outside the web folder; an installation sets its own.
     env(UPLOAD_DIR): '%kernel.project_dir%/var/uploads'
+    # Session and lock files, outside the web folder and the cache, in sessions/ and lock/ under it.
+    env(STATE_DIR): '%kernel.project_dir%/var'
     # HSTS stays off until an installation opts in with a max-age in seconds, once HTTPS works there.
     env(HSTS_MAX_AGE): '0'
 

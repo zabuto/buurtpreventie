@@ -10,7 +10,7 @@ framework:
         cookie_httponly: true
         cookie_samesite: lax
         handler_id: app.session_handler
-        save_path: '%kernel.project_dir%/var/sessions/%kernel.environment%'
+        save_path: '%env(STATE_DIR)%/sessions/%kernel.environment%'
         # An hour without a request, as long as a login code works; "stay logged in" has a cookie of its own. The handler
         # refuses a session that is older, and PHP removes its file. Every start
         # of a session cleans up (1 in 1): with few visitors a chance of 1 in 100 leaves old sessions for days, and a
@@ -42,3 +42,9 @@ when@test:
         test: true
         session:
             storage_factory_id: session.storage.factory.mock_file
+
+    services:
+        # Symfony keeps these sessions in the cache, where they outlive the run.
+        session.storage.factory.mock_file:
+            class: Symfony\Component\HttpFoundation\Session\Storage\MockFileSessionStorageFactory
+            arguments: ['%session.save_path%']
