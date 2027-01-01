@@ -432,7 +432,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   the display name.
 - Deactivating a member ends their sessions, remembered devices, invitations and login codes; a reactivation brings
   back only the password.
-- Erasing a member removes their account, API tokens, invitations and login codes.
+- Erasing a member removes their account, API tokens, invitations and ended login codes; an open code stays without the
+  member until it expires.
 - The MCP tool `withdraw_from_round` says that every walker who stays gets an email when the round drops below its
   minimum, as the app sends it.
 - A `DEFAULT_URI` with a user name or password is an error, as the configuration describes.
@@ -520,7 +521,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 - A login that renews the hash of a password leaves a password alone that the member sets at the same moment.
 - The app cleans up sessions itself, whatever the `php.ini` of the host says: each session that starts removes those
   unused for 60 minutes.
-- A login by any method and a new password end the open invitations of the member.
+- A login by any method and a new password end the open invitations of the member, and a new password their open login
+  codes.
 - A request to `/mcp` above 128 KiB is the 413 problem `content_too_large`.
 - The default icon is drawn once per size and colour, and then comes from the cache.
 - The limits of an API token count every message of an MCP batch, and an MCP subscription ends at once.
@@ -530,7 +532,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   the cause of an MCP tool that fails.
 - Requests at the same moment each count toward the limits on logins, login codes and API tokens, through a lock on a
   file (`symfony/lock`). A token that reaches its daily limit in several requests at once leaves one entry and one mail.
-- A password or API token asked for while its member is deactivated or erased is refused, not stored afterwards.
+- A login by code or invitation, a password or an API token asked for while its member is deactivated or erased, or
+  while a new password or email address ends their logins, is refused.
 - While MCP is off, `/mcp` gives the same 404 to every method.
 - The error log of PHP holds one line per mail that the mail server accepted, with the type of the mail and the id of
   the member. `docs/operations.md` states what that does not tell. The line of a mail that failed, or of an image that could
@@ -564,3 +567,6 @@ versions follow [Semantic Versioning](https://semver.org/).
 - The instructions of the MCP server name every field with text that members type, the names in `walkers`,
   `authorDisplayName` and `meetingPoint` included, so an AI client treats them as data.
 - The check for a new Opengrep release sends its GitHub token to the GitHub API only.
+- An invitation whose link an admin saw works only while they are an active admin.
+- A logged-in member who asks for a login code to their own address has 3 an hour that nobody else uses up.
+- The name of an API token is one line without a web address, and the mails about a token put it between quotation marks.

@@ -43,16 +43,35 @@ final readonly class LoginCodeCheck
      */
     public function member(string $challengeId, #[SensitiveParameter] string $typedCode): MemberUser
     {
-        [$attempt, $memberId, $attemptsLeft] = $this->attempt($challengeId, $typedCode);
-        // Asked for an accepted code only: after a wrong one the extra query would tell of a member.
-        $identity = CodeAttempt::Accepted === $attempt && null !== $memberId ? $this->members->identity($memberId) : null;
+        // Found for the right code only: after a wrong one the extra query would tell of a member.
+        $owner = 1 === \preg_match(self::CHALLENGE_FORMAT, $challengeId)
+            ? $this->challenges->memberOpenedBy($challengeId, $this->codeHasher->hash($challengeId, LoginCode::typed($typedCode)))
+            : null;
+        /** @var array{CodeAttempt, Uuid|null, int, MemberUser|null} $outcome */
+        $outcome = $this->transaction->run(function () use ($challengeId, $typedCode, $owner): array {
+            $user = null === $owner ? null : $this->activeMember($owner);
+
+            return [...$this->attempt($challengeId, $typedCode), $user];
+        });
+        [$attempt, $memberId, $attemptsLeft, $user] = $outcome;
 
         return match (true) {
             CodeAttempt::Wrong === $attempt => throw new LoginRefused('wrong_code', $memberId, 'login_code_wrong', $attemptsLeft),
             CodeAttempt::Ended === $attempt => throw new LoginRefused(null === $memberId ? 'unknown_challenge' : 'code_ended', $memberId, 'login_code_ended'),
-            null === $identity || !$identity->active => throw new LoginRefused('member_inactive', $memberId, 'login_code_ended'),
-            default => $this->users->userOf($identity),
+            null === $user => throw new LoginRefused('member_inactive', $memberId, 'login_code_ended'),
+            default => $user,
         };
+    }
+
+    /**
+     * Locks the member before the code is accepted and reads the version of the credentials under that lock, so a change
+     * that ends every login either ends this code first or finds the session with an older version.
+     */
+    private function activeMember(Uuid $memberId): ?MemberUser
+    {
+        $identity = $this->members->isActiveUntilCommit($memberId) ? $this->members->identity($memberId) : null;
+
+        return null === $identity ? null : $this->users->userOf($identity);
     }
 
     /**

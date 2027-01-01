@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tests\Identity\UseCase\SetPassword;
 
+use App\Identity\Domain\CodeAttempt;
 use App\Identity\Domain\GuessablePasswords;
 use App\Identity\Domain\Invitation;
+use App\Identity\Domain\LoginChallenge;
 use App\Identity\Domain\PasswordTooWeak;
 use App\Identity\Infrastructure\Password\SymfonyPasswordStrengthMeter;
 use App\Identity\UseCase\SetPassword\SetPassword;
@@ -17,6 +19,7 @@ use App\Shared\Domain\MemberProfile;
 use App\Shared\Domain\ReauthenticationRequired;
 use App\Tests\Identity\Fake\InMemoryAccountRepository;
 use App\Tests\Identity\Fake\InMemoryInvitationRepository;
+use App\Tests\Identity\Fake\InMemoryLoginChallengeRepository;
 use App\Tests\Identity\Fake\ListedPasswords;
 use App\Tests\Identity\Fake\PasswordHashers;
 use App\Tests\Identity\Fake\RecordingCurrentSession;
@@ -39,6 +42,7 @@ final class SetPasswordHandlerTest extends TestCase
 {
     private InMemoryAccountRepository $accounts;
     private InMemoryInvitationRepository $invitations;
+    private InMemoryLoginChallengeRepository $challenges;
     private RecordingAuditTrail $auditTrail;
     private ImmediateTransaction $transaction;
     private RecordingCurrentSession $currentSession;
@@ -49,6 +53,7 @@ final class SetPasswordHandlerTest extends TestCase
     {
         $this->accounts = new InMemoryAccountRepository();
         $this->invitations = new InMemoryInvitationRepository();
+        $this->challenges = new InMemoryLoginChallengeRepository();
         $this->transaction = new ImmediateTransaction();
         $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->currentSession = new RecordingCurrentSession();
@@ -223,11 +228,46 @@ final class SetPasswordHandlerTest extends TestCase
         $this->assertSame([], $this->auditTrail->recorded);
     }
 
+    /**
+     * A session that an admin or a new password ended while its request waited for the member would take the account
+     * back with a password of its own.
+     */
+    #[Test]
+    public function it_sets_no_password_from_a_session_that_ended_since_the_request_came_in(): void
+    {
+        $this->currentSession->counts = false;
+
+        $refusal = null;
+        try {
+            $this->handler()(new SetPassword('een lang voorbeeldwachtwoord', $this->memberId->toRfc4122()));
+        } catch (AccessDenied $exception) {
+            $refusal = $exception;
+        }
+
+        $this->assertNotNull($refusal);
+        $this->assertSame([null, [], []], [$this->accounts->ofMember($this->memberId), $this->auditTrail->recorded, $this->currentSession->kept]);
+    }
+
+    #[Test]
+    public function it_ends_the_open_login_codes_of_the_member_and_of_nobody_else(): void
+    {
+        $now = new DateTimeImmutable('2026-11-16T10:00:00+00:00');
+        $own = LoginChallenge::open(\str_repeat('a', 32), $this->memberId, 'hash', $now);
+        $other = LoginChallenge::open(\str_repeat('b', 32), Uuid::v7(), 'hash', $now);
+        $this->challenges->add($own);
+        $this->challenges->add($other);
+
+        $this->handler()(new SetPassword('een lang voorbeeldwachtwoord', $this->memberId->toRfc4122()));
+
+        $this->assertSame([CodeAttempt::Wrong, CodeAttempt::Accepted], [$own->attempt('hash', $now), $other->attempt('hash', $now)]);
+    }
+
     private function handler(?FakeAuthorization $authorization = null, bool $recent = true, bool $active = true): SetPasswordHandler
     {
         return new SetPasswordHandler(
             $this->accounts,
             $this->invitations,
+            $this->challenges,
             PasswordHashers::cheap(),
             $authorization ?? FakeAuthorization::granting(),
             new FixedExecutionContext(new Actor($this->memberId, [])),

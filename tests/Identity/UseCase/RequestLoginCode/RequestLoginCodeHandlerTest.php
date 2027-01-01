@@ -14,6 +14,7 @@ use App\Membership\Domain\Member;
 use App\Membership\Infrastructure\RepositoryMemberDirectory;
 use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\AuditedAction;
+use App\Shared\Domain\Deferral;
 use App\Shared\Domain\Notification;
 use App\Tests\Identity\Fake\FixedLoginCodeGenerator;
 use App\Tests\Identity\Fake\InMemoryLoginChallengeRepository;
@@ -40,6 +41,7 @@ final class RequestLoginCodeHandlerTest extends TestCase
     private RecordingNotifier $notifier;
     private RecordingAuditTrail $auditTrail;
     private ImmediateTransaction $transaction;
+    private Deferral $deferral;
     private Member $jan;
 
     #[Override]
@@ -49,6 +51,7 @@ final class RequestLoginCodeHandlerTest extends TestCase
         $this->challenges = new InMemoryLoginChallengeRepository();
         $this->notifier = new RecordingNotifier();
         $this->transaction = new ImmediateTransaction();
+        $this->deferral = new ImmediateDeferral();
         $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->jan = MemberFixture::stored($this->members, 'jan@example.org', 'Jan Bakker', 'Jan B.');
     }
@@ -132,6 +135,29 @@ final class RequestLoginCodeHandlerTest extends TestCase
         $this->assertSame([[], [], []], [$this->challenges->all(), $this->notifier->sent, $this->auditTrail->recorded]);
     }
 
+    /**
+     * A code typed before the address is looked up gets the same answer for every address.
+     */
+    #[Test]
+    public function it_opens_the_same_challenge_for_every_address_before_it_looks_the_address_up(): void
+    {
+        $this->deferral = new class implements Deferral {
+            #[Override]
+            public function defer(string $task, callable $work): void
+            {
+            }
+        };
+
+        $handler = $this->handler();
+        $handler(new RequestLoginCode('jan@example.org'));
+        $handler(new RequestLoginCode('onbekend@example.org'));
+
+        $this->assertSame(
+            [CodeAttempt::Wrong, CodeAttempt::Wrong],
+            [$this->tryCode('0123456789abcdef0123456789abcdef', '48291375'), $this->tryCode('fedcba9876543210fedcba9876543210', '48291375')],
+        );
+    }
+
     private function tryCode(string $challengeId, string $code): CodeAttempt
     {
         $challenge = $this->challenges->forUpdate($challengeId);
@@ -151,7 +177,7 @@ final class RequestLoginCodeHandlerTest extends TestCase
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
             $this->transaction,
-            new ImmediateDeferral(),
+            $this->deferral,
             new MockClock(self::NOW),
         );
     }

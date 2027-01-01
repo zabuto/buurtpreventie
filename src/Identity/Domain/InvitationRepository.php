@@ -22,6 +22,12 @@ interface InvitationRepository
     public function bySecretHashForUpdate(#[SensitiveParameter] string $secretHash): ?Invitation;
 
     /**
+     * The member this secret logs in, read without a lock, so the member can be locked before the invitation: the order
+     * in which everything that ends an invitation takes its locks.
+     */
+    public function memberInvitedWith(#[SensitiveParameter] string $secretHash): ?Uuid;
+
+    /**
      * @return list<Invitation> the invitations of the member that can still be accepted
      */
     public function openOfMember(Uuid $memberId, DateTimeImmutable $now): array;

@@ -106,6 +106,9 @@ legacy import.
 - N9 A request that another tab sent before a logout and that the API handles after it, so its answer opens a session on
   that device, without "stay logged in". Reason: accepted risk; the tab in which the member logs out cancels its own requests only, and ending the
   cookie at the API takes a table of devices. Source: ADR 0006.
+- N10 Somebody on two or more networks who uses up the six login code requests an hour of an address, so a member who is
+  logged out gets no code for that time. Reason: accepted risk; the password keeps working and a logged-in member has
+  requests of their own, while a higher limit gives more guesses at the codes of an address. Source: ADR 0006.
 
 ## Validation
 - V1 A finding names the principal, the request, tool call or command it sends, and the path from the entry point to
@@ -126,24 +129,27 @@ legacy import.
   `Referer`, `Sec-Fetch-Site` and `csrf-token` headers
 - invariants:
   - I1 A login refuses an unknown address, an inactive member, a member without a password and a wrong password alike:
-    one password hash, then `login_failed`. What only the address of a member needs, such as the audit entry or a login
-    code, happens once the answer has left and without an actor, so the activity of whoever asks does not show it.
-    A login without a password is refused before the address is looked up, as the hasher does not hash an empty one.
-    Enforced: `PasswordCheck::activeMember`, `PasswordCheck::password`, `LoginCredentials::of`,
+    one password hash, then `login_failed`. What only the address of a member needs, such as the audit entry or the
+    owner of a login code, happens once the answer has left and without an actor, so the activity of whoever asks does
+    not show it. A login without a password is refused before the address is looked up, as the hasher does not hash an
+    empty one. Enforced: `PasswordCheck::activeMember`, `PasswordCheck::password`, `LoginCredentials::of`,
     `LoginRecorder::failed`, `RequestLoginCodeHandler`, `AnswerTimeTest`.
-  - I2 A login code is accepted only for a known, unused, unexpired challenge within its attempts, of an active
-    member, and the attempt is stored before the answer. To confirm a session it is accepted only for the member of
-    that session; a challenge of anyone else ends alike and stays unused. Enforced: `LoginCodeCheck::member`,
-    `LoginCodeCheck::confirms`.
+  - I2 A login code is accepted only for a known, unused, unexpired challenge within its attempts, of an active member,
+    and the attempt is stored before the answer. To confirm a session it is accepted only for the member of that
+    session; a challenge of anyone else ends alike and stays unused. A used code and a new password end the other codes
+    of the member. Enforced: `LoginCodeCheck::member`, `LoginCodeCheck::confirms`, `SetPasswordHandler`.
   - I48 A login, a confirmation and a new password give the session a new id and end the one before it, so a copy of the
     earlier cookie is never recent along with the member and ends with a new password. Enforced:
     `LoginResponses::succeeded`, `TokenCurrentSession`.
   - I3 An invitation of an active member is accepted once, until it expires, is replaced, or the member logs in by any
-    method or sets a password. Enforced: `InvitationCheck`, `LoginRecorder::loggedIn`, `SetPasswordHandler`.
+    method or sets a password. One whose secret an admin saw is accepted only while they are an active admin. Enforced:
+    `InvitationCheck`, `LoginRecorder::loggedIn`, `SetPasswordHandler`.
   - I4 A session of a deactivated or erased member ends on its next request, and no session, remember-me cookie,
     invitation or login code from before a deactivation works after a reactivation. Once an admin gives another member a
-    new email address, none of these works either, nor does the password or an API token. Enforced: `MemberUserProvider`,
-    `DeactivateMemberHandler`, `EndOldAddressAccessHandler`.
+    new email address, none of these works either, nor does the password or an API token. A login, a new password or a
+    new token at the same moment does not outlive either of them. Enforced: `MemberUserProvider`,
+    `DeactivateMemberHandler`, `EndOldAddressAccessHandler`, `TokenCurrentSession::countsUntilCommit`,
+    `ConcurrentMailedLoginTest`.
   - I5 A changing request under `/api/` without an `Authorization` header is same-origin. Enforced: `SameOriginGuard`.
   - I6 Setting a password, creating a token, adding a member with a role, changing a member's email address, changing
     roles, erasing a member and seeing the secret of an invitation need a login from the last 15 minutes, never a
@@ -236,7 +242,8 @@ legacy import.
 - invariants:
   - I27 A round mail names no walker, phone number, address or note. Enforced: `RoundFacts`, `RoundCancelledMail`.
   - I28 Member and setting text is HTML-escaped in mail: Twig's default escaping, with no `raw` filter under
-    `templates/`. Enforced: `MailRenderer`, the Opengrep rules `twig-raw-filter` and `twig-autoescape-disabled`.
+    `templates/`. The name of an API token stands between quotation marks and holds no line break or web address.
+    Enforced: `MailRenderer`, `CreateApiToken`, the Opengrep rules `twig-raw-filter` and `twig-autoescape-disabled`.
 - sinks: outgoing SMTP to member addresses
 
 ### S8 Console and sample data
@@ -281,8 +288,9 @@ legacy import.
 - invariants:
   - I33 Sessions are files in `var/sessions/`, outside `public/`, and each session that starts removes those unused for an
     hour. Enforced: `framework.yaml` `session.save_path` and `session.gc_*`, `SessionLifetimeTest`.
-  - I34 A remember-me cookie is signed with `APP_SECRET` and the member's `credentialsVersion`, so a new password,
-    a deactivation or a new email address given by someone else ends it on every device. Enforced: `security.yaml` `remember_me.signature_properties`.
+  - I34 A remember-me cookie is signed with `APP_SECRET` and the member's `credentialsVersion`, so a new password, a
+    deactivation or a new email address given by someone else ends it on every device. Two changes within one second
+    give two versions. Enforced: `security.yaml` `remember_me.signature_properties`, `Account::endRememberedLogins`.
   - I35 Where the host reads `.htaccess`, every request maps into `public/`, so nothing outside it is served; without
     `mod_rewrite` the host answers 500. Enforced: `.htaccess`, `public/.htaccess`, `HtaccessTest`.
   - I36 The session and remember-me cookies carry the `__Host-` prefix, so no other host can set them. Enforced:

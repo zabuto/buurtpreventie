@@ -48,9 +48,27 @@ final readonly class DoctrineLoginChallengeRepository implements LoginChallengeR
     }
 
     #[Override]
-    public function removeAllOf(Uuid $memberId): void
+    public function memberOpenedBy(string $id, string $codeHash): ?Uuid
+    {
+        /** @var array{memberId: Uuid|null}|null $challenge */
+        $challenge = $this->entityManager
+            ->createQuery(\sprintf('SELECT c.memberId FROM %s c WHERE c.id = :id AND c.codeHash = :hash', LoginChallenge::class))
+            ->setParameter('id', $id)
+            ->setParameter('hash', $codeHash, 'binary')
+            ->getOneOrNullResult()
+        ;
+
+        return $challenge['memberId'] ?? null;
+    }
+
+    #[Override]
+    public function removeEndedOf(Uuid $memberId, DateTimeImmutable $now): void
     {
         foreach ($this->entityManager->getRepository(LoginChallenge::class)->findBy(['memberId' => $memberId]) as $challenge) {
+            if ($challenge->isOpenAt($now)) {
+                continue;
+            }
+
             $this->entityManager->remove($challenge);
         }
     }

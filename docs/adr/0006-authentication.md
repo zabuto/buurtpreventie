@@ -57,11 +57,12 @@ the token storage, with the member and the channel.
 - A login code works only with the request it belongs to, which the browser keeps: a forwarded mail, a link a virus
   scanner opens, or someone who sees only the mail logs in nobody. It is valid for 60 minutes, once, for at most 5
   attempts. An earlier code stays valid after a new request, because anyone can ask for a code for an address and would
-  otherwise end the one the member is about to type; a code that is used ends the others. There is no separate password
-  reset: a forgotten password is a login with a code, after which the recent session sets a new one.
+  otherwise end the one the member is about to type; a code that is used and a new password end the others. There is no
+  separate password reset: a forgotten password is a login with a code, after which the recent session sets a new one.
 - An invitation is a link, valid 48 hours and once, because a new member has no screen to ask for a code in. A login by
-  any method or a new password ends it: the member has a way in by then. The
-  secret sits after a `#`, which the browser never sends to a server, and the page posts it.
+  any method or a new password ends it: the member has a way in by then. An admin who saw the link could log in as the
+  member with it, so it works only while they are an active admin. The secret sits after a `#`, which the browser never
+  sends to a server, and the page posts it.
 
 ### Browser protection
 
@@ -84,10 +85,11 @@ the token storage, with the member and the channel.
   IPv6 per /64 network); then 429 with `Retry-After`. The total per address lies above the limit of one client, so a
   member gets a code while somebody else keeps asking for one, and bounds the guesses at codes for one address to 30 an
   hour: with eight digits that is a chance of about 1 in 400 after a year without a pause, while the member gets up to
-  six mails an hour. A limit over a longer time would let anyone keep a member from getting a code. No limit counts the
-  failed logins on one address over all IP addresses: a password of at least 15 characters that is not easy to guess
-  withstands them, and such a limit would let anyone keep a member from logging in with it. `symfony/lock` makes
-  requests at the same moment each count; it locks a file, so it needs no service a shared host may lack.
+  six mails an hour. A limit over a longer time would let anyone keep a member from getting a code. A logged-in member
+  has requests of their own for their own address, so they can always confirm who they are. No limit counts the failed
+  logins on one address over all IP addresses: a password of at least 15 characters that is not easy to guess withstands
+  them, and such a limit would let anyone keep a member from logging in with it. `symfony/lock` makes requests at the
+  same moment each count; it locks a file, so it needs no service a shared host may lack.
 - **Login entries** in the audit log, with the IP address shortened.
 
 ### Recent login

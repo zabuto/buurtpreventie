@@ -58,6 +58,33 @@ final class ApiTokenEndpointsTest extends PasswordLoginTestCase
         self::assertSame('api', self::json($client)['channel'] ?? null);
     }
 
+    /**
+     * @return iterable<string, array{string, int}>
+     */
+    public static function tokenNames(): iterable
+    {
+        yield 'a name with a version' => ['Node.js script 2.0', 201];
+        yield 'a second line' => ["Agenda\nCall us", 422];
+        yield 'a line separator' => ["Agenda\u{2028}Call us", 422];
+        yield 'text that reverses' => ["Agenda\u{202E}txt", 422];
+        yield 'a web address' => ['See HTTPS://example.org', 422];
+        yield 'a web address without a scheme' => ['See Www.example.org', 422];
+    }
+
+    /**
+     * The mail about a new token carries its name, which must not look like a text of the app or hold a link.
+     */
+    #[DataProvider('tokenNames')]
+    #[Test]
+    public function it_takes_a_name_of_one_line_without_a_web_address(string $name, int $status): void
+    {
+        $client = self::loggedIn();
+
+        $client->jsonRequest('POST', '/api/v1/me/tokens', ['name' => $name] + self::NEW_TOKEN);
+
+        self::assertResponseStatusCodeSame($status);
+    }
+
     #[Test]
     public function it_never_shows_the_secret_in_the_list(): void
     {

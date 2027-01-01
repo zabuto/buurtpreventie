@@ -23,11 +23,12 @@ final readonly class MemberUser implements UserInterface, EquatableInterface
 {
     /**
      * @param list<Role> $roles
+     * @param string|null $credentialsVersion null for a member who acts without a login, such as from the console
      */
     public function __construct(
         public Uuid $memberId,
         public array $roles,
-        public string $credentialsVersion = '',
+        public ?string $credentialsVersion = null,
     ) {
     }
 
