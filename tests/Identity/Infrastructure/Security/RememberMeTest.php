@@ -212,6 +212,29 @@ final class RememberMeTest extends PasswordLoginTestCase
         self::assertResponseStatusCodeSame(401);
     }
 
+    /**
+     * Others behind the same IP address reach the limit too, such as on the Wi-Fi of a community centre.
+     */
+    #[Test]
+    public function it_keeps_the_cookie_when_failed_logins_from_the_same_ip_address_reached_the_limit(): void
+    {
+        $client = self::client(['HTTPS' => 'on']);
+        self::memberWithPassword();
+        self::logIn($client, 'jan@example.org', self::PASSWORD, rememberMe: true);
+        $cookie = self::rememberMeCookie($client);
+        $this->assertNotNull($cookie);
+        $client->getCookieJar()->clear();
+        for ($attempt = 1; $attempt <= 30; ++$attempt) {
+            self::logIn($client, \sprintf('onbekend%d@example.org', $attempt), 'fout');
+        }
+
+        $client->getCookieJar()->set($cookie);
+        $client->request('GET', '/api/v1/_probe-identity');
+
+        self::assertResponseStatusCodeSame(401);
+        $this->assertSame($cookie->getValue(), self::rememberMeCookie($client)?->getValue());
+    }
+
     #[Test]
     public function it_clears_the_cookie_at_logout(): void
     {

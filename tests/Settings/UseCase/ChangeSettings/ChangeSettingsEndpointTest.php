@@ -182,6 +182,21 @@ final class ChangeSettingsEndpointTest extends ApiTestCase
     }
 
     #[Test]
+    public function it_explains_a_malformed_colour_in_dutch(): void
+    {
+        $client = self::createClient();
+        self::actingAs($client, Role::Admin);
+
+        $client->jsonRequest('PATCH', '/api/v1/admin/settings', ['primaryColor' => 'red'], ['HTTP_ACCEPT_LANGUAGE' => 'nl']);
+
+        self::assertResponseStatusCodeSame(422);
+        $this->assertSame(
+            [['field' => 'primaryColor', 'message' => 'Deze waarde moet een kleurcode zijn, zoals #1f5f8b.']],
+            self::json($client)['violations'] ?? null,
+        );
+    }
+
+    #[Test]
     public function it_explains_a_colour_without_enough_contrast(): void
     {
         $client = self::createClient();

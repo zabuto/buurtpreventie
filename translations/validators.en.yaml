@@ -1,0 +1,2 @@
+# Validation messages of this app by their English text; Symfony brings its own.
+'This value should be a colour such as #1f5f8b.': 'This value should be a colour such as #1f5f8b.'

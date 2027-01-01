@@ -482,6 +482,13 @@ versions follow [Semantic Versioning](https://semver.org/).
 - After too many wrong passwords and too many codes, in either order, the login page and the page for the code say how
   long to wait, and do not send anyone to a password or a code that is refused.
 - Switching MCP off for every member stores all members in one go, with an audit entry for each.
+- An MCP tool refuses an argument it does not have with `invalid_input` and its name, as REST does for a field of a
+  body, so a misspelled argument never reads as a success.
+- `GET /api/v1/stats` and `round_statistics` compare a week in which the clocks change with the whole week before, and
+  take every period of up to 366 days.
+- "Stay logged in" survives a limit on failed logins that others on the same network reached.
+- Deactivating a member who is inactive, or reactivating one who is active, leaves no entry in the audit log.
+- The message about a malformed colour in the settings is there in Dutch too.
 
 ### Security
 
@@ -531,8 +538,6 @@ versions follow [Semantic Versioning](https://semver.org/).
   unused for 60 minutes.
 - A login by any method and a new password end the open invitations of the member, and a new password their open login
   codes.
-- A request to `/mcp` above 128 KiB is the 413 problem `content_too_large`.
-- A login by any method and a new password end the open invitations of the member.
 - A request to the API or `/mcp` above 128 KiB is the 413 problem `content_too_large`; an uploaded logo or icon takes 2
   MB.
 - The default icon is drawn once per size and colour, and then comes from the cache.
@@ -545,6 +550,7 @@ versions follow [Semantic Versioning](https://semver.org/).
   file (`symfony/lock`). A token that reaches its daily limit in several requests at once leaves one entry and one mail.
 - A login by code or invitation, a password or an API token asked for while its member is deactivated or erased, or
   while a new password or email address ends their logins, is refused.
+- A request for a login code with an API token counts toward the limits like one of nobody logged in.
 - While MCP is off, `/mcp` gives the same 404 to every method.
 - The error log of PHP holds one line per mail that the mail server accepted, with the type of the mail and the id of
   the member. `docs/operations.md` states what that does not tell. The line of a mail that failed, or of an image that could

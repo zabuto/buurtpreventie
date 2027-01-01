@@ -216,6 +216,20 @@ abstract class McpTestCase extends ApiTestCase
     }
 
     /**
+     * Those of the arguments that the schema of the tool names, as the server refuses any other.
+     *
+     * @param array<string, mixed> $arguments
+     *
+     * @return array<string, mixed>
+     */
+    protected static function argumentsOf(Client $client, string $tool, array $arguments): array
+    {
+        $schemas = \array_column($client->listTools()->tools, 'inputSchema', 'name');
+
+        return \array_intersect_key($arguments, (array) ($schemas[$tool]['properties'] ?? []));
+    }
+
+    /**
      * The problem of a failed call: type, title, status and the field errors or details.
      *
      * @param array<string, mixed> $arguments
@@ -253,8 +267,8 @@ abstract class McpTestCase extends ApiTestCase
 
     /**
      * Arguments every tool accepts, on a walked round of two walkers who consented to sharing contact details, with a
-     * report and a comment that hold a phone number and an email address, as members type them. Each tool takes the
-     * ones it knows; a tool for a round gets the walked one, which its voter judges.
+     * report and a comment that hold a phone number and an email address, as members type them. argumentsOf() picks the
+     * ones a tool has; a tool for a round gets the walked one, which its voter judges.
      *
      * @return array<string, mixed>
      */

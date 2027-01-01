@@ -93,12 +93,14 @@ final readonly class LoginCodeRequestThrottle
     }
 
     /**
-     * The member of the session, when the address is theirs.
+     * The member of the session, when the address is theirs. An API token is no session: only the member at the screen
+     * confirms who they are.
      */
     private function memberAt(string $address): ?Uuid
     {
-        $user = $this->tokenStorage->getToken()?->getUser();
-        if (!$user instanceof MemberUser) {
+        $token = $this->tokenStorage->getToken();
+        $user = $token?->getUser();
+        if (!$user instanceof MemberUser || null !== ApiTokenAuthenticator::tokenIdOf($token)) {
             return null;
         }
 

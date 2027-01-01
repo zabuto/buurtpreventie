@@ -38,12 +38,20 @@ final readonly class UnknownFields
             return;
         }
 
+        $event->setThrowable($this->refusal(\array_map(strval(...), \array_values($failure->getExtraAttributes())), $failure->getMessage()));
+    }
+
+    /**
+     * @param list<string> $fields
+     */
+    public function refusal(array $fields, string $reason = ''): UnprocessableEntityHttpException
+    {
         $message = $this->translator->trans(self::MESSAGE, domain: 'validators');
         $violations = new ConstraintViolationList();
-        foreach (\array_slice($failure->getExtraAttributes(), 0, self::MOST_REPORTED) as $field) {
-            $violations->add(new ConstraintViolation($message, self::MESSAGE, [], null, (string) $field, null));
+        foreach (\array_slice($fields, 0, self::MOST_REPORTED) as $field) {
+            $violations->add(new ConstraintViolation($message, self::MESSAGE, [], null, $field, null));
         }
 
-        $event->setThrowable(new UnprocessableEntityHttpException($failure->getMessage(), new ValidationFailedException(null, $violations)));
+        return new UnprocessableEntityHttpException($reason, new ValidationFailedException(null, $violations));
     }
 }

@@ -200,8 +200,8 @@ for the DNS rebinding protection and counts the requests of a token in an `Array
 - `tests/Shared/McpToolGuardTest.php` holds every `…Tool` class to `#[McpTool]` with a `readOnlyHint` and to a test
   of its own with a parity check.
 - `tests/Shared/McpMatrixTest.php` checks that the server serves the tools of the plan, that every argument of every
-  tool has a single type, that a read-only token reaches exactly the tools that only read, and that an administrator
-  reaches only the tools for every member.
+  tool has a single type, that every tool refuses an argument it does not have, that a read-only token reaches
+  exactly the tools that only read, and that an administrator reaches only the tools for every member.
 - `tests/Shared/McpContactDetailsTest.php` calls every tool, the resource and both prompts as a member who sees the
   most, with walkers who consented to sharing contact details and a note and comment that hold a phone number and an
   email address, and finds none of them. It also fails on a field for a phone number, email

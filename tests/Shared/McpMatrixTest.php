@@ -95,8 +95,9 @@ final class McpMatrixTest extends McpTestCase
         $browser = self::mcpBrowser();
         self::token(self::member(Role::Walker, Role::Coordinator, Role::Analyst), TokenScope::Read);
         $arguments = self::toolArguments();
+        $client = self::connect($browser);
 
-        $result = self::connect($browser)->callTool($tool, $arguments);
+        $result = $client->callTool($tool, self::argumentsOf($client, $tool, $arguments));
 
         $this->assertSame($writes, \str_contains(self::text($result), 'insufficient_scope'), self::text($result));
     }
@@ -112,9 +113,30 @@ final class McpMatrixTest extends McpTestCase
         $browser = self::mcpBrowser();
         self::token(self::member(Role::Admin));
         $arguments = self::toolArguments();
+        $client = self::connect($browser);
 
-        $result = self::connect($browser)->callTool($tool, $arguments);
+        $result = $client->callTool($tool, self::argumentsOf($client, $tool, $arguments));
 
         $this->assertSame(!\in_array($tool, self::MEMBER_TOOLS, strict: true), \str_contains(self::text($result), 'access_denied'), self::text($result));
+    }
+
+    /**
+     * A misspelled argument, or one a tool deliberately lacks such as a member id, would otherwise read as a success
+     * while the tool did something else than asked. REST refuses an unknown field of a body the same way.
+     */
+    #[DataProvider('toolNames')]
+    #[Test]
+    public function it_refuses_an_argument_the_tool_does_not_have(string $tool): void
+    {
+        $browser = self::mcpBrowser();
+        self::token(self::member(Role::Walker, Role::Coordinator, Role::Analyst));
+        $arguments = self::toolArguments();
+        $client = self::connect($browser);
+
+        $problem = self::failure($client, $tool, [...self::argumentsOf($client, $tool, $arguments), 'memberId' => 'x']);
+
+        $this->assertSame('urn:buurtpreventie:problem:invalid_input', $problem['type']);
+        $this->assertSame([['field' => 'memberId', 'message' => 'This field was not expected.']], $problem['violations']);
+        $this->assertSame([], self::audited());
     }
 }

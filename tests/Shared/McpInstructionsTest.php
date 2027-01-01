@@ -49,7 +49,10 @@ final class McpInstructionsTest extends McpTestCase
         $fields = [];
         foreach ($client->listTools()->tools as $tool) {
             foreach (true === $tool->annotations?->readOnlyHint ? $rounds : [] as $round) {
-                $fields = [...$fields, ...McpFields::holding(self::TYPED, self::call($client, $tool->name, [...$period, 'roundId' => $round]))];
+                $fields = [...$fields, ...McpFields::holding(self::TYPED, self::call($client, $tool->name, self::argumentsOf($client, $tool->name, [
+                    ...$period,
+                    'roundId' => $round,
+                ])))];
             }
         }
         foreach ($client->listResources()->resources as $resource) {

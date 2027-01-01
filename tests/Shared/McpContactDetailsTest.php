@@ -79,10 +79,10 @@ final class McpContactDetailsTest extends McpTestCase
         ];
         $client = self::connect($browser);
 
-        $answers = ['get_round' => self::text($client->callTool('get_round', $arguments))];
+        $answers = ['get_round' => self::text($client->callTool('get_round', self::argumentsOf($client, 'get_round', $arguments)))];
         self::assertStringContainsString('Piet K.', $answers['get_round']);
         foreach ([...McpMatrixTest::MEMBER_TOOLS, ...McpMatrixTest::ANALYSIS_TOOLS, ...McpMatrixTest::WRITE_TOOLS] as $tool) {
-            $result = $client->callTool($tool, [...$arguments, ...($own[$tool] ?? [])]);
+            $result = $client->callTool($tool, self::argumentsOf($client, $tool, [...$arguments, ...($own[$tool] ?? [])]));
             self::assertFalse($result->isError, \sprintf('%s failed, so its answer holds nothing to check: %s', $tool, self::text($result)));
             $answers[$tool] = self::text($result);
         }

@@ -44,7 +44,12 @@ final readonly class ReactivateMemberHandler
                 throw ReauthenticationRequired::forAction('member.reactivate');
             }
 
+            $wasActive = $member->isActive();
             $member->reactivate();
+            if ($wasActive) {
+                return;
+            }
+
             $this->auditTrail->record(new AuditedAction('member.reactivated', 'member', $member->id()));
         });
     }

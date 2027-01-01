@@ -76,4 +76,37 @@ final class StatisticsPeriodTest extends TestCase
 
         $this->assertSame(['2026-11-09T00:00:00+01:00', '2026-11-16T00:00:00+01:00'], [$previous->from->format(\DATE_ATOM), $previous->to->format(\DATE_ATOM)]);
     }
+
+    /**
+     * The clocks go back on Sunday 31 October 2027, so this week lasts an hour longer than the one before.
+     */
+    #[Test]
+    public function it_compares_a_week_in_which_the_clocks_change_with_the_week_before(): void
+    {
+        $week = new StatisticsPeriod(new DateTimeImmutable('2027-10-25T00:00:00+02:00'), new DateTimeImmutable('2027-11-01T00:00:00+01:00'));
+
+        $previous = $week->previous();
+
+        $this->assertSame(['2027-10-18T00:00:00+02:00', '2027-10-25T00:00:00+02:00'], [$previous->from->format(\DATE_ATOM), $previous->to->format(\DATE_ATOM)]);
+    }
+
+    #[Test]
+    public function it_compares_the_longest_period_with_as_many_days_before(): void
+    {
+        $year = new StatisticsPeriod(new DateTimeImmutable('2027-10-31T00:00:00+02:00'), new DateTimeImmutable('2028-10-31T00:00:00+01:00'));
+
+        $previous = $year->previous();
+
+        $this->assertSame(['2026-10-30T00:00:00+01:00', '2027-10-31T00:00:00+02:00'], [$previous->from->format(\DATE_ATOM), $previous->to->format(\DATE_ATOM)]);
+    }
+
+    #[Test]
+    public function it_compares_part_of_a_day_with_as_many_hours_before(): void
+    {
+        $morning = new StatisticsPeriod(new DateTimeImmutable('2026-11-16T00:00:00+01:00'), new DateTimeImmutable('2026-11-17T12:30:15+01:00'));
+
+        $previous = $morning->previous();
+
+        $this->assertSame(['2026-11-14T11:29:45+01:00', '2026-11-16T00:00:00+01:00'], [$previous->from->format(\DATE_ATOM), $previous->to->format(\DATE_ATOM)]);
+    }
 }

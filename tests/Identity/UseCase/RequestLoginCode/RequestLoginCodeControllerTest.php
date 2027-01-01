@@ -4,11 +4,16 @@ declare(strict_types=1);
 
 namespace App\Tests\Identity\UseCase\RequestLoginCode;
 
+use App\Identity\Domain\ApiToken;
+use App\Identity\Domain\TokenScope;
+use App\Identity\Domain\TokenTerms;
 use App\Shared\Domain\Notification;
+use App\Tests\Identity\Fake\InMemoryApiTokenRepository;
 use App\Tests\Membership\Fake\InMemoryMemberRepository;
 use App\Tests\Membership\Fake\MemberFixture;
 use App\Tests\Shared\Fake\RecordingNotifier;
 use App\Tests\Support\ApiTestCase;
+use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -16,6 +21,9 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 #[Group('functional')]
 final class RequestLoginCodeControllerTest extends ApiTestCase
 {
+    // @mago-expect lint:no-literal-password - a made-up secret the test presents
+    private const string SECRET = 'bpt_0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
+
     #[Test]
     public function it_accepts_the_request_of_a_member_with_the_challenge_id_and_mails_the_code(): void
     {
@@ -174,6 +182,30 @@ final class RequestLoginCodeControllerTest extends ApiTestCase
 
         self::assertResponseStatusCodeSame(429);
         self::requestCode($client, 'ingelogd@example.org');
+        self::assertResponseStatusCodeSame(202);
+    }
+
+    /**
+     * The requests of a member's own are for the member at the screen, who confirms who they are.
+     */
+    #[Test]
+    public function it_counts_a_request_with_an_api_token_like_one_of_nobody_logged_in(): void
+    {
+        $client = self::client();
+        $member = self::actingAs($client);
+        self::service(InMemoryApiTokenRepository::class)->add(ApiToken::issue(
+            $member->id(),
+            new TokenTerms('Script', [TokenScope::Read], new DateTimeImmutable('2027-11-01T00:00:00+00:00')),
+            self::SECRET,
+            new DateTimeImmutable('2026-11-01T10:00:00+00:00'),
+        ));
+        for ($request = 1; $request <= 3; ++$request) {
+            $client->jsonRequest('POST', '/api/v1/auth/login-code', ['email' => 'ingelogd@example.org'], ['HTTP_AUTHORIZATION' => 'Bearer ' . self::SECRET]);
+            self::assertResponseStatusCodeSame(403, \sprintf('request %d', $request));
+        }
+
+        self::requestCode($client, 'ingelogd@example.org');
+
         self::assertResponseStatusCodeSame(202);
     }
 
