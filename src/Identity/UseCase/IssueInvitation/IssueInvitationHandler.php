@@ -27,7 +27,8 @@ use Symfony\Component\Uid\Uuid;
 /**
  * Mails a member a link that logs them in once, and ends the member's earlier invitations. The secret comes back
  * only to an admin with a recent login inviting a member who never logged in: for any other member the link would log
- * the admin in as someone who has a way in of their own.
+ * the admin in as someone who has a way in of their own. An invitation whose link an admin saw opens nothing once they
+ * are no active admin.
  */
 #[WriteAction(authorization: 'account.issue_invitation', audit: 'account.invitation_issued')]
 final readonly class IssueInvitationHandler
@@ -63,7 +64,7 @@ final readonly class IssueInvitationHandler
 
         $secret = $this->secretGenerator->newInvitationSecret();
         $now = $this->clock->now();
-        $this->transaction->run(function () use ($memberId, $secret, $now): void {
+        $shownTo = $this->transaction->run(function () use ($memberId, $secret, $now): ?Uuid {
             // The lock also reads the member afresh, so the mail goes to the address a change at the same time leaves.
             if (!$this->members->isActiveUntilCommit($memberId)) {
                 throw InviteeInactive::forMember($memberId);
@@ -73,26 +74,29 @@ final readonly class IssueInvitationHandler
                 $earlier->end($now);
             }
 
-            $this->invitations->add(Invitation::issue($memberId, $secret, $now));
+            $shownTo = $this->adminToHandItOn($memberId);
+            $this->invitations->add(Invitation::issue($memberId, $secret, $now, $shownTo));
             $this->auditTrail->record(new AuditedAction('account.invitation_issued', 'member', $memberId));
             $this->notifier->send(new Notification($memberId, 'account.invitation', [
                 'secret' => $secret,
                 'hours' => Invitation::VALIDITY_IN_HOURS,
             ]));
+
+            return $shownTo;
         });
 
-        return new IssueInvitationOutput($this->mayHandOn($memberId) ? $secret : null);
+        return new IssueInvitationOutput(null === $shownTo ? null : $secret);
     }
 
-    private function mayHandOn(Uuid $memberId): bool
+    private function adminToHandItOn(Uuid $memberId): ?Uuid
     {
         $actor = $this->executionContext->actor();
-
-        return (
+        $mayHandOn =
             null !== $actor
-                && $this->policy->maySeeInvitationLink($actor)
-                && $this->recentAuthentication->isRecent()
-                && null === $this->accounts->ofMember($memberId)?->lastLoginAt()
-        );
+            && $this->policy->maySeeInvitationLink($actor)
+            && $this->recentAuthentication->isRecent()
+            && null === $this->accounts->ofMember($memberId)?->lastLoginAt();
+
+        return $mayHandOn ? $actor->memberId : null;
     }
 }

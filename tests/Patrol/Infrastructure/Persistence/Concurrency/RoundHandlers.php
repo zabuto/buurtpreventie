@@ -8,6 +8,7 @@ use App\Identity\Infrastructure\Security\InvitationCheck;
 use App\Identity\Infrastructure\Security\LoginCodeCheck;
 use App\Identity\Infrastructure\Security\LoginRecorder;
 use App\Identity\Infrastructure\Security\PasswordCheck;
+use App\Identity\UseCase\CreateApiToken\CreateApiTokenHandler;
 use App\Identity\UseCase\IssueInvitation\IssueInvitationHandler;
 use App\Identity\UseCase\RequestLoginCode\RequestLoginCodeHandler;
 use App\Identity\UseCase\SetPassword\SetPasswordHandler;
@@ -82,6 +83,7 @@ final readonly class RoundHandlers
         public LoginCodeCheck $loginCodes,
         public InvitationCheck $invitations,
         public SetPasswordHandler $newCredentials,
+        public CreateApiTokenHandler $apiAccess,
         public MemberDirectory $members,
         public BuddyMailDays $buddyMailDays,
         public NotifyBuddyNeededHandler $notifyBuddyNeeded,

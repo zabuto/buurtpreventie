@@ -137,4 +137,22 @@ final class LoginChallengeTest extends TestCase
     {
         return new DateTimeImmutable(self::OPENED)->modify($after);
     }
+
+    /**
+     * Every address gets its challenge before anyone looks up a member, so the wrong code before that counts as well.
+     */
+    #[Test]
+    public function it_takes_the_code_once_it_is_bound_to_the_member_and_keeps_the_attempts(): void
+    {
+        $now = new DateTimeImmutable('2026-11-16T10:00:00+00:00');
+        $challenge = LoginChallenge::open('0123456789abcdef0123456789abcdef', null, 'hash', $now);
+        $before = $challenge->attempt('hash', $now);
+
+        $challenge->bindTo(Uuid::v7());
+
+        $this->assertSame(
+            [CodeAttempt::Wrong, 4, CodeAttempt::Accepted],
+            [$before, $challenge->attemptsLeft(), $challenge->attempt('hash', $now)],
+        );
+    }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Identity\Infrastructure\Security;
 
+use App\Identity\Domain\LoginChallenge;
 use App\Tests\Identity\Fake\InMemoryLoginChallengeRepository;
 use App\Tests\Shared\Fake\RecordingAuditTrail;
 use App\Tests\Shared\Fake\RecordingNotifier;
@@ -49,7 +50,7 @@ final class AnswerTimeTest extends PasswordLoginTestCase
     }
 
     #[Test]
-    public function it_opens_records_and_mails_a_login_code_once_the_answer_has_left(): void
+    public function it_gives_a_login_code_to_the_member_records_and_mails_it_once_the_answer_has_left(): void
     {
         self::client();
         self::memberWithPassword();
@@ -58,7 +59,7 @@ final class AnswerTimeTest extends PasswordLoginTestCase
         $before = self::traces();
         $finish();
 
-        self::assertSame([[0, [], 0], [1, ['account.login_code_requested'], 1]], [$before, self::traces()]);
+        self::assertSame([[[false], [], 0], [[true], ['account.login_code_requested'], 1]], [$before, self::traces()]);
     }
 
     /**
@@ -88,12 +89,15 @@ final class AnswerTimeTest extends PasswordLoginTestCase
     }
 
     /**
-     * @return array{int, list<string>, int} the number of codes, the recorded actions and the number of mails
+     * @return array{list<bool>, list<string>, int} whether each code is of a member, the recorded actions and the number of mails
      */
     private static function traces(): array
     {
         return [
-            \count(self::service(InMemoryLoginChallengeRepository::class)->all()),
+            \array_map(
+                static fn(LoginChallenge $challenge): bool => null !== $challenge->memberId(),
+                self::service(InMemoryLoginChallengeRepository::class)->all(),
+            ),
             self::recordedActions(),
             \count(self::service(RecordingNotifier::class)->sent),
         ];

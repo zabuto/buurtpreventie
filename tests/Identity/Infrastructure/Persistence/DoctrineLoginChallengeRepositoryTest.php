@@ -76,20 +76,42 @@ final class DoctrineLoginChallengeRepositoryTest extends KernelTestCase
     }
 
     #[Test]
-    public function it_removes_every_challenge_of_the_member_expired_ones_included(): void
+    public function it_tells_the_member_of_a_challenge_for_the_right_code_only(): void
     {
         $memberId = Uuid::v7();
-        $this->stored($memberId);
-        $this->stored($memberId, new DateTimeImmutable('2026-11-14T10:00:00+00:00'));
+        $challenge = $this->stored($memberId);
         $other = $this->stored(Uuid::v7());
+        $other->disarm();
         $this->entityManager->flush();
         $this->entityManager->clear();
 
-        $this->repository->removeAllOf($memberId);
+        $this->assertEquals($memberId, $this->repository->memberOpenedBy($challenge->id(), \str_repeat('c', 32)));
+        $this->assertSame(
+            [null, null, null],
+            [
+                $this->repository->memberOpenedBy($challenge->id(), \str_repeat('w', 32)),
+                $this->repository->memberOpenedBy($other->id(), \str_repeat('c', 32)),
+                $this->repository->memberOpenedBy(\bin2hex(\random_bytes(16)), \str_repeat('c', 32)),
+            ],
+        );
+    }
+
+    #[Test]
+    public function it_removes_the_challenges_of_the_member_that_take_no_code_any_more(): void
+    {
+        $memberId = Uuid::v7();
+        $open = $this->stored($memberId);
+        $this->stored($memberId, new DateTimeImmutable('2026-11-14T10:00:00+00:00'));
+        $other = $this->stored(Uuid::v7(), new DateTimeImmutable('2026-11-14T10:00:00+00:00'));
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+
+        $this->repository->removeEndedOf($memberId, new DateTimeImmutable(self::NOW));
         $this->entityManager->flush();
 
         $challenges = $this->entityManager->getRepository(LoginChallenge::class);
-        $this->assertSame([0, 1], [$challenges->count(['memberId' => $memberId]), $challenges->count(['memberId' => $other->memberId()])]);
+        $this->assertSame([$open->id()], \array_map(static fn(LoginChallenge $left): string => $left->id(), $challenges->findBy(['memberId' => $memberId])));
+        $this->assertSame(1, $challenges->count(['memberId' => $other->memberId()]));
     }
 
     private function stored(Uuid $memberId, DateTimeImmutable $createdAt = new DateTimeImmutable('2026-11-16T09:30:00+00:00')): LoginChallenge

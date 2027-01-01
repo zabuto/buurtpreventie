@@ -7,6 +7,7 @@ namespace App\Tests\Identity\Infrastructure\Security;
 use App\Identity\Domain\Invitation;
 use App\Membership\Domain\Member;
 use App\Shared\Domain\AuditedAction;
+use App\Shared\Domain\Role;
 use App\Tests\Identity\Fake\InMemoryAccountRepository;
 use App\Tests\Identity\Fake\InMemoryInvitationRepository;
 use App\Tests\Membership\Fake\InMemoryMemberRepository;
@@ -148,6 +149,37 @@ final class InvitationAuthenticatorTest extends ApiTestCase
         self::assertResponseStatusCodeSame(401);
         self::assertSame(self::INVITATION_ENDED, self::json($client));
         self::assertTrue(self::service(InMemoryInvitationRepository::class)->all()[0]->isOpenAt(self::service(MockClock::class)->now()));
+    }
+
+    /**
+     * @return iterable<string, array{callable(Member): void, int}>
+     */
+    public static function changesOfTheAdminWhoSawTheLink(): iterable
+    {
+        yield 'still an admin' => [static fn(Member $admin): null => null, 204];
+        yield 'deactivated' => [static fn(Member $admin) => $admin->deactivate(), 401];
+        yield 'no admin any more' => [static fn(Member $admin) => $admin->changeRoles([Role::Coordinator]), 401];
+    }
+
+    /**
+     * @param callable(Member): void $change
+     */
+    #[DataProvider('changesOfTheAdminWhoSawTheLink')]
+    #[Test]
+    public function it_takes_an_invitation_that_an_admin_saw_only_while_they_are_an_active_admin(callable $change, int $status): void
+    {
+        $client = self::client();
+        $members = self::service(InMemoryMemberRepository::class);
+        $admin = MemberFixture::stored($members, 'anna@example.org', 'Anna Smith', 'Anna S.', [Role::Admin]);
+        $jan = MemberFixture::stored($members, 'jan@example.org', 'Jan Bakker', 'Jan B.');
+        self::service(InMemoryInvitationRepository::class)->add(
+            Invitation::issue($jan->id(), self::SECRET, self::service(MockClock::class)->now(), $admin->id()),
+        );
+
+        $change($admin);
+        self::accept($client, self::SECRET);
+
+        self::assertResponseStatusCodeSame($status);
     }
 
     /**

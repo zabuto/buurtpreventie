@@ -112,7 +112,7 @@ final class MailNotifierTest extends ApiTestCase
         ]));
 
         self::assertBothBodiesHold(self::sentMail(), [
-            'Je token Claude Code kwam op maandag 16 november om 23:30 boven de grens voor één dag. Je kunt er daarom een tijdje niets mee opvragen.',
+            'Je token "Claude Code" kwam op maandag 16 november om 23:30 boven de grens voor één dag. Je kunt er daarom een tijdje niets mee opvragen.',
             self::NOT_YOU,
         ]);
     }
@@ -134,7 +134,7 @@ final class MailNotifierTest extends ApiTestCase
         $mail = self::sentMail();
         self::assertSame('Nieuw token op jouw naam', $mail->getSubject());
         self::assertBothBodiesHold($mail, [
-            'Er staat een nieuw token op jouw naam: Claude Code.',
+            'Er staat een nieuw token op jouw naam: "Claude Code".',
             'Dit token mag lezen, wijzigen en beheren.',
             'Het werkt tot zondag 14 februari 2027.',
             self::NOT_YOU,
@@ -363,7 +363,7 @@ final class MailNotifierTest extends ApiTestCase
     {
         foreach ($lines as $line) {
             self::assertStringContainsString($line, (string) $mail->getTextBody(), 'text: ' . $line);
-            self::assertStringContainsString($line, (string) $mail->getHtmlBody(), 'html: ' . $line);
+            self::assertStringContainsString(\str_replace('"', '&quot;', $line), (string) $mail->getHtmlBody(), 'html: ' . $line);
         }
     }
 

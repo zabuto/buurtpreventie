@@ -195,6 +195,7 @@ final class ChangeMemberHandlerTest extends TestCase
             [
                 new AuditedAction('member.changed', 'member', $this->jan->id(), ['email' => ['old' => null, 'new' => null]]),
                 new AuditedAction('account.mailed_logins_ended', 'member', $this->jan->id()),
+                new AuditedAction('account.old_address_access_ended', 'member', $this->jan->id()),
             ],
             $this->auditTrail->recorded,
         );

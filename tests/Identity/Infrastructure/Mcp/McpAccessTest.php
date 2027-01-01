@@ -63,7 +63,7 @@ final class McpAccessTest extends McpTestCase
     {
         $browser = self::mcpBrowser();
         $member = self::member();
-        $browser->loginUser(new MemberUser($member->id(), $member->roles()), 'browser', [TokenExecutionContext::CHANNEL => Channel::Web]);
+        $browser->loginUser(new MemberUser($member->id(), $member->roles(), ''), 'browser', [TokenExecutionContext::CHANNEL => Channel::Web]);
 
         $browser->request('POST', self::ENDPOINT, server: ['CONTENT_TYPE' => 'application/json'], content: '{}');
 

@@ -150,6 +150,7 @@ final class DeactivateMemberHandlerTest extends TestCase
                     'walker' => ['old' => $this->jan->id()->toRfc4122(), 'new' => null],
                 ]),
                 new AuditedAction('api_token.revoked', 'api_token', $token->id()),
+                new AuditedAction('account.remembered_logins_ended', 'member', $this->jan->id()),
             ],
             $this->auditTrail->recorded,
         );
