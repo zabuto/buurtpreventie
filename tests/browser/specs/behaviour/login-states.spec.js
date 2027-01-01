@@ -1,4 +1,4 @@
-import { clickTwice, CONFIG, expect, mockApi, tabKey, tabTo, test } from '../../support/test.js';
+import { clickTwice, CONFIG, enterAndCountFocus, expect, mockApi, tabKey, tabTo, test } from '../../support/test.js';
 import { MARY, startAnswers } from '../../support/rounds.js';
 
 const VISITOR = { 'GET /me': [401, { type: 'urn:buurtpreventie:problem:unauthorized' }] };
@@ -583,6 +583,20 @@ test('the app forgets the address of a code after an hour for a member who is lo
     expect(await page.evaluate(() => localStorage.getItem('buurtpreventie.code-request'))).toBeNull();
 });
 
+// A screen reader reads a field with its error once the field gets the focus, which it does not get while it has it.
+test('an empty address sent with Enter brings the focus to its field anew', async ({ page }) => {
+    await mockApi(page, VISITOR);
+    await page.goto('/app/');
+    await password(page).fill('lantern bicycle harbour');
+    await email(page).focus();
+
+    const timesFocused = await enterAndCountFocus(email(page));
+
+    await expect(email(page)).toHaveAttribute('aria-invalid', 'true');
+    await expect.poll(timesFocused).toBe(1);
+    await expect(email(page)).toBeFocused();
+});
+
 test('another tab shows the member who logged in last', async ({ page, context }) => {
     const other = await context.newPage();
     const jan = { ...MARY, id: '019a8b3c-0000-7000-8000-0000000000aa', name: 'Jan de Boer', displayName: 'Jan B.', email: 'jan@example.org' };
@@ -603,6 +617,32 @@ test('another tab shows the member who logged in last', async ({ page, context }
     const kept = await page.evaluate(() => JSON.stringify(localStorage));
     expect(kept).not.toContain(jan.id);
 });
+
+for (const [request, what] of [['GET /me', 'the member'], ['GET /config', 'the settings']]) {
+    test(`another tab shows the member who logged in last when ${what} cannot be loaded after the login`, async ({ page, context }) => {
+        const other = await context.newPage();
+        const jan = { ...MARY, id: '019a8b3c-0000-7000-8000-0000000000aa', name: 'Jan de Boer', displayName: 'Jan B.', email: 'jan@example.org' };
+        let member = MARY;
+        const answers = { ...startAnswers(), 'GET /me': () => member };
+        await mockApi(other, answers);
+        await other.goto('/app/#/account/details');
+        await expect(other.getByRole('definition').first()).toHaveText('Mary Vermeer');
+        member = VISITOR['GET /me'];
+        const before = { ...VISITOR, 'GET /config': { ...CONFIG, loggedIn: false } }[request];
+        await mockApi(page, {
+            ...answers,
+            [request]: () => (member === jan ? [500, {}] : before),
+            'POST /auth/login': () => { member = jan; return [204]; },
+        });
+        await page.goto('/app/');
+
+        await email(page).fill('jan@example.org');
+        await password(page).fill('lantern bicycle harbour');
+        await logIn(page).click();
+
+        await expect(other.getByRole('definition').first()).toHaveText('Jan de Boer');
+    });
+}
 
 test('another tab keeps its page when the same member logs in', async ({ page, context }) => {
     const other = await context.newPage();

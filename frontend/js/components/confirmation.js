@@ -4,7 +4,7 @@ import { timeAfter } from '../dates.js';
 import { t } from '../i18n.js';
 import { codeRequest, forgetCodeRequest, requestCode } from '../session.js';
 import { CODE_LENGTH, codeField, newCodeButton, readDigits } from './code-field.js';
-import { failureText, fieldError } from './message.js';
+import { failureText, fieldError, focusOnError } from './message.js';
 
 let isCodeWanted = false;
 
@@ -245,7 +245,7 @@ export class Confirmation {
         await this.host.updateComplete;
         const element = this.host.querySelector(selector);
         if (element) {
-            element.focus();
+            focusOnError(element);
         }
     }
 }

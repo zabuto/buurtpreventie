@@ -488,6 +488,11 @@ versions follow [Semantic Versioning](https://semver.org/).
   take every period of up to 366 days.
 - "Stay logged in" survives a limit on failed logins that others on the same network reached.
 - Deactivating a member who is inactive, or reactivating one who is active, leaves no entry in the audit log.
+- A contact link with a field it does not have is refused with `invalid_contact_link`, so a misspelled explanation never
+  gets lost in silence.
+- A screen reader reads the error of a field also after Enter in that field.
+- The other tabs of a browser show the member who logged in last, also when the app could not be loaded right after that
+  login.
 - The message about a malformed colour in the settings is there in Dutch too.
 
 ### Security

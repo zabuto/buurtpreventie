@@ -248,7 +248,8 @@ reason) or `NoConnection`. `fetchFile(name)` does the same for a file and gives 
   My details does so all the same, because its preview follows the form.
 - A form that reports with `problem` sends `attempt` first, which takes the message about the try before it away.
 - An error stands below its field with `id="<field>-error"`; the field gets `aria-invalid` and `aria-describedby`, and
-  the first wrong field gets the focus. An error about the whole form is one message with `role="alert"`.
+  the first wrong field gets the focus through `focusOnError()`, also when it has it already: a screen reader reads the
+  error only once the field gets the focus. An error about the whole form is one message with `role="alert"`.
 - `<bp-password-field>` is a password with its label, hint, error and the button that shows it. The form reads and
   focuses `#password` itself, so there is one on a page.
 - A form whose page has no more use after it calls `finish(path, text)`: the page at `path` takes its place in the

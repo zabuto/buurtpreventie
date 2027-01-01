@@ -5,6 +5,8 @@ const CODE_REQUEST = 'buurtpreventie.code-request';
 const CODE_VALIDITY_IN_MS = 60 * 60 * 1000;
 const LOGIN = 'buurtpreventie.logged-in';
 const LOGOUT = 'buurtpreventie.logged-out';
+/** In place of an id when the app could not ask who logged in: no tab shows this member. */
+const UNKNOWN_MEMBER = 'unknown';
 
 /** The member logged in, or null for a visitor. */
 export async function loadMember() {
@@ -203,17 +205,20 @@ export class Session {
      * Opens the page a visitor asked for, which is in the address or, for a login with a code, in the request. The
      * settings are fetched once more, as only a member gets all of them. Everything is there before the screen changes,
      * so the page of the login never shows in the language of the member. An invitation can take the place of the session
-     * of another member, whose details must not show on that of the new one when a request fails.
+     * of another member, whose details must not show on that of the new one when a request fails. The other tabs hear of
+     * the login then too, as their requests are those of the new member already.
      */
     async open(detail) {
         const path = (detail && detail.returnTo) || this.returnPath();
         this.member = null;
         this.isVisitor = false;
+        let memberId = UNKNOWN_MEMBER;
         try {
             const member = await loadMember();
             if (!member) {
                 throw new Error('The API does not know the session it opened.');
             }
+            memberId = member.id;
             const settings = await this.app.loadSettings(languageOf(member));
             forgetCodeRequest();
             this.expiredEmail = '';
@@ -222,11 +227,11 @@ export class Session {
             this.app.applySettings(settings);
             this.member = member;
             this.app.requestUpdate();
-            announce(LOGIN, member.id);
             keepLanguage(member);
         } catch (error) {
             this.app.showFailure(error);
         }
+        announce(LOGIN, memberId);
     }
 
     /**

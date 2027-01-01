@@ -1,6 +1,6 @@
 import { createWalker, mailedCode } from '../../support/backend.js';
 import { MARY, startAnswers } from '../../support/rounds.js';
-import { clickTwice, expect, mockApi, tabTo, test } from '../../support/test.js';
+import { clickTwice, enterAndCountFocus, expect, mockApi, tabTo, test } from '../../support/test.js';
 
 const FIFTEEN = 'lantern bicycle';
 const CHALLENGE = '0123456789abcdef0123456789abcdef';
@@ -56,6 +56,31 @@ test('a tap sends one code and opens a page without tabs, which says where the c
     await expect(code(page)).toHaveAttribute('autocomplete', 'one-time-code');
     await expect(password(page)).toHaveAttribute('autocomplete', 'new-password');
     expect(asked(calls)).toEqual([{ email: 'mary@example.org' }]);
+});
+
+// A screen reader reads a field with its error once the field gets the focus, which it does not get while it has it.
+test('a wrong code sent with Enter brings the focus to its field anew', async ({ page }) => {
+    await openNewPassword(page, { 'POST /auth/confirm': refused('login_code_wrong', { attemptsLeft: 4 }) });
+    await password(page).fill(FIFTEEN);
+    await code(page).fill('48291375');
+
+    const timesFocused = await enterAndCountFocus(code(page));
+
+    await expect(code(page)).toHaveAttribute('aria-invalid', 'true');
+    await expect.poll(timesFocused).toBe(1);
+    await expect(code(page)).toBeFocused();
+});
+
+test('a short password sent with Enter brings the focus to its field anew', async ({ page }) => {
+    await openNewPassword(page);
+    await code(page).fill('48291375');
+    await password(page).fill('short');
+
+    const timesFocused = await enterAndCountFocus(password(page));
+
+    await expect(password(page)).toHaveAttribute('aria-invalid', 'true');
+    await expect.poll(timesFocused).toBe(1);
+    await expect(password(page)).toBeFocused();
 });
 
 test('"Cancel" returns to My details and changes nothing', async ({ page }) => {

@@ -199,13 +199,15 @@ final class RequestLoginCodeControllerTest extends ApiTestCase
             self::SECRET,
             new DateTimeImmutable('2026-11-01T10:00:00+00:00'),
         ));
-        for ($request = 1; $request <= 3; ++$request) {
-            $client->jsonRequest('POST', '/api/v1/auth/login-code', ['email' => 'ingelogd@example.org'], ['HTTP_AUTHORIZATION' => 'Bearer ' . self::SECRET]);
-            self::assertResponseStatusCodeSame(403, \sprintf('request %d', $request));
-        }
 
+        $withToken = [];
+        for ($request = 1; $request <= 4; ++$request) {
+            $client->jsonRequest('POST', '/api/v1/auth/login-code', ['email' => 'ingelogd@example.org'], ['HTTP_AUTHORIZATION' => 'Bearer ' . self::SECRET]);
+            $withToken[] = $client->getResponse()->getStatusCode();
+        }
         self::requestCode($client, 'ingelogd@example.org');
 
+        $this->assertSame([403, 403, 403, 429], $withToken);
         self::assertResponseStatusCodeSame(202);
     }
 

@@ -79,7 +79,7 @@ the municipality takes reports, or a phone number. Each row holds plain text:
 | `link` | An https address with a host and no user name, or a phone number of at least five digits; at most 255 characters | `https://example.org/melden`, `14 0123` |
 | `explanation` | Text, at most 100 characters; empty, null or left out for none | `Deel hier wat je in de buurt ziet.` |
 
-- A field outside its rule is refused with 422 `invalid_contact_link`, and `112` as a link with 422
+- A field outside its rule, or one a row does not have, is refused with 422 `invalid_contact_link`, and `112` as a link with 422
   `emergency_number_as_contact_link`: the app has one button for that number, which no setting changes. Both name the row,
   counted from 0, and the field in `field`, such as `contactLinks[1][link]`.
 - Without rows, members read nowhere in the app how to report something to the municipality.
