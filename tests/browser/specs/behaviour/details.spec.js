@@ -216,3 +216,15 @@ test('a walker shares a phone number with the keyboard, which the app keeps', as
     await save(page).click();
     await expect(page.getByRole('status')).toHaveText('Je gegevens zijn opgeslagen.');
 });
+
+test('a page zoomed in to 400% shows that the change is saved', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 256 });
+    await mockApi(page, { ...startAnswers(), 'PATCH /me': [204] });
+    await page.goto('/app/#/account/details');
+
+    await tabTo(page, page.getByRole('button', { name: /Opslaan/ }));
+    await page.keyboard.press('Enter');
+
+    await expect(page.getByText('Je gegevens zijn opgeslagen.')).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('button', { name: /Opslaan/ })).toBeInViewport({ ratio: 1 });
+});

@@ -29,7 +29,7 @@ final readonly class StatisticsPeriod
             throw new InvalidPeriod(\sprintf('The period from %s does not end after its start.', $from->format(\DATE_ATOM)));
         }
 
-        if ($to > LocalTime::of($from)->modify(\sprintf('+%d days', self::MAXIMUM_DAYS))) {
+        if (self::onTheClock($to) > self::onTheClock(LocalTime::of($from)->modify(\sprintf('+%d days', self::MAXIMUM_DAYS)))) {
             throw new InvalidPeriod(\sprintf('The period from %s lasts longer than %d days.', $from->format(\DATE_ATOM), self::MAXIMUM_DAYS));
         }
     }
@@ -57,6 +57,16 @@ final readonly class StatisticsPeriod
             $from->modify(\sprintf('-%d days -%d hours -%d minutes -%d seconds', (int) $length->days, $length->h, $length->i, $length->s)),
             $this->from,
         );
+    }
+
+    /**
+     * The time a local clock shows, in seconds. It is the same for two instants in the hour that comes twice.
+     */
+    private static function onTheClock(DateTimeImmutable $instant): int
+    {
+        $local = LocalTime::of($instant);
+
+        return $local->getTimestamp() + $local->getOffset();
     }
 
     private static function wholeMonths(DateTimeImmutable $from, DateTimeImmutable $to): ?int

@@ -63,6 +63,21 @@ class Start extends Screen {
         }
     }
 
+    /**
+     * Lit gives the element of a round that left to the next one in the list, with the focus on it: a tap on the keyboard
+     * would then sign up for another round. So the focus goes along with its round, or to the heading without it.
+     */
+    update(changed) {
+        const focused = this.contains(document.activeElement) ? document.activeElement : null;
+        const round = focused && focused.closest('[data-round]');
+        const place = round && `[data-round="${round.dataset.round}"] ${focused.localName}`;
+        super.update(changed);
+        const isLost = focused && !focused.isConnected;
+        if (place || isLost) {
+            (this.querySelector(place || '#open-rounds') || this.querySelector('#open-rounds')).focus();
+        }
+    }
+
     /** The earliest, as both lists have that first. A round that starts while Start is open is in the second one alone. */
     roundUnderWay() {
         return [...this.lists.current, ...this.lists.upcoming].find((round) => isUnderWay(round, this.clock.now));
@@ -168,7 +183,7 @@ class Start extends Screen {
     /** The API lets only a member with the role walker sign themselves up. */
     renderOpenRound(round) {
         return html`
-            <article class="open-round">
+            <article class="open-round" data-round=${round.id}>
                 <a href="#/rounds/${round.id}">
                     <span class="open-round-title">${formatMoment(round.startsAt, 'short')}${icon('chevron')}</span>
                     <span class="open-round-detail">

@@ -352,8 +352,8 @@ legacy import.
     member who is logged in first reads that the invitation logs them out. Enforced: `frontend/js/screens/login-code.js`,
     `frontend/js/components/confirmation.js`, `frontend/js/screens/welcome.js`, tested in `set-password.spec.js` and
     `invitation.spec.js`.
-  - I53 After a logout no tab of that browser shows a detail of the member. Enforced: `Session.followOtherTab()` in
-    `frontend/js/session.js`, tested in `logout.spec.js`.
+  - I53 After a logout no tab of that browser shows a detail of the member, also one that was opening their page.
+    Enforced: `Session.followOtherTab()` and `Session.open()` in `frontend/js/session.js`, tested in `logout.spec.js`.
 - sinks: the page of a logged-in member, requests with their cookies
 
 ## Global invariants

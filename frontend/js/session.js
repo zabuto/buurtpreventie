@@ -152,6 +152,8 @@ export class Session {
         this.expiredEmail = '';
         this.endedInvitation = '';
         this.isLoggingOut = false;
+        /** Marks the latest login of which the page is not there yet, or null. */
+        this.opening = null;
         app.addEventListener('signed-in', (event) => this.open(event.detail));
         app.addEventListener('invitation-ended', (event) => this.refuseInvitation(event.detail.text));
         app.addEventListener('code-requested', () => this.openCodePage());
@@ -206,9 +208,12 @@ export class Session {
      * settings are fetched once more, as only a member gets all of them. Everything is there before the screen changes,
      * so the page of the login never shows in the language of the member. An invitation can take the place of the session
      * of another member, whose details must not show on that of the new one when a request fails. The other tabs hear of
-     * the login then too, as their requests are those of the new member already.
+     * the login then too, as their requests are those of the new member already. A logout there ends the login here,
+     * so an answer that arrives after it shows nothing of the member.
      */
     async open(detail) {
+        const opening = Symbol('opening');
+        this.opening = opening;
         const path = (detail && detail.returnTo) || this.returnPath();
         this.member = null;
         this.isVisitor = false;
@@ -220,6 +225,10 @@ export class Session {
             }
             memberId = member.id;
             const settings = await this.app.loadSettings(languageOf(member));
+            if (this.opening !== opening) {
+                return;
+            }
+            this.opening = null;
             forgetCodeRequest();
             this.expiredEmail = '';
             this.endedInvitation = '';
@@ -229,6 +238,10 @@ export class Session {
             this.app.requestUpdate();
             keepLanguage(member);
         } catch (error) {
+            if (this.opening !== opening) {
+                return;
+            }
+            this.opening = null;
             this.app.showFailure(error);
         }
         announce(LOGIN, memberId);
@@ -244,7 +257,7 @@ export class Session {
         }
         if (key === LOGIN && newValue !== (this.member && this.member.id)) {
             location.reload();
-        } else if (key === LOGOUT && (this.member || this.expiredEmail)) {
+        } else if (key === LOGOUT && (this.member || this.opening || this.expiredEmail)) {
             this.app.announcements.clear();
             this.leave();
         }
@@ -306,6 +319,7 @@ export class Session {
      */
     leave() {
         forgetCodeRequest();
+        this.opening = null;
         this.expiredEmail = '';
         this.showVisitor();
         this.app.moveTo('/login');

@@ -160,6 +160,11 @@ bp-app {
     min-height: 100vh;
 }
 
+/* An app that cannot load leaves the screen to the text below it. */
+bp-app:empty {
+    min-height: 0;
+}
+
 main {
     display: flex;
     flex: 1 1 auto;
@@ -896,11 +901,22 @@ button {
     content: '';
 }
 
-/* Zoomed in, or on its side, a phone has no height to spare for a bar that stays. */
+/*
+ * Zoomed in, or on its side, a phone has no height to spare for a bar that stays. A notice leaves by itself, so that one
+ * does stay in view: without a box for the two together it sticks apart from the tabs.
+ */
 @media (max-height: 24em) {
-    .bottom,
+    .bottom {
+        display: contents;
+    }
+
     .problem-bar {
         position: static;
+    }
+
+    .notice-area {
+        position: sticky;
+        bottom: 0;
     }
 }
 

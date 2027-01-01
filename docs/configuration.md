@@ -173,7 +173,7 @@ Values in the code that no setting changes. A new limit gets a row here.
 | Dayparts | `morning` before 12:00, `afternoon` before 18:00, `evening` from 18:00 | `Daypart` |
 | Start of a round | After the moment it is created or moved; no change once started | `RoundStart`, `Round::change()` |
 | Round and report lists | A period that ends after its start and lasts at most 93 days: a quarter in local time, the hour the clocks go back included | `ListingPeriod` |
-| Statistics and summary of the reports | A period that ends after its start and lasts at most 366 days; whole local months compare with as many months before, any other period with one just as long right before | `StatisticsPeriod` |
+| Statistics and summary of the reports | A period that ends after its start and lasts at most 366 days; whole local months compare with as many months before, any other period with one of as many days right before | `StatisticsPeriod` |
 | Staffing gaps | `days` from 1 to 31; without it every upcoming round | `FindStaffingGaps` |
 | Own rounds | 50 by default, at most 200 per answer (`limit`) | `ListMyRounds` |
 | Buddy call | Planned, not built: nothing starts it. Once per round: in the first daily mail on 5, 3, 1 or 0 days before the start (local clock) that falls after the round was created and before it starts. A round without one gets no call; the app shows it | `BuddyCall::LEAD_DAYS` |
