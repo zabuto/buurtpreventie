@@ -564,3 +564,6 @@ versions follow [Semantic Versioning](https://semver.org/).
 - The instructions of the MCP server name every field with text that members type, the names in `walkers`,
   `authorDisplayName` and `meetingPoint` included, so an AI client treats them as data.
 - The check for a new Opengrep release sends its GitHub token to the GitHub API only.
+- The page Enter the code sends its mail after a tap only, also for a member who opens it from a link.
+- A logout shows the login page in the other tabs too, without the details or the email address of the member.
+- The page of an invitation tells a member who is logged in who they are, and asks whether to log out and use it.

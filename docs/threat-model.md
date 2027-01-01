@@ -306,14 +306,20 @@ legacy import.
     `routeOf` and `replacePage` in `frontend/js/router.js`.
   - I41 `localStorage` holds no session, code, password or secret of an invitation or token: only the request for a
     login code, also one to confirm a session, with its challenge id and the email address, until a login, a
-    confirmation, another address or the first start after an hour; the id of the member for the moment of a login, which
-    tells the other tabs; and the choices on Display (light or dark, text size), which say
+    confirmation, another address or the first start after an hour; the id of the member for the moment of a login or
+    logout, which tells the other tabs; and the choices on Display (light or dark, text size), which say
     nothing about a member and stay after a logout. Enforced: `frontend/js/session.js`, `frontend/appearance.js`.
   - I42 The secret of a new token is on the page that made it and nowhere else in the browser, until the member leaves
     that page; only the member copies it. Enforced: `frontend/js/screens/new-integration.js`, tested in `new-integration.spec.js`.
   - I43 A link that the page builds from a contact link or a phone number in a text of the settings opens only an
     `https:` or a `tel:` address. Enforced: `ContactLink`, `frontend/js/screens/help.js`,
     `frontend/js/phone-numbers.js`.
+  - I52 A link to the app does nothing by itself: a mail with a code and the use of an invitation take a tap, and a
+    member who is logged in first reads that the invitation logs them out. Enforced: `frontend/js/screens/login-code.js`,
+    `frontend/js/components/confirmation.js`, `frontend/js/screens/welcome.js`, tested in `set-password.spec.js` and
+    `invitation.spec.js`.
+  - I53 After a logout no tab of that browser shows a detail of the member. Enforced: `Session.followOtherTab()` in
+    `frontend/js/session.js`, tested in `logout.spec.js`.
 - sinks: the page of a logged-in member, requests with their cookies
 
 ## Global invariants

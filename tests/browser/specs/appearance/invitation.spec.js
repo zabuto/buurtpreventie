@@ -50,6 +50,13 @@ test('the welcome page after a failure', async ({ page }) => {
     await expectGoodAppearance(page);
 });
 
+test('the welcome page for a member who is logged in', async ({ page }) => {
+    await openInvitation(page, { 'GET /me': { ...MARY, email: 'a.rather.long.address.of.a.walker@neighbourhood.example.org' } });
+    await expect(page.getByRole('button', { name: 'Uitloggen en uitnodiging gebruiken' })).toBeVisible();
+
+    await expectGoodAppearance(page);
+});
+
 test('the login page after an ended invitation', async ({ page }) => {
     const title = 'Deze uitnodiging werkt niet meer. Vraag een inlogcode aan, of vraag de beheerder om een nieuwe uitnodiging.';
     await openInvitation(page, { 'POST /auth/invitation': refused('invitation_ended', { title }, 401) });
@@ -86,8 +93,12 @@ test('the page for the code before a password looks as it does for a visitor', a
         'POST /auth/login-code': [202, { challengeId: '0123456789abcdef0123456789abcdef' }],
     });
     await page.goto('/app/#/welcome');
-
     await expect(page.getByRole('heading', { level: 1, name: 'Vul de code in' })).toBeVisible();
+    await expectGoodAppearance(page);
+
+    await page.getByRole('button', { name: 'Stuur een nieuwe code' }).click();
+
+    await expect(page.getByText('Is dit adres bij ons bekend?')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Privacyverklaring' })).toBeVisible();
     await expect(page.getByRole('navigation')).toHaveCount(0);
     await expectGoodAppearance(page);

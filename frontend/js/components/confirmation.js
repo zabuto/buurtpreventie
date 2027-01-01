@@ -13,8 +13,16 @@ let isAsked = false;
  * another way, such as from a link on another site, sends none, as an address gets only three an hour. A tap with a key
  * that opens a new tab leaves this page where it is.
  */
-export function askForCode({ ctrlKey, metaKey, shiftKey }) {
+export function askForCode({ ctrlKey, metaKey, shiftKey } = {}) {
     isAsked = !(ctrlKey || metaKey || shiftKey);
+}
+
+/** Whether the page that opens was asked for with such a tap. It counts for one page. */
+export function wasAskedForCode() {
+    const wasAsked = isAsked;
+    isAsked = false;
+
+    return wasAsked;
 }
 
 /**
@@ -49,8 +57,7 @@ export class Confirmation {
 
     async open() {
         this.isNeeded = !this.host.member.recentlyAuthenticated;
-        if (isAsked) {
-            isAsked = false;
+        if (wasAskedForCode()) {
             try {
                 await this.prepare();
             } catch (error) {

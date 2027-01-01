@@ -178,6 +178,8 @@
     "code.use_password": "Log in with a password",
     "welcome.invitation": "This invitation works once, for two days. After that you log in with a code by email, or with a password if you set one.",
     "welcome.tip": "Tip: you can put this app on the home screen of your phone. After you log in, you can read how under My account.",
+    "welcome.logged_in": "You are already logged in as {name} ({email}). Using this invitation logs you out there. Only do that if the invitation is for you.",
+    "welcome.switch": "Log out and use the invitation",
     "welcome.too_many_tries": "You tried too often. Wait until {time} and try again.",
     "password.logged_in": "You are logged in.",
     "password.question": "Do you want a password?",
