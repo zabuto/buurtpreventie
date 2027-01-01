@@ -16,8 +16,8 @@ namespace App\Settings\Domain;
 final readonly class BrandPalette
 {
     public const string LIGHT_BACKGROUND = '#ffffff';
-    public const string LIGHT_PAGE = '#f6f7f9';
-    public const string DARK_CARD = '#1c2026';
+    public const string DARKEST_LIGHT_SURFACE = '#f6f7f9';
+    public const string LIGHTEST_DARK_SURFACE = '#1c2026';
     private const float TEXT_RATIO = 4.5;
     private const float GRAPHICS_RATIO = 3.0;
 
@@ -30,8 +30,8 @@ final readonly class BrandPalette
         public Color $primaryDark,
         public Color $accentDark,
     ) {
-        $light = Color::fromHex(self::LIGHT_PAGE);
-        $dark = Color::fromHex(self::DARK_CARD);
+        $light = Color::fromHex(self::DARKEST_LIGHT_SURFACE);
+        $dark = Color::fromHex(self::LIGHTEST_DARK_SURFACE);
 
         self::requireContrast(SettingName::PrimaryColor, $primary, $light, self::TEXT_RATIO);
         self::requireContrast(SettingName::AccentColor, $accent, $light, self::GRAPHICS_RATIO);

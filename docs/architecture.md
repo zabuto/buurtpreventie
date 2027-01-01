@@ -553,13 +553,13 @@ name, so a corrected theme reaches every association with an update. A colour of
 `custom`, and any other theme removes those colours, so the stored colours always count. The colours follow
 `BrandPalette`: the primary colour carries text, links and buttons, so it needs 4.5:1, the accent marks borders and
 focus at 3:1 (WCAG 1.4.11), each against the page or a card, whichever gives less contrast in its mode: the light page
-`#f6f7f9` (`LIGHT_PAGE`) and a dark card `#1c2026` (`DARK_CARD`). A test compares both with `frontend/app.css`; a
-weaker colour is the 422 problem `insufficient_contrast` with the measured and the required ratio. `ChangeSettings`
-records one `setting.changed` entry with old and new per changed name, except contact details, the contact links and
-texts, recorded without a value (`SettingName::isAuditedWithValue()`). Other modules read a setting through a use case
-of Settings: `GetReminderLeadTime` for `SendReminders` and `ChangeRound`, `GetOpenRoundsMailHour` for `NotifyBuddyNeeded`,
-`GetStaffingDefaults` for `CreateRound`, `GetApiTokenAccess` for the token authenticator, `CreateApiToken` and
-`ListApiTokens`, `GetMcpAccess` for the MCP server, `GetPublicConfig` for its resource and prompts.
+`#f6f7f9` (`DARKEST_LIGHT_SURFACE`) and a dark card `#1c2026` (`LIGHTEST_DARK_SURFACE`). A test compares both with
+`frontend/app.css`; a weaker colour is the 422 problem `insufficient_contrast` with the measured and the required ratio.
+`ChangeSettings` records one `setting.changed` entry with old and new per changed name, except contact details, the
+contact links and texts, recorded without a value (`SettingName::isAuditedWithValue()`). Other modules read a setting
+through a use case of Settings: `GetReminderLeadTime` for `SendReminders` and `ChangeRound`, `GetOpenRoundsMailHour` for
+`NotifyBuddyNeeded`, `GetStaffingDefaults` for `CreateRound`, `GetApiTokenAccess` for the token authenticator,
+`CreateApiToken` and `ListApiTokens`, `GetMcpAccess` for the MCP server, `GetPublicConfig` for its resource and prompts.
 
 `GET` and `PATCH /admin/settings` (`GetSettings`, `ChangeSettings`) read and change every setting but the images, `PUT`
 and `DELETE /admin/settings/images/{logo|icon}` (`ChangeBrandImage`, `RemoveBrandImage`) the images, all for the admin
