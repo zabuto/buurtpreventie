@@ -55,15 +55,16 @@ final class ProblemReferenceHandlerTest extends TestCase
     }
 
     /**
-     * The log takes only what the message names, so the cause has to be in it.
+     * The log takes only what the message names, so the cause has to be in it. The text of the exception stays out, as it
+     * can hold the address of a member.
      */
     #[Test]
     public function it_logs_what_broke_and_where(): void
     {
-        $failure = new LogicException('The table is gone.');
+        $failure = new LogicException('Duplicate entry jan@example.org.');
 
         $this->assertSame(
-            [['error', 'MCP tool sample failed: LogicException "The table is gone." at ProblemReferenceHandlerTest.php line ' . $failure->getLine()]],
+            [['error', 'MCP tool sample failed: LogicException (code 0) at ProblemReferenceHandlerTest.php line ' . $failure->getLine()]],
             $this->loggedAfter($failure),
         );
     }
