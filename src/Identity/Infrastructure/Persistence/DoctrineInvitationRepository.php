@@ -39,6 +39,19 @@ final readonly class DoctrineInvitationRepository implements InvitationRepositor
     }
 
     #[Override]
+    public function memberInvitedWith(#[SensitiveParameter] string $secretHash): ?Uuid
+    {
+        /** @var array{memberId: Uuid}|null $invitation */
+        $invitation = $this->entityManager
+            ->createQuery(\sprintf('SELECT i.memberId FROM %s i WHERE i.secretHash = :hash', Invitation::class))
+            ->setParameter('hash', $secretHash, 'binary')
+            ->getOneOrNullResult()
+        ;
+
+        return $invitation['memberId'] ?? null;
+    }
+
+    #[Override]
     public function openOfMember(Uuid $memberId, DateTimeImmutable $now): array
     {
         /** @var list<Invitation> */

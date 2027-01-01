@@ -37,7 +37,7 @@ async function openSetPassword(page, answers = {}) {
     return calls;
 }
 
-/** Mary, who logged in more than fifteen minutes ago. */
+/** Mary, who logged in more than fifteen minutes ago and opens the page from an address. */
 async function openTooLate(page, answers = {}) {
     const calls = await mockApi(page, {
         ...startAnswers(),
@@ -49,6 +49,12 @@ async function openTooLate(page, answers = {}) {
     await page.goto('/app/#/welcome');
 
     return calls;
+}
+
+/** The field is emptied and gets the focus once the mail is on its way. */
+async function askForNewCode(page) {
+    await newCode(page).click();
+    await expect(code(page)).toBeFocused();
 }
 
 test('a member who just logged in chooses a password at once, without a code', async ({ page }) => {
@@ -178,8 +184,12 @@ test('a password saved after the fifteen minutes asks for the code first, and is
 test('a page opened after the fifteen minutes asks for the code first, and then the password is saved', async ({ page }) => {
     const calls = await openTooLate(page);
     await expect(codeHeading(page)).toBeVisible();
-    await expect(page.getByText('mary@example.org')).toBeVisible();
+    await expect(page.getByText('Tik op "Stuur een nieuwe code". Je krijgt dan een mail op mary@example.org')).toBeVisible();
     await expect(password(page)).toHaveCount(0);
+
+    await clickTwice(page, newCode(page));
+    await expect(code(page)).toBeFocused();
+    await expect(page.getByText('Is dit adres bij ons bekend?')).toBeVisible();
 
     await code(page).fill('48291375');
     await logIn(page).click();
@@ -194,6 +204,22 @@ test('a page opened after the fifteen minutes asks for the code first, and then 
     expect(asked(calls)).toEqual([{ email: 'mary@example.org' }]);
     expect(confirmed(calls)).toEqual([{ challengeId: CHALLENGE, code: '48291375' }]);
     expect(saved(calls)).toEqual([{ password: FIFTEEN }]);
+});
+
+// A link on another site opens these addresses, and an address gets three codes an hour.
+test('a link to the page for the code sends no mail, also by way of the login page', async ({ page }) => {
+    const calls = await openTooLate(page);
+    await expect(codeHeading(page)).toBeVisible();
+    await newCode(page).click();
+    await expect(newCode(page)).toHaveText(/over \d:\d\d/);
+
+    for (const address of ['/app/?again#/login', '/app/#/welcome']) {
+        await page.goto(address);
+        await expect(codeHeading(page)).toBeVisible();
+        await expect(newCode(page)).toHaveText('Stuur een nieuwe code');
+    }
+
+    expect(asked(calls)).toHaveLength(1);
 });
 
 const keepRequest = (page, request) => page.addInitScript((kept) => localStorage.setItem('buurtpreventie.code-request', JSON.stringify(
@@ -216,6 +242,7 @@ test('a code that is on its way is asked for without a second mail', async ({ pa
 test('a code of somebody else on this device is not the one asked for', async ({ page }) => {
     await keepRequest(page, { email: 'peter@example.org' });
     const calls = await openTooLate(page);
+    await askForNewCode(page);
 
     await code(page).fill('48291375');
     await logIn(page).click();
@@ -241,6 +268,7 @@ for (const returnTo of ['https://example.org/', '//example.org/', 'javascript:al
 
 test('a wrong code keeps the member on the page for the code, with the tries left', async ({ page }) => {
     const calls = await openTooLate(page, { 'POST /auth/confirm': refused('login_code_wrong', { attemptsLeft: 4 }, 401) });
+    await askForNewCode(page);
     await code(page).fill('00000000');
 
     await logIn(page).click();
@@ -253,6 +281,7 @@ test('a wrong code keeps the member on the page for the code, with the tries lef
 test('a code that cannot be sent is told, and a new try sends one', async ({ page }) => {
     let next = [500, {}];
     const calls = await openTooLate(page, { 'POST /auth/login-code': () => next });
+    await newCode(page).click();
     await expect(page.getByRole('alert')).toHaveText('Er ging iets mis. Probeer het opnieuw.');
     await code(page).fill('48291375');
     await logIn(page).click();
@@ -280,6 +309,7 @@ test('the page for the code offers a member the app instead of another way to lo
 
 test('a member who asked for too many codes reads when a new one can be sent, and can go on to the app', async ({ page }) => {
     await openTooLate(page, { 'POST /auth/login-code': [429, { type: 'urn:buurtpreventie:problem:too_many_requests' }, { 'Retry-After': '600' }] });
+    await newCode(page).click();
     await expect(page.getByRole('alert')).toHaveText(/^Je hebt te vaak een code gevraagd\. Vanaf .+ kun je een nieuwe code vragen\.$/);
     await expect(notNow(page)).toBeFocused();
     await expect(page.getByRole('main')).not.toContainText('met je wachtwoord');
@@ -292,6 +322,7 @@ test('a member who asked for too many codes reads when a new one can be sent, an
 
 test('a member whose code is used up can ask for a new one or go on to the app', async ({ page }) => {
     await openTooLate(page, { 'POST /auth/confirm': refused('login_code_wrong', { attemptsLeft: 0 }, 401) });
+    await askForNewCode(page);
     await code(page).fill('00000000');
     await logIn(page).click();
     await expect(newCode(page)).toBeFocused();
@@ -305,6 +336,7 @@ test('a member whose code is used up can ask for a new one or go on to the app',
 
 test('a session that ended while a code is asked for asks to log in', async ({ page }) => {
     await openTooLate(page, { 'POST /auth/confirm': refused('unauthorized', {}, 401) });
+    await askForNewCode(page);
     await code(page).fill('48291375');
 
     await logIn(page).click();
@@ -345,6 +377,7 @@ test('a walker whose phone kept only "stay logged in" sets a password after the 
 
     await page.goto('/app/#/welcome');
     await expect(codeHeading(page)).toBeVisible();
+    await askForNewCode(page);
     await code(page).fill(await mailedCode(walker.email));
     await logIn(page).click();
     await expect(heading(page)).toBeFocused();

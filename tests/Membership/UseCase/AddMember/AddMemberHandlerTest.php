@@ -14,6 +14,7 @@ use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\ReauthenticationRequired;
 use App\Shared\Domain\Role;
 use App\Tests\Membership\Fake\InMemoryMemberRepository;
+use App\Tests\Shared\Fake\FakeActingMember;
 use App\Tests\Shared\Fake\FakeAuthorization;
 use App\Tests\Shared\Fake\FixedRecentAuthentication;
 use App\Tests\Shared\Fake\ImmediateTransaction;
@@ -29,12 +30,14 @@ final class AddMemberHandlerTest extends TestCase
     private InMemoryMemberRepository $members;
     private RecordingAuditTrail $auditTrail;
     private ImmediateTransaction $transaction;
+    private FakeActingMember $actingMember;
 
     #[Override]
     protected function setUp(): void
     {
         $this->members = new InMemoryMemberRepository();
         $this->transaction = new ImmediateTransaction();
+        $this->actingMember = FakeActingMember::keepingTheirRoles();
         $this->auditTrail = new RecordingAuditTrail($this->transaction);
     }
 
@@ -166,6 +169,24 @@ final class AddMemberHandlerTest extends TestCase
         $this->assertSame([[], []], [$this->members->all(), $this->auditTrail->recorded]);
     }
 
+    #[Test]
+    public function it_adds_nothing_once_the_acting_member_lost_a_role(): void
+    {
+        $this->actingMember = FakeActingMember::losingARole();
+        $handler = $this->handler();
+
+        $refusal = null;
+        try {
+            $handler(new AddMember(email: 'jan@example.org', name: 'Jan Bakker', displayName: 'Jan B.'));
+        } catch (AccessDenied $exception) {
+            $refusal = $exception;
+        }
+
+        $this->assertInstanceOf(AccessDenied::class, $refusal);
+        $this->assertSame([['member.add', null]], $this->actingMember->asked);
+        $this->assertSame([[], []], [$this->members->all(), $this->auditTrail->recorded]);
+    }
+
     private function handler(?FakeAuthorization $authorization = null, bool $recent = true): AddMemberHandler
     {
         return new AddMemberHandler(
@@ -175,6 +196,7 @@ final class AddMemberHandlerTest extends TestCase
             $this->auditTrail,
             $this->transaction,
             new FixedRecentAuthentication($recent),
+            $this->actingMember,
         );
     }
 }

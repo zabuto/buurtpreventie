@@ -20,7 +20,10 @@ final readonly class ChangeMemberRoles
         #[Assert\Uuid]
         public string $memberId,
         #[OA\Property(items: new OA\Items(type: 'string', enum: ['admin', 'analyst', 'coordinator', 'walker']))]
-        #[Assert\All([new Assert\NotNull(), new Assert\Choice(callback: [Role::class, 'values'])])]
+        #[Assert\Sequentially([
+            new Assert\Count(max: 4),
+            new Assert\All([new Assert\NotNull(), new Assert\Choice(callback: [Role::class, 'values'])]),
+        ])]
         public array $roles,
     ) {
     }

@@ -29,13 +29,9 @@ final readonly class DoctrineAuditEntryRepository implements AuditEntryRepositor
     {
         $query = $this->entityManager
             ->createQueryBuilder()
-            ->select('e')
             ->from(AuditEntry::class, 'e')
             ->where('e.actorId = :member')
             ->setParameter('member', $memberId, 'uuid')
-            ->orderBy('e.occurredAt', 'DESC')
-            ->addOrderBy('e.id', 'DESC')
-            ->setMaxResults($limit)
         ;
         if (null !== $before) {
             $query
@@ -49,8 +45,7 @@ final readonly class DoctrineAuditEntryRepository implements AuditEntryRepositor
             $query->andWhere('e.subjectType <> :except')->setParameter('except', $exceptSubjectType);
         }
 
-        /** @var list<AuditEntry> */
-        return $query->getQuery()->getResult();
+        return $this->newestFirst($query, $limit);
     }
 
     #[Override]
@@ -140,6 +135,9 @@ final readonly class DoctrineAuditEntryRepository implements AuditEntryRepositor
 
         if (null !== $filter->to) {
             $query->andWhere('e.occurredAt < :to')->setParameter('to', $filter->to, 'utc_datetime_immutable');
+        }
+        if (null !== $filter->exceptSubjectType) {
+            $query->andWhere('e.subjectType <> :except')->setParameter('except', $filter->exceptSubjectType);
         }
 
         return $query;

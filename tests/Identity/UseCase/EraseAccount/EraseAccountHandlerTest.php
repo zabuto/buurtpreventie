@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Identity\UseCase\EraseAccount;
 
 use App\Identity\Domain\Account;
+use App\Identity\Domain\CodeAttempt;
 use App\Identity\Domain\Invitation;
 use App\Identity\Domain\LoginChallenge;
 use App\Identity\UseCase\EraseAccount\EraseAccount;
@@ -23,6 +24,7 @@ use DateTimeImmutable;
 use Override;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Uid\Uuid;
 
 final class EraseAccountHandlerTest extends TestCase
@@ -57,6 +59,25 @@ final class EraseAccountHandlerTest extends TestCase
         $this->handler()(new EraseAccount($this->jan->toRfc4122()));
 
         $this->assertSame([[0, 0, 0, 0], [1, 1, 1, 1]], [$this->numberOfLogins($this->jan), $this->numberOfLogins($this->piet)]);
+    }
+
+    /**
+     * Whoever asked for the code would otherwise see that the address belonged to a member who was erased.
+     */
+    #[Test]
+    public function it_leaves_an_open_login_code_like_that_of_an_address_without_a_member(): void
+    {
+        $this->handler()(new EraseAccount($this->jan->toRfc4122()));
+
+        $challenge = $this->challenges->forUpdate(\str_repeat('a', 32));
+        $this->assertSame(
+            [CodeAttempt::Wrong, 4, null],
+            [
+                $challenge?->attempt('hash', new DateTimeImmutable('2026-11-15T12:31:00+00:00')),
+                $challenge?->attemptsLeft(),
+                $challenge?->memberId(),
+            ],
+        );
     }
 
     #[Test]
@@ -119,6 +140,7 @@ final class EraseAccountHandlerTest extends TestCase
             $authorization ?? FakeAuthorization::granting(),
             $this->auditTrail,
             $this->transaction,
+            new MockClock('2026-11-15T12:30:00+00:00'),
         );
     }
 }

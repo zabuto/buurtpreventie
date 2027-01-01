@@ -141,6 +141,43 @@ final class RequestLoginCodeControllerTest extends ApiTestCase
     }
 
     /**
+     * Anyone can ask for codes for an address, and a member who is logged in needs one to confirm who they are.
+     */
+    #[Test]
+    public function it_takes_three_requests_of_a_logged_in_member_for_their_own_address_when_others_used_up_its_limit(): void
+    {
+        $client = self::client();
+        self::actingAs($client);
+        for ($request = 1; $request <= 6; ++$request) {
+            self::requestCodeAsStranger($client, 'ingelogd@example.org', ip: \sprintf('192.0.2.%d', $request));
+        }
+
+        $statuses = [];
+        for ($request = 1; $request <= 4; ++$request) {
+            self::requestCode($client, 'Ingelogd@example.org');
+            $statuses[] = $client->getResponse()->getStatusCode();
+        }
+
+        self::assertSame([202, 202, 202, 429], $statuses);
+    }
+
+    #[Test]
+    public function it_counts_a_request_of_a_logged_in_member_for_the_address_of_another_like_any_other(): void
+    {
+        $client = self::client();
+        self::actingAs($client);
+        for ($request = 1; $request <= 3; ++$request) {
+            self::requestCode($client, 'jan@example.org');
+        }
+
+        self::requestCode($client, 'jan@example.org');
+
+        self::assertResponseStatusCodeSame(429);
+        self::requestCode($client, 'ingelogd@example.org');
+        self::assertResponseStatusCodeSame(202);
+    }
+
+    /**
      * The address in a form body would escape the count per address, which reads JSON.
      */
     #[Test]
@@ -169,5 +206,20 @@ final class RequestLoginCodeControllerTest extends ApiTestCase
     private static function requestCode(KernelBrowser $client, string $email, string $ip = '127.0.0.1'): void
     {
         $client->jsonRequest('POST', '/api/v1/auth/login-code', ['email' => $email], ['REMOTE_ADDR' => $ip]);
+    }
+
+    /**
+     * Without the session of the client, which stays logged in.
+     */
+    private static function requestCodeAsStranger(KernelBrowser $client, string $email, string $ip): void
+    {
+        $session = $client->getCookieJar()->all();
+        $client->getCookieJar()->clear();
+        self::requestCode($client, $email, $ip);
+        self::assertResponseStatusCodeSame(202);
+        $client->getCookieJar()->clear();
+        foreach ($session as $cookie) {
+            $client->getCookieJar()->set($cookie);
+        }
     }
 }

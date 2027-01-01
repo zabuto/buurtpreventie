@@ -114,14 +114,16 @@ association writes itself.
   is the page to choose a password on. For fifteen minutes the login is proof enough. A reload keeps the page.
 - After those fifteen minutes the app shows the page Enter the code on that address first, as after "Send me a code by
   email", and then the page to choose a password. The code goes to `POST /auth/confirm`: a wrong one at
-  `POST /auth/login-code/verify` would end "stay logged in". The mail leaves when the page opens, unless a request of
-  this member is on the device already, so a link on another site cannot use up the three codes of an hour. Instead of
-  the links to the login, a member gets "Not now, go to the app". A password typed when the fifteen minutes pass is
-  not kept.
+  `POST /auth/login-code/verify` would end "stay logged in". The mail leaves with the tap on "Save password" that came
+  too late, or else with "Send a new code" on the page itself, so a link on another site cannot use up the three codes
+  of an hour. Instead of the links to the login, a member gets "Not now, go to the app". A password typed when the
+  fifteen minutes pass is not kept.
 - An ended invitation (used, expired or replaced) leads to the login page, with the reason of the API. There a new code
   is one tap away. Without a connection or with a failure of the app, the page and its address stay, to try it again.
-- The page Welcome looks the same to a member who is logged in, as a phone may be shared: the button logs in the member
-  of the invitation. When that invitation has ended, the page leads to Start.
+- A member who is logged in reads on the page Welcome who they are, and that the invitation logs them out: a phone may
+  be shared, and the link may come from somebody who wants them to fill in their details in another account. "Not now, go
+  to the app" comes first; the button under it logs in the member of the invitation. When that invitation has ended, the
+  page leads to Start.
 - Both pages have the frame of the login pages (`loginFrame` in `js/router.js`), without tabs.
 
 ## SOS and contact
@@ -282,9 +284,10 @@ reason) or `NoConnection`. `fetchFile(name)` does the same for a file and gives 
 `localStorage` holds the choices on Display, which stay after a logout, and the request for a code, to log in or to
 confirm (its id, the email address, the time and the page to open), because a phone may close the app while its owner
 reads the mail. It goes after a login, a confirmation or a logout, with "Other email address", when a code asked for on
-a page with a sensitive action has ended, and at the first start of the app after an hour. A login puts the id of the
-member there and takes it away at once: the other tabs hear of it, and one that shows another member loads anew. The session itself is a cookie that
-scripts cannot read.
+a page with a sensitive action has ended, and at the first start of the app after an hour. A login and a logout put the id of the
+member there and take it away at once, so the other tabs hear of it. After a login, each tab that does not show that
+member loads anew. After a logout, each tab shows an empty login page. The session itself is a cookie that scripts
+cannot read.
 
 ## Appearance
 

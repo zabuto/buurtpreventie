@@ -9,6 +9,7 @@ use App\Shared\Domain\MemberDirectory;
 use App\Shared\Domain\MemberIdentity;
 use App\Shared\Infrastructure\Security\MemberUser;
 use Override;
+use Psr\Clock\ClockInterface;
 use Symfony\Component\Security\Core\Exception\UnsupportedUserException;
 use Symfony\Component\Security\Core\Exception\UserNotFoundException;
 use Symfony\Component\Security\Core\User\UserInterface;
@@ -28,9 +29,13 @@ final readonly class MemberUserProvider implements UserProviderInterface
     public function __construct(
         private MemberDirectory $members,
         private AccountRepository $accounts,
+        private ClockInterface $clock,
     ) {
     }
 
+    /**
+     * @throws UserNotFoundException for an inactive member, and for a session that outlived the cookie it started from
+     */
     #[Override]
     public function refreshUser(UserInterface $user): MemberUser
     {
@@ -38,7 +43,11 @@ final readonly class MemberUserProvider implements UserProviderInterface
             throw new UnsupportedUserException(\sprintf('Only a %s is refreshed here.', MemberUser::class));
         }
 
-        return $this->loadUserByIdentifier($user->getUserIdentifier());
+        if (null !== $user->sessionEndsAt && $user->sessionEndsAt <= $this->clock->now()) {
+            throw new UserNotFoundException('The "stay logged in" cookie this session started from has ended.');
+        }
+
+        return $this->loadUserByIdentifier($user->getUserIdentifier())->endingAt($user->sessionEndsAt);
     }
 
     #[Override]
@@ -63,8 +72,8 @@ final readonly class MemberUserProvider implements UserProviderInterface
 
     public function userOf(MemberIdentity $identity): MemberUser
     {
-        $changedAt = $this->accounts->ofMember($identity->memberId)?->credentialsChangedAt();
+        $version = $this->accounts->ofMember($identity->memberId)?->credentialsVersion() ?? '';
 
-        return new MemberUser($identity->memberId, $identity->roles, $changedAt?->format('U.u') ?? '');
+        return new MemberUser($identity->memberId, $identity->roles, $version);
     }
 }

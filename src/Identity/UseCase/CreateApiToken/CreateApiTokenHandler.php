@@ -7,6 +7,7 @@ namespace App\Identity\UseCase\CreateApiToken;
 use App\Identity\Domain\ApiToken;
 use App\Identity\Domain\ApiTokenRepository;
 use App\Identity\Domain\ApiTokensDisabled;
+use App\Identity\Domain\CurrentSession;
 use App\Identity\Domain\InvalidTokenExpiry;
 use App\Identity\Domain\SecretGenerator;
 use App\Identity\Domain\TokenScope;
@@ -49,11 +50,12 @@ final readonly class CreateApiTokenHandler
         private ClockInterface $clock,
         private GetApiTokenAccessHandler $access,
         private MemberDirectory $members,
+        private CurrentSession $currentSession,
     ) {
     }
 
     /**
-     * @throws AccessDenied for another member, nobody acting, or a member deactivated or erased in the meantime
+     * @throws AccessDenied for another member, nobody acting, or a member or session that ended in the meantime
      * @throws ApiTokensDisabled while the association has API tokens switched off
      * @throws ReauthenticationRequired without a recent login
      * @throws InvalidTokenExpiry for an expiry not within 365 days
@@ -88,7 +90,7 @@ final readonly class CreateApiTokenHandler
 
         $scopes = \implode(',', \array_map(static fn(TokenScope $scope): string => $scope->value, $token->scopes()));
         $this->transaction->run(function () use ($token, $input, $scopes): void {
-            if (!$this->members->isActiveUntilCommit($token->memberId())) {
+            if (!$this->members->isActiveUntilCommit($token->memberId()) || !$this->currentSession->countsUntilCommit()) {
                 throw AccessDenied::forAction('api_token.create');
             }
 

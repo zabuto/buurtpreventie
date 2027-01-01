@@ -178,6 +178,8 @@
     "code.use_password": "Inloggen met wachtwoord",
     "welcome.invitation": "Deze uitnodiging werkt één keer en twee dagen lang. Later log je in met een code per mail, of met een wachtwoord als je dat instelt.",
     "welcome.tip": "Tip: je kunt deze app op het beginscherm van je telefoon zetten. Hoe dat werkt, lees je na het inloggen bij Mijn account.",
+    "welcome.logged_in": "Je bent al ingelogd als {name} ({email}). Gebruik je deze uitnodiging, dan log je daar uit. Doe dat alleen als de uitnodiging voor jou is.",
+    "welcome.switch": "Uitloggen en uitnodiging gebruiken",
     "welcome.too_many_tries": "Je hebt het te vaak geprobeerd. Wacht tot {time} en probeer het opnieuw.",
     "password.logged_in": "Je bent ingelogd.",
     "password.question": "Wil je een wachtwoord?",

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Patrol\UseCase\DeleteRoundComment;
 
 use App\Patrol\Domain\Round\RoundCommentRepository;
+use App\Shared\Domain\ActingMember;
 use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\AuditTrail;
 use App\Shared\Domain\Authorization;
@@ -20,12 +21,14 @@ final readonly class DeleteRoundCommentHandler
         private Authorization $authorization,
         private AuditTrail $auditTrail,
         private Transaction $transaction,
+        private ActingMember $actingMember,
     ) {
     }
 
     public function __invoke(DeleteRoundComment $input): void
     {
         $this->transaction->run(function () use ($input): void {
+            $this->actingMember->ensureKeepsRolesUntilCommit('comment.delete');
             $comment = $this->comments->getForUpdate(Uuid::fromString($input->commentId));
             $this->authorization->denyUnlessGranted('comment.delete', $comment);
 

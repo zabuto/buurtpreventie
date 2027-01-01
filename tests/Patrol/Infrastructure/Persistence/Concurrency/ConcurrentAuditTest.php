@@ -16,6 +16,7 @@ use App\Patrol\UseCase\ReportRoundResult\ReportRoundResult;
 use App\Patrol\UseCase\ReportRoundResult\ReportRoundResultOutput;
 use App\Patrol\UseCase\RestoreMeetingPoint\RestoreMeetingPoint;
 use App\Patrol\UseCase\RestoreOutcome\RestoreOutcome;
+use App\Shared\Domain\Role;
 use DAMA\DoctrineTestBundle\PHPUnit\SkipDatabaseRollback;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -32,6 +33,7 @@ final class ConcurrentAuditTest extends RoundRaceTestCase
     #[Test]
     public function a_comment_deleted_by_two_people_at_once_is_recorded_once(): void
     {
+        $coordinator = $this->member(Role::Coordinator);
         $walker = $this->walker();
         $round = $this->round($walker, maximumWalkers: 3);
         $this->asWalker($walker, fn(): AddRoundCommentOutput => ($this->handlers->comment)(new AddRoundComment($round->toRfc4122(), 'Lantern broken')));
@@ -39,8 +41,8 @@ final class ConcurrentAuditTest extends RoundRaceTestCase
         $this->startAfresh();
 
         $this->connection->beginTransaction();
-        $this->asCoordinator(Uuid::v7(), fn() => ($this->handlers->deleteComment)(new DeleteRoundComment($comment->toRfc4122())));
-        $outcome = $this->whileHoldingTheLock('delete-comment', $comment, Uuid::v7());
+        $this->asCoordinator($coordinator, fn() => ($this->handlers->deleteComment)(new DeleteRoundComment($comment->toRfc4122())));
+        $outcome = $this->whileHoldingTheLock('delete-comment', $comment, $coordinator);
 
         $this->assertSame(['NotFound', 1], [$outcome, $this->entries('comment.deleted', $round)]);
     }
@@ -48,6 +50,7 @@ final class ConcurrentAuditTest extends RoundRaceTestCase
     #[Test]
     public function a_report_deleted_by_two_people_at_once_is_recorded_once(): void
     {
+        $coordinator = $this->member(Role::Coordinator);
         $walker = $this->walker();
         $round = $this->walkedRound($walker);
         $this->asWalker($walker, fn(): ReportRoundResultOutput => ($this->handlers->report)(
@@ -57,8 +60,8 @@ final class ConcurrentAuditTest extends RoundRaceTestCase
         $this->startAfresh();
 
         $this->connection->beginTransaction();
-        $this->asCoordinator(Uuid::v7(), fn() => ($this->handlers->deleteReport)(new DeleteRoundReport($report->toRfc4122())));
-        $outcome = $this->whileHoldingTheLock('delete-report', $report, Uuid::v7());
+        $this->asCoordinator($coordinator, fn() => ($this->handlers->deleteReport)(new DeleteRoundReport($report->toRfc4122())));
+        $outcome = $this->whileHoldingTheLock('delete-report', $report, $coordinator);
 
         $this->assertSame(['NotFound', 1], [$outcome, $this->entries('report.deleted', $round)]);
     }

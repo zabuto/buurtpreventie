@@ -106,6 +106,9 @@ legacy import.
 - N9 A request that another tab sent before a logout and that the API handles after it, so its answer opens a session on
   that device, without "stay logged in". Reason: accepted risk; the tab in which the member logs out cancels its own requests only, and ending the
   cookie at the API takes a table of devices. Source: ADR 0006.
+- N10 Somebody on two or more networks who uses up the six login code requests an hour of an address, so a member who is
+  logged out gets no code for that time. Reason: accepted risk; the password keeps working and a logged-in member has
+  requests of their own, while a higher limit gives more guesses at the codes of an address. Source: ADR 0006.
 
 ## Validation
 - V1 A finding names the principal, the request, tool call or command it sends, and the path from the entry point to
@@ -126,30 +129,35 @@ legacy import.
   `Referer`, `Sec-Fetch-Site` and `csrf-token` headers
 - invariants:
   - I1 A login refuses an unknown address, an inactive member, a member without a password and a wrong password alike:
-    one password hash, then `login_failed`. What only the address of a member needs, such as the audit entry or a login
-    code, happens once the answer has left and without an actor, so the activity of whoever asks does not show it.
-    A login without a password is refused before the address is looked up, as the hasher does not hash an empty one.
-    Enforced: `PasswordCheck::activeMember`, `PasswordCheck::password`, `LoginCredentials::of`,
+    one password hash, then `login_failed`. What only the address of a member needs, such as the audit entry or the
+    owner of a login code, happens once the answer has left and without an actor, so the activity of whoever asks does
+    not show it. A login without a password is refused before the address is looked up, as the hasher does not hash an
+    empty one. Enforced: `PasswordCheck::activeMember`, `PasswordCheck::password`, `LoginCredentials::of`,
     `LoginRecorder::failed`, `RequestLoginCodeHandler`, `AnswerTimeTest`.
-  - I2 A login code is accepted only for a known, unused, unexpired challenge within its attempts, of an active
-    member, and the attempt is stored before the answer. To confirm a session it is accepted only for the member of
-    that session; a challenge of anyone else ends alike and stays unused. Enforced: `LoginCodeCheck::member`,
-    `LoginCodeCheck::confirms`.
+  - I2 A login code is accepted only for a known, unused, unexpired challenge within its attempts, of an active member,
+    and the attempt is stored before the answer. To confirm a session it is accepted only for the member of that
+    session; a challenge of anyone else ends alike and stays unused. A used code and a new password end the other codes
+    of the member. Enforced: `LoginCodeCheck::member`, `LoginCodeCheck::confirms`, `SetPasswordHandler`.
   - I48 A login, a confirmation and a new password give the session a new id and end the one before it, so a copy of the
     earlier cookie is never recent along with the member and ends with a new password. Enforced:
     `LoginResponses::succeeded`, `TokenCurrentSession`.
   - I3 An invitation of an active member is accepted once, until it expires, is replaced, or the member logs in by any
-    method or sets a password. Enforced: `InvitationCheck`, `LoginRecorder::loggedIn`, `SetPasswordHandler`.
+    method or sets a password. One whose secret an admin saw is accepted only while they are an active admin. Enforced:
+    `InvitationCheck`, `LoginRecorder::loggedIn`, `SetPasswordHandler`.
+  - I50 A session that started from a remember-me cookie ends with that cookie, 90 days after the login, unless its member
+    confirms it. Enforced: `RememberedLogin`, `MemberUserProvider::refreshUser`, `RememberMeTest`.
   - I4 A session of a deactivated or erased member ends on its next request, and no session, remember-me cookie,
     invitation or login code from before a deactivation works after a reactivation. Once an admin gives another member a
-    new email address, none of these works either, nor does the password or an API token. Enforced: `MemberUserProvider`,
-    `DeactivateMemberHandler`, `EndOldAddressAccessHandler`.
+    new email address, none of these works either, nor does the password or an API token. A login, a new password or a
+    new token at the same moment does not outlive either of them. Enforced: `MemberUserProvider`,
+    `DeactivateMemberHandler`, `EndOldAddressAccessHandler`, `TokenCurrentSession::countsUntilCommit`,
+    `ConcurrentMailedLoginTest`.
   - I5 A changing request under `/api/` without an `Authorization` header is same-origin. Enforced: `SameOriginGuard`.
-  - I6 Setting a password, creating a token, adding a member with a role, changing a member's email address, changing
-    roles, erasing a member and seeing the secret of an invitation need a login from the last 15 minutes, never a
-    remember-me cookie or an API token. Enforced: `TokenRecentAuthentication::isRecent`, called in
+  - I6 Setting a password, creating a token, adding or reactivating a member with a role, changing a member's email
+    address, changing roles, erasing a member and seeing the secret of an invitation need a login from the last 15
+    minutes, never a remember-me cookie or an API token. Enforced: `TokenRecentAuthentication::isRecent`, called in
     `SetPasswordHandler`, `CreateApiTokenHandler`, `AddMemberHandler`, `ChangeMemberHandler`,
-    `ChangeMemberRolesHandler`, `EraseMemberHandler`, `IssueInvitationHandler`.
+    `ChangeMemberRolesHandler`, `EraseMemberHandler`, `ReactivateMemberHandler`, `IssueInvitationHandler`.
 - sinks: session creation, remember-me cookie, password hash update, login code mail
 
 ### S2 API tokens
@@ -161,9 +169,10 @@ legacy import.
     inactive member, on every request. Enforced: `ApiTokenAuthenticator::authenticate`, `ApiToken::refusalAt`.
   - I8 A token request needs `admin` under `/api/v1/admin/`, `write` for an unsafe method outside `/mcp`, `read`
     otherwise. Enforced: `TokenScopeGuard::requiredScope`.
-  - I9 A token never lists, creates or revokes tokens, of its member or of others; deactivating or erasing a member
-    with an `admin` token revokes theirs. For a token the own-data export leaves its list of tokens out, and the own
-    activity its entries about tokens. Enforced: `TokenManagementGuard`, `ExportOwnDataHandler`, `ListOwnActivityHandler`.
+  - I9 A token never lists, creates or revokes tokens, of its member or of others; deactivating or erasing a member with
+    an `admin` token revokes theirs. For a token the own-data export leaves its list of tokens out, and the own activity
+    and the audit log their entries about tokens. Enforced: `TokenManagementGuard`, `ExportOwnDataHandler`,
+    `ListOwnActivityHandler`, `ListAuditEntriesHandler`.
   - I10 Every token request that passes the scope checks counts towards its token's limits, a list of MCP messages once
     per message. Enforced: `TokenRateLimit`.
 - sinks: `ApiToken::markUsed`, every handler a token reaches
@@ -179,7 +188,13 @@ legacy import.
     tool, or reads only the actor's own data or public data. Enforced: `SymfonyAuthorization`, the voters, policies.
   - I13 A note of a report and the comments of a round go only to its walkers, analysts, coordinators, the system and,
     in the own-data export, their author. Enforced: `ReportReadingPolicy`, `ExportOwnPatrolDataHandler`.
+  - I51 A body above 128 KiB is refused before it is decoded, a list in an input is counted before its items are checked,
+    an answer names at most fifty unknown fields, and the export of own data holds at most 10,000 activity entries.
+    Enforced: `RequestBodyLimit`, `UnknownFields`, `RequestLimitsTest`, `ExportOwnDataHandler`.
   - I14 The last admin cannot lose the `admin` role, be deactivated or be erased. Enforced: `LastAdminGuard`.
+  - I49 An admin or coordinator who loses a role or is deactivated while their request waits for a lock changes no member
+    and no round of others with it. Enforced: `RepositoryActingMember`, `WalkerCheck`, `ConcurrentMemberTest`,
+    `ConcurrentRoundTest`.
   - I15 An error answer carries no exception message. Enforced: `ProblemResponder`.
 - sinks: Doctrine repositories under `src/*/Infrastructure/Persistence/`, member data in outputs, role changes
 
@@ -190,7 +205,8 @@ legacy import.
 - invariants:
   - I16 With `mcpAccess` off every request to `/mcp` is 404 before a token is looked up. Enforced: `McpSwitch`.
   - I17 On `/mcp` a member without `mcpAllowed` keeps only the roles in `mcpRoles`, and is refused when none is left.
-    Enforced: `ApiTokenAuthenticator::rolesOnMcp`.
+    Walking a round lets them report and comment there only with the role walker. Enforced:
+    `ApiTokenAuthenticator::rolesOnMcp`, `RoundPolicy`, `McpRolesTest`.
   - I18 A tool call needs `read` for a tool with `readOnlyHint: true` and `write` for any other, and a write counts
     towards the write limit. Enforced: `ScopedReferenceHandler::handle`.
   - I19 No tool takes a member id, and no answer of a tool, resource or prompt holds a phone number, address, email
@@ -207,7 +223,8 @@ legacy import.
     version a setting names, or that of the default icon while none is
     uploaded. Enforced: `BrandImageFile::fromName`, `GetBrandImageHandler`.
   - I22 An upload is taken only as PNG or JPEG by its content, at most 2 MB and 2048 by 2048 pixels, and redrawn as PNG.
-    Enforced: `BrandImageKind`, `GdBrandImageConverter`.
+    A JPEG has one frame, no broken marker and at most 32 scans. Enforced: `BrandImageKind`, `GdBrandImageConverter`,
+    `JpegHeader`.
   - I23 `GET /api/v1/config` gives the contact, the contact links, which can hold an invitation to a group, and the
     version of the app to members only. Enforced: `GetPublicConfigHandler`.
 - sinks: GD decoding, files under the brand image folder, settings that reach mail and the frontend
@@ -222,7 +239,7 @@ legacy import.
   - I25 `app:audit:verify` reports the first entry that is missing, inserted, moved or changed in a hashed value; the
     actor's name is not one (N1). Enforced: `ChainVerifier`.
   - I26 A CSV cell in which `=`, `+`, `-`, `@`, a tab or a carriage return starts a formula, at its start or after a
-    semicolon or line break, gets an apostrophe there. Enforced: `ListAuditEntriesOutput`.
+    semicolon or line break, also behind spaces or quotes, gets an apostrophe there. Enforced: `ListAuditEntriesOutput`.
   - I47 No entry holds an API token, an invitation secret or a field for a password: a field whose name contains `password`,
     `secret`, `token` or `hash` is refused, and a token or invitation secret in a text is cut to its prefix. Enforced: `AuditEntry::of`.
 - sinks: CSV export, erasure of actor names (`EraseActorName`)
@@ -236,7 +253,8 @@ legacy import.
 - invariants:
   - I27 A round mail names no walker, phone number, address or note. Enforced: `RoundFacts`, `RoundCancelledMail`.
   - I28 Member and setting text is HTML-escaped in mail: Twig's default escaping, with no `raw` filter under
-    `templates/`. Enforced: `MailRenderer`, the Opengrep rules `twig-raw-filter` and `twig-autoescape-disabled`.
+    `templates/`. The name of an API token stands between quotation marks and holds no line break or web address.
+    Enforced: `MailRenderer`, `CreateApiToken`, the Opengrep rules `twig-raw-filter` and `twig-autoescape-disabled`.
 - sinks: outgoing SMTP to member addresses
 
 ### S8 Console and sample data
@@ -282,10 +300,12 @@ legacy import.
 - reached by: P1, P2, P4
 - input: requests for any path under the document root, `X-Forwarded-Proto`, parent-domain cookies, the account's files
 - invariants:
-  - I33 Sessions are files in `var/sessions/`, outside `public/`, and each session that starts removes those unused for an
-    hour. Enforced: `framework.yaml` `session.save_path` and `session.gc_*`, `SessionLifetimeTest`.
-  - I34 A remember-me cookie is signed with `APP_SECRET` and the member's `credentialsVersion`, so a new password,
-    a deactivation or a new email address given by someone else ends it on every device. Enforced: `security.yaml` `remember_me.signature_properties`.
+  - I33 Sessions are files in `var/sessions/`, outside `public/`, one unused for an hour does not open, and each session
+    that starts removes the files of those. Enforced: `framework.yaml` `session.save_path` and `session.gc_*`,
+    `ExpiringSessionFiles`, `SessionLifetimeTest`.
+  - I34 A remember-me cookie is signed with `APP_SECRET` and the member's `credentialsVersion`, so a new password, a
+    deactivation or a new email address given by someone else ends it on every device. Two changes within one second
+    give two versions. Enforced: `security.yaml` `remember_me.signature_properties`, `Account::endRememberedLogins`.
   - I35 Where the host reads `.htaccess`, every request maps into `public/`, so nothing outside it is served; without
     `mod_rewrite` the host answers 500. Enforced: `.htaccess`, `public/.htaccess`, `HtaccessTest`.
   - I36 The session and remember-me cookies carry the `__Host-` prefix, so no other host can set them. Enforced:
@@ -309,14 +329,20 @@ legacy import.
     `routeOf` and `replacePage` in `frontend/js/router.js`.
   - I41 `localStorage` holds no session, code, password or secret of an invitation or token: only the request for a
     login code, also one to confirm a session, with its challenge id and the email address, until a login, a
-    confirmation, another address or the first start after an hour; the id of the member for the moment of a login, which
-    tells the other tabs; and the choices on Display (light or dark, text size), which say
+    confirmation, another address or the first start after an hour; the id of the member for the moment of a login or
+    logout, which tells the other tabs; and the choices on Display (light or dark, text size), which say
     nothing about a member and stay after a logout. Enforced: `frontend/js/session.js`, `frontend/appearance.js`.
   - I42 The secret of a new token is on the page that made it and nowhere else in the browser, until the member leaves
     that page; only the member copies it. Enforced: `frontend/js/screens/new-integration.js`, tested in `new-integration.spec.js`.
   - I43 A link that the page builds from a contact link or a phone number in a text of the settings opens only an
     `https:` or a `tel:` address. Enforced: `ContactLink`, `frontend/js/screens/help.js`,
     `frontend/js/phone-numbers.js`.
+  - I52 A link to the app does nothing by itself: a mail with a code and the use of an invitation take a tap, and a
+    member who is logged in first reads that the invitation logs them out. Enforced: `frontend/js/screens/login-code.js`,
+    `frontend/js/components/confirmation.js`, `frontend/js/screens/welcome.js`, tested in `set-password.spec.js` and
+    `invitation.spec.js`.
+  - I53 After a logout no tab of that browser shows a detail of the member. Enforced: `Session.followOtherTab()` in
+    `frontend/js/session.js`, tested in `logout.spec.js`.
 - sinks: the page of a logged-in member, requests with their cookies
 
 ## Global invariants

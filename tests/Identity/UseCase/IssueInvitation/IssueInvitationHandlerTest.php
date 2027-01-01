@@ -105,6 +105,20 @@ final class IssueInvitationHandlerTest extends TestCase
         $this->assertEquals(new IssueInvitationOutput(self::SECRET), $output);
     }
 
+    #[Test]
+    public function it_stores_which_admin_saw_the_link_and_nobody_when_it_only_went_by_mail(): void
+    {
+        $admin = self::actor(Role::Admin);
+
+        $this->handler($admin)(new IssueInvitation($this->jan->id()->toRfc4122()));
+        $this->handler(self::actor(Role::Coordinator))(new IssueInvitation($this->jan->id()->toRfc4122()));
+
+        $this->assertEquals(
+            [$admin->memberId, null],
+            \array_map(static fn(Invitation $invitation): ?Uuid => $invitation->shownTo(), $this->invitations->all()),
+        );
+    }
+
     /**
      * The link would let the admin log in as a member who already has a way in of their own.
      */

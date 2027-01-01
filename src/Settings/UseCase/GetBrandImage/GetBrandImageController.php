@@ -12,12 +12,6 @@ use Symfony\Component\Routing\Attribute\Route;
 #[AsController]
 final readonly class GetBrandImageController
 {
-    /**
-     * Symfony marks a response private when the request touched a session, as the browser firewall does for a logged-in
-     * member; this header keeps the cache headers below, since the image is the same for everyone.
-     */
-    private const string KEEP_CACHE_HEADERS = 'Symfony-Session-NoAutoCacheControl';
-
     public function __construct(
         private GetBrandImageHandler $handler,
     ) {
@@ -40,7 +34,6 @@ final readonly class GetBrandImageController
         return new Response($output->content, Response::HTTP_OK, [
             'Content-Type' => 'image/png',
             'Cache-Control' => 'public, max-age=31536000, immutable',
-            self::KEEP_CACHE_HEADERS => 'true',
         ]);
     }
 }

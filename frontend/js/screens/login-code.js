@@ -1,6 +1,7 @@
 import { html, nothing } from '../../vendor/lit-core.min.js';
 import { call } from '../api.js';
 import { CODE_LENGTH, codeField, newCodeButton, readDigits } from '../components/code-field.js';
+import { wasAskedForCode } from '../components/confirmation.js';
 import { Screen } from '../components/element.js';
 import { errorMessage, failureText } from '../components/message.js';
 import { timeAfter } from '../dates.js';
@@ -15,8 +16,8 @@ const ENDINGS = { expired: 'code.expired', 'used-up': 'code.used_up' };
  * belong to a member. Sends "signed-in" with the page to open.
  *
  * With a `member` the code confirms the session there is, as a new login would end "stay logged in" after a wrong code.
- * The page sends the mail itself then, unless one is on its way, so a link on another site cannot use up the codes of an
- * hour. It offers the app instead of another way to log in. Sends "member-changed" once the member is confirmed, or
+ * The mail leaves with a tap, on the page before or on the button here, so a link on another site cannot use up the codes
+ * of an hour. It offers the app instead of another way to log in. Sends "member-changed" once the member is confirmed, or
  * "session-ended".
  */
 class LoginCode extends Screen {
@@ -50,9 +51,15 @@ class LoginCode extends Screen {
     connectedCallback() {
         super.connectedCallback();
         this.ticking = setInterval(() => this.requestUpdate(), 1000);
-        if (this.member && !this.hasOwnRequest) {
+        if (!this.member) {
+            return;
+        }
+        const wasAsked = wasAskedForCode();
+        if (!this.hasOwnRequest) {
             this.request = null;
-            this.sendCode();
+            if (wasAsked) {
+                this.sendCode();
+            }
         }
     }
 
@@ -87,7 +94,9 @@ class LoginCode extends Screen {
         return html`
             <form class="screen" novalidate @submit=${this.logIn}>
                 <h1 tabindex="-1">${this.pageTitle}</h1>
-                <p><strong class="block">${this.email}</strong>${t('code.sent')}</p>
+                ${this.request || this.isSending
+                    ? html`<p><strong class="block">${this.email}</strong>${t('code.sent')}</p>`
+                    : this.renderNotSent()}
                 <div class="field">
                     ${codeField({
                         digits: this.digits,
@@ -110,6 +119,13 @@ class LoginCode extends Screen {
         `;
     }
 
+    /** Only a member gets here without a request: a visitor asks for the code on the login page. */
+    renderNotSent() {
+        const [before, after] = t('confirm.not_sent').split('{email}');
+
+        return html`<p>${before}<strong>${this.email}</strong>${after}</p>`;
+    }
+
     renderEnded() {
         return html`
             ${this.mustWait ? nothing : html`<button class="button" type="button" @click=${this.sendNewCode}>${t('code.send_new')}</button>`}
@@ -129,7 +145,7 @@ class LoginCode extends Screen {
         const { requestedAt } = this.request || {};
 
         return html`
-            ${this.message ? nothing : html`<p class="hint">${t('code.not_received')}</p>`}
+            ${this.message || !this.request ? nothing : html`<p class="hint">${t('code.not_received')}</p>`}
             ${newCodeButton({ requestedAt, onSend: this.sendNewCode })}
         `;
     }

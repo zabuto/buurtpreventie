@@ -6,6 +6,7 @@ namespace App\Shared\Infrastructure\Security;
 
 use App\Shared\Domain\Actor;
 use App\Shared\Domain\Role;
+use DateTimeImmutable;
 use Deprecated;
 use Override;
 use Symfony\Component\Security\Core\User\EquatableInterface;
@@ -23,17 +24,26 @@ final readonly class MemberUser implements UserInterface, EquatableInterface
 {
     /**
      * @param list<Role> $roles
+     * @param string|null $credentialsVersion null for a member who acts without a login, such as from the console
+     * @param DateTimeImmutable|null $sessionEndsAt the end of the "stay logged in" cookie the session started from, null
+     *                                              for a session that started with a proof
      */
     public function __construct(
         public Uuid $memberId,
         public array $roles,
-        public string $credentialsVersion = '',
+        public ?string $credentialsVersion = null,
+        public ?DateTimeImmutable $sessionEndsAt = null,
     ) {
     }
 
     public static function of(Actor $actor): self
     {
         return new self($actor->memberId, $actor->roles);
+    }
+
+    public function endingAt(?DateTimeImmutable $moment): self
+    {
+        return new self($this->memberId, $this->roles, $this->credentialsVersion, $moment);
     }
 
     public function actor(): Actor

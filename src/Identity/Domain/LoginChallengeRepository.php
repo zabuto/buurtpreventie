@@ -25,7 +25,15 @@ interface LoginChallengeRepository
     public function openOfMember(Uuid $memberId, DateTimeImmutable $now): array;
 
     /**
-     * Removes every challenge of the member when the running transaction commits.
+     * The member a challenge logs in with this code, read without a lock, so the member can be locked before the
+     * challenge: the order in which everything that ends a code takes its locks.
+     *
+     * @return Uuid|null null for a wrong code, an unknown challenge or an address without a member
      */
-    public function removeAllOf(Uuid $memberId): void;
+    public function memberOpenedBy(string $id, string $codeHash): ?Uuid;
+
+    /**
+     * Removes every challenge of the member that takes no code any more when the running transaction commits.
+     */
+    public function removeEndedOf(Uuid $memberId, DateTimeImmutable $now): void;
 }

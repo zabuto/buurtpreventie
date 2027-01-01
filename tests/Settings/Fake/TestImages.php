@@ -88,6 +88,38 @@ final readonly class TestImages
     }
 
     /**
+     * A progressive JPEG, which GD writes in ten scans, that repeats its last scan until it has as many as asked for. A
+     * decoder takes the repeated ones.
+     *
+     * @param positive-int $width
+     * @param positive-int $height
+     * @param int<10, max> $scans
+     */
+    public static function jpegWithScans(int $width, int $height, int $scans): string
+    {
+        $image = self::canvas($width, $height);
+        \imageinterlace($image, true);
+        $jpeg = self::encoded(static fn($stream): bool => \imagejpeg($image, $stream));
+        $last = \substr($jpeg, (int) \strrpos($jpeg, "\xFF\xDA"), -2);
+
+        return \substr($jpeg, 0, -2) . \str_repeat($last, $scans - 10) . "\xFF\xD9";
+    }
+
+    /**
+     * A JPEG with two loose bytes before its frame, which a decoder skips.
+     *
+     * @param positive-int $width
+     * @param positive-int $height
+     */
+    public static function jpegWithLooseBytes(int $width, int $height): string
+    {
+        $jpeg = self::jpeg($width, $height);
+        $frame = (int) \strpos($jpeg, "\xFF\xC0");
+
+        return \substr($jpeg, 0, $frame) . "\x01\x02" . \substr($jpeg, $frame);
+    }
+
+    /**
      * A PNG with other content, such as a script, after its end.
      *
      * @param positive-int $width

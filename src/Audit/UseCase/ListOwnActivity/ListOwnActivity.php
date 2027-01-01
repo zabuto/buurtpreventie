@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Audit\UseCase\ListOwnActivity;
 
 use App\Audit\Domain\EntryCursor;
+use Symfony\Component\Serializer\Attribute\Ignore;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
@@ -17,6 +18,9 @@ final readonly class ListOwnActivity
         #[Assert\NotBlank(allowNull: true)]
         #[Assert\Regex(EntryCursor::PATTERN, htmlPattern: '')]
         public ?string $before = null,
+        /** Entries on a page; a request cannot set it. */
+        #[Ignore]
+        public int $pageSize = ListOwnActivityHandler::PAGE_SIZE,
     ) {
     }
 }
