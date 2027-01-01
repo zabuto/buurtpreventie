@@ -8,6 +8,7 @@ use App\Patrol\Domain\Round\RoundComment;
 use App\Patrol\Domain\Round\RoundCommentRepository;
 use App\Patrol\Domain\Round\RoundRepository;
 use App\Shared\Domain\AccessDenied;
+use App\Shared\Domain\ActingMember;
 use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\AuditTrail;
 use App\Shared\Domain\Authorization;
@@ -28,6 +29,7 @@ final readonly class AddRoundCommentHandler
         private Transaction $transaction,
         private ClockInterface $clock,
         private ExecutionContext $executionContext,
+        private ActingMember $actingMember,
     ) {
     }
 
@@ -37,6 +39,7 @@ final readonly class AddRoundCommentHandler
         $authorId = $actor->memberId;
 
         return $this->transaction->run(function () use ($input, $authorId): AddRoundCommentOutput {
+            $this->actingMember->ensureKeepsRolesUntilCommit('comment.add');
             $round = $this->rounds->getForUpdate(Uuid::fromString($input->roundId));
             $this->authorization->denyUnlessGranted('comment.add', $round);
 

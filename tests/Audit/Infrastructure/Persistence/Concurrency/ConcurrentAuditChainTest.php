@@ -11,6 +11,8 @@ use App\Identity\Infrastructure\Security\LoginMethod;
 use App\Membership\Domain\Member;
 use App\Membership\Domain\MemberDetails;
 use App\Membership\UseCase\EraseMember\EraseMember;
+use App\Patrol\Domain\Catalogue\Outcome;
+use App\Patrol\Domain\Catalogue\OutcomeKind;
 use App\Patrol\Domain\Round\Round;
 use App\Patrol\Domain\Round\RoundStart;
 use App\Patrol\Domain\Round\StaffingRule;
@@ -62,6 +64,9 @@ final class ConcurrentAuditChainTest extends KernelTestCase
     /** @var list<Uuid> */
     private array $roundIds = [];
 
+    /** @var list<Uuid> */
+    private array $outcomeIds = [];
+
     #[Override]
     protected function setUp(): void
     {
@@ -91,8 +96,10 @@ final class ConcurrentAuditChainTest extends KernelTestCase
         $this->emptyTheLog();
         $rounds = \array_map(static fn(Uuid $id): string => $id->toBinary(), $this->roundIds);
         $members = \array_map(static fn(Uuid $id): string => $id->toBinary(), $this->memberIds);
+        $outcomes = \array_map(static fn(Uuid $id): string => $id->toBinary(), $this->outcomeIds);
         $this->connection->executeStatement('DELETE FROM round WHERE id IN (?)', [$rounds], [ArrayParameterType::BINARY]);
         $this->connection->executeStatement('DELETE FROM member WHERE id IN (?)', [$members], [ArrayParameterType::BINARY]);
+        $this->connection->executeStatement('DELETE FROM outcome WHERE id IN (?)', [$outcomes], [ArrayParameterType::BINARY]);
 
         parent::tearDown();
     }
@@ -139,8 +146,8 @@ final class ConcurrentAuditChainTest extends KernelTestCase
 
     /**
      * The writer takes the head and adds its entry between the erasure and its commit. An erasure that holds locks on the
-     * entries by then makes that entry wait, and waits for the head itself. A comment and a failed login, as an erasure
-     * locks every member and these two lock none.
+     * entries by then makes that entry wait, and waits for the head itself. Archiving an outcome and a failed login, as
+     * an erasure locks every member and these two lock none.
      *
      * @param list<string> $expected the actions in the log, those of the chain of actions first
      */
@@ -151,24 +158,24 @@ final class ConcurrentAuditChainTest extends KernelTestCase
         $walker = $this->walker();
         $leaver = $this->walker();
         $admin = $this->member(Role::Admin);
-        $round = $this->round($walker, startsAt: '-2 hours', plannedAt: '-1 day');
+        $outcome = $this->outcome();
 
-        [$process, $pipes] = $this->transaction()->run(function () use ($action, $admin, $leaver, $round, $walker): array {
+        [$process, $pipes] = $this->transaction()->run(function () use ($action, $admin, $leaver, $outcome, $walker): array {
             $this->handlers->runAs->member(
                 new Actor($admin, [Role::Admin]),
                 Channel::Console,
                 fn() => ($this->handlers->erase)(new EraseMember($leaver->toRfc4122())),
             );
-            $writer = $this->start($action, 'comment' === $action ? $round : $walker, $walker);
+            $writer = $this->start($action, 'archive-outcome' === $action ? $outcome : $walker, $walker);
             $this->waitsIn(self::NEW_ENTRY, $writer[0]);
 
             return $writer;
         });
-        [$outcome, $errors] = $this->outcomeOf($process, $pipes);
+        [$output, $errors] = $this->outcomeOf($process, $pipes);
 
         $this->assertSame(
             ['done', '', true, $expected],
-            [$outcome, $errors, $this->verify()->intact, $this->connection->fetchFirstColumn('SELECT action FROM audit_entry ORDER BY chain, chain_position')],
+            [$output, $errors, $this->verify()->intact, $this->connection->fetchFirstColumn('SELECT action FROM audit_entry ORDER BY chain, chain_position')],
         );
     }
 
@@ -177,7 +184,7 @@ final class ConcurrentAuditChainTest extends KernelTestCase
      */
     public static function writersWithoutALockOnAMember(): iterable
     {
-        yield 'a comment' => ['comment', ['comment.added', 'member.erased', 'account.erased', 'audit.actor_name_erased']];
+        yield 'archiving an outcome' => ['archive-outcome', ['outcome.archived', 'member.erased', 'account.erased', 'audit.actor_name_erased']];
         yield 'a failed login' => ['fail-log-in', ['member.erased', 'account.erased', 'audit.actor_name_erased', 'account.login_failed']];
     }
 
@@ -422,13 +429,13 @@ final class ConcurrentAuditChainTest extends KernelTestCase
         return $member->id();
     }
 
-    private function round(Uuid $owner, string $startsAt = '+1 day', string $plannedAt = 'now'): Uuid
+    private function round(Uuid $owner): Uuid
     {
         $round = Round::plan(
-            new RoundStart(new DateTimeImmutable($startsAt)),
+            new RoundStart(new DateTimeImmutable('+1 day')),
             $owner,
             new StaffingRule(minimumWalkers: 2, maximumWalkers: 7),
-            new DateTimeImmutable($plannedAt),
+            new DateTimeImmutable(),
         );
         $this->entityManager->persist($round);
         $this->entityManager->flush();
@@ -436,5 +443,15 @@ final class ConcurrentAuditChainTest extends KernelTestCase
         $this->roundIds[] = $round->id();
 
         return $round->id();
+    }
+
+    private function outcome(): Uuid
+    {
+        $outcome = Outcome::create('Rustig ' . Uuid::v7()->toBase58(), OutcomeKind::NothingToReport);
+        $this->entityManager->persist($outcome);
+        $this->entityManager->flush();
+        $this->outcomeIds[] = $outcome->id();
+
+        return $outcome->id();
     }
 }

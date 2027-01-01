@@ -19,6 +19,7 @@ use App\Shared\Domain\Role;
 use App\Tests\Patrol\Domain\Round\RoundFixture;
 use App\Tests\Patrol\Fake\InMemoryOutcomeRepository;
 use App\Tests\Patrol\Fake\InMemoryRoundRepository;
+use App\Tests\Shared\Fake\FakeActingMember;
 use App\Tests\Shared\Fake\FakeAuthorization;
 use App\Tests\Shared\Fake\FixedExecutionContext;
 use App\Tests\Shared\Fake\ImmediateTransaction;
@@ -40,6 +41,7 @@ final class ReportRoundResultHandlerTest extends TestCase
     private InMemoryOutcomeRepository $outcomes;
     private RecordingAuditTrail $auditTrail;
     private ImmediateTransaction $transaction;
+    private FakeActingMember $actingMember;
     private Uuid $jan;
     private Round $round;
     private Outcome $remarks;
@@ -51,6 +53,7 @@ final class ReportRoundResultHandlerTest extends TestCase
         $this->outcomes = new InMemoryOutcomeRepository();
         $this->transaction = new ImmediateTransaction();
         $this->auditTrail = new RecordingAuditTrail($this->transaction);
+        $this->actingMember = FakeActingMember::keepingTheirRoles();
         $this->jan = Uuid::v7();
         $this->round = RoundFixture::withWalkers($this->jan, 2);
         $this->rounds->add($this->round);
@@ -133,6 +136,23 @@ final class ReportRoundResultHandlerTest extends TestCase
         $this->assertSame([null, []], [$this->round->report(), $this->auditTrail->recorded]);
     }
 
+    #[Test]
+    public function it_changes_nothing_for_a_member_who_loses_a_role_meanwhile(): void
+    {
+        $this->actingMember = FakeActingMember::losingARole();
+
+        $refusal = null;
+        try {
+            $this->handler()(new ReportRoundResult($this->round->id()->toRfc4122(), $this->remarks->id()->toRfc4122()));
+        } catch (AccessDenied $exception) {
+            $refusal = $exception;
+        }
+
+        $this->assertInstanceOf(AccessDenied::class, $refusal);
+        $this->assertSame([['report.submit', null]], $this->actingMember->asked);
+        $this->assertSame([null, []], [$this->round->report(), $this->auditTrail->recorded]);
+    }
+
     private function handler(?FakeAuthorization $authorization = null, Channel $channel = Channel::Web): ReportRoundResultHandler
     {
         return new ReportRoundResultHandler(
@@ -143,6 +163,7 @@ final class ReportRoundResultHandlerTest extends TestCase
             $this->transaction,
             new MockClock(self::NOW),
             new FixedExecutionContext(new Actor($this->jan, [Role::Walker]), $channel),
+            $this->actingMember,
         );
     }
 }

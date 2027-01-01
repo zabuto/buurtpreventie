@@ -297,6 +297,41 @@ final class ConcurrentRoundTest extends RoundRaceTestCase
     }
 
     #[Test]
+    public function a_coordinator_who_is_losing_the_role_adds_no_comment_to_a_round_of_others(): void
+    {
+        $admin = $this->member(Role::Admin);
+        $coordinator = $this->member(Role::Coordinator);
+        $round = $this->round($this->walker(), maximumWalkers: 4);
+
+        $this->connection->beginTransaction();
+        $this->asAdmin($admin, fn() => ($this->handlers->changeRoles)(new ChangeMemberRoles($coordinator->toRfc4122(), ['walker'])));
+        $outcome = $this->whileHoldingTheLock('comment-other', $round, $coordinator);
+
+        $this->assertSame(
+            ['AccessDenied', 0],
+            [$outcome, $this->numberOf('SELECT COUNT(*) FROM round_comment WHERE round_id = ?', $round)],
+        );
+    }
+
+    #[Test]
+    public function a_coordinator_who_is_losing_the_role_reports_no_round_of_others(): void
+    {
+        $admin = $this->member(Role::Admin);
+        $coordinator = $this->member(Role::Coordinator);
+        $round = $this->walkedRound($this->walker());
+        $result = $this->outcome();
+
+        $this->connection->beginTransaction();
+        $this->asAdmin($admin, fn() => ($this->handlers->changeRoles)(new ChangeMemberRoles($coordinator->toRfc4122(), ['walker'])));
+        $outcome = $this->whileHoldingTheLock('report-other', $round, $coordinator, $result);
+
+        $this->assertSame(
+            ['AccessDenied', 0],
+            [$outcome, $this->numberOf('SELECT COUNT(*) FROM round_report WHERE round_id = ?', $round)],
+        );
+    }
+
+    #[Test]
     public function two_claims_of_the_buddy_mail_of_one_day_at_once_leave_one(): void
     {
         $member = $this->walker();

@@ -129,12 +129,13 @@ database tests with `symfony php vendor/bin/phpunit --group database`.
 `ConcurrentRoundTest` covers two sign-ups for the last spot, the same member signing up twice at once, a sign-up while
 the last walker leaves, a cancellation and a report of one round at once, in both orders, a sign-up while the owner
 deletes or changes the round, a comment while the owner deletes it, a deactivation next to a sign-up or a withdrawal, a
-sign-up while the member loses the role walker, a coordinator who signs up, removes, changes or deletes while losing
-their role, two runs of the reminders, the buddy mail or the buddy call at once, and a round deleted while its buddy
-call starts. `ConcurrentMeetingPointTest` covers a meeting point archived while a round is planned there or moves there.
-`ConcurrentAuditTest` covers two people who delete one comment or report, archive or restore one outcome, restore one
-meeting point, or rename one of either at once: the audit log holds one entry for one change. Each switches the test
-bundle off for itself (`#[SkipDatabaseRollback]`), commits for real and removes its rows in `tearDown()`.
+sign-up while the member loses the role walker, a coordinator who signs up, removes, changes, deletes, comments or
+reports while losing their role, two runs of the reminders, the buddy mail or the buddy call at once, and a round
+deleted while its buddy call starts. `ConcurrentMeetingPointTest` covers a meeting point archived while a round is
+planned there or moves there. `ConcurrentAuditTest` covers two people who delete one comment or report, archive or
+restore one outcome, restore one meeting point, or rename one of either at once: the audit log holds one entry for one
+change. Each switches the test bundle off for itself (`#[SkipDatabaseRollback]`), commits for real and removes its rows
+in `tearDown()`.
 
 One PHP process cannot wait on two connections. The test therefore runs the first action through the real handler in a
 transaction it keeps open, starts the second with `proc_open()` in a process of its own (`round-action.php`), waits
@@ -151,11 +152,12 @@ an invitation sent while its member logs in. `ConcurrentPasswordTest` covers a n
 hash of the earlier one. `ConcurrentLoginTest` covers a login code or invitation presented twice at once, which logs in
 once.
 
-`ConcurrentMemberTest` covers a member who is erased during a change of their contact details, a comment or a reset of
-`mcpAllowed`, a member deactivated while an invitation is issued, two admins who take each other's role, which leaves
-one admin, and an admin who gives themselves the role or access that another admin is taking away.
-`ConcurrentSettingsTest` covers two changes that together leave a minimum above the maximum, also as the first change
-ever. `ConcurrentBrandImageTest` covers two logos uploaded at once: the second replaces the first, files included.
+`ConcurrentMemberTest` covers a member who is erased during a change of their contact details, a comment, an action that
+locks no member or a reset of `mcpAllowed`, a member deactivated while an invitation is issued, two admins who take each
+other's role, which leaves one admin, and an admin who gives themselves the role or access that another admin is taking
+away. `ConcurrentSettingsTest` covers two changes that together leave a minimum above the maximum, also as the first
+change ever. `ConcurrentBrandImageTest` covers two logos uploaded at once: the second replaces the first, files
+included.
 
 `RateLimitLockTest` holds the lock of every rate limit while a second process (`consume-limits.php`) takes a request
 from each, and proves that it waits.

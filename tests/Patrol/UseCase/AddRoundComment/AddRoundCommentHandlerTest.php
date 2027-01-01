@@ -16,6 +16,7 @@ use App\Shared\Domain\Role;
 use App\Tests\Patrol\Domain\Round\RoundFixture;
 use App\Tests\Patrol\Fake\InMemoryRoundCommentRepository;
 use App\Tests\Patrol\Fake\InMemoryRoundRepository;
+use App\Tests\Shared\Fake\FakeActingMember;
 use App\Tests\Shared\Fake\FakeAuthorization;
 use App\Tests\Shared\Fake\FixedExecutionContext;
 use App\Tests\Shared\Fake\ImmediateTransaction;
@@ -34,6 +35,7 @@ final class AddRoundCommentHandlerTest extends TestCase
     private InMemoryRoundCommentRepository $comments;
     private RecordingAuditTrail $auditTrail;
     private ImmediateTransaction $transaction;
+    private FakeActingMember $actingMember;
     private Uuid $jan;
     private Round $round;
 
@@ -44,6 +46,7 @@ final class AddRoundCommentHandlerTest extends TestCase
         $this->comments = new InMemoryRoundCommentRepository();
         $this->transaction = new ImmediateTransaction();
         $this->auditTrail = new RecordingAuditTrail($this->transaction);
+        $this->actingMember = FakeActingMember::keepingTheirRoles();
         $this->jan = Uuid::v7();
         $this->round = RoundFixture::withWalkers($this->jan, 1);
         $this->rounds->add($this->round);
@@ -110,6 +113,23 @@ final class AddRoundCommentHandlerTest extends TestCase
         $this->assertSame([[], []], [$this->comments->forRound($this->round), $this->auditTrail->recorded]);
     }
 
+    #[Test]
+    public function it_changes_nothing_for_a_member_who_loses_a_role_meanwhile(): void
+    {
+        $this->actingMember = FakeActingMember::losingARole();
+
+        $refusal = null;
+        try {
+            $this->handler()(new AddRoundComment($this->round->id()->toRfc4122(), 'Ik neem een zaklamp mee'));
+        } catch (AccessDenied $exception) {
+            $refusal = $exception;
+        }
+
+        $this->assertInstanceOf(AccessDenied::class, $refusal);
+        $this->assertSame([['comment.add', null]], $this->actingMember->asked);
+        $this->assertSame([[], []], [$this->comments->forRound($this->round), $this->auditTrail->recorded]);
+    }
+
     private function handler(?FakeAuthorization $authorization = null, Channel $channel = Channel::Web): AddRoundCommentHandler
     {
         return new AddRoundCommentHandler(
@@ -120,6 +140,7 @@ final class AddRoundCommentHandlerTest extends TestCase
             $this->transaction,
             new MockClock(self::NOW),
             new FixedExecutionContext(new Actor($this->jan, [Role::Walker]), $channel),
+            $this->actingMember,
         );
     }
 }

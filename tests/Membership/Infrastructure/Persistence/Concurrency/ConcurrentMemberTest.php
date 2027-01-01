@@ -38,11 +38,8 @@ final class ConcurrentMemberTest extends RoundRaceTestCase
         );
     }
 
-    /**
-     * The round has started, so the erasure leaves it alone and the comment waits for the head of the audit chain only.
-     */
     #[Test]
-    public function a_comment_of_a_member_who_is_erased_joins_the_log_without_their_name(): void
+    public function a_comment_of_a_member_who_is_erased_is_refused(): void
     {
         $admin = $this->member(Role::Admin);
         $member = $this->walker();
@@ -53,11 +50,31 @@ final class ConcurrentMemberTest extends RoundRaceTestCase
         $outcome = $this->whileHoldingTheLock('comment', $round, $member);
 
         $this->assertSame(
+            ['AccessDenied', 0],
+            [$outcome, $this->numberOf('SELECT COUNT(*) FROM round_comment WHERE round_id = ?', $round)],
+        );
+    }
+
+    /**
+     * Archiving an outcome locks no member, so it waits for the head of the audit chain only.
+     */
+    #[Test]
+    public function an_action_of_an_admin_who_is_erased_joins_the_log_without_their_name(): void
+    {
+        $admin = $this->member(Role::Admin);
+        $leaver = $this->member(Role::Admin);
+        $outcome = $this->outcome();
+
+        $this->connection->beginTransaction();
+        $this->asAdmin($admin, fn() => ($this->handlers->erase)(new EraseMember($leaver->toRfc4122())));
+        $answer = $this->whileHoldingTheLock('archive-outcome', $outcome, $leaver);
+
+        $this->assertSame(
             ['done', 1, 0],
             [
-                $outcome,
-                $this->numberOf("SELECT COUNT(*) FROM audit_entry WHERE actor_id = ? AND action = 'comment.added'", $member),
-                $this->numberOf('SELECT COUNT(*) FROM audit_entry WHERE actor_id = ? AND actor_name IS NOT NULL', $member),
+                $answer,
+                $this->numberOf("SELECT COUNT(*) FROM audit_entry WHERE actor_id = ? AND action = 'outcome.archived'", $leaver),
+                $this->numberOf('SELECT COUNT(*) FROM audit_entry WHERE actor_id = ? AND actor_name IS NOT NULL', $leaver),
             ],
         );
     }

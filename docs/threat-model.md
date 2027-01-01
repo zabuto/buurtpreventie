@@ -196,7 +196,8 @@ legacy import.
     Enforced: `RequestBodyLimit`, `UnknownFields`, `RequestLimitsTest`, `ExportOwnDataHandler`.
   - I14 The last admin cannot lose the `admin` role, be deactivated or be erased. Enforced: `LastAdminGuard`.
   - I49 An admin or coordinator who loses a role or is deactivated while their request waits for a lock changes no member
-    and no round of others with it. Enforced: `RepositoryActingMember`, `WalkerCheck`, `ConcurrentMemberTest`,
+    and no round of others with it, apart from taking access away (the reset of `mcpAllowed`, revoking the tokens of a
+    member). Enforced: `RepositoryActingMember`, `WalkerCheck`, `ConcurrentMemberTest`,
     `ConcurrentRoundTest`.
   - I15 An error answer carries no exception message. Enforced: `ProblemResponder`.
 - sinks: Doctrine repositories under `src/*/Infrastructure/Persistence/`, member data in outputs, role changes
