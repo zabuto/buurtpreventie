@@ -4,17 +4,21 @@ on: pull_request
 
 permissions: {}
 
+# GitHub downloads the actions of a job, and runs their `pre` scripts, before its first step. The action therefore has a
+# job of its own that cannot write, and that does not start for an update of this workflow.
 jobs:
-  automerge:
+  start:
     # Only develop: main takes releases and hotfixes, and a security update targets whichever is the default branch.
     if: github.event.pull_request.user.login == 'dependabot[bot]' && github.base_ref == 'develop'
     runs-on: ubuntu-latest
     permissions:
       contents: write
       pull-requests: write
+    outputs:
+      may-merge: ${{ steps.start.outputs.may-merge }}
     steps:
       # Automatic merging stays on through a later push, by anyone, so each run starts without it. The run that updates
-      # an action used here has the new version in this file; it stops before that version starts.
+      # an action used here has the new version in this file; the jobs below do not start then.
       - id: start
         name: Turn automatic merging off until this run decides
         env:
@@ -32,20 +36,36 @@ jobs:
             echo 'may-merge=true' >> "$GITHUB_OUTPUT"
           fi
 
+  metadata:
+    needs: start
+    if: github.actor == 'dependabot[bot]' && needs.start.outputs.may-merge == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      update-type: ${{ steps.metadata.outputs.update-type }}
+      updated-dependencies-json: ${{ steps.metadata.outputs.updated-dependencies-json }}
+    steps:
       - id: metadata
-        if: github.actor == 'dependabot[bot]' && steps.start.outputs.may-merge == 'true'
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
 
+  merge:
+    needs: metadata
+    if: >-
+      needs.metadata.outputs.update-type == 'version-update:semver-patch'
+      || needs.metadata.outputs.update-type == 'version-update:semver-minor'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
       # Auto-merge waits for the required CI checks on develop; without branch protection GitHub would merge at once.
       - name: Merge patch and minor updates once CI is green
-        if: >-
-          steps.metadata.outputs.update-type == 'version-update:semver-patch'
-          || steps.metadata.outputs.update-type == 'version-update:semver-minor'
         env:
           GH_TOKEN: ${{ github.token }}
           PR_URL: ${{ github.event.pull_request.html_url }}
-          UPDATE_TYPE: ${{ steps.metadata.outputs.update-type }}
-          DEPENDENCIES: ${{ steps.metadata.outputs.updated-dependencies-json }}
+          UPDATE_TYPE: ${{ needs.metadata.outputs.update-type }}
+          DEPENDENCIES: ${{ needs.metadata.outputs.updated-dependencies-json }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         shell: bash

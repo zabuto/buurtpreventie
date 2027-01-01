@@ -219,24 +219,50 @@ final class DependabotAutomergeTest extends TestCase
 
     /**
      * GitHub decides these before any script runs. A pull request into another branch would merge without the checks that
-     * develop requires, and a version of the action that nobody has read may not start with the token of this job.
+     * develop requires. A job that is skipped skips the jobs that need it.
      */
     #[Test]
     public function it_judges_only_updates_of_dependabot_into_develop_that_leave_the_workflow_alone(): void
     {
-        $job = CiWorkflow::jobs('dependabot-automerge.yml')['automerge'] ?? [];
-        $steps = CiWorkflow::steps($job);
+        $jobs = CiWorkflow::jobs('dependabot-automerge.yml');
 
-        self::assertSame("github.event.pull_request.user.login == 'dependabot[bot]' && github.base_ref == 'develop'", $job['if'] ?? null);
-        self::assertSame(['start', 'metadata', null], \array_map(static fn(array $step): mixed => $step['id'] ?? null, $steps));
-        self::assertSame("github.actor == 'dependabot[bot]' && steps.start.outputs.may-merge == 'true'", $steps[1]['if'] ?? null);
+        self::assertSame(
+            [
+                'start' => [null, "github.event.pull_request.user.login == 'dependabot[bot]' && github.base_ref == 'develop'"],
+                'metadata' => ['start', "github.actor == 'dependabot[bot]' && needs.start.outputs.may-merge == 'true'"],
+                'merge' => [
+                    'metadata',
+                    "needs.metadata.outputs.update-type == 'version-update:semver-patch'"
+                        . " || needs.metadata.outputs.update-type == 'version-update:semver-minor'",
+                ],
+            ],
+            \array_map(static fn(array $job): array => [$job['needs'] ?? null, $job['if'] ?? null], $jobs),
+        );
+    }
+
+    /**
+     * GitHub downloads every action of a job, and runs its `pre` script, before the first step and whatever the `if` of
+     * its own step says. Code of others therefore gets a job of its own, which cannot write.
+     */
+    #[Test]
+    public function it_runs_an_action_only_in_a_job_that_cannot_write(): void
+    {
+        $withAction = \array_filter(
+            CiWorkflow::jobs('dependabot-automerge.yml'),
+            static fn(array $job): bool => [] !== \array_filter(CiWorkflow::steps($job), static fn(array $step): bool => \array_key_exists('uses', $step)),
+        );
+
+        self::assertSame(
+            ['metadata' => ['pull-requests' => 'read']],
+            \array_map(static fn(array $job): mixed => $job['permissions'] ?? null, $withAction),
+        );
     }
 
     private function start(string $files, bool $disables, bool $mergesAlready = true): int
     {
         new Filesystem()->dumpFile($this->folder . '/files', $files . "\n");
         new Filesystem()->dumpFile($this->folder . '/output', '');
-        $steps = CiWorkflow::steps(CiWorkflow::jobs('dependabot-automerge.yml')['automerge'] ?? []);
+        $steps = CiWorkflow::steps(CiWorkflow::jobs('dependabot-automerge.yml')['start'] ?? []);
 
         return CiWorkflow::run($steps[0] ?? [], [
             'PATH' => $this->folder . ':' . \getenv('PATH'),
@@ -265,8 +291,8 @@ final class DependabotAutomergeTest extends TestCase
      */
     private function calls(string $updateType, string $dependencies): array
     {
-        $steps = CiWorkflow::steps(CiWorkflow::jobs('dependabot-automerge.yml')['automerge'] ?? []);
-        $exitCode = CiWorkflow::run($steps[\count($steps) - 1] ?? [], [
+        $steps = CiWorkflow::steps(CiWorkflow::jobs('dependabot-automerge.yml')['merge'] ?? []);
+        $exitCode = CiWorkflow::run($steps[0] ?? [], [
             'PATH' => $this->folder . ':' . \getenv('PATH'),
             'FOLDER' => $this->folder,
             'UPDATE_TYPE' => $updateType,
