@@ -10,11 +10,12 @@ use RuntimeException;
 
 /**
  * `<version>` brings that bundle of Lit into the vendor folder. `check` and `check-major` fail on a release to move to,
- * so the weekly workflow opens an issue for each.
+ * so the weekly workflow opens an issue for each. `unseen` gives the title of the issue that starts the cooldown of each
+ * release nobody recorded.
  */
 final readonly class VendorLitCommand
 {
-    private const string USAGE = "Usage: vendor-lit.php <version> | check | check-major\n";
+    private const string USAGE = "Usage: vendor-lit.php <version> | check | check-major | unseen\n";
     private const int MAJOR = 3;
     private const int COOLDOWN_DAYS = 7;
     private const int MAJOR_COOLDOWN_DAYS = 14;
@@ -39,6 +40,7 @@ final readonly class VendorLitCommand
             return match (true) {
                 'check' === $argument => $this->check(),
                 'check-major' === $argument => $this->checkMajor(),
+                'unseen' === $argument => $this->unseen(),
                 1 === \preg_match('/^\d+\.\d+\.\d+$/D', $argument) => $this->vendor($argument),
                 default => new CommandResult(2, '', self::USAGE),
             };
@@ -54,8 +56,9 @@ final readonly class VendorLitCommand
         }
 
         $release = $this->releases->all()[$version] ?? throw new RuntimeException(\sprintf('No release lit@%s on npm with a bundle in lit/dist.', $version));
-        if (!$release->hasWaited(self::COOLDOWN_DAYS, $this->now)) {
-            throw new RuntimeException(\sprintf('Lit %s is younger than %d days.', $version, self::COOLDOWN_DAYS));
+        $refusal = $release->refusal(self::COOLDOWN_DAYS, $this->now);
+        if (null !== $refusal) {
+            throw new RuntimeException($refusal);
         }
 
         $bundle = LitBundle::fetch($this->fetcher, $release);
@@ -107,5 +110,15 @@ final readonly class VendorLitCommand
         );
 
         return new CommandResult(1, $message, '');
+    }
+
+    private function unseen(): CommandResult
+    {
+        $titles = \array_map(
+            static fn(LitRelease $release): string => Sightings::titleFor($release) . "\n",
+            $this->releases->unseenSince($this->folder->version()),
+        );
+
+        return new CommandResult(0, \implode('', $titles), '');
     }
 }

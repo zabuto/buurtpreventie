@@ -8,7 +8,8 @@ use DateTimeImmutable;
 
 /**
  * A release of Lit has its publication time on npm and its bundle in the repository lit/dist, under a tag. Neither
- * source is enough: whoever pushes a tag sets the date of its commit, and npm has releases that never got a bundle.
+ * source is enough: whoever pushes a tag sets the date of its commit, and npm has releases that never got a bundle. When
+ * the bundle appeared comes from `Sightings`.
  */
 final readonly class LitReleases
 {
@@ -27,16 +28,26 @@ final readonly class LitReleases
     public function all(): array
     {
         $publications = NpmTimes::parse($this->fetcher->get(self::NPM));
+        $sightings = Sightings::parse($this->fetcher->get(Sightings::ISSUES));
 
         $releases = [];
         foreach (DistTags::parse($this->fetcher->get(self::TAGS)) as $version => $commit) {
             $published = $publications[$version] ?? null;
             if (null !== $published) {
-                $releases[$version] = new LitRelease($version, $commit, $published);
+                $seen = $sightings->firstSeen($version, $commit);
+                $releases[$version] = new LitRelease($version, $commit, $published, $seen, $sightings->knowsAnotherCommit($version, $commit));
             }
         }
 
         return $releases;
+    }
+
+    /**
+     * @return list<LitRelease>
+     */
+    public function unseenSince(string $version): array
+    {
+        return \array_values(\array_filter($this->all(), static fn(LitRelease $release): bool => null === $release->seen && $release->isNewerThan($version)));
     }
 
     /**
@@ -46,7 +57,7 @@ final readonly class LitReleases
     {
         $releases = \array_filter(
             $this->all(),
-            fn(LitRelease $release): bool => $eligible($release) && $release->hasWaited($cooldownDays, $this->now),
+            fn(LitRelease $release): bool => $eligible($release) && null === $release->refusal($cooldownDays, $this->now),
         );
         \usort($releases, static fn(LitRelease $a, LitRelease $b): int => \version_compare($b->version, $a->version));
 

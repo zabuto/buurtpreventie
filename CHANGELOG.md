@@ -564,3 +564,5 @@ versions follow [Semantic Versioning](https://semver.org/).
 - The instructions of the MCP server name every field with text that members type, the names in `walkers`,
   `authorDisplayName` and `meetingPoint` included, so an AI client treats them as data.
 - The check for a new Opengrep release sends its GitHub token to the GitHub API only.
+- `tools/vendor-lit.php` takes a bundle of Lit only seven days after the weekly job first saw its commit, and never one
+  whose tag moved. The job opens an issue for each newer release it sees.
