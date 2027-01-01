@@ -50,8 +50,8 @@ final class RoundMailsTest extends ApiTestCase
         yield 'walker withdrawn in English' => ['round.walker_withdrawn', 'en', 'Your round on Friday 20 November is short of walkers'];
         yield 'changed in Dutch' => ['round.changed', 'nl', 'Je ronde van vrijdag 20 november is gewijzigd'];
         yield 'changed in English' => ['round.changed', 'en', 'Your round on Friday 20 November has changed'];
-        yield 'cancelled in Dutch' => ['round.cancelled', 'nl', 'De ronde van vrijdag 20 november gaat niet door'];
-        yield 'cancelled in English' => ['round.cancelled', 'en', 'The round on Friday 20 November is off'];
+        yield 'deleted in Dutch' => ['round.deleted', 'nl', 'De ronde van vrijdag 20 november gaat niet door'];
+        yield 'deleted in English' => ['round.deleted', 'en', 'The round on Friday 20 November is off'];
     }
 
     #[Test]
@@ -116,7 +116,7 @@ final class RoundMailsTest extends ApiTestCase
         yield 'buddy needed' => ['round.buddy_needed'];
         yield 'walker withdrawn' => ['round.walker_withdrawn'];
         yield 'changed' => ['round.changed'];
-        yield 'cancelled' => ['round.cancelled'];
+        yield 'deleted' => ['round.deleted'];
     }
 
     /**
@@ -302,7 +302,7 @@ final class RoundMailsTest extends ApiTestCase
         return new Notification($recipient->id(), $type, match ($type) {
             'round.reminder' => ['roundIds' => $id, 'seekingBuddyRoundIds' => ''],
             'round.buddy_needed' => ['roundIds' => $id],
-            'round.cancelled' => ['roundId' => $id, 'startsAt' => $round->startsAt()->format(\DATE_ATOM)],
+            'round.deleted' => ['roundId' => $id, 'startsAt' => $round->startsAt()->format(\DATE_ATOM)],
             'round.changed' => ['roundId' => $id, 'previousStartsAt' => $round->startsAt()->format(\DATE_ATOM)],
             default => ['roundId' => $id],
         });

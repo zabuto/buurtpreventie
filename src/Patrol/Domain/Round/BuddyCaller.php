@@ -13,7 +13,7 @@ use Symfony\Component\Uid\Uuid;
 /**
  * Mails the active walkers who want it which rounds seek a buddy: one mail with every round called so far that they do
  * not walk, and only when one of them is new. The caller holds the rounds locked
- * (RoundRepository::upcomingForBuddyCall()).
+ * (RoundRepository::upcomingForBuddyCallForUpdate()).
  */
 final readonly class BuddyCaller
 {
@@ -39,7 +39,7 @@ final readonly class BuddyCaller
         foreach ($new as $round) {
             $round->markBuddyCallSent($now);
         }
-        $open = \array_values(\array_filter($rounds, static fn(Round $round): bool => BuddyCall::isOpen($round, $now)));
+        $calledSoFar = \array_values(\array_filter($rounds, static fn(Round $round): bool => BuddyCall::isOpen($round, $now)));
 
         $recipients = [];
         foreach ($this->members->openRoundSubscribers() as $memberId) {
@@ -47,7 +47,7 @@ final readonly class BuddyCaller
                 continue;
             }
 
-            $this->notifier->send(new Notification($memberId, 'round.buddy_needed', ['roundIds' => RoundIdList::of(self::toJoin($open, $memberId))]));
+            $this->notifier->send(new Notification($memberId, 'round.buddy_needed', ['roundIds' => RoundIdList::of(self::toJoin($calledSoFar, $memberId))]));
             $recipients[] = $memberId;
         }
 

@@ -77,7 +77,8 @@ final readonly class RoundVoter implements CacheableVoterInterface
         return match ($attribute) {
             'round.create' => $subject instanceof Uuid && $this->policy->mayCreate($actor, $subject),
             'round.cancel' => $subject instanceof Round && $this->policy->mayCancel($actor, $subject),
-            default => $subject instanceof Round && $this->policy->mayChange($actor, $subject),
+            'round.change', 'round.delete' => $subject instanceof Round && $this->policy->mayChange($actor, $subject),
+            default => false,
         };
     }
 }

@@ -34,7 +34,7 @@ final readonly class Reminders
     {
         $active = \array_map(static fn(Uuid $memberId): string => $memberId->toRfc4122(), $activeMemberIds);
 
-        /** @var array<string, array{Uuid, list<Round>}> $due */
+        /** @var array<string, array{memberId: Uuid, rounds: list<Round>}> $due */
         $due = [];
         foreach ($rounds as $round) {
             foreach ($round->participationsToRemind() as $participation) {
@@ -44,8 +44,8 @@ final readonly class Reminders
                 }
 
                 $key = $memberId->toRfc4122() . '|' . LocalTime::of($round->startsAt())->format('Y-m-d');
-                $due[$key] ??= [$memberId, []];
-                $due[$key][1][] = $round;
+                $due[$key] ??= ['memberId' => $memberId, 'rounds' => []];
+                $due[$key]['rounds'][] = $round;
             }
         }
 

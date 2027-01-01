@@ -59,7 +59,8 @@ final readonly class ParticipationVoter implements CacheableVoterInterface
         return match ($attribute) {
             'participation.sign_up' => $this->policy->maySignUp($actor, $subject),
             'participation.withdraw' => $this->policy->mayWithdraw($actor, $subject),
-            default => $this->policy->mayWithdrawFromUpcomingRounds($actor),
+            'participation.withdraw_member_from_upcoming' => $this->policy->mayWithdrawFromUpcomingRounds($actor),
+            default => false,
         };
     }
 }

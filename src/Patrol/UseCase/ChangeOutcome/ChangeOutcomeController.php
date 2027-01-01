@@ -28,7 +28,7 @@ final readonly class ChangeOutcomeController
     public function __invoke(
         string $outcomeId,
         #[JsonBody(serializationContext: [
-            'default_constructor_arguments' => [ChangeOutcome::class => ['outcomeId' => '00000000-0000-7000-8000-000000000000']],
+            'default_constructor_arguments' => [ChangeOutcome::class => ['outcomeId' => JsonBody::ID_FROM_PATH]],
         ])]
         ChangeOutcome $input,
     ): Response {

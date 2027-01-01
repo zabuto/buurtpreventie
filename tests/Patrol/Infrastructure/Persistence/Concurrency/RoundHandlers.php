@@ -82,6 +82,7 @@ final readonly class RoundHandlers
         public PasswordCheck $check,
         public LoginCodeCheck $loginCodes,
         public InvitationCheck $invitations,
+        // Mago takes the names $setPassword and $createApiToken for secrets.
         public SetPasswordHandler $newCredentials,
         public CreateApiTokenHandler $apiAccess,
         public MemberDirectory $members,

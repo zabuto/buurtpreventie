@@ -34,7 +34,7 @@ final readonly class ReportRoundResultController
     public function __invoke(
         string $roundId,
         #[JsonBody(serializationContext: [
-            'default_constructor_arguments' => [ReportRoundResult::class => ['roundId' => '00000000-0000-7000-8000-000000000000']],
+            'default_constructor_arguments' => [ReportRoundResult::class => ['roundId' => JsonBody::ID_FROM_PATH]],
         ])]
         ReportRoundResult $input,
     ): JsonResponse {

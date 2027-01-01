@@ -34,11 +34,11 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Two changes to one round at the same moment. One PHP process cannot wait on two connections, so a test runs the
+ * Two changes to the same data at the same moment: a round, a member, a login, the settings or a brand image. One PHP process cannot wait on two connections, so a test runs the
  * first action through the real handler inside a transaction it keeps open, starts the second action in a process of
  * its own, waits until that process waits for a lock, and only then commits.
  *
- * In that order the second action reads the round after the first one committed only when it locks the round. The
+ * In that order the second action reads the row after the first one committed only when it locks that row. The
  * rows are committed for real, so the test case removes them itself.
  */
 #[Group('database')]
@@ -151,10 +151,15 @@ abstract class RoundRaceTestCase extends KernelTestCase
      * Starts the racing action, commits the open transaction once that action waits for a lock, and returns what the
      * racing process reports.
      */
-    final protected function whileHoldingTheLock(string $action, Uuid $subject, Uuid $actor, ?Uuid $outcome = null, ?callable $beforeCommit = null): string
-    {
+    final protected function whileHoldingTheLock(
+        string $action,
+        Uuid $subject,
+        Uuid $actor,
+        ?Uuid $outcomeOrMember = null,
+        ?callable $beforeCommit = null,
+    ): string {
         $process = \proc_open(
-            [\PHP_BINARY, __DIR__ . '/round-action.php', $action, $subject->toRfc4122(), $actor->toRfc4122(), $outcome?->toRfc4122() ?? ''],
+            [\PHP_BINARY, __DIR__ . '/round-action.php', $action, $subject->toRfc4122(), $actor->toRfc4122(), $outcomeOrMember?->toRfc4122() ?? ''],
             [1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
             $pipes,
             null,
@@ -246,7 +251,7 @@ abstract class RoundRaceTestCase extends KernelTestCase
         return $member->id();
     }
 
-    final protected function passwordHash(Uuid $member, string $hash): void
+    final protected function storePasswordHash(Uuid $member, string $hash): void
     {
         $account = Account::open($member);
         $account->renewPasswordHash($hash);
@@ -258,7 +263,7 @@ abstract class RoundRaceTestCase extends KernelTestCase
     /**
      * An open login code of the member, the one the racing process types.
      */
-    final protected function loginCode(Uuid $member): void
+    final protected function storeLoginCode(Uuid $member): void
     {
         $id = RoundKernel::challengeId($member);
         $hasher = self::getContainer()->get(LoginCodeHasher::class);
@@ -270,7 +275,7 @@ abstract class RoundRaceTestCase extends KernelTestCase
     /**
      * An open invitation of the member, the one the racing process presents.
      */
-    final protected function invitation(Uuid $member): void
+    final protected function storeInvitation(Uuid $member): void
     {
         $this->store(Invitation::issue($member, RoundKernel::invitationSecret($member), new DateTimeImmutable()));
     }

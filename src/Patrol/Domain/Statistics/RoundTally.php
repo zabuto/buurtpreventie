@@ -27,7 +27,7 @@ final readonly class RoundTally
     public static function of(DateTimeImmutable $now, Round ...$rounds): self
     {
         $statuses = \array_map(static fn(Round $round): RoundStatus => $round->status($now), $rounds);
-        $count = static fn(RoundStatus $status): int => \count(\array_filter($statuses, static fn(RoundStatus $of): bool => $status === $of));
+        $count = static fn(RoundStatus $status): int => \count(\array_filter($statuses, static fn(RoundStatus $roundStatus): bool => $status === $roundStatus));
 
         return new self(
             planned: \count($rounds),

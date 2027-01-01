@@ -21,7 +21,7 @@ use Symfony\Component\Uid\Uuid;
 /**
  * Takes a member who stops walking (deactivated, erased or without the role walker) out of every round that has not
  * started. A round left without walkers goes; a round that drops below its minimum tells the walkers who stay, so they
- * can find a buddy.
+ * can find a buddy. WithdrawalMails does not limit that mail: an admin causes it, not a walker who keeps signing up.
  */
 #[WriteAction(
     authorization: 'participation.withdraw_member_from_upcoming',
@@ -46,7 +46,7 @@ final readonly class WithdrawMemberFromUpcomingRoundsHandler
 
         $this->transaction->run(function () use ($memberId): void {
             $now = $this->clock->now();
-            foreach ($this->rounds->upcomingWithWalker($memberId, $now) as $round) {
+            foreach ($this->rounds->upcomingWithWalkerForUpdate($memberId, $now) as $round) {
                 $this->withdraw($round, $memberId, $now);
             }
         });
@@ -54,7 +54,7 @@ final readonly class WithdrawMemberFromUpcomingRoundsHandler
 
     private function withdraw(Round $round, Uuid $memberId, DateTimeImmutable $now): void
     {
-        $withdrawal = $round->withdrawInactiveMember($memberId, $now);
+        $withdrawal = $round->withdrawUnlessStarted($memberId, $now);
         if (null === $withdrawal || Withdrawal::NotSignedUp === $withdrawal) {
             return;
         }

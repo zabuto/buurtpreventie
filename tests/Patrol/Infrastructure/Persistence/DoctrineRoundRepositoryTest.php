@@ -110,7 +110,7 @@ final class DoctrineRoundRepositoryTest extends KernelTestCase
         $this->entityManager->flush();
         $this->entityManager->clear();
 
-        $found = $this->entityManager->wrapInTransaction(fn(): array => $this->repository->upcomingWithWalker($member, $now));
+        $found = $this->entityManager->wrapInTransaction(fn(): array => $this->repository->upcomingWithWalkerForUpdate($member, $now));
 
         $this->assertEqualsCanonicalizing(
             [$upcoming->id()->toRfc4122(), $alsoUpcoming->id()->toRfc4122()],
@@ -153,7 +153,7 @@ final class DoctrineRoundRepositoryTest extends KernelTestCase
         $this->entityManager->flush();
         $this->entityManager->clear();
 
-        $found = $this->entityManager->wrapInTransaction(fn(): array => $this->repository->upcomingWithWalker(
+        $found = $this->entityManager->wrapInTransaction(fn(): array => $this->repository->upcomingWithWalkerForUpdate(
             $member,
             new DateTimeImmutable('2026-11-15T12:00:00+00:00'),
         ));

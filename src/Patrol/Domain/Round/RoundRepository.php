@@ -58,7 +58,7 @@ interface RoundRepository
      *
      * @return list<Round>
      */
-    public function upcomingForBuddyCall(int $mailHour, DateTimeImmutable $now): array;
+    public function upcomingForBuddyCallForUpdate(int $mailHour, DateTimeImmutable $now): array;
 
     public function countUpcomingAt(MeetingPoint $meetingPoint, DateTimeImmutable $now): int;
 
@@ -75,7 +75,7 @@ interface RoundRepository
      *
      * @return list<Round>
      */
-    public function upcomingWithWalker(Uuid $memberId, DateTimeImmutable $now): array;
+    public function upcomingWithWalkerForUpdate(Uuid $memberId, DateTimeImmutable $now): array;
 
     /**
      * @return list<Round> every round the member is signed up for, past and upcoming, by start

@@ -41,6 +41,11 @@ final readonly class LocalDay
         return new self($this->localMidnight->modify(\sprintf('-%d days', $days)));
     }
 
+    public function daysAfter(int $days): self
+    {
+        return new self($this->localMidnight->modify(\sprintf('+%d days', $days)));
+    }
+
     /**
      * @param int $hour a whole hour on the local clock
      */

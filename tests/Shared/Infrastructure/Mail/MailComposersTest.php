@@ -24,7 +24,7 @@ final class MailComposersTest extends TestCase
     {
         $this->expectExceptionObject(new LogicException('Two mails for messages of type "round.reminder".'));
 
-        new MailComposers([self::composer('round.reminder'), self::composer('round.cancelled'), self::composer('round.reminder')]);
+        new MailComposers([self::composer('round.reminder'), self::composer('round.deleted'), self::composer('round.reminder')]);
     }
 
     private static function composer(string $type): MailComposer

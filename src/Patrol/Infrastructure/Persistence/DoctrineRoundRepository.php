@@ -118,16 +118,15 @@ final readonly class DoctrineRoundRepository implements RoundRepository
      * A plain read picks the rounds; the locking read refreshes them in place and misses one deleted meanwhile.
      */
     #[Override]
-    public function upcomingForBuddyCall(int $mailHour, DateTimeImmutable $now): array
+    public function upcomingForBuddyCallForUpdate(int $mailHour, DateTimeImmutable $now): array
     {
         $rounds = $this->upcoming($now);
         $toCall = \array_values(\array_filter($rounds, static fn(Round $round): bool => BuddyCall::isNeeded($round, $mailHour, $now)));
         $locked = $this->lockedForUpdate(\array_map(static fn(Round $round): string => $round->id()->toBinary(), $toCall));
 
-        return \array_values(\array_filter(
-            $rounds,
-            static fn(Round $round): bool => !\in_array($round, $toCall, strict: true) || \in_array($round, $locked, strict: true),
-        ));
+        $deleted = \array_filter($toCall, static fn(Round $round): bool => !\in_array($round, $locked, strict: true));
+
+        return \array_values(\array_filter($rounds, static fn(Round $round): bool => !\in_array($round, $deleted, strict: true)));
     }
 
     #[Override]
@@ -163,7 +162,7 @@ final readonly class DoctrineRoundRepository implements RoundRepository
      * getForUpdate(). One query that finds the member's own participation first would lock the two the other way around.
      */
     #[Override]
-    public function upcomingWithWalker(Uuid $memberId, DateTimeImmutable $now): array
+    public function upcomingWithWalkerForUpdate(Uuid $memberId, DateTimeImmutable $now): array
     {
         /** @var list<string> $ids in binary, as the database holds them */
         $ids = $this->entityManager

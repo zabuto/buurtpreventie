@@ -52,6 +52,6 @@ round.changed.subject: Your round on {date} has changed
 round.changed.intro: 'The date, time or starting point of your round has changed. This is the new plan:'
 round.changed.withdraw: Can you not make it? Then withdraw in the app.
 
-round.cancelled.subject: The round on {date} is off
-round.cancelled.intro: The round on {date} at {time} is off. It is no longer planned. You need not do anything.
-round.cancelled.button: Open the app
+round.deleted.subject: The round on {date} is off
+round.deleted.intro: The round on {date} at {time} is off. It is no longer planned. You need not do anything.
+round.deleted.button: Open the app

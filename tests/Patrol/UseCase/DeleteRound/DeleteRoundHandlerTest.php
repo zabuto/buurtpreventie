@@ -79,7 +79,7 @@ final class DeleteRoundHandlerTest extends TestCase
 
         $this->handler()(new DeleteRound($round->id()->toRfc4122()));
 
-        $this->assertEquals([new Notification($jan, 'round.cancelled', [
+        $this->assertEquals([new Notification($jan, 'round.deleted', [
             'roundId' => $round->id()->toRfc4122(),
             'startsAt' => $round->startsAt()->format(\DATE_ATOM),
         ])], $this->notifier->sent);

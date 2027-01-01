@@ -54,7 +54,7 @@ final readonly class DeleteRoundHandler
                     continue;
                 }
 
-                $this->notifier->send(new Notification($walkerId, 'round.cancelled', [
+                $this->notifier->send(new Notification($walkerId, 'round.deleted', [
                     'roundId' => $round->id()->toRfc4122(),
                     'startsAt' => $round->startsAt()->format(\DATE_ATOM),
                 ]));

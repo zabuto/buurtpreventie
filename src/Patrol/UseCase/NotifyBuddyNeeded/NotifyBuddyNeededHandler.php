@@ -49,7 +49,7 @@ final readonly class NotifyBuddyNeededHandler
                 return;
             }
 
-            foreach ($this->buddyCaller->call($this->rounds->upcomingForBuddyCall($mailHour, $now), $mailHour, $now) as $called) {
+            foreach ($this->buddyCaller->call($this->rounds->upcomingForBuddyCallForUpdate($mailHour, $now), $mailHour, $now) as $called) {
                 $this->auditTrail->record(new AuditedAction('round.buddy_call_sent', 'round', $called->round->id(), [
                     'recipients' => ['old' => null, 'new' => $called->recipients],
                 ]));

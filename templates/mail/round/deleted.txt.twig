@@ -1,0 +1,7 @@
+{% extends 'mail/layout.txt.twig' %}
+
+{% block content -%}
+{{ 'round.deleted.intro'|trans({date: date, time: time}, 'mail', locale) }}
+
+{{ 'round.deleted.button'|trans({}, 'mail', locale) }}: {{ link }}
+{%- endblock %}

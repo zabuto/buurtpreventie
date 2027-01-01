@@ -54,7 +54,7 @@ final readonly class SummariseRoundReportsHandler
             }
         }
 
-        \usort($outcomes, static fn(array $a, array $b): int => [$b['count'], $a['outcome']] <=> [$a['count'], $b['outcome']]);
+        \usort($outcomes, static fn(array $a, array $b): int => [-$a['count'], $a['outcome']] <=> [-$b['count'], $b['outcome']]);
 
         return new SummariseRoundReportsOutput(
             from: LocalTime::iso($period->from),
