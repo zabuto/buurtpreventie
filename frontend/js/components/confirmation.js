@@ -65,8 +65,18 @@ export class Confirmation {
                 return;
             }
         }
+        await this.showReady();
+    }
+
+    /** The page may replace the heading that has the focus with that of its next step, which then takes the focus over. */
+    async showReady() {
+        const hadFocus = this.host.contains(document.activeElement);
         this.isReady = true;
         this.host.requestUpdate();
+        await this.host.updateComplete;
+        if (hadFocus && !this.host.contains(document.activeElement)) {
+            await this.focus('h1');
+        }
     }
 
     /** The member in the app dates from the start of the visit, so whether they are recent is asked anew. */
@@ -195,10 +205,10 @@ export class Confirmation {
         await this.focus('#new-code');
     }
 
-    /** For a page that finds the fifteen minutes over: sends a code and asks for it. */
+    /** For a page that finds the fifteen minutes over: sends a code and asks for it, unless the page was cancelled. */
     async require() {
         this.setNeeded(true);
-        if (await this.sendCode()) {
+        if (this.host.isConnected && await this.sendCode()) {
             this.host.send('problem', { text: t('confirm.too_late') });
             await this.focus('#code');
         }

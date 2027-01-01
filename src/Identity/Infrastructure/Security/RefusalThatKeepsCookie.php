@@ -12,7 +12,7 @@ use Symfony\Component\Security\Http\RememberMe\ResponseListener;
 
 /**
  * Leaves the cookie of "stay logged in" alone after a refusal that says nothing about it: a member mistypes the code or
- * password of a confirmation, or the cookie comes in while failed logins from the same IP address reached the limit.
+ * password of a confirmation or opens an invitation that has ended, or the cookie comes in while failed logins from the same IP address reached the limit.
  * Symfony clears that cookie after every refusal, as for a login, so this runs after its listener and withdraws the
  * order to clear.
  */
@@ -23,7 +23,7 @@ final readonly class RefusalThatKeepsCookie
     {
         $authenticator = $event->getAuthenticator();
         $overTheLimit = $authenticator instanceof RememberMeAuthenticator && $event->getException() instanceof TooManyLoginAttemptsAuthenticationException;
-        if (!$overTheLimit && !$authenticator instanceof ConfirmationAuthenticator) {
+        if (!$overTheLimit && !$authenticator instanceof ConfirmationAuthenticator && !$authenticator instanceof InvitationAuthenticator) {
             return;
         }
 

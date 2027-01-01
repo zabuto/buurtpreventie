@@ -273,8 +273,8 @@ an address belongs to a member. `LoginRecorder` writes `account.logged_in` with 
 address without its last byte (IPv4) or last 80 bits (IPv6). A failed attempt is recorded once the answer has left
 (`Deferral`). An attempt on an unknown address goes to the log only, without the address. Five failed attempts on
 one address from one IP address within 15 minutes, or 30 from one IP address within an hour, give 429 with `Retry-After`; a successful login clears the first count only.
-A "stay logged in" cookie that comes in above the limit is refused too, but stays for when the limit has passed
-(`RefusalThatKeepsCookie`).
+A "stay logged in" cookie that comes in above the limit is refused too, but stays for when the limit has passed, as it
+does after an invitation that has ended (`RefusalThatKeepsCookie`). A login that cannot be recorded starts no session.
 `POST /api/v1/auth/logout` ends the session and clears its cookie. Login and logout take `POST` only.
 
 **Login code.** `POST /api/v1/auth/login-code` (`RequestLoginCode`) takes `{email}` and always answers 202 with a
@@ -442,7 +442,8 @@ and withdraw them, and `/walkers/{memberId}` does so on behalf of another member
 answer 204 however often they are repeated, a repeated withdrawal also after the start, until the last walker leaves and
 the round goes, after which the round is not found. `WalkerCheck` reads once more, with the member locked, whether a
 member who plans a round or signs up is active and has the role walker, as an admin can change both after the voter
-answered. For a coordinator who does so for somebody else it asks `ActingMember` as well.
+answered. When a coordinator does so for somebody else, that member needs no role, and `ActingMember` checks the
+coordinator.
 
 **After the round.** `POST /rounds/{id}/reports` (`ReportRoundResult`) takes the one report of a walked round, a
 second gets the 409 problem `round_already_reported`; `DELETE /reports/{id}` (`DeleteRoundReport`) removes it. `POST

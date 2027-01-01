@@ -149,6 +149,19 @@ for (const [state, answer, field, reason] of [
     });
 }
 
+test('a refused phone number is told to a walker who left the page while it was being saved', async ({ page }) => {
+    await openDetails(page, MARY, { 'PATCH /me': refused('invalid_phone_number', { title: 'Dit telefoonnummer klopt niet.' }) });
+    await phone(page).fill('12');
+    const release = await hold(page, '**/api/v1/me');
+    await save(page).click();
+    await page.evaluate(() => { location.hash = '#/account'; });
+    await expect(page.getByRole('heading', { level: 1, name: 'Mijn account' })).toBeVisible();
+
+    release();
+
+    await expect(page.getByRole('alert')).toHaveText('Dit telefoonnummer klopt niet.');
+});
+
 for (const [state, answer, message] of [
     ['the app fails', [500, {}], 'Er ging iets mis. Probeer het opnieuw.'],
     ['there is no connection', 'no connection', 'Geen internet. Probeer het opnieuw als je weer internet hebt.'],

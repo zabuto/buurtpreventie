@@ -52,9 +52,13 @@ final readonly class ChangeMemberRolesHandler
                 $this->lastAdminGuard->refuseToLose($member);
             }
 
+            $before = $member->roles();
             $old = self::roles($member);
             $wasWalker = $member->hasRole(Role::Walker);
             $member->changeRoles($roles);
+            if (self::areSame($before, $member->roles())) {
+                return;
+            }
             $this->auditTrail->record(new AuditedAction('member.roles_changed', 'member', $member->id(), [
                 'roles' => ['old' => $old, 'new' => self::roles($member)],
             ]));
@@ -63,6 +67,17 @@ final readonly class ChangeMemberRolesHandler
                 ($this->withdrawFromUpcomingRounds)(new WithdrawMemberFromUpcomingRounds($input->memberId));
             }
         });
+    }
+
+    /**
+     * The order of the roles means nothing.
+     *
+     * @param list<Role> $before
+     * @param list<Role> $after
+     */
+    private static function areSame(array $before, array $after): bool
+    {
+        return \count($before) === \count($after) && \array_all($after, static fn(Role $role): bool => \in_array($role, $before, strict: true));
     }
 
     private static function roles(Member $member): string

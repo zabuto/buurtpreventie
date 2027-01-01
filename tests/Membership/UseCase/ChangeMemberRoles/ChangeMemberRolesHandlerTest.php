@@ -76,6 +76,17 @@ final class ChangeMemberRolesHandlerTest extends TestCase
     }
 
     #[Test]
+    public function it_records_nothing_when_the_member_has_exactly_these_roles(): void
+    {
+        $this->handler()(new ChangeMemberRoles($this->jan->id()->toRfc4122(), ['walker', 'analyst']));
+        $recorded = $this->auditTrail->recorded;
+
+        $this->handler()(new ChangeMemberRoles($this->jan->id()->toRfc4122(), ['analyst', 'walker', 'walker']));
+
+        $this->assertSame($recorded, $this->auditTrail->recorded);
+    }
+
+    #[Test]
     public function it_changes_nothing_when_access_is_denied(): void
     {
         $refusal = null;

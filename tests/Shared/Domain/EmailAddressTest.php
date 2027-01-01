@@ -79,6 +79,7 @@ final class EmailAddressTest extends TestCase
         yield 'two dots in the domain' => ['sam@example..org'];
         yield 'dot at the end' => ['sam@example.org.'];
         yield 'hyphen at the start of the domain' => ['sam@-example.org'];
+        yield 'longer than 180 characters in lower case' => [\str_repeat('İ', 100) . '@example.org'];
         yield 'line break at the end of a name' => ["sam@example.org\nx"];
     }
 

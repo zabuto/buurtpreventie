@@ -235,6 +235,24 @@ final class RememberMeTest extends PasswordLoginTestCase
         $this->assertSame($cookie->getValue(), self::rememberMeCookie($client)?->getValue());
     }
 
+    /**
+     * A member who is logged in may open the link of an invitation that has ended.
+     */
+    #[Test]
+    public function it_keeps_the_cookie_when_an_invitation_is_refused(): void
+    {
+        $client = self::client(['HTTPS' => 'on']);
+        self::memberWithPassword();
+        self::logIn($client, 'jan@example.org', self::PASSWORD, rememberMe: true);
+        $cookie = self::rememberMeCookie($client);
+        $this->assertNotNull($cookie);
+
+        $client->jsonRequest('POST', '/api/v1/auth/invitation', ['secret' => 'bpi_' . \str_repeat('0a', 32)]);
+
+        self::assertResponseStatusCodeSame(401);
+        $this->assertSame($cookie->getValue(), self::rememberMeCookie($client)?->getValue());
+    }
+
     #[Test]
     public function it_clears_the_cookie_at_logout(): void
     {

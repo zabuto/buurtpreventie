@@ -98,6 +98,18 @@ final class ResourceAndPromptsTest extends McpTestCase
     }
 
     #[Test]
+    public function it_names_the_argument_that_a_prompt_misses(): void
+    {
+        $browser = self::mcpBrowser();
+        self::token(self::member());
+
+        $this->expectException(RequestException::class);
+        $this->expectExceptionMessageIsOrContains('The argument "month" is missing.');
+
+        self::connect($browser)->getPrompt('monthly_report');
+    }
+
+    #[Test]
     public function it_plans_the_week_from_the_monday_after_today_in_english_for_an_english_association(): void
     {
         $browser = self::mcpBrowser();

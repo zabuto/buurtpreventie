@@ -109,4 +109,17 @@ final class StatisticsPeriodTest extends TestCase
 
         $this->assertSame(['2026-11-14T11:29:45+01:00', '2026-11-16T00:00:00+01:00'], [$previous->from->format(\DATE_ATOM), $previous->to->format(\DATE_ATOM)]);
     }
+
+    /**
+     * The clocks skip from 02:00 to 03:00 on 28 March 2027, so the hour before 03:00 starts at 01:00.
+     */
+    #[Test]
+    public function it_compares_the_hour_after_the_clocks_go_forward_with_the_hour_before(): void
+    {
+        $hour = new StatisticsPeriod(new DateTimeImmutable('2027-03-28T03:00:00+02:00'), new DateTimeImmutable('2027-03-28T04:00:00+02:00'));
+
+        $previous = $hour->previous();
+
+        $this->assertSame(['2027-03-28T01:00:00+01:00', '2027-03-28T03:00:00+02:00'], [$previous->from->format(\DATE_ATOM), $previous->to->format(\DATE_ATOM)]);
+    }
 }

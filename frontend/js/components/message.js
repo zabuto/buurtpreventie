@@ -24,8 +24,15 @@ export function focusOnError(field) {
     field.focus();
 }
 
-/** Shows the `errors` of a form at the fields with those ids, and moves the focus to the first of them. */
+/**
+ * Shows the `errors` of a form at the fields with those ids, and moves the focus to the first of them. Somebody who left
+ * the page before the answer came sees no fields, so the app tells the errors as a "problem".
+ */
 export async function showFieldErrors(form, errors) {
+    if (!form.isConnected) {
+        form.send('problem', { text: Object.values(errors).join(' ') });
+        return;
+    }
     form.fieldErrors = errors;
     await form.updateComplete;
     const first = Array.from(form.querySelectorAll('input')).find(({ id }) => errors[id]);

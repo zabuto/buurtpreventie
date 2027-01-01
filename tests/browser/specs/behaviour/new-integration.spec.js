@@ -132,6 +132,7 @@ test('a member who logged in or confirmed just now gets the form at once and no 
     });
 
     await expect(name(page)).toBeVisible();
+    await expect(heading(page)).toBeFocused();
     await expect(tabs(page)).toBeVisible();
     await expect(back(page)).toBeVisible();
     expect(asked(calls)).toEqual([]);

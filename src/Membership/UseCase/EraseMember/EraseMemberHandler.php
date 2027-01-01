@@ -56,6 +56,9 @@ final readonly class EraseMemberHandler
             if (!$this->recentAuthentication->isRecent()) {
                 throw ReauthenticationRequired::forAction('member.erase');
             }
+            if ($member->isErased()) {
+                return;
+            }
             $this->lastAdminGuard->refuseToLose($member);
 
             $member->erase($this->clock->now());

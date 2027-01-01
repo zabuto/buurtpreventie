@@ -8,9 +8,12 @@ use App\Identity\Domain\Invitation;
 use App\Identity\Domain\PasswordHasher;
 use App\Shared\Domain\Role;
 use App\Tests\Identity\Fake\InMemoryInvitationRepository;
+use App\Tests\Shared\Fake\RecordingAuditTrail;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use RuntimeException;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\Clock\MockClock;
 
 /**
@@ -21,6 +24,24 @@ use Symfony\Component\Clock\MockClock;
 final class PasswordSessionTest extends PasswordLoginTestCase
 {
     private const string INVITATION = 'bpi_0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
+
+    /**
+     * A plain client, as the client of the other tests refuses an answer that openapi.json does not describe.
+     */
+    #[Test]
+    public function it_starts_no_session_when_the_login_cannot_be_recorded(): void
+    {
+        $client = new KernelBrowser(self::client()->getKernel(), ['HTTP_SEC_FETCH_SITE' => 'same-origin']);
+        $client->disableReboot();
+        self::memberWithPassword();
+        self::service(RecordingAuditTrail::class)->failure = new RuntimeException('The database is gone.');
+
+        self::logIn($client, 'jan@example.org', self::PASSWORD);
+        $login = $client->getResponse()->getStatusCode();
+        $client->request('GET', '/api/v1/_probe-identity');
+
+        $this->assertSame([500, 401], [$login, $client->getResponse()->getStatusCode()]);
+    }
 
     /**
      * @return iterable<string, array{string, bool}>

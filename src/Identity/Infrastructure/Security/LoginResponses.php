@@ -13,10 +13,13 @@ use SensitiveParameter;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Component\Security\Core\Exception\TooManyLoginAttemptsAuthenticationException;
+use Symfony\Component\Uid\Uuid;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Throwable;
 
 /**
  * What the browser authenticators share: the token they hand out, stamped as a recent proof (BrowserTokenChannel
@@ -30,6 +33,7 @@ final readonly class LoginResponses
         private LoggerInterface $logger,
         private ClockInterface $clock,
         private TranslatorInterface $translator,
+        private TokenStorageInterface $tokenStorage,
     ) {
     }
 
@@ -52,7 +56,7 @@ final readonly class LoginResponses
         \assert($user instanceof MemberUser, 'The browser authenticators load a member.');
 
         if (null !== $method) {
-            $this->recorder->loggedIn($user->memberId, $request->getClientIp(), $method);
+            $this->record($user->memberId, $request->getClientIp(), $method);
         }
 
         if ($request->hasPreviousSession()) {
@@ -91,5 +95,20 @@ final readonly class LoginResponses
             $refusal->problem,
             extensions: null === $refusal->attemptsLeft ? [] : ['attemptsLeft' => $refusal->attemptsLeft],
         );
+    }
+
+    /**
+     * Symfony stores the member in the session after any answer, an error included. A login that cannot be recorded
+     * starts no session, so nobody is logged in after an answer that says it failed.
+     */
+    private function record(Uuid $memberId, ?string $ip, LoginMethod $method): void
+    {
+        try {
+            $this->recorder->loggedIn($memberId, $ip, $method);
+        } catch (Throwable $exception) {
+            $this->tokenStorage->setToken(null);
+
+            throw $exception;
+        }
     }
 }
