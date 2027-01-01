@@ -12,6 +12,12 @@ security:
             # Ensure dev tools and static assets are always allowed
             pattern: ^/(_profiler(/|$)|(_wdt|assets|build)/)
             security: false
+        # The logo and icons are the same for everyone and may stay in a shared cache, so their answer never holds the
+        # cookie of a session.
+        brand_images:
+            pattern: ^/api/v1/media/brand/
+            stateless: true
+            provider: members
         # The MCP server takes API tokens only: a session cookie would let another site act as the member there.
         mcp:
             pattern: ^/mcp(/|$)

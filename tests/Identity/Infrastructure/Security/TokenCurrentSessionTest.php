@@ -20,6 +20,7 @@ use DateTimeImmutable;
 use Override;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
@@ -128,7 +129,7 @@ final class TokenCurrentSessionTest extends TestCase
 
         return new TokenCurrentSession(
             $this->tokenStorage,
-            new MemberUserProvider(new RepositoryMemberDirectory($this->members), $this->accounts),
+            new MemberUserProvider(new RepositoryMemberDirectory($this->members), $this->accounts, new MockClock('2026-11-16 12:00:00')),
             $this->accounts,
             $requests,
             $this->rememberMe,

@@ -144,6 +144,8 @@ legacy import.
   - I3 An invitation of an active member is accepted once, until it expires, is replaced, or the member logs in by any
     method or sets a password. One whose secret an admin saw is accepted only while they are an active admin. Enforced:
     `InvitationCheck`, `LoginRecorder::loggedIn`, `SetPasswordHandler`.
+  - I50 A session that started from a remember-me cookie ends with that cookie, 90 days after the login, unless its member
+    confirms it. Enforced: `RememberedLogin`, `MemberUserProvider::refreshUser`, `RememberMeTest`.
   - I4 A session of a deactivated or erased member ends on its next request, and no session, remember-me cookie,
     invitation or login code from before a deactivation works after a reactivation. Once an admin gives another member a
     new email address, none of these works either, nor does the password or an API token. A login, a new password or a
@@ -290,8 +292,9 @@ legacy import.
 - reached by: P1, P2, P4
 - input: requests for any path under the document root, `X-Forwarded-Proto`, parent-domain cookies, the account's files
 - invariants:
-  - I33 Sessions are files in `var/sessions/`, outside `public/`, and each session that starts removes those unused for an
-    hour. Enforced: `framework.yaml` `session.save_path` and `session.gc_*`, `SessionLifetimeTest`.
+  - I33 Sessions are files in `var/sessions/`, outside `public/`, one unused for an hour does not open, and each session
+    that starts removes the files of those. Enforced: `framework.yaml` `session.save_path` and `session.gc_*`,
+    `ExpiringSessionFiles`, `SessionLifetimeTest`.
   - I34 A remember-me cookie is signed with `APP_SECRET` and the member's `credentialsVersion`, so a new password, a
     deactivation or a new email address given by someone else ends it on every device. Two changes within one second
     give two versions. Enforced: `security.yaml` `remember_me.signature_properties`, `Account::endRememberedLogins`.

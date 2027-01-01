@@ -574,3 +574,6 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Managing a member, and an action of a coordinator on a round of others, are refused when the admin or coordinator loses
   the role or is deactivated at the same moment.
 - On MCP a walker of a round reports and comments only with the role walker, so `mcpRoles` without `walker` closes both.
+- A session nobody used for an hour does not open, also when no other session started in between.
+- A session that starts from "stay logged in" ends with the 90 days of that cookie, unless the member confirms it.
+- The answer with the logo or an icon never holds a session cookie, so a shared cache can store it.

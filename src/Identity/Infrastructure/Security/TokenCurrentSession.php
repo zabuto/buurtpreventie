@@ -59,7 +59,7 @@ final readonly class TokenCurrentSession implements CurrentSession
             $request->getSession()->migrate(destroy: true);
         }
 
-        if (true === $request?->cookies->has('__Host-buurtpreventie_remember')) {
+        if (true === $request?->cookies->has(RememberedLogin::COOKIE)) {
             $this->rememberMe->createRememberMeCookie($renewed);
         }
     }
