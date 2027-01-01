@@ -495,8 +495,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   later push to its pull request turns automatic merging off first, and a required check keeps it from merging when that
   fails. The action that reads the update runs in a job of its own that only reads.
 - The installation guide asks for PHP-FPM or LiteSpeed, with a way to check it.
-- The weekly look-ahead runs with a token that only reads; a job of its own opens the issue. The issue shows the whole
-  report as text, also when the report holds a fence of its own.
+- The weekly look-ahead runs with a token that only reads and without access to the cache of GitHub Actions; a job of its
+  own opens the issue. The issue shows the whole report as text, also when the report holds a fence of its own.
 - CI runs Mago only after its build attestation names the release workflow of Mago and the version and commit in
   `composer.lock`.
 - The security scan runs Opengrep 2.x. Its releases are all signed from `main`, so a binary runs only when its

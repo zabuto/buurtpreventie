@@ -45,12 +45,14 @@ jobs:
           TITLE: 'Security advisories for packages on develop'
         run: .github/scripts/report-issue.sh
 
-  # Runs packages that nobody has reviewed yet, so its token only reads and the job below writes the issue.
+  # Runs packages that nobody has reviewed yet, so its token only reads, the cache that ci.yml installs from is closed to
+  # it, and the job below writes the issue.
   lookahead:
     name: Look-ahead (Symfony 8, PHP 8.5)
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    cache-mode: none
     outputs:
       outcome: ${{ steps.checks.outcome }}
       report: ${{ steps.report.outputs.report }}
