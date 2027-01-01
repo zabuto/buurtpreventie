@@ -7,6 +7,7 @@ namespace App\Tests\Identity\Infrastructure\Security;
 use App\Identity\Domain\Invitation;
 use App\Membership\Domain\Member;
 use App\Shared\Domain\AuditedAction;
+use App\Shared\Domain\AuditKind;
 use App\Shared\Domain\Role;
 use App\Tests\Identity\Fake\InMemoryAccountRepository;
 use App\Tests\Identity\Fake\InMemoryInvitationRepository;
@@ -55,10 +56,16 @@ final class InvitationAuthenticatorTest extends ApiTestCase
         self::accept($client, self::SECRET, ip: '192.0.2.57');
 
         self::assertEquals(
-            [new AuditedAction('account.logged_in', 'member', $jan->id(), [
-                'ip' => ['old' => null, 'new' => '192.0.2.0'],
-                'method' => ['old' => null, 'new' => 'invitation'],
-            ])],
+            [new AuditedAction(
+                'account.logged_in',
+                'member',
+                $jan->id(),
+                [
+                    'ip' => ['old' => null, 'new' => '192.0.2.0'],
+                    'method' => ['old' => null, 'new' => 'invitation'],
+                ],
+                AuditKind::Login,
+            )],
             self::service(RecordingAuditTrail::class)->recorded,
         );
     }

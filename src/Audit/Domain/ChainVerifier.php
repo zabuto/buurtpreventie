@@ -7,7 +7,7 @@ namespace App\Audit\Domain;
 use DateTimeImmutable;
 
 /**
- * Walks the audit chain from its first entry in the order of position and finds the first place that does not hold.
+ * Walks one chain of the audit log from its first entry in the order of position and finds the first place that does not hold.
  *
  * An entry with an unfitting hash counts as changed when the next entry or the head links to its stored hash, and
  * otherwise as never part of the chain at this place.
@@ -24,8 +24,9 @@ final class ChainVerifier
 
     public function __construct(
         private readonly ChainHasher $hasher,
+        AuditChain $chain,
     ) {
-        $this->previous = ChainLink::start();
+        $this->previous = $chain->start();
     }
 
     /**

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Audit\UseCase\EraseActorName;
 
+use App\Audit\Domain\AuditChain;
 use App\Audit\Domain\AuditEntry;
-use App\Audit\Domain\ChainLink;
 use App\Audit\Infrastructure\HmacChainHasher;
 use App\Audit\UseCase\EraseActorName\EraseActorName;
 use App\Audit\UseCase\EraseActorName\EraseActorNameHandler;
@@ -59,7 +59,7 @@ final class EraseActorNameHandlerTest extends TestCase
             Channel::Console,
             new DateTimeImmutable('2026-11-15T12:00:00+00:00'),
         );
-        $added->link(ChainLink::start(), new HmacChainHasher('audit-key'));
+        $added->link(AuditChain::Actions->start(), new HmacChainHasher('audit-key'));
         $this->entries->append($added);
 
         $this->handler()(new EraseActorName($this->jan->toRfc4122()));

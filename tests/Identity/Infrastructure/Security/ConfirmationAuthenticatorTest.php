@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Identity\Infrastructure\Security;
 
 use App\Shared\Domain\AuditedAction;
+use App\Shared\Domain\AuditKind;
 use App\Tests\Shared\Fake\RecordingAuditTrail;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -66,10 +67,16 @@ final class ConfirmationAuthenticatorTest extends PasswordLoginTestCase
         self::assertResponseStatusCodeSame(401);
         self::assertSame('urn:buurtpreventie:problem:login_failed', self::json($client)['type'] ?? null);
         self::assertEquals(
-            [new AuditedAction('account.login_failed', 'member', $member->id(), [
-                'ip' => ['old' => null, 'new' => '192.0.2.0'],
-                'method' => ['old' => null, 'new' => 'password'],
-            ])],
+            [new AuditedAction(
+                'account.login_failed',
+                'member',
+                $member->id(),
+                [
+                    'ip' => ['old' => null, 'new' => '192.0.2.0'],
+                    'method' => ['old' => null, 'new' => 'password'],
+                ],
+                AuditKind::Login,
+            )],
             self::service(RecordingAuditTrail::class)->recorded,
         );
         self::assertSame([$member->id()->toRfc4122(), false], [self::probe($client)['memberId'] ?? null, self::probe($client)['recent'] ?? null]);

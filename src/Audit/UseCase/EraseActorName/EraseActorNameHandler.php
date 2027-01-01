@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Audit\UseCase\EraseActorName;
 
+use App\Audit\Domain\AuditChain;
 use App\Audit\Domain\AuditEntry;
 use App\Audit\Domain\AuditEntryRepository;
 use App\Shared\Domain\AuditedAction;
@@ -39,7 +40,7 @@ final readonly class EraseActorNameHandler
 
         $this->transaction->run(function () use ($memberId): void {
             $this->transaction->beforeCommit(function () use ($memberId): void {
-                $this->entries->lockHead();
+                $this->entries->lockHead(AuditChain::Actions);
                 $this->entries->eraseActorName($memberId);
                 $this->entries->eraseChangesAbout($memberId);
             });

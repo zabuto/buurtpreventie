@@ -7,6 +7,7 @@ namespace App\Tests\Identity\Infrastructure\Security;
 use App\Identity\Domain\LoginChallenge;
 use App\Membership\Domain\Member;
 use App\Shared\Domain\AuditedAction;
+use App\Shared\Domain\AuditKind;
 use App\Tests\Shared\Fake\RecordingAuditTrail;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -53,10 +54,16 @@ final class ConfirmationByCodeTest extends PasswordLoginTestCase
             self::json($client),
         );
         self::assertEquals(
-            [new AuditedAction('account.login_failed', 'member', $member->id(), [
-                'ip' => ['old' => null, 'new' => '192.0.2.0'],
-                'method' => ['old' => null, 'new' => 'code'],
-            ])],
+            [new AuditedAction(
+                'account.login_failed',
+                'member',
+                $member->id(),
+                [
+                    'ip' => ['old' => null, 'new' => '192.0.2.0'],
+                    'method' => ['old' => null, 'new' => 'code'],
+                ],
+                AuditKind::Login,
+            )],
             self::service(RecordingAuditTrail::class)->recorded,
         );
         self::assertSame([$member->id()->toRfc4122(), false], [self::probe($client)['memberId'] ?? null, self::probe($client)['recent'] ?? null]);

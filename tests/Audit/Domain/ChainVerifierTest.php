@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Audit\Domain;
 
+use App\Audit\Domain\AuditChain;
 use App\Audit\Domain\AuditEntry;
 use App\Audit\Domain\ChainBreakReason;
 use App\Audit\Domain\ChainLink;
@@ -46,7 +47,7 @@ final class ChainVerifierTest extends TestCase
     #[Test]
     public function it_reports_an_empty_chain_as_intact(): void
     {
-        $report = $this->verify([], ChainLink::start());
+        $report = $this->verify([], AuditChain::Actions->start());
 
         $this->assertSame([null, 0, null, 0], [$report->break, $report->intactThrough, $report->intactThroughAt, $report->checked]);
     }
@@ -217,15 +218,51 @@ final class ChainVerifierTest extends TestCase
         $this->assertTrue($report->head->equals($head));
     }
 
+    #[Test]
+    public function it_follows_the_chain_of_logins_from_its_own_start(): void
+    {
+        [$entries, $head] = $this->chain(2, chain: AuditChain::Logins);
+
+        $report = $this->verify($entries, $head, AuditChain::Logins);
+
+        $this->assertSame([null, 2], [$report->break, $report->intactThrough]);
+    }
+
+    /**
+     * @return iterable<string, array{AuditChain, AuditChain}>
+     */
+    public static function chainsTakenForTheOther(): iterable
+    {
+        yield 'logins as actions' => [AuditChain::Logins, AuditChain::Actions];
+        yield 'actions as logins' => [AuditChain::Actions, AuditChain::Logins];
+    }
+
+    /**
+     * Whoever renames the chains in the database leaves every hash as it is; only the start tells them apart.
+     */
+    #[DataProvider('chainsTakenForTheOther')]
+    #[Test]
+    public function it_points_at_the_first_entry_of_a_chain_taken_for_the_other(AuditChain $written, AuditChain $named): void
+    {
+        [$entries, $head] = $this->chain(2, chain: $written);
+
+        $report = $this->verify($entries, $head, $named);
+
+        $this->assertSame([ChainBreakReason::ChangedContent, 1], [$report->break?->reason, $report->break?->position]);
+    }
+
     /**
      * @param array<string, array{old: scalar|null, new: scalar|null}> $changes
      *
      * @return array{list<AuditEntry>, ChainLink} the entries, each linked to the one before, and the head
      */
-    private function chain(int $length, array $changes = ['startsAt' => ['old' => '22:00', 'new' => '23:00']]): array
-    {
+    private function chain(
+        int $length,
+        array $changes = ['startsAt' => ['old' => '22:00', 'new' => '23:00']],
+        AuditChain $chain = AuditChain::Actions,
+    ): array {
         $entries = [];
-        $link = ChainLink::start();
+        $link = $chain->start();
         for ($minute = 1; $minute <= $length; ++$minute) {
             $entry = AuditEntry::of(
                 new AuditedAction('round.changed', 'round', Uuid::v7(), $changes),
@@ -244,9 +281,9 @@ final class ChainVerifierTest extends TestCase
     /**
      * @param list<AuditEntry> $entries
      */
-    private function verify(array $entries, ChainLink $head): ChainReport
+    private function verify(array $entries, ChainLink $head, AuditChain $chain = AuditChain::Actions): ChainReport
     {
-        $verifier = new ChainVerifier($this->hasher);
+        $verifier = new ChainVerifier($this->hasher, $chain);
         foreach ($entries as $entry) {
             $verifier->add($entry);
         }

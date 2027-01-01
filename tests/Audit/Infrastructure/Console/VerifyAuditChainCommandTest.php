@@ -4,14 +4,17 @@ declare(strict_types=1);
 
 namespace App\Tests\Audit\Infrastructure\Console;
 
+use App\Audit\Domain\AuditChain;
 use App\Audit\Domain\AuditEntry;
 use App\Audit\Infrastructure\Console\VerifyAuditChainCommand;
 use App\Audit\Infrastructure\HmacChainHasher;
 use App\Audit\UseCase\VerifyAuditChain\VerifyAuditChainHandler;
 use App\Shared\Domain\AuditedAction;
+use App\Shared\Domain\AuditKind;
 use App\Shared\Domain\Channel;
 use App\Shared\Infrastructure\Security\RunAs;
 use App\Tests\Audit\Fake\RecordingAuditEntryRepository;
+use App\Tests\Audit\Fake\TamperedEntry;
 use App\Tests\Shared\Fake\FakeAuthorization;
 use App\Tests\Shared\Fake\ImmediateTransaction;
 use DateTimeImmutable;
@@ -46,8 +49,11 @@ final class VerifyAuditChainCommandTest extends TestCase
 
         $display = $this->display($tester);
         $this->assertSame(Command::SUCCESS, $exitCode);
-        $this->assertStringContainsString('The audit chain holds. It is intact from the first entry through entry 2 (2026-11-15T13:02:00+01:00).', $display);
-        $this->assertStringContainsString('Last position: 2.', $display);
+        $this->assertStringContainsString(
+            'The audit chain "actions" holds. It is intact from the first entry through entry 2 (2026-11-15T13:02:00+01:00).',
+            $display,
+        );
+        $this->assertStringContainsString('Last position: actions 2, logins 0.', $display);
     }
 
     #[Test]
@@ -61,7 +67,7 @@ final class VerifyAuditChainCommandTest extends TestCase
 
         $this->assertSame(Command::FAILURE, $exitCode);
         $this->assertStringContainsString(
-            'The audit chain breaks at entry 2: no entry holds this position. It is intact from the first entry through entry 1 (2026-11-15T13:01:00+01:00).',
+            'The audit chain "actions" breaks at entry 2: no entry holds this position. It is intact from the first entry through entry 1 (2026-11-15T13:01:00+01:00).',
             $this->display($tester),
         );
     }
@@ -77,9 +83,39 @@ final class VerifyAuditChainCommandTest extends TestCase
 
         $this->assertSame(Command::FAILURE, $exitCode);
         $this->assertStringContainsString(
-            'The audit chain breaks at entry 1: no entry holds this position. No entry holds.',
+            'The audit chain "actions" breaks at entry 1: no entry holds this position. No entry holds.',
             $this->display($tester),
         );
+    }
+
+    #[Test]
+    public function it_names_the_chain_of_logins_when_that_one_breaks(): void
+    {
+        $this->appended(1);
+        $logins = $this->appended(2, AuditKind::Login);
+        $this->entries->replace($logins[0], null);
+        $tester = $this->tester();
+
+        $exitCode = $tester->execute([]);
+
+        $display = $this->display($tester);
+        $this->assertSame(Command::FAILURE, $exitCode);
+        $this->assertStringContainsString('The audit chain "actions" holds.', $display);
+        $this->assertStringContainsString('The audit chain "logins" breaks at entry 1: no entry holds this position. No entry holds.', $display);
+        $this->assertStringContainsString('Last position: actions 1, logins 2.', $display);
+    }
+
+    #[Test]
+    public function it_fails_on_an_entry_in_no_chain_of_the_log(): void
+    {
+        $entries = $this->appended(1);
+        $this->entries->add(TamperedEntry::of($entries[0], ['chain' => 'visits']));
+        $tester = $this->tester();
+
+        $exitCode = $tester->execute([]);
+
+        $this->assertSame(Command::FAILURE, $exitCode);
+        $this->assertStringContainsString('Entries in no chain of the audit log: 1.', $this->display($tester));
     }
 
     #[Test]
@@ -90,7 +126,9 @@ final class VerifyAuditChainCommandTest extends TestCase
         $exitCode = $tester->execute([]);
 
         $this->assertSame(Command::SUCCESS, $exitCode);
-        $this->assertStringContainsString('The audit log has no entries.', $this->display($tester));
+        $display = $this->display($tester);
+        $this->assertStringContainsString('The audit chain "actions" has no entries.', $display);
+        $this->assertStringContainsString('The audit chain "logins" has no entries.', $display);
     }
 
     #[Test]
@@ -108,12 +146,12 @@ final class VerifyAuditChainCommandTest extends TestCase
     /**
      * @return list<AuditEntry>
      */
-    private function appended(int $count): array
+    private function appended(int $count, AuditKind $kind = AuditKind::Action): array
     {
         $entries = [];
         for ($minute = 1; $minute <= $count; ++$minute) {
-            $entry = $this->entry($minute);
-            $entry->link($this->entries->lockHead(), $this->hasher);
+            $entry = $this->entry($minute, $kind);
+            $entry->link($this->entries->lockHead(AuditChain::of($kind)), $this->hasher);
             $this->entries->append($entry);
             $entries[] = $entry;
         }
@@ -121,10 +159,10 @@ final class VerifyAuditChainCommandTest extends TestCase
         return $entries;
     }
 
-    private function entry(int $minute): AuditEntry
+    private function entry(int $minute, AuditKind $kind): AuditEntry
     {
         return AuditEntry::of(
-            new AuditedAction('member.added', 'member', Uuid::v7(), ['displayName' => ['old' => null, 'new' => 'Anna H.']]),
+            new AuditedAction('member.added', 'member', Uuid::v7(), ['displayName' => ['old' => null, 'new' => 'Anna H.']], $kind),
             null,
             null,
             Channel::Console,

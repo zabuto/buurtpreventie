@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Audit\Domain;
 
+use App\Audit\Domain\AuditChain;
 use App\Audit\Domain\AuditEntry;
 use App\Audit\Domain\ChainLink;
 use App\Audit\Infrastructure\HmacChainHasher;
@@ -74,7 +75,7 @@ final class AuditEntryChainTest extends TestCase
     {
         $hasher = new HmacChainHasher('audit-key');
         $entry = $this->entry(['displayName' => ['old' => null, 'new' => 'Anna H.']]);
-        $entry->link(ChainLink::start(), $hasher);
+        $entry->link(AuditChain::Actions->start(), $hasher);
 
         $intact = $entry->hasIntactChanges($hasher);
 
@@ -90,13 +91,13 @@ final class AuditEntryChainTest extends TestCase
     {
         $hasher = new HmacChainHasher('audit-key');
         $entry = $this->entry(['displayName' => ['old' => null, 'new' => 'Anna H.']]);
-        $entry->link(ChainLink::start(), $hasher);
+        $entry->link(AuditChain::Actions->start(), $hasher);
 
         $entry->eraseChanges();
 
         $this->assertSame(
             [[], true, true, true],
-            [$entry->changes(), $entry->hasErasedChanges(), $entry->hasIntactChanges($hasher), $entry->linksTo(ChainLink::start(), $hasher)],
+            [$entry->changes(), $entry->hasErasedChanges(), $entry->hasIntactChanges($hasher), $entry->linksTo(AuditChain::Actions->start(), $hasher)],
         );
     }
 
@@ -108,11 +109,11 @@ final class AuditEntryChainTest extends TestCase
     {
         $hasher = new HmacChainHasher('audit-key');
         $entry = $this->entry();
-        $entry->link(ChainLink::start(), $hasher);
+        $entry->link(AuditChain::Actions->start(), $hasher);
 
         $entry->eraseActorName();
 
-        $this->assertTrue($entry->linksTo(ChainLink::start(), $hasher));
+        $this->assertTrue($entry->linksTo(AuditChain::Actions->start(), $hasher));
     }
 
     #[Test]
@@ -120,7 +121,7 @@ final class AuditEntryChainTest extends TestCase
     {
         $hasher = new HmacChainHasher('audit-key');
         $entry = $this->entry();
-        $entry->link(ChainLink::start(), $hasher);
+        $entry->link(AuditChain::Actions->start(), $hasher);
 
         $erased = $entry->hasErasedChanges();
 
@@ -132,7 +133,7 @@ final class AuditEntryChainTest extends TestCase
     {
         $hasher = new HmacChainHasher('audit-key');
         $entry = $this->entry();
-        $entry->link(ChainLink::start(), $hasher);
+        $entry->link(AuditChain::Actions->start(), $hasher);
 
         $this->expectException(LogicException::class);
 

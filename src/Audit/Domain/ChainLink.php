@@ -11,7 +11,7 @@ use InvalidArgumentException;
  */
 final readonly class ChainLink
 {
-    private const int HASH_LENGTH = 32;
+    public const int HASH_LENGTH = 32;
 
     /**
      * @param string $hash 32 raw bytes
@@ -25,14 +25,6 @@ final readonly class ChainLink
         if ($position < 0 || self::HASH_LENGTH !== \strlen($hash)) {
             throw new InvalidArgumentException('A chain link has a position from 0 and a hash of 32 bytes.');
         }
-    }
-
-    /**
-     * Where the chain of an empty log starts: the first entry takes position 1.
-     */
-    public static function start(): self
-    {
-        return new self(0, \str_repeat("\0", self::HASH_LENGTH));
     }
 
     public function equals(self $other): bool

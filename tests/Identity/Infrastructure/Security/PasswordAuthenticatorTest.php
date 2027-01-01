@@ -7,6 +7,7 @@ namespace App\Tests\Identity\Infrastructure\Security;
 use App\Identity\Domain\Invitation;
 use App\Identity\Domain\PasswordHasher;
 use App\Shared\Domain\AuditedAction;
+use App\Shared\Domain\AuditKind;
 use App\Tests\Identity\Fake\InMemoryInvitationRepository;
 use App\Tests\Membership\Fake\InMemoryMemberRepository;
 use App\Tests\Membership\Fake\MemberFixture;
@@ -62,10 +63,16 @@ final class PasswordAuthenticatorTest extends PasswordLoginTestCase
         self::logIn($client, 'jan@example.org', self::PASSWORD, ip: '192.0.2.57');
 
         self::assertEquals(
-            [new AuditedAction('account.logged_in', 'member', $jan->id(), [
-                'ip' => ['old' => null, 'new' => '192.0.2.0'],
-                'method' => ['old' => null, 'new' => 'password'],
-            ])],
+            [new AuditedAction(
+                'account.logged_in',
+                'member',
+                $jan->id(),
+                [
+                    'ip' => ['old' => null, 'new' => '192.0.2.0'],
+                    'method' => ['old' => null, 'new' => 'password'],
+                ],
+                AuditKind::Login,
+            )],
             self::service(RecordingAuditTrail::class)->recorded,
         );
         self::assertEquals(new DateTimeImmutable(InMemoryKernel::NOW), self::account($jan)->lastLoginAt());
@@ -213,10 +220,16 @@ final class PasswordAuthenticatorTest extends PasswordLoginTestCase
         self::logIn($client, 'jan@example.org', 'lantaarn-paal-43', ip: '2001:db8:85a3:8d3:1319:8a2e:370:7348');
 
         self::assertEquals(
-            [new AuditedAction('account.login_failed', 'member', $jan->id(), [
-                'ip' => ['old' => null, 'new' => '2001:db8:85a3::'],
-                'method' => ['old' => null, 'new' => 'password'],
-            ])],
+            [new AuditedAction(
+                'account.login_failed',
+                'member',
+                $jan->id(),
+                [
+                    'ip' => ['old' => null, 'new' => '2001:db8:85a3::'],
+                    'method' => ['old' => null, 'new' => 'password'],
+                ],
+                AuditKind::Login,
+            )],
             self::service(RecordingAuditTrail::class)->recorded,
         );
         self::assertNull(self::account($jan)->lastLoginAt());
