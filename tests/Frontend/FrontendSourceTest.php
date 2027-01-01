@@ -60,7 +60,7 @@ final class FrontendSourceTest extends TestCase
         $css = FrontendFiles::withExtension('css')['app.css'] ?? '';
         [$light, $dark] = \explode('@media (prefers-color-scheme: dark)', $css, limit: 2) + ['', ''];
 
-        $this->assertSame([BrandPalette::LIGHT_PAGE, BrandPalette::DARK_BACKGROUND], [self::variable('page', $light), self::variable('surface', $dark)]);
+        $this->assertSame([BrandPalette::LIGHT_PAGE, BrandPalette::DARK_CARD], [self::variable('page', $light), self::variable('surface', $dark)]);
     }
 
     /**

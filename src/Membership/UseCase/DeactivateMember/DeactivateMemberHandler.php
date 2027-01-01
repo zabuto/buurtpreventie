@@ -32,7 +32,7 @@ final readonly class DeactivateMemberHandler
         private Authorization $authorization,
         private AuditTrail $auditTrail,
         private Transaction $transaction,
-        private LastAdminGuard $lastAdmin,
+        private LastAdminGuard $lastAdminGuard,
         private WithdrawMemberFromUpcomingRoundsHandler $withdrawFromUpcomingRounds,
         private RevokeMemberApiTokensHandler $revokeApiTokens,
         private EndMailedLoginsHandler $endMailedLogins,
@@ -44,10 +44,10 @@ final readonly class DeactivateMemberHandler
     public function __invoke(DeactivateMember $input): void
     {
         $this->transaction->run(function () use ($input): void {
-            $member = $this->lastAdmin->memberForUpdate(Uuid::fromString($input->memberId));
+            $member = $this->lastAdminGuard->memberForUpdate(Uuid::fromString($input->memberId));
             $this->actingMember->ensureKeepsRolesUntilCommit('member.deactivate', $member->id());
             $this->authorization->denyUnlessGranted('member.deactivate', $member);
-            $this->lastAdmin->refuseToLose($member);
+            $this->lastAdminGuard->refuseToLose($member);
 
             $member->deactivate();
             $this->auditTrail->record(new AuditedAction('member.deactivated', 'member', $member->id()));

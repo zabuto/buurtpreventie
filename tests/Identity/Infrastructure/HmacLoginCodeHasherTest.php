@@ -23,7 +23,7 @@ final class HmacLoginCodeHasherTest extends TestCase
 
     /**
      * Each part alone changes the hash: a code works only with its own challenge, and only with the key of this
-     * installation, so a copy of the database cannot try the million codes without it.
+     * installation, so a copy of the database cannot try every code without it.
      */
     #[Test]
     public function it_gives_another_hash_for_another_key_challenge_or_code(): void
@@ -36,7 +36,7 @@ final class HmacLoginCodeHasherTest extends TestCase
     }
 
     /**
-     * Without a key a copy of the database tries the million codes as easily as with a plain hash.
+     * Without a key a copy of the database tries every code as easily as with a plain hash.
      */
     #[Test]
     public function it_refuses_an_empty_key(): void

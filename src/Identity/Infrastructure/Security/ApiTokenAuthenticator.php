@@ -72,11 +72,11 @@ final class ApiTokenAuthenticator extends AbstractAuthenticator
             throw new ApiTokenRefused(TokenRefusal::TokensDisabled);
         }
 
-        $token = $this->tokenOf((string) $request->headers->get('Authorization'));
-        $identity = $this->members->identity($token->memberId());
+        $apiToken = $this->tokenOf((string) $request->headers->get('Authorization'));
+        $identity = $this->members->identity($apiToken->memberId());
         $now = $this->clock->now();
 
-        $refusal = $token->refusalAt($now, $identity->active ?? false);
+        $refusal = $apiToken->refusalAt($now, $identity->active ?? false);
         if (null !== $refusal) {
             throw new ApiTokenRefused($refusal);
         }
@@ -86,14 +86,14 @@ final class ApiTokenAuthenticator extends AbstractAuthenticator
         $channel = McpSwitch::isMcp($request) ? Channel::Mcp : Channel::Api;
         $roles = Channel::Mcp === $channel && !$identity->mcpAllowed ? $this->rolesOnMcp($identity->roles) : $identity->roles;
 
-        $this->transaction->run(static fn(): bool => $token->markUsed($now));
+        $this->transaction->run(static fn(): bool => $apiToken->markUsed($now));
 
         $passport = new SelfValidatingPassport(new UserBadge(
             $identity->memberId->toRfc4122(),
             static fn(): MemberUser => new MemberUser($identity->memberId, $roles),
         ));
-        $passport->setAttribute(self::SCOPES, $token->scopes());
-        $passport->setAttribute(self::TOKEN_ID, $token->id()->toRfc4122());
+        $passport->setAttribute(self::SCOPES, $apiToken->scopes());
+        $passport->setAttribute(self::TOKEN_ID, $apiToken->id()->toRfc4122());
         $passport->setAttribute(TokenExecutionContext::CHANNEL, $channel);
 
         return $passport;

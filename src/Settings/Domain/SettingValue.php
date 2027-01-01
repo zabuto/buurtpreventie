@@ -30,14 +30,14 @@ final readonly class SettingValue
      *
      * @param string|int|bool|list<string>|ContactLinks $value
      */
-    public static function tidy(SettingName $name, string|int|bool|array|ContactLinks $value): string
+    public static function toStored(SettingName $name, string|int|bool|array|ContactLinks $value): string
     {
         return match ($name) {
             SettingName::MinimumWalkers, SettingName::MaximumWalkers => (string) self::number($name, $value),
             SettingName::ReminderDaysAhead => self::numberBetween(1, self::MOST_DAYS_AHEAD, $name, $value),
             SettingName::OpenRoundsMailHour => self::numberBetween(self::FIRST_MAIL_HOUR, self::LAST_MAIL_HOUR, $name, $value),
             SettingName::ApiAccess, SettingName::McpAccess => self::toggle($name, $value),
-            SettingName::McpRoles => RoleList::tidy($name, $value),
+            SettingName::McpRoles => RoleList::toStored($name, $value),
             SettingName::ContactLinks => self::contactLinks($name, $value),
             default => self::text($name, $value),
         };

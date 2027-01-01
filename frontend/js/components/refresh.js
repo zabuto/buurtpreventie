@@ -1,4 +1,4 @@
-const FRESH = 60 * 1000;
+const FRESH_FOR_IN_MS = 60 * 1000;
 
 /**
  * Lets a screen fetch its data again when the walker returns to the app after more than a minute: on a home screen the
@@ -28,7 +28,7 @@ export class Refresh {
     }
 
     refresh() {
-        if (document.visibilityState === 'visible' && this.loadedAt !== null && Date.now() - this.loadedAt > FRESH) {
+        if (document.visibilityState === 'visible' && this.loadedAt !== null && Date.now() - this.loadedAt > FRESH_FOR_IN_MS) {
             this.load();
         }
     }

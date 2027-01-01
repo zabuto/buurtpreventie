@@ -37,7 +37,7 @@ final readonly class PasswordCheck
     public function activeMember(string $email, #[SensitiveParameter] string $password): MemberUser
     {
         try {
-            $identity = $this->members->identify(EmailAddress::fromString($email));
+            $identity = $this->members->identityByEmail(EmailAddress::fromString($email));
         } catch (InvalidEmailAddress) {
             $identity = null;
         }
@@ -56,7 +56,7 @@ final readonly class PasswordCheck
      *
      * @throws LoginRefused for a member without a password, a wrong password or one too long to hash
      */
-    public function password(UserInterface $user, #[SensitiveParameter] mixed $password): bool
+    public function verify(UserInterface $user, #[SensitiveParameter] mixed $password): bool
     {
         \assert($user instanceof MemberUser && \is_string($password), 'The badges of this authenticator hold a member and a text.');
         if (\strlen($password) > PasswordHasher::MAX_PASSWORD_BYTES) {

@@ -13,6 +13,8 @@ final readonly class JpegHeader
 {
     private const string START = "\xFF\xD8";
     private const string SEGMENT = '/\G\xFF++([\xC0-\xCF\xDA-\xFE])(..)/s';
+    /** The length of a segment counts its own bytes. */
+    private const int LENGTH_BYTES = 2;
     private const string SCAN = "\xDA";
     private const string END = '/\G(?:\xFF++\xD9|$)/D';
 
@@ -21,6 +23,11 @@ final readonly class JpegHeader
 
     /** Every start of a frame; C4, C8 and CC between them mean something else. */
     private const string FRAMES = "\xC0\xC1\xC2\xC3\xC5\xC6\xC7\xC9\xCA\xCB\xCD\xCE\xCF";
+
+    /** A frame starts with the precision in one byte, then the height and the width in two bytes each. */
+    private const int HEIGHT_AT = 1;
+    private const int WIDTH_AT = 3;
+    private const int LEAST_FRAME_BYTES = 5;
 
     private function __construct(
         public int $width,
@@ -43,9 +50,9 @@ final readonly class JpegHeader
         $scans = 0;
         while (1 === \preg_match(self::SEGMENT, $content, $segment, offset: $offset)) {
             [$head, $marker, $length] = $segment;
-            $data = $offset + \strlen($head);
-            $offset = $data + self::number($length) - 2;
-            if ($offset < $data || $offset > \strlen($content)) {
+            $dataStart = $offset + \strlen($head);
+            $offset = $dataStart + self::number($length) - self::LENGTH_BYTES;
+            if ($offset < $dataStart || $offset > \strlen($content)) {
                 return null;
             }
 
@@ -53,7 +60,7 @@ final readonly class JpegHeader
                 if (null !== $frame) {
                     return null;
                 }
-                $frame = \substr($content, $data, $offset - $data);
+                $frame = \substr($content, $dataStart, $offset - $dataStart);
             }
 
             if (self::SCAN === $marker) {
@@ -62,9 +69,9 @@ final readonly class JpegHeader
             }
         }
 
-        return null === $frame || \strlen($frame) < 5 || 1 !== \preg_match(self::END, $content, offset: $offset)
+        return null === $frame || \strlen($frame) < self::LEAST_FRAME_BYTES || 1 !== \preg_match(self::END, $content, offset: $offset)
             ? null
-            : new self(self::number(\substr($frame, 3, 2)), self::number(\substr($frame, 1, 2)), $scans);
+            : new self(self::number(\substr($frame, self::WIDTH_AT, 2)), self::number(\substr($frame, self::HEIGHT_AT, 2)), $scans);
     }
 
     private static function afterScan(string $content, int $offset): int

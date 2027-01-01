@@ -235,7 +235,7 @@ final class SetPasswordHandlerTest extends TestCase
     #[Test]
     public function it_sets_no_password_from_a_session_that_ended_since_the_request_came_in(): void
     {
-        $this->currentSession->counts = false;
+        $this->currentSession->countsUntilCommit = false;
 
         $refusal = null;
         try {

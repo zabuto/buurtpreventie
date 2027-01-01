@@ -26,6 +26,9 @@ use Symfony\Component\Uid\Uuid;
  */
 final readonly class TokenLimitTrace
 {
+    /** Longer than any local day, whose date is in the key of the marker. */
+    private const int MARKER_LIFETIME_IN_SECONDS = 2 * 86_400;
+
     public function __construct(
         private ApiTokenRepository $tokens,
         private AuditTrail $auditTrail,
@@ -74,6 +77,6 @@ final readonly class TokenLimitTrace
             ]));
         });
 
-        $this->traced->save($marker->set(true)->expiresAfter(2 * 86_400));
+        $this->traced->save($marker->set(true)->expiresAfter(self::MARKER_LIFETIME_IN_SECONDS));
     }
 }

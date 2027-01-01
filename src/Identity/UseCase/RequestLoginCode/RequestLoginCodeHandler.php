@@ -58,14 +58,14 @@ final readonly class RequestLoginCodeHandler
         $codeHash = $this->codeHasher->hash($challengeId, $code);
         $now = $this->clock->now();
         $this->transaction->run(fn() => $this->challenges->add(LoginChallenge::open($challengeId, null, $codeHash, $now)));
-        $this->deferral->defer('account.request_login_code', fn() => $this->mail($challengeId, $code, $email));
+        $this->deferral->defer('account.request_login_code', fn() => $this->bindAndMail($challengeId, $code, $email));
 
         return new RequestLoginCodeOutput($challengeId);
     }
 
-    private function mail(string $challengeId, #[SensitiveParameter] string $code, EmailAddress $email): void
+    private function bindAndMail(string $challengeId, #[SensitiveParameter] string $code, EmailAddress $email): void
     {
-        $memberId = $this->members->identify($email)?->memberId;
+        $memberId = $this->members->identityByEmail($email)?->memberId;
         if (null === $memberId) {
             return;
         }
@@ -92,7 +92,7 @@ final readonly class RequestLoginCodeHandler
     {
         return (
             $this->members->isActiveUntilCommit($memberId)
-                && true === $this->members->identify($email)?->memberId->equals($memberId)
+                && true === $this->members->identityByEmail($email)?->memberId->equals($memberId)
         );
     }
 }

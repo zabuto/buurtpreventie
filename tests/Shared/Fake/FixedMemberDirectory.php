@@ -80,7 +80,7 @@ final readonly class FixedMemberDirectory implements MemberDirectory
      * The profiles carry no address, so nobody logs in through this directory.
      */
     #[Override]
-    public function identify(EmailAddress $email): ?MemberIdentity
+    public function identityByEmail(EmailAddress $email): ?MemberIdentity
     {
         return null;
     }

@@ -32,6 +32,9 @@ use Symfony\Component\Uid\Uuid;
 #[AsEventListener(event: KernelEvents::REQUEST, priority: 7)]
 final readonly class LoginCodeRequestThrottle
 {
+    private const int BLANKED_IPV4_BYTES = 0;
+    private const int BLANKED_IPV6_BYTES = 8;
+
     public function __construct(
         #[Autowire(service: 'limiter.login_code_per_address')]
         private RateLimiterFactoryInterface $perAddress,
@@ -111,7 +114,7 @@ final readonly class LoginCodeRequestThrottle
     {
         $ip = $request->getClientIp();
 
-        return null === $ip ? '' : IpUtils::anonymize($ip, 0, 8);
+        return null === $ip ? '' : IpUtils::anonymize($ip, self::BLANKED_IPV4_BYTES, self::BLANKED_IPV6_BYTES);
     }
 
     private static function addressOf(Request $request): string

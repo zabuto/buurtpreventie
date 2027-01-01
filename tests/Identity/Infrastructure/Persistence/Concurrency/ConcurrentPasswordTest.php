@@ -25,7 +25,7 @@ final class ConcurrentPasswordTest extends RoundRaceTestCase
     public function a_login_that_renews_the_hash_leaves_a_password_set_at_the_same_moment_in_place(): void
     {
         $member = $this->walker();
-        $this->passwordHash($member, \password_hash(RoundKernel::PASSWORD, \PASSWORD_BCRYPT, ['cost' => 5]));
+        $this->storePasswordHash($member, \password_hash(RoundKernel::PASSWORD, \PASSWORD_BCRYPT, ['cost' => 5]));
         $this->connection->beginTransaction();
         $this->asWalker($member, fn() => ($this->handlers->newCredentials)(new SetPassword(self::NEW_PASSWORD)));
 

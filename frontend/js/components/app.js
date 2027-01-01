@@ -120,7 +120,7 @@ class App extends Element {
         this.announcements.showNotice({ text });
     }
 
-    /** A login with an invitation changes the address before the app can fail, and leaves the page to open to this. */
+    /** Welcome changes the address once the invitation is accepted; when the app fails right after, its route is not open yet. */
     retry() {
         if (routeOf(location.hash).path !== this.route.path) {
             this.openRoute();
@@ -306,7 +306,10 @@ class App extends Element {
         `;
     }
 
-    /** A visitor on the page to choose a password gets the login page instead, and a member the page for a code. */
+    /**
+     * Whether the frame shows Welcome or the page to choose a password. On the address of that page a visitor gets the
+     * login page, and a member whose login is too long ago the page for a code.
+     */
     get isInvitation() {
         return Boolean(this.route.loginFrame && (this.route.signedOut || (this.session.member && !this.needsCode)));
     }

@@ -213,7 +213,7 @@ final class CreateApiTokenHandlerTest extends TestCase
     #[Test]
     public function it_creates_no_token_from_a_session_that_ended_since_the_request_came_in(): void
     {
-        $this->currentSession->counts = false;
+        $this->currentSession->countsUntilCommit = false;
 
         $refusal = null;
         try {

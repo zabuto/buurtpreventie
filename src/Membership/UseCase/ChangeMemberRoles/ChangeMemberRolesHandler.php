@@ -30,7 +30,7 @@ final readonly class ChangeMemberRolesHandler
         private Authorization $authorization,
         private AuditTrail $auditTrail,
         private Transaction $transaction,
-        private LastAdminGuard $lastAdmin,
+        private LastAdminGuard $lastAdminGuard,
         private RecentAuthentication $recentAuthentication,
         private WithdrawMemberFromUpcomingRoundsHandler $withdrawFromUpcomingRounds,
         private ActingMember $actingMember,
@@ -40,7 +40,7 @@ final readonly class ChangeMemberRolesHandler
     public function __invoke(ChangeMemberRoles $input): void
     {
         $this->transaction->run(function () use ($input): void {
-            $member = $this->lastAdmin->memberForUpdate(Uuid::fromString($input->memberId));
+            $member = $this->lastAdminGuard->memberForUpdate(Uuid::fromString($input->memberId));
             $this->actingMember->ensureKeepsRolesUntilCommit('member.change_roles', $member->id());
             $this->authorization->denyUnlessGranted('member.change_roles', $member);
             if (!$this->recentAuthentication->isRecent()) {
@@ -49,7 +49,7 @@ final readonly class ChangeMemberRolesHandler
 
             $roles = \array_map(Role::from(...), $input->roles);
             if (!\in_array(Role::Admin, $roles, strict: true)) {
-                $this->lastAdmin->refuseToLose($member);
+                $this->lastAdminGuard->refuseToLose($member);
             }
 
             $old = self::roles($member);

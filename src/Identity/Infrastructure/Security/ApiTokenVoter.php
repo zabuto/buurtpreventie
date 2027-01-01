@@ -58,7 +58,8 @@ final readonly class ApiTokenVoter implements CacheableVoterInterface
             'api_token.create' => $subject instanceof Uuid && $this->policy->mayCreateToken($actor, $subject),
             'api_token.revoke' => $subject instanceof ApiToken && $this->policy->mayRevokeToken($actor, $subject),
             'api_token.list_all' => $this->policy->mayListAllTokens($actor),
-            default => $subject instanceof Uuid && $this->policy->mayRevokeAllTokens($actor, $subject),
+            'api_token.revoke_all' => $subject instanceof Uuid && $this->policy->mayRevokeAllTokens($actor, $subject),
+            default => false,
         };
     }
 }

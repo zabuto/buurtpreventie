@@ -52,12 +52,13 @@ final readonly class MemberSteps
         private ChangeOpenRoundNotificationsHandler $changeOpenRoundNotifications,
         private DeactivateMemberHandler $deactivateMember,
         private EraseMemberHandler $eraseMember,
+        // Mago takes the names $createApiToken and $setPassword for secrets.
         private CreateApiTokenHandler $issueApiAccess,
         private SetPasswordHandler $giveLogin,
     ) {
     }
 
-    public function firstAdmin(DateTimeImmutable $at, SampleProfile $profile): SampleMember
+    public function addFirstAdmin(DateTimeImmutable $at, SampleProfile $profile): SampleMember
     {
         $input = new AddFirstAdmin($profile->email, $profile->name, $profile->displayName, $profile->phone);
         $output = $this->steps->asSystem($at, fn(): AddFirstAdminOutput => ($this->addFirstAdmin)($input));

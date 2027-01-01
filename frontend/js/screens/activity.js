@@ -1,5 +1,5 @@
 import { html, nothing } from '../../vendor/lit-core.min.js';
-import { happened, whenOf } from '../activity.js';
+import { describeEntry, whenOf } from '../activity.js';
 import { call } from '../api.js';
 import { Screen } from '../components/element.js';
 import { Refresh } from '../components/refresh.js';
@@ -108,7 +108,7 @@ class Activity extends Screen {
             <ul class="rows activity" role="list">
                 ${this.entries.map((entry) => html`
                     <li tabindex="-1">
-                        <p class="lead">${happened(entry)}</p>
+                        <p class="lead">${describeEntry(entry)}</p>
                         <p class="activity-when">${whenOf(entry)}</p>
                     </li>
                 `)}

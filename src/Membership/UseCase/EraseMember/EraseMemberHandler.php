@@ -37,7 +37,7 @@ final readonly class EraseMemberHandler
         private AuditTrail $auditTrail,
         private Transaction $transaction,
         private ClockInterface $clock,
-        private LastAdminGuard $lastAdmin,
+        private LastAdminGuard $lastAdminGuard,
         private WithdrawMemberFromUpcomingRoundsHandler $withdrawFromUpcomingRounds,
         private RevokeMemberApiTokensHandler $revokeApiTokens,
         private EraseAccountHandler $eraseAccount,
@@ -50,13 +50,13 @@ final readonly class EraseMemberHandler
     public function __invoke(EraseMember $input): void
     {
         $this->transaction->run(function () use ($input): void {
-            $member = $this->lastAdmin->memberForUpdate(Uuid::fromString($input->memberId));
+            $member = $this->lastAdminGuard->memberForUpdate(Uuid::fromString($input->memberId));
             $this->actingMember->ensureKeepsRolesUntilCommit('member.erase', $member->id());
             $this->authorization->denyUnlessGranted('member.erase', $member);
             if (!$this->recentAuthentication->isRecent()) {
                 throw ReauthenticationRequired::forAction('member.erase');
             }
-            $this->lastAdmin->refuseToLose($member);
+            $this->lastAdminGuard->refuseToLose($member);
 
             $member->erase($this->clock->now());
             $this->auditTrail->record(new AuditedAction('member.erased', 'member', $member->id()));

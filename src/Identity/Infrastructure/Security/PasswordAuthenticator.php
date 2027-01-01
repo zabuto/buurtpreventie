@@ -48,7 +48,7 @@ final class PasswordAuthenticator extends AbstractAuthenticator
         return new Passport(
             new UserBadge($credentials->email, fn(string $email): UserInterface => $this->check->activeMember($email, $credentials->password)),
             new CustomCredentials(
-                fn(#[SensitiveParameter] mixed $password, UserInterface $user): bool => $this->check->password($user, $password),
+                fn(#[SensitiveParameter] mixed $password, UserInterface $user): bool => $this->check->verify($user, $password),
                 $credentials->password,
             ),
             [new RememberMeBadge($credentials->rememberMe)],

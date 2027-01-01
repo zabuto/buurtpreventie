@@ -17,7 +17,7 @@ const LONGEST_LIFETIME_IN_DAYS = 365;
 const LONGEST_NAME = 100;
 
 /** Of "2027-02-14". A date field also takes a year of five or six digits. */
-const LENGTH_OF_A_DAY = 10;
+const DATE_TEXT_LENGTH = 10;
 
 const READ_ONLY = ['read'];
 const READ_AND_CHANGE = ['read', 'write'];
@@ -214,7 +214,7 @@ class NewIntegration extends Screen {
         return {
             ...(name ? {} : { name: t('integration.name_missing') }),
             ...(expiresOn ? {} : { expiresAt: t('integration.until_missing') }),
-            ...(expiresOn.length > LENGTH_OF_A_DAY ? { expiresAt: t('integration.until_hint') } : {}),
+            ...(expiresOn.length > DATE_TEXT_LENGTH ? { expiresAt: t('integration.until_hint') } : {}),
         };
     }
 

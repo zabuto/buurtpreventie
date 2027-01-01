@@ -14,7 +14,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
  * Makes a schema accept the values the app sends and takes. An integer is a number too, so a oneOf with both refuses
  * every integer, and an enum refuses the null its own type allows.
  */
-#[AutoconfigureTag('nelmio_api_doc.swagger.processor', ['priority' => -110])]
+#[AutoconfigureTag('nelmio_api_doc.swagger.processor', ['priority' => -100])]
 final readonly class ExactAnswersProcessor
 {
     public function __invoke(Analysis $analysis): void

@@ -1,6 +1,6 @@
 import { html, nothing } from '../../vendor/lit-core.min.js';
 import { call, NoConnection } from '../api.js';
-import { askForCode } from '../components/confirmation.js';
+import { markCodeWanted } from '../components/confirmation.js';
 import { Screen } from '../components/element.js';
 import { icon } from '../components/icons.js';
 import { failureText, fieldError, showFieldErrors } from '../components/message.js';
@@ -60,7 +60,7 @@ class Details extends Screen {
                     <button class="button" type="submit">${t('details.save')}</button>
                 </form>
                 <ul class="rows rows-main" role="list">
-                    <li><a class="row" href="#/account/details/password" @click=${askForCode}><span>${t('page.new_password')}</span>${icon('chevron')}</a></li>
+                    <li><a class="row" href="#/account/details/password" @click=${markCodeWanted}><span>${t('page.new_password')}</span>${icon('chevron')}</a></li>
                     <li><a class="row" href="#/account/details/download"><span>${t('page.download')}</span>${icon('chevron')}</a></li>
                 </ul>
             </div>

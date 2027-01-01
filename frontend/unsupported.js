@@ -60,11 +60,7 @@
         return copied;
     }
 
-    function show(config, texts) {
-        var address = location.host + location.pathname;
-        var page = document.createElement('div');
-        page.className = 'signed-out';
-
+    function addBrand(page, config, texts) {
         var brand = add(page, 'header', '', 'brand-block');
         if (config && config.logoUrl) {
             var logo = add(brand, 'img', '', 'logo');
@@ -75,17 +71,10 @@
         if (config) {
             add(brand, 'span', config.associationShortName, 'brand-name');
         }
+    }
 
-        // The element right below main fills the height of the page, so the blocks stand in one of their own.
-        var screen = add(add(page, 'main', ''), 'div', '', 'screen screen-unsupported');
-        add(screen, 'h1', texts['unsupported.title']);
-        add(screen, 'p', texts['unsupported.intro']);
-        var card = add(screen, 'section', '', 'card card-plain');
-        add(card, 'h2', texts['unsupported.what_to_do']);
-        var list = add(card, 'ul', '');
-        var update = add(list, 'li', texts['unsupported.update']);
-        add(update, 'p', texts['unsupported.other_browser']);
-        var button = add(update, 'button', '', 'copy-address');
+    function addCopyButton(parent, address, texts) {
+        var button = add(parent, 'button', '', 'copy-address');
         button.type = 'button';
         add(button, 'strong', address);
         var line = add(button, 'span', '', 'copy-hint');
@@ -103,13 +92,35 @@
                 button.scrollIntoView({ block: 'nearest' });
             }
         };
-        add(list, 'li', texts['unsupported.ask']);
+    }
 
+    function addFooter(page, texts) {
         var footer = add(page, 'footer', '', 'signed-out-footer');
         add(footer, 'p', texts['signed_out.help']);
         var emergency = add(footer, 'p', texts['signed_out.emergency'] + ' ');
         add(emergency, 'strong', '112');
         emergency.appendChild(document.createTextNode('.'));
+    }
+
+    function show(config, texts) {
+        var page = document.createElement('div');
+        page.className = 'signed-out';
+
+        addBrand(page, config, texts);
+
+        // The element right below main fills the height of the page, so the blocks stand in one of their own.
+        var screen = add(add(page, 'main', ''), 'div', '', 'screen screen-unsupported');
+        add(screen, 'h1', texts['unsupported.title']);
+        add(screen, 'p', texts['unsupported.intro']);
+        var card = add(screen, 'section', '', 'card card-plain');
+        add(card, 'h2', texts['unsupported.what_to_do']);
+        var list = add(card, 'ul', '');
+        var update = add(list, 'li', texts['unsupported.update']);
+        add(update, 'p', texts['unsupported.other_browser']);
+        addCopyButton(update, location.host + location.pathname, texts);
+        add(list, 'li', texts['unsupported.ask']);
+
+        addFooter(page, texts);
 
         document.title = texts['unsupported.title'];
         // The app never starts here, and its element would keep the height of a page empty.

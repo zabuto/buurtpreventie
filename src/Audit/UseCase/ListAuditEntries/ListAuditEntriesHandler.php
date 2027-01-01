@@ -143,7 +143,7 @@ final readonly class ListAuditEntriesHandler
     private static function line(AuditEntry $entry): array
     {
         return [
-            'occurredAt' => LocalTime::of($entry->occurredAt())->format(\DATE_ATOM),
+            'occurredAt' => LocalTime::iso($entry->occurredAt()),
             'action' => $entry->action(),
             'actor' => match (true) {
                 $entry->isBySystem() => 'system',

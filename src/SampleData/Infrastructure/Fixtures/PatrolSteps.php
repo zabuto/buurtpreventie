@@ -53,7 +53,7 @@ final readonly class PatrolSteps
     ) {
     }
 
-    public function meetingPoint(SampleMember $admin, DateTimeImmutable $at, string $name): string
+    public function createMeetingPoint(SampleMember $admin, DateTimeImmutable $at, string $name): string
     {
         return $this->steps->asMember(
             $admin,
@@ -65,7 +65,7 @@ final readonly class PatrolSteps
     /**
      * @return array{nothing_to_report: string, remarks: string, incident: string} the outcome id by kind
      */
-    public function standardOutcomes(SampleMember $admin, DateTimeImmutable $at): array
+    public function createStandardOutcomes(SampleMember $admin, DateTimeImmutable $at): array
     {
         $create = fn(string $name, string $kind): string => $this->steps->asMember(
             $admin,

@@ -11,8 +11,5 @@ interface LoginCodeGenerator
      */
     public function newChallengeId(): string;
 
-    /**
-     * Six random digits.
-     */
     public function newCode(): string;
 }

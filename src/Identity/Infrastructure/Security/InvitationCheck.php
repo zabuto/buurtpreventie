@@ -37,7 +37,7 @@ final readonly class InvitationCheck
      * @throws LoginRefused invitation_ended for a secret that is unknown, used, expired or replaced, of a member who is
      *                      not active, or that an admin saw who is no active admin
      */
-    public function member(#[SensitiveParameter] string $secret): MemberUser
+    public function accept(#[SensitiveParameter] string $secret): MemberUser
     {
         $hash = Invitation::hash($secret);
         $memberId = $this->invitations->memberInvitedWith($hash);
@@ -48,12 +48,12 @@ final readonly class InvitationCheck
         return $this->transaction->run(function () use ($hash, $memberId): MemberUser {
             $identity = $this->members->isActiveUntilCommit($memberId) ? $this->members->identity($memberId) : null;
             if (null === $identity) {
-                throw new LoginRefused('member_inactive', $memberId, 'invitation_ended');
+                throw new LoginRefused('member_inactive', $memberId, problem: 'invitation_ended');
             }
 
             $invitation = $this->invitations->bySecretHashForUpdate($hash);
             if (null === $invitation || !$this->isInTrustedHands($invitation) || !$invitation->accept($this->clock->now())) {
-                throw new LoginRefused('invitation_ended', $memberId, 'invitation_ended');
+                throw new LoginRefused('invitation_ended', $memberId, problem: 'invitation_ended');
             }
 
             return $this->users->userOf($identity);

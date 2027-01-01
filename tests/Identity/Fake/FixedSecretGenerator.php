@@ -21,7 +21,7 @@ final readonly class FixedSecretGenerator implements SecretGenerator
     }
 
     #[Override]
-    public function newSecret(): string
+    public function newApiTokenSecret(): string
     {
         return $this->secret;
     }

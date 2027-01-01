@@ -148,32 +148,32 @@ final class RepositoryMemberDirectoryTest extends TestCase
     }
 
     #[Test]
-    public function it_identifies_a_member_by_e_mail_address_with_the_roles_the_member_has_now(): void
+    public function it_identifies_a_member_by_email_address_with_the_roles_the_member_has_now(): void
     {
         $jan = MemberFixture::stored($this->members, 'jan@example.org', 'Jan Bakker', 'Jan B.', [Role::Walker]);
         $jan->changeRoles([Role::Analyst]);
 
         $this->assertEquals(
             new MemberIdentity($jan->id(), [Role::Analyst], active: true),
-            $this->directory->identify(EmailAddress::fromString('Jan@Example.org')),
+            $this->directory->identityByEmail(EmailAddress::fromString('Jan@Example.org')),
         );
     }
 
     #[Test]
-    public function it_identifies_a_deactivated_member_by_e_mail_address_as_inactive(): void
+    public function it_identifies_a_deactivated_member_by_email_address_as_inactive(): void
     {
         $jan = MemberFixture::stored($this->members, 'jan@example.org', 'Jan Bakker', 'Jan B.');
         $jan->deactivate();
 
-        $this->assertFalse($this->directory->identify(EmailAddress::fromString('jan@example.org'))?->active);
+        $this->assertFalse($this->directory->identityByEmail(EmailAddress::fromString('jan@example.org'))?->active);
     }
 
     #[Test]
-    public function it_identifies_nobody_for_an_unknown_e_mail_address(): void
+    public function it_identifies_nobody_for_an_unknown_email_address(): void
     {
         MemberFixture::stored($this->members, 'jan@example.org', 'Jan Bakker', 'Jan B.');
 
-        $this->assertNull($this->directory->identify(EmailAddress::fromString('piet@example.org')));
+        $this->assertNull($this->directory->identityByEmail(EmailAddress::fromString('piet@example.org')));
     }
 
     #[Test]

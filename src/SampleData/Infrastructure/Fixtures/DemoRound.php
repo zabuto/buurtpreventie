@@ -17,9 +17,11 @@ final readonly class DemoRound
 
     /** Every so many rounds one is full, so a few always are. */
     private const int FULL_EVERY = 19;
+    private const int FIRST_FULL = 7;
 
     /** Every so many rounds one that was walked is cancelled after the start instead. */
     private const int CANCELLED_EVERY = 37;
+    private const int FIRST_CANCELLED = 11;
 
     /** The round whose report comes from an AI app: one with a note, by the member who has an API token. */
     private const int REPORTED_IN_AI_APP = 26;
@@ -73,18 +75,18 @@ final readonly class DemoRound
 
         return new self(
             $owner,
-            \array_slice($team, 1, $size - 1),
-            $withdrawal && $size < self::MAXIMUM_WALKERS ? $team[$size] ?? null : null,
-            $byCoordinator,
-            $leadDays,
-            $meetingPoint,
-            $comment,
-            $reported,
-            $reporter,
-            $outcome,
-            $note,
-            ($index % self::CANCELLED_EVERY) === 11,
-            self::REPORTED_IN_AI_APP === $index ? Channel::Mcp : Channel::Console,
+            buddies: \array_slice($team, 1, $size - 1),
+            leaver: $withdrawal && $size < self::MAXIMUM_WALKERS ? $team[$size] ?? null : null,
+            byCoordinator: $byCoordinator,
+            leadDays: $leadDays,
+            meetingPoint: $meetingPoint,
+            comment: $comment,
+            reported: $reported,
+            reporter: $reporter,
+            outcome: $outcome,
+            note: $note,
+            cancelled: ($index % self::CANCELLED_EVERY) === self::FIRST_CANCELLED,
+            reportChannel: self::REPORTED_IN_AI_APP === $index ? Channel::Mcp : Channel::Console,
         );
     }
 
@@ -108,9 +110,9 @@ final readonly class DemoRound
     /**
      * About a third without a buddy, most with two or three, now and then more, and every so often a full round.
      */
-    private static function size(float $roll, int $many, int $index): int
+    private static function size(float $roll, int $fourToSix, int $index): int
     {
-        if (($index % self::FULL_EVERY) === 7) {
+        if (($index % self::FULL_EVERY) === self::FIRST_FULL) {
             return self::MAXIMUM_WALKERS;
         }
 
@@ -118,7 +120,7 @@ final readonly class DemoRound
             $roll < 0.32 => 1,
             $roll < 0.72 => 2,
             $roll < 0.88 => 3,
-            $roll < 0.97 => $many,
+            $roll < 0.97 => $fourToSix,
             default => self::MAXIMUM_WALKERS,
         };
     }

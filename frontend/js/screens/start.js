@@ -8,7 +8,7 @@ import { formatMoment, formatTime, greeting, isSameDay } from '../dates.js';
 import { listOf, t } from '../i18n.js';
 import { hasStarted, isUnderWay, periodUnderWay } from '../rounds.js';
 
-const DAYS = 7;
+const OPEN_ROUNDS_PERIOD_IN_DAYS = 7;
 const DAYPARTS = { morning: 'daypart.morning', afternoon: 'daypart.afternoon', evening: 'daypart.evening' };
 
 /**
@@ -48,7 +48,7 @@ class Start extends Screen {
                 call('myRounds', { query: { view: 'all', ...periodUnderWay(new Date()) } }),
                 call('myRounds', { query: { view: 'upcoming' } }),
                 call('myRounds', { query: { view: 'to_report', limit: 2 } }),
-                call('staffingGaps', { query: { days: DAYS } }),
+                call('staffingGaps', { query: { days: OPEN_ROUNDS_PERIOD_IN_DAYS } }),
             ]);
             if (isOutdated()) {
                 return;
@@ -220,8 +220,9 @@ class Start extends Screen {
     }
 
     /**
-     * Sends one change at a time for a round and fetches the lists after it. The button that was tapped may be gone by then, and
-     * with it the place of the keyboard, so the focus moves to the heading above the open rounds.
+     * Sends one change at a time for a round and fetches the lists after it, also when it was refused, as the round has
+     * changed then. The button that was tapped may be gone, and with it the place of the keyboard, so the focus moves to
+     * the heading above the open rounds.
      */
     async change(endpoint, round, stateKey, onDone) {
         if (this.roundsBeingChanged.has(round.id)) {
@@ -233,7 +234,8 @@ class Start extends Screen {
             onDone();
         } catch (error) {
             this.showChangeFailure(error, stateKey);
-            if (!(error instanceof ApiError) || error.status >= 500) {
+            const isRefusal = error instanceof ApiError && error.status < 500;
+            if (!isRefusal) {
                 return;
             }
         } finally {

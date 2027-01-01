@@ -74,7 +74,10 @@ async function withLoggedIn(config, me, request) {
     return { ...config, loggedIn: !(Array.isArray(answer) && answer[0] === 401) };
 }
 
-/** Answers of the API without the API: a path below /api/v1 with a body, a [status, body] pair or a function. */
+/**
+ * Answers of the API without the API: a path below /api/v1 with a body, a [status, body, headers] list, 'no connection' for
+ * a request that fails, or a function that gives one of these.
+ */
 export async function mockApi(page, answers) {
     const calls = [];
     await page.route('**/api/v1/**', async (route) => {
@@ -118,14 +121,14 @@ export async function hold(page, address) {
 
 /** Clicks twice while the app waits for the answer to the first click, however slow the machine is. */
 export async function clickTwice(page, target) {
-    let answer;
-    const bothClicks = new Promise((resolve) => { answer = resolve; });
+    let release;
+    const bothClicks = new Promise((resolve) => { release = resolve; });
     await page.route('**/api/v1/**', async (route) => {
         await bothClicks;
         await route.fallback();
     });
     await target.dblclick();
-    answer();
+    release();
 }
 
 /** Every tap area is at least 44 by 44 pixels, except a link within a sentence. */
@@ -133,7 +136,7 @@ async function expectTapAreas(page) {
     const small = await page.locator('a, button, input').evaluateAll((elements) => elements
         .filter((element) => element.offsetParent !== null || element.getClientRects().length > 0)
         .map((element) => ({ name: element.getAttribute('aria-label') || element.textContent.trim() || element.id, box: element.getBoundingClientRect() }))
-        .filter(({ box }) => box.height < 43.5 || box.width < 43.5)
+        .filter(({ box }) => Math.round(box.height) < 44 || Math.round(box.width) < 44)
         .map(({ name, box }) => `${name}: ${Math.round(box.width)} by ${Math.round(box.height)}`));
 
     expect(small, 'tap areas under 44 pixels').toEqual([]);

@@ -27,9 +27,9 @@ final readonly class DoctrineChainHeads
      */
     public function lock(AuditChain $chain): ChainLink
     {
-        $shared = $this->lockMark(AuditChain::Actions);
+        $actionsHead = $this->lockOrCreateHead(AuditChain::Actions);
 
-        return (AuditChain::Actions === $chain ? $shared : $this->lockMark($chain))->link();
+        return (AuditChain::Actions === $chain ? $actionsHead : $this->lockOrCreateHead($chain))->link();
     }
 
     public function of(AuditChain $chain): ChainLink
@@ -39,6 +39,7 @@ final readonly class DoctrineChainHeads
             return $chain->start();
         }
 
+        // find() gives the copy of an earlier read, while another process may have moved the head.
         $this->entityManager->refresh($head);
 
         return $head->link();
@@ -51,7 +52,7 @@ final readonly class DoctrineChainHeads
     {
         $head = $this->entityManager->find(AuditChainMark::class, $chain);
         if (null === $head) {
-            throw new LogicException(\sprintf('The head of the audit chain "%s" is not locked.', $chain));
+            throw new LogicException(\sprintf('The audit chain "%s" has no head; lock() makes one.', $chain));
         }
 
         $head->moveTo($link);
@@ -62,7 +63,7 @@ final readonly class DoctrineChainHeads
      * moved the head since this one read it, or have made it while this transaction waited. The row inserted for a missing
      * head is locked until the commit like a read one.
      */
-    private function lockMark(AuditChain $chain): AuditChainMark
+    private function lockOrCreateHead(AuditChain $chain): AuditChainMark
     {
         $head = $this->entityManager->find(AuditChainMark::class, $chain->value, LockMode::PESSIMISTIC_WRITE);
         if (null === $head) {

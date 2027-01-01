@@ -7,7 +7,7 @@ namespace App\Identity\Domain;
 use SensitiveParameter;
 
 /**
- * A keyed hash over a challenge id and a code. Without the key, a copy of the database cannot try the million codes.
+ * A keyed hash over a challenge id and a code. Without the key, a copy of the database cannot try every code.
  */
 interface LoginCodeHasher
 {

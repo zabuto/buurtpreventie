@@ -73,7 +73,8 @@ final readonly class AccountVoter implements CacheableVoterInterface
             'account.issue_invitation' => $this->policy->mayInvite($actor),
             'account.end_mailed_logins', 'account.end_remembered_logins', 'account.end_old_address_access' => $this->policy->mayEndLogins($actor),
             'account.erase' => $this->policy->mayEraseAccount($actor),
-            default => $subject instanceof Uuid && $this->policy->maySetPassword($actor, $subject),
+            'account.set_password' => $subject instanceof Uuid && $this->policy->maySetPassword($actor, $subject),
+            default => false,
         };
     }
 }

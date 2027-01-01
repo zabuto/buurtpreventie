@@ -9,8 +9,9 @@ function focusInScreen() {
     const box = element.getBoundingClientRect();
     const middle = box.left + box.width / 2;
     const barTop = document.querySelector('.bottom')?.getBoundingClientRect().top ?? window.innerHeight;
+    const insideTheLine = 6;
     // An element higher than the room between the bars shows its start.
-    const lines = box.height < Math.min(barTop, window.innerHeight) / 2 ? [box.top + 6, box.bottom - 6] : [box.top + 6];
+    const lines = box.height < Math.min(barTop, window.innerHeight) / 2 ? [box.top + insideTheLine, box.bottom - insideTheLine] : [box.top + insideTheLine];
     const isVisible = lines.every((line) => {
         const found = document.elementFromPoint(middle, line);
 

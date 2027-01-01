@@ -40,7 +40,7 @@ final readonly class GetPublicConfigHandler
     {
         $settings = Settings::of($this->settings->all());
         $language = (string) $settings->value(SettingName::Language);
-        $member = null !== $this->context->actor();
+        $loggedIn = null !== $this->context->actor();
 
         return new GetPublicConfigOutput(
             associationName: (string) $settings->value(SettingName::AssociationName),
@@ -59,13 +59,13 @@ final readonly class GetPublicConfigHandler
             minimumWalkers: $settings->number(SettingName::MinimumWalkers),
             maximumWalkers: $settings->number(SettingName::MaximumWalkers),
             contact: [
-                'name' => $member ? $settings->value(SettingName::ContactName) : null,
-                'email' => $member ? $settings->value(SettingName::ContactEmail) : null,
-                'phone' => $member ? $settings->value(SettingName::ContactPhone) : null,
+                'name' => $loggedIn ? $settings->value(SettingName::ContactName) : null,
+                'email' => $loggedIn ? $settings->value(SettingName::ContactEmail) : null,
+                'phone' => $loggedIn ? $settings->value(SettingName::ContactPhone) : null,
             ],
-            contactLinks: $member ? ContactLinks::rowsIn((string) $settings->value(SettingName::ContactLinks)) : null,
-            version: $member ? $this->version->current() : null,
-            loggedIn: $member,
+            contactLinks: $loggedIn ? ContactLinks::rowsIn((string) $settings->value(SettingName::ContactLinks)) : null,
+            version: $loggedIn ? $this->version->current() : null,
+            loggedIn: $loggedIn,
         );
     }
 

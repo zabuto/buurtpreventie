@@ -76,7 +76,7 @@ final readonly class CreateApiTokenHandler
             throw ReauthenticationRequired::forAction('api_token.create');
         }
 
-        $secret = $this->secretGenerator->newSecret();
+        $secret = $this->secretGenerator->newApiTokenSecret();
         $token = ApiToken::issue(
             $memberId,
             new TokenTerms(

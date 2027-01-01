@@ -1,5 +1,5 @@
 import { html, nothing } from '../../vendor/lit-core.min.js';
-import { askForCode } from '../components/confirmation.js';
+import { markCodeWanted } from '../components/confirmation.js';
 import { Screen } from '../components/element.js';
 import { icon } from '../components/icons.js';
 import { errorMessage } from '../components/message.js';
@@ -24,7 +24,7 @@ class SetPassword extends Screen {
             isReady: true,
             confirm: async () => true,
             require: async () => {
-                askForCode();
+                markCodeWanted();
                 this.send('member-changed', { recentlyAuthenticated: false });
             },
         });

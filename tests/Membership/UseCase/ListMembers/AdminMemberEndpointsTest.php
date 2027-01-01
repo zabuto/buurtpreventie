@@ -25,7 +25,7 @@ use Symfony\Component\Uid\Uuid;
 final class AdminMemberEndpointsTest extends PasswordLoginTestCase
 {
     #[Test]
-    public function it_lists_deactivated_members_with_their_e_mail_address_for_the_admin(): void
+    public function it_lists_deactivated_members_with_their_email_address_for_the_admin(): void
     {
         $client = self::adminClient();
         self::piet()->deactivate();
@@ -128,7 +128,7 @@ final class AdminMemberEndpointsTest extends PasswordLoginTestCase
     }
 
     #[Test]
-    public function it_refuses_a_new_e_mail_address_in_a_session_that_is_not_recent(): void
+    public function it_refuses_a_new_email_address_in_a_session_that_is_not_recent(): void
     {
         $client = self::client();
         self::actingAs($client, Role::Admin);

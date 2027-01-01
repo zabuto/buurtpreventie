@@ -80,8 +80,8 @@ final class ConcurrentMailedLoginTest extends RoundRaceTestCase
     public function it_gives_no_access_to_someone_with_the_address_that_is_being_replaced(string $action, string $refusal): void
     {
         $member = $this->walker();
-        $this->loginCode($member);
-        $this->invitation($member);
+        $this->storeLoginCode($member);
+        $this->storeInvitation($member);
 
         $this->changeTheAddressOf($member);
         $outcome = $this->whileHoldingTheLock($action, $member, $member);
