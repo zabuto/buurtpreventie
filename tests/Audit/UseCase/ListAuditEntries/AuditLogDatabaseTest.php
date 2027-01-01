@@ -67,7 +67,7 @@ final class AuditLogDatabaseTest extends ApiTestCase
             ['REMOTE_ADDR' => '192.0.2.57'],
         );
         self::assertResponseStatusCodeSame(401);
-        $client->loginUser(new MemberUser($admin->id(), $admin->roles()), 'browser', [TokenExecutionContext::CHANNEL => Channel::Web]);
+        $client->loginUser(new MemberUser($admin->id(), $admin->roles(), ''), 'browser', [TokenExecutionContext::CHANNEL => Channel::Web]);
         $client->request('GET', '/api/v1/admin/audit', ['member' => $jan->id()->toRfc4122(), 'action' => 'account.login_failed']);
 
         self::assertResponseIsSuccessful();

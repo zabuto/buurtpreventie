@@ -105,6 +105,14 @@ final class LoginChallenge
     }
 
     /**
+     * Gives the challenge of an address to the member who has it; from then on its code opens it.
+     */
+    public function bindTo(Uuid $memberId): void
+    {
+        $this->memberId = $memberId;
+    }
+
+    /**
      * Leaves a challenge like that of an address without a member: it counts attempts and expires as before, and no
      * code opens it.
      */

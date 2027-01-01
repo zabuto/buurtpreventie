@@ -35,6 +35,12 @@ final class InMemoryInvitationRepository implements InvitationRepository
     }
 
     #[Override]
+    public function memberInvitedWith(#[SensitiveParameter] string $secretHash): ?Uuid
+    {
+        return $this->bySecretHashForUpdate($secretHash)?->memberId();
+    }
+
+    #[Override]
     public function openOfMember(Uuid $memberId, DateTimeImmutable $now): array
     {
         return \array_values(\array_filter(

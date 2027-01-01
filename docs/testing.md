@@ -143,9 +143,10 @@ database that stays there waits for a lock; a run next to this one has a databas
 within ten seconds, or succeeds next to the first action, the test fails: without the lock on the round, or with a count
 that does not lock, a second sign-up joins next to the first and a round ends both cancelled and reported.
 
-`ConcurrentMailedLoginTest` covers a login code or invitation sent while the address of its member changes, and an
-invitation sent while its member logs in. `ConcurrentPasswordTest` covers a new password while a login renews the hash of
-the earlier one. `ConcurrentLoginTest` covers a login code or invitation presented twice at once, which logs in once.
+`ConcurrentMailedLoginTest` covers a login code or invitation sent while the address of its member changes, a login by
+code or invitation, a new password and a new API token during that change, and an invitation sent while its member logs
+in. `ConcurrentPasswordTest` covers a new password while a login renews the hash of the earlier one.
+`ConcurrentLoginTest` covers a login code or invitation presented twice at once, which logs in once.
 
 `ConcurrentMemberTest` covers a member who is erased during a change of their contact details, a comment or a reset of
 `mcpAllowed`, a member deactivated while an invitation is issued, and two admins who take each other's role, which leaves

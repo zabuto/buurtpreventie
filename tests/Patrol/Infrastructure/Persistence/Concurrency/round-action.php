@@ -13,14 +13,17 @@ declare(strict_types=1);
  *        php round-action.php deactivate|demote <member id> <admin id>
  *        php round-action.php limit-walkers|reset-mcp|upload-logo <any id> <admin id>
  *        php round-action.php invite <member id> <admin id>
- *        php round-action.php change-phone|request-code|log-in|check-password|use-code|accept-invitation <member id> <member id>
+ *        php round-action.php change-phone|request-code|log-in|check-password|use-code|accept-invitation|set-password|create-token <member id> <member id>
  *        php round-action.php call-buddies|send-reminders <member id> <member id>
  *        php round-action.php claim-buddy-mail-day <any id> <any id>, which prints "claimed" or "taken"
  */
 
 use App\Identity\Infrastructure\Security\LoginMethod;
+use App\Identity\UseCase\CreateApiToken\CreateApiToken;
+use App\Identity\UseCase\CreateApiToken\CreateApiTokenOutput;
 use App\Identity\UseCase\IssueInvitation\IssueInvitation;
 use App\Identity\UseCase\RequestLoginCode\RequestLoginCode;
+use App\Identity\UseCase\SetPassword\SetPassword;
 use App\Membership\UseCase\ChangeMemberRoles\ChangeMemberRoles;
 use App\Membership\UseCase\ChangeOwnContactDetails\ChangeOwnContactDetails;
 use App\Membership\UseCase\DeactivateMember\DeactivateMember;
@@ -63,6 +66,11 @@ if (!\is_string($action) || !\is_string($subjectId) || !\is_string($actorId) || 
 }
 
 $handlers = RoundKernel::handlers();
+$inASession = static function (callable $operation): mixed {
+    RoundKernel::inASession();
+
+    return $operation();
+};
 $adminActions = [
     'deactivate',
     'demote',
@@ -115,6 +123,12 @@ try {
             'log-in' => $handlers->logins->loggedIn(Uuid::fromString($subjectId), null, LoginMethod::Password),
             'use-code' => $handlers->loginCodes->member(RoundKernel::challengeId(Uuid::fromString($subjectId)), RoundKernel::LOGIN_CODE),
             'accept-invitation' => $handlers->invitations->member(RoundKernel::invitationSecret(Uuid::fromString($subjectId))),
+            'set-password' => $inASession(static fn() => ($handlers->newCredentials)(new SetPassword('straat-klinker-77'))),
+            'create-token' => $inASession(
+                static fn(): CreateApiTokenOutput => ($handlers->apiAccess)(
+                    new CreateApiToken('Agenda', ['read'], new DateTimeImmutable('+30 days')->format(\DATE_ATOM)),
+                ),
+            ),
             'check-password' => $handlers->check->password(
                 $handlers->check->activeMember($handlers->members->emailOf(Uuid::fromString($subjectId))->value ?? '', RoundKernel::PASSWORD),
                 RoundKernel::PASSWORD,

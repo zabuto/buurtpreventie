@@ -262,6 +262,7 @@ final class EraseMemberHandlerTest extends TestCase
                 $authorization,
                 $this->auditTrail,
                 $this->transaction,
+                $clock,
             ),
             new EraseActorNameHandler($this->auditEntries, $authorization, $this->auditTrail, $this->transaction),
             new FixedRecentAuthentication($recent),

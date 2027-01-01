@@ -9,6 +9,7 @@ use App\Identity\UseCase\IssueInvitation\IssueInvitationOutput;
 use App\Membership\UseCase\ChangeMember\ChangeMember;
 use App\Tests\Patrol\Infrastructure\Persistence\Concurrency\RoundRaceTestCase;
 use DAMA\DoctrineTestBundle\PHPUnit\SkipDatabaseRollback;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Uid\Uuid;
@@ -44,6 +45,38 @@ final class ConcurrentMailedLoginTest extends RoundRaceTestCase
         $outcome = $this->whileHoldingTheLock('invite', $member, Uuid::v7());
 
         $this->assertSame('mailed new-' . $member->toString() . '@example.org', $outcome);
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function accessOfSomeoneWithTheOldAddress(): iterable
+    {
+        yield 'a login by code' => ['use-code', 'LoginRefused'];
+        yield 'a login by invitation' => ['accept-invitation', 'LoginRefused'];
+        yield 'a new password' => ['set-password', 'AccessDenied'];
+        yield 'a new token' => ['create-token', 'AccessDenied'];
+    }
+
+    #[DataProvider('accessOfSomeoneWithTheOldAddress')]
+    #[Test]
+    public function it_gives_no_access_to_someone_with_the_address_that_is_being_replaced(string $action, string $refusal): void
+    {
+        $member = $this->walker();
+        $this->loginCode($member);
+        $this->invitation($member);
+
+        $this->changeTheAddressOf($member);
+        $outcome = $this->whileHoldingTheLock($action, $member, $member);
+
+        $this->assertSame(
+            [$refusal, 0, 0],
+            [
+                $outcome,
+                $this->numberOf('SELECT COUNT(*) FROM account WHERE member_id = ? AND password_hash IS NOT NULL', $member),
+                $this->numberOf('SELECT COUNT(*) FROM api_token WHERE member_id = ?', $member),
+            ],
+        );
     }
 
     #[Test]

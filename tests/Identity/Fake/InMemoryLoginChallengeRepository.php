@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Identity\Fake;
 
+use App\Identity\Domain\CodeAttempt;
 use App\Identity\Domain\LoginChallenge;
 use App\Identity\Domain\LoginChallengeRepository;
 use DateTimeImmutable;
@@ -45,8 +46,20 @@ final class InMemoryLoginChallengeRepository implements LoginChallengeRepository
     }
 
     #[Override]
-    public function removeAllOf(Uuid $memberId): void
+    public function memberOpenedBy(string $id, string $codeHash): ?Uuid
     {
-        $this->challenges = \array_filter($this->challenges, static fn(LoginChallenge $challenge): bool => true !== $challenge->memberId()?->equals($memberId));
+        $challenge = $this->challenges[$id] ?? null;
+        $copy = null === $challenge ? null : clone $challenge;
+
+        return CodeAttempt::Accepted === $copy?->attempt($codeHash, $copy->createdAt()) ? $copy->memberId() : null;
+    }
+
+    #[Override]
+    public function removeEndedOf(Uuid $memberId, DateTimeImmutable $now): void
+    {
+        $this->challenges = \array_filter(
+            $this->challenges,
+            static fn(LoginChallenge $challenge): bool => true !== $challenge->memberId()?->equals($memberId) || $challenge->isOpenAt($now),
+        );
     }
 }

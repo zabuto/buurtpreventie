@@ -31,6 +31,12 @@ framework:
             limit: 10
             interval: '1 hour'
             cache_pool: cache.login_attempts
+        # Requests of a logged-in member for a code to their own address, which nobody else uses up.
+        login_code_per_member:
+            policy: sliding_window
+            limit: 3
+            interval: '1 hour'
+            cache_pool: cache.login_attempts
         # Reads with one API token, on REST and MCP together: an AI client in a loop would otherwise hammer the
         # server of a small association. Reaching the daily limit is logged and mailed, so fetching a year in pieces
         # shows.

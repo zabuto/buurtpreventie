@@ -20,6 +20,7 @@ use App\Shared\Domain\Notification;
 use App\Shared\Domain\ReauthenticationRequired;
 use App\Tests\Identity\Fake\FixedSecretGenerator;
 use App\Tests\Identity\Fake\InMemoryApiTokenRepository;
+use App\Tests\Identity\Fake\RecordingCurrentSession;
 use App\Tests\Settings\Fake\InMemorySettingRepository;
 use App\Tests\Shared\Fake\FakeAuthorization;
 use App\Tests\Shared\Fake\FixedExecutionContext;
@@ -45,6 +46,7 @@ final class CreateApiTokenHandlerTest extends TestCase
     private ImmediateTransaction $transaction;
     private RecordingNotifier $notifier;
     private InMemorySettingRepository $settings;
+    private RecordingCurrentSession $currentSession;
     private Uuid $memberId;
 
     #[Override]
@@ -55,6 +57,7 @@ final class CreateApiTokenHandlerTest extends TestCase
         $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->notifier = new RecordingNotifier();
         $this->settings = new InMemorySettingRepository();
+        $this->currentSession = new RecordingCurrentSession();
         $this->memberId = Uuid::v7();
     }
 
@@ -203,6 +206,26 @@ final class CreateApiTokenHandlerTest extends TestCase
         $this->assertSame([[], []], [$this->auditTrail->recorded, $this->notifier->sent]);
     }
 
+    /**
+     * A new email address or password ends the sessions of the member and revokes the tokens, so a token stored after
+     * it from such a session would outlive both.
+     */
+    #[Test]
+    public function it_creates_no_token_from_a_session_that_ended_since_the_request_came_in(): void
+    {
+        $this->currentSession->counts = false;
+
+        $refusal = null;
+        try {
+            $this->handler()(new CreateApiToken('Script', ['read'], self::IN_90_DAYS));
+        } catch (AccessDenied $exception) {
+            $refusal = $exception;
+        }
+
+        $this->assertNotNull($refusal);
+        $this->assertSame([[], [], []], [$this->tokens->ofMember($this->memberId), $this->auditTrail->recorded, $this->notifier->sent]);
+    }
+
     private function handler(
         ?FakeAuthorization $authorization = null,
         bool $recent = true,
@@ -221,6 +244,7 @@ final class CreateApiTokenHandlerTest extends TestCase
             new MockClock(self::NOW),
             new GetApiTokenAccessHandler($this->settings),
             new FixedMemberDirectory([new MemberProfile($this->memberId, 'Mila J.', 'Mila J. Bakker', null, $active)]),
+            $this->currentSession,
         );
     }
 }

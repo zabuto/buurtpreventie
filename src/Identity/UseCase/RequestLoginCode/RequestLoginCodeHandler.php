@@ -20,13 +20,15 @@ use App\Shared\Domain\Notifier;
 use App\Shared\Domain\Transaction;
 use App\Shared\Domain\WriteAction;
 use Psr\Clock\ClockInterface;
+use SensitiveParameter;
 use Symfony\Component\Uid\Uuid;
 
 /**
  * Mails an active member a login code. An earlier code keeps working, because anyone can ask for one for an address and
  * would otherwise end the code the member is about to type. An unknown address or inactive member gets a challenge too,
- * which no code opens, so the answer never tells whether an address belongs to a member. The address is looked up once
- * the answer has left, so its time does not tell either; a failure there is logged only.
+ * which no code opens, so the answer never tells whether an address belongs to a member. Every challenge is stored
+ * without a member before the answer leaves. The address is looked up after that, so neither the time of the answer nor
+ * an early attempt at the code tells of a member; a failure there is logged only.
  */
 #[WriteAction(authorization: 'account.request_login_code', audit: 'account.login_code_requested')]
 final readonly class RequestLoginCodeHandler
@@ -48,28 +50,31 @@ final readonly class RequestLoginCodeHandler
     public function __invoke(RequestLoginCode $input): RequestLoginCodeOutput
     {
         $this->authorization->denyUnlessGranted('account.request_login_code');
-
         $email = EmailAddress::fromString($input->email);
+
         $challengeId = $this->codeGenerator->newChallengeId();
-        $this->deferral->defer('account.request_login_code', fn() => $this->open($challengeId, $email));
+        $code = $this->codeGenerator->newCode();
+        $codeHash = $this->codeHasher->hash($challengeId, $code);
+        $now = $this->clock->now();
+        $this->transaction->run(fn() => $this->challenges->add(LoginChallenge::open($challengeId, null, $codeHash, $now)));
+        $this->deferral->defer('account.request_login_code', fn() => $this->mail($challengeId, $code, $email));
 
         return new RequestLoginCodeOutput($challengeId);
     }
 
-    private function open(string $challengeId, EmailAddress $email): void
+    private function mail(string $challengeId, #[SensitiveParameter] string $code, EmailAddress $email): void
     {
-        $owner = $this->members->identify($email)?->memberId;
-        $code = $this->codeGenerator->newCode();
-        $codeHash = $this->codeHasher->hash($challengeId, $code);
-        $now = $this->clock->now();
+        $memberId = $this->members->identify($email)?->memberId;
+        if (null === $memberId) {
+            return;
+        }
 
-        $this->transaction->run(function () use ($email, $owner, $challengeId, $code, $codeHash, $now): void {
-            $memberId = null !== $owner && $this->keepsAddressUntilCommit($owner, $email) ? $owner : null;
-            $this->challenges->add(LoginChallenge::open($challengeId, $memberId, $codeHash, $now));
-            if (null === $memberId) {
+        $this->transaction->run(function () use ($email, $memberId, $challengeId, $code): void {
+            if (!$this->keepsAddressUntilCommit($memberId, $email)) {
                 return;
             }
 
+            $this->challenges->forUpdate($challengeId)?->bindTo($memberId);
             $this->auditTrail->record(new AuditedAction('account.login_code_requested', 'member', $memberId));
             $this->notifier->send(new Notification($memberId, 'account.login_code', [
                 'code' => LoginCode::shown($code),

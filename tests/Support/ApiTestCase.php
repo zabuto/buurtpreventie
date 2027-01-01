@@ -56,7 +56,7 @@ abstract class ApiTestCase extends WebTestCase
             'Ingelogd L.',
             [] === $roles ? [Role::Walker] : \array_values($roles),
         );
-        $client->loginUser(new MemberUser($member->id(), $member->roles()), 'browser', [TokenExecutionContext::CHANNEL => Channel::Web]);
+        $client->loginUser(new MemberUser($member->id(), $member->roles(), ''), 'browser', [TokenExecutionContext::CHANNEL => Channel::Web]);
 
         return $member;
     }
