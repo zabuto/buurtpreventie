@@ -7,6 +7,7 @@ namespace App\Patrol\UseCase\ReportRoundResult;
 use App\Patrol\Domain\Catalogue\OutcomeRepository;
 use App\Patrol\Domain\Round\RoundRepository;
 use App\Shared\Domain\AccessDenied;
+use App\Shared\Domain\ActingMember;
 use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\AuditTrail;
 use App\Shared\Domain\Authorization;
@@ -30,6 +31,7 @@ final readonly class ReportRoundResultHandler
         private Transaction $transaction,
         private ClockInterface $clock,
         private ExecutionContext $executionContext,
+        private ActingMember $actingMember,
     ) {
     }
 
@@ -39,6 +41,7 @@ final readonly class ReportRoundResultHandler
         $authorId = $actor->memberId;
 
         return $this->transaction->run(function () use ($input, $authorId): ReportRoundResultOutput {
+            $this->actingMember->ensureKeepsRolesUntilCommit('report.submit');
             $round = $this->rounds->getForUpdate(Uuid::fromString($input->roundId));
             $this->authorization->denyUnlessGranted('report.submit', $round);
 

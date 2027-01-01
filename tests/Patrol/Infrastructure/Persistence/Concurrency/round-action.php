@@ -12,6 +12,7 @@ declare(strict_types=1);
  *        php round-action.php delete-comment|delete-report <comment or report id> <coordinator id>
  *        php round-action.php deactivate|reactivate|demote|make-admin <member id> <admin id>
  *        php round-action.php sign-up-other|remove-other|change-other|delete-other <round id> <coordinator id> <member id>
+ *        php round-action.php comment-other|report-other <round id> <coordinator id> [<outcome id>, for report-other]
  *        php round-action.php limit-walkers|reset-mcp|upload-logo <any id> <admin id>
  *        php round-action.php invite <member id> <admin id>
  *        php round-action.php change-phone|request-code|log-in|fail-log-in|check-password|use-code|accept-invitation|set-password|create-token <member id> <member id>
@@ -90,9 +91,19 @@ $adminActions = [
     'restore-outcome',
     'rename-outcome',
 ];
+$coordinatorActions = [
+    'delete-comment',
+    'delete-report',
+    'sign-up-other',
+    'remove-other',
+    'change-other',
+    'delete-other',
+    'comment-other',
+    'report-other',
+];
 $role = match (true) {
     \in_array($action, $adminActions, strict: true) => Role::Admin,
-    \in_array($action, ['delete-comment', 'delete-report', 'sign-up-other', 'remove-other', 'change-other', 'delete-other'], strict: true) => Role::Coordinator,
+    \in_array($action, $coordinatorActions, strict: true) => Role::Coordinator,
     default => Role::Walker,
 };
 
@@ -103,10 +114,10 @@ try {
         static fn(): mixed => match ($action) {
             'sign-up' => ($handlers->signUp)(new SignUpForRound($subjectId)),
             'cancel' => ($handlers->cancel)(new CancelRound($subjectId)),
-            'report' => ($handlers->report)(new ReportRoundResult($subjectId, $outcomeOrMemberId)),
+            'report', 'report-other' => ($handlers->report)(new ReportRoundResult($subjectId, $outcomeOrMemberId)),
             'change' => ($handlers->change)(new ChangeRound($subjectId, startNote: 'At the entrance')),
             'delete' => ($handlers->delete)(new DeleteRound($subjectId)),
-            'comment' => ($handlers->comment)(new AddRoundComment($subjectId, 'Lantern broken')),
+            'comment', 'comment-other' => ($handlers->comment)(new AddRoundComment($subjectId, 'Lantern broken')),
             'plan' => ($handlers->create)(new CreateRound(new DateTimeImmutable('+1 day')->format(\DATE_ATOM), meetingPointId: $subjectId)),
             'archive-meeting-point' => ($handlers->archiveMeetingPoint)(new ArchiveMeetingPoint($subjectId)),
             'restore-meeting-point' => ($handlers->restoreMeetingPoint)(new RestoreMeetingPoint($subjectId)),

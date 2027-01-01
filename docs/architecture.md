@@ -218,8 +218,9 @@ sets; an action no voter decides on is refused.
 The voters decide on the roles the request came in with. A handler that manages a member or acts on a round of others also
 calls `ActingMember::ensureKeepsRolesUntilCommit()` inside its transaction, before it locks the round: that locks the
 acting member, together with the member the action is about, in the order of their ids, and refuses with `access_denied`
-once a role is gone or the member is inactive. Writing a report or comment does not ask it: both rest on walking the
-round. Nor does `ResetMcpAllowed`, which only takes access away.
+once a role is gone or the member is inactive. `ResetMcpAllowed` and `RevokeMemberApiTokens` do not ask it, as they only
+take access away, and neither does `InviteMember`: the link goes to the member, and one an admin saw as well opens
+nothing once they are no active admin.
 
 **Errors.** Under `/api/` and `/mcp`, `Shared\Infrastructure\Http\ProblemResponder` turns every failure into
 `application/problem+json` (RFC 9457): a `StateConflict` is 409, an `InvalidValue` 422, `NotFound` 404,
