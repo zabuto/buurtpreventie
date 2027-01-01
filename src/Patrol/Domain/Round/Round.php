@@ -46,7 +46,8 @@ final class Round
     private Collection $participations;
 
     /**
-     * Holds the one report of the round at most; a unique key on the round enforces it.
+     * Holds the one report of the round at most; a unique key on the round enforces it. A collection loads when it is
+     * read, while Doctrine queries the inverse side of a one-to-one for every round it loads.
      *
      * @var Collection<int, RoundReport>
      */
@@ -291,7 +292,7 @@ final class Round
      *
      * @return Withdrawal|null null when the round has started and nothing changed
      */
-    public function withdrawInactiveMember(Uuid $memberId, DateTimeImmutable $now): ?Withdrawal
+    public function withdrawUnlessStarted(Uuid $memberId, DateTimeImmutable $now): ?Withdrawal
     {
         if ($this->hasStarted($now)) {
             return null;

@@ -13,7 +13,7 @@ final class RecordingCurrentSession implements CurrentSession
     /** @var list<Uuid> */
     public array $kept = [];
 
-    public bool $counts = true;
+    public bool $countsUntilCommit = true;
 
     #[Override]
     public function keepAfterNewPassword(Uuid $memberId): void
@@ -24,6 +24,6 @@ final class RecordingCurrentSession implements CurrentSession
     #[Override]
     public function countsUntilCommit(): bool
     {
-        return $this->counts;
+        return $this->countsUntilCommit;
     }
 }

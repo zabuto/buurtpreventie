@@ -52,8 +52,10 @@ final class LoginCodeAuthenticator extends AbstractAuthenticator
             throw new LoginRefused('unknown_challenge', problem: 'login_code_ended');
         }
 
+        $throttlingKey = \substr($challengeId, 0, 64);
+
         return new SelfValidatingPassport(
-            new UserBadge(\substr($challengeId, 0, 64), fn(): UserInterface => $this->check->member($challengeId, $code)),
+            new UserBadge($throttlingKey, fn(): UserInterface => $this->check->accept($challengeId, $code)),
             [new RememberMeBadge($payload->rememberMe())],
         );
     }

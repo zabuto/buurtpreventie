@@ -88,10 +88,12 @@ final class ConfirmationAuthenticator extends AbstractAuthenticator
             throw new LoginRefused('unknown_challenge', problem: 'login_code_ended');
         }
 
+        $throttlingKey = \substr($challengeId, 0, 64);
+
         return new Passport(
-            new UserBadge(\substr($challengeId, 0, 64), fn(): UserInterface => $this->users->loadUserByIdentifier($member->getUserIdentifier())),
+            new UserBadge($throttlingKey, fn(): UserInterface => $this->users->loadUserByIdentifier($member->getUserIdentifier())),
             new CustomCredentials(
-                fn(#[SensitiveParameter] mixed $code): bool => $this->codeCheck->confirms($member, $challengeId, \is_string($code) ? $code : ''),
+                fn(#[SensitiveParameter] mixed $code): bool => $this->codeCheck->confirm($member, $challengeId, \is_string($code) ? $code : ''),
                 $payload->text('code'),
             ),
         );
@@ -102,7 +104,7 @@ final class ConfirmationAuthenticator extends AbstractAuthenticator
         return new Passport(
             new UserBadge($member->getUserIdentifier(), $this->users->loadUserByIdentifier(...)),
             new CustomCredentials(
-                fn(#[SensitiveParameter] mixed $password, UserInterface $user): bool => $this->passwordCheck->password($user, $password),
+                fn(#[SensitiveParameter] mixed $password, UserInterface $user): bool => $this->passwordCheck->verify($user, $password),
                 $payload->text('password'),
             ),
         );

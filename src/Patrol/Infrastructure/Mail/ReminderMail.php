@@ -48,14 +48,11 @@ final readonly class ReminderMail implements MailComposer
             ];
         }
 
+        $first = $rounds[0] ?? throw new LogicException('A reminder names at least one round.');
+
         return $this->renderer->render(
             $branding,
-            $this->translator->trans(
-                'round.reminder.subject',
-                ['date' => $rounds[0]['date'] ?? throw new LogicException('A reminder names at least one round.')],
-                'mail',
-                $locale,
-            ),
+            $this->translator->trans('round.reminder.subject', ['date' => $first['date']], 'mail', $locale),
             'round/reminder',
             ['rounds' => $rounds],
         );

@@ -57,7 +57,7 @@ final readonly class ChangeRoundHandler
             $this->authorization->denyUnlessGranted('round.change', $round);
 
             $before = self::fields($round);
-            $wasReminded = $round->isReminded();
+            $wasRemindedBeforeChange = $round->isReminded();
             $round->change(
                 new RoundStart(
                     $input->startsAt instanceof Unchanged ? $round->startsAt() : new DateTimeImmutable($input->startsAt),
@@ -67,25 +67,24 @@ final readonly class ChangeRoundHandler
                 $this->clock->now(),
             );
 
-            $changes = [];
-            foreach (self::fields($round) as $field => $value) {
-                if ($value === $before[$field]) {
-                    continue;
-                }
-
-                $changes[$field] = ['old' => $before[$field], 'new' => $value];
-            }
-
+            $changes = self::changes($before, self::fields($round));
             if ([] !== $changes) {
                 $this->auditTrail->record(new AuditedAction('round.changed', 'round', $round->id(), $changes));
             }
             if (!\array_key_exists('startsAt', $changes) && !\array_key_exists('meetingPoint', $changes)) {
                 return;
             }
-            if ($wasReminded || $this->reminders->mayHaveGoneOutFor($round, ($this->leadTime)(new GetReminderLeadTime())->daysAhead, $this->clock->now())) {
+            if ($wasRemindedBeforeChange || $this->reminderMayHaveMissed($round)) {
                 $this->tellOtherWalkers($round, $before['startsAt']);
             }
         });
+    }
+
+    private function reminderMayHaveMissed(Round $round): bool
+    {
+        $daysAhead = ($this->leadTime)(new GetReminderLeadTime())->daysAhead;
+
+        return $this->reminders->mayHaveGoneOutFor($round, $daysAhead, $this->clock->now());
     }
 
     private function tellOtherWalkers(Round $round, string $previousStartsAt): void
@@ -122,5 +121,25 @@ final readonly class ChangeRoundHandler
             'meetingPoint' => $round->meetingPoint()?->id()->toRfc4122(),
             'startNote' => $round->startNote(),
         ];
+    }
+
+    /**
+     * @param array<string, string|null> $before
+     * @param array<string, string|null> $after with the fields of $before
+     *
+     * @return array<string, array{old: string|null, new: string|null}> the fields that differ
+     */
+    private static function changes(array $before, array $after): array
+    {
+        $changes = [];
+        foreach ($after as $field => $value) {
+            if ($value === $before[$field]) {
+                continue;
+            }
+
+            $changes[$field] = ['old' => $before[$field], 'new' => $value];
+        }
+
+        return $changes;
     }
 }

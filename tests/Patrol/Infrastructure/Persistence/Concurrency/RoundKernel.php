@@ -98,7 +98,7 @@ abstract class RoundKernel extends KernelTestCase
     /**
      * Acts from a browser session that began before the race: with the version of the credentials read at this moment.
      */
-    public static function inASession(): void
+    public static function startSession(): void
     {
         $token = self::service(TokenStorageInterface::class)->getToken();
         $user = $token?->getUser();

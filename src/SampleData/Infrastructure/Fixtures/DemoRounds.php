@@ -37,11 +37,11 @@ final readonly class DemoRounds
             $daytimeTime = self::DAYTIME[$random->getInt(0, \count(self::DAYTIME) - 1)];
 
             if ($evening) {
-                $this->round(DemoRound::draw($random, $index++, $neighbourhood), SampleCalendar::day($now, $day, $eveningTime), $now, $neighbourhood);
+                $this->playRound(DemoRound::draw($random, $index++, $neighbourhood), SampleCalendar::day($now, $day, $eveningTime), $now, $neighbourhood);
             }
             // A round earlier today may lie before or after now, which would make the pattern depend on the hour.
             if ($daytime && 0 !== $day) {
-                $this->round(DemoRound::draw($random, $index++, $neighbourhood), SampleCalendar::day($now, $day, $daytimeTime), $now, $neighbourhood);
+                $this->playRound(DemoRound::draw($random, $index++, $neighbourhood), SampleCalendar::day($now, $day, $daytimeTime), $now, $neighbourhood);
             }
         }
     }
@@ -49,7 +49,7 @@ final readonly class DemoRounds
     /**
      * Creates the round and lets the buddies sign up between its creation and its start, or now if that comes first.
      */
-    private function round(DemoRound $round, DateTimeImmutable $startsAt, DateTimeImmutable $now, Neighbourhood $neighbourhood): void
+    private function playRound(DemoRound $round, DateTimeImmutable $startsAt, DateTimeImmutable $now, Neighbourhood $neighbourhood): void
     {
         $createdAt = \min($startsAt->modify(\sprintf('-%d days', $round->leadDays)), $now->modify(\sprintf('-%d hours', $round->leadDays)));
         $lastSignUp = \min($startsAt->modify('-1 hour'), $now);

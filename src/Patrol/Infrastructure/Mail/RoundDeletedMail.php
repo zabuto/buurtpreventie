@@ -18,7 +18,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 /**
  * The round is deleted by the time this mail is written, so it takes the start from the message.
  */
-final readonly class RoundCancelledMail implements MailComposer
+final readonly class RoundDeletedMail implements MailComposer
 {
     public function __construct(
         private MailRenderer $renderer,
@@ -30,7 +30,7 @@ final readonly class RoundCancelledMail implements MailComposer
     #[Override]
     public function type(): string
     {
-        return 'round.cancelled';
+        return 'round.deleted';
     }
 
     #[Override]
@@ -42,8 +42,8 @@ final readonly class RoundCancelledMail implements MailComposer
 
         return $this->renderer->render(
             $branding,
-            $this->translator->trans('round.cancelled.subject', ['date' => $date], 'mail', $locale),
-            'round/cancelled',
+            $this->translator->trans('round.deleted.subject', ['date' => $date], 'mail', $locale),
+            'round/deleted',
             ['date' => $date, 'time' => LocalDateText::time($startsAt, $locale), 'link' => $this->appUrl->to('app/')],
         );
     }

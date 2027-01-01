@@ -64,8 +64,8 @@ final readonly class GdBrandImageConverter
     private static function transparentCanvas(int $width, int $height): GdImage
     {
         $canvas = \imagecreatetruecolor($width, $height);
-        \imagealphablending($canvas, false);
-        \imagesavealpha($canvas, true);
+        \imagealphablending($canvas, enable: false);
+        \imagesavealpha($canvas, enable: true);
         \imagefill($canvas, 0, 0, (int) \imagecolorallocatealpha($canvas, 0, 0, 0, 127));
 
         return $canvas;

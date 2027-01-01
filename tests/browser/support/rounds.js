@@ -28,7 +28,7 @@ export function round(startsAt, walkers, more = {}) {
         id: `0193a000-0000-7000-8000-${String(number).padStart(12, '0')}`,
         startsAt,
         daypart: 'evening',
-        status: 'planned',
+        status: walkers.length < 2 ? 'seeking_buddy' : 'staffed',
         walkerCount: walkers.length,
         minimumWalkers: 2,
         maximumWalkers: 7,

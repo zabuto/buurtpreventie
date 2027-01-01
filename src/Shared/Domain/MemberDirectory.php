@@ -44,7 +44,7 @@ interface MemberDirectory
      *
      * @return MemberIdentity|null null when no member has the address; an erased member has none
      */
-    public function identify(EmailAddress $email): ?MemberIdentity;
+    public function identityByEmail(EmailAddress $email): ?MemberIdentity;
 
     /**
      * The address mail for the member goes to.

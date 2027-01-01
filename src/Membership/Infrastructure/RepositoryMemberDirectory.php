@@ -70,7 +70,7 @@ final readonly class RepositoryMemberDirectory implements MemberDirectory
     }
 
     #[Override]
-    public function identify(EmailAddress $email): ?MemberIdentity
+    public function identityByEmail(EmailAddress $email): ?MemberIdentity
     {
         $member = $this->members->ofEmail($email);
 

@@ -53,12 +53,8 @@ final readonly class SendRemindersHandler
 
         $this->transaction->run(function (): void {
             $now = $this->clock->now();
-            $day = LocalDay::of($now);
-            for ($days = ($this->leadTime)(new GetReminderLeadTime())->daysAhead; $days > 0; --$days) {
-                $day = $day->next();
-            }
-
-            $rounds = $this->rounds->betweenForUpdate($day->startsAt(), $day->endsAt());
+            $remindedDay = LocalDay::of($now)->daysAfter(($this->leadTime)(new GetReminderLeadTime())->daysAhead);
+            $rounds = $this->rounds->betweenForUpdate($remindedDay->startsAt(), $remindedDay->endsAt());
 
             foreach ($this->reminders->due($rounds, $this->activeWalkerIds($rounds)) as $reminder) {
                 $this->remind($reminder, $now);

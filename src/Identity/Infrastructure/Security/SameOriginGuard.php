@@ -22,7 +22,7 @@ use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 #[AsEventListener(event: KernelEvents::REQUEST, priority: 9)]
 final readonly class SameOriginGuard
 {
-    public const string TOKEN_ID = 'api';
+    public const string CSRF_TOKEN_ID = 'api';
     private const string HEADER = 'csrf-token';
 
     public function __construct(
@@ -44,8 +44,10 @@ final readonly class SameOriginGuard
             return;
         }
 
-        $value = $request->headers->get(self::HEADER) ?? $this->csrfTokens->getToken(self::TOKEN_ID)->getValue();
-        if (!$this->csrfTokens->isTokenValid(new CsrfToken(self::TOKEN_ID, $value))) {
+        // Symfony gives a public value here, which proves nothing: only the origin headers can pass the request then.
+        $placeholder = $this->csrfTokens->getToken(self::CSRF_TOKEN_ID)->getValue();
+        $value = $request->headers->get(self::HEADER) ?? $placeholder;
+        if (!$this->csrfTokens->isTokenValid(new CsrfToken(self::CSRF_TOKEN_ID, $value))) {
             throw new CsrfCheckFailed();
         }
     }

@@ -41,10 +41,7 @@ final readonly class PlanWeekPrompt
     {
         $start = null === $weekStart
             ? LocalTime::of($this->clock->now())->modify('next monday midnight')
-            : DateTimeImmutable::createFromFormat('!Y-m-d', $weekStart, new DateTimeZone(LocalTime::ZONE));
-        if (false === $start || null !== $weekStart && $start->format('Y-m-d') !== $weekStart) {
-            throw new PromptGetException(\sprintf('The date "%s" is not in the format YYYY-MM-DD.', $weekStart));
-        }
+            : self::dayOf($weekStart);
 
         $config = ($this->config)(new GetPublicConfig());
         $from = $start->format(\DATE_ATOM);
@@ -60,5 +57,19 @@ final readonly class PlanWeekPrompt
                 \sprintf('Write in %s.', LanguageName::of($config->language)),
             ]),
         ]];
+    }
+
+    /**
+     * @throws PromptGetException for a date in another format or one that is not in the calendar
+     */
+    private static function dayOf(string $date): DateTimeImmutable
+    {
+        $day = DateTimeImmutable::createFromFormat('!Y-m-d', $date, new DateTimeZone(LocalTime::ZONE));
+        // createFromFormat() turns 2027-02-30 into 2 March.
+        if (false === $day || $day->format('Y-m-d') !== $date) {
+            throw new PromptGetException(\sprintf('The date "%s" is not in the format YYYY-MM-DD.', $date));
+        }
+
+        return $day;
     }
 }

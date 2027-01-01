@@ -19,7 +19,7 @@ final class RandomSecretGeneratorTest extends TestCase
     #[Test]
     public function it_makes_a_secret_that_an_api_token_accepts(): void
     {
-        $secret = new RandomSecretGenerator()->newSecret();
+        $secret = new RandomSecretGenerator()->newApiTokenSecret();
 
         $token = ApiToken::issue(
             Uuid::v7(),
@@ -36,7 +36,7 @@ final class RandomSecretGeneratorTest extends TestCase
     {
         $generator = new RandomSecretGenerator();
 
-        $this->assertNotSame($generator->newSecret(), $generator->newSecret());
+        $this->assertNotSame($generator->newApiTokenSecret(), $generator->newApiTokenSecret());
     }
 
     #[Test]

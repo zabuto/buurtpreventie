@@ -25,7 +25,7 @@ const ENDPOINTS = {
 // Relative to the page, so the app also works in a folder of a website.
 const BASE = '../api/v1';
 const PROBLEM_TYPE = 'urn:buurtpreventie:problem:';
-const ANSWER_WITHIN = 10_000;
+const ANSWER_WITHIN_IN_MS = 10_000;
 
 /** The API refused the request; `code` names the reason, as docs/architecture.md lists them. */
 export class ApiError extends Error {
@@ -133,7 +133,7 @@ export async function call(name, options) {
 async function changesSaved() {
     const answers = [...waiting].filter(({ isChange }) => isChange).map(({ answer }) => answer);
     let timer;
-    const limit = new Promise((resolve) => { timer = setTimeout(resolve, ANSWER_WITHIN); });
+    const limit = new Promise((resolve) => { timer = setTimeout(resolve, ANSWER_WITHIN_IN_MS); });
     await Promise.race([Promise.allSettled(answers), limit]);
     clearTimeout(timer);
 }
@@ -174,7 +174,7 @@ export function callInTime(name, options) {
  */
 export async function inTime(request) {
     const limit = new AbortController();
-    const timer = setTimeout(() => limit.abort(), ANSWER_WITHIN);
+    const timer = setTimeout(() => limit.abort(), ANSWER_WITHIN_IN_MS);
     try {
         return await request(limit.signal);
     } catch (error) {

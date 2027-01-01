@@ -71,7 +71,7 @@ const LINES = {
 };
 
 /** What happened, for an entry of GET /me/activity. An action without a line never shows its code. */
-export function happened(entry) {
+export function describeEntry(entry) {
     const line = LINES[entry.action.replace('.', '_')];
     const key = typeof line === 'function' ? line(entry) : line;
     const { roundStartsAt } = entry;

@@ -31,9 +31,9 @@ final readonly class TestSet implements FixtureSet
     public function load(DateTimeImmutable $now): array
     {
         $at = $now->modify('-1 day');
-        $admin = $this->members->firstAdmin($at, new SampleProfile(SampleProfile::FIRST_ADMIN_EMAIL, 'Bea Beheer', 'Bea', '06 0000 0001'));
-        $this->patrol->meetingPoint($admin, $at, 'Buurthuis');
-        $this->patrol->standardOutcomes($admin, $at);
+        $admin = $this->members->addFirstAdmin($at, new SampleProfile(SampleProfile::FIRST_ADMIN_EMAIL, 'Bea Beheer', 'Bea', '06 0000 0001'));
+        $this->patrol->createMeetingPoint($admin, $at, 'Buurthuis');
+        $this->patrol->createStandardOutcomes($admin, $at);
 
         return [];
     }

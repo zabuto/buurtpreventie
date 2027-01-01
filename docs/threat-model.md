@@ -135,12 +135,12 @@ legacy import.
     one password hash, then `login_failed`. What only the address of a member needs, such as the audit entry or the
     owner of a login code, happens once the answer has left and without an actor, so the activity of whoever asks does
     not show it. A login without a password is refused before the address is looked up, as the hasher does not hash an
-    empty one. Enforced: `PasswordCheck::activeMember`, `PasswordCheck::password`, `LoginCredentials::of`,
+    empty one. Enforced: `PasswordCheck::activeMember`, `PasswordCheck::verify`, `LoginCredentials::of`,
     `LoginRecorder::failed`, `RequestLoginCodeHandler`, `AnswerTimeTest`.
   - I2 A login code is accepted only for a known, unused, unexpired challenge within its attempts, of an active member,
     and the attempt is stored before the answer. To confirm a session it is accepted only for the member of that
     session; a challenge of anyone else ends alike and stays unused. A used code and a new password end the other codes
-    of the member. Enforced: `LoginCodeCheck::member`, `LoginCodeCheck::confirms`, `SetPasswordHandler`.
+    of the member. Enforced: `LoginCodeCheck::accept`, `LoginCodeCheck::confirm`, `SetPasswordHandler`.
   - I48 A login, a confirmation and a new password give the session a new id and end the one before it, so a copy of the
     earlier cookie is never recent along with the member and ends with a new password. Enforced:
     `LoginResponses::succeeded`, `TokenCurrentSession`.
@@ -256,7 +256,7 @@ legacy import.
 - input: round facts such as the name of a meeting point, setting values (name, colours, contact), token names, login
   codes and invitation secrets
 - invariants:
-  - I27 A round mail names no walker, phone number, address or note. Enforced: `RoundFacts`, `RoundCancelledMail`.
+  - I27 A round mail names no walker, phone number, address or note. Enforced: `RoundFacts`, `RoundDeletedMail`.
   - I28 Member and setting text is HTML-escaped in mail: Twig's default escaping, with no `raw` filter under
     `templates/`. The name of an API token stands between quotation marks and holds no line break or web address.
     Enforced: `MailRenderer`, `CreateApiToken`, the Opengrep rules `twig-raw-filter` and `twig-autoescape-disabled`.

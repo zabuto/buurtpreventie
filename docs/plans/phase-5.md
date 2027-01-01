@@ -789,7 +789,7 @@ gebruikt.
       [USWDS, 404 page](https://designsystem.digital.gov/templates/404-page),
       [CMS, 404 page guidance](https://design.cms.gov/patterns/404-page-guidance/),
       [GOV.UK, Page not found pages](https://design-system.service.gov.uk/patterns/page-not-found-pages) en
-      [GOV.UK, WCAG 2.2](https://design-system.service.gov.uk/accessibility/WCAG-2.2).
+      [W3C, WCAG 2.2](https://www.w3.org/TR/WCAG22/).
     - **Tests**: een browsertest per regel uit de tabel van de router, met de focus op de `h1` en de juiste
       `<title>`; een ronde vanuit Kalender heeft Kalender actief, Mijn account en In aanbouw vanuit Mijn account
       geen tabblad, een ronde of doodlopend scherm uit een mail geen tabblad; een modaal scherm en een scherm zonder inloggen hebben

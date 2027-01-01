@@ -10,6 +10,8 @@ are in `docs/plans/` (Dutch).
 See [docs/getting-started.md](docs/getting-started.md). Report a vulnerability privately, see
 [SECURITY.md](SECURITY.md).
 
+To put the app on a server, see [docs/admin-guide/installation.md](docs/admin-guide/installation.md).
+
 Members connect an AI client through the MCP server of their own app, see
 [docs/user-guide/mcp.md](docs/user-guide/mcp.md).
 
@@ -30,8 +32,9 @@ Buurtpreventie is voor buurtpreventieteams die samen door de wijk lopen. Lopers 
 een loopmaatje en melden na afloop terug. De ontwikkeling gebeurt op de branch `develop`. De branch `main`
 bevat alleen uitgebrachte versies die klaar zijn voor gebruik. Elke versie heeft een tag `vX.Y.Z`. De plannen staan in
 `docs/plans/`. De overige documentatie in `docs/` is in het Engels; begin bij
-[docs/getting-started.md](docs/getting-started.md). Een AI-app koppel je via de MCP-server van je eigen app, zie
-[docs/user-guide/mcp.md](docs/user-guide/mcp.md). Een kwetsbaarheid meld je privé, zie
+[docs/getting-started.md](docs/getting-started.md). Hoe je de app op een server zet, staat in
+[docs/admin-guide/installation.md](docs/admin-guide/installation.md). Een AI-app koppel je via de MCP-server van je
+eigen app, zie [docs/user-guide/mcp.md](docs/user-guide/mcp.md). Een kwetsbaarheid meld je privé, zie
 [SECURITY.md](SECURITY.md).
 
 Vrij te gebruiken voor niet-commerciële doelen onder PolyForm Noncommercial 1.0.0, bedoeld voor

@@ -16,10 +16,10 @@ namespace App\Settings\Domain;
 final readonly class BrandPalette
 {
     public const string LIGHT_BACKGROUND = '#ffffff';
-    public const string LIGHT_PAGE = '#f6f7f9';
-    public const string DARK_BACKGROUND = '#1c2026';
-    private const float TEXT = 4.5;
-    private const float GRAPHICS = 3.0;
+    public const string DARKEST_LIGHT_SURFACE = '#f6f7f9';
+    public const string LIGHTEST_DARK_SURFACE = '#1c2026';
+    private const float TEXT_RATIO = 4.5;
+    private const float GRAPHICS_RATIO = 3.0;
 
     /**
      * @throws InsufficientContrast for the first colour without enough contrast against its background
@@ -30,16 +30,16 @@ final readonly class BrandPalette
         public Color $primaryDark,
         public Color $accentDark,
     ) {
-        $light = Color::fromHex(self::LIGHT_PAGE);
-        $dark = Color::fromHex(self::DARK_BACKGROUND);
+        $light = Color::fromHex(self::DARKEST_LIGHT_SURFACE);
+        $dark = Color::fromHex(self::LIGHTEST_DARK_SURFACE);
 
-        self::require(SettingName::PrimaryColor, $primary, $light, self::TEXT);
-        self::require(SettingName::AccentColor, $accent, $light, self::GRAPHICS);
-        self::require(SettingName::PrimaryDarkColor, $primaryDark, $dark, self::TEXT);
-        self::require(SettingName::AccentDarkColor, $accentDark, $dark, self::GRAPHICS);
+        self::requireContrast(SettingName::PrimaryColor, $primary, $light, self::TEXT_RATIO);
+        self::requireContrast(SettingName::AccentColor, $accent, $light, self::GRAPHICS_RATIO);
+        self::requireContrast(SettingName::PrimaryDarkColor, $primaryDark, $dark, self::TEXT_RATIO);
+        self::requireContrast(SettingName::AccentDarkColor, $accentDark, $dark, self::GRAPHICS_RATIO);
     }
 
-    private static function require(SettingName $setting, Color $color, Color $background, float $required): void
+    private static function requireContrast(SettingName $setting, Color $color, Color $background, float $required): void
     {
         $ratio = $color->contrastWith($background);
         if ($ratio < $required) {

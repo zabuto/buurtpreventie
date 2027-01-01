@@ -53,6 +53,20 @@ final class LocalDayTest extends TestCase
         $this->assertSame('2026-10-25', $day->next()->date());
     }
 
+    #[Test]
+    public function it_moves_several_local_days_ahead_across_the_clock_change(): void
+    {
+        $day = LocalDay::of(new DateTimeImmutable('2026-10-24T18:00:00+00:00'));
+
+        $this->assertSame(
+            '2026-10-26T23:00:00+00:00',
+            $day
+                ->daysAfter(3)
+                ->startsAt()
+                ->format(\DATE_ATOM),
+        );
+    }
+
     /**
      * @return iterable<string, array{int, string}>
      */

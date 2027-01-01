@@ -99,21 +99,13 @@ final class ChainVerifier
     }
 
     /**
-     * @param callable(ChainLink): bool $confirms whether the next entry or the head links to a stored hash
+     * @param callable(ChainLink): bool $isLinkedTo whether the next entry or the head links to a stored hash
      */
-    private function judgeSuspect(callable $confirms): void
+    private function judgeSuspect(callable $isLinkedTo): void
     {
         $link = $this->suspect?->chainLink();
-        $this->judge(null !== $link && $confirms($link));
-    }
-
-    /**
-     * @param bool $confirmed whether the next entry or the head links to the stored hash of the suspect
-     */
-    private function judge(bool $confirmed): void
-    {
         $this->break = new ChainBreak(
-            $confirmed ? ChainBreakReason::ChangedContent : ChainBreakReason::InsertedOrRelinked,
+            null !== $link && $isLinkedTo($link) ? ChainBreakReason::ChangedContent : ChainBreakReason::InsertedOrRelinked,
             $this->previous->position + 1,
         );
         $this->suspect = null;

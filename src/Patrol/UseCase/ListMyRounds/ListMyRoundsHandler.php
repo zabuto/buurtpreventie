@@ -54,12 +54,12 @@ final readonly class ListMyRoundsHandler
             $view,
             $now,
             $period,
-            match ($view) {
+            newestFirst: match ($view) {
                 WalkerRoundView::Upcoming => false,
                 WalkerRoundView::ToReport => true,
                 WalkerRoundView::All => 'desc' === $input->order,
             },
-            $input->limit,
+            limit: $input->limit,
         ));
 
         $walkers = $this->walkerNames->perRound($rounds);

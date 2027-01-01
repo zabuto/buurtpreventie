@@ -143,7 +143,7 @@ final class WithdrawFromRoundHandlerTest extends TestCase
     {
         $round = $this->round($this->piet, $this->jan);
 
-        $this->handler(mails: new FakeWithdrawalMails(free: false))(new WithdrawFromRound($round->id()->toRfc4122()));
+        $this->handler(mails: new FakeWithdrawalMails(hasFreeTurn: false))(new WithdrawFromRound($round->id()->toRfc4122()));
 
         $this->assertSame([false, 1, []], [$round->isSignedUp($this->jan), \count($this->auditTrail->recorded), $this->notifier->sent]);
     }

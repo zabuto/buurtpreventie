@@ -52,6 +52,6 @@ round.changed.subject: Je ronde van {date} is gewijzigd
 round.changed.intro: 'De datum, de tijd of het startpunt van je ronde is gewijzigd. Dit is het nieuwe plan:'
 round.changed.withdraw: Kun je dan niet? Meld je dan af in de app.
 
-round.cancelled.subject: De ronde van {date} gaat niet door
-round.cancelled.intro: De ronde van {date} om {time} gaat niet door. Hij staat niet meer in de planning. Je hoeft niets te doen.
-round.cancelled.button: Open de app
+round.deleted.subject: De ronde van {date} gaat niet door
+round.deleted.intro: De ronde van {date} om {time} gaat niet door. Hij staat niet meer in de planning. Je hoeft niets te doen.
+round.deleted.button: Open de app

@@ -41,24 +41,26 @@ final readonly class LoginCodeCheck
      * @throws LoginRefused login_code_wrong with the attempts left, or login_code_ended for a challenge that is
      *                      unknown, used, expired, out of attempts or of a member who is no longer active
      */
-    public function member(string $challengeId, #[SensitiveParameter] string $typedCode): MemberUser
+    public function accept(string $challengeId, #[SensitiveParameter] string $typedCode): MemberUser
     {
-        // Found for the right code only: after a wrong one the extra query would tell of a member.
+        // Found for the right code only: the time of the extra query after a wrong one would tell of a member.
         $owner = 1 === \preg_match(self::CHALLENGE_FORMAT, $challengeId)
             ? $this->challenges->memberOpenedBy($challengeId, $this->codeHasher->hash($challengeId, LoginCode::typed($typedCode)))
             : null;
-        /** @var array{CodeAttempt, Uuid|null, int, MemberUser|null} $outcome */
-        $outcome = $this->transaction->run(function () use ($challengeId, $typedCode, $owner): array {
+        [[$attempt, $memberId, $attemptsLeft], $user] = $this->transaction->run(function () use ($challengeId, $typedCode, $owner): array {
             $user = null === $owner ? null : $this->activeMember($owner);
 
-            return [...$this->attempt($challengeId, $typedCode), $user];
+            return [$this->attempt($challengeId, $typedCode), $user];
         });
-        [$attempt, $memberId, $attemptsLeft, $user] = $outcome;
 
         return match (true) {
-            CodeAttempt::Wrong === $attempt => throw new LoginRefused('wrong_code', $memberId, 'login_code_wrong', $attemptsLeft),
-            CodeAttempt::Ended === $attempt => throw new LoginRefused(null === $memberId ? 'unknown_challenge' : 'code_ended', $memberId, 'login_code_ended'),
-            null === $user => throw new LoginRefused('member_inactive', $memberId, 'login_code_ended'),
+            CodeAttempt::Wrong === $attempt => throw new LoginRefused('wrong_code', $memberId, problem: 'login_code_wrong', attemptsLeft: $attemptsLeft),
+            CodeAttempt::Ended === $attempt => throw new LoginRefused(
+                null === $memberId ? 'unknown_challenge' : 'code_ended',
+                $memberId,
+                problem: 'login_code_ended',
+            ),
+            null === $user => throw new LoginRefused('member_inactive', $memberId, problem: 'login_code_ended'),
             default => $user,
         };
     }
@@ -81,14 +83,14 @@ final readonly class LoginCodeCheck
      * @throws LoginRefused login_code_wrong with the attempts left, or login_code_ended for a challenge that is not
      *                      an open one of this member
      */
-    public function confirms(MemberUser $user, string $challengeId, #[SensitiveParameter] string $typedCode): bool
+    public function confirm(MemberUser $user, string $challengeId, #[SensitiveParameter] string $typedCode): bool
     {
         [$attempt, , $attemptsLeft] = $this->attempt($challengeId, $typedCode, $user->memberId);
 
         return match ($attempt) {
             CodeAttempt::Accepted => true,
-            CodeAttempt::Wrong => throw new LoginRefused('wrong_code', $user->memberId, 'login_code_wrong', $attemptsLeft),
-            CodeAttempt::Ended => throw new LoginRefused('no_open_code', $user->memberId, 'login_code_ended'),
+            CodeAttempt::Wrong => throw new LoginRefused('wrong_code', $user->memberId, problem: 'login_code_wrong', attemptsLeft: $attemptsLeft),
+            CodeAttempt::Ended => throw new LoginRefused('no_open_code', $user->memberId, problem: 'login_code_ended'),
         };
     }
 

@@ -22,7 +22,7 @@ final class ApiToken
     /** \z, not $: $ also matches before a trailing newline. */
     private const string SECRET_FORMAT = '/^bpt_[0-9a-f]{64}\z/';
 
-    private const int USE_RECORDING_INTERVAL = 60;
+    private const int USE_RECORDING_INTERVAL_IN_SECONDS = 60;
 
     public const int MAXIMUM_LIFETIME_IN_DAYS = 365;
 
@@ -155,7 +155,7 @@ final class ApiToken
      */
     public function markUsed(DateTimeImmutable $now): bool
     {
-        if (null !== $this->lastUsedAt && ($now->getTimestamp() - $this->lastUsedAt->getTimestamp()) < self::USE_RECORDING_INTERVAL) {
+        if (null !== $this->lastUsedAt && ($now->getTimestamp() - $this->lastUsedAt->getTimestamp()) < self::USE_RECORDING_INTERVAL_IN_SECONDS) {
             return false;
         }
 

@@ -13,7 +13,7 @@ use Override;
 final readonly class RandomSecretGenerator implements SecretGenerator
 {
     #[Override]
-    public function newSecret(): string
+    public function newApiTokenSecret(): string
     {
         return 'bpt_' . \bin2hex(\random_bytes(32));
     }

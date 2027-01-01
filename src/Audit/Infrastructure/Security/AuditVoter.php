@@ -63,7 +63,8 @@ final readonly class AuditVoter implements CacheableVoterInterface
         return match ($attribute) {
             'audit.view_round_history' => $this->policy->mayViewRoundHistory($actor),
             'audit.view' => $this->policy->mayViewLog($actor),
-            default => $this->policy->mayEraseActorName($actor),
+            'audit.erase_actor_name' => $this->policy->mayEraseActorName($actor),
+            default => false,
         };
     }
 }

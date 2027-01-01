@@ -24,7 +24,10 @@ enum BrandImageKind: string
     /** A progressive JPEG has about ten; each costs a pass over every pixel, whatever it takes in bytes. */
     private const int MOST_SCANS = 32;
 
-    /** Raise its last digit when the drawing of the default icon changes, so browsers that cached the old one fetch it anew. */
+    /**
+     * Raise its last digit when the drawing of the default icon changes, so browsers that cached the old one fetch it
+     * anew. Its ten hexadecimal digits and the six of the colour make the 16 of a version.
+     */
     private const string DEFAULT_ICON_VERSION = 'defa017003';
 
     /** GIF animates and adds nothing over PNG; WebP and AVIF depend on how GD was built on a host. */
@@ -57,7 +60,7 @@ enum BrandImageKind: string
     public function renditions(): array
     {
         return match ($this) {
-            self::Logo => [new Rendition(512, 512, 512), new Rendition(128, 512, 128)],
+            self::Logo => [new Rendition(512, 512, 512), new Rendition(size: 128, maxWidth: 512, maxHeight: 128)],
             self::Icon => [new Rendition(512, 512, 512), new Rendition(192, 192, 192), new Rendition(180, 180, 180), new Rendition(32, 32, 32)],
         };
     }

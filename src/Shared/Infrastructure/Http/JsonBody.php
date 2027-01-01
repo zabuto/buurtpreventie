@@ -14,6 +14,9 @@ use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 #[Attribute(Attribute::TARGET_PARAMETER)]
 final class JsonBody extends MapRequestPayload
 {
+    /** Passes the validation of an id that the controller then takes from the path. */
+    public const string ID_FROM_PATH = '00000000-0000-7000-8000-000000000000';
+
     /**
      * @param array<string, mixed> $serializationContext
      */

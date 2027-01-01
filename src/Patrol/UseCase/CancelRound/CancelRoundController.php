@@ -28,7 +28,7 @@ final readonly class CancelRoundController
     public function __invoke(
         string $roundId,
         #[JsonBody(serializationContext: [
-            'default_constructor_arguments' => [CancelRound::class => ['roundId' => '00000000-0000-7000-8000-000000000000']],
+            'default_constructor_arguments' => [CancelRound::class => ['roundId' => JsonBody::ID_FROM_PATH]],
         ])]
         CancelRound $input = new CancelRound(''),
     ): Response {

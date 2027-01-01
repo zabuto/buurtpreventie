@@ -33,7 +33,7 @@ final readonly class ChangeMeetingPointController
     public function __invoke(
         string $meetingPointId,
         #[JsonBody(serializationContext: [
-            'default_constructor_arguments' => [ChangeMeetingPoint::class => ['meetingPointId' => '00000000-0000-7000-8000-000000000000']],
+            'default_constructor_arguments' => [ChangeMeetingPoint::class => ['meetingPointId' => JsonBody::ID_FROM_PATH]],
         ])]
         ChangeMeetingPoint $input,
     ): Response {

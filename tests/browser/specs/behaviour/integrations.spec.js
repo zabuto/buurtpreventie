@@ -233,7 +233,7 @@ test('the address of an integration the member does not have offers nothing to r
 });
 
 // A button for the one that is gone from the address would revoke another integration than the question names.
-test('another integration in the address takes the question and its button with it', async ({ page }) => {
+test('an address that changes to another integration asks about that one, and revokes only that one', async ({ page }) => {
     let answer = { tokens: [TABLET, SCRIPT] };
     const calls = await openQuestion(page, 'Claude on tablet', () => answer, { [`DELETE /me/tokens/${SCRIPT.id}`]: [204] });
     let arrive;
@@ -250,7 +250,7 @@ test('another integration in the address takes the question and its button with 
     expect(revoked(calls)).toEqual([`DELETE /me/tokens/${SCRIPT.id}`]);
 });
 
-test('a late answer for the previous address leaves the question for the current one', async ({ page }) => {
+test('a late answer for the previous address does not change which integration the page asks about', async ({ page }) => {
     let answer = { tokens: [TABLET, SCRIPT] };
     const calls = await openQuestion(page, 'Claude on tablet', () => answer);
     const before = lists(calls);
@@ -270,7 +270,7 @@ test('a late answer for the previous address leaves the question for the current
     await expect(confirm(page)).toBeVisible();
 });
 
-test('the question fetches the list once', async ({ page }) => {
+test('the page that asks whether to revoke fetches the list once', async ({ page }) => {
     const calls = await mockApi(page, { ...startAnswers(), 'GET /me/tokens': { tokens: [TABLET] } });
 
     await page.goto(`/app/#/account/integrations/${TABLET.id}/revoke`);
@@ -280,10 +280,10 @@ test('the question fetches the list once', async ({ page }) => {
 });
 
 for (const [state, answer, title] of [
-    ['the app fails', [500, {}], 'Hier liep iets mis'],
-    ['there is no connection', 'no connection', 'Er ging iets mis'],
+    ['a failure of the app', [500, {}], 'Hier liep iets mis'],
+    ['a lost connection', 'no connection', 'Er ging iets mis'],
 ]) {
-    test(`the page is one to try again when ${state} while fetching the list`, async ({ page }) => {
+    test(`"Try again" shows the list after ${state} while fetching it`, async ({ page }) => {
         let next = answer;
         await openIntegrations(page, () => next);
         await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();

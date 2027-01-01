@@ -24,6 +24,9 @@ use Symfony\Component\Uid\Uuid;
  */
 final readonly class LoginRecorder
 {
+    private const int BLANKED_IPV4_BYTES = 1;
+    private const int BLANKED_IPV6_BYTES = 10;
+
     public function __construct(
         private AccountRepository $accounts,
         private InvitationRepository $invitations,
@@ -85,7 +88,7 @@ final readonly class LoginRecorder
             'member',
             $memberId,
             [
-                'ip' => ['old' => null, 'new' => null === $ip ? null : IpUtils::anonymize($ip, 1, 10)],
+                'ip' => ['old' => null, 'new' => null === $ip ? null : IpUtils::anonymize($ip, self::BLANKED_IPV4_BYTES, self::BLANKED_IPV6_BYTES)],
                 'method' => ['old' => null, 'new' => $method->value],
             ],
             AuditKind::Login,

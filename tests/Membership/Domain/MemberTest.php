@@ -89,24 +89,50 @@ final class MemberTest extends TestCase
         $member->erase(new DateTimeImmutable(self::NOW));
 
         $this->assertSame(
-            [null, null, null, null, null, null, null, null, [], false, false, false, false, false],
             [
-                $member->email(),
-                $member->name(),
-                $member->nameKey(),
-                $member->displayName(),
-                $member->displayNameKey(),
-                $member->phone(),
-                $member->address(),
-                $member->language(),
-                $member->roles(),
-                $member->consentsToContactShare(),
-                $member->isCertified(),
-                $member->wantsOpenRoundNotifications(),
-                $member->isMcpAllowed(),
-                $member->isActive(),
+                'email' => null,
+                'name' => null,
+                'nameKey' => null,
+                'displayName' => null,
+                'displayNameKey' => null,
+                'phone' => null,
+                'address' => null,
+                'language' => null,
+                'roles' => [],
+                'consentsToContactShare' => false,
+                'isCertified' => false,
+                'wantsOpenRoundNotifications' => false,
+                'isMcpAllowed' => false,
+                'isActive' => false,
+            ],
+            [
+                'email' => $member->email(),
+                'name' => $member->name(),
+                'nameKey' => $member->nameKey(),
+                'displayName' => $member->displayName(),
+                'displayNameKey' => $member->displayNameKey(),
+                'phone' => $member->phone(),
+                'address' => $member->address(),
+                'language' => $member->language(),
+                'roles' => $member->roles(),
+                'consentsToContactShare' => $member->consentsToContactShare(),
+                'isCertified' => $member->isCertified(),
+                'wantsOpenRoundNotifications' => $member->wantsOpenRoundNotifications(),
+                'isMcpAllowed' => $member->isMcpAllowed(),
+                'isActive' => $member->isActive(),
             ],
         );
+        $this->assertEquals(new DateTimeImmutable(self::NOW), $member->erasedAt());
+    }
+
+    #[Test]
+    public function it_keeps_the_date_of_the_first_erasure(): void
+    {
+        $member = $this->member();
+        $member->erase(new DateTimeImmutable(self::NOW));
+
+        $member->erase(new DateTimeImmutable(self::NOW)->modify('+1 day'));
+
         $this->assertEquals(new DateTimeImmutable(self::NOW), $member->erasedAt());
     }
 

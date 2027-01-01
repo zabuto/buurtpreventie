@@ -51,11 +51,11 @@ final readonly class EdgeSet implements FixtureSet
         $clockChange = self::lastClockChange($now);
         $start = $clockChange->modify('-30 days');
 
-        $admin = $this->members->firstAdmin($start, new SampleProfile(SampleProfile::FIRST_ADMIN_EMAIL, 'Greet Hofman', 'Greet', '06 0000 0101'));
+        $admin = $this->members->addFirstAdmin($start, new SampleProfile(SampleProfile::FIRST_ADMIN_EMAIL, 'Greet Hofman', 'Greet', '06 0000 0101'));
         $this->settings->change($admin, $start, new ChangeSettings(associationName: self::LONG_NAME, associationShortName: 'BP'));
-        $meetingPoint = $this->patrol->meetingPoint($admin, $start, 'Buurthuis');
-        $outcomes = $this->patrol->standardOutcomes($admin, $start);
-        $people = $this->people($admin, $start);
+        $meetingPoint = $this->patrol->createMeetingPoint($admin, $start, 'Buurthuis');
+        $outcomes = $this->patrol->createStandardOutcomes($admin, $start);
+        $people = $this->addPeople($admin, $start);
 
         // 22:00 on the day before the clock change and on the day itself, both walked by Erik, who is erased later.
         foreach ([-1, 0] as $days) {
@@ -68,7 +68,7 @@ final readonly class EdgeSet implements FixtureSet
         $lonely = SampleCalendar::day($now, -3, '21:00');
         $this->patrol->createRound($people['karin'], $lonely->modify('-4 days'), $lonely, $meetingPoint);
 
-        $this->upcoming($people, $now->modify('-2 days'), $now, $meetingPoint);
+        $this->createUpcomingRounds($people, $now->modify('-2 days'), $now, $meetingPoint);
 
         $this->members->erase($admin, $people['erik'], $now->modify('-1 hour'));
 
@@ -92,7 +92,7 @@ final readonly class EdgeSet implements FixtureSet
      *     tom: SampleMember,
      * }
      */
-    private function people(SampleMember $admin, DateTimeImmutable $at): array
+    private function addPeople(SampleMember $admin, DateTimeImmutable $at): array
     {
         $add = fn(SampleProfile $profile): SampleMember => $this->members->add($admin, $at, $profile);
         $people = [
@@ -133,13 +133,13 @@ final readonly class EdgeSet implements FixtureSet
      *     tom: SampleMember,
      * } $people
      */
-    private function upcoming(array $people, DateTimeImmutable $created, DateTimeImmutable $now, string $meetingPoint): void
+    private function createUpcomingRounds(array $people, DateTimeImmutable $created, DateTimeImmutable $now, string $meetingPoint): void
     {
         $this->patrol->createRound($people['gulsen'], $created, SampleCalendar::day($now, 3, '21:00'), $meetingPoint);
 
         $team = [$people['bram'], $people['jan'], $people['janToo'], $people['isil'], $people['tess'], $people['michal']];
-        $this->staffed([...$team, $people['gulsen']], $created, SampleCalendar::day($now, 5, '21:00'), $meetingPoint);
-        $this->staffed($team, $created, SampleCalendar::day($now, 6, '20:30'), $meetingPoint);
+        $this->createStaffedRound([...$team, $people['gulsen']], $created, SampleCalendar::day($now, 5, '21:00'), $meetingPoint);
+        $this->createStaffedRound($team, $created, SampleCalendar::day($now, 6, '20:30'), $meetingPoint);
 
         $this->patrol->createRoundWithStartNote($people['tom'], $created, SampleCalendar::day($now, 4, '21:00'), $meetingPoint, self::INSTRUCTING_NOTE);
 
@@ -150,7 +150,7 @@ final readonly class EdgeSet implements FixtureSet
     /**
      * @param non-empty-list<SampleMember> $walkers the creator first
      */
-    private function staffed(array $walkers, DateTimeImmutable $created, DateTimeImmutable $startsAt, string $meetingPoint): void
+    private function createStaffedRound(array $walkers, DateTimeImmutable $created, DateTimeImmutable $startsAt, string $meetingPoint): void
     {
         $round = $this->patrol->createRound($walkers[0], $created, $startsAt, $meetingPoint);
         foreach (\array_slice($walkers, 1) as $minutes => $walker) {

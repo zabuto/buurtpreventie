@@ -12,7 +12,7 @@ use DateTimeImmutable;
 final readonly class ListingPeriod
 {
     /**
-     * A quarter in local time, the hour the clocks go back included, keeps one answer to a few hundred rounds.
+     * The longest quarter, 92 days, with room for the hour the clocks go back: one answer holds a few hundred rounds.
      */
     private const int MAXIMUM_DAYS = 93;
 

@@ -22,10 +22,10 @@ final class ConcurrentLoginTest extends RoundRaceTestCase
     public function a_login_code_typed_twice_at_once_logs_in_once(): void
     {
         $member = $this->walker();
-        $this->loginCode($member);
+        $this->storeLoginCode($member);
 
         $this->connection->beginTransaction();
-        $this->handlers->loginCodes->member(RoundKernel::challengeId($member), RoundKernel::LOGIN_CODE);
+        $this->handlers->loginCodes->accept(RoundKernel::challengeId($member), RoundKernel::LOGIN_CODE);
         $outcome = $this->whileHoldingTheLock('use-code', $member, $member);
 
         $this->assertSame('LoginRefused', $outcome);
@@ -35,10 +35,10 @@ final class ConcurrentLoginTest extends RoundRaceTestCase
     public function an_invitation_opened_twice_at_once_logs_in_once(): void
     {
         $member = $this->walker();
-        $this->invitation($member);
+        $this->storeInvitation($member);
 
         $this->connection->beginTransaction();
-        $this->handlers->invitations->member(RoundKernel::invitationSecret($member));
+        $this->handlers->invitations->accept(RoundKernel::invitationSecret($member));
         $outcome = $this->whileHoldingTheLock('accept-invitation', $member, $member);
 
         $this->assertSame('LoginRefused', $outcome);

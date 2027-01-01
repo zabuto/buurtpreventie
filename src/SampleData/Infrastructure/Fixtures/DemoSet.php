@@ -103,24 +103,24 @@ final readonly class DemoSet implements FixtureSet
         $random = new Randomizer(new Mt19937(self::SEED));
         $start = SampleCalendar::day($now, DemoRounds::FIRST_DAY - 30, '09:00');
 
-        $admin = $this->members->firstAdmin($start, new SampleProfile(SampleProfile::FIRST_ADMIN_EMAIL, 'Ingrid de Boer', 'Ingrid', '06 0000 0001'));
+        $admin = $this->members->addFirstAdmin($start, new SampleProfile(SampleProfile::FIRST_ADMIN_EMAIL, 'Ingrid de Boer', 'Ingrid', '06 0000 0001'));
         $analyst = $this->members->add(
             $admin,
             $start,
             new SampleProfile('thomas.visser@example.org', 'Thomas Visser', 'Thomas', '06 0000 0002', [Role::Analyst]),
         );
         $this->members->giveSamplePassword($analyst, $start);
-        $people = $this->walkers($random, $admin, $start);
+        $people = $this->addWalkers($random, $admin, $start);
         $this->brand($admin, $start);
         $neighbourhood = new Neighbourhood(
             $people['coordinator'],
             $people['walkers'],
             [
-                $this->patrol->meetingPoint($admin, $start, 'Buurthuis De Kern'),
-                $this->patrol->meetingPoint($admin, $start, 'Speeltuin Lindelaan'),
-                $this->patrol->meetingPoint($admin, $start, 'Hoek Molenweg en Schoolstraat'),
+                $this->patrol->createMeetingPoint($admin, $start, 'Buurthuis De Kern'),
+                $this->patrol->createMeetingPoint($admin, $start, 'Speeltuin Lindelaan'),
+                $this->patrol->createMeetingPoint($admin, $start, 'Hoek Molenweg en Schoolstraat'),
             ],
-            $this->patrol->standardOutcomes($admin, $start),
+            $this->patrol->createStandardOutcomes($admin, $start),
         );
 
         $this->rounds->play($random, $now, $neighbourhood);
@@ -173,10 +173,10 @@ final readonly class DemoSet implements FixtureSet
      *     usesTheApi: SampleMember,
      * }
      */
-    private function walkers(Randomizer $random, SampleMember $admin, DateTimeImmutable $at): array
+    private function addWalkers(Randomizer $random, SampleMember $admin, DateTimeImmutable $at): array
     {
         [$name, $displayName, $address] = self::COORDINATOR;
-        $coordinator = $this->walker(
+        $coordinator = $this->addWalker(
             $random,
             $admin,
             $at,
@@ -194,11 +194,9 @@ final readonly class DemoSet implements FixtureSet
 
         $this->members->giveSamplePassword($coordinator, $at);
         $walkers = [$coordinator];
-        $stopped = null;
-        $erased = null;
-        $usesTheApi = null;
+        $byAddress = [];
         foreach (self::WALKERS as $index => [$name, $displayName, $address]) {
-            $walker = $this->walker(
+            $walker = $this->addWalker(
                 $random,
                 $admin,
                 $at,
@@ -210,31 +208,23 @@ final readonly class DemoSet implements FixtureSet
             if (self::READS_ENGLISH === $address) {
                 $this->members->pickLanguage($walker, $at, Language::English);
             }
-            if (self::USES_THE_API === $address) {
-                $usesTheApi = $walker;
-            }
-            if (self::STOPPED === $address) {
-                $stopped = $walker;
-            }
-            if (self::ERASED === $address) {
-                $erased = $walker;
-            }
             $walkers[] = $walker;
+            $byAddress[$address] = $walker;
         }
 
         return [
             'coordinator' => $coordinator,
             'walkers' => $walkers,
-            'stopped' => $stopped ?? throw new LogicException('The walker who stopped is missing from the list.'),
-            'erased' => $erased ?? throw new LogicException('The walker to erase is missing from the list.'),
-            'usesTheApi' => $usesTheApi ?? throw new LogicException('The walker who uses the API is missing from the list.'),
+            'stopped' => $byAddress[self::STOPPED] ?? throw new LogicException('The walker who stopped is missing from the list.'),
+            'erased' => $byAddress[self::ERASED] ?? throw new LogicException('The walker to erase is missing from the list.'),
+            'usesTheApi' => $byAddress[self::USES_THE_API] ?? throw new LogicException('The walker who uses the API is missing from the list.'),
         ];
     }
 
     /**
      * About half share their contact details and a third hear about rounds that seek a buddy.
      */
-    private function walker(Randomizer $random, SampleMember $admin, DateTimeImmutable $at, SampleProfile $profile): SampleMember
+    private function addWalker(Randomizer $random, SampleMember $admin, DateTimeImmutable $at, SampleProfile $profile): SampleMember
     {
         $walker = $this->members->add($admin, $at, $profile);
         if ($random->getInt(0, 1) === 1) {

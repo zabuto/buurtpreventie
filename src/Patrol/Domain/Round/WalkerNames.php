@@ -31,7 +31,7 @@ final readonly class WalkerNames
 
         $names = [];
         foreach ($rounds as $round) {
-            $names[$round->id()->toRfc4122()] = self::active($round->walkerIds(), $profiles);
+            $names[$round->id()->toRfc4122()] = self::activeNames($round->walkerIds(), $profiles);
         }
 
         return $names;
@@ -43,7 +43,7 @@ final readonly class WalkerNames
      *
      * @return list<string>
      */
-    private static function active(array $walkerIds, array $profiles): array
+    private static function activeNames(array $walkerIds, array $profiles): array
     {
         $names = [];
         foreach ($walkerIds as $walkerId) {

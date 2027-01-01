@@ -50,7 +50,7 @@ final class InvitationAuthenticator extends AbstractAuthenticator
         $secret = $payload->text('secret');
 
         return new SelfValidatingPassport(
-            new UserBadge(\bin2hex(Invitation::hash($secret)), fn(): UserInterface => $this->check->member($secret)),
+            new UserBadge(\bin2hex(Invitation::hash($secret)), fn(): UserInterface => $this->check->accept($secret)),
             [new RememberMeBadge($payload->rememberMe())],
         );
     }

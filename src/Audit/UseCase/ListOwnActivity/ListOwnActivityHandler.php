@@ -92,7 +92,7 @@ final readonly class ListOwnActivityHandler
         $aboutAnother = $entry->isAboutAnotherMemberThan($memberId);
 
         return [
-            'occurredAt' => LocalTime::of($entry->occurredAt())->format(\DATE_ATOM),
+            'occurredAt' => LocalTime::iso($entry->occurredAt()),
             'action' => $entry->action(),
             'subjectType' => $entry->subjectType(),
             'subjectId' => $aboutAnother ? null : $entry->subjectId()->toRfc4122(),

@@ -33,9 +33,10 @@ final readonly class ResetMcpAllowedHandler
         $this->authorization->denyUnlessGranted('member.reset_mcp_allowed');
 
         return $this->transaction->run(function (): ResetMcpAllowedOutput {
-            $picked = $this->picked($this->members->getManyForUpdate($this->pickedIds()));
+            // Filtered after the lock too: a member can be switched off between the plain read and the lock.
+            $picked = $this->onlyMcpAllowed($this->members->getManyForUpdate($this->mcpAllowedIds()));
             foreach ($picked as $member) {
-                $member->allowMcp(false);
+                $member->allowMcp(allowed: false);
             }
             $this->members->updateMany($picked);
 
@@ -52,9 +53,9 @@ final readonly class ResetMcpAllowedHandler
     /**
      * @return list<Uuid>
      */
-    private function pickedIds(): array
+    private function mcpAllowedIds(): array
     {
-        return \array_map(static fn(Member $member): Uuid => $member->id(), $this->picked($this->members->search()));
+        return \array_map(static fn(Member $member): Uuid => $member->id(), $this->onlyMcpAllowed($this->members->search()));
     }
 
     /**
@@ -62,7 +63,7 @@ final readonly class ResetMcpAllowedHandler
      *
      * @return list<Member>
      */
-    private function picked(array $members): array
+    private function onlyMcpAllowed(array $members): array
     {
         return \array_values(\array_filter($members, static fn(Member $member): bool => $member->isMcpAllowed()));
     }

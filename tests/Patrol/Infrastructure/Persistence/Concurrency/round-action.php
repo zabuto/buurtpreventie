@@ -5,7 +5,7 @@ declare(strict_types=1);
 /**
  * Runs one action in a process of its own, as a walker or for the actions on a member as an admin, and prints the
  * outcome: "done", "accepted" for a password that is right, for an invitation the address it was mailed to, or the short name of the exception.
- * Usage: php round-action.php sign-up|cancel|report|change|delete|comment <round id> <walker id> [<outcome id>]
+ * Usage: php round-action.php sign-up|cancel|report|change|delete|comment <round id> <walker id> [<outcome id>, for report]
  *        php round-action.php plan <meeting point id> <walker id>
  *        php round-action.php archive-meeting-point|restore-meeting-point|rename-meeting-point <meeting point id> <admin id>
  *        php round-action.php archive-outcome|restore-outcome|rename-outcome <outcome id> <admin id>
@@ -63,14 +63,14 @@ require __DIR__ . '/../../../../bootstrap.php';
 $arguments = $_SERVER['argv'] ?? [];
 \assert(\is_array($arguments), 'PHP passes the arguments of a script as a list.');
 [1 => $action, 2 => $subjectId, 3 => $actorId] = $arguments + [1 => null, 2 => null, 3 => null];
-$outcomeId = $arguments[4] ?? '';
-if (!\is_string($action) || !\is_string($subjectId) || !\is_string($actorId) || !\is_string($outcomeId)) {
-    exit('Usage: php round-action.php <action> <round or member id> <actor id> [<outcome id>]');
+$outcomeOrMemberId = $arguments[4] ?? '';
+if (!\is_string($action) || !\is_string($subjectId) || !\is_string($actorId) || !\is_string($outcomeOrMemberId)) {
+    exit('Usage: php round-action.php <action> <round or member id> <actor id> [<outcome or member id>]');
 }
 
 $handlers = RoundKernel::handlers();
 $inASession = static function (callable $operation): mixed {
-    RoundKernel::inASession();
+    RoundKernel::startSession();
 
     return $operation();
 };
@@ -103,7 +103,7 @@ try {
         static fn(): mixed => match ($action) {
             'sign-up' => ($handlers->signUp)(new SignUpForRound($subjectId)),
             'cancel' => ($handlers->cancel)(new CancelRound($subjectId)),
-            'report' => ($handlers->report)(new ReportRoundResult($subjectId, $outcomeId)),
+            'report' => ($handlers->report)(new ReportRoundResult($subjectId, $outcomeOrMemberId)),
             'change' => ($handlers->change)(new ChangeRound($subjectId, startNote: 'At the entrance')),
             'delete' => ($handlers->delete)(new DeleteRound($subjectId)),
             'comment' => ($handlers->comment)(new AddRoundComment($subjectId, 'Lantern broken')),
@@ -116,8 +116,8 @@ try {
             'rename-outcome' => ($handlers->changeOutcome)(new ChangeOutcome($subjectId, 'Second ' . $subjectId)),
             'delete-comment' => ($handlers->deleteComment)(new DeleteRoundComment($subjectId)),
             'delete-report' => ($handlers->deleteReport)(new DeleteRoundReport($subjectId)),
-            'sign-up-other' => ($handlers->signUp)(new SignUpForRound($subjectId, $outcomeId)),
-            'remove-other' => ($handlers->withdraw)(new WithdrawFromRound($subjectId, $outcomeId)),
+            'sign-up-other' => ($handlers->signUp)(new SignUpForRound($subjectId, $outcomeOrMemberId)),
+            'remove-other' => ($handlers->withdraw)(new WithdrawFromRound($subjectId, $outcomeOrMemberId)),
             'change-other' => ($handlers->change)(new ChangeRound($subjectId, startNote: 'At the entrance')),
             'delete-other' => ($handlers->delete)(new DeleteRound($subjectId)),
             'deactivate' => ($handlers->deactivate)(new DeactivateMember($subjectId)),
@@ -133,15 +133,15 @@ try {
             ),
             'log-in' => $handlers->logins->loggedIn(Uuid::fromString($subjectId), null, LoginMethod::Password),
             'fail-log-in' => $handlers->logins->failed(Uuid::fromString($subjectId), '192.0.2.17', LoginMethod::Password),
-            'use-code' => $handlers->loginCodes->member(RoundKernel::challengeId(Uuid::fromString($subjectId)), RoundKernel::LOGIN_CODE),
-            'accept-invitation' => $handlers->invitations->member(RoundKernel::invitationSecret(Uuid::fromString($subjectId))),
+            'use-code' => $handlers->loginCodes->accept(RoundKernel::challengeId(Uuid::fromString($subjectId)), RoundKernel::LOGIN_CODE),
+            'accept-invitation' => $handlers->invitations->accept(RoundKernel::invitationSecret(Uuid::fromString($subjectId))),
             'set-password' => $inASession(static fn() => ($handlers->newCredentials)(new SetPassword('straat-klinker-77'))),
             'create-token' => $inASession(
                 static fn(): CreateApiTokenOutput => ($handlers->apiAccess)(
                     new CreateApiToken('Agenda', ['read'], new DateTimeImmutable('+30 days')->format(\DATE_ATOM)),
                 ),
             ),
-            'check-password' => $handlers->check->password(
+            'check-password' => $handlers->check->verify(
                 $handlers->check->activeMember($handlers->members->emailOf(Uuid::fromString($subjectId))->value ?? '', RoundKernel::PASSWORD),
                 RoundKernel::PASSWORD,
             ),

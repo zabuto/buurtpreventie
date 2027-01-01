@@ -1,7 +1,7 @@
 import { html, nothing } from '../../vendor/lit-core.min.js';
 import { call } from '../api.js';
 import { CODE_LENGTH, codeField, newCodeButton, readDigits } from '../components/code-field.js';
-import { wasAskedForCode } from '../components/confirmation.js';
+import { takeCodeWanted } from '../components/confirmation.js';
 import { Screen } from '../components/element.js';
 import { errorMessage, failureText } from '../components/message.js';
 import { timeAfter } from '../dates.js';
@@ -54,10 +54,10 @@ class LoginCode extends Screen {
         if (!this.member) {
             return;
         }
-        const wasAsked = wasAskedForCode();
+        const wasWanted = takeCodeWanted();
         if (!this.hasOwnRequest) {
             this.request = null;
-            if (wasAsked) {
+            if (wasWanted) {
                 this.sendCode();
             }
         }
@@ -258,6 +258,7 @@ class LoginCode extends Screen {
 
     async showWait(seconds) {
         this.waitUntil = Date.now() + seconds * 1000;
+        // Without a request no code can work, so the field closes.
         if (!this.request) {
             this.ending = 'expired';
         }

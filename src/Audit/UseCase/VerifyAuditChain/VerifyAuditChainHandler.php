@@ -58,12 +58,11 @@ final readonly class VerifyAuditChainHandler
         $report = $this->walk($chain);
         $misplaced = $this->entries->firstBeforeStart($chain);
         $break = null === $misplaced ? $report->break : new ChainBreak(ChainBreakReason::InsertedOrRelinked, $misplaced);
-        $intactThroughAt = null === $report->intactThroughAt ? null : LocalTime::of($report->intactThroughAt)->format(\DATE_ATOM);
 
         return [
             'intact' => null === $break,
             'intactThrough' => $report->intactThrough,
-            'intactThroughAt' => $intactThroughAt,
+            'intactThroughAt' => LocalTime::iso($report->intactThroughAt),
             'checked' => $report->checked,
             'erased' => $report->erased,
             'lastPosition' => $report->head->position,

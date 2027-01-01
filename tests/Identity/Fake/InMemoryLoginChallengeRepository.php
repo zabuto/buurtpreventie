@@ -49,6 +49,7 @@ final class InMemoryLoginChallengeRepository implements LoginChallengeRepository
     public function memberOpenedBy(string $id, string $codeHash): ?Uuid
     {
         $challenge = $this->challenges[$id] ?? null;
+        // On a copy and at its creation: like the query, this counts no attempt and ignores the expiry.
         $copy = null === $challenge ? null : clone $challenge;
 
         return CodeAttempt::Accepted === $copy?->attempt($codeHash, $copy->createdAt()) ? $copy->memberId() : null;

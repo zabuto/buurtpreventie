@@ -93,8 +93,8 @@ export function startOf(day) {
     return dayOf(inSummer) === day ? inSummer : `${day}T00:00:00+01:00`;
 }
 
-export function isSameDay(startsAt, now) {
-    return dayOf(startsAt) === dayOf(now);
+export function isSameDay(moment, other) {
+    return dayOf(moment) === dayOf(other);
 }
 
 export function greeting(name, now) {

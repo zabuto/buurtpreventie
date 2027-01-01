@@ -83,7 +83,7 @@ final class AuthorizationMatrixTest extends TestCase
         $roundOfOthers = static fn(Uuid $actor): Round => RoundFixture::withWalkers(Uuid::v7(), 2);
         $roundWalkedAlone = static fn(Uuid $actor): Round => RoundFixture::withWalkers($actor, 1);
         $roundWalkedWithBuddy = self::roundWith(...);
-        $nobody = static fn(Uuid $actor): null => null;
+        $noSubject = static fn(Uuid $actor): null => null;
 
         yield 'round.create for oneself' => ['round.create', $self, ['walker']];
         yield 'round.create on behalf' => ['round.create', $stranger, ['coordinator']];
@@ -93,10 +93,10 @@ final class AuthorizationMatrixTest extends TestCase
         yield 'round.delete by the owner walking alone' => ['round.delete', $roundWalkedAlone, self::MEMBERS];
         yield 'round.cancel of others' => ['round.cancel', $roundOfOthers, ['coordinator']];
         yield 'round.cancel by a walker of the round' => ['round.cancel', $roundWalkedWithBuddy, self::MEMBERS];
-        yield 'round.list' => ['round.list', $nobody, [...self::MEMBERS, 'system']];
+        yield 'round.list' => ['round.list', $noSubject, [...self::MEMBERS, 'system']];
         yield 'round.view' => ['round.view', $roundOfOthers, [...self::MEMBERS, 'system']];
-        yield 'round.send_reminders' => ['round.send_reminders', $nobody, ['system']];
-        yield 'round.notify_buddy_needed' => ['round.notify_buddy_needed', $nobody, ['system']];
+        yield 'round.send_reminders' => ['round.send_reminders', $noSubject, ['system']];
+        yield 'round.notify_buddy_needed' => ['round.notify_buddy_needed', $noSubject, ['system']];
 
         yield 'participation.sign_up of oneself' => ['participation.sign_up', $self, ['walker']];
         yield 'participation.sign_up on behalf' => ['participation.sign_up', $stranger, ['coordinator']];
@@ -108,16 +108,16 @@ final class AuthorizationMatrixTest extends TestCase
         yield 'report.submit by a walker of the round' => ['report.submit', $roundWalkedWithBuddy, self::MEMBERS];
         yield 'report.delete of another author' => ['report.delete', static fn(Uuid $actor): mixed => self::reportBy(Uuid::v7()), ['coordinator']];
         yield 'report.delete by its author' => ['report.delete', self::reportBy(...), self::MEMBERS];
-        yield 'report.list' => ['report.list', $nobody, ['coordinator', 'analyst']];
-        yield 'round.statistics' => ['round.statistics', $nobody, ['coordinator', 'analyst']];
+        yield 'report.list' => ['report.list', $noSubject, ['coordinator', 'analyst']];
+        yield 'round.statistics' => ['round.statistics', $noSubject, ['coordinator', 'analyst']];
 
         yield 'comment.add on a round of others' => ['comment.add', $roundOfOthers, ['coordinator']];
         yield 'comment.add by a walker of the round' => ['comment.add', $roundWalkedWithBuddy, self::MEMBERS];
         yield 'comment.delete of another author' => ['comment.delete', static fn(Uuid $actor): RoundComment => self::commentBy(Uuid::v7()), ['coordinator']];
         yield 'comment.delete by its author' => ['comment.delete', self::commentBy(...), self::MEMBERS];
 
-        yield 'catalogue.manage' => ['catalogue.manage', $nobody, ['admin']];
-        yield 'catalogue.list' => ['catalogue.list', $nobody, [...self::MEMBERS, 'system']];
+        yield 'catalogue.manage' => ['catalogue.manage', $noSubject, ['admin']];
+        yield 'catalogue.list' => ['catalogue.list', $noSubject, [...self::MEMBERS, 'system']];
     }
 
     /**
@@ -125,7 +125,7 @@ final class AuthorizationMatrixTest extends TestCase
      */
     private static function memberRows(): iterable
     {
-        $nobody = static fn(Uuid $actor): null => null;
+        $noSubject = static fn(Uuid $actor): null => null;
 
         foreach ([
             'member.add',
@@ -136,10 +136,10 @@ final class AuthorizationMatrixTest extends TestCase
             'member.erase',
             'member.reset_mcp_allowed',
         ] as $attribute) {
-            yield $attribute => [$attribute, $nobody, ['admin']];
+            yield $attribute => [$attribute, $noSubject, ['admin']];
         }
-        yield 'member.invite' => ['member.invite', $nobody, ['coordinator', 'admin']];
-        yield 'member.add_first_admin' => ['member.add_first_admin', $nobody, ['system']];
+        yield 'member.invite' => ['member.invite', $noSubject, ['coordinator', 'admin']];
+        yield 'member.add_first_admin' => ['member.add_first_admin', $noSubject, ['system']];
         yield 'member.change_consent of oneself' => ['member.change_consent', 'member:self', self::MEMBERS];
         yield 'member.change_consent of another member' => ['member.change_consent', 'member:other', []];
         yield 'member.change_open_round_notifications of oneself' => ['member.change_open_round_notifications', 'member:self', self::MEMBERS];
@@ -148,8 +148,8 @@ final class AuthorizationMatrixTest extends TestCase
         yield 'member.change_language of another member' => ['member.change_language', 'member:other', []];
         yield 'member.change_contact_details of oneself' => ['member.change_contact_details', 'member:self', self::MEMBERS];
         yield 'member.change_contact_details of another member' => ['member.change_contact_details', 'member:other', []];
-        yield 'member.list' => ['member.list', $nobody, [...self::MEMBERS, 'system']];
-        yield 'member.view' => ['member.view', $nobody, ['admin']];
+        yield 'member.list' => ['member.list', $noSubject, [...self::MEMBERS, 'system']];
+        yield 'member.view' => ['member.view', $noSubject, ['admin']];
     }
 
     /**

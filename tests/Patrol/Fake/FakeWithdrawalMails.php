@@ -14,7 +14,7 @@ final class FakeWithdrawalMails implements WithdrawalMails
     public private(set) array $claimed = [];
 
     public function __construct(
-        private readonly bool $free = true,
+        private readonly bool $hasFreeTurn = true,
     ) {
     }
 
@@ -23,6 +23,6 @@ final class FakeWithdrawalMails implements WithdrawalMails
     {
         $this->claimed[] = [$roundId, $walkerId];
 
-        return $this->free;
+        return $this->hasFreeTurn;
     }
 }

@@ -32,12 +32,7 @@ final readonly class HouseLogo
     public function logo(): string
     {
         $image = $this->canvas(isClear: true);
-        $primary = $this->primary($image);
-        self::rectangle($image, [10, 1, 22, 31], $primary);
-        self::rectangle($image, [1, 10, 31, 22], $primary);
-        foreach ([[10, 10], [22, 10], [10, 22], [22, 22]] as [$x, $y]) {
-            self::dot($image, $x, $y, 18, $primary);
-        }
+        self::roundedSquare($image, $this->primary($image));
 
         return self::png(self::house($image));
     }
@@ -56,10 +51,19 @@ final readonly class HouseLogo
     private function canvas(bool $isClear): GdImage
     {
         $image = \imagecreatetruecolor(self::CANVAS, self::CANVAS);
-        \imagealphablending($image, false);
+        \imagealphablending($image, enable: false);
         \imagefilledrectangle($image, 0, 0, self::CANVAS - 1, self::CANVAS - 1, $this->primary($image, $isClear));
 
         return $image;
+    }
+
+    private static function roundedSquare(GdImage $image, int $color): void
+    {
+        self::rectangle($image, [10, 1, 22, 31], $color);
+        self::rectangle($image, [1, 10, 31, 22], $color);
+        foreach ([[10, 10], [22, 10], [10, 22], [22, 22]] as [$cornerX, $cornerY]) {
+            self::dot($image, $cornerX, $cornerY, 18, $color);
+        }
     }
 
     /**
@@ -92,18 +96,18 @@ final readonly class HouseLogo
         [$x, $y] = $from;
         [$endX, $endY] = $to;
         $length = \hypot($endX - $x, $endY - $y);
-        [$aside, $down] = [($y - $endY) / $length, ($endX - $x) / $length];
+        [$halfWidthX, $halfWidthY] = [($y - $endY) / $length, ($endX - $x) / $length];
         \imagefilledpolygon(
             $image,
             \array_map(self::point(...), [
-                $x + $aside,
-                $y + $down,
-                $endX + $aside,
-                $endY + $down,
-                $endX - $aside,
-                $endY - $down,
-                $x - $aside,
-                $y - $down,
+                $x + $halfWidthX,
+                $y + $halfWidthY,
+                $endX + $halfWidthX,
+                $endY + $halfWidthY,
+                $endX - $halfWidthX,
+                $endY - $halfWidthY,
+                $x - $halfWidthX,
+                $y - $halfWidthY,
             ]),
             $color,
         );
@@ -131,8 +135,8 @@ final readonly class HouseLogo
     private static function png(GdImage $drawing): string
     {
         $image = \imagecreatetruecolor(self::SIZE, self::SIZE);
-        \imagealphablending($image, false);
-        \imagesavealpha($image, true);
+        \imagealphablending($image, enable: false);
+        \imagesavealpha($image, enable: true);
         \imagecopyresampled($image, $drawing, 0, 0, 0, 0, self::SIZE, self::SIZE, self::CANVAS, self::CANVAS);
 
         $stream = \fopen('php://memory', 'w+b');

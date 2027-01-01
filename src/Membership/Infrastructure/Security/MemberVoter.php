@@ -91,7 +91,16 @@ final readonly class MemberVoter implements CacheableVoterInterface
 
         return match ($attribute) {
             'member.invite' => $this->policy->mayInvite($actor),
-            default => $this->policy->mayManage($actor),
+            'member.add',
+            'member.change',
+            'member.change_roles',
+            'member.deactivate',
+            'member.reactivate',
+            'member.erase',
+            'member.reset_mcp_allowed',
+            'member.view',
+                => $this->policy->mayManage($actor),
+            default => false,
         };
     }
 }

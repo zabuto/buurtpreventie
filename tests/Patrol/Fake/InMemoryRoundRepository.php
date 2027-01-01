@@ -59,8 +59,9 @@ final class InMemoryRoundRepository implements RoundRepository
         return $this->sortedWhere(static fn(Round $round): bool => !$round->hasStarted($now));
     }
 
+    /** Without locks, so the hour that picks which rounds to lock has no effect. */
     #[Override]
-    public function upcomingForBuddyCall(int $mailHour, DateTimeImmutable $now): array
+    public function upcomingForBuddyCallForUpdate(int $mailHour, DateTimeImmutable $now): array
     {
         return $this->upcoming($now);
     }
@@ -84,7 +85,7 @@ final class InMemoryRoundRepository implements RoundRepository
     }
 
     #[Override]
-    public function upcomingWithWalker(Uuid $memberId, DateTimeImmutable $now): array
+    public function upcomingWithWalkerForUpdate(Uuid $memberId, DateTimeImmutable $now): array
     {
         return \array_values(\array_filter(
             $this->rounds,

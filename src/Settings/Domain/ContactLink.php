@@ -15,8 +15,8 @@ final readonly class ContactLink
     private const int LONGEST_EXPLANATION = 100;
 
     private const string PHONE_NUMBER = '/^\+?[0-9 ()\-]+$/D';
-    /** 14 with an area code of three digits is a whole number, such as 14 099. */
-    private const int FEWEST_DIGITS = 5;
+    /** The number of a municipality is 14 and its area code, which has at least three digits, such as 14 099. */
+    private const int FEWEST_PHONE_DIGITS = 5;
     private const string EMERGENCY_NUMBER = '112';
 
     private function __construct(
@@ -64,7 +64,7 @@ final readonly class ContactLink
             throw new EmergencyNumberAsContactLink($field);
         }
 
-        if (!$isPhoneNumber || \strlen($digits) < self::FEWEST_DIGITS) {
+        if (!$isPhoneNumber || \strlen($digits) < self::FEWEST_PHONE_DIGITS) {
             throw new InvalidContactLink($field, 'A contact link is an https address without a user name, or a phone number of at least five digits.');
         }
 

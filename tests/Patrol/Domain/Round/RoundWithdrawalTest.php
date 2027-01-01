@@ -124,7 +124,7 @@ final class RoundWithdrawalTest extends TestCase
         $inactive = Uuid::v7();
         $round->signUp($inactive, new DateTimeImmutable(RoundFixture::BEFORE_START));
 
-        $withdrawal = $round->withdrawInactiveMember($inactive, new DateTimeImmutable(RoundFixture::BEFORE_START));
+        $withdrawal = $round->withdrawUnlessStarted($inactive, new DateTimeImmutable(RoundFixture::BEFORE_START));
 
         $this->assertSame(Withdrawal::Withdrawn, $withdrawal);
         $this->assertFalse($round->isSignedUp($inactive));
@@ -137,7 +137,7 @@ final class RoundWithdrawalTest extends TestCase
         $inactive = Uuid::v7();
         $round->signUp($inactive, new DateTimeImmutable(RoundFixture::BEFORE_START));
 
-        $withdrawal = $round->withdrawInactiveMember($inactive, new DateTimeImmutable(RoundFixture::AT_START));
+        $withdrawal = $round->withdrawUnlessStarted($inactive, new DateTimeImmutable(RoundFixture::AT_START));
 
         $this->assertNull($withdrawal);
         $this->assertTrue($round->isSignedUp($inactive));

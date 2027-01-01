@@ -12,7 +12,7 @@ final readonly class ListRoundReports
     /**
      * @param string $from ISO 8601 with offset; rounds that start from here
      * @param string $to ISO 8601 with offset; rounds that start before here, at most 93 days after from
-     * @param string|null $outcome the id of the one outcome to list
+     * @param string|null $outcome the id of the one outcome to list; empty or left out for every outcome
      */
     public function __construct(
         #[Assert\NotBlank]

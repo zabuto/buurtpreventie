@@ -2,7 +2,7 @@ import { ApiError, call, callInTime, logOut, NoConnection } from './api.js';
 import { deviceLanguage, language, t } from './i18n.js';
 
 const CODE_REQUEST = 'buurtpreventie.code-request';
-const CODE_VALIDITY = 60 * 60 * 1000;
+const CODE_VALIDITY_IN_MS = 60 * 60 * 1000;
 const LOGIN = 'buurtpreventie.logged-in';
 const LOGOUT = 'buurtpreventie.logged-out';
 
@@ -54,25 +54,27 @@ export function keepCodeRequest(request) {
     }
 }
 
-/** The request for a code: { challengeId, email, returnTo, requestedAt }, or null when there is none that can work. */
-export function codeRequest() {
-    let request = requestInMemory;
+function keptCodeRequest() {
     try {
-        request = JSON.parse(localStorage.getItem(CODE_REQUEST)) || request;
+        return JSON.parse(localStorage.getItem(CODE_REQUEST)) || requestInMemory;
     } catch {
-        // The copy in memory counts.
+        return requestInMemory;
     }
-    if (request && Date.now() - request.requestedAt > CODE_VALIDITY) {
-        forgetCodeRequest();
-        return null;
-    }
-
-    return request;
 }
 
-/** For a member who is logged in no screen asks for the request, and it holds an email address. */
-function forgetOldCodeRequest() {
-    codeRequest();
+/** The request for a code: { challengeId, email, returnTo, requestedAt }, or null when there is none that can work. */
+export function codeRequest() {
+    forgetExpiredCodeRequest();
+
+    return keptCodeRequest();
+}
+
+/** It holds an email address, and for a member who is logged in no screen asks for it. */
+function forgetExpiredCodeRequest() {
+    const request = keptCodeRequest();
+    if (request && Date.now() - request.requestedAt > CODE_VALIDITY_IN_MS) {
+        forgetCodeRequest();
+    }
 }
 
 export function forgetCodeRequest() {
@@ -151,7 +153,7 @@ export class Session {
         app.addEventListener('signed-in', (event) => this.open(event.detail));
         app.addEventListener('invitation-ended', (event) => this.refuseInvitation(event.detail.text));
         app.addEventListener('code-requested', () => this.openCodePage());
-        app.addEventListener('session-ended', () => this.end());
+        app.addEventListener('session-ended', () => this.expire());
         app.addEventListener('member-changed', (event) => this.changeMember(event.detail));
         app.addEventListener('log-out', () => this.logOut());
         window.addEventListener('storage', (event) => this.followOtherTab(event));
@@ -163,7 +165,7 @@ export class Session {
      * GET /me is not for a visitor: every browser writes its answer, a 401, in the console as an error.
      */
     async restore({ isVisitor, isOutdated }) {
-        forgetOldCodeRequest();
+        forgetExpiredCodeRequest();
         try {
             this.member = isVisitor ? null : await loadMember();
         } catch (error) {
@@ -276,7 +278,8 @@ export class Session {
         }
     }
 
-    end() {
+    /** The page and the email address stay, so the same member can log in and go on. */
+    expire() {
         if (!this.member) {
             return;
         }

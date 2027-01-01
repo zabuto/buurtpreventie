@@ -6,23 +6,23 @@ import { codeRequest, forgetCodeRequest, requestCode } from '../session.js';
 import { CODE_LENGTH, codeField, newCodeButton, readDigits } from './code-field.js';
 import { failureText, fieldError } from './message.js';
 
-let isAsked = false;
+let isCodeWanted = false;
 
 /**
  * For the tap on a link to a page with a `Confirmation`: the mail with the code leaves with that tap. Opening the page in
  * another way, such as from a link on another site, sends none, as an address gets only three an hour. A tap with a key
  * that opens a new tab leaves this page where it is.
  */
-export function askForCode({ ctrlKey, metaKey, shiftKey } = {}) {
-    isAsked = !(ctrlKey || metaKey || shiftKey);
+export function markCodeWanted({ ctrlKey, metaKey, shiftKey } = {}) {
+    isCodeWanted = !(ctrlKey || metaKey || shiftKey);
 }
 
 /** Whether the page that opens was asked for with such a tap. It counts for one page. */
-export function wasAskedForCode() {
-    const wasAsked = isAsked;
-    isAsked = false;
+export function takeCodeWanted() {
+    const wasWanted = isCodeWanted;
+    isCodeWanted = false;
 
-    return wasAsked;
+    return wasWanted;
 }
 
 /**
@@ -57,7 +57,7 @@ export class Confirmation {
 
     async open() {
         this.isNeeded = !this.host.member.recentlyAuthenticated;
-        if (wasAskedForCode()) {
+        if (takeCodeWanted()) {
             try {
                 await this.prepare();
             } catch (error) {

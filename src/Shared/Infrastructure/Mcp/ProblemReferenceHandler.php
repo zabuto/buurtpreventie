@@ -6,6 +6,7 @@ namespace App\Shared\Infrastructure\Mcp;
 
 use App\Shared\Infrastructure\Http\Problem;
 use App\Shared\Infrastructure\Http\ProblemResponses;
+use App\Shared\Infrastructure\Log\Cause;
 use Mcp\Capability\Registry\ElementReference;
 use Mcp\Capability\Registry\ReferenceHandlerInterface;
 use Mcp\Capability\Registry\ToolReference;
@@ -69,13 +70,7 @@ final readonly class ProblemReferenceHandler implements ReferenceHandlerInterfac
         if (500 <= $problem->status) {
             $this->logger->error('MCP tool {tool} failed: {cause}', [
                 'tool' => $tool,
-                'cause' => \sprintf(
-                    '%s "%s" at %s line %d',
-                    $throwable::class,
-                    $throwable->getMessage(),
-                    \basename($throwable->getFile()),
-                    $throwable->getLine(),
-                ),
+                'cause' => Cause::of($throwable),
                 'exception' => $throwable,
             ]);
         }

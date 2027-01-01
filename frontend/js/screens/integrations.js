@@ -1,6 +1,6 @@
 import { html, nothing } from '../../vendor/lit-core.min.js';
 import { call } from '../api.js';
-import { askForCode } from '../components/confirmation.js';
+import { markCodeWanted } from '../components/confirmation.js';
 import { Screen } from '../components/element.js';
 import { icon } from '../components/icons.js';
 import { Refresh } from '../components/refresh.js';
@@ -87,7 +87,7 @@ class Integrations extends Screen {
 
     renderNew() {
         return html`
-            <a class="button" href="#/account/integrations/new" @click=${askForCode}>${t('page.new_integration')}</a>
+            <a class="button" href="#/account/integrations/new" @click=${markCodeWanted}>${t('page.new_integration')}</a>
             <p class="hint">${t('integrations.new_hint')}</p>
         `;
     }

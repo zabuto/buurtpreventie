@@ -44,23 +44,15 @@ final readonly class ChangeMeetingPointHandler
         $this->transaction->run(function () use ($input, $coordinates): void {
             $meetingPoint = $this->meetingPoints->getForUpdate(Uuid::fromString($input->meetingPointId));
 
-            $old = ['name' => $meetingPoint->name(), ...$this->position($meetingPoint->coordinates())];
+            $before = ['name' => $meetingPoint->name(), ...$this->position($meetingPoint->coordinates())];
             $this->rename($meetingPoint, $input->name);
             if (!$coordinates instanceof Unchanged) {
                 $meetingPoint->placeAt($coordinates);
             }
             $this->meetingPoints->update($meetingPoint);
-            $new = ['name' => $meetingPoint->name(), ...$this->position($meetingPoint->coordinates())];
+            $after = ['name' => $meetingPoint->name(), ...$this->position($meetingPoint->coordinates())];
 
-            $changes = [];
-            foreach ($new as $field => $value) {
-                if ($old[$field] === $value) {
-                    continue;
-                }
-
-                $changes[$field] = ['old' => $old[$field], 'new' => $value];
-            }
-
+            $changes = self::changes($before, $after);
             if ([] === $changes) {
                 return;
             }
@@ -101,5 +93,25 @@ final readonly class ChangeMeetingPointHandler
     private function position(?Coordinates $coordinates): array
     {
         return ['latitude' => $coordinates?->latitude, 'longitude' => $coordinates?->longitude];
+    }
+
+    /**
+     * @param array<string, string|float|null> $before
+     * @param array<string, string|float|null> $after with the fields of $before
+     *
+     * @return array<string, array{old: string|float|null, new: string|float|null}> the fields that differ
+     */
+    private static function changes(array $before, array $after): array
+    {
+        $changes = [];
+        foreach ($after as $field => $value) {
+            if ($value === $before[$field]) {
+                continue;
+            }
+
+            $changes[$field] = ['old' => $before[$field], 'new' => $value];
+        }
+
+        return $changes;
     }
 }

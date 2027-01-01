@@ -13,8 +13,8 @@ use Symfony\Component\HttpKernel\KernelEvents;
 /**
  * Refuses a body to the API that is far larger than any input needs, before the firewall or a controller decodes it:
  * a decoded list or object takes many times the memory of its text. A route that takes a file has the default
- * `_own_body_limit` and reads no more than it needs itself. The MCP server has McpBodyLimit, which runs after the
- * request counted for its token.
+ * `_own_body_limit`, which the router sets before this runs, and reads no more than it needs itself. The MCP server has
+ * McpBodyLimit, which runs after the request counted for its token.
  */
 #[AsEventListener(event: KernelEvents::REQUEST, priority: 20)]
 final readonly class RequestBodyLimit

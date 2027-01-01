@@ -114,12 +114,11 @@ final readonly class Settings
                 continue;
             }
 
-            $stored[$name->value] = SettingValue::tidy($name, $value);
+            $stored[$name->value] = SettingValue::toStored($name, $value);
         }
 
         $settings = new self(self::withOneSourceOfColors($stored, $changes));
-        $settings->staffing();
-        $settings->palette();
+        $settings->ensureValuesFitTogether();
 
         return $settings;
     }
@@ -130,6 +129,16 @@ final readonly class Settings
     public function differencesFrom(self $other): array
     {
         return \array_values(\array_filter(SettingName::cases(), fn(SettingName $name): bool => $this->value($name) !== $other->value($name)));
+    }
+
+    /**
+     * @throws InvalidStaffingDefaults
+     * @throws InsufficientContrast
+     */
+    private function ensureValuesFitTogether(): void
+    {
+        $this->staffing();
+        $this->palette();
     }
 
     /**

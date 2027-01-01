@@ -29,6 +29,8 @@ src/
 frontend/             the app for walkers, see frontend.md
 tests/                the same folders as src/, plus Architecture/, Database/, Dependencies/, Frontend/, Hosting/,
                       Release/, Support/, Tools/ and Workflows/, and browser/ with the browser tests on Node
+hurl/                 requests to every operation of the API, see testing.md
+tools/                scripts for development and releases
 plugins/buurtpreventie/  the Claude Code plugin: MCP configuration and skill, see MCP server
 .claude-plugin/       the marketplace that lists the plugin
 ```
@@ -216,7 +218,8 @@ sets; an action no voter decides on is refused.
 The voters decide on the roles the request came in with. A handler that manages a member or acts on a round of others also
 calls `ActingMember::ensureKeepsRolesUntilCommit()` inside its transaction, before it locks the round: that locks the
 acting member, together with the member the action is about, in the order of their ids, and refuses with `access_denied`
-once a role is gone or the member is inactive. Writing a report or comment does not ask it: both rest on walking the round.
+once a role is gone or the member is inactive. Writing a report or comment does not ask it: both rest on walking the
+round. Nor does `ResetMcpAllowed`, which only takes access away.
 
 **Errors.** Under `/api/` and `/mcp`, `Shared\Infrastructure\Http\ProblemResponder` turns every failure into
 `application/problem+json` (RFC 9457): a `StateConflict` is 409, an `InvalidValue` 422, `NotFound` 404,
@@ -261,7 +264,7 @@ Under `/api/` a request needs a logged-in member, except `/api/v1/health`, `/api
 `POST /api/v1/auth/login` takes `{email, password}` and answers 204 with a session cookie
 (`__Host-buurtpreventie_session`); the session gets a new id at login. `PasswordCheck` runs as two steps of the
 passport, after Symfony's login throttling: it
-finds the active member by address through `MemberDirectory::identify()`, then checks the password and renews a
+finds the active member by address through `MemberDirectory::identityByEmail()`, then checks the password and renews a
 hash made with an older algorithm or cost, under a lock on the account and only while that hash is still the stored one. Every refusal is the same 401 problem
 `login_failed`; an unknown address or inactive member costs one hash too, so neither answer nor timing shows whether
 an address belongs to a member. `LoginRecorder` writes `account.logged_in` with the member as actor and
@@ -306,7 +309,7 @@ session.
 `POST /api/v1/auth/confirm` makes an existing session recent. It takes `{challengeId, code}` from
 `POST /api/v1/auth/login-code`, which the frontend uses, so it works for a member without a password too, or
 `{password}`, for a script that reads no mail. A code counts only for the member of the session
-(`LoginCodeCheck::confirms`): one of another member, or for an address without one, is `login_code_ended` and stays
+(`LoginCodeCheck::confirm`): one of another member, or for an address without one, is `login_code_ended` and stays
 unused. A refusal leaves the session and the stay-logged-in cookie as they were. A confirmation is no login, so only a
 refusal reaches the audit log. `BrowserTokenChannel` puts the channel `web` on every token of the browser firewall. A
 request without a token also runs on `web`, without an actor. The work of a request for a code has no actor either,
@@ -429,7 +432,7 @@ has. `/rounds` and `/me/rounds` have `outcomeKind`, the kind of outcome of the r
 (`CreateRound`) plans a round and answers 201 with its id; `PATCH /rounds/{id}` (`ChangeRound`) changes start, meeting
 point and start note; `DELETE /rounds/{id}` (`DeleteRound`) deletes a round that has not started; `POST
 /rounds/{id}/cancellation` (`CancelRound`) records that a started round was not walked, with an optional reason. A round
-id comes from the path only: the controllers fill the one in the input with `default_constructor_arguments` and replace
+id comes from the path only: the controllers fill the one in the input with `JsonBody::ID_FROM_PATH` and replace
 it, and one in the body is refused as an unknown field. `PUT` and `DELETE /rounds/{id}/walkers/me` sign the member up
 and withdraw them, and `/walkers/{memberId}` does so on behalf of another member, which only a coordinator may; both
 answer 204 however often they are repeated, a repeated withdrawal also after the start, until the last walker leaves and
@@ -550,13 +553,13 @@ name, so a corrected theme reaches every association with an update. A colour of
 `custom`, and any other theme removes those colours, so the stored colours always count. The colours follow
 `BrandPalette`: the primary colour carries text, links and buttons, so it needs 4.5:1, the accent marks borders and
 focus at 3:1 (WCAG 1.4.11), each against the page or a card, whichever gives less contrast in its mode: the light page
-`#f6f7f9` (`LIGHT_PAGE`) and a dark card `#1c2026` (`DARK_BACKGROUND`). A test compares both with `frontend/app.css`; a
-weaker colour is the 422 problem `insufficient_contrast` with the measured and the required ratio. `ChangeSettings`
-records one `setting.changed` entry with old and new per changed name, except contact details, the contact links and
-texts, recorded without a value (`SettingName::isAuditedWithValue()`). Other modules read a setting through a use case
-of Settings: `GetReminderLeadTime` for `SendReminders` and `ChangeRound`, `GetOpenRoundsMailHour` for `NotifyBuddyNeeded`,
-`GetStaffingDefaults` for `CreateRound`, `GetApiTokenAccess` for the token authenticator, `CreateApiToken` and
-`ListApiTokens`, `GetMcpAccess` for the MCP server, `GetPublicConfig` for its resource and prompts.
+`#f6f7f9` (`DARKEST_LIGHT_SURFACE`) and a dark card `#1c2026` (`LIGHTEST_DARK_SURFACE`). A test compares both with
+`frontend/app.css`; a weaker colour is the 422 problem `insufficient_contrast` with the measured and the required ratio.
+`ChangeSettings` records one `setting.changed` entry with old and new per changed name, except contact details, the
+contact links and texts, recorded without a value (`SettingName::isAuditedWithValue()`). Other modules read a setting
+through a use case of Settings: `GetReminderLeadTime` for `SendReminders` and `ChangeRound`, `GetOpenRoundsMailHour` for
+`NotifyBuddyNeeded`, `GetStaffingDefaults` for `CreateRound`, `GetApiTokenAccess` for the token authenticator,
+`CreateApiToken` and `ListApiTokens`, `GetMcpAccess` for the MCP server, `GetPublicConfig` for its resource and prompts.
 
 `GET` and `PATCH /admin/settings` (`GetSettings`, `ChangeSettings`) read and change every setting but the images, `PUT`
 and `DELETE /admin/settings/images/{logo|icon}` (`ChangeBrandImage`, `RemoveBrandImage`) the images, all for the admin
@@ -596,28 +599,28 @@ Git and runs no commands.
 as only that module can read what the ids in the message point at:
 `LoginCodeMail`, `InvitationMail`, `TokenCreatedMail` and
 `TokenLimitReachedMail` in Identity,
-`ReminderMail`, `BuddyNeededMail`, `WalkerWithdrawnMail`, `RoundChangedMail` and `RoundCancelledMail` in Patrol. `MailComposers` finds it
-by type; a type without one, or with two, is a `LogicException`, and `MailNotifierTest` holds every type in `src/`
-against the composers. `MailRenderer` renders `templates/mail/<name>.html.twig` and `.txt.twig` on one layout, with styles inline
-and the texts of `translations/mail+intl-icu.<locale>.yaml` in the language of the member, or that of the association for
-a member without one: `MailNotifier` hands each composer the branding in that language. `LocalDateText` writes
-a moment out on the local clock. `MailNotifier` sends from `MAILER_FROM` under the sender name, replies go to the
-contact address, and the logo travels inside the mail (`cid:logo`); without it the layout shows the name. The colours
-are inline for light mode; a `prefers-color-scheme: dark` block with `!important` gives a mail program that follows dark
-mode a dark page, `#121212` behind the text, the dark primary colour for the name and links, and a white plate behind
-the logo, while the button keeps the light primary colour that white text needs. A mail about
-a round names date, time, daypart, meeting point and how many walk, never who, nor a phone number, address or note
+`ReminderMail`, `BuddyNeededMail`, `WalkerWithdrawnMail`, `RoundChangedMail` and `RoundDeletedMail` in Patrol.
+`MailComposers` finds it by type; a type without one, or with two, is a `LogicException`, and `MailNotifierTest` holds
+every type in `src/` against the composers. `MailRenderer` renders `templates/mail/<name>.html.twig` and `.txt.twig` on
+one layout, with styles inline and the texts of `translations/mail+intl-icu.<locale>.yaml` in the language of the
+member, or that of the association for a member without one: `MailNotifier` hands each composer the branding in that
+language. `LocalDateText` writes a moment out on the local clock. `MailNotifier` sends from `MAILER_FROM` under the
+sender name, replies go to the contact address, and the logo travels inside the mail (`cid:logo`); without it the layout
+shows the name. The colours are inline for light mode; a `prefers-color-scheme: dark` block with `!important` gives a
+mail program that follows dark mode a dark page, `#121212` behind the text, the dark primary colour for the name and
+links, and a white plate behind the logo, while the button keeps the light primary colour that white text needs. A mail
+about a round names date, time, daypart, meeting point and how many walk, never who, nor a phone number, address or note
 (`RoundFacts`); a link leads to the round in the app. The mail about a deleted round names date and time only, and links
-to the start of the app. The mail on rounds that seek a buddy goes out once
-per local day: the first run of `NotifyBuddyNeeded` from the set hour on claims that day in `buddy_mail_day`
-(`BuddyMailDays::claim()`), in the transaction that marks the calls, also when there is nothing to mail. The table holds
-days only, no member. A walker who withdraws mails the walkers of a round that drops below its minimum at most twice in 24
-hours per round (`WithdrawalMails::claim()`); a further withdrawal goes through without a mail. A new start or meeting
-point (`ChangeRound`) goes by mail to the other walkers once the reminder of the round went out to any of them
+to the start of the app. The mail on rounds that seek a buddy goes out once per local day: the first run of
+`NotifyBuddyNeeded` from the set hour on claims that day in `buddy_mail_day` (`BuddyMailDays::claim()`), in the
+transaction that marks the calls, also when there is nothing to mail. The table holds days only, no member. A walker who
+withdraws mails the walkers of a round that drops below its minimum at most twice in 24 hours per round
+(`WithdrawalMails::claim()`); a further withdrawal goes through without a mail. A new start or meeting point
+(`ChangeRound`) goes by mail to the other walkers once the reminder of the round went out to any of them
 (`Round::isReminded()`), or when the day on which its reminders go out has begun, as they may have missed it
-(`Reminders::mayHaveGoneOutFor()`); otherwise the reminder tells it. A deleted round is gone when its mail is written, so
-`round.cancelled` carries the start. The log holds one line per mail, accepted or failed;
-what that does and does not tell is in [operations.md](operations.md#mail).
+(`Reminders::mayHaveGoneOutFor()`); otherwise the reminder tells it. A deleted round is gone when its mail is written,
+so `round.deleted` carries the start. The log holds one line per mail, accepted or failed; what that does and does not
+tell is in [operations.md](operations.md#mail).
 
 ## MCP server
 

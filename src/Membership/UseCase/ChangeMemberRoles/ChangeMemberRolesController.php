@@ -28,7 +28,7 @@ final readonly class ChangeMemberRolesController
     public function __invoke(
         string $memberId,
         #[JsonBody(serializationContext: [
-            'default_constructor_arguments' => [ChangeMemberRoles::class => ['memberId' => '00000000-0000-7000-8000-000000000000']],
+            'default_constructor_arguments' => [ChangeMemberRoles::class => ['memberId' => JsonBody::ID_FROM_PATH]],
         ])]
         ChangeMemberRoles $input,
     ): Response {
