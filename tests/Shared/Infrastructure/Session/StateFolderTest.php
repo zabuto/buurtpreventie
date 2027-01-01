@@ -40,7 +40,7 @@ final class StateFolderTest extends ApiTestCase
 
         $default = $container->getParameter('env(STATE_DIR)');
 
-        self::assertSame($container->getParameter('kernel.project_dir') . '/var', $default);
+        self::assertSame(\dirname(__DIR__, 4) . '/var', $default);
     }
 
     private static function hasFiles(string $folder): bool
