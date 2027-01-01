@@ -134,9 +134,9 @@ final class ConcurrentAuditChainTest extends KernelTestCase
     }
 
     /**
-     * A cancellation takes the head and adds its entry between the erasure and its commit. An erasure that holds locks
-     * on the entries by then makes that entry wait, and waits for the head itself. A cancellation, as an erasure locks
-     * every member and a cancellation locks none.
+     * A comment takes the head and adds its entry between the erasure and its commit. An erasure that holds locks on the
+     * entries by then makes that entry wait, and waits for the head itself. A comment, as an erasure locks every member
+     * and a comment locks none.
      */
     #[Test]
     public function an_erasure_does_not_deadlock_with_a_writer_that_takes_the_head_before_it(): void
@@ -152,15 +152,15 @@ final class ConcurrentAuditChainTest extends KernelTestCase
                 Channel::Console,
                 fn() => ($this->handlers->erase)(new EraseMember($leaver->toRfc4122())),
             );
-            $cancellation = $this->start('cancel', $round, $walker);
-            $this->waitsIn(self::NEW_ENTRY, $cancellation[0]);
+            $comment = $this->start('comment', $round, $walker);
+            $this->waitsIn(self::NEW_ENTRY, $comment[0]);
 
-            return $cancellation;
+            return $comment;
         });
         [$outcome, $errors] = $this->outcomeOf($process, $pipes);
 
         $this->assertSame(
-            ['done', '', true, ['round.cancelled', 'member.erased', 'account.erased', 'audit.actor_name_erased']],
+            ['done', '', true, ['comment.added', 'member.erased', 'account.erased', 'audit.actor_name_erased']],
             [$outcome, $errors, $this->verify()->intact, $this->connection->fetchFirstColumn('SELECT action FROM audit_entry ORDER BY chain_position')],
         );
     }

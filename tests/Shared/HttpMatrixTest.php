@@ -300,7 +300,7 @@ final class HttpMatrixTest extends ApiTestCase
             'Ingelogd L.',
             self::ROLES[$principal] ?? [],
         );
-        $client->loginUser(new MemberUser($member->id(), $member->roles()), 'browser', [TokenExecutionContext::CHANNEL => Channel::Web]);
+        $client->loginUser(new MemberUser($member->id(), $member->roles(), ''), 'browser', [TokenExecutionContext::CHANNEL => Channel::Web]);
 
         return $member;
     }

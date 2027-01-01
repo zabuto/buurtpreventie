@@ -54,12 +54,18 @@ final class EndRememberedLoginsHandlerTest extends TestCase
         );
     }
 
+    /**
+     * The account holds the new version, so a first login that started before it ends as well.
+     */
     #[Test]
-    public function it_records_nothing_for_a_member_who_never_logged_in(): void
+    public function it_records_the_end_of_a_first_login_in_progress_of_a_member_who_never_logged_in(): void
     {
-        $this->handler()(new EndRememberedLogins(Uuid::v7()->toRfc4122()));
+        $memberId = Uuid::v7();
 
-        $this->assertSame([], $this->auditTrail->recorded);
+        $this->handler()(new EndRememberedLogins($memberId->toRfc4122()));
+
+        $this->assertEquals(new DateTimeImmutable('2026-11-15T12:00:00+00:00'), $this->accounts->ofMember($memberId)?->credentialsChangedAt());
+        $this->assertEquals([new AuditedAction('account.remembered_logins_ended', 'member', $memberId)], $this->auditTrail->recorded);
     }
 
     #[Test]

@@ -12,6 +12,7 @@ use App\Patrol\Domain\Round\RoundRepository;
 use App\Patrol\Domain\Round\RoundStart;
 use App\Settings\UseCase\GetReminderLeadTime\GetReminderLeadTime;
 use App\Settings\UseCase\GetReminderLeadTime\GetReminderLeadTimeHandler;
+use App\Shared\Domain\ActingMember;
 use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\AuditTrail;
 use App\Shared\Domain\Authorization;
@@ -44,12 +45,14 @@ final readonly class ChangeRoundHandler
         private ClockInterface $clock,
         private ExecutionContext $executionContext,
         private GetReminderLeadTimeHandler $leadTime,
+        private ActingMember $actingMember,
     ) {
     }
 
     public function __invoke(ChangeRound $input): void
     {
         $this->transaction->run(function () use ($input): void {
+            $this->actingMember->ensureKeepsRolesUntilCommit('round.change');
             $round = $this->rounds->getForUpdate(Uuid::fromString($input->roundId));
             $this->authorization->denyUnlessGranted('round.change', $round);
 

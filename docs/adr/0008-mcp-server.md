@@ -28,13 +28,13 @@ hold anything, including text that reads as an instruction to the model.
   extension.
 - **Off by default, per association.** The setting `mcpAccess` makes `/mcp` answer 404 to every request, before a
   token is looked up, and keeps `mcp:server` from starting. Switching API tokens off switches MCP off too.
-- **Open to the roles the association picks, and to members the admin picks.** The setting `mcpRoles` lists the
-  roles a member keeps on `/mcp`, all four by default; a member keeps only those, so the voters see fewer roles there
-  than over REST. A member with `mcpAllowed` keeps every role, so an admin opens MCP to a few walkers without
-  opening it to all; with an empty `mcpRoles` only those members get in. A member left with no role is refused with
-  403 `mcp_not_for_role`, not 404: MCP is on, and the member has to know why it fails. No role of its own for MCP:
-  roles add rights through the voters, and a role that only opens a channel would have to be ignored by every one of
-  them.
+- **Open to the roles the association picks, and to members the admin picks.** The setting `mcpRoles` lists the roles a
+  member keeps on `/mcp`, all four by default; a member keeps only those, so the voters see fewer roles there than over
+  REST, and walking a round lets a member report and comment there only with the role walker. A member with `mcpAllowed`
+  keeps every role, so an admin opens MCP to a few walkers without opening it to all; with an empty `mcpRoles` only
+  those members get in. A member left with no role is refused with 403 `mcp_not_for_role`, not 404: MCP is on, and the
+  member has to know why it fails. No role of its own for MCP: roles add rights through the voters, and a role that only
+  opens a channel would have to be ignored by every one of them.
 - **A tool is the `…Tool` adapter of a use case**: it builds the input, validates it with the constraints of the REST
   layer and calls the same handler, so the voter, the audit entry and every rule are the ones REST has. A tool acts
   only for the member of the token, never on behalf of another.

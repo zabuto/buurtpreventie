@@ -93,16 +93,23 @@ final class EndOldAddressAccessHandlerTest extends TestCase
         );
     }
 
+    /**
+     * The account holds the new version, so a first login that started before it ends as well.
+     */
     #[Test]
-    public function it_ends_only_the_invitation_of_a_member_who_never_logged_in(): void
+    public function it_ends_the_invitation_and_a_first_login_in_progress_of_a_member_who_never_logged_in(): void
     {
         $invitation = $this->invitation();
 
         $this->handler()(new EndOldAddressAccess($this->memberId->toRfc4122()));
 
         $this->assertFalse($invitation->isOpenAt(new DateTimeImmutable('2026-11-15T12:00:01+00:00')));
+        $this->assertEquals(new DateTimeImmutable(self::NOW), $this->accounts->ofMember($this->memberId)?->credentialsChangedAt());
         $this->assertEquals(
-            [new AuditedAction('account.mailed_logins_ended', 'member', $this->memberId)],
+            [
+                new AuditedAction('account.mailed_logins_ended', 'member', $this->memberId),
+                new AuditedAction('account.old_address_access_ended', 'member', $this->memberId),
+            ],
             $this->auditTrail->recorded,
         );
     }

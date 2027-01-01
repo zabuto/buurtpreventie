@@ -23,6 +23,7 @@ final class RateLimitLockTest extends ApiTestCase
         'login_code_per_address',
         'login_code_per_address_total',
         'login_code_per_ip',
+        'login_code_per_member',
         'token_reads_per_minute',
         'token_reads_per_day',
         'token_writes_per_hour',

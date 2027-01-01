@@ -12,12 +12,16 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 final readonly class CreateApiToken
 {
+    /** One line without a web address or a sign that turns the reading direction, as the mail about the token quotes the name. */
+    private const string PLAIN_NAME = '~^(?!.*(?:://|www\.))[^\p{Cc}\p{Zl}\p{Zp}\x{061C}\x{200E}\x{200F}\x{202A}-\x{202E}\x{2066}-\x{2069}]*\z~iu';
+
     /**
      * @param list<string> $scopes
      */
     public function __construct(
         #[Assert\NotBlank(normalizer: 'trim')]
         #[Assert\Length(max: 100)]
+        #[Assert\Regex(self::PLAIN_NAME, htmlPattern: '')]
         public string $name,
         #[OA\Property(items: new OA\Items(type: 'string', enum: ['read', 'write', 'admin']))]
         #[Assert\Sequentially([

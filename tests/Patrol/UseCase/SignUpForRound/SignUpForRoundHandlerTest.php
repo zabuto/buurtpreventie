@@ -18,6 +18,7 @@ use App\Shared\Domain\MemberProfile;
 use App\Shared\Domain\Role;
 use App\Tests\Patrol\Domain\Round\RoundFixture;
 use App\Tests\Patrol\Fake\InMemoryRoundRepository;
+use App\Tests\Shared\Fake\FakeActingMember;
 use App\Tests\Shared\Fake\FakeAuthorization;
 use App\Tests\Shared\Fake\FixedExecutionContext;
 use App\Tests\Shared\Fake\FixedMemberDirectory;
@@ -37,6 +38,7 @@ final class SignUpForRoundHandlerTest extends TestCase
     private InMemoryRoundRepository $rounds;
     private RecordingAuditTrail $auditTrail;
     private ImmediateTransaction $transaction;
+    private FakeActingMember $actingMember;
     private Uuid $jan;
     private Uuid $ria;
     private Round $round;
@@ -46,6 +48,7 @@ final class SignUpForRoundHandlerTest extends TestCase
     {
         $this->rounds = new InMemoryRoundRepository();
         $this->transaction = new ImmediateTransaction();
+        $this->actingMember = FakeActingMember::keepingTheirRoles();
         $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->jan = Uuid::v7();
         $this->ria = Uuid::v7();
@@ -181,6 +184,24 @@ final class SignUpForRoundHandlerTest extends TestCase
         $this->assertSame([false, []], [$this->round->isSignedUp($this->jan), $this->auditTrail->recorded]);
     }
 
+    #[Test]
+    public function it_signs_nobody_up_once_the_coordinator_lost_a_role(): void
+    {
+        $this->actingMember = FakeActingMember::losingARole();
+        $coordinator = new Actor(Uuid::v7(), [Role::Coordinator]);
+
+        $refusal = null;
+        try {
+            $this->handler(actor: $coordinator)(new SignUpForRound($this->round->id()->toRfc4122(), $this->jan->toRfc4122()));
+        } catch (AccessDenied $exception) {
+            $refusal = $exception;
+        }
+
+        $this->assertInstanceOf(AccessDenied::class, $refusal);
+        $this->assertSame([['participation.sign_up', $this->jan->toRfc4122()]], $this->actingMember->asked);
+        $this->assertSame([false, []], [$this->round->isSignedUp($this->jan), $this->auditTrail->recorded]);
+    }
+
     private function handler(
         ?Actor $actor = null,
         ?FakeAuthorization $authorization = null,
@@ -199,6 +220,7 @@ final class SignUpForRoundHandlerTest extends TestCase
                     FixedMemberDirectory::activeProfile($this->ria, 'Ria S.'),
                 ]),
                 new RoundPolicy(),
+                $this->actingMember,
             ),
         );
     }

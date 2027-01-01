@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Patrol\UseCase\DeleteRound;
 
 use App\Patrol\Domain\Round\RoundRepository;
+use App\Shared\Domain\ActingMember;
 use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\AuditTrail;
 use App\Shared\Domain\Authorization;
@@ -31,12 +32,14 @@ final readonly class DeleteRoundHandler
         private Transaction $transaction,
         private ClockInterface $clock,
         private ExecutionContext $executionContext,
+        private ActingMember $actingMember,
     ) {
     }
 
     public function __invoke(DeleteRound $input): void
     {
         $this->transaction->run(function () use ($input): void {
+            $this->actingMember->ensureKeepsRolesUntilCommit('round.delete');
             $round = $this->rounds->getForUpdate(Uuid::fromString($input->roundId));
             $this->authorization->denyUnlessGranted('round.delete', $round);
 

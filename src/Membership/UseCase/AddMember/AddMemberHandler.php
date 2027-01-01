@@ -8,6 +8,7 @@ use App\Membership\Domain\Member;
 use App\Membership\Domain\MemberDetails;
 use App\Membership\Domain\MemberRepository;
 use App\Membership\Domain\UniqueMemberDetails;
+use App\Shared\Domain\ActingMember;
 use App\Shared\Domain\AuditedAction;
 use App\Shared\Domain\AuditTrail;
 use App\Shared\Domain\Authorization;
@@ -29,6 +30,7 @@ final readonly class AddMemberHandler
         private AuditTrail $auditTrail,
         private Transaction $transaction,
         private RecentAuthentication $recentAuthentication,
+        private ActingMember $actingMember,
     ) {
     }
 
@@ -52,6 +54,7 @@ final readonly class AddMemberHandler
         $roles = \array_map(Role::from(...), $input->roles);
 
         return $this->transaction->run(function () use ($details, $roles): AddMemberOutput {
+            $this->actingMember->ensureKeepsRolesUntilCommit('member.add');
             $this->uniqueMemberDetails->ensureAvailable($details);
 
             $member = Member::register($details);

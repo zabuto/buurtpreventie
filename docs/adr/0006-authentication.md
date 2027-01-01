@@ -57,11 +57,12 @@ the token storage, with the member and the channel.
 - A login code works only with the request it belongs to, which the browser keeps: a forwarded mail, a link a virus
   scanner opens, or someone who sees only the mail logs in nobody. It is valid for 60 minutes, once, for at most 5
   attempts. An earlier code stays valid after a new request, because anyone can ask for a code for an address and would
-  otherwise end the one the member is about to type; a code that is used ends the others. There is no separate password
-  reset: a forgotten password is a login with a code, after which the recent session sets a new one.
+  otherwise end the one the member is about to type; a code that is used and a new password end the others. There is no
+  separate password reset: a forgotten password is a login with a code, after which the recent session sets a new one.
 - An invitation is a link, valid 48 hours and once, because a new member has no screen to ask for a code in. A login by
-  any method or a new password ends it: the member has a way in by then. The
-  secret sits after a `#`, which the browser never sends to a server, and the page posts it.
+  any method or a new password ends it: the member has a way in by then. An admin who saw the link could log in as the
+  member with it, so it works only while they are an active admin. The secret sits after a `#`, which the browser never
+  sends to a server, and the page posts it.
 
 ### Browser protection
 
@@ -72,33 +73,37 @@ the token storage, with the member and the channel.
   a new password give the session a new id and end the one before it, so a copy of the earlier cookie gains nothing from
   them. The `__Host-` prefix makes the browser refuse the cookie from any other host, a sibling subdomain included. The
   app sets the clean-up itself, as hosts differ in it: every session that starts removes those unused for 60 minutes.
-- **Stay logged in for 90 days** with Symfony's `remember_me`, signed over the member and the moment of the last
-  new password, deactivation or new email address given by someone else: each of them ends every remembered device, and
-  every session but the one that set the password. The 90 days count from the login: a session that starts from the cookie leaves its end as it is
-  (`RememberedLogin`), so a member logs in once every 90 days. A logout clears the cookie on that device only, and a
-  copy of it keeps working: ending it there would log the member out on every device, or take a table of devices. For
-  the same reason a request of another tab that the API handles after the logout opens a session on that device, which
-  ends as every session does.
+  PHP opens the session of a request before it cleans up, so `ExpiringSessionFiles` refuses an older one itself.
+- **Stay logged in for 90 days** with Symfony's `remember_me`, signed over the member and the moment of the last new
+  password, deactivation or new email address given by someone else: each of them ends every remembered device, and
+  every session but the one that set the password. The 90 days count from the login: a session that starts from the
+  cookie leaves its end as it is and ends with it (`RememberedLogin`), so a member logs in once every 90 days. A
+  confirmation is a proof of its own and lifts that end from the session. A logout clears the cookie on that device
+  only, and a copy of it keeps working: ending it there would log the member out on every device, or take a table of
+  devices. For the same reason a request of another tab that the API handles after the logout opens a session on that
+  device, which ends as every session does.
 - **Rate limits** with `symfony/rate-limiter`: 5 failed logins per address and IP address in 15 minutes, 30 per IP
   address in an hour, 3 code requests per address and IP address, 6 per address and 10 per IP address in an hour (for
   IPv6 per /64 network); then 429 with `Retry-After`. The total per address lies above the limit of one client, so a
   member gets a code while somebody else keeps asking for one, and bounds the guesses at codes for one address to 30 an
   hour: with eight digits that is a chance of about 1 in 400 after a year without a pause, while the member gets up to
-  six mails an hour. A limit over a longer time would let anyone keep a member from getting a code. No limit counts the
-  failed logins on one address over all IP addresses: a password of at least 15 characters that is not easy to guess
-  withstands them, and such a limit would let anyone keep a member from logging in with it. `symfony/lock` makes
-  requests at the same moment each count; it locks a file, so it needs no service a shared host may lack.
+  six mails an hour. A limit over a longer time would let anyone keep a member from getting a code. A logged-in member
+  has requests of their own for their own address, so they can always confirm who they are. No limit counts the failed
+  logins on one address over all IP addresses: a password of at least 15 characters that is not easy to guess withstands
+  them, and such a limit would let anyone keep a member from logging in with it. `symfony/lock` makes requests at the
+  same moment each count; it locks a file, so it needs no service a shared host may lack.
 - **Login entries** in the audit log, with the IP address shortened.
 
 ### Recent login
 
-- **`Shared\Domain\RecentAuthentication`**: a session that logged in or confirmed with a password, code or
-  invitation in the last 15 minutes is recent; a remembered session and an API token never are. `POST /auth/confirm`
-  with a code by mail or the password makes a session recent. The app always asks for the code: one way that also
-  works for a member without a password. The password is for scripts, which read no mail. A new password, a new API token, adding a member with a role, changing the
-  email address of a member, changing roles and erasing a member need it, otherwise the 403 problem
-  `reauthentication_required`. An invitation goes out without it, but its secret stays out of the answer. An API token is never recent, so those actions run
-  in the browser only. Symfony 8.4's sudo mode takes this over.
+- **`Shared\Domain\RecentAuthentication`**: a session that logged in or confirmed with a password, code or invitation in
+  the last 15 minutes is recent; a remembered session and an API token never are. `POST /auth/confirm` with a code by
+  mail or the password makes a session recent. The app always asks for the code: one way that also works for a member
+  without a password. The password is for scripts, which read no mail. A new password, a new API token, adding or
+  reactivating a member with a role, changing the email address of a member, changing roles and erasing a member need
+  it, otherwise the 403 problem `reauthentication_required`. An invitation goes out without it, but its secret stays out
+  of the answer. An API token is never recent, so those actions run in the browser only. Symfony 8.4's sudo mode takes
+  this over.
 - A new password needs a recent session and never the old password: a check of the old password in the use case
   would be a way to guess passwords without throttling.
 

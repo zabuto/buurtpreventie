@@ -13,6 +13,7 @@ use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\AuditedAction;
 use App\Tests\Patrol\Domain\Round\RoundFixture;
 use App\Tests\Patrol\Fake\InMemoryRoundRepository;
+use App\Tests\Shared\Fake\FakeActingMember;
 use App\Tests\Shared\Fake\FakeAuthorization;
 use App\Tests\Shared\Fake\ImmediateTransaction;
 use App\Tests\Shared\Fake\RecordingAuditTrail;
@@ -33,6 +34,7 @@ final class CancelRoundHandlerTest extends TestCase
     private InMemoryRoundRepository $rounds;
     private RecordingAuditTrail $auditTrail;
     private ImmediateTransaction $transaction;
+    private FakeActingMember $actingMember;
     private Round $round;
 
     #[Override]
@@ -40,6 +42,7 @@ final class CancelRoundHandlerTest extends TestCase
     {
         $this->rounds = new InMemoryRoundRepository();
         $this->transaction = new ImmediateTransaction();
+        $this->actingMember = FakeActingMember::keepingTheirRoles();
         $this->auditTrail = new RecordingAuditTrail($this->transaction);
         $this->round = RoundFixture::withWalkers(Uuid::v7(), 2);
         $this->rounds->add($this->round);
@@ -105,6 +108,23 @@ final class CancelRoundHandlerTest extends TestCase
         $this->assertSame([false, []], [$this->round->cancellation()->isCancelled(), $this->auditTrail->recorded]);
     }
 
+    #[Test]
+    public function it_changes_nothing_once_the_acting_member_lost_a_role(): void
+    {
+        $this->actingMember = FakeActingMember::losingARole();
+
+        $refusal = null;
+        try {
+            $this->handler()(new CancelRound($this->round->id()->toRfc4122()));
+        } catch (AccessDenied $exception) {
+            $refusal = $exception;
+        }
+
+        $this->assertInstanceOf(AccessDenied::class, $refusal);
+        $this->assertSame([['round.cancel', null]], $this->actingMember->asked);
+        $this->assertSame([false, []], [$this->round->cancellation()->isCancelled(), $this->auditTrail->recorded]);
+    }
+
     private function handler(?FakeAuthorization $authorization = null, string $now = self::NOW): CancelRoundHandler
     {
         return new CancelRoundHandler(
@@ -113,6 +133,7 @@ final class CancelRoundHandlerTest extends TestCase
             $this->auditTrail,
             $this->transaction,
             new MockClock($now),
+            $this->actingMember,
         );
     }
 }

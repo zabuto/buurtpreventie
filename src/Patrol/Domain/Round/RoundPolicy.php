@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Patrol\Domain\Round;
 
 use App\Shared\Domain\Actor;
+use App\Shared\Domain\Channel;
 use App\Shared\Domain\Role;
 use Symfony\Component\Uid\Uuid;
 
@@ -13,7 +14,8 @@ use Symfony\Component\Uid\Uuid;
  * the authorization matrix needs no kernel.
  *
  * Roles add up and each grants only its own rights: the admin manages the catalogues but not the content of rounds,
- * and the analyst writes nothing. Being a walker of a round grants the same to every member, whatever their roles.
+ * and the analyst writes nothing. Being a walker of a round grants the same to every member, whatever their roles; on MCP
+ * only to one who acts there with the role walker, as the association may close MCP to walkers.
  */
 final readonly class RoundPolicy
 {
@@ -62,9 +64,9 @@ final readonly class RoundPolicy
         return $actor->hasRole(Role::Coordinator);
     }
 
-    public function mayReport(Actor $actor, Round $round): bool
+    public function mayReport(Actor $actor, Round $round, ?Channel $channel = null): bool
     {
-        return $round->isSignedUp($actor->memberId) || $actor->hasRole(Role::Coordinator);
+        return self::takesPart($actor, $round, $channel) || $actor->hasRole(Role::Coordinator);
     }
 
     /**
@@ -78,9 +80,9 @@ final readonly class RoundPolicy
     /**
      * Also before the start, so walkers can agree on details.
      */
-    public function mayComment(Actor $actor, Round $round): bool
+    public function mayComment(Actor $actor, Round $round, ?Channel $channel = null): bool
     {
-        return $round->isSignedUp($actor->memberId) || $actor->hasRole(Role::Coordinator);
+        return self::takesPart($actor, $round, $channel) || $actor->hasRole(Role::Coordinator);
     }
 
     public function mayDeleteReport(Actor $actor, RoundReport $report): bool
@@ -126,5 +128,10 @@ final readonly class RoundPolicy
     public function maySeeWalkerPhones(Actor $actor, Round $round): bool
     {
         return $round->isSignedUp($actor->memberId) || $actor->hasRole(Role::Coordinator);
+    }
+
+    private static function takesPart(Actor $actor, Round $round, ?Channel $channel): bool
+    {
+        return $round->isSignedUp($actor->memberId) && (Channel::Mcp !== $channel || $actor->hasRole(Role::Walker));
     }
 }

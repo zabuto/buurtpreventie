@@ -105,7 +105,7 @@ final class ClockChangeDatabaseTest extends ApiTestCase
         $member->changeRoles([Role::Walker]);
         self::service(MemberRepository::class)->add($member);
         self::service(EntityManagerInterface::class)->flush();
-        $client->loginUser(new MemberUser($member->id(), $member->roles()), 'browser', [TokenExecutionContext::CHANNEL => Channel::Web]);
+        $client->loginUser(new MemberUser($member->id(), $member->roles(), ''), 'browser', [TokenExecutionContext::CHANNEL => Channel::Web]);
     }
 
     /**
