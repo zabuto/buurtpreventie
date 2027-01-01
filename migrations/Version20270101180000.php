@@ -9,7 +9,7 @@ use Doctrine\Migrations\AbstractMigration;
 use Override;
 
 /**
- * Stored entries keep their place and their hash: the chain `actions` starts where the one chain of the log started.
+ * Stored entries keep their place and their hash, as the chain `actions` has the start of a log with one chain.
  */
 final class Version20270101180000 extends AbstractMigration
 {

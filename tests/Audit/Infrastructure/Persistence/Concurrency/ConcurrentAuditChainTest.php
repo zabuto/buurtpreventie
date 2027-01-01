@@ -233,7 +233,7 @@ final class ConcurrentAuditChainTest extends KernelTestCase
     }
 
     /**
-     * A failed login that joins the log after the erasure still carries the address of the attempt; it drops it only
+     * A failed login that joins the log after the erasure carries the address of the attempt; it drops it only
      * when it sees the erasure.
      */
     #[Test]

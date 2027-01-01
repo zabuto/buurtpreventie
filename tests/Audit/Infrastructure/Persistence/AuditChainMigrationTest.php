@@ -113,7 +113,7 @@ final class AuditChainMigrationTest extends KernelTestCase
     }
 
     /**
-     * Down leaves the log with the one chain it had, without the logins that have no place in it; up gives every entry of
+     * Down leaves the log with one chain, without the logins, which have no place in it; up gives every entry of
      * that chain its place in the chain of actions, hash and all.
      */
     #[Test]
