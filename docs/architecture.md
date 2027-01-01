@@ -226,7 +226,7 @@ the request, and a third the MCP server at `/mcp`:
 
 | Firewall | Takes | Authenticator | Channel |
 | --- | --- | --- | --- |
-| `brand_images` | The logo and icons under `/api/v1/media/brand/` | None, so no session is read or started | none |
+| `brand_images` | The logo and icons under `/api/v1/media/brand/` | None | none |
 | `mcp` | Every request to `/mcp`, with or without a header | `Identity\Infrastructure\Security\ApiTokenAuthenticator` | `mcp` |
 | `api_token` | Every API request with an `Authorization` header, whatever its scheme | `Identity\Infrastructure\Security\ApiTokenAuthenticator` | `api` |
 | `browser` | Every other request, with a session | `PasswordAuthenticator`, `LoginCodeAuthenticator`, `InvitationAuthenticator`, `ConfirmationAuthenticator` and Symfony's `remember_me`, all in `Identity\Infrastructure\Security` except the last | `web` |
@@ -554,7 +554,7 @@ keep for a year; a mail goes out without that logo, with an error in the log. `G
 pattern, or a version no setting names, is not found before a path is made; while no icon is uploaded, the version
 `BrandImageKind::defaultVersion()` names the icon of `DefaultBrandIcon`: the logo of the app (`HouseLogo`) on the
 primary colour, which that version ends in. `CachedDefaultBrandIcon` has each size drawn once per colour. The path has a
-firewall of its own without security (`brand_images`), so the answer never holds a session cookie and keeps
+stateless firewall of its own (`brand_images`), so the answer never holds a session cookie and keeps
 `Cache-Control: public` for a logged-in member too: a shared cache may store it.
 
 `GET /config` (`GetPublicConfig`) gives the frontend name, colours, logo and icons, the welcome and emergency text and

@@ -16,7 +16,8 @@ security:
         # cookie of a session.
         brand_images:
             pattern: ^/api/v1/media/brand/
-            security: false
+            stateless: true
+            provider: members
         # The MCP server takes API tokens only: a session cookie would let another site act as the member there.
         mcp:
             pattern: ^/mcp(/|$)
