@@ -262,8 +262,8 @@ legacy import.
     Enforced: `tests/Dependencies/ComposerCooldownTest.php`, `tests/Dependencies/DependabotCooldownTest.php`.
   - I32 Every Symfony component stays on release line 7.4. Enforced: `tests/Dependencies/SymfonyReleaseLineTest.php`.
   - I44 An update merges by itself only into `develop`, when every package that changes in `composer.lock` is one it names
-    and it leaves the workflow that decides this alone; a later push by anyone turns automatic merging off first. Enforced:
-    `tests/Workflows/DependabotAutomergeTest.php`.
+    and it leaves the workflow that decides this alone; a later push by anyone turns automatic merging off first.
+    The action it uses runs in a job that only reads. Enforced: `tests/Workflows/DependabotAutomergeTest.php`.
   - I45 The look-ahead job runs packages that did not go through a pull request with a token that only reads. Another job
     writes the issue, from the report as text. Enforced: `tests/Workflows/LookaheadReportTest.php`.
   - I46 The CI job `checks` runs Mago only from an archive whose attestation names its release workflow and the version and

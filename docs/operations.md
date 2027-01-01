@@ -46,7 +46,7 @@ The jobs of `ci.yml` start at the same time. Their names say how long they take:
 | `weekly.yml`, look-ahead job | Same | Newest Symfony 8 on PHP 8.5, all checks; opens an issue on failure. Blocks nothing. Its checkout moves the release-line conflicts to `<8.0 \|\| >=9.0` and imports the logout routes through `security.route_loader`, which 7.4 lacks. It runs packages nobody has reviewed yet with a token that only reads; the job `lookahead-report` gets the end of the report as text and opens the issue |
 | `weekly.yml`, Opengrep major job | Same | Opens an issue once a new Opengrep major is 14 days old, or when the check fails |
 | `weekly.yml`, vendored libraries job | Same | Opens an issue once a newer Lit is 7 days old, another one once a new major is 14 days old, or when a check fails |
-| `dependabot-automerge.yml` | Dependabot pull requests into `develop` | Merges patch and minor updates once CI is green, except minor updates of packages below 1.0, updates that change a package in `composer.lock` they do not name, and updates of an action in this workflow. A push by a person turns automatic merging off until a maintainer turns it on |
+| `dependabot-automerge.yml` | Dependabot pull requests into `develop` | Merges patch and minor updates once CI is green, except minor updates of packages below 1.0, updates that change a package in `composer.lock` they do not name, and updates of an action in this workflow. That action runs in a job that only reads. A push by a person turns automatic merging off until a maintainer turns it on |
 
 The weekly jobs open one issue per kind and add a comment to that issue on a later failure. Actions
 are pinned to a commit SHA; Dependabot keeps them up to date.
