@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
 final class VendorLitCommandTest extends TestCase
 {
     private const string BUNDLE_SHA256 = '74c99235d3f856409c5c02866f20330e5270af07985ae3801342912484ec885e';
-    private const string USAGE = "Usage: vendor-lit.php <version> | check | check-major\n";
+    private const string USAGE = "Usage: vendor-lit.php <version> | check | check-major | unseen\n";
 
     private string $directory;
 
@@ -74,7 +74,53 @@ final class VendorLitCommandTest extends TestCase
     {
         $result = $this->command(LitSources::bodies(), '2026-05-21T03:55:57Z')->run(['3.3.3']);
 
-        $this->assertRefused("Lit 3.3.3 is younger than 7 days.\n", $result);
+        $this->assertRefused("Lit 3.3.3 has not waited 7 days.\n", $result);
+    }
+
+    /**
+     * The tag of a version that npm published long ago can get a new commit at any moment.
+     *
+     * @return iterable<string, array{string, string}>
+     */
+    public static function bundlesThatHaveNotWaited(): iterable
+    {
+        $commit = LitSources::COMMIT;
+        $other = \str_repeat('a', 40);
+        $unseen = \sprintf("The weekly job has not seen Lit 3.3.3 at %s yet.\n", $commit);
+
+        yield 'never seen' => [LitSources::issues([]), $unseen];
+        yield 'seen by somebody else' => [LitSources::issues([['3.3.3', $commit, '2026-05-14T00:00:00Z']], author: 'github-actions'), $unseen];
+        yield 'seen for another version' => [LitSources::issues([['3.3.1', $commit, '2026-05-14T00:00:00Z']]), $unseen];
+        yield 'seen less than 7 days ago' => [LitSources::issues([['3.3.3', $commit, '2026-12-18T12:00:01Z']]), "Lit 3.3.3 has not waited 7 days.\n"];
+        yield 'at another commit before' => [
+            LitSources::issues([
+                ['3.3.3', $commit, '2026-06-01T00:00:00Z'],
+                ['3.3.3', $other,  '2026-05-14T00:00:00Z'],
+            ]),
+            "The tag of Lit 3.3.3 moved to another commit.\n",
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('bundlesThatHaveNotWaited')]
+    public function it_refuses_a_bundle_that_was_not_seen_for_seven_days(string $issues, string $error): void
+    {
+        $result = $this->command([...LitSources::bodies(), LitSources::ISSUES => $issues])->run(['3.3.3']);
+
+        $this->assertRefused($error, $result);
+    }
+
+    #[Test]
+    public function it_counts_from_the_first_time_a_bundle_was_seen(): void
+    {
+        $issues = LitSources::issues([
+            ['3.3.3', LitSources::COMMIT, '2026-12-24T00:00:00Z'],
+            ['3.3.3', LitSources::COMMIT, '2026-12-18T12:00:00Z'],
+        ]);
+
+        $result = $this->command([...LitSources::bodies(), LitSources::ISSUES => $issues])->run(['3.3.3']);
+
+        $this->assertSame(0, $result->exitCode);
     }
 
     /**

@@ -45,7 +45,7 @@ The jobs of `ci.yml` start at the same time. Their names say how long they take:
 | `weekly.yml`, audit job | Monday 05:00 UTC and by hand | `composer audit` on `develop`; opens an issue on an advisory |
 | `weekly.yml`, look-ahead job | Same | Newest Symfony 8 on PHP 8.5, all checks; opens an issue on failure. Blocks nothing. Its checkout moves the release-line conflicts to `<8.0 \|\| >=9.0` and imports the logout routes through `security.route_loader`, which 7.4 lacks. It runs packages nobody has reviewed yet with a token that only reads; the job `lookahead-report` gets the end of the report as text and opens the issue |
 | `weekly.yml`, Opengrep major job | Same | Opens an issue once a new Opengrep major is 14 days old, or when the check fails |
-| `weekly.yml`, vendored libraries job | Same | Opens an issue once a newer Lit is 7 days old, another one once a new major is 14 days old, or when a check fails |
+| `weekly.yml`, vendored libraries job | Same | Opens an issue for each newer Lit it sees, which starts the cooldown; another one once a newer Lit has waited 7 days or a new major 14, or when a check fails |
 | `dependabot-automerge.yml` | Dependabot pull requests into `develop` | Merges patch and minor updates once CI is green, except minor updates of packages below 1.0, updates that change a package in `composer.lock` they do not name, and updates of an action in this workflow. That action runs in a job that only reads. A push by a person turns automatic merging off until a maintainer turns it on |
 
 The weekly jobs open one issue per kind and add a comment to that issue on a later failure. Actions
@@ -278,11 +278,16 @@ source, SHA-256 and release date; `VendoredLibraryTest` fails when the file diff
 
 - a version outside major 3, or one that npm published less than 7 days ago;
 - a release without a tag in `lit/dist`;
+- a commit that the weekly job saw less than 7 days ago or never, or a tag that it saw at another commit before;
 - a bundle whose bytes differ between GitHub, at the commit of the tag, and jsDelivr;
 - a bundle that holds another version of `lit-html`.
 
 The commits of `lit/dist` are unsigned. Two sources catch tampering on the way or at the CDN; against a hijacked
-repository only the cooldown helps, as for Composer packages.
+repository only the cooldown helps, as for Composer packages. It counts from the issue "Lit <version> at <commit>" that
+the weekly job opens when it first sees that commit: npm tells the age of the version only, and whoever pushes a tag sets
+the date of its commit. Only issues of `github-actions[bot]` count, open or closed, among its newest hundred. When such an
+issue is gone, the job opens a new one and the cooldown starts there. A tag that moved stays refused; take a later
+version.
 
 The weekly job opens an issue for a newer release, or with the status of the answer when a source gives none. It sends the
 token of the workflow to the GitHub API only, as that limits requests without one per address, and runners share theirs. To update, run the tool on a branch and merge through a pull request.

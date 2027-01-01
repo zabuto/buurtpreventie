@@ -589,3 +589,5 @@ versions follow [Semantic Versioning](https://semver.org/).
 - The page Enter the code sends its mail after a tap only, also for a member who opens it from a link.
 - A logout shows the login page in the other tabs too, without the details or the email address of the member.
 - The page of an invitation tells a member who is logged in who they are, and asks whether to log out and use it.
+- `tools/vendor-lit.php` takes a bundle of Lit only seven days after the weekly job first saw its commit, and never one
+  whose tag moved. The job opens an issue for each newer release it sees.

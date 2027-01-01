@@ -290,6 +290,9 @@ legacy import.
     writes the issue, from the report as text. Enforced: `tests/Workflows/LookaheadReportTest.php`.
   - I46 The CI job `checks` runs Mago only from an archive whose attestation names its release workflow and the version and
     commit in `composer.lock`. Enforced: `ci.yml`, `tests/Workflows/VerifiedMagoTest.php`.
+  - I54 A bundle of Lit comes in only seven days after the weekly job first saw its commit under that version, and never
+    from a tag that moved. Enforced: `tools/Lit/LitRelease.php`, `tools/Lit/Sightings.php`, `VendorLitCommandTest`,
+    `LitSightingsTest`.
 - sinks: the shipped `vendor/`, CI secrets
 
 ### S11 Hosting and files

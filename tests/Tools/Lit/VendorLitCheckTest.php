@@ -14,7 +14,7 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
- * `check` and `check-major`, which decide whether the weekly workflow opens an issue.
+ * `check`, `check-major` and `unseen`, which decide whether the weekly workflow opens an issue.
  */
 #[Group('integration')]
 final class VendorLitCheckTest extends TestCase
@@ -61,6 +61,7 @@ final class VendorLitCheckTest extends TestCase
     {
         yield 'tags that are no list' => [LitSources::TAGS, '{"message":"Moved"}', "GitHub returned no tag list for lit/dist.\n"];
         yield 'tags that are no JSON' => [LitSources::TAGS, '<html>', "GitHub returned no tag list for lit/dist.\n"];
+        yield 'issues that are no list' => [LitSources::ISSUES, '{"message":"Not Found"}', "GitHub returned no list of issues.\n"];
         yield 'npm without times' => [LitSources::NPM, '{"name":"lit"}', "npm returned no release times for lit.\n"];
     }
 
@@ -133,6 +134,36 @@ final class VendorLitCheckTest extends TestCase
             ),
             $result,
         );
+    }
+
+    #[Test]
+    public function it_stays_silent_about_a_bundle_that_was_seen_a_moment_ago(): void
+    {
+        $this->vendored('3.3.3');
+        $bodies = LitSources::bodiesWith(['3.4.0' => '2026-06-01T00:00:00Z']);
+        $issues = LitSources::issues([['3.4.0', \str_repeat('b', 40), '2026-12-18T12:00:01Z']]);
+
+        $result = $this->command([...$bodies, LitSources::ISSUES => $issues])->run(['check']);
+
+        $this->assertEquals(new CommandResult(0, '', ''), $result);
+    }
+
+    #[Test]
+    public function it_names_each_newer_release_that_was_not_seen_at_its_commit(): void
+    {
+        $this->vendored('3.3.3');
+        $bodies = LitSources::bodiesWith([
+            '3.3.2' => '2026-05-01T00:00:00Z',
+            '3.4.0' => '2026-06-01T00:00:00Z',
+            '3.5.0' => '2026-07-01T00:00:00Z',
+            '4.0.0' => '2026-12-25T00:00:00Z',
+        ]);
+        $issues = LitSources::issues([['3.4.0', \str_repeat('b', 40), '2026-06-01T00:00:00Z'], ['3.5.0', \str_repeat('a', 40), '2026-07-01T00:00:00Z']]);
+
+        $result = $this->command([...$bodies, LitSources::ISSUES => $issues])->run(['unseen']);
+
+        $commit = \str_repeat('b', 40);
+        $this->assertEquals(new CommandResult(0, "Lit 3.5.0 at {$commit}\nLit 4.0.0 at {$commit}\n", ''), $result);
     }
 
     /**

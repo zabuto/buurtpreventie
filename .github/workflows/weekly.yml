@@ -211,3 +211,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TITLE: 'Lit: new major version or failed check'
         run: .github/scripts/report-issue.sh
+
+      # The date of this issue starts the cooldown, as whoever pushes to lit/dist sets the dates there. It comes last: the
+      # checks above report a source that cannot be read in an issue, and this step fails the job then.
+      - name: Record each newer release of Lit in an issue of its own
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          php tools/vendor-lit.php unseen > unseen.txt
+          while IFS= read -r title; do
+            gh issue create --title "$title" --body 'The weekly job saw this commit in lit/dist. The cooldown of docs/operations.md counts from this issue, so leave its title as it is; it may be closed.' < /dev/null
+          done < unseen.txt
