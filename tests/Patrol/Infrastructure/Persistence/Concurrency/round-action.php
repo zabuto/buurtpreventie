@@ -15,7 +15,9 @@ declare(strict_types=1);
  *        php round-action.php comment-other|report-other <round id> <coordinator id> [<outcome id>, for report-other]
  *        php round-action.php limit-walkers|reset-mcp|upload-logo <any id> <admin id>
  *        php round-action.php invite <member id> <admin id>
- *        php round-action.php change-phone|request-code|log-in|fail-log-in|check-password|use-code|accept-invitation|set-password|create-token <member id> <member id>
+ *        php round-action.php move <round id> <walker id> <meeting point id>
+ *        php round-action.php revoke-token <token id> <member id>
+ *        php round-action.php change-phone|request-code|log-in|fail-log-in|check-password|use-code|accept-invitation|set-password|create-token|revoke-tokens <member id> <member id>
  *        php round-action.php call-buddies|send-reminders <member id> <member id>
  *        php round-action.php claim-buddy-mail-day <any id> <any id>, which prints "claimed" or "taken"
  */
@@ -25,6 +27,8 @@ use App\Identity\UseCase\CreateApiToken\CreateApiToken;
 use App\Identity\UseCase\CreateApiToken\CreateApiTokenOutput;
 use App\Identity\UseCase\IssueInvitation\IssueInvitation;
 use App\Identity\UseCase\RequestLoginCode\RequestLoginCode;
+use App\Identity\UseCase\RevokeApiToken\RevokeApiToken;
+use App\Identity\UseCase\RevokeMemberApiTokens\RevokeMemberApiTokens;
 use App\Identity\UseCase\SetPassword\SetPassword;
 use App\Membership\UseCase\ChangeMemberRoles\ChangeMemberRoles;
 use App\Membership\UseCase\ChangeOwnContactDetails\ChangeOwnContactDetails;
@@ -116,6 +120,7 @@ try {
             'cancel' => ($handlers->cancel)(new CancelRound($subjectId)),
             'report', 'report-other' => ($handlers->report)(new ReportRoundResult($subjectId, $outcomeOrMemberId)),
             'change' => ($handlers->change)(new ChangeRound($subjectId, startNote: 'At the entrance')),
+            'move' => ($handlers->change)(new ChangeRound($subjectId, meetingPointId: $outcomeOrMemberId)),
             'delete' => ($handlers->delete)(new DeleteRound($subjectId)),
             'comment', 'comment-other' => ($handlers->comment)(new AddRoundComment($subjectId, 'Lantern broken')),
             'plan' => ($handlers->create)(new CreateRound(new DateTimeImmutable('+1 day')->format(\DATE_ATOM), meetingPointId: $subjectId)),
@@ -152,6 +157,8 @@ try {
                     new CreateApiToken('Agenda', ['read'], new DateTimeImmutable('+30 days')->format(\DATE_ATOM)),
                 ),
             ),
+            'revoke-token' => ($handlers->endApiAccess)(new RevokeApiToken($subjectId)),
+            'revoke-tokens' => ($handlers->endAllApiAccess)(new RevokeMemberApiTokens($subjectId)),
             'check-password' => $handlers->check->verify(
                 $handlers->check->activeMember($handlers->members->emailOf(Uuid::fromString($subjectId))->value ?? '', RoundKernel::PASSWORD),
                 RoundKernel::PASSWORD,

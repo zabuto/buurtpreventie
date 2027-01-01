@@ -24,6 +24,12 @@ final class InMemoryApiTokenRepository implements ApiTokenRepository
     }
 
     #[Override]
+    public function getForUpdate(Uuid $id): ApiToken
+    {
+        return $this->get($id);
+    }
+
+    #[Override]
     public function add(#[SensitiveParameter] ApiToken $token): void
     {
         $this->tokens[$token->id()->toRfc4122()] = $token;
@@ -33,6 +39,12 @@ final class InMemoryApiTokenRepository implements ApiTokenRepository
     public function ofMember(Uuid $memberId): array
     {
         return \array_values(\array_filter($this->tokens, static fn(#[SensitiveParameter] ApiToken $token): bool => $token->memberId()->equals($memberId)));
+    }
+
+    #[Override]
+    public function ofMemberForUpdate(Uuid $memberId): array
+    {
+        return $this->ofMember($memberId);
     }
 
     #[Override]

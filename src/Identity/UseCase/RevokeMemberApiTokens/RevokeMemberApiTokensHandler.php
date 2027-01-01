@@ -35,7 +35,7 @@ final readonly class RevokeMemberApiTokensHandler
 
         $this->transaction->run(function () use ($memberId): void {
             $now = $this->clock->now();
-            foreach ($this->tokens->ofMember($memberId) as $token) {
+            foreach ($this->tokens->ofMemberForUpdate($memberId) as $token) {
                 if (!$token->revoke($now)) {
                     continue;
                 }

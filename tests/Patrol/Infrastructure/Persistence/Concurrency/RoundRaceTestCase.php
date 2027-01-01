@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace App\Tests\Patrol\Infrastructure\Persistence\Concurrency;
 
 use App\Identity\Domain\Account;
+use App\Identity\Domain\ApiToken;
 use App\Identity\Domain\Invitation;
 use App\Identity\Domain\LoginChallenge;
 use App\Identity\Domain\LoginCodeHasher;
+use App\Identity\Domain\TokenScope;
+use App\Identity\Domain\TokenTerms;
 use App\Membership\Domain\Member;
 use App\Membership\Domain\MemberDetails;
 use App\Patrol\Domain\Catalogue\MeetingPoint;
@@ -100,9 +103,10 @@ abstract class RoundRaceTestCase extends KernelTestCase
         $rounds = [...\array_map(static fn(Uuid $id): string => $id->toBinary(), $this->roundIds), ...$roundsAtMeetingPoints];
         $members = \array_map(static fn(Uuid $id): string => $id->toBinary(), $this->memberIds);
         $outcomes = \array_map(static fn(Uuid $id): string => $id->toBinary(), $this->outcomeIds);
+        $tokens = $this->connection->fetchFirstColumn('SELECT id FROM api_token WHERE member_id IN (?)', [$members], [ArrayParameterType::BINARY]);
         $this->connection->executeStatement(
             'DELETE FROM audit_entry WHERE subject_id IN (?)',
-            [[...$rounds, ...$members, ...$meetingPoints, ...$outcomes, Uuid::fromString(SettingName::SUBJECT_ID)->toBinary()]],
+            [[...$rounds, ...$members, ...$meetingPoints, ...$outcomes, ...$tokens, Uuid::fromString(SettingName::SUBJECT_ID)->toBinary()]],
             [ArrayParameterType::BINARY],
         );
         $this->connection->executeStatement('DELETE FROM round WHERE id IN (?)', [$rounds], [ArrayParameterType::BINARY]);
@@ -110,6 +114,7 @@ abstract class RoundRaceTestCase extends KernelTestCase
         $this->connection->executeStatement('DELETE FROM buddy_mail_day');
         $this->connection->executeStatement('DELETE FROM login_challenge WHERE member_id IN (?)', [$members], [ArrayParameterType::BINARY]);
         $this->connection->executeStatement('DELETE FROM invitation WHERE member_id IN (?)', [$members], [ArrayParameterType::BINARY]);
+        $this->connection->executeStatement('DELETE FROM api_token WHERE member_id IN (?)', [$members], [ArrayParameterType::BINARY]);
         $this->connection->executeStatement('DELETE FROM account WHERE member_id IN (?)', [$members], [ArrayParameterType::BINARY]);
         $this->connection->executeStatement('DELETE FROM member WHERE id IN (?)', [$members], [ArrayParameterType::BINARY]);
         $this->connection->executeStatement('DELETE FROM outcome WHERE id IN (?)', [$outcomes], [ArrayParameterType::BINARY]);
@@ -278,6 +283,19 @@ abstract class RoundRaceTestCase extends KernelTestCase
     final protected function storeInvitation(Uuid $member): void
     {
         $this->store(Invitation::issue($member, RoundKernel::invitationSecret($member), new DateTimeImmutable()));
+    }
+
+    final protected function storeToken(Uuid $member): Uuid
+    {
+        $token = ApiToken::issue(
+            $member,
+            new TokenTerms('Script', [TokenScope::Read], new DateTimeImmutable('+30 days')),
+            'bpt_' . \bin2hex(\random_bytes(32)),
+            new DateTimeImmutable(),
+        );
+        $this->store($token);
+
+        return $token->id();
     }
 
     private function store(object $entity): void

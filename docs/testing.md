@@ -132,7 +132,7 @@ deletes or changes the round, a comment while the owner deletes it, a deactivati
 sign-up while the member loses the role walker, a coordinator who signs up, removes, changes, deletes, comments or
 reports while losing their role, two runs of the reminders, the buddy mail or the buddy call at once, and a round
 deleted while its buddy call starts. `ConcurrentMeetingPointTest` covers a meeting point archived while a round is
-planned there or moves there. `ConcurrentAuditTest` covers two people who delete one comment or report, archive or
+planned there or moves there, and a round that moves to the point where another is planned. `ConcurrentAuditTest` covers two people who delete one comment or report, archive or
 restore one outcome, restore one meeting point, or rename one of either at once: the audit log holds one entry for one
 change. Each switches the test bundle off for itself (`#[SkipDatabaseRollback]`), commits for real and removes its rows
 in `tearDown()`.
@@ -146,6 +146,7 @@ database that stays there waits for a lock; a run next to this one has a databas
 never waits within ten seconds, or succeeds next to the first action, the test fails: without the lock on the round, or
 with a count that does not lock, a second sign-up joins next to the first and a round ends both cancelled and reported.
 
+`ConcurrentTokenRevocationTest` covers one API token revoked twice at once, by itself or with the others of its member.
 `ConcurrentMailedLoginTest` covers a login code that its member can use, a login code or invitation sent while the
 address of its member changes, a login by code or invitation, a new password and a new API token during that change, and
 an invitation sent while its member logs in. `ConcurrentPasswordTest` covers a new password while a login renews the

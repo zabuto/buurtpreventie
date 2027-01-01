@@ -494,6 +494,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 - The other tabs of a browser show the member who logged in last, also when the app could not be loaded right after that
   login.
 - The message about a malformed colour in the settings is there in Dutch too.
+- An API token revoked twice at the same moment leaves one entry in the audit log.
+- Moving a round to a meeting point succeeds while another round is planned there.
 
 ### Security
 

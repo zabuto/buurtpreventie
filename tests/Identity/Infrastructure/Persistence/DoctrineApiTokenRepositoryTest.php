@@ -15,6 +15,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Override;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use SensitiveParameter;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Uid\Uuid;
@@ -59,7 +60,31 @@ final class DoctrineApiTokenRepositoryTest extends KernelTestCase
     }
 
     #[Test]
-    public function it_finds_every_token_of_the_member_revoked_ones_included(): void
+    public function it_locks_the_token_that_was_asked_for(): void
+    {
+        $token = $this->token(Uuid::v7());
+        $this->repository->add($token);
+        $this->repository->add($this->token(Uuid::v7()));
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+
+        $locked = $this->entityManager->wrapInTransaction(fn(): ApiToken => $this->repository->getForUpdate($token->id()));
+
+        $this->assertSame($token->id()->toRfc4122(), $locked->id()->toRfc4122());
+    }
+
+    #[Test]
+    public function it_reports_an_unknown_token_it_should_lock(): void
+    {
+        $this->expectException(NotFound::class);
+
+        $this->entityManager->wrapInTransaction(fn(): ApiToken => $this->repository->getForUpdate(Uuid::v7()));
+    }
+
+    #[Test]
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function it_finds_every_token_of_the_member_revoked_ones_included(bool $lock): void
     {
         $memberId = Uuid::v7();
         $active = $this->token($memberId);
@@ -72,7 +97,9 @@ final class DoctrineApiTokenRepositoryTest extends KernelTestCase
         $this->entityManager->flush();
         $this->entityManager->clear();
 
-        $found = $this->repository->ofMember($memberId);
+        $found = $this->entityManager->wrapInTransaction(
+            fn(): array => $lock ? $this->repository->ofMemberForUpdate($memberId) : $this->repository->ofMember($memberId),
+        );
 
         $this->assertEqualsCanonicalizing(
             [$active->id()->toRfc4122(), $revoked->id()->toRfc4122()],

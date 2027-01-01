@@ -12,6 +12,8 @@ use App\Identity\Infrastructure\Security\PasswordCheck;
 use App\Identity\UseCase\CreateApiToken\CreateApiTokenHandler;
 use App\Identity\UseCase\IssueInvitation\IssueInvitationHandler;
 use App\Identity\UseCase\RequestLoginCode\RequestLoginCodeHandler;
+use App\Identity\UseCase\RevokeApiToken\RevokeApiTokenHandler;
+use App\Identity\UseCase\RevokeMemberApiTokens\RevokeMemberApiTokensHandler;
 use App\Identity\UseCase\SetPassword\SetPasswordHandler;
 use App\Membership\UseCase\ChangeMember\ChangeMemberHandler;
 use App\Membership\UseCase\ChangeMemberRoles\ChangeMemberRolesHandler;
@@ -148,6 +150,8 @@ abstract class RoundKernel extends KernelTestCase
             self::service(InvitationCheck::class),
             self::service(SetPasswordHandler::class),
             self::service(CreateApiTokenHandler::class),
+            self::service(RevokeApiTokenHandler::class),
+            self::service(RevokeMemberApiTokensHandler::class),
             self::service(MemberDirectory::class),
             self::buddyMailDays(),
             self::notifyBuddyNeeded(),

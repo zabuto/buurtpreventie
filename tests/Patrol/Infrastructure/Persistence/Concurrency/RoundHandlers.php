@@ -11,6 +11,8 @@ use App\Identity\Infrastructure\Security\PasswordCheck;
 use App\Identity\UseCase\CreateApiToken\CreateApiTokenHandler;
 use App\Identity\UseCase\IssueInvitation\IssueInvitationHandler;
 use App\Identity\UseCase\RequestLoginCode\RequestLoginCodeHandler;
+use App\Identity\UseCase\RevokeApiToken\RevokeApiTokenHandler;
+use App\Identity\UseCase\RevokeMemberApiTokens\RevokeMemberApiTokensHandler;
 use App\Identity\UseCase\SetPassword\SetPasswordHandler;
 use App\Membership\UseCase\ChangeMember\ChangeMemberHandler;
 use App\Membership\UseCase\ChangeMemberRoles\ChangeMemberRolesHandler;
@@ -85,6 +87,8 @@ final readonly class RoundHandlers
         // Mago takes the names $setPassword and $createApiToken for secrets.
         public SetPasswordHandler $newCredentials,
         public CreateApiTokenHandler $apiAccess,
+        public RevokeApiTokenHandler $endApiAccess,
+        public RevokeMemberApiTokensHandler $endAllApiAccess,
         public MemberDirectory $members,
         public BuddyMailDays $buddyMailDays,
         public NotifyBuddyNeededHandler $notifyBuddyNeeded,
