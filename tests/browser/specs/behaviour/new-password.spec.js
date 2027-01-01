@@ -1,6 +1,6 @@
 import { createWalker, mailedCode } from '../../support/backend.js';
 import { MARY, startAnswers } from '../../support/rounds.js';
-import { clickTwice, enterAndCountFocus, expect, mockApi, tabTo, test } from '../../support/test.js';
+import { clickTwice, enterAndCountFocus, expect, hold, mockApi, tabTo, test } from '../../support/test.js';
 
 const FIFTEEN = 'lantern bicycle';
 const CHALLENGE = '0123456789abcdef0123456789abcdef';
@@ -119,6 +119,42 @@ test('a page cancelled before the app knows whether it needs a code sends none',
 
     await expect(heading(page, 'Mijn gegevens')).toBeFocused();
     expect(asked(calls)).toEqual([]);
+});
+
+test('a page cancelled while saving sends no code when the fifteen minutes turn out to be over', async ({ page }) => {
+    const calls = await openNewPassword(page, {
+        'GET /me': { ...MARY, recentlyAuthenticated: true },
+        'PUT /me/password': refused('reauthentication_required', {}, 403),
+    });
+    await password(page).fill(FIFTEEN);
+    const release = await hold(page, '**/api/v1/me/password');
+    await save(page).click();
+    await page.getByRole('link', { name: 'Annuleren' }).click();
+    await expect(heading(page, 'Mijn gegevens')).toBeFocused();
+
+    const answered = page.waitForResponse('**/api/v1/me/password');
+    release();
+    await answered;
+    await page.evaluate(() => new Promise((resolve) => { setTimeout(resolve, 100); }));
+
+    expect(asked(calls)).toEqual([]);
+    await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
+test('a password refused after the page was cancelled is told on the page of that moment', async ({ page }) => {
+    await openNewPassword(page, {
+        'GET /me': { ...MARY, recentlyAuthenticated: true },
+        'PUT /me/password': refused('password_too_weak', { title: 'Dit wachtwoord is te makkelijk te raden. Kies andere woorden.' }, 422),
+    });
+    await password(page).fill(FIFTEEN);
+    const release = await hold(page, '**/api/v1/me/password');
+    await save(page).click();
+    await page.getByRole('link', { name: 'Annuleren' }).click();
+    await expect(heading(page, 'Mijn gegevens')).toBeFocused();
+
+    release();
+
+    await expect(page.getByRole('alert')).toHaveText('Dit wachtwoord is te makkelijk te raden. Kies andere woorden.');
 });
 
 test('the right code and a good password lead to My details, which says so, and the back button does not lead back', async ({ page }) => {

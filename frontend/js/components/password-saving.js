@@ -50,6 +50,10 @@ export class PasswordSaving {
     }
 
     async showFieldError(text) {
+        if (!this.host.isConnected) {
+            this.host.send('problem', { text });
+            return;
+        }
         this.fieldError = text;
         this.host.requestUpdate();
         await this.host.updateComplete;

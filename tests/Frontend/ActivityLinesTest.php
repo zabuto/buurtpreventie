@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Frontend;
 
+use App\Audit\Domain\AuditEntry;
 use App\Tests\Support\FrontendFiles;
 use FilesystemIterator;
 use PHPUnit\Framework\Attributes\Group;
@@ -11,6 +12,7 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
+use ReflectionClassConstant;
 use SplFileInfo;
 
 /**
@@ -41,6 +43,7 @@ final class ActivityLinesTest extends TestCase
 
         $this->assertContains('account.logged_in', $actions);
         $this->assertContains('participation.walker_removed', $actions);
+        $this->assertContains('audit.actor_name_erased', $actions);
         $this->assertSame([], $missing);
     }
 
@@ -62,6 +65,12 @@ final class ActivityLinesTest extends TestCase
         foreach ($sources as $php) {
             \preg_match_all('/(?:\baudit: |new AuditedAction\(\s*)\'([a-z_.]+)\'/', $php, $matches);
             $found = [...$found, ...$matches[1]];
+            \preg_match_all('/(?:\baudit: |new AuditedAction\(\s*)AuditEntry::([A-Z_]+)/', $php, $matches);
+            foreach ($matches[1] as $constant) {
+                $action = new ReflectionClassConstant(AuditEntry::class, $constant)->getValue();
+                self::assertIsString($action);
+                $found[] = $action;
+            }
         }
         foreach (self::THROUGH_A_VARIABLE as $file => $pattern) {
             \preg_match_all($pattern, $sources[$file] ?? '', $matches);

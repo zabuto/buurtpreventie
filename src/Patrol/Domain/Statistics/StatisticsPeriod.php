@@ -37,7 +37,8 @@ final readonly class StatisticsPeriod
     /**
      * The period to compare with: whole local months compare with as many months before, so October compares with
      * all of September; any other period with one of as many days right before it. Days count on the local clock, so the
-     * week in which the clocks change compares with the whole week before.
+     * week in which the clocks change compares with the whole week before. A period within a day counts in seconds: an
+     * hour counted on the clock can fall in the one the clocks skip.
      */
     public function previous(): self
     {
@@ -48,6 +49,9 @@ final readonly class StatisticsPeriod
 
         $from = LocalTime::of($this->from);
         $length = $from->diff(LocalTime::of($this->to));
+        if (0 === $length->days) {
+            return new self($from->setTimestamp((2 * $from->getTimestamp()) - $this->to->getTimestamp()), $this->from);
+        }
 
         return new self(
             $from->modify(\sprintf('-%d days -%d hours -%d minutes -%d seconds', (int) $length->days, $length->h, $length->i, $length->s)),

@@ -152,6 +152,17 @@ final class EraseMemberHandlerTest extends TestCase
     }
 
     #[Test]
+    public function it_records_nothing_for_a_member_who_is_erased(): void
+    {
+        $this->handler()(new EraseMember($this->jan->id()->toRfc4122()));
+        $recorded = $this->auditTrail->recorded;
+
+        $this->handler()(new EraseMember($this->jan->id()->toRfc4122()));
+
+        $this->assertSame($recorded, $this->auditTrail->recorded);
+    }
+
+    #[Test]
     public function it_lets_two_erased_members_exist_side_by_side_without_a_display_name(): void
     {
         $piet = MemberFixture::stored($this->members, 'piet@example.org', 'Piet Jansen', 'Piet J.');

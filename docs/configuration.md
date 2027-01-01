@@ -36,7 +36,7 @@ a file in Git.
 | `SYMFONY_TRUSTED_PROXIES` | Only for an installation behind a proxy or CDN: the addresses of that proxy, comma-separated, each an IP address or a range such as `192.0.2.0/24`. The app then reads the client address from `X-Forwarded-For` and the scheme and port from `X-Forwarded-Proto` and `X-Forwarded-Port` (`SYMFONY_TRUSTED_HEADERS` names other headers). The client address counts toward the limits per IP address on login and login codes, and is stored shortened in the audit log. Behind a proxy without it, every visitor shares the address of the proxy, so one person can block logging in for everyone. Never set `REMOTE_ADDR` or `0.0.0.0/0`, nor trust a proxy while the server is also reachable directly: anyone then picks their own address, which defeats the limits per IP address | none: the client address is the address that connects |
 | `UPLOAD_DIR` | Absolute path of the folder for uploaded files, outside the web folder: the logo and icon go in `brand/` under it. The PHP user writes there, and a backup includes it | `var/uploads` in the project (in `config/services.yaml`) |
 | `STATE_DIR` | Absolute path of the folder for session and lock files, in `sessions/<env>/` and `lock/<env>/` under it, outside the web folder. The PHP user writes there, and every PHP process of the app needs the same folder. A backup leaves it out | `var` in the project (in `config/services.yaml`) |
-| `DEFAULT_URI` | Base URL of the app for links outside a web request, such as in emails and from the console. A subdomain (`https://buurtpreventie.example.org`) or a path (`https://example.org/buurtpreventie`), without `/public`; a trailing slash makes no difference. Anything but an http or https address with a host and at most a path is an error for `/api/v1/config`, the web manifest and every message with a link. Its host is the only host the MCP server answers (DNS rebinding protection) | `http://localhost` (in `config/services.yaml`) |
+| `DEFAULT_URI` | Base URL of the app for links outside a web request, such as in emails and from the console. A subdomain (`https://buurtpreventie.example.org`) or a path (`https://example.org/buurtpreventie`), without `/public`; a trailing slash makes no difference. Anything but an http or https address with a host and at most a path is an error for `/api/v1/health`, `/api/v1/config`, the web manifest and every action that can send a message, a request for a login code included. Its host is the only host the MCP server answers (DNS rebinding protection) | `http://localhost` (in `config/services.yaml`) |
 
 ## Settings of the association
 
@@ -79,7 +79,7 @@ the municipality takes reports, or a phone number. Each row holds plain text:
 | `link` | An https address with a host and no user name, or a phone number of at least five digits; at most 255 characters | `https://example.org/melden`, `14 0123` |
 | `explanation` | Text, at most 100 characters; empty, null or left out for none | `Deel hier wat je in de buurt ziet.` |
 
-- A field outside its rule, or one a row does not have, is refused with 422 `invalid_contact_link`, and `112` as a link with 422
+- A field outside its rule is refused with 422 `invalid_contact_link`, and `112` as a link with 422
   `emergency_number_as_contact_link`: the app has one button for that number, which no setting changes. Both name the row,
   counted from 0, and the field in `field`, such as `contactLinks[1][link]`.
 - Without rows, members read nowhere in the app how to report something to the municipality.

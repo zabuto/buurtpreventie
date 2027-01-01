@@ -10,8 +10,6 @@ namespace App\Settings\Domain;
  */
 final readonly class ContactLink
 {
-    private const array FIELDS = ['name' => true, 'link' => true, 'explanation' => true];
-
     private const int LONGEST_NAME = 40;
     private const int LONGEST_LINK = 255;
     private const int LONGEST_EXPLANATION = 100;
@@ -32,7 +30,7 @@ final readonly class ContactLink
     }
 
     /**
-     * @param array<string, mixed> $row the fields as the admin sent them, so each is checked to be known, to be there and to be text
+     * @param array<string, mixed> $row the fields as the admin sent them, so each is checked to be there and to be text
      * @param string $position the place in the list, which a refusal names with the field
      *
      * @throws InvalidContactLink
@@ -40,11 +38,6 @@ final readonly class ContactLink
      */
     public static function fromRow(array $row, string $position): self
     {
-        $unknown = \array_key_first(\array_diff_key($row, self::FIELDS));
-        if (null !== $unknown) {
-            throw new InvalidContactLink(\sprintf('%s[%s]', $position, $unknown), 'A contact link has a name, a link and an explanation only.');
-        }
-
         $explanation = self::text($row['explanation'] ?? '', self::LONGEST_EXPLANATION, $position . '[explanation]');
 
         return new self(

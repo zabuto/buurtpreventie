@@ -224,7 +224,8 @@ reason) or `NoConnection`. `fetchFile(name)` does the same for a file and gives 
   form does not use it: a half-filled form stays as it is.
 - `MinuteClock` renders a screen that depends on the time each minute, from the data it has.
 - A change goes out once, however often its button is tapped. Changes to two rounds go out side by side.
-- `send()` reaches the app after the walker has left the screen too, so a change that fails late is told as well.
+- `send()` reaches the app after the walker has left the screen too, so a change that fails late is told as well,
+  an error about one field included.
 - After a change the screen fetches its data, also after a refusal: a round that is full has changed.
 
 ## Errors

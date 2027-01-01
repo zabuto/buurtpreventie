@@ -6,15 +6,17 @@ namespace App\Shared\Infrastructure\Mcp;
 
 use App\Shared\Infrastructure\Http\UnknownFields;
 use Mcp\Capability\Registry\ElementReference;
+use Mcp\Capability\Registry\PromptReference;
 use Mcp\Capability\Registry\ReferenceHandlerInterface;
 use Mcp\Capability\Registry\ToolReference;
+use Mcp\Exception\PromptGetException;
 use Override;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 
 /**
  * Refuses an argument the tool does not have, as REST refuses an unknown field of a body. The SDK drops such an argument
  * in silence, so a client that misspells one, or names another member, would read a success while the tool did something
- * else than asked.
+ * else than asked. A prompt that misses a required argument says which one, where the SDK reports an error of the app.
  */
 final readonly class KnownArgumentsReferenceHandler implements ReferenceHandlerInterface
 {
@@ -30,7 +32,8 @@ final readonly class KnownArgumentsReferenceHandler implements ReferenceHandlerI
     /**
      * @param array<string, mixed> $arguments
      *
-     * @throws UnprocessableEntityHttpException with an error per unknown argument
+     * @throws UnprocessableEntityHttpException with an error per unknown argument of a tool
+     * @throws PromptGetException for a prompt without an argument it requires
      */
     #[Override]
     public function handle(ElementReference $reference, array $arguments): mixed
@@ -42,6 +45,24 @@ final readonly class KnownArgumentsReferenceHandler implements ReferenceHandlerI
             }
         }
 
+        if ($reference instanceof PromptReference) {
+            self::refuseMissing($reference, $arguments);
+        }
+
         return $this->inner->handle($reference, $arguments);
+    }
+
+    /**
+     * @param array<string, mixed> $arguments
+     *
+     * @throws PromptGetException
+     */
+    private static function refuseMissing(PromptReference $reference, array $arguments): void
+    {
+        foreach ($reference->prompt->arguments ?? [] as $argument) {
+            if (true === $argument->required && null === ($arguments[$argument->name] ?? null)) {
+                throw new PromptGetException(\sprintf('The argument "%s" is missing.', $argument->name));
+            }
+        }
     }
 }

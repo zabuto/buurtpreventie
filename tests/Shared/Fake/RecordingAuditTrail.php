@@ -10,6 +10,7 @@ use App\Shared\Domain\Channel;
 use App\Shared\Domain\ExecutionContext;
 use App\Shared\Domain\Transaction;
 use Override;
+use Throwable;
 
 /**
  * Keeps every action once the outermost run of the transaction commits, as the real trail does: outside a run it throws,
@@ -24,6 +25,9 @@ final class RecordingAuditTrail implements AuditTrail
     /** @var list<Channel> */
     public array $channels = [];
 
+    /** What goes wrong with the next actions, such as a database that is gone. */
+    public ?Throwable $failure = null;
+
     public function __construct(
         private readonly Transaction $transaction,
         private readonly ?ExecutionContext $context = null,
@@ -33,6 +37,10 @@ final class RecordingAuditTrail implements AuditTrail
     #[Override]
     public function record(AuditedAction $action): void
     {
+        if (null !== $this->failure) {
+            throw $this->failure;
+        }
+
         $channel = $this->context?->channel();
         $this->transaction->beforeCommit(function () use ($action, $channel): void {
             $this->recorded[] = $action;

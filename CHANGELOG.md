@@ -146,7 +146,7 @@ versions follow [Semantic Versioning](https://semver.org/).
   own logo in the primary colour.
 - Every message is a mail in HTML and text, in the language of the member or else that of the association, with
   its name, colour and logo: login code, invitation, reminder, a round that seeks a buddy, a walker who withdrew, a changed
-  round and a cancelled round. A mail names no member, phone number, address or note; replies go to the contact address of the
+  round and a deleted round. A mail names no member, phone number, address or note; replies go to the contact address of the
   association. In dark mode a mail turns dark, with the dark primary colour of the association. Mails use only CSS
   that mail programs keep, spacing as padding on table cells and no rounded corners, so they look alike in Outlook,
   webmail and mail apps.
@@ -486,13 +486,19 @@ versions follow [Semantic Versioning](https://semver.org/).
   body, so a misspelled argument never reads as a success.
 - `GET /api/v1/stats` and `round_statistics` compare a week in which the clocks change with the whole week before, and
   take every period of up to 366 days.
-- "Stay logged in" survives a limit on failed logins that others on the same network reached.
-- Deactivating a member who is inactive, or reactivating one who is active, leaves no entry in the audit log.
-- A contact link with a field it does not have is refused with `invalid_contact_link`, so a misspelled explanation never
-  gets lost in silence.
+- "Stay logged in" survives a limit on failed logins that others on the same network reached, and an invitation that has
+  ended.
+- A login that cannot be recorded in the audit log starts no session.
+- Deactivating a member who is inactive, reactivating one who is active, erasing one who is erased, or giving a member
+  the roles they have, leaves no entry in the audit log.
+- An MCP prompt without an argument it requires names that argument.
+- An email address that only fits before it is put in lower case is refused with `invalid_email_address`.
 - A screen reader reads the error of a field also after Enter in that field.
 - The other tabs of a browser show the member who logged in last, also when the app could not be loaded right after that
   login.
+- A change that the API refuses for one field is told also to somebody who left the page before the answer came.
+- Creating an integration right after a login keeps the focus on the page, and a page that was cancelled while it saved
+  a password sends no code.
 - The message about a malformed colour in the settings is there in Dutch too.
 - An API token revoked twice at the same moment leaves one entry in the audit log.
 - Moving a round to a meeting point succeeds while another round is planned there.
@@ -569,8 +575,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 - A name, of a member, meeting point, outcome or API token, that holds an API token or invitation is the 422 problem
   `name_holds_secret`.
 - A name whose search key is longer than 100 characters is the 422 problem `invalid_name`.
-- Planning a round and signing up check once more, with the member locked, that the member is active and has the role
-  walker.
+- Planning a round and signing up check once more, with the member locked, that the member is active, and has the role
+  walker when they do so for themselves.
 - Withdrawing from a round twice succeeds, also when the round started in between.
 - `GET /api/v1/me/activity`, and `activity` in the export, leave out which other member joined or left a round.
 - A login leaves no account or audit entry when the member is deactivated or erased at the same moment. An erased member

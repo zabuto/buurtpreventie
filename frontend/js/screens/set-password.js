@@ -24,7 +24,9 @@ class SetPassword extends Screen {
             isReady: true,
             confirm: async () => true,
             require: async () => {
-                markCodeWanted();
+                if (this.isConnected) {
+                    markCodeWanted();
+                }
                 this.send('member-changed', { recentlyAuthenticated: false });
             },
         });
@@ -34,11 +36,11 @@ class SetPassword extends Screen {
         return t('password.question');
     }
 
-    /** The frame of the login has no place for a "problem", so this page shows its own. */
+    /** The frame of the login has no place for a "problem", so this page shows its own while it is there. */
     send(name, detail) {
         if (name === 'attempt') {
             this.message = '';
-        } else if (name === 'problem') {
+        } else if (name === 'problem' && this.isConnected) {
             this.message = detail.text;
         } else {
             super.send(name, detail);
