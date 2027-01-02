@@ -39,6 +39,16 @@ final readonly class GetRoundOutput
         public int $minimumWalkers,
         public int $maximumWalkers,
         public int $openSpots,
+        #[OA\Property(
+            required: ['id', 'name', 'latitude', 'longitude'],
+            properties: [
+                new OA\Property(property: 'id', type: 'string', format: 'uuid'),
+                new OA\Property(property: 'name', type: 'string'),
+                new OA\Property(property: 'latitude', type: ['number', 'null']),
+                new OA\Property(property: 'longitude', type: ['number', 'null']),
+            ],
+            type: ['object', 'null'],
+        )]
         public ?array $meetingPoint,
         public ?string $startNote,
         public ?string $cancelReason,

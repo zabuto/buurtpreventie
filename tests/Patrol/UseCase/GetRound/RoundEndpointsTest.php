@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Patrol\UseCase\GetRound;
 
+use App\Patrol\Domain\Catalogue\Coordinates;
+use App\Patrol\Domain\Catalogue\MeetingPoint;
 use App\Patrol\Domain\Round\Round;
 use App\Patrol\Domain\Round\RoundStart;
 use App\Patrol\Domain\Round\StaffingRule;
@@ -105,18 +107,25 @@ final class RoundEndpointsTest extends ApiTestCase
     }
 
     #[Test]
-    public function it_shows_one_round_with_its_walkers(): void
+    public function it_shows_one_round_with_its_walkers_and_meeting_point(): void
     {
         $client = self::client();
         $member = self::actingAs($client);
         $round = self::storedRound(self::UPCOMING, $member->id());
+        $playground = MeetingPoint::create('Playground');
+        $playground->placeAt(new Coordinates(52.1, 5.1));
+        $round->change(new RoundStart($round->startsAt(), $playground), new DateTimeImmutable(self::CREATED_AT));
 
         $client->request('GET', '/api/v1/rounds/' . $round->id()->toRfc4122());
 
         self::assertResponseIsSuccessful();
-        /** @var array{walkers: list<array{displayName: string}>} $answer */
+        /** @var array{walkers: list<array{displayName: string}>, meetingPoint: array<string, mixed>} $answer */
         $answer = self::json($client);
         $this->assertSame(['Ingelogd L.'], \array_column($answer['walkers'], 'displayName'));
+        $this->assertSame(
+            ['id' => $playground->id()->toRfc4122(), 'name' => 'Playground', 'latitude' => 52.1, 'longitude' => 5.1],
+            $answer['meetingPoint'],
+        );
     }
 
     #[Test]

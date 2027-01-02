@@ -985,7 +985,8 @@ Besloten op 16 november 2026:
     meer de regels van het auditlog, de rondes en de terugmeldingen staan niet in de spec. `OutputKeyNamingTest` (in
     memory) leest die sleutels uit de docblocks van elke `…Output`, met een tweede test die bewijst dat het patroon
     een sleutel over meerdere regels vindt, zodat de eerste niet leeg slaagt. Het blijft een tekstpatroon op
-    docblocks: een sleutel die alleen in de code van een handler ontstaat, ziet het niet;
+    docblocks: een sleutel die alleen in de code van een handler ontstaat, ziet het niet. Sinds 2 januari 2027 noemt de
+    spec de velden van elke regel, en eist `OpenApiSchemasTest` dat;
   - geen nieuwe endpoints, dus geen nieuwe stap in de Postman-collectie.
 
 ## Afspraken

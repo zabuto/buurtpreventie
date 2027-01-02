@@ -29,11 +29,19 @@ final readonly class ListOwnActivityOutput
                     type: ['string', 'null'],
                     format: 'date-time',
                 ),
-                new OA\Property(property: 'channel', type: 'string'),
+                new OA\Property(property: 'channel', type: 'string', enum: ['web', 'api', 'mcp', 'cron', 'console']),
                 new OA\Property(
                     property: 'changes',
                     description: 'The old and new value per field; empty when the subject is another member.',
                     type: 'object',
+                    additionalProperties: new OA\AdditionalProperties(
+                        required: ['old', 'new'],
+                        properties: [
+                            new OA\Property(property: 'old', type: ['string', 'number', 'boolean', 'null']),
+                            new OA\Property(property: 'new', type: ['string', 'number', 'boolean', 'null']),
+                        ],
+                        type: 'object',
+                    ),
                 ),
             ],
             type: 'object',
