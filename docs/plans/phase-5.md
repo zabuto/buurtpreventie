@@ -606,19 +606,17 @@ gebruikt.
 37. **Geen vaste wachttijd bepaalt wat een scherm toont, en beweging volgt `prefers-reduced-motion`** (besloten op 21
     november 2026). De toestand van een scherm volgt uit het antwoord van de API of uit een handeling van de loper,
     nooit uit `setTimeout`: op een trage telefoon lopen een vaste wachttijd en de echte toestand uit elkaar. Een timer
-    mag vier dingen (de eerste twee besloten op 19 december 2026):
-    - een melding zonder knop laten verdwijnen ("Aangemeld voor ronde 21:00"). Wat die zegt, staat ook op het scherm
-      zelf ("Je loopt mee"), en `role="status"` leest hem voor (WCAG 4.1.3);
+    mag drie dingen (het eerste besloten op 19 december 2026):
     - een venster opnieuw uitrekenen dat aan de klok hangt (beslissing 46). De toestand volgt dan uit de gegevens van
       de API en de klok, niet uit een wachttijd na een handeling;
     - een verzoek stoppen dat na 10 seconden geen antwoord heeft (`ANSWER_WITHIN` in `api.js`). Het scherm toont dan
       hetzelfde als zonder bereik;
     - een wachttijd aftellen die de API oplegt: wachten na te veel pogingen, en de knop "Stuur een nieuwe code".
-    Een melding met een knop ("Afgemeld. Ongedaan maken", "Nieuwe versie beschikbaar, vernieuwen") verdwijnt nooit
-    vanzelf: hij blijft staan tot de loper iets anders doet of naar een ander scherm gaat. Verdwijnt hij na een paar
-    seconden, dan is dat in onze lezing een tijdslimiet op een handeling, waarvoor WCAG 2.2.1 (niveau A) een manier
-    vraagt om die uit te zetten of te verlengen; zonder limiet speelt die vraag niet. Een browsertest met een vaste klok eist dat een
-    melding met een knop na een minuut nog staat.
+    Geen enkele melding verdwijnt vanzelf, ook niet een zonder knop (besloten op 2 januari 2027: zo toegankelijk
+    mogelijk). Elke melding heeft een kruis om hem te sluiten, en blijft staan tot de loper dat doet, iets anders doet of
+    naar een ander scherm gaat. Verdwijnt hij na een paar seconden, dan is dat in onze lezing een tijdslimiet, waarvoor
+    WCAG 2.2.1 (niveau A) een manier vraagt om die uit te zetten of te verlengen; zonder limiet speelt die vraag niet. Een
+    browsertest met een vaste klok eist dat een melding na twee minuten nog staat.
     Overgangen en animaties staan in `app.css` binnen `@media (prefers-reduced-motion: no-preference)`, zodat ze bij
     `reduce` niet bestaan. WCAG vraagt dit pas op AAA (2.3.3), axe-core controleert het niet, en het kost één
     mediaquery. Een browsertest met `emulateMedia({ reducedMotion: 'reduce' })` eist op elk scherm een

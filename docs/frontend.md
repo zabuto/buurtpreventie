@@ -264,20 +264,26 @@ reason) or `NoConnection`. `fetchFile(name)` does the same for a file and gives 
   when the title changes with the language, so a member who chooses a language stays among the choices.
   The title of Start is "Start" and not the greeting, so a new hour does not move the focus.
 - When the element with the focus disappears, the code moves the focus: to the heading above the list after a sign-up,
-  to the `<h1>` after closing a message, finding an integration gone or a next step on the same address, to the next
+  to the `<h1>` after closing the message at the top, finding an integration gone or a next step on the same address, to the next
   button when a code has ended. Do this after `await this.updateComplete`.
 - Lit gives the element of a list item that left to the next item, with the focus on it. `Start` therefore moves the
   focus along with its round when a refresh changes the list, and to the heading when the round is gone.
-- On a screen lower than 24em, as with 400% zoom, the tab bar, the message at the top and a notice with a button scroll
-  along with the page. A notice without a button stays at the bottom of the screen, as it leaves after six seconds.
-  `RoomBetweenBars` does the same when a large text makes the bars cover more than half of the screen: `em` in a media
-  query is the text size of the browser, and not the one of the app or the iPhone.
+- On a screen lower than 24em, as with 400% zoom, the tab bar scrolls along with the page. The message at the top and the
+  notice stay in sight, as who zooms in would miss them elsewhere, and each can be closed. `RoomBetweenBars` measures the
+  bars, because `em` in a media query is the text size of the browser, and not the one of the app or the iPhone: the tab
+  bar scrolls along once the bars would cover more than a third of the screen, the notice once the two messages would
+  cover more than half, and the message at the top once it alone would.
 - `FocusInView` scrolls what Tab reaches, or an arrow between choices, clear of the message at the top and the notice and
   tab bar at the bottom, which Safari and Firefox do not do by themselves.
 - The live region for notices (`role="status"`) is on the page before there is a notice, because a screen reader reads
-  only changes in a region it knows. A notice with a button stays until the next notice or page; one without a button
-  goes after six seconds.
-- A `problem` is taken away and set again, so the same text is read a second time.
+  only changes in a region it knows.
+- No notice leaves by itself, so nobody has to read fast (WCAG 2.2.1). It stays until the walker closes it or opens
+  another page, or until the next notice. One without a button also goes with the next attempt, a problem or a change in a
+  field, as what it says was saved is not what the field holds then. One with a button stays, as an "Undo" that failed
+  needs a second try.
+- Closing a notice brings the focus back to where it was before the notice, or to the `<h1>` when that place is gone. After
+  a tap the page does not scroll to it.
+- A `problem` and a notice are taken away and set again, so the same text is read a second time.
 
 ## Texts and dates
 

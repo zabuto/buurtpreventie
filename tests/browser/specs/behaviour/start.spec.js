@@ -133,7 +133,7 @@ test.describe('on a phone in another time zone', () => {
     });
 });
 
-test('signing up takes one tap, and the notice with "Undo" stays', async ({ page }) => {
+test('signing up takes one tap, and no notice leaves by itself', async ({ page }) => {
     await page.clock.install({ time: MONDAY_EVENING });
     const wanted = gap('2026-11-16T19:00:00Z', ['Peter']);
     const lists = { gaps: [wanted] };
@@ -156,8 +156,8 @@ test('signing up takes one tap, and the notice with "Undo" stays', async ({ page
     await page.getByRole('button', { name: 'Ongedaan maken' }).click();
     await expect(notice).toHaveText('Je loopt niet meer mee.');
     await expect(open(page).getByRole('article')).toHaveCount(1);
-    await page.clock.fastForward('00:10');
-    await expect(notice).toHaveText('');
+    await page.clock.fastForward('02:00');
+    await expect(notice).toHaveText('Je loopt niet meer mee.');
     const token = calls.find((call) => call.key.startsWith('PUT')).headers['csrf-token'];
     expect(token.length).toBeGreaterThanOrEqual(24);
 });
@@ -430,19 +430,58 @@ for (const left of ['the second', 'nothing']) {
     });
 }
 
-test('on a page zoomed in to 400% a notice with a button scrolls along, as it stays', async ({ page }) => {
+// Who zooms in sees a small part of the page, and would miss a message at the start or the end of it.
+for (const [what, answer, text] of [
+    ['a problem', 'no connection', 'Geen internet.'],
+    ['a notice', [204], 'Je loopt mee op'],
+]) {
+    test(`on a page zoomed in to 400% ${what} stays in sight, and the tabs make room`, async ({ page }) => {
+        await page.setViewportSize({ width: 320, height: 256 });
+        const wanted = gap('2026-11-16T19:00:00Z', ['Peter']);
+        await openStart(page, { gaps: [wanted] }, MONDAY_EVENING, { [`PUT /rounds/${wanted.id}/walkers/me`]: answer });
+
+        await page.getByRole('button', { name: /Ik loop mee/ }).click();
+
+        const message = page.getByText(text);
+        await expect(message).toBeVisible();
+        await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished)));
+        const halfway = () => page.evaluate(() => window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) / 2));
+        await expect.poll(async () => { await halfway(); return message.evaluate((element) => element.getBoundingClientRect().top); }).toBeGreaterThanOrEqual(0);
+        await expect(message).toBeInViewport({ ratio: 1 });
+        await expect(page.getByRole('link', { name: 'Kalender' })).not.toBeInViewport();
+    });
+}
+
+test('on a page zoomed in to 400% a problem stays in sight when the notice before it leaves no room for both', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 256 });
     const wanted = gap('2026-11-16T19:00:00Z', ['Peter']);
-    await openStart(page, { gaps: [wanted] }, MONDAY_EVENING, { [`PUT /rounds/${wanted.id}/walkers/me`]: [204] });
-
+    const address = `/rounds/${wanted.id}/walkers/me`;
+    await openStart(page, { gaps: [wanted] }, MONDAY_EVENING, { [`PUT ${address}`]: [204], [`DELETE ${address}`]: 'no connection' });
     await page.getByRole('button', { name: /Ik loop mee/ }).click();
 
-    const undo = page.getByRole('button', { name: 'Ongedaan maken' });
-    await expect(undo).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Loopmaatje nodig' })).toBeFocused();
+    await page.getByRole('button', { name: 'Ongedaan maken' }).click();
+
+    await expect(page.getByText('Geen internet.')).toBeVisible();
     await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished)));
+    await page.evaluate(() => window.scrollTo(0, 150));
+    await expect(page.getByText('Geen internet.')).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('button', { name: 'Ongedaan maken' })).not.toBeInViewport();
+});
+
+test('the tabs make room when they and the messages would cover a third of a small phone', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 440 });
+    const wanted = gap('2026-11-16T19:00:00Z', ['Peter']);
+    await openStart(page, { gaps: [wanted] }, MONDAY_EVENING, { [`PUT /rounds/${wanted.id}/walkers/me`]: 'no connection' });
+    const calendar = page.getByRole('link', { name: 'Kalender' });
+    await expect(calendar).toBeInViewport();
+
+    await page.getByRole('button', { name: /Ik loop mee/ }).click();
+    await expect(page.getByText('Geen internet.')).toBeVisible();
     await page.evaluate(() => window.scrollTo(0, 0));
-    await expect(undo).not.toBeInViewport();
+    await expect(calendar).not.toBeInViewport();
+
+    await page.getByRole('button', { name: 'Melding sluiten' }).click();
+    await expect(calendar).toBeInViewport();
 });
 
 for (const [what, answer, text] of [

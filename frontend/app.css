@@ -643,17 +643,21 @@ button {
     border-bottom: 1px solid var(--error-line);
 }
 
-.problem-bar button {
+.problem-bar .close,
+.notice .close {
     display: flex;
     flex: 0 0 auto;
     align-items: center;
     justify-content: center;
     width: 2.4444rem;
     height: 2.4444rem;
-    margin: -0.5556rem 0;
     padding: 0;
     border: 0;
     background: none;
+}
+
+.problem-bar .close {
+    margin: -0.5556rem 0;
 }
 
 .notice-area {
@@ -666,10 +670,10 @@ button {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.4444rem 0.6667rem;
+    gap: 0.2222rem 0.6667rem;
     max-width: 34rem;
     margin: 0 auto 0.6667rem;
-    padding: 0.6667rem 0.6667rem 0.6667rem 0.8889rem;
+    padding: 0.4444rem 0.4444rem 0.4444rem 0.8889rem;
     border-radius: 0.7778rem;
     background: var(--notice);
     box-shadow: 0 8px 24px rgba(22, 25, 29, 0.25);
@@ -677,11 +681,20 @@ button {
     font-size: 0.8889rem;
 }
 
-.notice span {
+.notice > span {
     flex: 1 1 9rem;
 }
 
-.notice button {
+.notice .close {
+    color: var(--on-notice);
+}
+
+/* On a line of its own, so the button to close stays beside the text. */
+.notice-action {
+    flex: 1 0 100%;
+}
+
+.notice-action button {
     min-height: 2.4444rem;
     padding: 0 0.6667rem;
     border: 0;
@@ -913,36 +926,33 @@ button {
 }
 
 /*
- * Zoomed in, or on its side, a phone has no height to spare for a bar that stays. Only a notice that leaves by itself
- * stays in view: without a box for the two together it sticks apart from the tabs.
+ * Zoomed in, or on its side, a phone has no height to spare for tabs that stay. A message does stay, as it can be closed:
+ * without a box for the two together the notice sticks apart from the tabs.
  */
 @media (max-height: 24em) {
     .bottom {
         display: contents;
     }
 
-    .problem-bar {
-        position: static;
-    }
-
-    .notice-area-brief {
+    .notice-area {
         position: sticky;
         bottom: 0;
     }
 }
 
-/* The same for bars that a large text makes high; js/components/bars.js sets the class. */
-.bars-scroll .bottom {
+/* The same for bars that a large text makes high; js/components/bars.js sets the classes. */
+.tabs-scroll .bottom {
     display: contents;
 }
 
-.bars-scroll .problem-bar {
-    position: static;
-}
-
-.bars-scroll .notice-area-brief {
+.tabs-scroll .notice-area {
     position: sticky;
     bottom: 0;
+}
+
+.notice-scrolls .notice-area,
+.problem-scrolls .problem-bar {
+    position: static;
 }
 
 /* Screens */
@@ -1831,10 +1841,10 @@ button {
     content: none;
 }
 
-/* The border shows the choice with forced colours, where the background and the shadow do not. */
+/* The border shows the choice: the background and the shadow have too little contrast, and none with forced colours. */
 .segments .option input:checked + label {
     padding: calc(0.2222rem - 1px) calc(0.4444rem - 1px);
-    border: 1px solid var(--line);
+    border: 1px solid var(--field-border);
     background: var(--raised);
     box-shadow: 0 1px 3px rgba(22, 25, 29, 0.12);
     color: var(--text);

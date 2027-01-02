@@ -7,6 +7,7 @@ import { Refresh } from '../components/refresh.js';
 import { formatMoment, formatTime, greeting, isSameDay } from '../dates.js';
 import { listOf, t } from '../i18n.js';
 import { hasStarted, isUnderWay, periodUnderWay } from '../rounds.js';
+import { loadMember } from '../session.js';
 
 const OPEN_ROUNDS_PERIOD_IN_DAYS = 7;
 const DAYPARTS = { morning: 'daypart.morning', afternoon: 'daypart.afternoon', evening: 'daypart.evening' };
@@ -253,6 +254,9 @@ class Start extends Screen {
             if (!isRefusal) {
                 return;
             }
+            if (error.status === 403) {
+                await this.refreshMember();
+            }
         } finally {
             this.roundsBeingChanged.delete(round.id);
         }
@@ -267,6 +271,18 @@ class Start extends Screen {
         }
     }
 
+    /** The API refuses a walker whose role was taken away while this page was open; the buttons follow the roles. */
+    async refreshMember() {
+        try {
+            const member = await loadMember();
+            if (member) {
+                this.send('member-changed', member);
+            }
+        } catch {
+            // The problem on the screen tells enough, and the next start reads the member.
+        }
+    }
+
     /** `stateKey` says what still holds, so nobody thinks they are on a round when they are not. */
     showChangeFailure(error, stateKey) {
         if (error instanceof NoConnection) {
@@ -275,6 +291,8 @@ class Start extends Screen {
             this.send('problem', { text: error.problem.title });
         } else if (error.status === 401) {
             this.send('session-ended');
+        } else if (error.status === 403) {
+            this.send('problem', { text: `${error.problem.title} ${t(stateKey)}` });
         } else {
             this.send('problem', { text: t('failure.app_change', { state: t(stateKey) }) });
         }
