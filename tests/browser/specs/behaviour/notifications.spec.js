@@ -1,6 +1,6 @@
 import { createWalker } from '../../support/backend.js';
 import { MARY, startAnswers } from '../../support/rounds.js';
-import { clickTwice, expect, mockApi, tabTo, test } from '../../support/test.js';
+import { clickTwice, expect, mockApi, notice, tabTo, test } from '../../support/test.js';
 
 const heading = (page) => page.getByRole('heading', { level: 1, name: 'Meldingen' });
 const openRounds = (page) => page.getByRole('checkbox', { name: 'Mail over rondes die een loopmaatje zoeken' });
@@ -44,7 +44,7 @@ test('the box counts only after "Save", which sends it once', async ({ page }) =
 
     await clickTwice(page, save(page));
 
-    await expect(page.getByRole('status')).toHaveText('Je gegevens zijn opgeslagen.');
+    await expect(notice(page)).toHaveText('Je gegevens zijn opgeslagen.');
     expect(changed(calls)).toEqual([{ notifyOpenRounds: false }]);
     await page.getByRole('link', { name: 'Mijn account', exact: true }).click();
     await page.getByRole('link', { name: 'Meldingen' }).click();
@@ -56,7 +56,7 @@ test('saving without a change sends no field, so it cannot undo a change from an
 
     await save(page).click();
 
-    await expect(page.getByRole('status')).toHaveText('Je gegevens zijn opgeslagen.');
+    await expect(notice(page)).toHaveText('Je gegevens zijn opgeslagen.');
     expect(changed(calls)).toEqual([{}]);
 });
 
@@ -75,7 +75,7 @@ for (const [state, answer, message] of [
         await expect(openRounds(page)).not.toBeChecked();
         next = [204];
         await save(page).click();
-        await expect(page.getByRole('status')).toHaveText('Je gegevens zijn opgeslagen.');
+        await expect(notice(page)).toHaveText('Je gegevens zijn opgeslagen.');
         await expect(page.getByRole('alert')).toHaveCount(0);
     });
 }
@@ -101,7 +101,7 @@ test('a walker turns the mail on with the keyboard, which the app keeps', async 
     await page.keyboard.press('Space');
     await tabTo(page, save(page));
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('status')).toHaveText('Je gegevens zijn opgeslagen.');
+    await expect(notice(page)).toHaveText('Je gegevens zijn opgeslagen.');
     await page.reload();
 
     await expect(openRounds(page)).toBeChecked();

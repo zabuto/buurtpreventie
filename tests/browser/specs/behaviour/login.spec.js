@@ -1,5 +1,5 @@
 import { createWalker, mailedCode, PASSWORD } from '../../support/backend.js';
-import { expect, test } from '../../support/test.js';
+import { expect, notice, test } from '../../support/test.js';
 
 const inDays = (days) => new Date(Math.floor(Date.now() / 3_600_000) * 3_600_000 + days * 86_400_000);
 
@@ -182,7 +182,7 @@ for (const [browser, headers] of [['this browser', {}], ['Safari on iOS 15', { '
         const next = page.getByRole('region', { name: 'Je volgende ronde' });
         await expect(next).toContainText(`jij en ${buddy.displayName}`);
         await expect(card).toHaveCount(0);
-        await expect(page.getByRole('status')).toContainText('Je loopt mee op');
+        await expect(notice(page)).toContainText('Je loopt mee op');
         await page.getByRole('button', { name: 'Ongedaan maken' }).click();
         await expect(card).toBeVisible();
         await expect(next).toHaveCount(0);

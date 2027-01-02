@@ -606,19 +606,17 @@ gebruikt.
 37. **Geen vaste wachttijd bepaalt wat een scherm toont, en beweging volgt `prefers-reduced-motion`** (besloten op 21
     november 2026). De toestand van een scherm volgt uit het antwoord van de API of uit een handeling van de loper,
     nooit uit `setTimeout`: op een trage telefoon lopen een vaste wachttijd en de echte toestand uit elkaar. Een timer
-    mag vier dingen (de eerste twee besloten op 19 december 2026):
-    - een melding zonder knop laten verdwijnen ("Aangemeld voor ronde 21:00"). Wat die zegt, staat ook op het scherm
-      zelf ("Je loopt mee"), en `role="status"` leest hem voor (WCAG 4.1.3);
+    mag drie dingen (het eerste besloten op 19 december 2026):
     - een venster opnieuw uitrekenen dat aan de klok hangt (beslissing 46). De toestand volgt dan uit de gegevens van
       de API en de klok, niet uit een wachttijd na een handeling;
     - een verzoek stoppen dat na 10 seconden geen antwoord heeft (`ANSWER_WITHIN` in `api.js`). Het scherm toont dan
       hetzelfde als zonder bereik;
     - een wachttijd aftellen die de API oplegt: wachten na te veel pogingen, en de knop "Stuur een nieuwe code".
-    Een melding met een knop ("Afgemeld. Ongedaan maken", "Nieuwe versie beschikbaar, vernieuwen") verdwijnt nooit
-    vanzelf: hij blijft staan tot de loper iets anders doet of naar een ander scherm gaat. Verdwijnt hij na een paar
-    seconden, dan is dat in onze lezing een tijdslimiet op een handeling, waarvoor WCAG 2.2.1 (niveau A) een manier
-    vraagt om die uit te zetten of te verlengen; zonder limiet speelt die vraag niet. Een browsertest met een vaste klok eist dat een
-    melding met een knop na een minuut nog staat.
+    Geen enkele melding verdwijnt vanzelf, ook niet een zonder knop (besloten op 2 januari 2027: zo toegankelijk
+    mogelijk). Elke melding heeft een kruis om hem te sluiten, en blijft staan tot de loper dat doet, iets anders doet of
+    naar een ander scherm gaat. Verdwijnt hij na een paar seconden, dan is dat in onze lezing een tijdslimiet, waarvoor
+    WCAG 2.2.1 (niveau A) een manier vraagt om die uit te zetten of te verlengen; zonder limiet speelt die vraag niet. Een
+    browsertest met een vaste klok eist dat een melding na twee minuten nog staat.
     Overgangen en animaties staan in `app.css` binnen `@media (prefers-reduced-motion: no-preference)`, zodat ze bij
     `reduce` niet bestaan. WCAG vraagt dit pas op AAA (2.3.3), axe-core controleert het niet, en het kost één
     mediaquery. Een browsertest met `emulateMedia({ reducedMotion: 'reduce' })` eist op elk scherm een
@@ -1580,17 +1578,17 @@ Geef als antwoord:
 ### T6. Lit-proef (test eerst)
 
 - Browsertests eerst: inloggen met wachtwoord, met een code, een verkeerde code, uitloggen; ingelogd blijven (fase 2,
-  beslissing 9): op 320, 360 en 390 px geen vinkje en altijd `rememberMe: true` (het vinkje vanaf 768 px volgt in fase
-  5c); aanmelden vanaf Start in één tik met ongedaan maken, waarbij de melding met Ongedaan maken blijft staan en een
-  melding zonder knop verdwijnt (beslissing 37); de iOS-15-variant zonder `Origin`; axe en toetsenbord op elke
-  toestand; Start opnieuw ophalen na terugkomen (beslissing 36); geen beweging bij `prefers-reduced-motion: reduce`
-  (beslissing 37); het label "Vandaag" bij een vaste klok, ook met de telefoon op een andere tijdzone, en geen label bij
-  een ronde van morgen (beslissing 48); de tegel "Nog te doen" alleen bij een gelopen ronde zonder terugmelding
-  (beslissing 56); de regels van Start uit `docs/design/walker/mobile/start.md`: de groet per uur, "Daarna nog" bij
-  geen, één en twee andere rondes, en geen kaart voor een ronde waar de loper al op staat; een mislukte
-  inlog met één melding boven beide velden, het e-mailadres nog ingevuld en het wachtwoord leeg, en Code invullen met
-  dezelfde tekst voor een bekend en een onbekend adres, ook na een verkeerde code (`plan.md`, WCAG 2.2 niveau AA, en
-  beslissing 65).
+  beslissing 9): op 320, 360 en 390 px met aanraakscherm geen vinkje en altijd `rememberMe: true` (het vinkje vanaf 768
+  px volgt in fase 5c); aanmelden vanaf Start in één tik met ongedaan maken, waarbij de melding met Ongedaan maken
+  blijft staan en een melding zonder knop verdwijnt (beslissing 37); de iOS-15-variant zonder `Origin`; axe en
+  toetsenbord op elke toestand; Start opnieuw ophalen na terugkomen (beslissing 36); geen beweging bij
+  `prefers-reduced-motion: reduce` (beslissing 37); het label "Vandaag" bij een vaste klok, ook met de telefoon op een
+  andere tijdzone, en geen label bij een ronde van morgen (beslissing 48); de tegel "Nog te doen" alleen bij een gelopen
+  ronde zonder terugmelding (beslissing 56); de regels van Start uit `docs/design/walker/mobile/start.md`: de groet per
+  uur, "Daarna nog" bij geen, één en twee andere rondes, en geen kaart voor een ronde waar de loper al op staat; een
+  mislukte inlog met één melding boven beide velden, het e-mailadres nog ingevuld en het wachtwoord leeg, en Code
+  invullen met dezelfde tekst voor een bekend en een onbekend adres, ook na een verkeerde code (`plan.md`, WCAG 2.2
+  niveau AA, en beslissing 65).
 - App-shell, router, API-client, vertalingen, Inloggen, Code invullen en Start (beslissing 10), alleen als die drie
   goedgekeurd zijn.
 - `docs/frontend.md`: de patronen uit de proef (light DOM, eigenschappen, gebeurtenissen, formulieren, focus en
@@ -1657,7 +1655,7 @@ betekent de drie schermen opnieuw bouwen zonder winst die de proef laat zien. Dr
 
 **Klein, voor een latere taak**
 
-- "Opnieuw proberen" dat weer mislukt, verandert niets op het scherm.
+- "Opnieuw proberen" dat weer mislukt, verandert niets op het scherm. Opgelost: de pagina zegt dat het nog niet lukt.
 - Een verzoek heeft geen tijdslimiet. Opgelost: `api.js` stopt na 10 seconden (`ANSWER_WITHIN`).
 - "Wacht een kwartier" klopt niet bij de limiet per IP-adres, die een uur telt. Opgelost: het inlogscherm noemt de tijd
   ("Wacht tot 10:42").

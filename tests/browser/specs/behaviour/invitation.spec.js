@@ -1,6 +1,6 @@
 import { inviteWalker, PASSWORD } from '../../support/backend.js';
 import { MARY as MARY_LATER, startAnswers } from '../../support/rounds.js';
-import { CONFIG, clickTwice, expect, mockApi, tabTo, test } from '../../support/test.js';
+import { clickTwice, CONFIG, expect, mockApi, notice, tabTo, test } from '../../support/test.js';
 
 const SECRET = 'bpi_0123456789abcdef';
 const NO_SESSION = [401, { type: 'urn:buurtpreventie:problem:unauthorized' }];
@@ -272,7 +272,7 @@ test('a new walker goes from the invitation to Start with the keyboard, with a p
     await page.keyboard.press('Enter');
 
     await expect(heading(page, new RegExp(walker.displayName))).toBeFocused();
-    await expect(page.getByRole('status')).toHaveText('Je wachtwoord is opgeslagen.');
+    await expect(notice(page)).toHaveText('Je wachtwoord is opgeslagen.');
 });
 
 test('a new walker can use the app without a password, and the invitation works once', async ({ page }) => {

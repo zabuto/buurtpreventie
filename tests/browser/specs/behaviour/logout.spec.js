@@ -359,6 +359,43 @@ for (const [what, held, number, me] of [
     });
 }
 
+test('a logout while another tab starts on an invitation leaves the invitation there', async ({ page, context }) => {
+    const other = await context.newPage();
+    let member = MARY;
+    const answers = {
+        ...startAnswers(),
+        'GET /me': () => member || NO_SESSION,
+        'GET /config': () => ({ ...CONFIG, loggedIn: member !== null }),
+        'POST /auth/logout': () => { member = null; return [204]; },
+    };
+    const late = lateAnswer(answers['GET /me'], 1);
+    await mockApi(page, answers);
+    await mockApi(other, { ...answers, 'GET /me': late.answer });
+    await page.goto('/app/#/account');
+    await expect(heading(page, 'Mijn account')).toBeVisible();
+    await other.goto('/app/#/welcome/an-invitation');
+    await late.isAsked;
+
+    await page.getByRole('button', { name: 'Uitloggen' }).click();
+    await expect(heading(page, 'Inloggen')).toBeVisible();
+    late.release();
+
+    await expect(heading(other, /Welkom/)).toBeVisible();
+    await expect(other).toHaveURL(/#\/welcome\//);
+});
+
+test('a logout leaves an invitation that another tab shows, without the details of the walker', async ({ page, context }) => {
+    const other = await openTwoTabs(page, context);
+    await other.goto('/app/#/welcome/an-invitation');
+    await expect(other.getByText('mary@example.org')).toBeVisible();
+
+    await logOut(page).click();
+
+    await expect(other.getByRole('button', { name: 'Inloggen' })).toBeVisible();
+    await expect(other).toHaveURL(/#\/welcome\//);
+    await expect(other.locator('body')).not.toContainText('mary@example.org');
+});
+
 test('a tab that a logout emptied follows the next login', async ({ page, context }) => {
     const other = await openTwoTabs(page, context);
     await logOut(page).click();

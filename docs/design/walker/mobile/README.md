@@ -309,8 +309,9 @@ both buttons. The text above them ends with the short name of the association:
 association in a new tab, and is there only with an address in the settings.
 
 "Geen verbinding" and "Nieuwe versie beschikbaar" appear as a notice that slides down below the top bar; with reduced
-motion on, it appears without sliding. A notice with a button ("Ongedaan maken", "Vernieuwen") stays until the walker
-does something else or opens another screen; only a notice without a button disappears by itself.
+motion on, it appears without sliding. No notice disappears by itself: each has a cross to close it, and stays until the
+walker does that, does something else or opens another screen. A button ("Ongedaan maken", "Vernieuwen") stands below the
+text, and the cross beside it.
 
 ## Illustrations
 

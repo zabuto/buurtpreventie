@@ -1,7 +1,7 @@
 import { AS_IN_THE_DESIGN, changedTo, entry, NEXT_ROUND } from '../../support/activity.js';
 import { createWalker } from '../../support/backend.js';
 import { MARY, MONDAY_EVENING, startAnswers } from '../../support/rounds.js';
-import { clickTwice, expect, hold, mockApi, tabTo, test } from '../../support/test.js';
+import { clickTwice, expect, hold, mockApi, notice, tabTo, test } from '../../support/test.js';
 
 const heading = (page) => page.getByRole('heading', { level: 1, name: 'Mijn activiteit' });
 const items = (page) => page.getByRole('main').getByRole('listitem');
@@ -34,6 +34,20 @@ test('every entry says what happened, and when', async ({ page }) => {
         'Resultaat gemeld van de ronde van maandag 9 november', '9 november, 21:12',
     ]);
     await expect(more(page)).toHaveCount(0);
+});
+
+// The focus is on the heading already, so a screen reader tells this only when it is a status.
+test('a screen reader hears that the activity is on its way, and then that there is none', async ({ page }) => {
+    let release;
+    const answer = new Promise((resolve) => { release = () => resolve({ entries: [], next: null }); });
+    await openActivity(page, () => answer);
+    const outcome = page.getByRole('status').filter({ hasText: 'activiteit' });
+    await expect(outcome).toHaveText('Even geduld, je activiteit komt eraan.');
+    await outcome.evaluate((element) => { element.dataset.isFirst = 'yes'; });
+
+    release();
+
+    await expect(page.locator('[data-is-first]')).toHaveText('Er staat nog niets in je activiteit.');
 });
 
 // Entries stay for two years, so a day and a month alone may mean two days.
@@ -151,6 +165,7 @@ test('"Load more" adds the next page and moves the focus to its first line', asy
 
     await expect(items(page)).toHaveCount(51);
     await expect(items(page).nth(50)).toBeFocused();
+    await expect(items(page).nth(50)).toHaveCSS('outline-style', 'solid');
     await expect(items(page).nth(50)).toContainText('Koppeling ingetrokken');
     await expect(more(page)).toHaveCount(0);
     expect(calls.filter(({ key }) => key === 'GET /me/activity').map(({ query }) => query)).toEqual(['', `?before=${LAST_SHOWN}`]);
@@ -272,7 +287,7 @@ test('a walker finds the login and a changed setting in the list', async ({ page
     await page.keyboard.press('Enter');
     await page.getByRole('checkbox').check();
     await page.getByRole('button', { name: 'Opslaan' }).click();
-    await expect(page.getByRole('status')).toHaveText('Je gegevens zijn opgeslagen.');
+    await expect(notice(page)).toHaveText('Je gegevens zijn opgeslagen.');
 
     await page.getByRole('link', { name: 'Mijn account', exact: true }).click();
     await page.getByRole('link', { name: 'Mijn activiteit' }).click();

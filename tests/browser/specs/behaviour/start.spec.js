@@ -1,4 +1,4 @@
-import { expect, hold, mockApi, tabTo, test } from '../../support/test.js';
+import { expect, hold, mockApi, notice, tabTo, test } from '../../support/test.js';
 import { gap, MARY, MONDAY_EVENING, round, startAnswers } from '../../support/rounds.js';
 
 const next = (page) => page.getByRole('region', { name: 'Je volgende ronde' });
@@ -133,7 +133,7 @@ test.describe('on a phone in another time zone', () => {
     });
 });
 
-test('signing up takes one tap, and the notice with "Undo" stays', async ({ page }) => {
+test('signing up takes one tap, and no notice leaves by itself', async ({ page }) => {
     await page.clock.install({ time: MONDAY_EVENING });
     const wanted = gap('2026-11-16T19:00:00Z', ['Peter']);
     const lists = { gaps: [wanted] };
@@ -147,17 +147,16 @@ test('signing up takes one tap, and the notice with "Undo" stays', async ({ page
 
     await page.getByRole('button', { name: 'Ik loop mee, maandag 16 november, 20:00' }).click();
 
-    const notice = page.getByRole('status');
-    await expect(notice).toContainText('Je loopt mee op maandag 16 november, 20:00.');
+    await expect(notice(page)).toContainText('Je loopt mee op maandag 16 november, 20:00.');
     await expect(page.getByRole('heading', { name: 'Loopmaatje nodig' })).toBeFocused();
     await page.clock.fastForward('02:00');
-    await expect(notice).toContainText('Je loopt mee op');
+    await expect(notice(page)).toContainText('Je loopt mee op');
 
     await page.getByRole('button', { name: 'Ongedaan maken' }).click();
-    await expect(notice).toHaveText('Je loopt niet meer mee.');
+    await expect(notice(page)).toHaveText('Je loopt niet meer mee.');
     await expect(open(page).getByRole('article')).toHaveCount(1);
-    await page.clock.fastForward('00:10');
-    await expect(notice).toHaveText('');
+    await page.clock.fastForward('02:00');
+    await expect(notice(page)).toHaveText('Je loopt niet meer mee.');
     const token = calls.find((call) => call.key.startsWith('PUT')).headers['csrf-token'];
     expect(token.length).toBeGreaterThanOrEqual(24);
 });
@@ -221,7 +220,7 @@ test('tapping "I\'ll join" twice signs up once', async ({ page }) => {
     const calls = await openStart(page, { gaps: [wanted] }, MONDAY_EVENING, { [`PUT /rounds/${wanted.id}/walkers/me`]: [204] });
 
     await page.getByRole('button', { name: /Ik loop mee/ }).evaluate((button) => { button.click(); button.click(); });
-    await expect(page.getByRole('status')).toContainText('Je loopt mee op');
+    await expect(notice(page)).toContainText('Je loopt mee op');
 
     expect(calls.filter((call) => call.key.startsWith('PUT'))).toHaveLength(1);
 });
@@ -261,11 +260,31 @@ test('two rounds joined on a slow connection both count', async ({ page }) => {
 
     await page.getByRole('button', { name: /16 november/ }).click();
     await page.getByRole('button', { name: /17 november/ }).click();
-    await expect(page.getByRole('status')).toContainText('dinsdag 17 november');
+    await expect(notice(page)).toContainText('dinsdag 17 november');
     release();
-    await expect(page.getByRole('status')).toContainText('maandag 16 november');
+    await expect(notice(page)).toContainText('maandag 16 november');
 
     expect(calls.filter((call) => call.key.startsWith('PUT'))).toHaveLength(2);
+});
+
+// The round that was refused leaves the list, so without the problem both seem to have worked.
+test('a sign-up that works leaves the problem with another round on the screen', async ({ page }) => {
+    const [first, second] = [gap('2026-11-16T19:00:00Z', ['Peter']), gap('2026-11-17T19:00:00Z', ['Fatima'])];
+    await openStart(page, { gaps: [first, second] }, MONDAY_EVENING, {
+        [`PUT /rounds/${first.id}/walkers/me`]: [409, { type: 'urn:buurtpreventie:problem:round_full', title: 'Deze ronde is vol.' }],
+        [`PUT /rounds/${second.id}/walkers/me`]: [204],
+    });
+    const refuse = await hold(page, `**/rounds/${first.id}/walkers/me`);
+    const accept = await hold(page, `**/rounds/${second.id}/walkers/me`);
+    await page.getByRole('button', { name: /16 november/ }).click();
+    await page.getByRole('button', { name: /17 november/ }).click();
+    refuse();
+    await expect(page.getByRole('alert')).toContainText('Deze ronde is vol.');
+
+    accept();
+
+    await expect(notice(page)).toContainText('dinsdag 17 november');
+    await expect(page.getByRole('alert')).toContainText('Deze ronde is vol.');
 });
 
 test('a walker who has moved on hears that a sign-up failed', async ({ page }) => {
@@ -393,7 +412,7 @@ test('a walker signs up and takes it back with the keyboard alone', async ({ pag
     await expect(page.getByRole('button', { name: 'Ongedaan maken' })).toBeVisible();
     await tabTo(page, page.getByRole('button', { name: 'Ongedaan maken' }));
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('status')).toHaveText('Je loopt niet meer mee.');
+    await expect(notice(page)).toHaveText('Je loopt niet meer mee.');
 
     expect(calls.map((call) => call.key.split(' ')[0]).filter((method) => method !== 'GET')).toEqual(['PUT', 'DELETE']);
 });
@@ -430,19 +449,58 @@ for (const left of ['the second', 'nothing']) {
     });
 }
 
-test('on a page zoomed in to 400% a notice with a button scrolls along, as it stays', async ({ page }) => {
+// Who zooms in sees a small part of the page, and would miss a message at the start or the end of it.
+for (const [what, answer, text] of [
+    ['a problem', 'no connection', 'Geen internet.'],
+    ['a notice', [204], 'Je loopt mee op'],
+]) {
+    test(`on a page zoomed in to 400% ${what} stays in sight, and the tabs make room`, async ({ page }) => {
+        await page.setViewportSize({ width: 320, height: 256 });
+        const wanted = gap('2026-11-16T19:00:00Z', ['Peter']);
+        await openStart(page, { gaps: [wanted] }, MONDAY_EVENING, { [`PUT /rounds/${wanted.id}/walkers/me`]: answer });
+
+        await page.getByRole('button', { name: /Ik loop mee/ }).click();
+
+        const message = page.getByText(text);
+        await expect(message).toBeVisible();
+        await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished)));
+        const halfway = () => page.evaluate(() => window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) / 2));
+        await expect.poll(async () => { await halfway(); return message.evaluate((element) => element.getBoundingClientRect().top); }).toBeGreaterThanOrEqual(0);
+        await expect(message).toBeInViewport({ ratio: 1 });
+        await expect(page.getByRole('link', { name: 'Kalender' })).not.toBeInViewport();
+    });
+}
+
+test('on a page zoomed in to 400% a problem stays in sight when the notice before it leaves no room for both', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 256 });
     const wanted = gap('2026-11-16T19:00:00Z', ['Peter']);
-    await openStart(page, { gaps: [wanted] }, MONDAY_EVENING, { [`PUT /rounds/${wanted.id}/walkers/me`]: [204] });
-
+    const address = `/rounds/${wanted.id}/walkers/me`;
+    await openStart(page, { gaps: [wanted] }, MONDAY_EVENING, { [`PUT ${address}`]: [204], [`DELETE ${address}`]: 'no connection' });
     await page.getByRole('button', { name: /Ik loop mee/ }).click();
 
-    const undo = page.getByRole('button', { name: 'Ongedaan maken' });
-    await expect(undo).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Loopmaatje nodig' })).toBeFocused();
+    await page.getByRole('button', { name: 'Ongedaan maken' }).click();
+
+    await expect(page.getByText('Geen internet.')).toBeVisible();
     await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished)));
+    await page.evaluate(() => window.scrollTo(0, 150));
+    await expect(page.getByText('Geen internet.')).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('button', { name: 'Ongedaan maken' })).not.toBeInViewport();
+});
+
+test('the tabs make room when they and the messages would cover a third of a small phone', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 440 });
+    const wanted = gap('2026-11-16T19:00:00Z', ['Peter']);
+    await openStart(page, { gaps: [wanted] }, MONDAY_EVENING, { [`PUT /rounds/${wanted.id}/walkers/me`]: 'no connection' });
+    const calendar = page.getByRole('link', { name: 'Kalender' });
+    await expect(calendar).toBeInViewport();
+
+    await page.getByRole('button', { name: /Ik loop mee/ }).click();
+    await expect(page.getByText('Geen internet.')).toBeVisible();
     await page.evaluate(() => window.scrollTo(0, 0));
-    await expect(undo).not.toBeInViewport();
+    await expect(calendar).not.toBeInViewport();
+
+    await page.getByRole('button', { name: 'Melding sluiten' }).click();
+    await expect(calendar).toBeInViewport();
 });
 
 for (const [what, answer, text] of [

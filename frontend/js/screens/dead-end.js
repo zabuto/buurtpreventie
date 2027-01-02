@@ -1,7 +1,7 @@
 import { html, nothing } from '../../vendor/lit-core.min.js';
 import { drawing } from '../components/icons.js';
 import { Screen } from '../components/element.js';
-import { helpWithoutPage } from '../components/message.js';
+import { helpWithoutPage, retryButton } from '../components/message.js';
 import { t } from '../i18n.js';
 import { goBack } from '../router.js';
 
@@ -27,6 +27,7 @@ class DeadEnd extends Screen {
             name: { type: String },
             isVisitor: { attribute: false },
             isUnrecognised: { attribute: false },
+            hasFailedAgain: { attribute: false },
         };
     }
 
@@ -67,7 +68,7 @@ class DeadEnd extends Screen {
             return html`<button class="button" type="button" @click=${goBack}>${t('action.back')}</button>`;
         }
 
-        return html`<button class="button" type="button" @click=${() => this.send('retry')}>${t('action.retry')}</button>`;
+        return retryButton(this);
     }
 }
 customElements.define('bp-dead-end', DeadEnd);

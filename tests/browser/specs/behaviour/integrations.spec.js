@@ -1,6 +1,6 @@
 import { integration } from '../../support/integrations.js';
 import { MONDAY_EVENING, startAnswers } from '../../support/rounds.js';
-import { clickTwice, expect, hold, mockApi, tabTo, test } from '../../support/test.js';
+import { clickTwice, expect, hold, mockApi, notice, tabTo, test } from '../../support/test.js';
 
 const TABLET = integration(1);
 const SCRIPT = integration(2, { name: 'Weekly script', scopes: ['read', 'write'], lastUsedAt: null });
@@ -131,7 +131,7 @@ test('an integration revoked after the member moved on is told on the page they 
 
     release();
 
-    await expect(page.getByRole('status')).toHaveText('De koppeling Weekly script is ingetrokken.');
+    await expect(notice(page)).toHaveText('De koppeling Weekly script is ingetrokken.');
     await expect(page.getByRole('region', { name: 'Loopmaatje nodig' })).toBeVisible();
     await expect(page).toHaveURL(/#\/$/);
 });
@@ -144,7 +144,7 @@ test('revoking takes one integration away, once, and leads to the list, which sa
 
     await clickTwice(page, confirm(page));
 
-    await expect(page.getByRole('status')).toHaveText('De koppeling Weekly script is ingetrokken.');
+    await expect(notice(page)).toHaveText('De koppeling Weekly script is ingetrokken.');
     await expect(active(page)).toHaveCount(1);
     await expect(active(page)).toContainText('Claude on tablet');
     await expect(heading(page)).toBeFocused();
@@ -167,6 +167,20 @@ for (const [state, expiresAt, apiAccess] of [
         expect(revoked(calls)).toEqual([`DELETE /me/tokens/${TABLET.id}`]);
     });
 }
+
+// The focus is on the heading already, so a screen reader tells this only when it is a status.
+test('a screen reader hears that the integrations are on their way, and then that there are none', async ({ page }) => {
+    let release;
+    const answer = new Promise((resolve) => { release = () => resolve({ tokens: [] }); });
+    await openIntegrations(page, () => answer);
+    const outcome = page.getByRole('status').filter({ hasText: 'koppelingen' });
+    await expect(outcome).toHaveText('Even geduld, je koppelingen komen eraan.');
+    await outcome.evaluate((element) => { element.dataset.isFirst = 'yes'; });
+
+    release();
+
+    await expect(page.locator('[data-is-first]')).toHaveText('Je hebt geen koppelingen.');
+});
 
 test('without an expired integration there is no block for them', async ({ page }) => {
     await openIntegrations(page, { tokens: [TABLET] });
@@ -205,7 +219,7 @@ for (const [state, answer, message] of [
         await expect(question(page)).toBeVisible();
         next = [204];
         await confirm(page).click();
-        await expect(page.getByRole('status')).toHaveText('De koppeling Claude on tablet is ingetrokken.');
+        await expect(notice(page)).toHaveText('De koppeling Claude on tablet is ingetrokken.');
         await expect(page.getByRole('alert')).toHaveCount(0);
         expect(revoked(calls)).toHaveLength(2);
     });
@@ -218,7 +232,7 @@ test('an integration that another device revoked first is told to be gone, witho
 
     await confirm(page).click();
 
-    await expect(page.getByText('Deze koppeling is er niet meer.')).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: 'Deze koppeling is er niet meer.' })).toBeVisible();
     await expect(confirm(page)).toHaveCount(0);
     await expect(question(page)).toBeFocused();
 });
@@ -246,7 +260,7 @@ test('an address that changes to another integration asks about that one, and re
     arrive({ tokens: [TABLET, SCRIPT] });
     await expect(page.getByRole('main').locator('strong')).toHaveText('Weekly script');
     await confirm(page).click();
-    await expect(page.getByRole('status')).toHaveText('De koppeling Weekly script is ingetrokken.');
+    await expect(notice(page)).toHaveText('De koppeling Weekly script is ingetrokken.');
     expect(revoked(calls)).toEqual([`DELETE /me/tokens/${SCRIPT.id}`]);
 });
 

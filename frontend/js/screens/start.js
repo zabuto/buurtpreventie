@@ -7,6 +7,7 @@ import { Refresh } from '../components/refresh.js';
 import { formatMoment, formatTime, greeting, isSameDay } from '../dates.js';
 import { listOf, t } from '../i18n.js';
 import { hasStarted, isUnderWay, periodUnderWay } from '../rounds.js';
+import { loadMember } from '../session.js';
 
 const OPEN_ROUNDS_PERIOD_IN_DAYS = 7;
 const DAYPARTS = { morning: 'daypart.morning', afternoon: 'daypart.afternoon', evening: 'daypart.evening' };
@@ -244,6 +245,7 @@ class Start extends Screen {
             return;
         }
         this.roundsBeingChanged.add(round.id);
+        this.send('attempt');
         try {
             await call(endpoint, { parameters: { roundId: round.id } });
             onDone();
@@ -252,6 +254,9 @@ class Start extends Screen {
             const isRefusal = error instanceof ApiError && error.status < 500;
             if (!isRefusal) {
                 return;
+            }
+            if (error.status === 403) {
+                await this.refreshMember();
             }
         } finally {
             this.roundsBeingChanged.delete(round.id);
@@ -267,14 +272,32 @@ class Start extends Screen {
         }
     }
 
-    /** `stateKey` says what still holds, so nobody thinks they are on a round when they are not. */
+    /** The API refuses a walker whose role was taken away while this page was open; the buttons follow the roles. */
+    async refreshMember() {
+        try {
+            const member = await loadMember();
+            if (member) {
+                this.send('member-changed', member);
+            }
+        } catch {
+            // The problem on the screen tells enough, and the next start reads the member.
+        }
+    }
+
+    /**
+     * `stateKey` says what still holds, so nobody thinks they are on a round when they are not. Only the API gives a
+     * reason to show: a firewall before it refuses with a page of its own.
+     */
     showChangeFailure(error, stateKey) {
+        const reason = error instanceof ApiError ? error.problem.title : '';
         if (error instanceof NoConnection) {
             this.send('problem', { text: t('failure.no_connection_change', { state: t(stateKey) }), isOffline: true });
-        } else if (error.status === 409 || error.status === 404) {
-            this.send('problem', { text: error.problem.title });
         } else if (error.status === 401) {
             this.send('session-ended');
+        } else if (reason && (error.status === 409 || error.status === 404)) {
+            this.send('problem', { text: reason });
+        } else if (reason && error.status === 403) {
+            this.send('problem', { text: `${reason} ${t(stateKey)}` });
         } else {
             this.send('problem', { text: t('failure.app_change', { state: t(stateKey) }) });
         }

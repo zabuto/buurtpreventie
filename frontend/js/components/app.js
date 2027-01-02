@@ -58,6 +58,7 @@ class App extends Element {
             config: { state: true },
             route: { state: true },
             failure: { state: true },
+            hasFailedAgain: { state: true },
             isReady: { state: true },
         };
     }
@@ -122,12 +123,17 @@ class App extends Element {
         this.announcements.showNotice({ text });
     }
 
-    /** Welcome changes the address once the invitation is accepted; when the app fails right after, its route is not open yet. */
-    retry() {
+    /**
+     * Welcome changes the address once the invitation is accepted; when the app fails right after, its route is not open
+     * yet. A try that fails too leaves the same page, so the page says it.
+     */
+    async retry() {
         if (routeOf(location.hash).path !== this.route.path) {
             this.openRoute();
         }
-        this.start();
+        this.hasFailedAgain = false;
+        await this.start();
+        this.hasFailedAgain = Boolean(this.failure);
     }
 
     /**
@@ -213,6 +219,7 @@ class App extends Element {
     }
 
     showFailure(error) {
+        this.hasFailedAgain = false;
         this.failure = error instanceof NoConnection ? 'error-offline' : 'error';
     }
 
@@ -259,7 +266,7 @@ class App extends Element {
     renderUnrecognised() {
         return html`
             <header class="top-bar"><div class="brand brand-bare"><span class="brand-kind">${t('app.name')}</span></div></header>
-            <main><bp-dead-end .kind=${this.failure} .isUnrecognised=${true}></bp-dead-end></main>
+            <main><bp-dead-end .kind=${this.failure} .isUnrecognised=${true} .hasFailedAgain=${this.hasFailedAgain}></bp-dead-end></main>
             <div class="bottom"><div class="tabs tabs-empty" aria-hidden="true"></div></div>
         `;
     }
@@ -403,7 +410,8 @@ class App extends Element {
             case 'install-app':
                 return html`<bp-install-app .config=${this.config} .member=${this.session.member}></bp-install-app>`;
             case 'help':
-                return html`<bp-help .config=${this.config} .member=${this.session.member} .failure=${this.failure}></bp-help>`;
+                return html`<bp-help .config=${this.config} .member=${this.session.member} .failure=${this.failure}
+                        .hasFailedAgain=${this.hasFailedAgain}></bp-help>`;
             case 'welcome':
                 return html`
                     <bp-welcome .config=${this.config} .member=${this.session.member} .secret=${this.route.parameter}></bp-welcome>
@@ -435,7 +443,7 @@ class App extends Element {
     renderDeadEnd(kind, name) {
         return html`
             <bp-dead-end .kind=${kind} .name=${name && t(name)} .config=${this.config}
-                .isVisitor=${this.session.isVisitor}></bp-dead-end>
+                .isVisitor=${this.session.isVisitor} .hasFailedAgain=${this.hasFailedAgain}></bp-dead-end>
         `;
     }
 }

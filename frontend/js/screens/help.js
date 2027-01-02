@@ -1,7 +1,7 @@
 import { html, nothing } from '../../vendor/lit-core.min.js';
 import { Screen } from '../components/element.js';
 import { icon } from '../components/icons.js';
-import { errorMessage } from '../components/message.js';
+import { errorMessage, retryButton } from '../components/message.js';
 import { t } from '../i18n.js';
 import { paragraphsOf } from '../paragraphs.js';
 import { callAddress, EMERGENCY_NUMBER, phoneNumbersIn } from '../phone-numbers.js';
@@ -13,7 +13,7 @@ import { callAddress, EMERGENCY_NUMBER, phoneNumbersIn } from '../phone-numbers.
  */
 class Help extends Screen {
     static get properties() {
-        return { ...super.properties, failure: { type: String } };
+        return { ...super.properties, failure: { type: String }, hasFailedAgain: { attribute: false } };
     }
 
     get pageTitle() {
@@ -71,7 +71,7 @@ class Help extends Screen {
     renderFailure() {
         return html`
             ${errorMessage('help-failure', t(this.failure === 'error-offline' ? 'failure.no_connection' : 'failure.app'))}
-            <button class="button" type="button" @click=${() => this.send('retry')}>${t('action.retry')}</button>
+            ${retryButton(this)}
         `;
     }
 

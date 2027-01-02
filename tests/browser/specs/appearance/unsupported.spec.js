@@ -33,6 +33,32 @@ test('the page for a browser too old for the app after a tap on the address', as
     await expectGoodAppearance(page);
 });
 
+// On an old browser, copying can fail without an error.
+test('an address that cannot be copied says so', async ({ page }) => {
+    await openInOldBrowser(page);
+    await page.evaluate(() => { document.execCommand = () => false; });
+
+    await page.locator('.copy-address').click();
+
+    await expect(page.getByRole('status')).toHaveText('Kopiëren lukt niet. Typ het adres over.');
+    await expect(page.locator('.copy-hint')).toHaveText('Kopiëren lukt niet. Typ het adres over.');
+});
+
+test.describe('on a phone in English', () => {
+    test.use({ locale: 'en-GB', allowedErrors: ['SyntaxError', 'Failed to load resource'] });
+
+    test('the message that the app cannot load has each language marked when the texts do not arrive', async ({ page }) => {
+        await actAsOldBrowser(page, { knowsModules: true });
+        await mockApi(page, {});
+        await page.route('**/i18n/en.json', (route) => route.fulfill({ status: 500, body: '' }));
+
+        await page.goto('/app/');
+
+        await expect(page.getByRole('alert').locator('[lang="nl"]')).toHaveText(/De app kan niet laden\./);
+        await expect(page.getByRole('alert').locator('[lang="en"]')).toHaveText(/The app cannot load\./);
+    });
+});
+
 test('the page for a browser too old for the app ends below its last line', async ({ page }) => {
     await openInOldBrowser(page);
 
@@ -71,7 +97,7 @@ test('the logo stands above the name, and the icon for copying beside its text',
     const logo = await page.locator('.brand-block img').boundingBox();
     const name = await page.locator('.brand-kind').boundingBox();
     const icon = await page.locator('.copy-address svg').boundingBox();
-    const text = await page.getByRole('status').boundingBox();
+    const text = await page.locator('.copy-hint span').boundingBox();
 
     expect(logo.y + logo.height).toBeLessThanOrEqual(name.y);
     expect(icon.x + icon.width).toBeLessThanOrEqual(text.x);

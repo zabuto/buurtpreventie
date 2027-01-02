@@ -1,6 +1,6 @@
 import { createWalker, mailedCode } from '../../support/backend.js';
 import { MARY, startAnswers } from '../../support/rounds.js';
-import { clickTwice, enterAndCountFocus, expect, hold, mockApi, tabTo, test } from '../../support/test.js';
+import { clickTwice, enterAndCountFocus, expect, hold, mockApi, notice, tabTo, test } from '../../support/test.js';
 
 const FIFTEEN = 'lantern bicycle';
 const CHALLENGE = '0123456789abcdef0123456789abcdef';
@@ -164,7 +164,7 @@ test('the right code and a good password lead to My details, which says so, and 
     await clickTwice(page, save(page));
 
     await expect(heading(page, 'Mijn gegevens')).toBeFocused();
-    await expect(page.getByRole('status')).toHaveText('Je wachtwoord is opgeslagen.');
+    await expect(notice(page)).toHaveText('Je wachtwoord is opgeslagen.');
     expect(confirmed(calls)).toEqual([{ challengeId: CHALLENGE, code: '48291375' }]);
     expect(saved(calls)).toEqual([{ password: FIFTEEN }]);
     expect(await page.evaluate(() => localStorage.length)).toBe(0);
@@ -491,7 +491,7 @@ test('a walker who stayed logged in sets a password with the keyboard and the co
     await page.keyboard.press('ControlOrMeta+A');
     await page.keyboard.type('orchard kettle walrus pencil');
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('status')).toHaveText('Je wachtwoord is opgeslagen.');
+    await expect(notice(page)).toHaveText('Je wachtwoord is opgeslagen.');
 
     await page.getByRole('link', { name: 'Mijn account', exact: true }).click();
     await page.getByRole('button', { name: 'Uitloggen' }).click();

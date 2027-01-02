@@ -1,6 +1,7 @@
-import { html } from '../../vendor/lit-core.min.js';
+import { html, nothing } from '../../vendor/lit-core.min.js';
 import { call, NoConnection } from '../api.js';
 import { Screen } from '../components/element.js';
+import { statusArea } from '../components/message.js';
 import { t } from '../i18n.js';
 
 /**
@@ -57,7 +58,8 @@ class RevokeIntegration extends Screen {
         return html`
             <div class="screen screen-modal">
                 <h1 tabindex="-1">${this.pageTitle}</h1>
-                ${this.name === null ? this.renderWithoutQuestion() : this.renderQuestion()}
+                ${statusArea(this.name === null ? this.renderWithoutQuestion() : nothing)}
+                ${this.name === null ? nothing : this.renderQuestion()}
             </div>
         `;
     }

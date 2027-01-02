@@ -2,6 +2,7 @@ import { html, nothing } from '../../vendor/lit-core.min.js';
 import { describeEntry, whenOf } from '../activity.js';
 import { call } from '../api.js';
 import { Screen } from '../components/element.js';
+import { statusArea } from '../components/message.js';
 import { Refresh } from '../components/refresh.js';
 import { t } from '../i18n.js';
 
@@ -91,7 +92,7 @@ class Activity extends Screen {
             <div class="screen screen-settings screen-activity">
                 <h1 tabindex="-1">${this.pageTitle}</h1>
                 <p>${t('activity.intro')}</p>
-                ${this.entries ? this.renderEntries() : html`<p class="hint">${t('activity.loading')}</p>`}
+                ${this.entries && this.entries.length > 0 ? this.renderEntries() : this.renderWithoutRows()}
                 ${this.next ? html`
                     <button class="button button-outline" type="button" @click=${() => this.loadMore()}>${t('activity.more')}</button>
                 ` : nothing}
@@ -99,11 +100,11 @@ class Activity extends Screen {
         `;
     }
 
-    renderEntries() {
-        if (this.entries.length === 0) {
-            return html`<p class="card">${t('activity.none')}</p>`;
-        }
+    renderWithoutRows() {
+        return statusArea(this.entries ? html`<p class="card">${t('activity.none')}</p>` : html`<p class="hint">${t('activity.loading')}</p>`);
+    }
 
+    renderEntries() {
         return html`
             <ul class="rows activity" role="list">
                 ${this.entries.map((entry) => html`

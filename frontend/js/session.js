@@ -35,9 +35,12 @@ function keepLanguage(member) {
     }
 }
 
-/** A phone belongs to one person and stays logged in. A wider screen may be shared, so there the session is short. */
+/**
+ * A phone belongs to one person and stays logged in. A wider screen may be shared, so there the session is short. Zoom
+ * makes the window of a computer as narrow as a phone, so the width counts only with a touch screen.
+ */
 export function remembersDevice() {
-    return window.matchMedia('(max-width: 767px)').matches;
+    return window.matchMedia('(max-width: 767px) and (pointer: coarse)').matches;
 }
 
 // A browser that refuses storage still gets to log in, as long as the page stays open.
@@ -152,6 +155,8 @@ export class Session {
         this.expiredEmail = '';
         this.endedInvitation = '';
         this.isLoggingOut = false;
+        /** Whether a login just succeeded, also with an invitation, and the page of the member is on its way. */
+        this.isOpening = false;
         /** How many logouts there were: an answer asked for before one tells nothing about who is there after it. */
         this.logouts = 0;
         app.addEventListener('signed-in', (event) => this.open(event.detail));
@@ -223,6 +228,7 @@ export class Session {
         const path = (detail && detail.returnTo) || this.returnPath();
         this.member = null;
         this.isVisitor = false;
+        this.isOpening = true;
         let memberId = UNKNOWN_MEMBER;
         try {
             const member = await loadMember();
@@ -247,13 +253,16 @@ export class Session {
                 return;
             }
             this.app.showFailure(error);
+        } finally {
+            this.isOpening = false;
         }
         announce(LOGIN, memberId);
     }
 
     /**
      * Somebody logged in elsewhere in this browser: every request is theirs from then on, so the page is too. After a
-     * logout there, nothing of the member stays here either, also while this tab still asks who is there.
+     * logout there, nothing of the member stays here either, also while this tab still asks who is there. An invitation
+     * in the address is for whoever reads it, so that page stays.
      */
     followOtherTab({ key, newValue }) {
         if (!newValue) {
@@ -263,7 +272,11 @@ export class Session {
             location.reload();
         } else if (key === LOGOUT && (!this.isVisitor || this.expiredEmail)) {
             this.app.announcements.clear();
-            this.leave();
+            if (this.app.route.screen === 'welcome' && !this.isOpening) {
+                this.forgetMember();
+            } else {
+                this.leave();
+            }
         }
     }
 
@@ -322,12 +335,16 @@ export class Session {
      * The next person on this device may be another one, so the login page has nothing filled in and leads to Start.
      */
     leave() {
+        this.forgetMember();
+        this.app.moveTo('/login');
+        this.app.startPageAfresh();
+    }
+
+    forgetMember() {
         this.logouts += 1;
         forgetCodeRequest();
         this.expiredEmail = '';
         this.showVisitor();
-        this.app.moveTo('/login');
-        this.app.startPageAfresh();
     }
 
     /** Logs out at the walker's own request. */

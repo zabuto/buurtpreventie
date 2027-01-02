@@ -508,10 +508,22 @@ versions follow [Semantic Versioning](https://semver.org/).
 - The message that the app cannot load, and the one that asks for JavaScript, are at the top of the screen and not below
   an empty one.
 - A refresh of Start keeps the focus on the round it was on, and moves it to the heading when that round is gone.
-- With 400% zoom a notice without a button, such as the one after saving, is in view.
+- A notice at the bottom, such as the one after saving, stays until the walker closes it, does something else or opens
+  another page; none leaves by itself. Each has a button to close it, which brings the keyboard back to where it was.
+- With 400% zoom or a very large text the tabs scroll along with the page and a message stays in view, unless it would
+  cover more than two thirds of the screen.
+- The chosen phone on the page about installing the app has a border that stands out.
+- A sign-up that works leaves the message about another round that was refused.
+- A screen reader tells that a list is empty, that an integration is gone, that the app cannot load and that "Try again"
+  failed once more.
+- The focus ring stands out on every surface, also with a light accent of the association.
+- The first new line after "Load more" in the activity shows that the focus is there.
+- Only a device with a touch screen and the width of a phone stays logged in for 90 days by itself.
+- The page for an old browser says when the address cannot be copied.
+- A walker whose role was taken away while Start was open reads that they may not sign up, and the button goes.
+- A logout in another tab leaves an invitation on the screen, without the details of the member who logged out.
 - A tap on a tab or on the button that closes a message never changes a choice that lies under it.
 - The arrows between choices keep the choice clear of the tab bar.
-- With a very large text the tab bar and the messages scroll along with the page instead of covering it.
 - A new integration with a name that the API refuses says at the field what is wrong with that name.
 - A logout in one tab also ends a login or a start that another tab was opening a page for, and empties its login page.
 - A change that the API refuses for one field is told also to somebody who left the page before the answer came.

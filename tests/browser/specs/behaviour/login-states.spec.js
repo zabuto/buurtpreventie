@@ -82,22 +82,32 @@ test('the device keeps nothing of an address the app does not know', async ({ pa
     expect(kept).not.toContain('bpi_0123456789abcdef');
 });
 
-for (const [width, rememberMe] of [[320, true], [360, true], [390, true], [768, false]]) {
-    test(`at ${width} pixels wide the app asks to remember the device: ${rememberMe}`, async ({ page }) => {
-        await page.setViewportSize({ width, height: 800 });
-        const calls = await mockApi(page, { ...VISITOR, 'POST /auth/login': refused('login_failed') });
-        await page.goto('/app/');
+// A window of a computer is as narrow as a phone when somebody zooms in, and a computer may be shared.
+for (const [device, width, hasTouch, rememberMe] of [
+    ['a phone', 320, true, true],
+    ['a phone', 360, true, true],
+    ['a phone', 390, true, true],
+    ['a tablet', 768, true, false],
+    ['a computer that is zoomed in', 683, false, false],
+]) {
+    test.describe(`on ${device} of ${width} pixels wide`, () => {
+        test.use({ hasTouch, viewport: { width, height: 800 } });
 
-        await email(page).fill('mary@example.org');
-        await password(page).fill('lantern bicycle harbour');
-        await logIn(page).click();
-        await expect(page.getByRole('alert')).toBeVisible();
+        test(`the app asks to remember the device: ${rememberMe}`, async ({ page }) => {
+            const calls = await mockApi(page, { ...VISITOR, 'POST /auth/login': refused('login_failed') });
+            await page.goto('/app/');
 
-        await expect(page.getByRole('checkbox')).toHaveCount(0);
-        expect(calls.find((call) => call.key === 'POST /auth/login').body).toEqual({
-            email: 'mary@example.org',
-            password: 'lantern bicycle harbour',
-            rememberMe,
+            await email(page).fill('mary@example.org');
+            await password(page).fill('lantern bicycle harbour');
+            await logIn(page).click();
+            await expect(page.getByRole('alert')).toBeVisible();
+
+            await expect(page.getByRole('checkbox')).toHaveCount(0);
+            expect(calls.find((call) => call.key === 'POST /auth/login').body).toEqual({
+                email: 'mary@example.org',
+                password: 'lantern bicycle harbour',
+                rememberMe,
+            });
         });
     });
 }
