@@ -9,7 +9,11 @@ export class RoomBetweenBars {
     constructor(host) {
         this.host = host;
         this.measure = this.measure.bind(this);
-        this.observer = new ResizeObserver(this.measure);
+        // In the next frame: a browser reports an error when the callback itself changes the size of a bar.
+        this.observer = new ResizeObserver(() => {
+            cancelAnimationFrame(this.frame);
+            this.frame = requestAnimationFrame(this.measure);
+        });
         host.addController(this);
     }
 
@@ -20,6 +24,7 @@ export class RoomBetweenBars {
     hostDisconnected() {
         window.removeEventListener('resize', this.measure);
         this.observer.disconnect();
+        cancelAnimationFrame(this.frame);
     }
 
     hostUpdated() {
