@@ -518,6 +518,7 @@ versions follow [Semantic Versioning](https://semver.org/).
   a password sends no code.
 - The message about a malformed colour in the settings is there in Dutch too.
 - An API token revoked twice at the same moment leaves one entry in the audit log.
+- Sign-ups at the same moment for two rounds both succeed on MySQL and on newer versions of MariaDB too.
 - Moving a round to a meeting point succeeds while another round is planned there.
 
 ### Security

@@ -93,6 +93,11 @@ The modules meet only through use cases or interfaces in `Shared\Domain`
   rounds with a plain read and then reads them with all their walkers in one locking query, so a buddy who signs up
   meanwhile keeps the round and a round whose other walker leaves goes. That query takes a round before its walkers,
   the order of `getForUpdate()`, so the two cannot deadlock.
+- **The lock on a round names its index.** In `REPEATABLE READ` a locking read of the walkers also locks the place beside
+  them in the index it uses. In the unique index on round and member, two sign-ups at once on rounds next to each other
+  would wait for each other, and the database ends one with an error. MySQL 8.4 and MariaDB 11.8 pick that index by
+  themselves, MariaDB 10.11 the one on the round alone, in which only one of the two can wait. So
+  `DoctrineRoundRepository` reads with `FORCE INDEX`, in SQL, as DQL cannot name an index.
 - **A buddy call claims its day and then locks the rounds it goes out for** (`BuddyMailDays::claim()`,
   `upcomingForBuddyCallForUpdate()`), in the same order. A second run at the same moment waits for the day, finds it
   taken and mails nothing. The reminders lock the rounds of their day (`betweenForUpdate()`), so of two runs at once the

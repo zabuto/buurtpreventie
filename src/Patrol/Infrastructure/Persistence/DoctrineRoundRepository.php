@@ -16,10 +16,11 @@ use App\Patrol\Domain\Round\WalkerRoundView;
 use App\Shared\Domain\NotFound;
 use DateTimeImmutable;
 use Doctrine\DBAL\ArrayParameterType;
-use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query;
+use Doctrine\ORM\Query\ResultSetMappingBuilder;
 use Doctrine\ORM\QueryBuilder;
+use Doctrine\ORM\TransactionRequiredException;
 use Override;
 use Symfony\Component\Uid\Uuid;
 
@@ -30,6 +31,9 @@ final readonly class DoctrineRoundRepository implements RoundRepository
      * and the report cost two queries per round. A round has one report at most, so the join adds no rows.
      */
     private const string WITH_WHAT_A_LIST_READS = 'SELECT r, p, m, rr, o FROM %s r LEFT JOIN r.participations p LEFT JOIN r.meetingPoint m LEFT JOIN r.reports rr LEFT JOIN rr.outcome o';
+
+    /** The index of participation on round_id, by the name Doctrine derives from the table and the column. */
+    private const string INDEX_ON_ROUND = 'IDX_AB55E24FA6005CA0';
 
     public function __construct(
         private EntityManagerInterface $entityManager,
@@ -57,23 +61,10 @@ final readonly class DoctrineRoundRepository implements RoundRepository
         ;
     }
 
-    /**
-     * One locking query fetches the round with its walkers. The refresh hint makes it overwrite walkers the entity
-     * manager loaded earlier, which a plain read may have taken from an older snapshot.
-     */
     #[Override]
     public function getForUpdate(Uuid $id): Round
     {
-        /** @var Round|null $round */
-        $round = $this->entityManager
-            ->createQuery(\sprintf('SELECT r, p FROM %s r LEFT JOIN r.participations p WHERE r.id = :id', Round::class))
-            ->setParameter('id', $id, 'uuid')
-            ->setLockMode(LockMode::PESSIMISTIC_WRITE)
-            ->setHint(Query::HINT_REFRESH, true)
-            ->getOneOrNullResult()
-        ;
-
-        return $round ?? throw NotFound::forId('round', $id);
+        return $this->lockedForUpdate([$id->toBinary()])[0] ?? throw NotFound::forId('round', $id);
     }
 
     #[Override]
@@ -178,21 +169,43 @@ final readonly class DoctrineRoundRepository implements RoundRepository
     }
 
     /**
+     * One locking query fetches the rounds with their walkers. The refresh hint makes it overwrite walkers the entity
+     * manager loaded earlier, which a plain read may have taken from an older snapshot.
+     *
+     * The lock on the walkers also covers the place beside them in the index that the database reads, and the database
+     * picks that index by its version and its data. In the unique one on round and member, two sign-ups at once on rounds
+     * next to each other would each wait for the place the other holds, until the database ends one with an error. In the
+     * one on the round alone, only the sign-up on the earlier round can wait. DQL cannot name an index, so this is SQL.
+     *
      * @param list<string> $ids in binary
      *
-     * @return list<Round>
+     * @return list<Round> by start
      */
     private function lockedForUpdate(array $ids): array
     {
         if ([] === $ids) {
             return [];
         }
+        // Outside a transaction the lock would be gone at once; the ORM checks this for DQL alone.
+        if (!$this->entityManager->getConnection()->isTransactionActive()) {
+            throw TransactionRequiredException::transactionRequired();
+        }
+
+        $mapping = new ResultSetMappingBuilder($this->entityManager, ResultSetMappingBuilder::COLUMN_RENAMING_INCREMENT);
+        $mapping->addRootEntityFromClassMetadata(Round::class, 'r');
+        $mapping->addJoinedEntityFromClassMetadata(Participation::class, 'p', 'r', 'participations');
 
         /** @var list<Round> */
         return $this->entityManager
-            ->createQuery(\sprintf('SELECT r, p FROM %s r LEFT JOIN r.participations p WHERE r.id IN (:rounds) ORDER BY r.startsAt, r.id', Round::class))
+            ->createNativeQuery(
+                \sprintf(
+                    'SELECT %s FROM round r LEFT JOIN participation p FORCE INDEX (%s) ON p.round_id = r.id WHERE r.id IN (:rounds) ORDER BY r.starts_at, r.id FOR UPDATE',
+                    $mapping->generateSelectClause(),
+                    self::INDEX_ON_ROUND,
+                ),
+                $mapping,
+            )
             ->setParameter('rounds', $ids, ArrayParameterType::BINARY)
-            ->setLockMode(LockMode::PESSIMISTIC_WRITE)
             ->setHint(Query::HINT_REFRESH, true)
             ->getResult()
         ;
