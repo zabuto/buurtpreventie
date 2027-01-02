@@ -150,8 +150,9 @@ versions follow [Semantic Versioning](https://semver.org/).
   association. In dark mode a mail turns dark, with the dark primary colour of the association. Mails use only CSS
   that mail programs keep, spacing as padding on table cells and no rounded corners, so they look alike in Outlook,
   webmail and mail apps.
-- A new start or meeting point of a round goes by mail to its other walkers once the reminder went out, or when the
-  reminders of its day may have gone out without it; otherwise the reminder tells it.
+- A new start or meeting point of a round goes by mail to its other walkers once the reminder went out, when the
+  reminders of its day may have gone out without it, or when a postponed round would remind them only after the start they
+  know; otherwise the reminder tells it.
 - The reminder goes out as many days ahead as the setting `reminderDaysAhead` says, counted on the local clock. No
   reminder goes out until the app has a scheduler.
 - With the setting `apiAccess` off, every API token is refused from its next request and no new token can be made
@@ -493,7 +494,12 @@ versions follow [Semantic Versioning](https://semver.org/).
 - A login that cannot be recorded in the audit log starts no session.
 - Deactivating a member who is inactive, reactivating one who is active, erasing one who is erased, or giving a member
   the roles they have, leaves no entry in the audit log.
-- An MCP prompt without an argument it requires names that argument.
+- An MCP prompt without an argument it requires, or with one it does not have, names that argument.
+- A query parameter that a list does not have is refused with `invalid_input` and its name, so a misspelled filter never
+  reads as a list without it.
+- A contact link with a field it does not have is refused with `invalid_contact_link`, so a misspelled explanation never
+  gets lost in silence.
+- The audit log filters on an action through an index.
 - An email address that only fits before it is put in lower case is refused with `invalid_email_address`.
 - A screen reader reads the error of a field also after Enter in that field.
 - The other tabs of a browser show the member who logged in last, also when the app could not be loaded right after that

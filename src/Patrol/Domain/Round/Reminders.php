@@ -16,12 +16,16 @@ use Symfony\Component\Uid\Uuid;
 final readonly class Reminders
 {
     /**
-     * Whether the day on which the reminders of the round go out has begun. On that day itself nobody can tell whether
-     * they have gone out, so a walker may hear of the round twice rather than not at all.
+     * Whether a walker may not hear of a change to the round in time from its reminders. The day on which they go out may
+     * have begun: on that day itself nobody can tell whether they have gone out, so a walker may hear of the round twice
+     * rather than not at all. Or they may go out only after the start the walker knows: they go out at some time on their
+     * day, so a start on that day may still come before them.
      */
-    public function mayHaveGoneOutFor(Round $round, int $daysAhead, DateTimeImmutable $now): bool
+    public function mayMissChangeOf(Round $round, DateTimeImmutable $previousStart, int $daysAhead, DateTimeImmutable $now): bool
     {
-        return LocalDay::of($round->startsAt())->daysBefore($daysAhead)->startsAt() <= $now;
+        $reminderDay = LocalDay::of($round->startsAt())->daysBefore($daysAhead);
+
+        return $reminderDay->startsAt() <= $now || $previousStart < $reminderDay->endsAt();
     }
 
     /**

@@ -10,12 +10,12 @@ contact, texts) live in the database; the admin reads them with `GET /api/v1/adm
 | --- | --- | --- |
 | `.env` | yes | Defaults without secrets |
 | `.env.dev`, `.env.test` | yes | Defaults per environment, for development and tests only |
-| `.env.local` | no | Settings and secrets of this machine or server |
-| `shared/.env.local` | no | Planned, not built: settings and secrets of an installation on a server, kept across releases. Until then a server has `.env.local` |
+| `.env.local` | no | Settings and secrets of this machine or server, next to `.env` |
+| `.env.local.php` | no | The PHP version of it for a server, next to `.env`: `composer dump-env prod` writes it. With this file there, Symfony reads no `.env` file at all, so it holds every value, and a change in `.env.local` counts after the next dump |
 
 Symfony reads `.env`, then `.env.local` (not in `test`), then `.env.dev` or `.env.test` for the environment, and last
-`.env.dev.local` or `.env.test.local`; a later value wins. Real secrets live only in `.env.local`, never in
-a file in Git.
+`.env.dev.local` or `.env.test.local`; a later value wins. Real secrets live only in `.env.local` or
+`.env.local.php`, never in a file in Git.
 
 `compose.yaml` takes `MARIADB_VERSION`, `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD` and
 `MYSQL_ROOT_PASSWORD` from the shell; the defaults (`10.11`, `buurtpreventie`, `app`, `app`,
@@ -79,7 +79,7 @@ the municipality takes reports, or a phone number. Each row holds plain text:
 | `link` | An https address with a host and no user name, or a phone number of at least five digits; at most 255 characters | `https://example.org/melden`, `14 0123` |
 | `explanation` | Text, at most 100 characters; empty, null or left out for none | `Deel hier wat je in de buurt ziet.` |
 
-- A field outside its rule is refused with 422 `invalid_contact_link`, and `112` as a link with 422
+- A field outside its rule, or one a row does not have, is refused with 422 `invalid_contact_link`, and `112` as a link with 422
   `emergency_number_as_contact_link`: the app has one button for that number, which no setting changes. Both name the row,
   counted from 0, and the field in `field`, such as `contactLinks[1][link]`.
 - Without rows, members read nowhere in the app how to report something to the municipality.

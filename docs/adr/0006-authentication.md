@@ -76,8 +76,9 @@ the token storage, with the member and the channel.
   PHP opens the session of a request before it cleans up, so `ExpiringSessionFiles` refuses an older one itself.
 - **Stay logged in for 90 days** with Symfony's `remember_me`, signed over the member and the moment of the last new
   password, deactivation or new email address given by someone else: each of them ends every remembered device, and
-  every session but the one that set the password. The 90 days count from the login: a session that starts from the
-  cookie leaves its end as it is and ends with it (`RememberedLogin`), so a member logs in once every 90 days. A
+  every session but the one that set the password. The 90 days count from the login, or from a new password set on
+  that device, which takes a recent login: a session that starts from the cookie leaves its end as it is and ends with it
+  (`RememberedLogin`), so a member logs in once every 90 days. A
   confirmation is a proof of its own and lifts that end from the session. A logout clears the cookie on that device
   only, and a copy of it keeps working: ending it there would log the member out on every device, or take a table of
   devices. For the same reason a request of another tab that the API handles after the logout opens a session on that

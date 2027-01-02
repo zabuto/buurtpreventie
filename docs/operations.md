@@ -1,7 +1,8 @@
 # Operations
 
 What exists next to the code and who maintains what. Hosting, cron, releases and backups are
-planned, not built; `shared/.env.local` below comes with the releases, and until then a server has `.env.local`.
+planned, not built. A server has its settings in `.env.local` or in the PHP version of it, `.env.local.php`
+([configuration.md](configuration.md#files)).
 
 ## GitHub repository
 
@@ -116,10 +117,10 @@ Secrets never go into Git. Overview:
 
 | Secret | Where |
 | --- | --- |
-| `APP_SECRET` | `.env.local` locally, `shared/.env.local` on the server |
-| `AUDIT_SECRET` | `.env.local` locally, `shared/.env.local` on the server; in the backup, apart from the database backup, as without it the audit chain cannot be checked |
-| `DATABASE_URL`, with the password of the database user | From the container through the Symfony CLI locally, `shared/.env.local` on the server |
-| `MAILER_DSN`, with the password of the mail server | From the container through the Symfony CLI locally, `shared/.env.local` on the server |
+| `APP_SECRET` | `.env.local` locally, `.env.local` or `.env.local.php` on the server |
+| `AUDIT_SECRET` | `.env.local` locally, `.env.local` or `.env.local.php` on the server; in the backup, apart from the database backup, as without it the audit chain cannot be checked |
+| `DATABASE_URL`, with the password of the database user | From the container through the Symfony CLI locally, `.env.local` or `.env.local.php` on the server |
+| `MAILER_DSN`, with the password of the mail server | From the container through the Symfony CLI locally, `.env.local` or `.env.local.php` on the server |
 
 Every new key (tick, release signing) gets a row here.
 
@@ -135,7 +136,7 @@ Maintenance screen that shows the same on hosting without SSH is planned, not bu
   the newest entries of a chain and set its head back, which the chain itself cannot show.
 - **Keep `AUDIT_SECRET` in the backup**, apart from the database backup: without it the chain cannot be checked, and
   with both in one place, whoever takes the backup can rebuild a chain that fits.
-- **Replacing the key is not built.** After a leak of `shared/.env.local`, the chain detects changes by anyone who
+- **Replacing the key is not built.** After a leak of `.env.local` or `.env.local.php`, the chain detects changes by anyone who
   does not have the leaked key; replacing it needs a key id per entry.
 - Loading sample data empties the log and starts both chains afresh; that happens only in `dev` and `test`.
 

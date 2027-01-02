@@ -167,7 +167,8 @@ export NODE_EXTRA_CA_CERTS="$HOME/Library/Application Support/symfony-cli/certs/
 That path holds on macOS; elsewhere the certificate authority is `rootCA.pem` in the `certs` folder of the Symfony
 CLI. Without the proxy, curl stops with "Could not resolve host"; `-sS` shows that error, `-s` alone hides it.
 
-MCP is off on every installation until an admin switches it on; until then `/mcp` answers 404:
+MCP is off on every installation until an admin switches it on; until then `/mcp` answers 404. The `demo` set has it on.
+After another set, or to see the switch work:
 
 ```bash
 B=https://buurtpreventie.wip

@@ -229,8 +229,9 @@ a relation, the row takes the data of someone else. A guard test in the same cla
   system, and a member with no role or exactly one role, with a row per relation where a right depends
   on one (oneself, the author, a walker of the round).
 - `tests/Shared/HandlerGuardTest.php` reads every handler: it carries exactly one of `#[WriteAction]`
-  and `#[ReadAction]`, the attribute of every write action has rows in the matrix, the test of every
-  write handler has a test starting with `it_records_`, and the matrix asks every voter in `src/`.
+  and `#[ReadAction]`, every attribute of a voter has rows in the matrix, the test of every write
+  handler has a test starting with `it_records_` that expects its audit action, and the matrix asks
+  every voter in `src/`. Both matrices fail on a role they lack.
 
 ## Browser tests
 

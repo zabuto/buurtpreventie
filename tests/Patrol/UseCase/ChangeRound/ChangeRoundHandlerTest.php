@@ -232,13 +232,40 @@ final class ChangeRoundHandlerTest extends TestCase
     }
 
     #[Test]
-    public function it_tells_nobody_before_the_reminder_went_out(): void
+    public function it_tells_nobody_of_a_new_time_on_the_same_day_before_the_reminder_went_out(): void
     {
         $round = $this->roundOf(Uuid::v7(), Uuid::v7());
 
-        $this->handler()(new ChangeRound($round->id()->toRfc4122(), '2026-11-21T23:00:00+01:00'));
+        $this->handler()(new ChangeRound($round->id()->toRfc4122(), '2026-11-20T20:00:00+01:00'));
 
         $this->assertSame([], $this->notifier->sent);
+    }
+
+    /**
+     * The round was to start on 20 November at 22:00 on the local clock and the reminder goes out two days ahead. The one
+     * for 21 November goes out the day before that start. The one for 22 November goes out on the day itself, maybe later
+     * than the start, so a walker would wait at the meeting point for nobody.
+     */
+    #[DataProvider('newStartsAroundTheOldOne')]
+    #[Test]
+    public function it_tells_the_walkers_of_a_postponed_round_whose_reminder_may_come_after_the_old_start(string $newStart, int $mails): void
+    {
+        $this->settings->add(Setting::of('patrol.reminder_days_ahead', '2'));
+        $round = $this->roundOf(Uuid::v7());
+
+        $this->handler()(new ChangeRound($round->id()->toRfc4122(), $newStart));
+
+        $this->assertCount($mails, $this->notifier->sent);
+    }
+
+    /**
+     * @return iterable<string, array{string, int}>
+     */
+    public static function newStartsAroundTheOldOne(): iterable
+    {
+        yield 'its reminders go out the day before, at the end of the local day' => ['2026-11-21T23:30:00+01:00', 0];
+        yield 'its reminders go out on the day of the old start, at the start of the local day' => ['2026-11-22T00:30:00+01:00', 1];
+        yield 'its reminders go out a week later' => ['2026-11-29T22:00:00+01:00', 1];
     }
 
     /**

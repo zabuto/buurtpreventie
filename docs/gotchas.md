@@ -128,8 +128,8 @@ Things that are not obvious and cost time when you do not know them.
   property. `additionalProperties: false` there makes Nelmio fail, so the spec keeps the free properties as well.
 - **Nelmio finds a response by its status with `===`**: an `#[OA\Response]` carries an integer, a lookup by
   `'404'` misses it and adds a second 404. `ProblemResponsesProcessor` looks for the documented answer itself.
-- **`#[MapQueryString]` answers a validation failure with 404** unless the controller sets
-  `validationFailedStatusCode: 422`, as every controller here does.
+- **`#[MapQueryString]` answers a validation failure with 404** and drops a parameter the input lacks. `#[QueryString]`
+  of this app answers both with 422.
 - **A `+` in a query string reads as a space**, so `?from=2026-11-16T00:00:00+01:00` fails validation. A client sends
   `%2B` or an offset `Z`.
 - **A route parameter does not reach `#[JsonBody]`.** For an id in the path, the controller fills the id of

@@ -163,32 +163,31 @@ abstract class RoundRaceTestCase extends KernelTestCase
         ?Uuid $outcomeOrMember = null,
         ?callable $beforeCommit = null,
     ): string {
-        $process = \proc_open(
-            [\PHP_BINARY, __DIR__ . '/round-action.php', $action, $subject->toRfc4122(), $actor->toRfc4122(), $outcomeOrMember?->toRfc4122() ?? ''],
-            [1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
-            $pipes,
-            null,
-            [...\getenv(), 'APP_ENV' => 'test'],
-        );
-        $this->assertIsResource($process);
-
+        $racing = RacingAction::start($action, $subject, $actor, $outcomeOrMember);
         $waited = $this->aTransactionWaitsForALock();
         if (null !== $beforeCommit) {
             $beforeCommit();
         }
         $this->connection->commit();
 
-        [1 => $stdout, 2 => $stderr] = $pipes;
-        $this->assertIsResource($stdout);
-        $this->assertIsResource($stderr);
-        $output = \trim((string) \stream_get_contents($stdout));
-        $errors = \trim((string) \stream_get_contents($stderr));
-        \proc_close($process);
+        [$output, $errors] = $racing->end();
         $this->assertSame(
             [true, ''],
             [$waited, $errors],
             \sprintf('The racing %s, which reported "%s", never waited for a lock.', $action, $output),
         );
+
+        return $output;
+    }
+
+    /**
+     * Runs an action to its end while the open transaction keeps its locks, and returns what it reports. One that waits
+     * for such a lock reports the name of an exception once the database gives up, after fifty seconds by default.
+     */
+    final protected function besideTheOpenTransaction(string $action, Uuid $subject, Uuid $actor): string
+    {
+        [$output, $errors] = RacingAction::start($action, $subject, $actor)->end();
+        $this->assertSame('', $errors);
 
         return $output;
     }

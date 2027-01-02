@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace App\Patrol\UseCase\RoundStatistics;
 
+use App\Shared\Infrastructure\Http\QueryString;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
-use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\Routing\Attribute\Route;
 
 #[AsController]
@@ -27,7 +26,7 @@ final readonly class RoundStatisticsController
         description: 'How the rounds of the period went, per group, next to the period before.',
         content: new OA\JsonContent(ref: new Model(type: RoundStatisticsOutput::class)),
     )]
-    public function __invoke(#[MapQueryString(validationFailedStatusCode: Response::HTTP_UNPROCESSABLE_ENTITY)] RoundStatistics $input): JsonResponse
+    public function __invoke(#[QueryString] RoundStatistics $input): JsonResponse
     {
         return new JsonResponse(($this->handler)($input));
     }

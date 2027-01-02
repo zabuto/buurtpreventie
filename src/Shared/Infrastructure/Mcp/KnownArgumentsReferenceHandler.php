@@ -14,8 +14,8 @@ use Override;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 
 /**
- * Refuses an argument the tool does not have, as REST refuses an unknown field of a body. The SDK drops such an argument
- * in silence, so a client that misspells one, or names another member, would read a success while the tool did something
+ * Refuses an argument the tool or prompt does not have, as REST refuses an unknown field of a body. The SDK drops such an
+ * argument in silence, so a client that misspells one, or names another member, would read a success while the tool did something
  * else than asked. A prompt that misses a required argument says which one, where the SDK reports an error of the app.
  */
 final readonly class KnownArgumentsReferenceHandler implements ReferenceHandlerInterface
@@ -33,7 +33,7 @@ final readonly class KnownArgumentsReferenceHandler implements ReferenceHandlerI
      * @param array<string, mixed> $arguments
      *
      * @throws UnprocessableEntityHttpException with an error per unknown argument of a tool
-     * @throws PromptGetException for a prompt without an argument it requires
+     * @throws PromptGetException for a prompt with an unknown argument, or without one it requires
      */
     #[Override]
     public function handle(ElementReference $reference, array $arguments): mixed
@@ -46,10 +46,25 @@ final readonly class KnownArgumentsReferenceHandler implements ReferenceHandlerI
         }
 
         if ($reference instanceof PromptReference) {
+            self::refuseUnknown($reference, $arguments);
             self::refuseMissing($reference, $arguments);
         }
 
         return $this->inner->handle($reference, $arguments);
+    }
+
+    /**
+     * @param array<string, mixed> $arguments
+     *
+     * @throws PromptGetException
+     */
+    private static function refuseUnknown(PromptReference $reference, array $arguments): void
+    {
+        $known = \array_column($reference->prompt->arguments ?? [], null, 'name');
+        $unknown = \array_key_first(\array_diff_key($arguments, self::ADDED, $known));
+        if (null !== $unknown) {
+            throw new PromptGetException(\sprintf('The prompt has no argument "%s".', $unknown));
+        }
     }
 
     /**

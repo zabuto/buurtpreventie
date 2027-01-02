@@ -110,6 +110,18 @@ final class ResourceAndPromptsTest extends McpTestCase
     }
 
     #[Test]
+    public function it_names_the_argument_that_a_prompt_does_not_have(): void
+    {
+        $browser = self::mcpBrowser();
+        self::token(self::member());
+
+        $this->expectException(RequestException::class);
+        $this->expectExceptionMessageIsOrContains('The prompt has no argument "mnoth".');
+
+        self::connect($browser)->getPrompt('plan_week', ['mnoth' => '2026-10']);
+    }
+
+    #[Test]
     public function it_plans_the_week_from_the_monday_after_today_in_english_for_an_english_association(): void
     {
         $browser = self::mcpBrowser();

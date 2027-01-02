@@ -158,6 +158,7 @@ final readonly class DemoSet implements FixtureSet
                 ['name' => 'Meldpunt Voorbeeldwijk', 'link' => 'https://example.org/melden', 'explanation' => 'Iets kapot of vies op straat? Meld het hier.'],
                 ['name' => 'Gemeente bellen', 'link' => '14 0123', 'explanation' => 'Lukt online melden niet? Bel 14 0123.'],
             ],
+            mcpAccess: true,
         ));
         $house = new HouseLogo(self::LOGO_COLOR);
         $this->settings->upload($admin, $at, 'logo', $house->logo());

@@ -37,7 +37,7 @@ final class ResetMcpAllowedHandlerTest extends TestCase
      * Each picked member sees the change in their own activity, so every one gets an entry of their own.
      */
     #[Test]
-    public function it_switches_mcp_off_for_every_picked_member_and_records_each(): void
+    public function it_records_every_picked_member_it_switches_mcp_off_for(): void
     {
         $jan = $this->member('jan', picked: true);
         $piet = $this->member('piet', picked: true);
