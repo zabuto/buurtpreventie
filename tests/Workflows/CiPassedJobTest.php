@@ -50,6 +50,26 @@ final class CiPassedJobTest extends TestCase
         $this->assertSame([], $hiding);
     }
 
+    /**
+     * A failed step with continue-on-error leaves its job green. Coverage is information only, so its steps may.
+     */
+    #[Test]
+    public function only_the_steps_for_the_coverage_may_fail_unseen(): void
+    {
+        $hiding = [];
+        foreach (CiWorkflow::jobs() as $job) {
+            foreach (CiWorkflow::steps($job) as $step) {
+                if (!\array_key_exists('continue-on-error', $step)) {
+                    continue;
+                }
+
+                $hiding[] = $step['name'] ?? null;
+            }
+        }
+
+        $this->assertSame(['Measure test coverage', 'Show the coverage in the job summary'], $hiding);
+    }
+
     #[Test]
     #[DataProvider('resultsOfTheOtherJobs')]
     public function it_passes_only_when_every_job_succeeded(string $results, bool $passes): void

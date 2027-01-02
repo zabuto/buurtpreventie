@@ -205,7 +205,7 @@ The input of a use case refuses a longer value; the column holds at least as muc
 | Coordinates | Latitude −90 to 90, longitude −180 to 180, six decimals (about 10 cm) | `Coordinates`, `DECIMAL(9,6)` |
 | API token secret | `bpt_` and 64 hexadecimal characters from 32 random bytes, stored as SHA-256; any other value is refused | `ApiToken`, `RandomSecretGenerator` |
 | API token scopes | At least one of `read`, `write` and `admin` | `CreateApiToken`, `TokenScope` |
-| API token name | One line of at most 100 characters, without a web address or a sign that turns the reading direction | `CreateApiToken` |
+| API token name | One line of at most 100 characters, without `://`, `www.` or a sign that turns the reading direction | `CreateApiToken` |
 | API token expiry | Always, after the moment of creation and at most 365 days later | `ApiToken::MAXIMUM_LIFETIME_IN_DAYS` |
 | Session | Cookie `__Host-buurtpreventie_session`: `Secure`, `HttpOnly`, `SameSite=Lax`, path `/`, no domain; files in `sessions/<env>/` under `STATE_DIR`; a new id at a login, a confirmation and a new password, which ends the one before it. A session nobody used for 60 minutes does not open, and its file is removed as soon as any session starts, whatever the `php.ini` of the host says. A session that starts from the stay-logged-in cookie ends with that cookie, unless the member confirms it | `config/packages/framework.yaml`, `ExpiringSessionFiles`, `MemberUser::$sessionEndsAt` |
 | Failed logins | 5 per address (or login challenge, or invitation) and IP address in 15 minutes, 30 per IP address in an hour, for IPv6 per /64 network, then 429; a successful login clears the first count, and a "stay logged in" cookie refused by the limit stays | `config/packages/rate_limiter.yaml` |

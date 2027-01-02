@@ -41,6 +41,11 @@ final class ArchitectureRulesTest extends TestCase
             'Alpha/UseCase/SaveThing/SaveThingHandler.php',
             ['inputAndHandlerStayFreeOfTransportAndInfrastructure'],
         ];
+        yield 'handler depending on the infrastructure of its module' => [
+            'Alpha/UseCase/KeepThing/KeepThingHandler.php',
+            ['inputAndHandlerStayFreeOfTransportAndInfrastructure'],
+        ];
+        yield 'input depending on HTTP' => ['Alpha/UseCase/KeepThing/KeepThing.php', ['inputAndHandlerStayFreeOfTransportAndInfrastructure']];
         yield 'controller calling another use case' => ['Alpha/UseCase/DoThing/DoThingController.php', ['controllerUsesOnlyItsOwnUseCaseAndHttp']];
         yield 'controller documented with OpenAPI attributes' => ['Alpha/UseCase/DescribeThing/DescribeThingController.php', []];
         yield 'controller using the OpenAPI library beyond its attributes' => [

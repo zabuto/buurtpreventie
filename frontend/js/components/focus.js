@@ -3,7 +3,8 @@ const MARGIN = 8;
 
 /**
  * Keeps what the keyboard reaches clear of the bars that stay on the screen. Safari and Firefox scroll an element into
- * the page and leave it behind such a bar. Only Tab counts: a page that scrolls under a finger or mouse loses the tap.
+ * the page and leave it behind such a bar. Only Tab counts, and an arrow between choices: a page that scrolls under a
+ * finger or mouse loses the tap.
  */
 export class FocusInView {
     constructor(host) {
@@ -22,7 +23,8 @@ export class FocusInView {
 
     reveal(event) {
         const element = document.activeElement;
-        if (event.key !== 'Tab' || !element.closest('main')) {
+        const isMove = event.key === 'Tab' || (element.type === 'radio' && event.key.startsWith('Arrow'));
+        if (!isMove || !element.closest('main')) {
             return;
         }
         // The notice comes before the tabs, so its area is the top of both; a page for an unknown visitor has tabs alone.

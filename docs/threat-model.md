@@ -179,8 +179,8 @@ legacy import.
     an `admin` token revokes theirs. For a token the own-data export leaves its list of tokens out, and the own activity
     and the audit log their entries about tokens. Enforced: `TokenManagementGuard`, `ExportOwnDataHandler`,
     `ListOwnActivityHandler`, `ListAuditEntriesHandler`.
-  - I10 Every token request that passes the scope checks counts towards its token's limits, a list of MCP messages once
-    per message. Enforced: `TokenRateLimit`.
+  - I10 Every HTTP request with a token that passes the scope checks counts towards its token's limits, a list of MCP
+    messages once per message. Over STDIO only the changes count. Enforced: `TokenRateLimit`, `ScopedReferenceHandler`.
 - sinks: `ApiToken::markUsed`, every handler a token reaches
 
 ### S3 REST API for members and admins
@@ -200,8 +200,8 @@ legacy import.
   - I14 The last admin cannot lose the `admin` role, be deactivated or be erased. Enforced: `LastAdminGuard`.
   - I49 An admin or coordinator who loses a role or is deactivated while their request waits for a lock changes no member
     and no round of others with it, apart from taking access away (the reset of `mcpAllowed`, revoking the tokens of a
-    member). Enforced: `RepositoryActingMember`, `WalkerCheck`, `ConcurrentMemberTest`,
-    `ConcurrentRoundTest`.
+    member) and from an invitation, which goes to the address of the member. Enforced: `RepositoryActingMember`,
+    `WalkerCheck`, `ConcurrentMemberTest`, `ConcurrentRoundTest`.
   - I15 An error answer carries no exception message. Enforced: `ProblemResponder`.
 - sinks: Doctrine repositories under `src/*/Infrastructure/Persistence/`, member data in outputs, role changes
 
@@ -262,7 +262,7 @@ legacy import.
 - invariants:
   - I27 A round mail names no walker, phone number, address or note. Enforced: `RoundFacts`, `RoundDeletedMail`.
   - I28 Member and setting text is HTML-escaped in mail: Twig's default escaping, with no `raw` filter under
-    `templates/`. The name of an API token stands between quotation marks and holds no line break or web address.
+    `templates/`. The name of an API token stands between quotation marks and holds no line break, `://` or `www.`.
     Enforced: `MailRenderer`, `CreateApiToken`, the Opengrep rules `twig-raw-filter` and `twig-autoescape-disabled`.
 - sinks: outgoing SMTP to member addresses
 
@@ -353,7 +353,8 @@ legacy import.
     `frontend/js/components/confirmation.js`, `frontend/js/screens/welcome.js`, tested in `set-password.spec.js` and
     `invitation.spec.js`.
   - I53 After a logout no tab of that browser shows a detail of the member, also one that was opening their page.
-    Enforced: `Session.followOtherTab()` and `Session.open()` in `frontend/js/session.js`, tested in `logout.spec.js`.
+    What somebody typed on its login page goes too. Enforced: `Session.followOtherTab()`, `open()` and `restore()` in
+    `frontend/js/session.js`, tested in `logout.spec.js`.
 - sinks: the page of a logged-in member, requests with their cookies
 
 ## Global invariants

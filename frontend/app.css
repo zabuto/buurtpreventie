@@ -398,8 +398,10 @@ button {
     font-weight: 600;
 }
 
+/* The invisible input lies over its label. Kept within the option, it takes no tap meant for a bar over the page. */
 .option {
     position: relative;
+    isolation: isolate;
 }
 
 .option + .option {
@@ -902,8 +904,8 @@ button {
 }
 
 /*
- * Zoomed in, or on its side, a phone has no height to spare for a bar that stays. A notice leaves by itself, so that one
- * does stay in view: without a box for the two together it sticks apart from the tabs.
+ * Zoomed in, or on its side, a phone has no height to spare for a bar that stays. Only a notice that leaves by itself
+ * stays in view: without a box for the two together it sticks apart from the tabs.
  */
 @media (max-height: 24em) {
     .bottom {
@@ -914,7 +916,7 @@ button {
         position: static;
     }
 
-    .notice-area {
+    .notice-area-brief {
         position: sticky;
         bottom: 0;
     }

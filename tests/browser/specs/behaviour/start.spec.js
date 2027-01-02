@@ -429,3 +429,18 @@ for (const left of ['the second', 'nothing']) {
         await expect(page.getByRole('heading', { name: 'Loopmaatje nodig' })).toBeFocused();
     });
 }
+
+test('on a page zoomed in to 400% a notice with a button scrolls along, as it stays', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 256 });
+    const wanted = gap('2026-11-16T19:00:00Z', ['Peter']);
+    await openStart(page, { gaps: [wanted] }, MONDAY_EVENING, { [`PUT /rounds/${wanted.id}/walkers/me`]: [204] });
+
+    await page.getByRole('button', { name: /Ik loop mee/ }).click();
+
+    const undo = page.getByRole('button', { name: 'Ongedaan maken' });
+    await expect(undo).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Loopmaatje nodig' })).toBeFocused();
+    await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished)));
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(undo).not.toBeInViewport();
+});

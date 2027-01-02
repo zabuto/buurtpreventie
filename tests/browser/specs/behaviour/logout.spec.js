@@ -1,4 +1,4 @@
-import { expect, hold, mockApi, tabTo, test } from '../../support/test.js';
+import { CONFIG, expect, hold, mockApi, tabTo, test } from '../../support/test.js';
 import { MARY, startAnswers } from '../../support/rounds.js';
 
 const NO_SESSION = [401, { type: 'urn:buurtpreventie:problem:unauthorized' }];
@@ -219,6 +219,28 @@ test('only the account offers to log out', async ({ page }) => {
     await expect(logOut(page)).toHaveCount(0);
 });
 
+/** An answer that is given when its request number `number` comes, and arrives after `release()`. */
+function lateAnswer(answer, number) {
+    let [asked, release, count] = [null, null, 0];
+    const isAsked = new Promise((resolve) => { asked = resolve; });
+    const isReleased = new Promise((resolve) => { release = resolve; });
+
+    return {
+        isAsked,
+        release,
+        answer: async () => {
+            count += 1;
+            const given = answer();
+            if (count === number) {
+                asked();
+                await isReleased;
+            }
+
+            return given;
+        },
+    };
+}
+
 /** Two tabs of one browser, which share the session. */
 async function openTwoTabs(page, context) {
     const other = await context.newPage();
@@ -228,6 +250,7 @@ async function openTwoTabs(page, context) {
         'GET /me': () => member || NO_SESSION,
         'PATCH /me': NO_SESSION,
         'POST /auth/logout': () => { member = null; return [204]; },
+        'POST /auth/login-code': [202, { challengeId: '0123456789abcdef0123456789abcdef' }],
         'POST /auth/login': () => { member = { ...MARY, id: '019a8b3c-0000-7000-8000-0000000000aa', displayName: 'Peter', email: 'peter@example.org' }; return [204]; },
     };
     await mockApi(page, answers);
@@ -285,7 +308,56 @@ test('a logout while another tab opens the page of the member leaves nothing of 
     await expect(heading(other, 'Inloggen')).toBeVisible();
     await expect(other).toHaveURL(/#\/login$/);
     await expect(other.getByLabel('E-mailadres')).toHaveValue('');
+    await expect(other.getByLabel('Wachtwoord', { exact: true })).toHaveValue('');
+    const askedForCode = other.waitForRequest('**/api/v1/auth/login-code');
+    await other.getByLabel('E-mailadres').fill('peter@example.org');
+    await other.getByRole('button', { name: 'Stuur me een code per mail' }).click();
+    await askedForCode;
 });
+
+test('a logout empties what somebody typed on the login page of another tab', async ({ page, context }) => {
+    const other = await openTwoTabs(page, context);
+    await other.getByLabel('Telefoonnummer').fill('099 123 45 67');
+    await other.getByRole('button', { name: /Opslaan/ }).click();
+    await other.getByLabel('E-mailadres').fill('mary.vermeer@example.org');
+    await other.getByLabel('Wachtwoord', { exact: true }).fill('lantern bicycle harbour');
+
+    await logOut(page).click();
+
+    await expect(other.getByLabel('E-mailadres')).toHaveValue('');
+    await expect(other.getByLabel('Wachtwoord', { exact: true })).toHaveValue('');
+});
+
+for (const [what, held, number, me] of [
+    ['the member', 'GET /me', 1, MARY],
+    ['the settings in their language', 'GET /config', 2, { ...MARY, language: 'en' }],
+]) {
+    test(`a logout while another tab starts and waits for ${what} leads that tab to the login page`, async ({ page, context }) => {
+        const other = await context.newPage();
+        let member = me;
+        const answers = {
+            ...startAnswers(),
+            'GET /me': () => member || NO_SESSION,
+            'GET /config': () => ({ ...CONFIG, loggedIn: member !== null }),
+            'POST /auth/logout': () => { member = null; return [204]; },
+        };
+        const late = lateAnswer(answers[held], number);
+        await mockApi(page, answers);
+        await mockApi(other, { ...answers, [held]: late.answer });
+        await page.goto('/app/#/account');
+        await expect(heading(page, /Mijn account|My account/)).toBeVisible();
+        await other.goto('/app/#/account/details');
+        await late.isAsked;
+
+        await page.getByRole('button', { name: /Uitloggen|Log out/ }).click();
+        await expect(heading(page, 'Inloggen')).toBeVisible();
+        late.release();
+
+        await expect(heading(other, 'Inloggen')).toBeVisible();
+        await expect(other).toHaveURL(/#\/login$/);
+        await expect(other.getByLabel('E-mailadres')).toHaveValue('');
+    });
+}
 
 test('a tab that a logout emptied follows the next login', async ({ page, context }) => {
     const other = await openTwoTabs(page, context);
