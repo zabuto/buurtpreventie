@@ -184,7 +184,8 @@ write, 404 with an id in the path, 409 for a write off the public paths, 422 wit
 and 415 with a JSON body); and every request in `hurl/` to `{{baseUrl}}` matches a path and method of the spec, a
 `{parameter}` standing for one segment (`HurlRequests`), and every operation of the spec is asked by at least one of
 them. `OpenApiNamingTest` holds every property and query parameter of the spec to camelCase, and `OutputKeyNamingTest`
-the keys of the array shapes in the outputs. `OpenApiSummariesTest` wants a summary of one sentence for every operation,
+the keys of the array shapes in the outputs. `OpenApiSchemasTest` wants the fields of every object in an answer, and every
+value of a field of fixed values. `OpenApiSummariesTest` wants a summary of one sentence for every operation,
 given in an attribute of the controller, or in `nelmio_api_doc.yaml` for a route the firewall answers.
 
 ## MCP tests

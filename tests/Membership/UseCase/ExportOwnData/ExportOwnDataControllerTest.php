@@ -13,6 +13,8 @@ use App\Membership\Domain\Member;
 use App\Membership\UseCase\ExportOwnData\ExportOwnData;
 use App\Membership\UseCase\ExportOwnData\ExportOwnDataHandler;
 use App\Membership\UseCase\ExportOwnData\ExportOwnDataOutput;
+use App\Patrol\Domain\Catalogue\Outcome;
+use App\Patrol\Domain\Catalogue\OutcomeKind;
 use App\Patrol\Domain\Round\Round;
 use App\Patrol\Domain\Round\RoundComment;
 use App\Patrol\Domain\Round\RoundStart;
@@ -44,7 +46,7 @@ final class ExportOwnDataControllerTest extends ApiTestCase
     private const string SECRET = 'bpt_0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
 
     #[Test]
-    public function it_hands_the_member_their_profile_rounds_comments_tokens_and_activity_as_a_file(): void
+    public function it_hands_the_member_their_profile_rounds_reports_comments_tokens_and_activity_as_a_file(): void
     {
         $client = self::createClient();
         $jan = self::actingAs($client);
@@ -53,13 +55,14 @@ final class ExportOwnDataControllerTest extends ApiTestCase
         $client->request('GET', '/api/v1/me/export');
 
         self::assertResponseIsSuccessful();
-        /** @var array{profile: array{email: string}, patrol: array{rounds: list<mixed>, comments: list<mixed>}, tokens: array{tokens: list<array{name: string}>}, activity: list<array{action: string}>} $export */
+        /** @var array{profile: array{email: string}, patrol: array{rounds: list<mixed>, reports: list<array{note: string|null}>, comments: list<mixed>}, tokens: array{tokens: list<array{name: string}>}, activity: list<array{action: string}>} $export */
         $export = self::json($client);
         $this->assertSame(
-            ['ingelogd@example.org', 1, 1, ['Script'], ['member.changed']],
+            ['ingelogd@example.org', 1, ['Lantaarn kapot.'], 1, ['Script'], ['member.changed']],
             [
                 $export['profile']['email'],
                 \count($export['patrol']['rounds']),
+                \array_column($export['patrol']['reports'], 'note'),
                 \count($export['patrol']['comments']),
                 \array_column($export['tokens']['tokens'], 'name'),
                 \array_column($export['activity'], 'action'),
@@ -244,7 +247,7 @@ final class ExportOwnDataControllerTest extends ApiTestCase
     }
 
     /**
-     * A walked round of both, a comment by each, a token of the member, and an entry of the member about the other.
+     * A walked round of both with a report by the member, a comment by each, a token of the member, and an entry of the member about the other.
      */
     private static function sharedRound(Member $jan, Member $piet): void
     {
@@ -255,6 +258,8 @@ final class ExportOwnDataControllerTest extends ApiTestCase
             new DateTimeImmutable('2026-11-01T12:00:00+00:00'),
         );
         $round->signUp($jan->id(), new DateTimeImmutable('2026-11-02T12:00:00+00:00'));
+        $remarks = Outcome::create('Opmerkingen', OutcomeKind::Remarks);
+        $round->submitReport($jan->id(), $remarks, 'Lantaarn kapot.', new DateTimeImmutable('2026-11-14T22:00:00+00:00'), Channel::Web);
         self::service(InMemoryRoundRepository::class)->add($round);
         $comments = self::service(InMemoryRoundCommentRepository::class);
         $comments->add(RoundComment::post($round, $jan->id(), 'Mooie avond.', new DateTimeImmutable('2026-11-15T09:00:00+00:00'), Channel::Web));

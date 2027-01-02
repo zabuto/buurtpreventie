@@ -402,7 +402,7 @@ the activity, where its creation and the member's own revocation stand. Its `Con
 name each setting as it is stored (`patrol.minimum_walkers`), and the web manifest follows its standard (`short_name`).
 `OpenApiNamingTest` checks every property and query
 parameter of the OpenAPI description, and `OutputKeyNamingTest` the keys of the array shapes in the `…Output`
-docblocks, which Nelmio leaves out of the description.
+docblocks. Nelmio leaves those shapes out of the description, so `#[OA\Property]` on the output names the fields.
 
 **Changes.** Every `PATCH` is a JSON Merge Patch (RFC 7396): a field left out stays, null clears a field that may be
 empty, a value replaces it. Null on a field that may not be empty, such as a name or the start of a round, is 422, and
@@ -475,8 +475,7 @@ coordinator or admin sees the full name as well, and only their `search` matches
 only for a member who consents to share them, to everyone alike, and the email address never does. The shape stays the
 same for every reader: `name`, `phone` and `address` are always there, null for what the reader may not see or what the
 member left empty, and the walkers in `GET /rounds/{id}` always carry `name` and `phone` too; there only a walker of the
-round and a coordinator get the phone number. The OpenAPI description names these fields with `#[OA\Property]` on the
-output, because Nelmio does not read an array shape from a docblock. Everything else about a member is under
+round and a coordinator get the phone number. Everything else about a member is under
 `/admin/members`, for the admin (voter attribute `member.view` and the other `member.*` attributes):
 
 - `GET` (`ListMembers`) lists every member that is not erased, deactivated ones included, and `GET /admin/members/{id}`

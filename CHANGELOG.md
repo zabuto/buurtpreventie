@@ -467,6 +467,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 - The API description leaves the id in the path out of the request body, tells a whole number from a decimal one and
   names every refusal of an operation.
 - The API description names the answers 400 and 415 to a body that is not JSON, and 403 to a login from another website.
+- The API description names the fields of every list and object in an answer, with the values a field can have.
 - In the `demo` sample set the walker who withdraws from a full round had a spot in it.
 - A refusal by a rule of the app is logged as information and one by a Voter as a notice, not as a critical error.
 - Two first changes of the settings at the same moment both succeed or name the conflict.

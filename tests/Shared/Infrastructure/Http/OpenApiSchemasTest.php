@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace App\Tests\Shared\Infrastructure\Http;
 
 use App\Identity\Domain\TokenScope;
+use App\Patrol\Domain\Catalogue\OutcomeKind;
+use App\Patrol\Domain\Round\Daypart;
+use App\Patrol\Domain\Round\RoundStatus;
+use App\Shared\Domain\Channel;
 use App\Shared\Domain\Role;
 use App\Tests\Support\OpenApiNodes;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -65,6 +69,57 @@ final class OpenApiSchemasTest extends TestCase
         $items = OpenApiNodes::all()['/components/schemas/' . $schema . '/properties/' . $field . '/items'] ?? [];
 
         $this->assertEqualsCanonicalizing($values, $items['enum'] ?? null);
+    }
+
+    /**
+     * A client cannot tell what an object without fields holds. A map, such as the changes of an entry, has free names
+     * and describes the value under each.
+     */
+    #[Test]
+    public function every_object_in_an_answer_names_its_fields(): void
+    {
+        $nodes = OpenApiNodes::all();
+        $unnamed = [];
+        foreach ($nodes as $path => $node) {
+            $isInAnswer = 1 === \preg_match('#^/components/schemas/\w+Output/(?!.*/additionalProperties)#', $path);
+            $hasFields = \array_key_exists($path . '/properties', $nodes) || \array_key_exists($path . '/additionalProperties/properties', $nodes);
+            if ($isInAnswer && !$hasFields && \in_array('object', OpenApiNodes::types($node), strict: true)) {
+                $unnamed[] = $path;
+            }
+        }
+
+        $this->assertSame([], $unnamed);
+    }
+
+    /**
+     * @return iterable<string, array{string, list<string>}>
+     */
+    public static function fieldsOfFixedValues(): iterable
+    {
+        yield 'daypart' => ['daypart', \array_column(Daypart::cases(), 'value')];
+        yield 'kind of an outcome in a list' => ['outcomeKind', \array_column(OutcomeKind::cases(), 'value')];
+        yield 'kind of an outcome' => ['kind', \array_column(OutcomeKind::cases(), 'value')];
+        yield 'channel' => ['channel', \array_column(Channel::cases(), 'value')];
+        yield 'status of a round' => ['status', \array_column(RoundStatus::cases(), 'value')];
+    }
+
+    /**
+     * @param list<string> $values
+     */
+    #[DataProvider('fieldsOfFixedValues')]
+    #[Test]
+    public function a_list_in_an_answer_names_every_value_of_a_field_of_fixed_values(string $field, array $values): void
+    {
+        $fields = \array_filter(
+            OpenApiNodes::all(),
+            static fn(string $path): bool => 1 === \preg_match('#^/components/schemas/\w+Output/.+/items/properties/' . $field . '$#', $path),
+            \ARRAY_FILTER_USE_KEY,
+        );
+
+        $this->assertNotSame([], $fields);
+        foreach ($fields as $path => $node) {
+            $this->assertEqualsCanonicalizing($values, \array_filter((array) ($node['enum'] ?? []), \is_string(...)), $path);
+        }
     }
 
     /**

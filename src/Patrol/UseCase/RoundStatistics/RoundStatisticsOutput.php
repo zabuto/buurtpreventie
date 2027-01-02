@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Patrol\UseCase\RoundStatistics;
 
+use OpenApi\Attributes as OA;
+
 final readonly class RoundStatisticsOutput
 {
     /**
@@ -50,8 +52,77 @@ final readonly class RoundStatisticsOutput
         public string $from,
         public string $to,
         public string $groupBy,
+        #[OA\Property(items: new OA\Items(
+            required: ['group', 'planned', 'walked', 'notWalked', 'cancelled', 'upcoming', 'incidents', 'walkedPercentage', 'notWalkedPercentage'],
+            properties: [
+                new OA\Property(property: 'group', description: 'A month such as 2026-11, a weekday or a daypart, as groupBy asks.', type: 'string'),
+                new OA\Property(property: 'planned', type: 'integer'),
+                new OA\Property(property: 'walked', type: 'integer'),
+                new OA\Property(property: 'notWalked', type: 'integer'),
+                new OA\Property(property: 'cancelled', type: 'integer'),
+                new OA\Property(property: 'upcoming', type: 'integer'),
+                new OA\Property(property: 'incidents', type: 'integer'),
+                new OA\Property(
+                    property: 'walkedPercentage',
+                    description: 'Of the rounds that are over, to one decimal; null when none are.',
+                    type: ['number', 'null'],
+                ),
+                new OA\Property(
+                    property: 'notWalkedPercentage',
+                    description: 'Of the rounds that are over, to one decimal; null when none are.',
+                    type: ['number', 'null'],
+                ),
+            ],
+            type: 'object',
+        ))]
         public array $groups,
+        #[OA\Property(
+            required: ['planned', 'walked', 'notWalked', 'cancelled', 'upcoming', 'incidents', 'walkedPercentage', 'notWalkedPercentage'],
+            properties: [
+                new OA\Property(property: 'planned', type: 'integer'),
+                new OA\Property(property: 'walked', type: 'integer'),
+                new OA\Property(property: 'notWalked', type: 'integer'),
+                new OA\Property(property: 'cancelled', type: 'integer'),
+                new OA\Property(property: 'upcoming', type: 'integer'),
+                new OA\Property(property: 'incidents', type: 'integer'),
+                new OA\Property(
+                    property: 'walkedPercentage',
+                    description: 'Of the rounds that are over, to one decimal; null when none are.',
+                    type: ['number', 'null'],
+                ),
+                new OA\Property(
+                    property: 'notWalkedPercentage',
+                    description: 'Of the rounds that are over, to one decimal; null when none are.',
+                    type: ['number', 'null'],
+                ),
+            ],
+            type: 'object',
+        )]
         public array $total,
+        #[OA\Property(
+            required: ['from', 'to', 'planned', 'walked', 'notWalked', 'cancelled', 'upcoming', 'incidents', 'walkedPercentage', 'notWalkedPercentage'],
+            properties: [
+                new OA\Property(property: 'from', type: 'string', format: 'date-time'),
+                new OA\Property(property: 'to', type: 'string', format: 'date-time'),
+                new OA\Property(property: 'planned', type: 'integer'),
+                new OA\Property(property: 'walked', type: 'integer'),
+                new OA\Property(property: 'notWalked', type: 'integer'),
+                new OA\Property(property: 'cancelled', type: 'integer'),
+                new OA\Property(property: 'upcoming', type: 'integer'),
+                new OA\Property(property: 'incidents', type: 'integer'),
+                new OA\Property(
+                    property: 'walkedPercentage',
+                    description: 'Of the rounds that are over, to one decimal; null when none are.',
+                    type: ['number', 'null'],
+                ),
+                new OA\Property(
+                    property: 'notWalkedPercentage',
+                    description: 'Of the rounds that are over, to one decimal; null when none are.',
+                    type: ['number', 'null'],
+                ),
+            ],
+            type: 'object',
+        )]
         public array $previous,
     ) {
     }

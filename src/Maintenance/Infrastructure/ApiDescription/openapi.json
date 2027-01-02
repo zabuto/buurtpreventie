@@ -6656,6 +6656,85 @@
                     "entries": {
                         "type": "array",
                         "items": {
+                            "required": [
+                                "occurredAt",
+                                "action",
+                                "actor",
+                                "actorId",
+                                "actorName",
+                                "channel",
+                                "changes"
+                            ],
+                            "properties": {
+                                "occurredAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                },
+                                "action": {
+                                    "type": "string"
+                                },
+                                "actor": {
+                                    "description": "removed_member is an erased member, without a name.",
+                                    "type": "string",
+                                    "enum": [
+                                        "member",
+                                        "removed_member",
+                                        "system"
+                                    ]
+                                },
+                                "actorId": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "format": "uuid"
+                                },
+                                "actorName": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "channel": {
+                                    "type": "string",
+                                    "enum": [
+                                        "web",
+                                        "api",
+                                        "mcp",
+                                        "cron",
+                                        "console"
+                                    ]
+                                },
+                                "changes": {
+                                    "description": "The old and new value per field.",
+                                    "type": "object",
+                                    "additionalProperties": {
+                                        "required": [
+                                            "old",
+                                            "new"
+                                        ],
+                                        "properties": {
+                                            "old": {
+                                                "type": [
+                                                    "string",
+                                                    "number",
+                                                    "boolean",
+                                                    "null"
+                                                ]
+                                            },
+                                            "new": {
+                                                "type": [
+                                                    "string",
+                                                    "number",
+                                                    "boolean",
+                                                    "null"
+                                                ]
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                }
+                            },
                             "type": "object",
                             "additionalProperties": {
                                 "oneOf": [
@@ -6703,6 +6782,94 @@
                     "entries": {
                         "type": "array",
                         "items": {
+                            "required": [
+                                "occurredAt",
+                                "action",
+                                "actor",
+                                "actorId",
+                                "actorName",
+                                "subjectType",
+                                "subjectId",
+                                "channel",
+                                "changes"
+                            ],
+                            "properties": {
+                                "occurredAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                },
+                                "action": {
+                                    "type": "string"
+                                },
+                                "actor": {
+                                    "description": "removed_member is an erased member, without a name.",
+                                    "type": "string",
+                                    "enum": [
+                                        "member",
+                                        "removed_member",
+                                        "system"
+                                    ]
+                                },
+                                "actorId": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "format": "uuid"
+                                },
+                                "actorName": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "subjectType": {
+                                    "type": "string"
+                                },
+                                "subjectId": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                "channel": {
+                                    "type": "string",
+                                    "enum": [
+                                        "web",
+                                        "api",
+                                        "mcp",
+                                        "cron",
+                                        "console"
+                                    ]
+                                },
+                                "changes": {
+                                    "description": "The old and new value per field.",
+                                    "type": "object",
+                                    "additionalProperties": {
+                                        "required": [
+                                            "old",
+                                            "new"
+                                        ],
+                                        "properties": {
+                                            "old": {
+                                                "type": [
+                                                    "string",
+                                                    "number",
+                                                    "boolean",
+                                                    "null"
+                                                ]
+                                            },
+                                            "new": {
+                                                "type": [
+                                                    "string",
+                                                    "number",
+                                                    "boolean",
+                                                    "null"
+                                                ]
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                }
+                            },
                             "type": "object",
                             "additionalProperties": {
                                 "oneOf": [
@@ -6793,11 +6960,43 @@
                                     "format": "date-time"
                                 },
                                 "channel": {
-                                    "type": "string"
+                                    "type": "string",
+                                    "enum": [
+                                        "web",
+                                        "api",
+                                        "mcp",
+                                        "cron",
+                                        "console"
+                                    ]
                                 },
                                 "changes": {
                                     "description": "The old and new value per field; empty when the subject is another member.",
-                                    "type": "object"
+                                    "type": "object",
+                                    "additionalProperties": {
+                                        "required": [
+                                            "old",
+                                            "new"
+                                        ],
+                                        "properties": {
+                                            "old": {
+                                                "type": [
+                                                    "string",
+                                                    "number",
+                                                    "boolean",
+                                                    "null"
+                                                ]
+                                            },
+                                            "new": {
+                                                "type": [
+                                                    "string",
+                                                    "number",
+                                                    "boolean",
+                                                    "null"
+                                                ]
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
                                 }
                             },
                             "type": "object",
@@ -6855,6 +7054,49 @@
                     "tokens": {
                         "type": "array",
                         "items": {
+                            "required": [
+                                "id",
+                                "name",
+                                "scopes",
+                                "createdAt",
+                                "expiresAt",
+                                "lastUsedAt"
+                            ],
+                            "properties": {
+                                "id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                "name": {
+                                    "type": "string"
+                                },
+                                "scopes": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string",
+                                        "enum": [
+                                            "read",
+                                            "write",
+                                            "admin"
+                                        ]
+                                    }
+                                },
+                                "createdAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                },
+                                "expiresAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                },
+                                "lastUsedAt": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "format": "date-time"
+                                }
+                            },
                             "type": "object",
                             "additionalProperties": {
                                 "oneOf": [
@@ -6903,6 +7145,62 @@
                     "tokens": {
                         "type": "array",
                         "items": {
+                            "required": [
+                                "id",
+                                "memberId",
+                                "member",
+                                "name",
+                                "scopes",
+                                "createdAt",
+                                "expiresAt",
+                                "lastUsedAt"
+                            ],
+                            "properties": {
+                                "id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                "memberId": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                "member": {
+                                    "description": "The display name; null for an erased member.",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "name": {
+                                    "type": "string"
+                                },
+                                "scopes": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string",
+                                        "enum": [
+                                            "read",
+                                            "write",
+                                            "admin"
+                                        ]
+                                    }
+                                },
+                                "createdAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                },
+                                "expiresAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                },
+                                "lastUsedAt": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "format": "date-time"
+                                }
+                            },
                             "type": "object",
                             "additionalProperties": {
                                 "oneOf": [
@@ -6955,6 +7253,83 @@
                     "members": {
                         "type": "array",
                         "items": {
+                            "required": [
+                                "id",
+                                "email",
+                                "name",
+                                "displayName",
+                                "phone",
+                                "address",
+                                "roles",
+                                "active",
+                                "certified",
+                                "consentContactShare",
+                                "notifyOpenRounds",
+                                "mcpAllowed"
+                            ],
+                            "properties": {
+                                "id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                "email": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "name": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "displayName": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "phone": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "address": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "roles": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string",
+                                        "enum": [
+                                            "admin",
+                                            "analyst",
+                                            "coordinator",
+                                            "walker"
+                                        ]
+                                    }
+                                },
+                                "active": {
+                                    "type": "boolean"
+                                },
+                                "certified": {
+                                    "type": "boolean"
+                                },
+                                "consentContactShare": {
+                                    "type": "boolean"
+                                },
+                                "notifyOpenRounds": {
+                                    "type": "boolean"
+                                },
+                                "mcpAllowed": {
+                                    "type": "boolean"
+                                }
+                            },
                             "type": "object",
                             "additionalProperties": {
                                 "oneOf": [
@@ -7159,6 +7534,77 @@
                     "rounds": {
                         "type": "array",
                         "items": {
+                            "required": [
+                                "roundId",
+                                "startsAt",
+                                "daypart",
+                                "status",
+                                "meetingPoint",
+                                "startNote",
+                                "joinedAt",
+                                "signedUpByCoordinator",
+                                "buddies"
+                            ],
+                            "properties": {
+                                "roundId": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                "startsAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                },
+                                "daypart": {
+                                    "type": "string",
+                                    "enum": [
+                                        "morning",
+                                        "afternoon",
+                                        "evening"
+                                    ]
+                                },
+                                "status": {
+                                    "type": "string",
+                                    "enum": [
+                                        "seeking_buddy",
+                                        "staffed",
+                                        "walked",
+                                        "not_walked",
+                                        "cancelled"
+                                    ]
+                                },
+                                "meetingPoint": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "startNote": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "joinedAt": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "format": "date-time"
+                                },
+                                "signedUpByCoordinator": {
+                                    "type": "boolean"
+                                },
+                                "buddies": {
+                                    "description": "Display names; null for an erased member.",
+                                    "type": "array",
+                                    "items": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    }
+                                }
+                            },
                             "type": "object",
                             "additionalProperties": {
                                 "oneOf": [
@@ -7187,6 +7633,36 @@
                     "reports": {
                         "type": "array",
                         "items": {
+                            "required": [
+                                "roundId",
+                                "roundStartsAt",
+                                "outcome",
+                                "note",
+                                "reportedAt"
+                            ],
+                            "properties": {
+                                "roundId": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                "roundStartsAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                },
+                                "outcome": {
+                                    "type": "string"
+                                },
+                                "note": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "reportedAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                }
+                            },
                             "type": "object",
                             "additionalProperties": {
                                 "type": [
@@ -7199,6 +7675,24 @@
                     "comments": {
                         "type": "array",
                         "items": {
+                            "required": [
+                                "roundId",
+                                "text",
+                                "postedAt"
+                            ],
+                            "properties": {
+                                "roundId": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                "text": {
+                                    "type": "string"
+                                },
+                                "postedAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                }
+                            },
                             "type": "object",
                             "additionalProperties": {
                                 "type": "string"
@@ -7323,6 +7817,82 @@
                     "activity": {
                         "type": "array",
                         "items": {
+                            "required": [
+                                "occurredAt",
+                                "action",
+                                "subjectType",
+                                "subjectId",
+                                "roundStartsAt",
+                                "channel",
+                                "changes"
+                            ],
+                            "properties": {
+                                "occurredAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                },
+                                "action": {
+                                    "type": "string"
+                                },
+                                "subjectType": {
+                                    "type": "string"
+                                },
+                                "subjectId": {
+                                    "description": "Null when the subject is another member.",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "format": "uuid"
+                                },
+                                "roundStartsAt": {
+                                    "description": "When the round starts; null for a deleted round and for an entry that is not about a round.",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "format": "date-time"
+                                },
+                                "channel": {
+                                    "type": "string",
+                                    "enum": [
+                                        "web",
+                                        "api",
+                                        "mcp",
+                                        "cron",
+                                        "console"
+                                    ]
+                                },
+                                "changes": {
+                                    "description": "The old and new value per field; empty when the subject is another member.",
+                                    "type": "object",
+                                    "additionalProperties": {
+                                        "required": [
+                                            "old",
+                                            "new"
+                                        ],
+                                        "properties": {
+                                            "old": {
+                                                "type": [
+                                                    "string",
+                                                    "number",
+                                                    "boolean",
+                                                    "null"
+                                                ]
+                                            },
+                                            "new": {
+                                                "type": [
+                                                    "string",
+                                                    "number",
+                                                    "boolean",
+                                                    "null"
+                                                ]
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                }
+                            },
                             "type": "object",
                             "additionalProperties": {
                                 "oneOf": [
@@ -7468,6 +8038,7 @@
                     "minimumWalkers",
                     "maximumWalkers",
                     "openSpots",
+                    "meetingPoint",
                     "walkers",
                     "inactiveWalkerCount",
                     "report",
@@ -7500,24 +8071,37 @@
                         "type": "integer"
                     },
                     "meetingPoint": {
+                        "required": [
+                            "id",
+                            "name",
+                            "latitude",
+                            "longitude"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "format": "uuid"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "latitude": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "longitude": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            }
+                        },
                         "type": [
                             "object",
                             "null"
-                        ],
-                        "additionalProperties": {
-                            "oneOf": [
-                                {
-                                    "type": "number",
-                                    "format": "float"
-                                },
-                                {
-                                    "type": "string"
-                                },
-                                {
-                                    "type": "null"
-                                }
-                            ]
-                        }
+                        ]
                     },
                     "startNote": {
                         "type": [
@@ -7732,6 +8316,37 @@
                     "meetingPoints": {
                         "type": "array",
                         "items": {
+                            "required": [
+                                "id",
+                                "name",
+                                "latitude",
+                                "longitude",
+                                "archived"
+                            ],
+                            "properties": {
+                                "id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                "name": {
+                                    "type": "string"
+                                },
+                                "latitude": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
+                                "longitude": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
+                                "archived": {
+                                    "type": "boolean"
+                                }
+                            },
                             "type": "object",
                             "additionalProperties": {
                                 "oneOf": [
@@ -7774,6 +8389,32 @@
                     "outcomes": {
                         "type": "array",
                         "items": {
+                            "required": [
+                                "id",
+                                "name",
+                                "kind",
+                                "archived"
+                            ],
+                            "properties": {
+                                "id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                "name": {
+                                    "type": "string"
+                                },
+                                "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                        "nothing_to_report",
+                                        "remarks",
+                                        "incident"
+                                    ]
+                                },
+                                "archived": {
+                                    "type": "boolean"
+                                }
+                            },
                             "type": "object",
                             "additionalProperties": {
                                 "oneOf": [
@@ -7809,6 +8450,90 @@
                     "rounds": {
                         "type": "array",
                         "items": {
+                            "required": [
+                                "id",
+                                "startsAt",
+                                "daypart",
+                                "status",
+                                "walkerCount",
+                                "minimumWalkers",
+                                "maximumWalkers",
+                                "openSpots",
+                                "meetingPoint",
+                                "signedUp",
+                                "outcomeKind",
+                                "walkers"
+                            ],
+                            "properties": {
+                                "id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                "startsAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                },
+                                "daypart": {
+                                    "type": "string",
+                                    "enum": [
+                                        "morning",
+                                        "afternoon",
+                                        "evening"
+                                    ]
+                                },
+                                "status": {
+                                    "type": "string",
+                                    "enum": [
+                                        "seeking_buddy",
+                                        "staffed",
+                                        "walked",
+                                        "not_walked",
+                                        "cancelled"
+                                    ]
+                                },
+                                "walkerCount": {
+                                    "type": "integer"
+                                },
+                                "minimumWalkers": {
+                                    "type": "integer"
+                                },
+                                "maximumWalkers": {
+                                    "type": "integer"
+                                },
+                                "openSpots": {
+                                    "type": "integer"
+                                },
+                                "meetingPoint": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "signedUp": {
+                                    "description": "Whether the member who asks walks the round.",
+                                    "type": "boolean"
+                                },
+                                "outcomeKind": {
+                                    "description": "Null without a report.",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "enum": [
+                                        "nothing_to_report",
+                                        "remarks",
+                                        "incident",
+                                        null
+                                    ]
+                                },
+                                "walkers": {
+                                    "description": "The display names of the active walkers, earliest joined first.",
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                }
+                            },
                             "type": "object",
                             "additionalProperties": {
                                 "oneOf": [
@@ -7856,6 +8581,80 @@
                     "gaps": {
                         "type": "array",
                         "items": {
+                            "required": [
+                                "id",
+                                "startsAt",
+                                "daypart",
+                                "status",
+                                "walkerCount",
+                                "minimumWalkers",
+                                "maximumWalkers",
+                                "walkersNeeded",
+                                "openSpots",
+                                "meetingPoint",
+                                "signedUp",
+                                "walkers"
+                            ],
+                            "properties": {
+                                "id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                "startsAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                },
+                                "daypart": {
+                                    "type": "string",
+                                    "enum": [
+                                        "morning",
+                                        "afternoon",
+                                        "evening"
+                                    ]
+                                },
+                                "status": {
+                                    "type": "string",
+                                    "enum": [
+                                        "seeking_buddy",
+                                        "staffed",
+                                        "walked",
+                                        "not_walked",
+                                        "cancelled"
+                                    ]
+                                },
+                                "walkerCount": {
+                                    "type": "integer"
+                                },
+                                "minimumWalkers": {
+                                    "type": "integer"
+                                },
+                                "maximumWalkers": {
+                                    "type": "integer"
+                                },
+                                "walkersNeeded": {
+                                    "type": "integer"
+                                },
+                                "openSpots": {
+                                    "type": "integer"
+                                },
+                                "meetingPoint": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "signedUp": {
+                                    "description": "Whether the member who asks walks the round.",
+                                    "type": "boolean"
+                                },
+                                "walkers": {
+                                    "description": "The display names of the active walkers, earliest joined first.",
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                }
+                            },
                             "type": "object",
                             "additionalProperties": {
                                 "oneOf": [
@@ -7892,6 +8691,89 @@
                     "rounds": {
                         "type": "array",
                         "items": {
+                            "required": [
+                                "id",
+                                "startsAt",
+                                "daypart",
+                                "status",
+                                "walkerCount",
+                                "minimumWalkers",
+                                "maximumWalkers",
+                                "openSpots",
+                                "meetingPoint",
+                                "reported",
+                                "outcomeKind",
+                                "walkers"
+                            ],
+                            "properties": {
+                                "id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                "startsAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                },
+                                "daypart": {
+                                    "type": "string",
+                                    "enum": [
+                                        "morning",
+                                        "afternoon",
+                                        "evening"
+                                    ]
+                                },
+                                "status": {
+                                    "type": "string",
+                                    "enum": [
+                                        "seeking_buddy",
+                                        "staffed",
+                                        "walked",
+                                        "not_walked",
+                                        "cancelled"
+                                    ]
+                                },
+                                "walkerCount": {
+                                    "type": "integer"
+                                },
+                                "minimumWalkers": {
+                                    "type": "integer"
+                                },
+                                "maximumWalkers": {
+                                    "type": "integer"
+                                },
+                                "openSpots": {
+                                    "type": "integer"
+                                },
+                                "meetingPoint": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "reported": {
+                                    "type": "boolean"
+                                },
+                                "outcomeKind": {
+                                    "description": "Null without a report.",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "enum": [
+                                        "nothing_to_report",
+                                        "remarks",
+                                        "incident",
+                                        null
+                                    ]
+                                },
+                                "walkers": {
+                                    "description": "The display names of the active walkers, earliest joined first.",
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                }
+                            },
                             "type": "object",
                             "additionalProperties": {
                                 "oneOf": [
@@ -7928,6 +8810,83 @@
                     "reports": {
                         "type": "array",
                         "items": {
+                            "required": [
+                                "id",
+                                "roundId",
+                                "roundStartsAt",
+                                "daypart",
+                                "meetingPoint",
+                                "walkerCount",
+                                "outcomeId",
+                                "outcome",
+                                "outcomeKind",
+                                "note",
+                                "authorDisplayName",
+                                "reportedAt"
+                            ],
+                            "properties": {
+                                "id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                "roundId": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                "roundStartsAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                },
+                                "daypart": {
+                                    "type": "string",
+                                    "enum": [
+                                        "morning",
+                                        "afternoon",
+                                        "evening"
+                                    ]
+                                },
+                                "meetingPoint": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "walkerCount": {
+                                    "type": "integer"
+                                },
+                                "outcomeId": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                "outcome": {
+                                    "type": "string"
+                                },
+                                "outcomeKind": {
+                                    "type": "string",
+                                    "enum": [
+                                        "nothing_to_report",
+                                        "remarks",
+                                        "incident"
+                                    ]
+                                },
+                                "note": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "authorDisplayName": {
+                                    "description": "Null for an erased member.",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "reportedAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                }
+                            },
                             "type": "object",
                             "additionalProperties": {
                                 "oneOf": [
@@ -7980,6 +8939,55 @@
                     "groups": {
                         "type": "array",
                         "items": {
+                            "required": [
+                                "group",
+                                "planned",
+                                "walked",
+                                "notWalked",
+                                "cancelled",
+                                "upcoming",
+                                "incidents",
+                                "walkedPercentage",
+                                "notWalkedPercentage"
+                            ],
+                            "properties": {
+                                "group": {
+                                    "description": "A month such as 2026-11, a weekday or a daypart, as groupBy asks.",
+                                    "type": "string"
+                                },
+                                "planned": {
+                                    "type": "integer"
+                                },
+                                "walked": {
+                                    "type": "integer"
+                                },
+                                "notWalked": {
+                                    "type": "integer"
+                                },
+                                "cancelled": {
+                                    "type": "integer"
+                                },
+                                "upcoming": {
+                                    "type": "integer"
+                                },
+                                "incidents": {
+                                    "type": "integer"
+                                },
+                                "walkedPercentage": {
+                                    "description": "Of the rounds that are over, to one decimal; null when none are.",
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
+                                "notWalkedPercentage": {
+                                    "description": "Of the rounds that are over, to one decimal; null when none are.",
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                }
+                            },
                             "type": "object",
                             "additionalProperties": {
                                 "oneOf": [
@@ -7998,35 +9006,108 @@
                         }
                     },
                     "total": {
-                        "type": "object",
-                        "additionalProperties": {
-                            "oneOf": [
-                                {
-                                    "type": "number",
-                                    "format": "float"
-                                },
-                                {
-                                    "type": "null"
-                                }
-                            ]
-                        }
+                        "required": [
+                            "planned",
+                            "walked",
+                            "notWalked",
+                            "cancelled",
+                            "upcoming",
+                            "incidents",
+                            "walkedPercentage",
+                            "notWalkedPercentage"
+                        ],
+                        "properties": {
+                            "planned": {
+                                "type": "integer"
+                            },
+                            "walked": {
+                                "type": "integer"
+                            },
+                            "notWalked": {
+                                "type": "integer"
+                            },
+                            "cancelled": {
+                                "type": "integer"
+                            },
+                            "upcoming": {
+                                "type": "integer"
+                            },
+                            "incidents": {
+                                "type": "integer"
+                            },
+                            "walkedPercentage": {
+                                "description": "Of the rounds that are over, to one decimal; null when none are.",
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "notWalkedPercentage": {
+                                "description": "Of the rounds that are over, to one decimal; null when none are.",
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "type": "object"
                     },
                     "previous": {
-                        "type": "object",
-                        "additionalProperties": {
-                            "oneOf": [
-                                {
-                                    "type": "number",
-                                    "format": "float"
-                                },
-                                {
-                                    "type": "string"
-                                },
-                                {
-                                    "type": "null"
-                                }
-                            ]
-                        }
+                        "required": [
+                            "from",
+                            "to",
+                            "planned",
+                            "walked",
+                            "notWalked",
+                            "cancelled",
+                            "upcoming",
+                            "incidents",
+                            "walkedPercentage",
+                            "notWalkedPercentage"
+                        ],
+                        "properties": {
+                            "from": {
+                                "type": "string",
+                                "format": "date-time"
+                            },
+                            "to": {
+                                "type": "string",
+                                "format": "date-time"
+                            },
+                            "planned": {
+                                "type": "integer"
+                            },
+                            "walked": {
+                                "type": "integer"
+                            },
+                            "notWalked": {
+                                "type": "integer"
+                            },
+                            "cancelled": {
+                                "type": "integer"
+                            },
+                            "upcoming": {
+                                "type": "integer"
+                            },
+                            "incidents": {
+                                "type": "integer"
+                            },
+                            "walkedPercentage": {
+                                "description": "Of the rounds that are over, to one decimal; null when none are.",
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "notWalkedPercentage": {
+                                "description": "Of the rounds that are over, to one decimal; null when none are.",
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "type": "object"
                     }
                 },
                 "type": "object"
@@ -8056,6 +9137,32 @@
                     "outcomes": {
                         "type": "array",
                         "items": {
+                            "required": [
+                                "outcomeId",
+                                "outcome",
+                                "outcomeKind",
+                                "count"
+                            ],
+                            "properties": {
+                                "outcomeId": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                "outcome": {
+                                    "type": "string"
+                                },
+                                "outcomeKind": {
+                                    "type": "string",
+                                    "enum": [
+                                        "nothing_to_report",
+                                        "remarks",
+                                        "incident"
+                                    ]
+                                },
+                                "count": {
+                                    "type": "integer"
+                                }
+                            },
                             "type": "object",
                             "additionalProperties": {
                                 "oneOf": [
@@ -8072,6 +9179,19 @@
                     "incidentsByMonth": {
                         "type": "array",
                         "items": {
+                            "required": [
+                                "month",
+                                "incidents"
+                            ],
+                            "properties": {
+                                "month": {
+                                    "description": "Such as 2026-11.",
+                                    "type": "string"
+                                },
+                                "incidents": {
+                                    "type": "integer"
+                                }
+                            },
                             "type": "object",
                             "additionalProperties": {
                                 "oneOf": [
