@@ -272,7 +272,7 @@ reason) or `NoConnection`. `fetchFile(name)` does the same for a file and gives 
   notice stay in sight, as who zooms in would miss them elsewhere, and each can be closed. `RoomBetweenBars` measures the
   bars, because `em` in a media query is the text size of the browser, and not the one of the app or the iPhone: the tab
   bar scrolls along once the bars would cover more than a third of the screen, the notice once the two messages would
-  cover more than half, and the message at the top once it alone would.
+  cover more than two thirds, and the message at the top once it alone would.
 - `FocusInView` scrolls what Tab reaches, or an arrow between choices, clear of the message at the top and the notice and
   tab bar at the bottom, which Safari and Firefox do not do by themselves.
 - The live region for notices (`role="status"`) is on the page before there is a notice, because a screen reader reads

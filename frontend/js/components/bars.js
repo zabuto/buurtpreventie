@@ -4,7 +4,7 @@
  * the problem stays, as it is the last one.
  */
 const MOST_COVERED = 1 / 3;
-const MOST_COVERED_BY_MESSAGES = 1 / 2;
+const MOST_COVERED_BY_MESSAGES = 2 / 3;
 
 /**
  * Lets the bars scroll along with the page when they would take too much of the screen. A large text makes them high, and

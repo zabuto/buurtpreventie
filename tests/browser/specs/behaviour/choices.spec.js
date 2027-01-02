@@ -80,7 +80,7 @@ for (const [screen, first, second] of [
 
 /** Opens Display on a small phone with a large text, where the choices pass under the tab bar. */
 async function openLargeDisplay(page) {
-    await page.setViewportSize({ width: 320, height: 400 });
+    await page.setViewportSize({ width: 320, height: 480 });
     await openScreen(page, 'display', 'light');
     await page.getByRole('group', { name: 'Tekstgrootte' }).getByRole('radio', { name: 'Extra groot', exact: true }).check();
 }

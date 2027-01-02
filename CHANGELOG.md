@@ -504,7 +504,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 - A notice at the bottom, such as the one after saving, stays until the walker closes it, does something else or opens
   another page; none leaves by itself. Each has a button to close it, which brings the keyboard back to where it was.
 - With 400% zoom or a very large text the tabs scroll along with the page and a message stays in view, unless it would
-  cover more than half of the screen.
+  cover more than two thirds of the screen.
 - The chosen phone on the page about installing the app has a border that stands out.
 - A walker whose role was taken away while Start was open reads that they may not sign up, and the button goes.
 - A logout in another tab leaves an invitation that was just opened on the screen.
