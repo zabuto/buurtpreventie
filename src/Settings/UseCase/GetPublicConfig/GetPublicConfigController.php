@@ -26,6 +26,17 @@ final readonly class GetPublicConfigController
         description: 'Name, colours, images, texts and staffing of the association; the contact, the contact links and the version for a member only. Accept-Language picks the language of a standard text.',
         content: new OA\JsonContent(ref: new Model(type: GetPublicConfigOutput::class)),
     )]
+    #[OA\Response(response: 401, description: 'The request carries an API token that is refused; the answer has no body.')]
+    #[OA\Response(
+        response: 403,
+        description: 'The request carries an API token without the scope read.',
+        content: new OA\MediaType(mediaType: 'application/problem+json', schema: new OA\Schema(ref: '#/components/schemas/Problem')),
+    )]
+    #[OA\Response(
+        response: 429,
+        description: 'The request carries an API token that is over its limit; Retry-After says when to try again.',
+        content: new OA\MediaType(mediaType: 'application/problem+json', schema: new OA\Schema(ref: '#/components/schemas/Problem')),
+    )]
     public function __invoke(Request $request): JsonResponse
     {
         return new JsonResponse(($this->handler)(new GetPublicConfig(self::languageAskedFor($request))));

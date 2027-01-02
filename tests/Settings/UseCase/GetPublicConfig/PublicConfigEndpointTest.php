@@ -124,6 +124,39 @@ final class PublicConfigEndpointTest extends ApiTestCase
     }
 
     /**
+     * The path is public, but a token sent along has to hold: it decides what the answer contains.
+     */
+    #[Test]
+    public function it_refuses_a_token_that_may_not_read(): void
+    {
+        $client = self::createClient();
+        self::configured();
+        $jan = MemberFixture::stored(self::service(InMemoryMemberRepository::class), 'jan@example.org', 'Jan Bakker', 'Jan B.');
+        self::service(InMemoryApiTokenRepository::class)->add(ApiToken::issue(
+            $jan->id(),
+            new TokenTerms('Script', [TokenScope::Write], new DateTimeImmutable('2027-11-01T00:00:00+00:00')),
+            self::SECRET,
+            new DateTimeImmutable('2026-11-01T10:00:00+00:00'),
+        ));
+
+        $client->request('GET', '/api/v1/config', server: ['HTTP_AUTHORIZATION' => 'Bearer ' . self::SECRET]);
+
+        self::assertResponseStatusCodeSame(403);
+        $this->assertSame('urn:buurtpreventie:problem:insufficient_scope', self::json($client)['type'] ?? null);
+    }
+
+    #[Test]
+    public function it_refuses_an_unknown_token(): void
+    {
+        $client = self::createClient();
+        self::configured();
+
+        $client->request('GET', '/api/v1/config', server: ['HTTP_AUTHORIZATION' => 'Bearer ' . self::SECRET]);
+
+        self::assertResponseStatusCodeSame(401);
+    }
+
+    /**
      * An app under a path starts there, and nothing the app writes holds `/public/`.
      */
     #[Test]

@@ -21,7 +21,7 @@ final readonly class CreateApiToken
     public function __construct(
         #[Assert\NotBlank(normalizer: 'trim')]
         #[Assert\Length(max: 100)]
-        #[Assert\Regex(self::PLAIN_NAME, htmlPattern: '')]
+        #[Assert\Regex(self::PLAIN_NAME, message: 'This name should be one line without a web address.', htmlPattern: '')]
         public string $name,
         #[OA\Property(items: new OA\Items(type: 'string', enum: ['read', 'write', 'admin']))]
         #[Assert\Sequentially([

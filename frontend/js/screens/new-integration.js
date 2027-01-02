@@ -236,6 +236,8 @@ class NewIntegration extends Screen {
             this.send('session-ended');
         } else if (error.code === 'invalid_token_expiry') {
             await showFieldErrors(this, { expiresAt: error.problem.title });
+        } else if (error.code === 'name_holds_secret') {
+            await showFieldErrors(this, { name: error.problem.title });
         } else if (error.code === 'invalid_input') {
             await showFieldErrors(this, Object.fromEntries(error.violations.map(({ field, message }) => [field, message])));
         } else if (error.code === 'reauthentication_required') {

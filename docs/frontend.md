@@ -270,6 +270,8 @@ reason) or `NoConnection`. `fetchFile(name)` does the same for a file and gives 
   focus along with its round when a refresh changes the list, and to the heading when the round is gone.
 - On a screen lower than 24em, as with 400% zoom, the tab bar, the message at the top and a notice with a button scroll
   along with the page. A notice without a button stays at the bottom of the screen, as it leaves after six seconds.
+  `RoomBetweenBars` does the same when a large text makes the bars cover more than half of the screen: `em` in a media
+  query is the text size of the browser, and not the one of the app or the iPhone.
 - `FocusInView` scrolls what Tab reaches, or an arrow between choices, clear of the message at the top and the notice and
   tab bar at the bottom, which Safari and Firefox do not do by themselves.
 - The live region for notices (`role="status"`) is on the page before there is a notice, because a screen reader reads

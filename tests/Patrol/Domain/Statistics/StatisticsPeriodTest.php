@@ -15,7 +15,7 @@ final class StatisticsPeriodTest extends TestCase
     #[Test]
     public function it_takes_a_calendar_year_in_local_time(): void
     {
-        $period = new StatisticsPeriod(new DateTimeImmutable('2028-01-01T00:00:00+01:00'), new DateTimeImmutable('2029-01-01T00:00:00+01:00'));
+        $period = StatisticsPeriod::between(new DateTimeImmutable('2028-01-01T00:00:00+01:00'), new DateTimeImmutable('2029-01-01T00:00:00+01:00'));
 
         $this->assertSame('2029-01-01T00:00:00+01:00', $period->to->format(\DATE_ATOM));
     }
@@ -26,7 +26,7 @@ final class StatisticsPeriodTest extends TestCase
     #[Test]
     public function it_takes_a_year_that_starts_on_the_day_the_clocks_go_back(): void
     {
-        $period = new StatisticsPeriod(new DateTimeImmutable('2027-10-31T00:00:00+02:00'), new DateTimeImmutable('2028-10-31T00:00:00+01:00'));
+        $period = StatisticsPeriod::between(new DateTimeImmutable('2027-10-31T00:00:00+02:00'), new DateTimeImmutable('2028-10-31T00:00:00+01:00'));
 
         $this->assertSame('2028-10-31T00:00:00+01:00', $period->to->format(\DATE_ATOM));
     }
@@ -36,7 +36,7 @@ final class StatisticsPeriodTest extends TestCase
     {
         $this->expectException(InvalidPeriod::class);
 
-        new StatisticsPeriod(new DateTimeImmutable('2026-01-01T00:00:00+01:00'), new DateTimeImmutable('2027-01-02T00:00:01+01:00'));
+        StatisticsPeriod::between(new DateTimeImmutable('2026-01-01T00:00:00+01:00'), new DateTimeImmutable('2027-01-02T00:00:01+01:00'));
     }
 
     #[Test]
@@ -44,13 +44,13 @@ final class StatisticsPeriodTest extends TestCase
     {
         $this->expectException(InvalidPeriod::class);
 
-        new StatisticsPeriod(new DateTimeImmutable('2026-11-01T00:00:00+01:00'), new DateTimeImmutable('2026-11-01T00:00:00+01:00'));
+        StatisticsPeriod::between(new DateTimeImmutable('2026-11-01T00:00:00+01:00'), new DateTimeImmutable('2026-11-01T00:00:00+01:00'));
     }
 
     #[Test]
     public function it_compares_with_the_month_before_for_a_month(): void
     {
-        $october = new StatisticsPeriod(new DateTimeImmutable('2026-10-01T00:00:00+02:00'), new DateTimeImmutable('2026-11-01T00:00:00+01:00'));
+        $october = StatisticsPeriod::between(new DateTimeImmutable('2026-10-01T00:00:00+02:00'), new DateTimeImmutable('2026-11-01T00:00:00+01:00'));
 
         $previous = $october->previous();
 
@@ -60,7 +60,7 @@ final class StatisticsPeriodTest extends TestCase
     #[Test]
     public function it_compares_with_as_many_months_before_for_months_around_new_year(): void
     {
-        $winter = new StatisticsPeriod(new DateTimeImmutable('2026-12-01T00:00:00+01:00'), new DateTimeImmutable('2027-03-01T00:00:00+01:00'));
+        $winter = StatisticsPeriod::between(new DateTimeImmutable('2026-12-01T00:00:00+01:00'), new DateTimeImmutable('2027-03-01T00:00:00+01:00'));
 
         $previous = $winter->previous();
 
@@ -70,7 +70,7 @@ final class StatisticsPeriodTest extends TestCase
     #[Test]
     public function it_compares_with_an_equally_long_period_right_before_otherwise(): void
     {
-        $week = new StatisticsPeriod(new DateTimeImmutable('2026-11-16T00:00:00+01:00'), new DateTimeImmutable('2026-11-23T00:00:00+01:00'));
+        $week = StatisticsPeriod::between(new DateTimeImmutable('2026-11-16T00:00:00+01:00'), new DateTimeImmutable('2026-11-23T00:00:00+01:00'));
 
         $previous = $week->previous();
 
@@ -83,7 +83,7 @@ final class StatisticsPeriodTest extends TestCase
     #[Test]
     public function it_compares_a_week_in_which_the_clocks_change_with_the_week_before(): void
     {
-        $week = new StatisticsPeriod(new DateTimeImmutable('2027-10-25T00:00:00+02:00'), new DateTimeImmutable('2027-11-01T00:00:00+01:00'));
+        $week = StatisticsPeriod::between(new DateTimeImmutable('2027-10-25T00:00:00+02:00'), new DateTimeImmutable('2027-11-01T00:00:00+01:00'));
 
         $previous = $week->previous();
 
@@ -93,7 +93,7 @@ final class StatisticsPeriodTest extends TestCase
     #[Test]
     public function it_compares_the_longest_period_with_as_many_days_before(): void
     {
-        $year = new StatisticsPeriod(new DateTimeImmutable('2027-10-31T00:00:00+02:00'), new DateTimeImmutable('2028-10-31T00:00:00+01:00'));
+        $year = StatisticsPeriod::between(new DateTimeImmutable('2027-10-31T00:00:00+02:00'), new DateTimeImmutable('2028-10-31T00:00:00+01:00'));
 
         $previous = $year->previous();
 
@@ -103,7 +103,7 @@ final class StatisticsPeriodTest extends TestCase
     #[Test]
     public function it_compares_part_of_a_day_with_as_many_hours_before(): void
     {
-        $morning = new StatisticsPeriod(new DateTimeImmutable('2026-11-16T00:00:00+01:00'), new DateTimeImmutable('2026-11-17T12:30:15+01:00'));
+        $morning = StatisticsPeriod::between(new DateTimeImmutable('2026-11-16T00:00:00+01:00'), new DateTimeImmutable('2026-11-17T12:30:15+01:00'));
 
         $previous = $morning->previous();
 
@@ -116,7 +116,7 @@ final class StatisticsPeriodTest extends TestCase
     #[Test]
     public function it_compares_the_hour_after_the_clocks_go_forward_with_the_hour_before(): void
     {
-        $hour = new StatisticsPeriod(new DateTimeImmutable('2027-03-28T03:00:00+02:00'), new DateTimeImmutable('2027-03-28T04:00:00+02:00'));
+        $hour = StatisticsPeriod::between(new DateTimeImmutable('2027-03-28T03:00:00+02:00'), new DateTimeImmutable('2027-03-28T04:00:00+02:00'));
 
         $previous = $hour->previous();
 
@@ -129,10 +129,23 @@ final class StatisticsPeriodTest extends TestCase
     #[Test]
     public function it_compares_a_year_that_starts_in_the_repeated_hour_with_as_many_days_before(): void
     {
-        $year = new StatisticsPeriod(new DateTimeImmutable('2026-10-25T02:00:00+01:00'), new DateTimeImmutable('2027-10-26T02:00:00+02:00'));
+        $year = StatisticsPeriod::between(new DateTimeImmutable('2026-10-25T02:00:00+01:00'), new DateTimeImmutable('2027-10-26T02:00:00+02:00'));
 
         $previous = $year->previous();
 
         $this->assertSame(['2025-10-24T02:00:00+02:00', '2026-10-25T02:00:00+01:00'], [$previous->from->format(\DATE_ATOM), $previous->to->format(\DATE_ATOM)]);
+    }
+
+    /**
+     * 366 days after the start is 02:19 on 31 March 2024, a time that the clocks skip, so the year may end an hour later.
+     */
+    #[Test]
+    public function it_compares_a_year_that_ends_after_the_hour_the_clocks_skip_with_as_many_days_before(): void
+    {
+        $year = StatisticsPeriod::between(new DateTimeImmutable('2023-03-31T02:19:39+02:00'), new DateTimeImmutable('2024-03-31T03:19:39+02:00'));
+
+        $previous = $year->previous();
+
+        $this->assertSame(['2022-03-30T01:19:39+02:00', '2023-03-31T02:19:39+02:00'], [$previous->from->format(\DATE_ATOM), $previous->to->format(\DATE_ATOM)]);
     }
 }

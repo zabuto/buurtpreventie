@@ -36,7 +36,7 @@ final readonly class SummariseRoundReportsHandler
     {
         $this->authorization->denyUnlessGranted('report.list');
 
-        $period = new StatisticsPeriod(new DateTimeImmutable($input->from), new DateTimeImmutable($input->to));
+        $period = StatisticsPeriod::between(new DateTimeImmutable($input->from), new DateTimeImmutable($input->to));
         $reports = \array_values(\array_filter(\array_map(
             static fn(Round $round): ?RoundReport => $round->report(),
             $this->rounds->between($period->from, $period->to),

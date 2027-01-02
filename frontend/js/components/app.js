@@ -6,6 +6,7 @@ import { replacePage, routeOf } from '../router.js';
 import { codeRequest, Session } from '../session.js';
 import { applyTheme } from '../theme.js';
 import { Announcements } from './announcements.js';
+import { RoomBetweenBars } from './bars.js';
 import { Element } from './element.js';
 import { FocusInView } from './focus.js';
 import { icon } from './icons.js';
@@ -70,6 +71,7 @@ class App extends Element {
         this.session = new Session(this);
         this.announcements = new Announcements(this);
         new FocusInView(this);
+        new RoomBetweenBars(this);
         this.openRoute = this.openRoute.bind(this);
         this.addEventListener('failure', (event) => this.showFailure(event.detail.error));
         this.addEventListener('retry', () => this.retry());

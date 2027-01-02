@@ -86,6 +86,16 @@ final class ApiTokenEndpointsTest extends PasswordLoginTestCase
     }
 
     #[Test]
+    public function it_says_that_a_name_holds_no_web_address(): void
+    {
+        $client = self::loggedIn();
+
+        $client->jsonRequest('POST', '/api/v1/me/tokens', ['name' => 'See www.example.org'] + self::NEW_TOKEN, ['HTTP_ACCEPT_LANGUAGE' => 'nl']);
+
+        $this->assertSame([['field' => 'name', 'message' => 'Gebruik een naam van één regel, zonder webadres.']], self::json($client)['violations'] ?? null);
+    }
+
+    #[Test]
     public function it_never_shows_the_secret_in_the_list(): void
     {
         $client = self::loggedIn();

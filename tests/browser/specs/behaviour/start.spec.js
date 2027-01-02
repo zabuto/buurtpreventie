@@ -444,3 +444,43 @@ test('on a page zoomed in to 400% a notice with a button scrolls along, as it st
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect(undo).not.toBeInViewport();
 });
+
+for (const [what, answer, text] of [
+    ['a problem', 'no connection', 'Geen internet.'],
+    ['a notice with a button', [204], 'Ongedaan maken'],
+]) {
+    test(`${what} leaves the page in sight on a small phone with the largest text at 200%`, async ({ page }) => {
+        await page.setViewportSize({ width: 320, height: 568 });
+        await page.addInitScript(() => localStorage.setItem('buurtpreventie.text-size', 'extra-large'));
+        const wanted = gap('2026-11-16T19:00:00Z', ['Peter']);
+        await openStart(page, { gaps: [wanted] }, MONDAY_EVENING, { [`PUT /rounds/${wanted.id}/walkers/me`]: answer });
+        await page.evaluate(() => { document.documentElement.style.fontSize = '48px'; });
+
+        await page.getByRole('button', { name: /Ik loop mee/ }).click();
+        await expect(page.getByText(text)).toBeVisible();
+
+        // The screen is halfway the page, which is higher, so a bar that scrolls along is out of sight there.
+        const partInSight = () => page.evaluate(() => {
+            const main = document.querySelector('main');
+            const box = main.getBoundingClientRect();
+            window.scrollBy(0, box.top + box.height / 2 - innerHeight / 2);
+            const heights = Array.from({ length: 20 }, (_, index) => (index + 0.5) * innerHeight / 20);
+
+            return heights.filter((height) => main.contains(document.elementFromPoint(innerWidth / 2, height))).length / heights.length;
+        });
+        await expect.poll(partInSight).toBeGreaterThan(0.5);
+    });
+}
+
+test('the text of a problem gets a line of its own when the text is large', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    const wanted = gap('2026-11-16T19:00:00Z', ['Peter']);
+    await openStart(page, { gaps: [wanted] }, MONDAY_EVENING, { [`PUT /rounds/${wanted.id}/walkers/me`]: 'no connection' });
+    await page.evaluate(() => { document.documentElement.style.fontSize = '48px'; });
+
+    await page.getByRole('button', { name: /Ik loop mee/ }).click();
+
+    const text = page.getByRole('alert').getByText('Geen internet.');
+    await expect(text).toBeVisible();
+    expect((await text.boundingBox()).width).toBeGreaterThan(160);
+});

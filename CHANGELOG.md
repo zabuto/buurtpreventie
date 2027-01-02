@@ -486,6 +486,7 @@ versions follow [Semantic Versioning](https://semver.org/).
   body, so a misspelled argument never reads as a success.
 - `GET /api/v1/stats` and `round_statistics` compare a week in which the clocks change with the whole week before, and
   take every period of up to 366 days.
+- The API description names the answers that `GET /api/v1/config` gives to a request with a token that is refused.
 - The export of own data reads all reports of a member, with their rounds and outcomes, in one query.
 - "Stay logged in" survives a limit on failed logins that others on the same network reached, and an invitation that has
   ended.
@@ -500,9 +501,11 @@ versions follow [Semantic Versioning](https://semver.org/).
 - The message that the app cannot load, and the one that asks for JavaScript, are at the top of the screen and not below
   an empty one.
 - A refresh of Start keeps the focus on the round it was on, and moves it to the heading when that round is gone.
-- With 400% zoom the notice that an action worked is in view.
+- With 400% zoom a notice without a button, such as the one after saving, is in view.
 - A tap on a tab or on the button that closes a message never changes a choice that lies under it.
 - The arrows between choices keep the choice clear of the tab bar.
+- With a very large text the tab bar and the messages scroll along with the page instead of covering it.
+- A new integration with a name that the API refuses says at the field what is wrong with that name.
 - A logout in one tab also ends a login or a start that another tab was opening a page for, and empties its login page.
 - A change that the API refuses for one field is told also to somebody who left the page before the answer came.
 - Creating an integration right after a login keeps the focus on the page, and a page that was cancelled while it saved
