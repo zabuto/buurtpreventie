@@ -36,6 +36,20 @@ test('every entry says what happened, and when', async ({ page }) => {
     await expect(more(page)).toHaveCount(0);
 });
 
+// The focus is on the heading already, so a screen reader tells this only when it is a status.
+test('a screen reader hears that the activity is on its way, and then that there is none', async ({ page }) => {
+    let release;
+    const answer = new Promise((resolve) => { release = () => resolve({ entries: [], next: null }); });
+    await openActivity(page, () => answer);
+    const outcome = page.getByRole('status').filter({ hasText: 'activiteit' });
+    await expect(outcome).toHaveText('Even geduld, je activiteit komt eraan.');
+    await outcome.evaluate((element) => { element.dataset.isFirst = 'yes'; });
+
+    release();
+
+    await expect(page.locator('[data-is-first]')).toHaveText('Er staat nog niets in je activiteit.');
+});
+
 // Entries stay for two years, so a day and a month alone may mean two days.
 test('an entry of another year names that year', async ({ page }) => {
     await openActivity(page, { entries: [entry('api_token.created', { occurredAt: '2025-12-31T23:30:00+01:00' })], next: null });

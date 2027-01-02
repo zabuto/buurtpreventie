@@ -1578,17 +1578,17 @@ Geef als antwoord:
 ### T6. Lit-proef (test eerst)
 
 - Browsertests eerst: inloggen met wachtwoord, met een code, een verkeerde code, uitloggen; ingelogd blijven (fase 2,
-  beslissing 9): op 320, 360 en 390 px geen vinkje en altijd `rememberMe: true` (het vinkje vanaf 768 px volgt in fase
-  5c); aanmelden vanaf Start in één tik met ongedaan maken, waarbij de melding met Ongedaan maken blijft staan en een
-  melding zonder knop verdwijnt (beslissing 37); de iOS-15-variant zonder `Origin`; axe en toetsenbord op elke
-  toestand; Start opnieuw ophalen na terugkomen (beslissing 36); geen beweging bij `prefers-reduced-motion: reduce`
-  (beslissing 37); het label "Vandaag" bij een vaste klok, ook met de telefoon op een andere tijdzone, en geen label bij
-  een ronde van morgen (beslissing 48); de tegel "Nog te doen" alleen bij een gelopen ronde zonder terugmelding
-  (beslissing 56); de regels van Start uit `docs/design/walker/mobile/start.md`: de groet per uur, "Daarna nog" bij
-  geen, één en twee andere rondes, en geen kaart voor een ronde waar de loper al op staat; een mislukte
-  inlog met één melding boven beide velden, het e-mailadres nog ingevuld en het wachtwoord leeg, en Code invullen met
-  dezelfde tekst voor een bekend en een onbekend adres, ook na een verkeerde code (`plan.md`, WCAG 2.2 niveau AA, en
-  beslissing 65).
+  beslissing 9): op 320, 360 en 390 px met aanraakscherm geen vinkje en altijd `rememberMe: true` (het vinkje vanaf 768
+  px volgt in fase 5c); aanmelden vanaf Start in één tik met ongedaan maken, waarbij de melding met Ongedaan maken
+  blijft staan en een melding zonder knop verdwijnt (beslissing 37); de iOS-15-variant zonder `Origin`; axe en
+  toetsenbord op elke toestand; Start opnieuw ophalen na terugkomen (beslissing 36); geen beweging bij
+  `prefers-reduced-motion: reduce` (beslissing 37); het label "Vandaag" bij een vaste klok, ook met de telefoon op een
+  andere tijdzone, en geen label bij een ronde van morgen (beslissing 48); de tegel "Nog te doen" alleen bij een gelopen
+  ronde zonder terugmelding (beslissing 56); de regels van Start uit `docs/design/walker/mobile/start.md`: de groet per
+  uur, "Daarna nog" bij geen, één en twee andere rondes, en geen kaart voor een ronde waar de loper al op staat; een
+  mislukte inlog met één melding boven beide velden, het e-mailadres nog ingevuld en het wachtwoord leeg, en Code
+  invullen met dezelfde tekst voor een bekend en een onbekend adres, ook na een verkeerde code (`plan.md`, WCAG 2.2
+  niveau AA, en beslissing 65).
 - App-shell, router, API-client, vertalingen, Inloggen, Code invullen en Start (beslissing 10), alleen als die drie
   goedgekeurd zijn.
 - `docs/frontend.md`: de patronen uit de proef (light DOM, eigenschappen, gebeurtenissen, formulieren, focus en
