@@ -64,7 +64,7 @@ export class Screen extends Element {
         if (error.status === 401) {
             this.send('session-ended');
         } else if (hasContent) {
-            this.send('problem', { text: failureText(error), isOffline: error instanceof NoConnection });
+            this.send('problem', { text: failureText(error), isOffline: error instanceof NoConnection, isAboutLoading: true });
         } else {
             this.send('failure', { error });
         }

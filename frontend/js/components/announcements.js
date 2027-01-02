@@ -6,6 +6,7 @@ import { icon } from './icons.js';
  * What the app tells outside a screen: a `notice` says what an action did ({ text, action }, with an optional button
  * { label, run }), a `problem` what went wrong ({ text, isOffline }). There is one of each, and it stays until the walker
  * closes it, does something else or opens another page: no time limit takes it away from who reads slowly (WCAG 2.2.1).
+ * A problem with `isAboutLoading` is that the page could not be read anew; what a notice says was done holds then too.
  */
 export class Announcements {
     constructor(app) {
@@ -38,7 +39,7 @@ export class Announcements {
     }
 
     async showProblem(problem) {
-        this.set({ problem: null, notice: this.noticeToKeep });
+        this.set({ problem: null, notice: problem.isAboutLoading ? this.notice : this.noticeToKeep });
         await this.app.updateComplete;
         this.set({ problem });
     }

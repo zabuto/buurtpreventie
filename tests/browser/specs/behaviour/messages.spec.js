@@ -122,6 +122,19 @@ test('a problem takes the place of a notice that says what was done before it', 
     await expect(notice(page)).toHaveText('');
 });
 
+// The list then still has the round as it was, so the notice is the only thing that tells what was done.
+test('a list that cannot load after an "Undo" leaves the notice that the walker is off the round', async ({ page }) => {
+    await openStart(page, { signUp: [204] });
+    await joinButton(page).click();
+    await expect(page.getByRole('heading', { name: 'Loopmaatje nodig' })).toBeFocused();
+    await page.route('**/me/rounds*', (route) => route.abort('internetdisconnected'));
+
+    await page.getByRole('button', { name: 'Ongedaan maken' }).click();
+
+    await expect(problem(page)).toContainText('Geen internet.');
+    await expect(notice(page)).toHaveText('Je loopt niet meer mee.');
+});
+
 test('a failed "Undo" keeps the notice with the button, for a second try', async ({ page }) => {
     await openStart(page, { signUp: [204] });
     await page.route('**/walkers/me', (route) => (route.request().method() === 'DELETE' ? route.abort('internetdisconnected') : route.fallback()));
@@ -172,6 +185,19 @@ test('a walker who lost the role while the page was open reads why, and the butt
     await expect(problem(page)).toContainText('Dit mag je niet doen. Je loopt nog niet mee met de ronde.');
     await expect(joinButton(page)).toHaveCount(0);
 });
+
+// A firewall of the host refuses with a page of its own, which has no title for the walker.
+for (const status of [403, 404]) {
+    test(`a sign-up that something before the API refuses with ${status} says what still holds`, async ({ page }) => {
+        await openStart(page, { signUp: [204] });
+        await page.route('**/walkers/me', (route) => route.fulfill({ status, contentType: 'text/html', body: '<h1>Refused</h1>' }));
+
+        await joinButton(page).click();
+
+        await expect(problem(page)).toContainText('Je loopt nog niet mee met de ronde.');
+        await expect(problem(page)).not.toContainText('undefined');
+    });
+}
 
 test('a notice from before the end of a session does not come back after the login', async ({ page }) => {
     let member = MARY;

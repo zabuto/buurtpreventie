@@ -283,16 +283,20 @@ class Start extends Screen {
         }
     }
 
-    /** `stateKey` says what still holds, so nobody thinks they are on a round when they are not. */
+    /**
+     * `stateKey` says what still holds, so nobody thinks they are on a round when they are not. Only the API gives a
+     * reason to show: a firewall before it refuses with a page of its own.
+     */
     showChangeFailure(error, stateKey) {
+        const reason = error instanceof ApiError ? error.problem.title : '';
         if (error instanceof NoConnection) {
             this.send('problem', { text: t('failure.no_connection_change', { state: t(stateKey) }), isOffline: true });
-        } else if (error.status === 409 || error.status === 404) {
-            this.send('problem', { text: error.problem.title });
         } else if (error.status === 401) {
             this.send('session-ended');
-        } else if (error.status === 403) {
-            this.send('problem', { text: `${error.problem.title} ${t(stateKey)}` });
+        } else if (reason && (error.status === 409 || error.status === 404)) {
+            this.send('problem', { text: reason });
+        } else if (reason && error.status === 403) {
+            this.send('problem', { text: `${reason} ${t(stateKey)}` });
         } else {
             this.send('problem', { text: t('failure.app_change', { state: t(stateKey) }) });
         }

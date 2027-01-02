@@ -269,7 +269,7 @@ export class Session {
             location.reload();
         } else if (key === LOGOUT && (!this.isVisitor || this.expiredEmail)) {
             this.app.announcements.clear();
-            if (this.app.route.screen === 'welcome' && !this.member && !this.isOpening) {
+            if (this.app.route.screen === 'welcome' && !this.isOpening) {
                 this.forgetMember();
             } else {
                 this.leave();

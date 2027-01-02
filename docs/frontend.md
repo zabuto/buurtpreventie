@@ -279,7 +279,8 @@ reason) or `NoConnection`. `fetchFile(name)` does the same for a file and gives 
   only changes in a region it knows.
 - No notice leaves by itself, so nobody has to read fast (WCAG 2.2.1). It stays until the walker closes it or opens
   another page, or until the next notice. One without a button also goes with the next attempt, a problem or a change in a
-  field, as what it says was saved is not what the field holds then. One with a button stays, as an "Undo" that failed
+  field, as what it says was saved is not what the field holds then. A list that cannot be read anew leaves it, as it may
+  be the only thing that tells what was done. One with a button stays, as an "Undo" that failed
   needs a second try.
 - Closing a notice brings the focus back to where it was before the notice, or to the `<h1>` when that place is gone. After
   a tap the page does not scroll to it.
@@ -298,10 +299,10 @@ reason) or `NoConnection`. `fetchFile(name)` does the same for a file and gives 
 `localStorage` holds the choices on Display, which stay after a logout, and the request for a code, to log in or to
 confirm (its id, the email address, the time and the page to open), because a phone may close the app while its owner
 reads the mail. It goes after a login, a confirmation or a logout, with "Other email address", when a code asked for on
-a page with a sensitive action has ended, and at the first start of the app after an hour. A login and a logout put the id of the
-member there and take it away at once, so the other tabs hear of it. After a login, each tab that does not show that
-member loads anew. After a logout, each tab shows an empty login page. The session itself is a cookie that scripts
-cannot read.
+a page with a sensitive action has ended, and at the first start of the app after an hour. A login and a logout put the
+id of the member there and take it away at once, so the other tabs hear of it. After a login, each tab that does not
+show that member loads anew. After a logout, each tab shows an empty login page, except one with an invitation, which
+stays. The session itself is a cookie that scripts cannot read.
 
 ## Appearance
 

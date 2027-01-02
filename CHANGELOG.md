@@ -507,7 +507,7 @@ versions follow [Semantic Versioning](https://semver.org/).
   cover more than two thirds of the screen.
 - The chosen phone on the page about installing the app has a border that stands out.
 - A walker whose role was taken away while Start was open reads that they may not sign up, and the button goes.
-- A logout in another tab leaves an invitation that was just opened on the screen.
+- A logout in another tab leaves an invitation on the screen, without the details of the member who logged out.
 - A tap on a tab or on the button that closes a message never changes a choice that lies under it.
 - The arrows between choices keep the choice clear of the tab bar.
 - A new integration with a name that the API refuses says at the field what is wrong with that name.

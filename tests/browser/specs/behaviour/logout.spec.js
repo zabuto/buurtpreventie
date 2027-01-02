@@ -384,6 +384,18 @@ test('a logout while another tab starts on an invitation leaves the invitation t
     await expect(other).toHaveURL(/#\/welcome\//);
 });
 
+test('a logout leaves an invitation that another tab shows, without the details of the walker', async ({ page, context }) => {
+    const other = await openTwoTabs(page, context);
+    await other.goto('/app/#/welcome/an-invitation');
+    await expect(other.getByText('mary@example.org')).toBeVisible();
+
+    await logOut(page).click();
+
+    await expect(other.getByRole('button', { name: 'Inloggen' })).toBeVisible();
+    await expect(other).toHaveURL(/#\/welcome\//);
+    await expect(other.locator('body')).not.toContainText('mary@example.org');
+});
+
 test('a tab that a logout emptied follows the next login', async ({ page, context }) => {
     const other = await openTwoTabs(page, context);
     await logOut(page).click();
