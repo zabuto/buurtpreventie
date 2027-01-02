@@ -32,9 +32,6 @@ final readonly class DoctrineRoundRepository implements RoundRepository
      */
     private const string WITH_WHAT_A_LIST_READS = 'SELECT r, p, m, rr, o FROM %s r LEFT JOIN r.participations p LEFT JOIN r.meetingPoint m LEFT JOIN r.reports rr LEFT JOIN rr.outcome o';
 
-    /** The index of participation on round_id, by the name Doctrine derives from the table and the column. */
-    private const string INDEX_ON_ROUND = 'IDX_AB55E24FA6005CA0';
-
     public function __construct(
         private EntityManagerInterface $entityManager,
     ) {
@@ -195,16 +192,23 @@ final readonly class DoctrineRoundRepository implements RoundRepository
         $mapping->addRootEntityFromClassMetadata(Round::class, 'r');
         $mapping->addJoinedEntityFromClassMetadata(Participation::class, 'p', 'r', 'participations');
 
+        // The builder puts what follows the alias between the table and its condition, the place of an index hint.
+        $sql = $this->entityManager
+            ->getConnection()
+            ->createQueryBuilder()
+            ->select($mapping->generateSelectClause())
+            ->from('round', 'r')
+            ->leftJoin('r', 'participation', 'p FORCE INDEX (IDX_AB55E24FA6005CA0)', 'p.round_id = r.id')
+            ->where('r.id IN (:rounds)')
+            ->orderBy('r.starts_at')
+            ->addOrderBy('r.id')
+            ->forUpdate()
+            ->getSQL()
+        ;
+
         /** @var list<Round> */
         return $this->entityManager
-            ->createNativeQuery(
-                \sprintf(
-                    'SELECT %s FROM round r LEFT JOIN participation p FORCE INDEX (%s) ON p.round_id = r.id WHERE r.id IN (:rounds) ORDER BY r.starts_at, r.id FOR UPDATE',
-                    $mapping->generateSelectClause(),
-                    self::INDEX_ON_ROUND,
-                ),
-                $mapping,
-            )
+            ->createNativeQuery($sql, $mapping)
             ->setParameter('rounds', $ids, ArrayParameterType::BINARY)
             ->setHint(Query::HINT_REFRESH, true)
             ->getResult()
