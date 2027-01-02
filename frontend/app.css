@@ -208,8 +208,14 @@ button {
     outline-offset: 2px;
 }
 
-[tabindex='-1']:focus {
+/* A heading gets the focus with every page. A line halfway a list shows it, so the eye finds where the list goes on. */
+[tabindex='-1']:not(li):focus {
     outline: none;
+}
+
+/* Inside the line, as the lines touch each other. */
+li[tabindex='-1']:focus {
+    outline-offset: -3px;
 }
 
 [hidden] {

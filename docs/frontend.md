@@ -289,7 +289,8 @@ reason) or `NoConnection`. `fetchFile(name)` does the same for a file and gives 
 - `statusArea()` tells what came of a wait or a try while the focus stays on the heading: a list that is empty, an
   integration that is gone, a "Try again" that failed too. It is there without content as well.
 - The focus ring has the accent of the association, or the text colour when that accent stands out less than 3:1 on one
-  of the surfaces (`applyRing()` in `theme.js`).
+  of the surfaces (`applyRing()` in `theme.js`). A heading that the app gives the focus shows no ring; the first new line
+  after "Load more" does.
 
 ## Texts and dates
 

@@ -510,6 +510,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 - A screen reader tells that a list is empty, that an integration is gone, that the app cannot load and that "Try again"
   failed once more.
 - The focus ring stands out on every surface, also with a light accent of the association.
+- The first new line after "Load more" in the activity shows that the focus is there.
 - Only a device with a touch screen and the width of a phone stays logged in for 90 days by itself.
 - The page for an old browser says when the address cannot be copied.
 - A walker whose role was taken away while Start was open reads that they may not sign up, and the button goes.

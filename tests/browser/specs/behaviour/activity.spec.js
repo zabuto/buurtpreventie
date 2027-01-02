@@ -165,6 +165,7 @@ test('"Load more" adds the next page and moves the focus to its first line', asy
 
     await expect(items(page)).toHaveCount(51);
     await expect(items(page).nth(50)).toBeFocused();
+    await expect(items(page).nth(50)).toHaveCSS('outline-style', 'solid');
     await expect(items(page).nth(50)).toContainText('Koppeling ingetrokken');
     await expect(more(page)).toHaveCount(0);
     expect(calls.filter(({ key }) => key === 'GET /me/activity').map(({ query }) => query)).toEqual(['', `?before=${LAST_SHOWN}`]);
