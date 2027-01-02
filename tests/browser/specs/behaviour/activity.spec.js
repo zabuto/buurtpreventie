@@ -1,7 +1,7 @@
 import { AS_IN_THE_DESIGN, changedTo, entry, NEXT_ROUND } from '../../support/activity.js';
 import { createWalker } from '../../support/backend.js';
 import { MARY, MONDAY_EVENING, startAnswers } from '../../support/rounds.js';
-import { clickTwice, expect, hold, mockApi, tabTo, test } from '../../support/test.js';
+import { clickTwice, expect, hold, mockApi, notice, tabTo, test } from '../../support/test.js';
 
 const heading = (page) => page.getByRole('heading', { level: 1, name: 'Mijn activiteit' });
 const items = (page) => page.getByRole('main').getByRole('listitem');
@@ -272,7 +272,7 @@ test('a walker finds the login and a changed setting in the list', async ({ page
     await page.keyboard.press('Enter');
     await page.getByRole('checkbox').check();
     await page.getByRole('button', { name: 'Opslaan' }).click();
-    await expect(page.getByRole('status')).toHaveText('Je gegevens zijn opgeslagen.');
+    await expect(notice(page)).toHaveText('Je gegevens zijn opgeslagen.');
 
     await page.getByRole('link', { name: 'Mijn account', exact: true }).click();
     await page.getByRole('link', { name: 'Mijn activiteit' }).click();

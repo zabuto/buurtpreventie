@@ -1,7 +1,7 @@
 import { createWalker, mailedCode } from '../../support/backend.js';
 import { CREATED, integration, SECRET } from '../../support/integrations.js';
 import { MARY, MONDAY_EVENING, startAnswers } from '../../support/rounds.js';
-import { clickTwice, CONFIG, expect, hold, mockApi, tabTo, test } from '../../support/test.js';
+import { clickTwice, CONFIG, expect, hold, mockApi, notice, tabTo, test } from '../../support/test.js';
 
 const CHALLENGE = '0123456789abcdef0123456789abcdef';
 const RECENT = { ...MARY, recentlyAuthenticated: true };
@@ -354,7 +354,7 @@ test('"Copy" copies the code and says so', async ({ page }) => {
 
     await page.getByRole('button', { name: 'Kopiëren' }).click();
 
-    await expect(page.getByRole('status')).toHaveText('De code is gekopieerd.');
+    await expect(notice(page)).toHaveText('De code is gekopieerd.');
     expect(await page.evaluate(() => window.copied)).toEqual([SECRET]);
 });
 
@@ -463,7 +463,7 @@ test('a walker who stayed logged in makes and revokes integrations with the keyb
     await expect(heading(page, 'Koppeling intrekken?')).toBeFocused();
     await tabTo(page, page.getByRole('button', { name: 'Intrekken' }));
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('status')).toHaveText('De koppeling Claude on laptop is ingetrokken.');
+    await expect(notice(page)).toHaveText('De koppeling Claude on laptop is ingetrokken.');
     await page.reload();
     await expect(page.getByRole('listitem').filter({ hasText: 'Weekly script' })).toBeVisible();
     await expect(revoke).toHaveCount(0);

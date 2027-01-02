@@ -91,7 +91,7 @@ class Start extends Screen {
             <div class="screen screen-start">
                 ${underWay ? this.renderRoundUnderWay(underWay) : nothing}
                 <h1 tabindex="-1">${greeting(this.member.displayName, this.clock.now)}</h1>
-                ${this.lists ? this.renderLists(underWay) : html`<p class="hint">${t('start.loading')}</p>`}
+                ${this.lists ? this.renderLists(underWay) : html`<p class="hint" role="status">${t('start.loading')}</p>`}
             </div>
         `;
     }
@@ -245,6 +245,7 @@ class Start extends Screen {
             return;
         }
         this.roundsBeingChanged.add(round.id);
+        this.send('attempt');
         try {
             await call(endpoint, { parameters: { roundId: round.id } });
             onDone();

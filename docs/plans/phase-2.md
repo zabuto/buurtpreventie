@@ -109,8 +109,10 @@ Klaar als:
    - Uitloggen staat altijd onder Mijn account, zodat iemand op een gedeelde telefoon zelf kan uitloggen.
    - Fase 5 bouwt alleen de telefoon, zonder vinkje; het vinkje vanaf 768 px komt in fase 5c
      (`docs/plans/phase-5.md`, T6).
+   - Een smal scherm telt alleen als telefoon met een aanraakscherm. Wie op een computer inzoomt, krijgt ook een smal
+     venster, en die computer kan gedeeld zijn: daar is de sessie kort.
    - Grens: de breedte zegt niet zeker of een apparaat persoonlijk is. Een telefoon die liggend 768 px of breder is,
-     toont het vinkje (standaard uit); een tablet ook.
+     toont het vinkje (standaard uit); een tablet ook. Een tablet waarop iemand sterk inzoomt, telt als telefoon.
 10. **Inloggen per mail met een cijfercode, niet met een link.** Een code van 6 cijfers die het lid overneemt in
     het scherm waar het hem aanvroeg. Dat is de extra controle: de code werkt alleen samen met de aanvraag uit die
     browser, dus een doorgestuurde mail, een vooraf geopende link van een virusscanner of iemand die alleen de mail

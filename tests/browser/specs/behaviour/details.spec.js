@@ -1,6 +1,6 @@
 import { createWalker } from '../../support/backend.js';
 import { MARY, startAnswers } from '../../support/rounds.js';
-import { clickTwice, expect, hold, mockApi, tabTo, test } from '../../support/test.js';
+import { clickTwice, expect, hold, mockApi, notice, tabTo, test } from '../../support/test.js';
 
 const WITH_PHONE = { ...MARY, displayName: 'Mary V.', phone: '06 00 00 00 00', address: 'Example Lane 1', consentContactShare: true };
 const refused = (code, more = {}, status = 422) => [status, { type: `urn:buurtpreventie:problem:${code}`, ...more }];
@@ -92,7 +92,7 @@ test('only what changed is saved, once, and an emptied field is removed', async 
 
     await clickTwice(page, save(page));
 
-    await expect(page.getByRole('status')).toHaveText('Je gegevens zijn opgeslagen.');
+    await expect(notice(page)).toHaveText('Je gegevens zijn opgeslagen.');
     await expect(phone(page)).toHaveValue('099 123 45 67');
     expect(changed(calls)).toEqual([{ phone: '099 123 45 67', address: null }]);
     await consent(page).uncheck();
@@ -122,7 +122,7 @@ test('what was saved is there on returning to the page', async ({ page }) => {
     await openDetails(page);
     await phone(page).fill('099 123 45 67');
     await save(page).click();
-    await expect(page.getByRole('status')).toHaveText('Je gegevens zijn opgeslagen.');
+    await expect(notice(page)).toHaveText('Je gegevens zijn opgeslagen.');
 
     await page.getByRole('link', { name: 'Mijn account', exact: true }).click();
     await page.getByRole('link', { name: 'Mijn gegevens' }).click();
@@ -177,7 +177,7 @@ for (const [state, answer, message] of [
         await expect(phone(page)).toHaveValue('099 123 45 67');
         next = [204];
         await save(page).click();
-        await expect(page.getByRole('status')).toHaveText('Je gegevens zijn opgeslagen.');
+        await expect(notice(page)).toHaveText('Je gegevens zijn opgeslagen.');
         await expect(page.getByRole('alert')).toHaveCount(0);
     });
 }
@@ -207,14 +207,14 @@ test('a walker shares a phone number with the keyboard, which the app keeps', as
     await page.keyboard.press('Space');
     await tabTo(page, save(page));
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('status')).toHaveText('Je gegevens zijn opgeslagen.');
+    await expect(notice(page)).toHaveText('Je gegevens zijn opgeslagen.');
     await page.reload();
 
     await expect(phone(page)).toHaveValue('123 456 789');
     await expect(consent(page)).toBeChecked();
     // Saving without a change is no error.
     await save(page).click();
-    await expect(page.getByRole('status')).toHaveText('Je gegevens zijn opgeslagen.');
+    await expect(notice(page)).toHaveText('Je gegevens zijn opgeslagen.');
 });
 
 test('a page zoomed in to 400% shows that the change is saved', async ({ page }) => {

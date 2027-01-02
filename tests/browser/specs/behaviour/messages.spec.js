@@ -1,9 +1,8 @@
-import { expect, mockApi, test } from '../../support/test.js';
+import { expect, mockApi, notice, test } from '../../support/test.js';
 import { gap, MARY, MONDAY_EVENING, startAnswers } from '../../support/rounds.js';
 
 const joinButton = (page) => page.getByRole('button', { name: /Ik loop mee/ });
 const problem = (page) => page.getByRole('alert');
-const notice = (page) => page.getByRole('status');
 
 /** Start with one round to join; `answers.signUp` is what the API says to it and may change during the test. */
 async function openStart(page, answers, more = {}) {

@@ -63,6 +63,9 @@ export const test = base.extend({
 
 export { expect };
 
+/** What the app says an action did. A screen has a status of its own while it loads. */
+export const notice = (page) => page.getByRole('status').and(page.locator('.notice-area'));
+
 /** GET /config with `loggedIn` as the answer to GET /me has it, unless the test gives it. */
 async function withLoggedIn(config, me, request) {
     const isFailure = typeof config === 'string' || Array.isArray(config);

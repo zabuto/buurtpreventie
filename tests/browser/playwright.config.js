@@ -28,7 +28,8 @@ function browser(browserName) {
 const behaviour = ENGINES.map((browserName) => ({
     name: `${browserName} behaviour`,
     testMatch: 'behaviour/*.spec.js',
-    use: { ...browser(browserName), viewport: SCREENS[2] },
+    // The app tells a phone from a zoomed window of a computer by its touch screen.
+    use: { ...browser(browserName), viewport: SCREENS[2], hasTouch: true },
 }));
 
 const looks = [

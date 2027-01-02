@@ -32,6 +32,7 @@
     --on-primary: #ffffff;
     --accent: var(--accent-in-light, #1e3a8a);
     --initials: var(--initials-in-light, var(--accent));
+    --ring: var(--ring-in-light, var(--accent));
     --tint: 0.1;
 }
 
@@ -68,6 +69,7 @@
         --on-primary: #121418;
         --accent: var(--accent-in-dark, #dbe5ff);
         --initials: var(--initials-in-dark, var(--accent));
+        --ring: var(--ring-in-dark, var(--accent));
         --tint: 0.2;
     }
 }
@@ -100,6 +102,7 @@
     --on-primary: #121418;
     --accent: var(--accent-in-dark, #dbe5ff);
     --initials: var(--initials-in-dark, var(--accent));
+    --ring: var(--ring-in-dark, var(--accent));
     --tint: 0.2;
 }
 
@@ -201,7 +204,7 @@ button {
 
 /* The oldest supported Safari does not tell a keyboard from a finger, so every focus shows. */
 :focus {
-    outline: 3px solid var(--accent);
+    outline: 3px solid var(--ring);
     outline-offset: 2px;
 }
 
@@ -211,6 +214,11 @@ button {
 
 [hidden] {
     display: none !important;
+}
+
+/* Without content it takes no room, and no gap between its neighbours. */
+.status-area:empty {
+    position: absolute;
 }
 
 .visually-hidden {
@@ -474,7 +482,7 @@ button {
 }
 
 .option input:focus + label {
-    outline: 3px solid var(--accent);
+    outline: 3px solid var(--ring);
     outline-offset: 2px;
 }
 
@@ -558,7 +566,7 @@ button {
 }
 
 .code:focus-within {
-    outline: 3px solid var(--accent);
+    outline: 3px solid var(--ring);
     outline-offset: 4px;
 }
 
@@ -666,7 +674,7 @@ button {
 
 /* The ring takes the colour of the text: the accent of the association is checked against the page, not against this. */
 .notice {
-    --accent: var(--on-notice);
+    --ring: var(--on-notice);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -1591,7 +1599,7 @@ button {
 }
 
 .check input:focus + .check-box {
-    outline: 3px solid var(--accent);
+    outline: 3px solid var(--ring);
     outline-offset: 2px;
 }
 

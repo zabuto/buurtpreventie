@@ -1,4 +1,4 @@
-import { html } from '../../vendor/lit-core.min.js';
+import { html, nothing } from '../../vendor/lit-core.min.js';
 import { NoConnection } from '../api.js';
 import { t } from '../i18n.js';
 import { icon } from './icons.js';
@@ -52,6 +52,22 @@ export function helpWithoutPage() {
 /** Something to know before filling in a form. */
 export function infoMessage(text) {
     return html`<p class="message lead" role="status">${icon('clock')}<span>${text}</span></p>`;
+}
+
+/**
+ * Tells what came of a wait or a try that leaves the focus where it is. A screen reader reads only a change in an area it
+ * knows, so it is there without content too.
+ */
+export function statusArea(content) {
+    return html`<div class="status-area" role="status">${content}</div>`;
+}
+
+/** "Try again" sends the event "retry"; when that fails too, `screen.hasFailedAgain` tells, as the page stays the same. */
+export function retryButton(screen) {
+    return html`
+        ${statusArea(screen.hasFailedAgain ? html`<p>${t('failure.again')}</p>` : nothing)}
+        <button class="button" type="button" @click=${() => screen.send('retry')}>${t('action.retry')}</button>
+    `;
 }
 
 /** What to tell when a form could not be sent; the form keeps what was filled in. */

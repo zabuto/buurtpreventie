@@ -30,3 +30,36 @@ test('the focus ring stands out on the notice, whatever the accent of the associ
     await expect(undo).toHaveCSS('outline-style', 'solid');
     expect(await ringContrast(undo)).toBeGreaterThanOrEqual(3);
 });
+
+// The API asks 3:1 of an accent on the page and on a card. The greys lie on either side of 3:1 on the darker and the
+// lighter surfaces, worked out by hand with the WCAG formula.
+for (const [colorScheme, setting, strong, tooWeak] of [
+    ['light', 'accentColor', ['#8a8a8a', 'rgb(138, 138, 138)'], '#8f8f8f'],
+    ['dark', 'accentDarkColor', ['#737373', 'rgb(115, 115, 115)'], '#727272'],
+]) {
+    const openSegments = async (page, color) => {
+        await page.emulateMedia({ colorScheme });
+        await mockApi(page, { ...startAnswers(), 'GET /config': { ...CONFIG, [setting]: color } });
+        await page.goto('/app/#/account/install-app');
+        const chosen = page.getByRole('radio', { name: 'iPhone' });
+        await chosen.focus();
+
+        return page.locator('.segments input:focus + label');
+    };
+
+    test(`the focus ring keeps an own accent that stands out on every surface in ${colorScheme} mode`, async ({ page }) => {
+        const segment = await openSegments(page, strong[0]);
+
+        await expect(segment).toHaveCSS('outline-color', strong[1]);
+    });
+
+    test(`the focus ring stands out on a surface where an own accent does not in ${colorScheme} mode`, async ({ page }) => {
+        const segment = await openSegments(page, tooWeak);
+
+        const [ring, background] = await segment.evaluate((element) => [
+            getComputedStyle(element).outlineColor,
+            getComputedStyle(element.closest('.segments')).backgroundColor,
+        ]);
+        expect(contrast(ring, background)).toBeGreaterThanOrEqual(3);
+    });
+}

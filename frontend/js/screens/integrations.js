@@ -3,6 +3,7 @@ import { call } from '../api.js';
 import { markCodeWanted } from '../components/confirmation.js';
 import { Screen } from '../components/element.js';
 import { icon } from '../components/icons.js';
+import { statusArea } from '../components/message.js';
 import { Refresh } from '../components/refresh.js';
 import { dayOf, daysAfter, formatDate } from '../dates.js';
 import { t } from '../i18n.js';
@@ -79,7 +80,7 @@ class Integrations extends Screen {
                 <p class="tile-detail">${t('integrations.intro')}</p>
                 <p class="tile-detail">${t('integrations.secret')}</p>
                 ${this.isSwitchedOff ? html`<p class="message message-warning">${icon('warning')}<span>${t('integrations.switched_off')}</span></p>` : nothing}
-                ${this.integrations ? this.renderIntegrations() : html`<p class="hint">${t('integrations.loading')}</p>`}
+                ${this.integrations && this.integrations.length > 0 ? this.renderIntegrations() : this.renderWithoutRows()}
                 ${this.isSwitchedOff ? nothing : this.renderNew()}
             </div>
         `;
@@ -92,12 +93,15 @@ class Integrations extends Screen {
         `;
     }
 
+    renderWithoutRows() {
+        return statusArea(this.integrations
+            ? html`<p class="card">${t('integrations.none')}</p>`
+            : html`<p class="hint">${t('integrations.loading')}</p>`);
+    }
+
     renderIntegrations() {
         const active = this.integrations.filter((integration) => !hasExpired(integration));
         const expired = this.integrations.filter(hasExpired);
-        if (this.integrations.length === 0) {
-            return html`<p class="card">${t('integrations.none')}</p>`;
-        }
 
         return html`
             ${active.length > 0 ? this.renderGroup('active', t('integrations.active'), active) : nothing}

@@ -248,8 +248,8 @@ test('a member can call 112 when the settings fail once more after "Try again"',
 
     await page.getByRole('button', { name: 'Opnieuw proberen' }).click();
 
-    await expect.poll(settingsAsked).toBeGreaterThan(askedBefore);
-    await page.waitForLoadState('networkidle');
+    await expect(page.getByRole('status').filter({ hasText: 'Het lukt nog niet.' })).toBeVisible();
+    expect(settingsAsked()).toBeGreaterThan(askedBefore);
     await expect(heading(page, 'Spoed en contact')).toBeVisible();
     await expect(callsTo112(page)).toHaveCount(1);
 });
@@ -266,13 +266,14 @@ test('without the settings a member reaches 112 from any page, and no page break
     await expect(callsTo112(page)).toHaveCount(1);
 });
 
-test('"Try again" that fails too leaves the page as it is', async ({ page }) => {
+test('"Try again" that fails too says so, and leaves the page as it is', async ({ page }) => {
     const calls = await mockApi(page, { ...startAnswers(), 'GET /config': [500, {}] });
     await page.goto('/app/#/account');
 
     await page.getByRole('button', { name: 'Opnieuw proberen' }).click();
 
-    await expect.poll(() => calls.filter(({ key }) => key === 'GET /me').length).toBe(2);
+    await expect(page.getByRole('status').filter({ hasText: 'Het lukt nog niet.' })).toBeVisible();
+    expect(calls.filter(({ key }) => key === 'GET /me')).toHaveLength(2);
     await expect(heading(page, 'Hier liep iets mis')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Spoed en contact' })).toBeVisible();
 });

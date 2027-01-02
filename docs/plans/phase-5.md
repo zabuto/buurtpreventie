@@ -1655,7 +1655,7 @@ betekent de drie schermen opnieuw bouwen zonder winst die de proef laat zien. Dr
 
 **Klein, voor een latere taak**
 
-- "Opnieuw proberen" dat weer mislukt, verandert niets op het scherm.
+- "Opnieuw proberen" dat weer mislukt, verandert niets op het scherm. Opgelost: de pagina zegt dat het nog niet lukt.
 - Een verzoek heeft geen tijdslimiet. Opgelost: `api.js` stopt na 10 seconden (`ANSWER_WITHIN`).
 - "Wacht een kwartier" klopt niet bij de limiet per IP-adres, die een uur telt. Opgelost: het inlogscherm noemt de tijd
   ("Wacht tot 10:42").

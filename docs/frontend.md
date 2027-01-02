@@ -284,7 +284,12 @@ reason) or `NoConnection`. `fetchFile(name)` does the same for a file and gives 
   needs a second try.
 - Closing a notice brings the focus back to where it was before the notice, or to the `<h1>` when that place is gone. After
   a tap the page does not scroll to it.
-- A `problem` and a notice are taken away and set again, so the same text is read a second time.
+- A `problem` and a notice are taken away and set again, so the same text is read a second time. A notice leaves the
+  problem, as the two may be about different rounds; the next attempt takes it away.
+- `statusArea()` tells what came of a wait or a try while the focus stays on the heading: a list that is empty, an
+  integration that is gone, a "Try again" that failed too. It is there without content as well.
+- The focus ring has the accent of the association, or the text colour when that accent stands out less than 3:1 on one
+  of the surfaces (`applyRing()` in `theme.js`).
 
 ## Texts and dates
 

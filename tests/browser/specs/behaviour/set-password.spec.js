@@ -1,6 +1,6 @@
 import { createWalker, mailedCode, PASSWORD } from '../../support/backend.js';
 import { MARY, startAnswers } from '../../support/rounds.js';
-import { clickTwice, expect, mockApi, test } from '../../support/test.js';
+import { clickTwice, expect, mockApi, notice, test } from '../../support/test.js';
 
 const FIFTEEN = 'lantern bicycle';
 const CHALLENGE = '0123456789abcdef0123456789abcdef';
@@ -86,7 +86,7 @@ test('a saved password leads to Start, which says so, and the back button does n
     await clickTwice(page, save(page));
 
     await expect(start(page)).toBeVisible();
-    await expect(page.getByRole('status')).toHaveText('Je wachtwoord is opgeslagen.');
+    await expect(notice(page)).toHaveText('Je wachtwoord is opgeslagen.');
     expect(saved(calls)).toEqual([{ password: FIFTEEN }]);
     await page.goBack();
     await expect(heading(page)).toHaveCount(0);
@@ -200,7 +200,7 @@ test('a page opened after the fifteen minutes asks for the code first, and then 
     await password(page).fill(FIFTEEN);
     await save(page).click();
     await expect(start(page)).toBeVisible();
-    await expect(page.getByRole('status')).toHaveText('Je wachtwoord is opgeslagen.');
+    await expect(notice(page)).toHaveText('Je wachtwoord is opgeslagen.');
     expect(asked(calls)).toEqual([{ email: 'mary@example.org' }]);
     expect(confirmed(calls)).toEqual([{ challengeId: CHALLENGE, code: '48291375' }]);
     expect(saved(calls)).toEqual([{ password: FIFTEEN }]);
@@ -384,5 +384,5 @@ test('a walker whose phone kept only "stay logged in" sets a password after the 
     await password(page).fill(PASSWORD);
     await save(page).click();
 
-    await expect(page.getByRole('status')).toHaveText('Je wachtwoord is opgeslagen.');
+    await expect(notice(page)).toHaveText('Je wachtwoord is opgeslagen.');
 });

@@ -80,11 +80,13 @@
         var line = add(button, 'span', '', 'copy-hint');
         addCopyIcon(line);
         var hint = add(line, 'span', texts['unsupported.copy']);
-        hint.setAttribute('role', 'status');
+        // A screen reader takes what is in a button for its name, and does not tell a change there.
+        var status = add(parent, 'span', '', 'visually-hidden');
+        status.setAttribute('role', 'status');
         button.onclick = function () {
-            if (copy('https://' + address)) {
-                hint.textContent = texts['unsupported.copied'];
-            }
+            var outcome = texts[copy('https://' + address) ? 'unsupported.copied' : 'unsupported.not_copied'];
+            hint.textContent = outcome;
+            status.textContent = outcome;
         };
         // Firefox leaves a button that is partly below the edge where it is. Only for Tab: a tap must not move the page.
         button.onkeyup = function (event) {

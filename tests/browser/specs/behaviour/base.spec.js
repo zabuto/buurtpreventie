@@ -59,7 +59,8 @@ test('texts that never arrive show the notice that the app does not load after t
 
     await page.clock.runFor(10_000);
 
-    await expect(page.locator('#load-failure')).toBeInViewport();
+    await expect(page.getByRole('alert')).toBeInViewport();
+    await expect(page.getByRole('alert')).toContainText('De app kan niet laden.');
 });
 
 test('texts of the member that never arrive leave a page to try again on', async ({ page }) => {

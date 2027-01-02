@@ -35,9 +35,12 @@ function keepLanguage(member) {
     }
 }
 
-/** A phone belongs to one person and stays logged in. A wider screen may be shared, so there the session is short. */
+/**
+ * A phone belongs to one person and stays logged in. A wider screen may be shared, so there the session is short. Zoom
+ * makes the window of a computer as narrow as a phone, so the width counts only with a touch screen.
+ */
 export function remembersDevice() {
-    return window.matchMedia('(max-width: 767px)').matches;
+    return window.matchMedia('(max-width: 767px) and (pointer: coarse)').matches;
 }
 
 // A browser that refuses storage still gets to log in, as long as the page stays open.

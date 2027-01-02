@@ -30,9 +30,12 @@ export class Announcements {
         this.set({ notice: null, problem: null });
     }
 
-    /** Takes the old text away first, as `showProblem()` does, so a screen reader also reads the same text a second time. */
+    /**
+     * Takes the old text away first, as `showProblem()` does, so a screen reader also reads the same text a second time.
+     * A problem stays: it may be about another round than the one that worked.
+     */
     async showNotice(notice) {
-        this.clear();
+        this.set({ notice: null });
         this.placeBeforeNotice = null;
         await this.app.updateComplete;
         this.set({ notice });

@@ -506,6 +506,12 @@ versions follow [Semantic Versioning](https://semver.org/).
 - With 400% zoom or a very large text the tabs scroll along with the page and a message stays in view, unless it would
   cover more than two thirds of the screen.
 - The chosen phone on the page about installing the app has a border that stands out.
+- A sign-up that works leaves the message about another round that was refused.
+- A screen reader tells that a list is empty, that an integration is gone, that the app cannot load and that "Try again"
+  failed once more.
+- The focus ring stands out on every surface, also with a light accent of the association.
+- Only a device with a touch screen and the width of a phone stays logged in for 90 days by itself.
+- The page for an old browser says when the address cannot be copied.
 - A walker whose role was taken away while Start was open reads that they may not sign up, and the button goes.
 - A logout in another tab leaves an invitation on the screen, without the details of the member who logged out.
 - A tap on a tab or on the button that closes a message never changes a choice that lies under it.
