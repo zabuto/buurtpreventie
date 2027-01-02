@@ -122,4 +122,17 @@ final class StatisticsPeriodTest extends TestCase
 
         $this->assertSame(['2027-03-28T01:00:00+01:00', '2027-03-28T03:00:00+02:00'], [$previous->from->format(\DATE_ATOM), $previous->to->format(\DATE_ATOM)]);
     }
+
+    /**
+     * On 25 October 2026 the hour from 02:00 comes twice, and this year starts in the second one.
+     */
+    #[Test]
+    public function it_compares_a_year_that_starts_in_the_repeated_hour_with_as_many_days_before(): void
+    {
+        $year = new StatisticsPeriod(new DateTimeImmutable('2026-10-25T02:00:00+01:00'), new DateTimeImmutable('2027-10-26T02:00:00+02:00'));
+
+        $previous = $year->previous();
+
+        $this->assertSame(['2025-10-24T02:00:00+02:00', '2026-10-25T02:00:00+01:00'], [$previous->from->format(\DATE_ATOM), $previous->to->format(\DATE_ATOM)]);
+    }
 }

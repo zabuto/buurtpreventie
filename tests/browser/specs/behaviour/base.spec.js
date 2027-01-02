@@ -52,7 +52,7 @@ test('texts that never arrive show the notice that the app does not load after t
 
     await page.clock.runFor(10_000);
 
-    await expect(page.locator('#load-failure')).toBeVisible();
+    await expect(page.locator('#load-failure')).toBeInViewport();
 });
 
 test('texts of the member that never arrive leave a page to try again on', async ({ page }) => {
@@ -149,7 +149,7 @@ test.describe('when a file of the app does not arrive', () => {
 
             await page.goto('/app/');
 
-            await expect(page.getByText('De app kan niet laden.')).toBeVisible();
+            await expect(page.getByText('De app kan niet laden.')).toBeInViewport();
             await expect(page.locator('h1')).toHaveCount(0);
         });
     }
@@ -175,6 +175,6 @@ test.describe('without JavaScript', () => {
 
         // getByText() passes over a noscript element.
         await expect(page.locator('noscript p')).toContainText('Zet JavaScript aan');
-        await expect(page.locator('noscript p')).toBeVisible();
+        await expect(page.locator('noscript p')).toBeInViewport();
     });
 });

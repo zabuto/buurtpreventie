@@ -397,3 +397,35 @@ test('a walker signs up and takes it back with the keyboard alone', async ({ pag
 
     expect(calls.map((call) => call.key.split(' ')[0]).filter((method) => method !== 'GET')).toEqual(['PUT', 'DELETE']);
 });
+
+/** Opens Start with two open rounds, and refreshes it after `place` got the focus and the first round left. */
+async function refreshWithoutTheFirst(page, place, left) {
+    const first = gap('2026-11-17T19:00:00Z', ['Peter']);
+    const second = gap('2026-11-18T19:00:00Z', ['Ruth']);
+    let gaps = [first, second];
+    await page.clock.install({ time: MONDAY_EVENING });
+    await mockApi(page, { ...startAnswers(), 'GET /staffing-gaps': () => ({ gaps }) });
+    await page.goto('/app/');
+    await place.focus();
+    gaps = left === 'nothing' ? [] : [second];
+
+    await page.clock.fastForward('01:01');
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await expect(open(page).getByRole('article')).toHaveCount(gaps.length);
+}
+
+test('a refresh leaves the focus on the round it was on', async ({ page }) => {
+    const wednesday = page.getByRole('button', { name: /Ik loop mee, .*18 november/ });
+
+    await refreshWithoutTheFirst(page, wednesday, 'the second');
+
+    await expect(wednesday).toBeFocused();
+});
+
+for (const left of ['the second', 'nothing']) {
+    test(`a refresh without the round that has the focus moves it to the heading when it leaves ${left}`, async ({ page }) => {
+        await refreshWithoutTheFirst(page, page.getByRole('button', { name: /Ik loop mee, .*17 november/ }), left);
+
+        await expect(page.getByRole('heading', { name: 'Loopmaatje nodig' })).toBeFocused();
+    });
+}

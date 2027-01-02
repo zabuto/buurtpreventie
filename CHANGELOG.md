@@ -486,6 +486,7 @@ versions follow [Semantic Versioning](https://semver.org/).
   body, so a misspelled argument never reads as a success.
 - `GET /api/v1/stats` and `round_statistics` compare a week in which the clocks change with the whole week before, and
   take every period of up to 366 days.
+- The export of own data reads all reports of a member, with their rounds and outcomes, in one query.
 - "Stay logged in" survives a limit on failed logins that others on the same network reached, and an invitation that has
   ended.
 - A login that cannot be recorded in the audit log starts no session.
@@ -496,6 +497,11 @@ versions follow [Semantic Versioning](https://semver.org/).
 - A screen reader reads the error of a field also after Enter in that field.
 - The other tabs of a browser show the member who logged in last, also when the app could not be loaded right after that
   login.
+- The message that the app cannot load, and the one that asks for JavaScript, are at the top of the screen and not below
+  an empty one.
+- A refresh of Start keeps the focus on the round it was on, and moves it to the heading when that round is gone.
+- With 400% zoom the notice that an action worked is in view.
+- A logout in one tab also ends a login that another tab was opening a page for.
 - A change that the API refuses for one field is told also to somebody who left the page before the answer came.
 - Creating an integration right after a login keeps the focus on the page, and a page that was cancelled while it saved
   a password sends no code.

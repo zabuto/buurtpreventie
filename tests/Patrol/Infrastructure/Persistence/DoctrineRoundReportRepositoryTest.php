@@ -15,6 +15,7 @@ use App\Shared\Domain\Channel;
 use App\Shared\Domain\NotFound;
 use App\Tests\Database\TestDatabase;
 use DateTimeImmutable;
+use Doctrine\Bundle\DoctrineBundle\Middleware\BacktraceDebugDataHolder;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
 use PHPUnit\Framework\Attributes\Group;
@@ -117,6 +118,49 @@ final class DoctrineRoundReportRepositoryTest extends KernelTestCase
         $read = $this->locked($report->id());
 
         $this->assertSame([$name, OutcomeKind::Remarks], [$read->outcome()->name(), $read->outcome()->kind()]);
+    }
+
+    /**
+     * The export of a member names the round and the outcome of every report.
+     */
+    #[Test]
+    public function it_reads_the_reports_of_an_author_with_their_round_and_outcome_in_one_query(): void
+    {
+        $author = Uuid::v7();
+        foreach (['2026-11-10T21:00:00+00:00', '2026-11-11T21:00:00+00:00'] as $startsAt) {
+            $walker = Uuid::v7();
+            $outcome = Outcome::create('Opmerkingen ' . Uuid::v7()->toBase58(), OutcomeKind::Remarks);
+            $round = Round::plan(
+                new RoundStart(new DateTimeImmutable($startsAt)),
+                $walker,
+                new StaffingRule(minimumWalkers: 2, maximumWalkers: 7),
+                new DateTimeImmutable('2026-11-01T12:00:00+00:00'),
+            );
+            $round->signUp(Uuid::v7(), new DateTimeImmutable('2026-11-01T12:00:00+00:00'));
+            $round->submitReport($author, $outcome, null, new DateTimeImmutable('2026-11-12T12:00:00+00:00'), Channel::Web);
+            $this->entityManager->persist($outcome);
+            $this->entityManager->persist($round);
+        }
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+        $queries = self::getContainer()->get('doctrine.debug_data_holder');
+        // @phpstan-ignore method.alreadyNarrowedType (PHPStan reads the type from the container, Mago does not)
+        $this->assertInstanceOf(BacktraceDebugDataHolder::class, $queries);
+        $queries->reset();
+
+        $read = \array_map(
+            static fn(RoundReport $report): array => [$report->round()->startsAt()->format('Y-m-d'), $report->outcome()->kind()],
+            $this->repository->byAuthor($author),
+        );
+
+        $this->assertSame(
+            [
+                ['2026-11-10', OutcomeKind::Remarks],
+                ['2026-11-11', OutcomeKind::Remarks],
+            ],
+            $read,
+        );
+        $this->assertCount(1, $queries->getData()['default'] ?? []);
     }
 
     #[Test]

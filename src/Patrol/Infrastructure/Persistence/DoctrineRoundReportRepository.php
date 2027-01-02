@@ -40,9 +40,14 @@ final readonly class DoctrineRoundReportRepository implements RoundReportReposit
     #[Override]
     public function byAuthor(Uuid $authorId): array
     {
+        /** @var list<RoundReport> */
         return $this->entityManager
-            ->getRepository(RoundReport::class)
-            ->findBy(['authorId' => $authorId], ['reportedAt' => 'ASC', 'id' => 'ASC'])
+            ->createQuery(\sprintf(
+                'SELECT rr, r, o FROM %s rr JOIN rr.round r JOIN rr.outcome o WHERE rr.authorId = :author ORDER BY rr.reportedAt, rr.id',
+                RoundReport::class,
+            ))
+            ->setParameter('author', $authorId, 'uuid')
+            ->getResult()
         ;
     }
 }

@@ -12,7 +12,8 @@ use DateTimeImmutable;
  */
 final readonly class Sightings
 {
-    public const string ISSUES = 'https://api.github.com/repos/zabuto/buurtpreventie/issues?creator=app%2Fgithub-actions&state=all&per_page=100';
+    public const string ISSUES =
+        'https://api.github.com/repos/zabuto/buurtpreventie/issues?creator=app%2Fgithub-actions&state=all&per_page=' . WorkflowIssues::PER_PAGE;
 
     /**
      * @param array<string, array<string, DateTimeImmutable>> $moments version => commit => first seen
@@ -22,10 +23,10 @@ final readonly class Sightings
     ) {
     }
 
-    public static function parse(string $json): self
+    public static function parse(string ...$pages): self
     {
         $moments = [];
-        foreach (WorkflowIssues::parse($json) as ['title' => $title, 'opened' => $opened]) {
+        foreach (\array_merge(...\array_map(WorkflowIssues::parse(...), \array_values($pages))) as ['title' => $title, 'opened' => $opened]) {
             if (1 !== \preg_match('/^Lit (\d+\.\d+\.\d+) at ([0-9a-f]{40})$/D', $title, $match)) {
                 continue;
             }

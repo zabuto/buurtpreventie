@@ -123,6 +123,23 @@ final class VendorLitCommandTest extends TestCase
         $this->assertSame(0, $result->exitCode);
     }
 
+    #[Test]
+    public function it_refuses_a_moved_tag_that_only_a_later_page_of_the_issues_shows(): void
+    {
+        $newer = \array_fill(0, 99, ['9.9.9', \str_repeat('c', 40), '2026-12-01T00:00:00Z']);
+
+        $result = $this->command([
+            ...LitSources::bodies(),
+            LitSources::ISSUES => LitSources::issues($newer),
+            LitSources::ISSUES . '&page=2' => LitSources::issues([
+                ['3.3.3', LitSources::COMMIT, '2026-06-01T00:00:00Z'],
+                ['3.3.3', \str_repeat('a', 40), '2026-05-14T00:00:00Z'],
+            ]),
+        ])->run(['3.3.3']);
+
+        $this->assertRefused("The tag of Lit 3.3.3 moved to another commit.\n", $result);
+    }
+
     /**
      * @return iterable<string, array{string, string}>
      */

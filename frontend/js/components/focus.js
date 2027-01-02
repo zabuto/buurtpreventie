@@ -25,7 +25,8 @@ export class FocusInView {
         if (event.key !== 'Tab' || !element.closest('main')) {
             return;
         }
-        const [topBar, bottomBar] = [this.host.querySelector('.problem-bar'), this.host.querySelector('.bottom')];
+        // The notice comes before the tabs, so its area is the top of both; a page for an unknown visitor has tabs alone.
+        const [topBar, bottomBar] = [this.host.querySelector('.problem-bar'), this.host.querySelector('.notice-area, .tabs')];
         const start = topBar ? Math.max(0, topBar.getBoundingClientRect().bottom) : 0;
         const end = bottomBar ? Math.min(window.innerHeight, bottomBar.getBoundingClientRect().top) : window.innerHeight;
 

@@ -28,7 +28,7 @@ final readonly class LitReleases
     public function all(): array
     {
         $publications = NpmTimes::parse($this->fetcher->get(self::NPM));
-        $sightings = Sightings::parse($this->fetcher->get(Sightings::ISSUES));
+        $sightings = Sightings::parse(...$this->pagesOfIssues());
 
         $releases = [];
         foreach (DistTags::parse($this->fetcher->get(self::TAGS)) as $version => $commit) {
@@ -40,6 +40,21 @@ final readonly class LitReleases
         }
 
         return $releases;
+    }
+
+    /**
+     * Every page, as the oldest issues tell whether a tag moved.
+     *
+     * @return non-empty-list<string>
+     */
+    private function pagesOfIssues(): array
+    {
+        $pages = [$this->fetcher->get(Sightings::ISSUES)];
+        while (WorkflowIssues::fillAPage($pages[\count($pages) - 1])) {
+            $pages[] = $this->fetcher->get(Sightings::ISSUES . '&page=' . (\count($pages) + 1));
+        }
+
+        return $pages;
     }
 
     /**

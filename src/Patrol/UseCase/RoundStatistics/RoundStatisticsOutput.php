@@ -43,8 +43,8 @@ final readonly class RoundStatisticsOutput
      *     incidents: int,
      *     walkedPercentage: float|null,
      *     notWalkedPercentage: float|null,
-     * } $previous the same counts for the period to compare with: as many whole months before, or one just as long
-     *            right before
+     * } $previous the same counts for the period to compare with: as many whole months before, or one of as many
+     *            days right before
      */
     public function __construct(
         public string $from,
