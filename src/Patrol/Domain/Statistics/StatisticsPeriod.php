@@ -18,27 +18,34 @@ final readonly class StatisticsPeriod
      */
     private const int MAXIMUM_DAYS = 366;
 
-    /**
-     * @throws InvalidPeriod for a period that does not end after its start or lasts longer than a year
-     */
-    public function __construct(
+    private function __construct(
         public DateTimeImmutable $from,
         public DateTimeImmutable $to,
     ) {
+    }
+
+    /**
+     * @throws InvalidPeriod for a period that does not end after its start or lasts longer than a year
+     */
+    public static function between(DateTimeImmutable $from, DateTimeImmutable $to): self
+    {
         if ($to <= $from) {
             throw new InvalidPeriod(\sprintf('The period from %s does not end after its start.', $from->format(\DATE_ATOM)));
         }
 
-        if (self::onTheClock($to) > self::onTheClock(LocalTime::of($from)->modify(\sprintf('+%d days', self::MAXIMUM_DAYS)))) {
+        if ($to > LocalTime::of($from)->modify(\sprintf('+%d days', self::MAXIMUM_DAYS))) {
             throw new InvalidPeriod(\sprintf('The period from %s lasts longer than %d days.', $from->format(\DATE_ATOM), self::MAXIMUM_DAYS));
         }
+
+        return new self($from, $to);
     }
 
     /**
      * The period to compare with: whole local months compare with as many months before, so October compares with
      * all of September; any other period with one of as many days right before it. Days count on the local clock, so the
      * week in which the clocks change compares with the whole week before. A period within a day counts in seconds: an
-     * hour counted on the clock can fall in the one the clocks skip.
+     * hour counted on the clock can fall in the one the clocks skip. The limit of a year is for what a client asks: around
+     * a change of the clocks the period before the longest one can be an hour longer.
      */
     public function previous(): self
     {
@@ -57,16 +64,6 @@ final readonly class StatisticsPeriod
             $from->modify(\sprintf('-%d days -%d hours -%d minutes -%d seconds', (int) $length->days, $length->h, $length->i, $length->s)),
             $this->from,
         );
-    }
-
-    /**
-     * The time a local clock shows, in seconds. It is the same for two instants in the hour that comes twice.
-     */
-    private static function onTheClock(DateTimeImmutable $instant): int
-    {
-        $local = LocalTime::of($instant);
-
-        return $local->getTimestamp() + $local->getOffset();
     }
 
     private static function wholeMonths(DateTimeImmutable $from, DateTimeImmutable $to): ?int

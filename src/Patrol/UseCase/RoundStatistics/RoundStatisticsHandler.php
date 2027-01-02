@@ -36,7 +36,7 @@ final readonly class RoundStatisticsHandler
     {
         $this->authorization->denyUnlessGranted('round.statistics');
 
-        $period = new StatisticsPeriod(new DateTimeImmutable($input->from), new DateTimeImmutable($input->to));
+        $period = StatisticsPeriod::between(new DateTimeImmutable($input->from), new DateTimeImmutable($input->to));
         $grouping = StatisticsGrouping::from($input->groupBy);
         $now = $this->clock->now();
         $rounds = $this->rounds->between($period->from, $period->to);

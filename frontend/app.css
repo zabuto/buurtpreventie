@@ -605,6 +605,15 @@ button {
     min-width: 0;
 }
 
+/* With a large text the icon, the text and the button each get a line. */
+.problem-bar {
+    flex-wrap: wrap;
+}
+
+.problem-bar > span {
+    flex-basis: 8em;
+}
+
 .message-error,
 .problem-bar {
     border-color: var(--error-line);
@@ -920,6 +929,20 @@ button {
         position: sticky;
         bottom: 0;
     }
+}
+
+/* The same for bars that a large text makes high; js/components/bars.js sets the class. */
+.bars-scroll .bottom {
+    display: contents;
+}
+
+.bars-scroll .problem-bar {
+    position: static;
+}
+
+.bars-scroll .notice-area-brief {
+    position: sticky;
+    bottom: 0;
 }
 
 /* Screens */

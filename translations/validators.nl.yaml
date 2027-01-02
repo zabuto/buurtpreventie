@@ -1,2 +1,3 @@
 # Validation messages of this app by their English text; Symfony brings its own. B1 Dutch, as members read them.
 'This value should be a colour such as #1f5f8b.': 'Deze waarde moet een kleurcode zijn, zoals #1f5f8b.'
+'This name should be one line without a web address.': 'Gebruik een naam van één regel, zonder webadres.'

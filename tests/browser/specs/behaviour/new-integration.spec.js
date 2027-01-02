@@ -236,6 +236,17 @@ test('a value the API refuses is told at its field', async ({ page }) => {
     await expect(name(page)).toHaveAccessibleDescription('Deze naam is te lang.');
 });
 
+test('a name that holds a secret code is told at its field', async ({ page }) => {
+    const reason = 'In deze naam staat een geheime code. Kies een andere naam.';
+    await openForm(page, { 'POST /me/tokens': refused('name_holds_secret', { title: reason }) });
+    await name(page).fill('Weekly script');
+
+    await create(page).click();
+
+    await expect(name(page)).toBeFocused();
+    await expect(name(page)).toHaveAccessibleDescription(reason);
+});
+
 for (const [state, answer, message] of [
     ['the app fails', [500, {}], 'Er ging iets mis. Probeer het opnieuw.'],
     ['there is no connection', 'no connection', 'Geen internet. Probeer het opnieuw als je weer internet hebt.'],
