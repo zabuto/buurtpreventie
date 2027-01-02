@@ -288,9 +288,8 @@ source, SHA-256 and release date; `VendoredLibraryTest` fails when the file diff
 The commits of `lit/dist` are unsigned. Two sources catch tampering on the way or at the CDN; against a hijacked
 repository only the cooldown helps, as for Composer packages. It counts from the issue "Lit <version> at <commit>" that
 the weekly job opens when it first sees that commit: npm tells the age of the version only, and whoever pushes a tag sets
-the date of its commit. Only issues of `github-actions[bot]` count, open or closed, among its newest hundred. When such an
-issue is gone, the job opens a new one and the cooldown starts there. A tag that moved stays refused; take a later
-version.
+the date of its commit. Only issues of `github-actions[bot]` count, open or closed. When such an issue is gone, the job
+opens a new one and the cooldown starts there. A tag that moved stays refused; take a later version.
 
 The weekly job opens an issue for a newer release; when it cannot read a source, the issue holds the status of the
 answer. It sends the token of the workflow to the GitHub API only: that API limits requests without a token per IP

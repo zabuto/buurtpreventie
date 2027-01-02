@@ -71,7 +71,11 @@ export class Announcements {
 
     /** The area is there without a notice too: a screen reader only reads a change in a live region it already knows. */
     renderNotice() {
-        return html`<div class="notice-area" role="status">${this.notice ? this.renderNoticeText(this.notice) : nothing}</div>`;
+        const isBrief = this.notice && !this.notice.action;
+
+        return html`
+            <div class="notice-area ${isBrief ? 'notice-area-brief' : ''}" role="status">${this.notice ? this.renderNoticeText(this.notice) : nothing}</div>
+        `;
     }
 
     renderNoticeText({ text, action }) {

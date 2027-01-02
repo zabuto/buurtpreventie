@@ -19,6 +19,13 @@ test('every file of the frontend carries the headers of frontend/.htaccess', asy
     }
 });
 
+test('an answer of the app does not name PHP and its version', async ({ request }) => {
+    const answer = await request.get('/api/v1/health');
+
+    expect(answer.status()).toBe(200);
+    expect(answer.headers()).not.toHaveProperty('x-powered-by');
+});
+
 test('the app shows the name the association set', async ({ page }) => {
     const config = page.waitForResponse('**/api/v1/config');
 

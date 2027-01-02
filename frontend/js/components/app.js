@@ -193,6 +193,16 @@ class App extends Element {
         }
     }
 
+    /** Takes the page away and renders it anew, so no field keeps what somebody typed. */
+    async startPageAfresh() {
+        if (!this.isReady) {
+            return;
+        }
+        this.isReady = false;
+        await this.updateComplete;
+        this.isReady = true;
+    }
+
     /** Without the settings no page but SOS and contact can show, so that failure stays. */
     clearFailure() {
         if (this.config) {

@@ -70,7 +70,8 @@ run('openssl', [
 
 // Without the E in variables_order the built-in server hides the environment from Symfony, and a .env.local would decide
 // which database and mail server the tests use. A process group of its own lets the workers stop with the server.
-const app = spawn(php, ['-d', 'variables_order=EGPCS', '-S', `127.0.0.1:${APP_PORT}`, '-t', 'public', 'tests/browser/server.php'], {
+// With expose_php on, PHP names its version in a header that the app has to remove.
+const app = spawn(php, ['-d', 'variables_order=EGPCS', '-d', 'expose_php=1', '-S', `127.0.0.1:${APP_PORT}`, '-t', 'public', 'tests/browser/server.php'], {
     cwd: projectRoot,
     env: environmentFor('prod'),
     detached: true,

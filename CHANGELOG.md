@@ -501,7 +501,9 @@ versions follow [Semantic Versioning](https://semver.org/).
   an empty one.
 - A refresh of Start keeps the focus on the round it was on, and moves it to the heading when that round is gone.
 - With 400% zoom the notice that an action worked is in view.
-- A logout in one tab also ends a login that another tab was opening a page for.
+- A tap on a tab or on the button that closes a message never changes a choice that lies under it.
+- The arrows between choices keep the choice clear of the tab bar.
+- A logout in one tab also ends a login or a start that another tab was opening a page for, and empties its login page.
 - A change that the API refuses for one field is told also to somebody who left the page before the answer came.
 - Creating an integration right after a login keeps the focus on the page, and a page that was cancelled while it saved
   a password sends no code.

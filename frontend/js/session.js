@@ -152,8 +152,8 @@ export class Session {
         this.expiredEmail = '';
         this.endedInvitation = '';
         this.isLoggingOut = false;
-        /** Marks the latest login of which the page is not there yet, or null. */
-        this.opening = null;
+        /** How many logouts there were: an answer asked for before one tells nothing about who is there after it. */
+        this.logouts = 0;
         app.addEventListener('signed-in', (event) => this.open(event.detail));
         app.addEventListener('invitation-ended', (event) => this.refuseInvitation(event.detail.text));
         app.addEventListener('code-requested', () => this.openCodePage());
@@ -170,8 +170,10 @@ export class Session {
      */
     async restore({ isVisitor, isOutdated }) {
         forgetExpiredCodeRequest();
+        const { logouts } = this;
         try {
-            this.member = isVisitor ? null : await loadMember();
+            const member = isVisitor ? null : await loadMember();
+            this.member = this.logouts === logouts ? member : null;
         } catch (error) {
             if (!isOutdated()) {
                 this.isVisitor = false;
@@ -186,7 +188,12 @@ export class Session {
         this.isVisitor = false;
         const own = languageOf(this.member);
         if (this.app.config && own !== language()) {
-            this.app.applySettings(await this.app.loadSettings(own));
+            const settings = await this.app.loadSettings(own);
+            if (this.logouts !== logouts) {
+                this.welcomeVisitor();
+                return;
+            }
+            this.app.applySettings(settings);
         }
         this.app.clearFailure();
         this.app.requestUpdate();
@@ -212,8 +219,7 @@ export class Session {
      * so an answer that arrives after it shows nothing of the member.
      */
     async open(detail) {
-        const opening = Symbol('opening');
-        this.opening = opening;
+        const { logouts } = this;
         const path = (detail && detail.returnTo) || this.returnPath();
         this.member = null;
         this.isVisitor = false;
@@ -225,10 +231,9 @@ export class Session {
             }
             memberId = member.id;
             const settings = await this.app.loadSettings(languageOf(member));
-            if (this.opening !== opening) {
+            if (this.logouts !== logouts) {
                 return;
             }
-            this.opening = null;
             forgetCodeRequest();
             this.expiredEmail = '';
             this.endedInvitation = '';
@@ -238,10 +243,9 @@ export class Session {
             this.app.requestUpdate();
             keepLanguage(member);
         } catch (error) {
-            if (this.opening !== opening) {
+            if (this.logouts !== logouts) {
                 return;
             }
-            this.opening = null;
             this.app.showFailure(error);
         }
         announce(LOGIN, memberId);
@@ -249,7 +253,7 @@ export class Session {
 
     /**
      * Somebody logged in elsewhere in this browser: every request is theirs from then on, so the page is too. After a
-     * logout there, nothing of the member stays here either.
+     * logout there, nothing of the member stays here either, also while this tab still asks who is there.
      */
     followOtherTab({ key, newValue }) {
         if (!newValue) {
@@ -257,7 +261,7 @@ export class Session {
         }
         if (key === LOGIN && newValue !== (this.member && this.member.id)) {
             location.reload();
-        } else if (key === LOGOUT && (this.member || this.opening || this.expiredEmail)) {
+        } else if (key === LOGOUT && (!this.isVisitor || this.expiredEmail)) {
             this.app.announcements.clear();
             this.leave();
         }
@@ -315,14 +319,15 @@ export class Session {
     }
 
     /**
-     * The next person on this device may be another one, so the login page has no address filled in and leads to Start.
+     * The next person on this device may be another one, so the login page has nothing filled in and leads to Start.
      */
     leave() {
+        this.logouts += 1;
         forgetCodeRequest();
-        this.opening = null;
         this.expiredEmail = '';
         this.showVisitor();
         this.app.moveTo('/login');
+        this.app.startPageAfresh();
     }
 
     /** Logs out at the walker's own request. */

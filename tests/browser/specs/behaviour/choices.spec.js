@@ -77,3 +77,39 @@ for (const [screen, first, second] of [
         await expect(next).toBeChecked();
     });
 }
+
+/** Opens Display on a small phone with a large text, where the choices pass under the tab bar. */
+async function openLargeDisplay(page) {
+    await page.setViewportSize({ width: 320, height: 400 });
+    await openScreen(page, 'display', 'light');
+    await page.getByRole('group', { name: 'Tekstgrootte' }).getByRole('radio', { name: 'Extra groot', exact: true }).check();
+}
+
+test('a tap on a tab opens its page, also above a choice that is under the tab bar', async ({ page }) => {
+    await openLargeDisplay(page);
+    const tab = page.getByRole('link', { name: 'Kalender' });
+    const light = page.getByRole('radio', { name: 'Licht', exact: true });
+    const wanted = await tab.boundingBox();
+    await light.evaluate((element, y) => {
+        const box = element.getBoundingClientRect();
+        window.scrollBy(0, box.top + box.height / 2 - y);
+    }, wanted.y + wanted.height / 2);
+
+    await page.mouse.click(wanted.x + wanted.width / 2, wanted.y + wanted.height / 2);
+
+    await expect(page).toHaveURL(/#\/calendar$/);
+});
+
+test('the choice that the arrows reach is not under the tab bar', async ({ page }) => {
+    await openLargeDisplay(page);
+    const first = page.getByRole('radio', { name: /^Zoals mijn telefoon Nu/ });
+    await first.focus();
+    await first.evaluate((element) => window.scrollBy(0, element.getBoundingClientRect().bottom - document.querySelector('.tabs').getBoundingClientRect().top + 12));
+
+    await page.keyboard.press('ArrowDown');
+
+    const light = page.getByRole('radio', { name: 'Licht', exact: true });
+    await expect(light).toBeFocused();
+    const isClear = () => light.evaluate((element) => element.getBoundingClientRect().bottom <= document.querySelector('.tabs').getBoundingClientRect().top);
+    await expect.poll(isClear).toBe(true);
+});

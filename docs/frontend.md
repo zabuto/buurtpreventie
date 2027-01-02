@@ -268,10 +268,10 @@ reason) or `NoConnection`. `fetchFile(name)` does the same for a file and gives 
   button when a code has ended. Do this after `await this.updateComplete`.
 - Lit gives the element of a list item that left to the next item, with the focus on it. `Start` therefore moves the
   focus along with its round when a refresh changes the list, and to the heading when the round is gone.
-- On a screen lower than 24em, as with 400% zoom, the tab bar and the message at the top scroll along with the page. The
-  notice stays at the bottom of the screen, as it leaves after six seconds.
-- `FocusInView` scrolls what Tab reaches clear of the message at the top and the notice and tab bar at the bottom, which
-  Safari and Firefox do not do by themselves.
+- On a screen lower than 24em, as with 400% zoom, the tab bar, the message at the top and a notice with a button scroll
+  along with the page. A notice without a button stays at the bottom of the screen, as it leaves after six seconds.
+- `FocusInView` scrolls what Tab reaches, or an arrow between choices, clear of the message at the top and the notice and
+  tab bar at the bottom, which Safari and Firefox do not do by themselves.
 - The live region for notices (`role="status"`) is on the page before there is a notice, because a screen reader reads
   only changes in a region it knows. A notice with a button stays until the next notice or page; one without a button
   goes after six seconds.
