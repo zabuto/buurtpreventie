@@ -362,7 +362,7 @@ final class ConcurrentAuditChainTest extends KernelTestCase
                 'SELECT COUNT(*) FROM information_schema.PROCESSLIST WHERE DB = DATABASE() AND ID <> CONNECTION_ID() AND INFO LIKE ?',
                 [$statement],
             );
-            $this->assertIsNumeric($waiting);
+            \assert(\is_numeric($waiting), 'COUNT(*) gives a number.');
             if (0 < (int) $waiting) {
                 return true;
             }

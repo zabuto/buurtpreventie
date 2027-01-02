@@ -16,10 +16,11 @@ use App\Patrol\Domain\Round\WalkerRoundView;
 use App\Shared\Domain\NotFound;
 use DateTimeImmutable;
 use Doctrine\DBAL\ArrayParameterType;
-use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query;
+use Doctrine\ORM\Query\ResultSetMappingBuilder;
 use Doctrine\ORM\QueryBuilder;
+use Doctrine\ORM\TransactionRequiredException;
 use Override;
 use Symfony\Component\Uid\Uuid;
 
@@ -57,23 +58,10 @@ final readonly class DoctrineRoundRepository implements RoundRepository
         ;
     }
 
-    /**
-     * One locking query fetches the round with its walkers. The refresh hint makes it overwrite walkers the entity
-     * manager loaded earlier, which a plain read may have taken from an older snapshot.
-     */
     #[Override]
     public function getForUpdate(Uuid $id): Round
     {
-        /** @var Round|null $round */
-        $round = $this->entityManager
-            ->createQuery(\sprintf('SELECT r, p FROM %s r LEFT JOIN r.participations p WHERE r.id = :id', Round::class))
-            ->setParameter('id', $id, 'uuid')
-            ->setLockMode(LockMode::PESSIMISTIC_WRITE)
-            ->setHint(Query::HINT_REFRESH, true)
-            ->getOneOrNullResult()
-        ;
-
-        return $round ?? throw NotFound::forId('round', $id);
+        return $this->lockedForUpdate([$id->toBinary()])[0] ?? throw NotFound::forId('round', $id);
     }
 
     #[Override]
@@ -178,21 +166,50 @@ final readonly class DoctrineRoundRepository implements RoundRepository
     }
 
     /**
+     * One locking query fetches the rounds with their walkers. The refresh hint makes it overwrite walkers the entity
+     * manager loaded earlier, which a plain read may have taken from an older snapshot.
+     *
+     * The lock on the walkers also covers the place beside them in the index that the database reads, and the database
+     * picks that index by its version and its data. In the unique one on round and member, two sign-ups at once on rounds
+     * next to each other would each wait for the place the other holds, until the database ends one with an error. In the
+     * one on the round alone, only the sign-up on the earlier round can wait. DQL cannot name an index, so this is SQL.
+     *
      * @param list<string> $ids in binary
      *
-     * @return list<Round>
+     * @return list<Round> by start
      */
     private function lockedForUpdate(array $ids): array
     {
         if ([] === $ids) {
             return [];
         }
+        // Outside a transaction the lock would be gone at once; the ORM checks this for DQL alone.
+        if (!$this->entityManager->getConnection()->isTransactionActive()) {
+            throw TransactionRequiredException::transactionRequired();
+        }
+
+        $mapping = new ResultSetMappingBuilder($this->entityManager, ResultSetMappingBuilder::COLUMN_RENAMING_INCREMENT);
+        $mapping->addRootEntityFromClassMetadata(Round::class, 'r');
+        $mapping->addJoinedEntityFromClassMetadata(Participation::class, 'p', 'r', 'participations');
+
+        // The builder puts what follows the alias between the table and its condition, the place of an index hint.
+        $sql = $this->entityManager
+            ->getConnection()
+            ->createQueryBuilder()
+            ->select($mapping->generateSelectClause())
+            ->from('round', 'r')
+            ->leftJoin('r', 'participation', 'p FORCE INDEX (IDX_AB55E24FA6005CA0)', 'p.round_id = r.id')
+            ->where('r.id IN (:rounds)')
+            ->orderBy('r.starts_at')
+            ->addOrderBy('r.id')
+            ->forUpdate()
+            ->getSQL()
+        ;
 
         /** @var list<Round> */
         return $this->entityManager
-            ->createQuery(\sprintf('SELECT r, p FROM %s r LEFT JOIN r.participations p WHERE r.id IN (:rounds) ORDER BY r.startsAt, r.id', Round::class))
+            ->createNativeQuery($sql, $mapping)
             ->setParameter('rounds', $ids, ArrayParameterType::BINARY)
-            ->setLockMode(LockMode::PESSIMISTIC_WRITE)
             ->setHint(Query::HINT_REFRESH, true)
             ->getResult()
         ;

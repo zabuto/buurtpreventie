@@ -133,6 +133,8 @@ final readonly class CheckHealthController
 A use case with input receives it through `#[JsonBody]`; the generator sets that up. It is the `#[MapRequestPayload]` of
 Symfony that takes JSON only (415 for another format) and refuses a field the input lacks (422 with the name of the
 first fifty fields, through `UnknownFields`); `JsonBodyTest` fails on a controller that maps its body another way.
+A query string comes in through `#[QueryString]`, which refuses a parameter the input lacks the same way
+(`QueryStringTest`). An endpoint without a query of its own ignores one.
 Nelmio cannot read the output from a `JsonResponse`, so `#[OA\Response]` names the successful answer: the status with
 the `…Output` class as its schema, or a 204 without a body.
 
@@ -158,7 +160,7 @@ endpoint (the answer, and that `POST` is refused).
    attribute and audit action, a rule in the policy of its module, and rows in
    `tests/Shared/AuthorizationMatrixTest.php`; a read handler carries `#[ReadAction]`.
    `tests/Shared/HandlerGuardTest.php` fails without the marker, the rows or a handler test whose name starts with
-   `it_records_`.
+   `it_records_` and that expects the audit action.
 5. Set the route, method and summary in the controller, and name, description and annotations of the tool. Delete the
    controller or tool when the use case has no such entry point. A tool gets a test of its own with a parity test
    against the controller; `tests/Shared/McpToolGuardTest.php` fails without one.
@@ -274,7 +276,7 @@ address without its last byte (IPv4) or last 80 bits (IPv6). A failed attempt is
 (`Deferral`). An attempt on an unknown address goes to the log only, without the address. Five failed attempts on
 one address from one IP address within 15 minutes, or 30 from one IP address within an hour, give 429 with `Retry-After`; a successful login clears the first count only.
 A "stay logged in" cookie that comes in above the limit is refused too, but stays for when the limit has passed, as it
-does after an invitation that has ended (`RefusalThatKeepsCookie`). A login that cannot be recorded starts no session.
+does after an invitation that has ended (`KeepRememberMeCookie`). A login that cannot be recorded starts no session.
 `POST /api/v1/auth/logout` ends the session and clears its cookie. Login and logout take `POST` only.
 
 **Login code.** `POST /api/v1/auth/login-code` (`RequestLoginCode`) takes `{email}` and always answers 202 with a
@@ -302,7 +304,7 @@ that admin (`Invitation::shownTo`) and is accepted only while they are an active
 
 **Every browser login** answers 204, records `account.logged_in` or `account.login_failed` with the method (`password`,
 `code`, `invitation`), and counts in Symfony's login throttling. `"rememberMe": true` in the body sets the cookie
-`__Host-buurtpreventie_remember` for 90 days from the login (`RememberedLogin`), signed with
+`__Host-buurtpreventie_remember` for 90 days, from the login or from a new password set on that device (`RememberedLogin`), signed with
 `MemberUser::$credentialsVersion`, the moment of the member's last new password, deactivation or new email address given
 by someone else. Each of them ends every remembered device and every session, because `MemberUser` is the same user only
 while that version is; the session that set a new password goes on under a new id (`CurrentSession`), and its cookie is
@@ -630,8 +632,9 @@ transaction that marks the calls, also when there is nothing to mail. The table 
 withdraws mails the walkers of a round that drops below its minimum at most twice in 24 hours per round
 (`WithdrawalMails::claim()`); a further withdrawal goes through without a mail. A new start or meeting point
 (`ChangeRound`) goes by mail to the other walkers once the reminder of the round went out to any of them
-(`Round::isReminded()`), or when the day on which its reminders go out has begun, as they may have missed it
-(`Reminders::mayHaveGoneOutFor()`); otherwise the reminder tells it. A deleted round is gone when its mail is written,
+(`Round::isReminded()`), or when its reminders may miss the change (`Reminders::mayMissChangeOf()`): the day on which they
+go out has begun, or they may come after the start the walkers know, who would then wait at the meeting point for nobody.
+Otherwise the reminder tells it. A deleted round is gone when its mail is written,
 so `round.deleted` carries the start. The log holds one line per mail, accepted or failed; what that does and does not
 tell is in [operations.md](operations.md#mail).
 
@@ -668,7 +671,8 @@ withdraws makes the round lapse.
 **Scope and failures.** `McpServerFactory` builds the server of the bundle with a reference handler of this app around
 the one of the SDK (`config/services.yaml`). `ScopedReferenceHandler` asks `read` for a tool with `readOnlyHint: true`
 and `write` for any other, before the tool runs. `KnownArgumentsReferenceHandler` refuses an argument the tool does not
-have, which the SDK would drop in silence, with the field errors REST gives an unknown field. `ProblemReferenceHandler` turns a failed tool call into a result with
+have, which the SDK would drop in silence, with the field errors REST gives an unknown field. For a prompt it names the
+argument that is unknown or missing. `ProblemReferenceHandler` turns a failed tool call into a result with
 `isError: true` and the problem REST would answer (`Problem`, `ProblemResponses::body()`): code, translated title,
 field errors and details; an unexpected failure is `internal_error` without details, logged. The bundle keeps its
 lookup of tools private, so `McpElements` gives the SDK the tools, prompts and resources by class.
@@ -869,8 +873,8 @@ interface in the module's `Domain`, and wrap a change and its audit entry in `Tr
 - A controller depends only on classes in its own use-case folder and on Symfony's HttpFoundation,
   `HttpKernel\Attribute`, `Routing\Attribute` and `Routing\Requirement` (such as `Requirement::UUID` for an id in
   the path), and on `OpenApi\Attributes` and `Nelmio\ApiDocBundle\Attribute` to document the endpoint; the rest of
-  the OpenAPI library stays out. From this project it may also use `Shared\Infrastructure\Http\JsonBody`, which maps the
-  body of the request. The one HTTP exception it may throw is `NotAcceptableHttpException`, for a client
+  the OpenAPI library stays out. From this project it may also use `JsonBody` and `QueryString` in
+  `Shared\Infrastructure\Http`, which map the body and the query string of the request. The one HTTP exception it may throw is `NotAcceptableHttpException`, for a client
   whose Accept header allows no format the endpoint gives: that choice is HTTP alone, and `ProblemResponder` turns it
   into the 406 problem `not_acceptable`.
 - A tool depends only on classes in its own use-case folder, on the MCP SDK and its bundle, and on
@@ -925,7 +929,7 @@ NelmioApiDocBundle, a development dependency: an installation has neither the bu
 attribute whose class is missing, so controllers and outputs carry theirs in production without harm; any other use of
 the library in `src/` breaks this rule. An app in a folder of its host adds that folder as the server.
 
-The build reads paths, path parameters, request bodies (`#[JsonBody]`) and query parameters (`#[MapQueryString]`) from
+The build reads paths, path parameters, request bodies (`#[JsonBody]`) and query parameters (`#[QueryString]`) from
 the controllers. The routes the firewall answers (`/auth/login`, `/auth/login-code/verify`, `/auth/invitation`,
 `/auth/confirm`, `/auth/logout`) and the `Problem` schema are written out in `config/packages/nelmio_api_doc.yaml`.
 Every controller in the spec says in one sentence what it does, as the `summary` of `#[OA\Get]` or the attribute of its

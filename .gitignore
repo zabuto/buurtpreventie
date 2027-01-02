@@ -3,7 +3,7 @@
 /.idea/
 /.phpactor.json
 
-# Secrets and data of an installation (shared/.env.local, uploads, back-ups, logs)
+# Data of an installation (uploads, back-ups, logs)
 /shared/
 
 # The version of this checkout, written by tools/write-version.php; a release gets its own.

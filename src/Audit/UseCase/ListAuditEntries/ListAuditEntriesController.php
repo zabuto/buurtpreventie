@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Audit\UseCase\ListAuditEntries;
 
+use App\Shared\Infrastructure\Http\QueryString;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use RuntimeException;
@@ -12,7 +13,6 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
-use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Exception\NotAcceptableHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -62,7 +62,7 @@ final readonly class ListAuditEntriesController
     )]
     public function __invoke(
         Request $request,
-        #[MapQueryString(validationFailedStatusCode: Response::HTTP_UNPROCESSABLE_ENTITY)]
+        #[QueryString]
         ListAuditEntries $input = new ListAuditEntries(),
     ): Response {
         if ('csv' !== self::format($request)) {

@@ -87,7 +87,12 @@ final class HandlerGuardTest extends TestCase
             new ReflectionClass($test)->getMethods(ReflectionMethod::IS_PUBLIC),
             static fn(ReflectionMethod $method): bool => \str_starts_with($method->getName(), 'it_records_'),
         );
-        $this->assertNotSame([], $recordingTests, $test . ' has no test starting with it_records_.');
+        $action = (string) self::writeAction($handler)?->audit;
+        $this->assertStringContainsString(
+            "'" . $action . "'",
+            \implode('', \array_map(self::sourceOf(...), $recordingTests)),
+            \sprintf('%s has no test starting with it_records_ that expects the action %s.', $test, $action),
+        );
     }
 
     /**
@@ -104,6 +109,23 @@ final class HandlerGuardTest extends TestCase
     }
 
     /**
+     * A read has no WriteAction to hold it to the matrix, and a row for every attribute of a voter covers it.
+     */
+    #[Test]
+    public function every_attribute_of_a_voter_has_rows_in_the_authorization_matrix(): void
+    {
+        $attributes = [];
+        foreach (AuthorizationMatrixTest::voters() as $voter) {
+            $own = new ReflectionClass($voter)->getConstant('ATTRIBUTES');
+            $this->assertIsArray($own, $voter::class . ' names its attributes in the constant ATTRIBUTES.');
+            $this->assertContainsOnlyString($own);
+            $attributes = [...$attributes, ...\array_values($own)];
+        }
+
+        $this->assertSame([], \array_values(\array_diff($attributes, AuthorizationMatrixTest::coveredAttributes())));
+    }
+
+    /**
      * @param class-string $handler
      */
     private static function writeAction(string $handler): ?WriteAction
@@ -111,6 +133,14 @@ final class HandlerGuardTest extends TestCase
         $attributes = new ReflectionClass($handler)->getAttributes(WriteAction::class);
 
         return [] === $attributes ? null : $attributes[0]->newInstance();
+    }
+
+    private static function sourceOf(ReflectionMethod $method): string
+    {
+        $lines = \file((string) $method->getFileName());
+        \assert(false !== $lines, 'The file of a loaded class is readable.');
+
+        return \implode('', \array_slice($lines, (int) $method->getStartLine() - 1, (int) $method->getEndLine() - (int) $method->getStartLine() + 1));
     }
 
     /**

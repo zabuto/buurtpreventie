@@ -24,6 +24,7 @@ use Symfony\Component\Uid\Uuid;
 #[ORM\Index(name: 'audit_entry_actor', columns: ['actor_id'])]
 #[ORM\Index(name: 'audit_entry_subject', columns: ['subject_id'])]
 #[ORM\Index(name: 'audit_entry_occurred_at', columns: ['occurred_at'])]
+#[ORM\Index(name: 'audit_entry_action', columns: ['action', 'occurred_at'])]
 final class AuditEntry
 {
     /** The action that tells the log has erased the member it is about. */

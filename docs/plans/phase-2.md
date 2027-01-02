@@ -876,7 +876,7 @@ Besloten op 16 november 2026:
     `ProblemResponder` al als `not_acceptable` gaf. Regel 3 staat alleen die ene klasse toe, niet heel
     `HttpKernel\Exception`. Zonder die uitzondering kon de 406 alleen zonder problem-body of via een eigen listener;
   - de invoer heeft `allEntries` (met `#[Ignore]`) in plaats van `format`: de querystring kan het niet zetten en de
-    OpenAPI-spec noemt het niet; alleen de controller zet het na `Accept: text/csv`. `?format=csv` doet niets meer;
+    OpenAPI-spec noemt het niet; alleen de controller zet het na `Accept: text/csv`. `?format=csv` geeft 422;
   - de grens telt eerst met `AuditEntryRepository::countMatching()` (nieuw, met integratietest in
     `DoctrineAuditEntryMatchingTest`; `matching()` en de telling delen één querybouwer). Boven 10.000 gooit de handler
     `TooManyEntries` (Audit\Domain, `InvalidValue` met `count` als detail), anders leest hij lui per 500 in een

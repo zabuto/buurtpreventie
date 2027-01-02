@@ -127,7 +127,8 @@ Klaar als:
     met `json_encode`, rollen een `simple_array`.
 14. **Schrijvende handlers dragen `#[WriteAction(...)]`** met de Voter-actie en de auditactie, lezende
     `#[ReadAction]`. Een bewakingstest leest alle handlers: elke handler heeft één van beide, elke `WriteAction`
-    heeft een rij per rol in de matrixtest, en de test van de handler heeft een test die met `it_records_` begint.
+    heeft een rij per rol in de matrixtest, en de test van de handler heeft een test die met `it_records_` begint en de
+    auditactie verwacht.
 15. **E-mail volgt in fase 3.** `SendReminders` en `NotifyBuddyNeeded` bepalen in fase 1 wie welk bericht krijgt,
     en leggen vast dat het verstuurd is (`remindedAt`, één bericht per ronde). Versturen loopt via een interface
     `Shared\Domain\Notifier`; fase 1 heeft alleen een implementatie die logt, tests gebruiken een eigen in-memory

@@ -6,6 +6,7 @@ namespace App\Tests\Patrol\Infrastructure\Persistence\Concurrency;
 
 use App\Membership\UseCase\ChangeMemberRoles\ChangeMemberRoles;
 use App\Membership\UseCase\DeactivateMember\DeactivateMember;
+use App\Patrol\Domain\Round\RoundRepository;
 use App\Patrol\UseCase\CancelRound\CancelRound;
 use App\Patrol\UseCase\DeleteRound\DeleteRound;
 use App\Patrol\UseCase\NotifyBuddyNeeded\NotifyBuddyNeeded;
@@ -62,6 +63,28 @@ final class ConcurrentRoundTest extends RoundRaceTestCase
         $outcome = $this->whileHoldingTheLock('sign-up', $round, $walker);
 
         $this->assertSame(['done', 2], [$outcome, $this->walkerCount($round)]);
+    }
+
+    /**
+     * The walkers of a round are read with a lock, which also covers the place beside them in the index the database
+     * reads. In the index on the round, that is the place after them, so sign-ups wait in the order of the rounds. In the
+     * unique one on round and member it is the place of a sign-up on the round before or after too, and two at once then
+     * wait for each other, until the database ends one with an error.
+     */
+    #[Test]
+    public function a_sign_up_does_not_wait_for_one_on_the_round_before(): void
+    {
+        $firstMember = $this->walker();
+        $owner = $this->walker();
+        $before = $this->round($owner, maximumWalkers: 7);
+        $after = $this->round($owner, maximumWalkers: 7);
+
+        $this->connection->beginTransaction();
+        $this->rounds()->getForUpdate($before);
+        $outcome = $this->besideTheOpenTransaction('sign-up', $after, $firstMember);
+        $this->connection->commit();
+
+        $this->assertSame(['done', 2], [$outcome, $this->walkerCount($after)]);
     }
 
     #[Test]
@@ -396,6 +419,15 @@ final class ConcurrentRoundTest extends RoundRaceTestCase
             ['done', 0],
             [$outcome, $this->numberOf("SELECT COUNT(*) FROM audit_entry WHERE action = 'round.buddy_call_sent' AND subject_id = ?", $round)],
         );
+    }
+
+    private function rounds(): RoundRepository
+    {
+        $rounds = self::getContainer()->get(RoundRepository::class);
+        // @phpstan-ignore method.alreadyNarrowedType (PHPStan reads the type from the container, Mago does not)
+        $this->assertInstanceOf(RoundRepository::class, $rounds);
+
+        return $rounds;
     }
 
     private function roundDueForTheBuddyMail(Uuid $walker): Uuid

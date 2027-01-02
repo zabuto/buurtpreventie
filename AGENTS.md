@@ -53,9 +53,9 @@ The plan lives in docs/plans/plan.md and takes precedence. Read it before every 
   Never real personal data in the repo, in tests or in fixtures.
 - Every session on the machine shares the development database buurtpreventie: only one session at a time loads
   sample data into it or runs the app against it, Hurl included.
-- Never commit secrets; they belong in .env.local or shared/.env.local.
+- Never commit secrets; they belong in .env.local or .env.local.php.
 - The committed .env, .env.dev and .env.test are public and hold no secrets: agents may read and
-  edit them. .env.local, .env.*.local and shared/.env.local hold secrets: never read or commit them.
+  edit them. .env.local, .env.local.php and .env.*.local hold secrets: never read or commit them.
 - An exploitable defect that is not yet fixed is never described in the repository (code comments, docs, CHANGELOG,
   commit or pull request text) until its patch release is out; it lives in the private security advisory. An
   accepted risk is not a defect: it goes under Not wanted in docs/threat-model.md.

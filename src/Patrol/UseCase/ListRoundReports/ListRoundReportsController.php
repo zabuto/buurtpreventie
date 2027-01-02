@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace App\Patrol\UseCase\ListRoundReports;
 
+use App\Shared\Infrastructure\Http\QueryString;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
-use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\Routing\Attribute\Route;
 
 #[AsController]
@@ -27,7 +26,7 @@ final readonly class ListRoundReportsController
         description: 'The reports of the rounds that start in the period, with their notes.',
         content: new OA\JsonContent(ref: new Model(type: ListRoundReportsOutput::class)),
     )]
-    public function __invoke(#[MapQueryString(validationFailedStatusCode: Response::HTTP_UNPROCESSABLE_ENTITY)] ListRoundReports $input): JsonResponse
+    public function __invoke(#[QueryString] ListRoundReports $input): JsonResponse
     {
         return new JsonResponse(($this->handler)($input));
     }

@@ -8,6 +8,7 @@ use App\Patrol\Domain\Catalogue\Outcome;
 use App\Patrol\Domain\Catalogue\OutcomeKind;
 use App\Patrol\UseCase\ListOutcomes\ListOutcomes;
 use App\Patrol\UseCase\ListOutcomes\ListOutcomesHandler;
+use App\Shared\Domain\AccessDenied;
 use App\Tests\Patrol\Fake\InMemoryOutcomeRepository;
 use App\Tests\Shared\Fake\FakeAuthorization;
 use Override;
@@ -61,6 +62,23 @@ final class ListOutcomesHandlerTest extends TestCase
 
         $this->assertSame([['Rustig', true]], \array_map(static fn(array $outcome): array => [$outcome['name'], $outcome['archived']], $output->outcomes));
         $this->assertSame([['catalogue.manage', null]], $authorization->asked);
+    }
+
+    #[Test]
+    public function it_lists_nothing_when_access_is_denied(): void
+    {
+        $this->stored('Rustig', OutcomeKind::NothingToReport);
+        $authorization = FakeAuthorization::refusing();
+
+        $refusal = null;
+        try {
+            $this->handler($authorization)(new ListOutcomes());
+        } catch (AccessDenied $exception) {
+            $refusal = $exception;
+        }
+
+        $this->assertInstanceOf(AccessDenied::class, $refusal);
+        $this->assertSame([['catalogue.list', null]], $authorization->asked);
     }
 
     private function stored(string $name, OutcomeKind $kind): Outcome

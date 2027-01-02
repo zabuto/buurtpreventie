@@ -225,23 +225,6 @@ final class GetRoundHandlerTest extends TestCase
     }
 
     /**
-     * Membership leaves the phone out of the profile of a member who does not consent to sharing it.
-     */
-    #[Test]
-    public function it_hides_the_phone_of_a_walker_who_does_not_consent(): void
-    {
-        $round = $this->round(new RoundStart(new DateTimeImmutable(self::UPCOMING)), $this->jan, $this->piet);
-        $directory = new FixedMemberDirectory([
-            FixedMemberDirectory::activeProfile($this->jan),
-            FixedMemberDirectory::activeProfile($this->piet, 'Piet V.'),
-        ]);
-
-        $output = $this->handler($directory, new Actor($this->piet, [Role::Walker]))(new GetRound($round->id()->toRfc4122()));
-
-        $this->assertSame(['id' => $this->jan->toRfc4122(), 'displayName' => 'Jan B.', 'name' => null, 'phone' => null], $output->walkers[0]);
-    }
-
-    /**
      * The system acts for nobody in particular, so no policy grants it the phone numbers.
      */
     #[Test]

@@ -15,6 +15,7 @@ use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\Uid\Uuid;
 
@@ -89,19 +90,17 @@ final class AuditLogEndpointsTest extends ApiTestCase
     /**
      * The format follows the Accept header only, and every entry at once never comes as JSON.
      */
+    #[TestWith(['format=csv'])]
+    #[TestWith(['allEntries=1'])]
     #[Test]
-    public function it_ignores_a_format_or_every_entry_asked_in_the_query(): void
+    public function it_refuses_a_format_or_every_entry_asked_in_the_query(string $query): void
     {
         $client = self::client();
         self::actingAs($client, Role::Admin);
-        for ($entry = 0; $entry < 51; ++$entry) {
-            self::stored(Uuid::v7(), 'round.created');
-        }
 
-        $client->request('GET', '/api/v1/admin/audit?format=csv&allEntries=1', server: ['HTTP_ACCEPT' => 'application/json']);
+        $client->request('GET', '/api/v1/admin/audit?' . $query, server: ['HTTP_ACCEPT' => 'application/json']);
 
-        self::assertResponseHeaderSame('Content-Type', 'application/json');
-        $this->assertSame(2, self::json($client)['nextPage'] ?? null);
+        self::assertResponseStatusCodeSame(422);
     }
 
     #[Test]

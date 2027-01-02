@@ -236,6 +236,16 @@ final class HttpMatrixTest extends ApiTestCase
         }
     }
 
+    #[Test]
+    public function every_role_is_a_principal_of_the_matrix(): void
+    {
+        $this->assertSame([['no role', ...Role::values()], self::MEMBERS, ['nobody', ...self::MEMBERS]], [
+            \array_keys(self::ROLES),
+            self::MEMBERS,
+            self::EVERYONE,
+        ]);
+    }
+
     #[DataProvider('requests')]
     #[Test]
     public function it_lets_exactly_the_allowed_principals_through(string $route, string $principal): void

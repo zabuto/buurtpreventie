@@ -28,8 +28,9 @@ use Symfony\Component\Uid\Uuid;
 
 /**
  * Changes a round that has not started. The other walkers get a mail about a new start or meeting point when they were
- * reminded of the round, as they count on what the reminder said, or when the reminders of its day may have gone out
- * without it. Otherwise the reminder tells it.
+ * reminded of the round, as they count on what the reminder said, when the reminders of its day may have gone out
+ * without it, or when those may come after the start they know, as they would wait for nobody then. Otherwise the
+ * reminder tells it.
  */
 #[WriteAction(authorization: 'round.change', audit: 'round.changed')]
 final readonly class ChangeRoundHandler
@@ -59,6 +60,7 @@ final readonly class ChangeRoundHandler
             $this->authorization->denyUnlessGranted('round.change', $round);
 
             $before = self::fields($round);
+            $previousStart = $round->startsAt();
             $wasRemindedBeforeChange = $round->isReminded();
             $round->change(
                 new RoundStart(
@@ -76,17 +78,17 @@ final readonly class ChangeRoundHandler
             if (!\array_key_exists('startsAt', $changes) && !\array_key_exists('meetingPoint', $changes)) {
                 return;
             }
-            if ($wasRemindedBeforeChange || $this->reminderMayHaveMissed($round)) {
+            if ($wasRemindedBeforeChange || $this->remindersMayMiss($round, $previousStart)) {
                 $this->tellOtherWalkers($round, $before['startsAt']);
             }
         });
     }
 
-    private function reminderMayHaveMissed(Round $round): bool
+    private function remindersMayMiss(Round $round, DateTimeImmutable $previousStart): bool
     {
         $daysAhead = ($this->leadTime)(new GetReminderLeadTime())->daysAhead;
 
-        return $this->reminders->mayHaveGoneOutFor($round, $daysAhead, $this->clock->now());
+        return $this->reminders->mayMissChangeOf($round, $previousStart, $daysAhead, $this->clock->now());
     }
 
     private function tellOtherWalkers(Round $round, string $previousStartsAt): void

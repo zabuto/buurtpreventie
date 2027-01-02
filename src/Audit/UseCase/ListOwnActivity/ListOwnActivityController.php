@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace App\Audit\UseCase\ListOwnActivity;
 
+use App\Shared\Infrastructure\Http\QueryString;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
-use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\Routing\Attribute\Route;
 
 #[AsController]
@@ -28,7 +27,7 @@ final readonly class ListOwnActivityController
         content: new OA\JsonContent(ref: new Model(type: ListOwnActivityOutput::class)),
     )]
     public function __invoke(
-        #[MapQueryString(validationFailedStatusCode: Response::HTTP_UNPROCESSABLE_ENTITY)]
+        #[QueryString]
         ListOwnActivity $input = new ListOwnActivity(),
     ): JsonResponse {
         return new JsonResponse(($this->handler)($input));

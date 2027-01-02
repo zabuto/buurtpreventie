@@ -6,6 +6,7 @@ namespace App\Tests\Membership\UseCase\GetMemberSummaries;
 
 use App\Membership\UseCase\GetMemberSummaries\GetMemberSummaries;
 use App\Membership\UseCase\GetMemberSummaries\GetMemberSummariesHandler;
+use App\Shared\Domain\AccessDenied;
 use App\Shared\Domain\Actor;
 use App\Shared\Domain\Role;
 use App\Tests\Membership\Fake\InMemoryMemberRepository;
@@ -172,8 +173,25 @@ final class GetMemberSummariesHandlerTest extends TestCase
         }
     }
 
-    private function handler(Actor $actor): GetMemberSummariesHandler
+    #[Test]
+    public function it_lists_nobody_when_access_is_denied(): void
     {
-        return new GetMemberSummariesHandler($this->members, FakeAuthorization::granting(), new FixedExecutionContext($actor));
+        MemberFixture::stored($this->members, 'jan@example.org', 'Jan Bakker', 'Jan B.');
+        $authorization = FakeAuthorization::refusing();
+
+        $refusal = null;
+        try {
+            $this->handler(new Actor(Uuid::v7(), [Role::Walker]), $authorization)(new GetMemberSummaries());
+        } catch (AccessDenied $exception) {
+            $refusal = $exception;
+        }
+
+        $this->assertInstanceOf(AccessDenied::class, $refusal);
+        $this->assertSame([['member.list', null]], $authorization->asked);
+    }
+
+    private function handler(Actor $actor, ?FakeAuthorization $authorization = null): GetMemberSummariesHandler
+    {
+        return new GetMemberSummariesHandler($this->members, $authorization ?? FakeAuthorization::granting(), new FixedExecutionContext($actor));
     }
 }

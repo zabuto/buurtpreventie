@@ -190,6 +190,12 @@ final class AuthorizationMatrixTest extends TestCase
         return \array_values(\array_unique($attributes));
     }
 
+    #[Test]
+    public function every_role_is_a_principal_of_the_matrix(): void
+    {
+        $this->assertSame(['no role', ...Role::values()], self::MEMBERS);
+    }
+
     /**
      * @param (Closure(Uuid): mixed)|string $subject a closure, or member:self or member:other for a stored member
      * @param list<string> $granted

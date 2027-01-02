@@ -104,7 +104,7 @@ legacy import.
 - N6 No HSTS while `HSTS_MAX_AGE` is 0, the default. Reason: operator choice, as a browser that has HSTS locks
   visitors out once the certificate is lost. Source: `docs/configuration.md`.
 - N7 A copied remember-me cookie that keeps working after its member logs out, until a new password, a deactivation, a new
-  email address given by someone else or its 90 days, counted from the login, end it. Reason: accepted risk; the copy takes access to the device or browser, and a session from the cookie
+  email address given by someone else or its 90 days, counted from the login or from a new password set on that device, end it. Reason: accepted risk; the copy takes access to the device or browser, and a session from the cookie
   passes no action of I6 without a login code or the password. Source: `docs/adr/0006-authentication.md`.
 - N8 Failed logins on one address from many IP addresses, which no limit counts together. Reason: accepted risk; a
   password has at least 15 characters and is not easy to guess, and a limit per address would let anyone keep a member
@@ -150,8 +150,8 @@ legacy import.
   - I3 An invitation of an active member is accepted once, until it expires, is replaced, or the member logs in by any
     method or sets a password. One whose secret an admin saw is accepted only while they are an active admin. Enforced:
     `InvitationCheck`, `LoginRecorder::loggedIn`, `SetPasswordHandler`.
-  - I50 A session that started from a remember-me cookie ends with that cookie, 90 days after the login, unless its member
-    confirms it. Enforced: `RememberedLogin`, `MemberUserProvider::refreshUser`, `RememberMeTest`.
+  - I50 A session that started from a remember-me cookie ends with that cookie, 90 days after the login or after a new password set
+    on that device, unless its member confirms it. Enforced: `RememberedLogin`, `MemberUserProvider::refreshUser`, `RememberMeTest`.
   - I4 A session of a deactivated or erased member ends on its next request, and no session, remember-me cookie,
     invitation or login code from before a deactivation works after a reactivation. Once an admin gives another member a
     new email address, none of these works either, nor does the password or an API token. A login, a new password or a
@@ -186,10 +186,10 @@ legacy import.
 ### S3 REST API for members and admins
 - paths: `config/routes.yaml`, `config/routes/**`, `config/packages/**`, `config/bundles.php`, `src/Kernel.php`, `translations/problems.*.yaml`, `src/*/UseCase/**`, `src/*/Domain/**`, `src/*/Infrastructure/Persistence/**`, `src/Membership/Infrastructure/*.php`, `src/Shared/Infrastructure/Doctrine/**`, `src/*/Infrastructure/Security/*Voter.php`, `src/*/Domain/**/*Policy.php`, `src/Membership/Domain/*Guard.php`, `src/Shared/Infrastructure/Security/**`, `src/Shared/Infrastructure/Http/**`
 - reached by: P1 (public paths), P2, P6, P8, P9, P10
-- input: JSON bodies (`#[JsonBody]`, which refuses unknown fields), query strings, ids in the path, `Accept` and `Accept-Language`
+- input: JSON bodies (`#[JsonBody]`, which refuses unknown fields), query strings (`#[QueryString]`, which refuses unknown parameters), ids in the path, `Accept` and `Accept-Language`
 - invariants:
   - I11 Every handler carries exactly one of `#[WriteAction]` and `#[ReadAction]`; every write handler's voter attribute
-    has matrix rows, and its test one that starts with `it_records_`, for the audit entry. Enforced: `tests/Shared/{HandlerGuard,AuthorizationMatrix}Test.php`.
+    has matrix rows, and its test one that starts with `it_records_` and expects its audit action. Enforced: `tests/Shared/{HandlerGuard,AuthorizationMatrix}Test.php`.
   - I12 A handler refuses through `denyUnlessGranted` what no voter grants; one without that call has no route or
     tool, or reads only the actor's own data or public data. Enforced: `SymfonyAuthorization`, the voters, policies.
   - I13 A note of a report and the comments of a round go only to its walkers, analysts, coordinators, the system and,
